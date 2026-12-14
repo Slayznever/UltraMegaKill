@@ -16,7 +16,7 @@ export function PlayTeaser() {
         </h1>
         <p>
           Un FPS complet et court : la mine, six types d'ennemis, un boss à deux phases, le style et le rang final.
-          Le sang est le carburant. Le module se lance dans la même page.
+          Le sang est le carburant. Le module s'ouvre dans un nouvel écran du site.
         </p>
         <div className="play-teaser__status" role="status">
           <span aria-hidden="true" />
