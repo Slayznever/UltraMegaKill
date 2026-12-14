@@ -71,7 +71,7 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
             type="button"
             className="btn btn-ghost"
             onClick={() => {
-              if (MODULE_MODE) window.location.assign('../#lore');
+              if (MODULE_MODE) window.location.assign('../#arsenal');
               else document.getElementById('lore')?.scrollIntoView({ behavior: 'smooth' });
             }}
           >
@@ -210,7 +210,7 @@ export default function App(): JSX.Element {
 
   const navigate = useCallback((target: Section) => {
     if (MODULE_MODE && target === 'lore') {
-      window.location.assign('../#lore');
+      window.location.assign('../#arsenal');
       return;
     }
     if (target === 'lore') setView('home');
@@ -229,7 +229,7 @@ export default function App(): JSX.Element {
 
   const goLore = useCallback(() => {
     if (MODULE_MODE) {
-      window.location.assign('../#lore');
+      window.location.assign('../#arsenal');
       return;
     }
     setView('home');
