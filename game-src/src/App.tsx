@@ -5,6 +5,10 @@ import type { Game } from './game/game';
 type View = 'home' | 'game';
 type Section = 'jeu' | 'lore';
 
+// Le jeu est aussi publié dans /game/ du site du guide. Dans ce cas, les liens
+// de navigation renvoient vers le guide au lieu du mini-site autonome.
+const MODULE_MODE = /\/game\/?$/.test(window.location.pathname);
+
 function SectionNav({ section, onNavigate }: { section: Section; onNavigate: (s: Section) => void }): JSX.Element {
   return (
     <header className="nav">
@@ -66,7 +70,10 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => document.getElementById('lore')?.scrollIntoView({ behavior: 'smooth' })}
+            onClick={() => {
+              if (MODULE_MODE) window.location.assign('../#lore');
+              else document.getElementById('lore')?.scrollIntoView({ behavior: 'smooth' });
+            }}
           >
             VOIR LE LORE
           </button>
@@ -202,17 +209,29 @@ export default function App(): JSX.Element {
   }, []);
 
   const navigate = useCallback((target: Section) => {
+    if (MODULE_MODE && target === 'lore') {
+      window.location.assign('../#lore');
+      return;
+    }
     if (target === 'lore') setView('home');
     setSection(target);
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   const exitGame = useCallback(() => {
+    if (MODULE_MODE) {
+      window.location.assign('../');
+      return;
+    }
     setView('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const goLore = useCallback(() => {
+    if (MODULE_MODE) {
+      window.location.assign('../#lore');
+      return;
+    }
     setView('home');
     setSection('lore');
     window.setTimeout(() => document.getElementById('lore')?.scrollIntoView({ behavior: 'smooth' }), 60);
