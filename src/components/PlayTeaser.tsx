@@ -8,29 +8,30 @@ export function PlayTeaser() {
   return (
     <main className="play-teaser">
       <div className="play-teaser__panel">
-        <span className="kicker">MODULE SÉPARÉ</span>
+        <span className="kicker">MODULE JEU — PRÉLUDE</span>
         <h1>
-          LA SECTION JEU
+          LE SIMULATEUR
           <br />
-          <span>N'EST PAS CHARGÉE ICI.</span>
+          <span>EST EN LIGNE.</span>
         </h1>
         <p>
-          Cette archive est consacrée au lore, aux armes, aux couches et au bestiaire. Le simulateur de combat est un autre module du site : il n'est pas inclus dans cette page, et aucun moteur 3D n'est chargé.
+          Un FPS complet et court : la mine, six types d'ennemis, un boss à deux phases, le style et le rang final.
+          Le sang est le carburant. Le module se lance dans la même page.
         </p>
         <div className="play-teaser__status" role="status">
           <span aria-hidden="true" />
-          SIMULATEUR : HORS LIGNE
+          SIMULATEUR : PRÊT
         </div>
         <div className="play-teaser__actions">
-          <a className="btn btn--red" href="#/">
-            RETOUR À L'ARCHIVE <span aria-hidden="true">←</span>
+          <a className="btn btn--red" href="./game/">
+            LANCER LE SIMULATEUR <span aria-hidden="true">→</span>
           </a>
-          <a className="btn btn--ghost" href="#jeu">
-            LIRE LES COMMANDES
+          <a className="btn btn--ghost" href="#/">
+            RETOUR À L'ARCHIVE
           </a>
         </div>
         <p className="play-teaser__note">
-          Le guide décrit le mouvement, les armes et le style. Il ne remplace pas le jeu et n'utilise aucun asset officiel.
+          Clavier et souris requis. Le jeu charge son moteur 3D uniquement au clic sur JOUER.
         </p>
       </div>
     </main>
