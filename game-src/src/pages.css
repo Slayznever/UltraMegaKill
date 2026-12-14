@@ -1,0 +1,12 @@
+/* Le jeu occupe tout l'écran et bloque le défilement de la page.
+   Sans cela, la molette (variantes d'armes) ferait défiler le site sous le canvas. */
+.game-root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+
+html:has(.game-root),
+body:has(.game-root) {
+  overflow: hidden;
+}
