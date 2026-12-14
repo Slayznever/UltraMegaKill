@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
+    <meta
+      name="description"
+      content="ULTRAKILL — THE DIVINE MACHINE. Une archive interdite de l'Enfer : lore, personnages, couches, terminal et simulateur de sang."
+    />
+    <title>ULTRAKILL — THE DIVINE MACHINE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Share+Tech+Mono&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050505'/%3E%3Cpath d='M32 8v48M12 20l40 24M52 20L12 44' stroke='%238B0000' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%23FF2020' stroke-width='2'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="grain-layer" aria-hidden="true"></div>
+    <div class="scan-layer" aria-hidden="true"></div>
+    <div class="vignette-layer" aria-hidden="true"></div>
+    <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+    <a class="skip-link" href="#app">Aller au contenu</a>
+
+    <header id="site-nav" class="nav"></header>
+
+    <main id="app" tabindex="-1"></main>
+
+    <footer id="site-footer" class="footer"></footer>
+
+    <div class="curtain" id="curtain" aria-hidden="true">
+      <div class="curtain__mark">✦</div>
+      <div class="curtain__text">OPENING ARCHIVE</div>
+    </div>
+
+    <div class="toast-zone" id="toast-zone" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

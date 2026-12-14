@@ -1,0 +1,129 @@
+export type ClassTag = 'FAIT' | 'INTERPRÉTATION' | 'THÉORIE' | 'À VENIR';
+
+export interface Move {
+  id: string;
+  name: string;
+  key: string;
+  line: string;
+  detail: string;
+  path: string;
+}
+
+export interface Technique {
+  id: string;
+  name: string;
+  input: string;
+  difficulty: number;
+  tip: string;
+  detail: string;
+}
+
+export interface WeaponVariant {
+  id: string;
+  name: string;
+  color: 'blue' | 'green' | 'red';
+  colorLabel: string;
+  primary: string;
+  alt: string;
+  role: string;
+  strength: string;
+  weakness: string;
+  combo: string;
+  note: string;
+  stats: { damage: number; rate: number; range: number; control: number; style: number };
+  icon: 'revolver' | 'shotgun' | 'nailgun' | 'railcannon' | 'rocket' | 'arm' | 'alt';
+}
+
+export interface WeaponFamily {
+  id: string;
+  name: string;
+  short: string;
+  kind: 'arme' | 'bras' | 'alternative';
+  intro: string;
+  variants: WeaponVariant[];
+}
+
+export interface Character {
+  id: string;
+  name: string;
+  role: string;
+  type: 'Machines' | 'Anges' | 'Rois' | 'Démons' | 'Entités';
+  portrait?: string;
+  art?: 'eye' | 'sigil' | 'flesh' | 'humanity' | 'husk';
+  accent: string;
+  status: string;
+  statusKind: 'vivant' | 'mort' | 'inconnu';
+  quote: string;
+  quoteSource: string;
+  summary: string;
+  history: string[];
+  links: { to: string; label: string }[];
+  spoiler?: boolean;
+}
+
+export interface Layer {
+  id: string;
+  number: string;
+  name: string;
+  subtitle: string;
+  sin: string;
+  punishment: string;
+  aesthetic: string;
+  levels: string[];
+  enemies: string[];
+  boss: string;
+  color: string;
+  depth: string;
+  summary: string;
+  status: ClassTag;
+  note?: string;
+  secrets: string[];
+}
+
+export interface Enemy {
+  id: string;
+  name: string;
+  type: 'Husk' | 'Démon' | 'Machine' | 'Ange';
+  danger: number;
+  hp: string;
+  attack: string;
+  avoid: string;
+  kill: string;
+  parry: 'Oui' | 'Non' | 'Partiel' | 'Spécial';
+  note: string;
+}
+
+export interface TimelineStep {
+  id: string;
+  label: string;
+  title: string;
+  text: string;
+  quote: string;
+  quoteSource: string;
+  quoteKind: 'citation' | 'note';
+  more: string;
+  icon: 'humanity' | 'god' | 'death' | 'descent' | 'duel' | 'betrayal' | 'end';
+  spoiler?: boolean;
+}
+
+export interface StyleRank {
+  name: string;
+  letter: string;
+  points: number;
+  decay: string;
+  color: string;
+}
+
+export interface StyleBonus {
+  name: string;
+  points: string;
+  how: string;
+}
+
+export interface SecretCard {
+  id: string;
+  front: string;
+  back: string;
+  tag: string;
+  spoiler?: boolean;
+}

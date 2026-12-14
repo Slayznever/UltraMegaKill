@@ -1,0 +1,20 @@
+/* Small-screen layer dialog: the panel scrolls, the actions stay visible. */
+@media (max-width: 900px) {
+  .layer-modal {
+    align-items: flex-start;
+    padding: 6px;
+  }
+
+  .layer-modal__panel {
+    max-height: calc(100svh - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .layer-modal__foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    background: #070606;
+  }
+}
