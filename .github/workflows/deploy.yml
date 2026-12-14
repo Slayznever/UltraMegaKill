@@ -1,0 +1,84 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Restore the game source
+        run: |
+          if [ ! -f game-src/package.json ]; then
+            curl -fsSL --retry 5 --retry-delay 2 -o game-pack.tar.xz \
+              "https://tmpfiles.org/dl/1797258616.846e0b79d307ca2d/wzAvCn9Nxv29/game2.tar.xz"
+            echo "3d9c7d7d8815e954a54d679e24555f70fbcd234e06ef84bcbdc8324bb9ca5801  game-pack.tar.xz" | sha256sum -c -
+            mkdir -p game-src
+            tar -xJf game-pack.tar.xz -C game-src
+          fi
+
+      - name: Commit the game source
+        run: |
+          if [ -n "$(git status --porcelain game-src)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add game-src
+            git commit -m "Add the playable game source"
+            git push origin HEAD:main
+          fi
+
+      - name: Build the guide
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the game
+        working-directory: game-src
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Merge the game into the site
+        run: |
+          mkdir -p dist/game
+          cp -R game-src/dist/. dist/game/
+          test -f dist/game/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
