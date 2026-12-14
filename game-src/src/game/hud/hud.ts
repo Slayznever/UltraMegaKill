@@ -1,0 +1,832 @@
+// HUD en DOM + canvas 2D : lisible, monospace, sans arrondi.
+// Gère aussi les menus (pause, réglages, commandes), la mort et l'écran de fin.
+
+import * as THREE from 'three';
+import type { ActionName, Settings } from '../settings';
+import { actionLabel, keyLabel, resetSettings } from '../settings';
+import { fmtTime } from '../engine/mathx';
+
+export const RANKS = [
+  'DESTRUCTIVE',
+  'CHAOTIC',
+  'BRUTAL',
+  'ANARCHIC',
+  'SUPREME',
+  'SSADISTIC',
+  'SSSHITSTORM',
+  'ULTRAKILL',
+] as const;
+
+const RANK_COLORS = ['#8f8f88', '#b8b8a8', '#d8c890', '#e0a050', '#ff7030', '#ff3a2a', '#ff1a3a', '#ff0a6a'];
+
+export interface HudWeaponInfo {
+  familyName: string;
+  name: string;
+  color: number;
+  cooldown: number;
+  rail: number;
+  ammo: number;
+  desc: string;
+}
+
+export interface HudState {
+  health: number;
+  maxHealth: number;
+  dashes: number;
+  dashCharge: number;
+  rankName: string;
+  rankIndex: number;
+  stylePoints: number;
+  styleRatio: number;
+  time: number;
+  kills: number;
+  secrets: number;
+  deaths: number;
+  weapon: HudWeaponInfo;
+  armName: string;
+  objective: string;
+  bossActive: boolean;
+  bossHp: number;
+  bossMax: number;
+  bossPhase: number;
+  bossName: string;
+}
+
+export interface EndData {
+  time: number;
+  kills: number;
+  killsTotal: number;
+  maxRank: string;
+  secrets: number;
+  secretsTotal: number;
+  deaths: number;
+  points: number;
+  grade: string;
+  breakdown: string[];
+  perfect: boolean;
+}
+
+export interface PauseCallbacks {
+  onResume: () => void;
+  onQuit: () => void;
+  onRestart: () => void;
+  onSettings: (settings: Settings) => void;
+  onToggleStats: () => void;
+}
+
+interface DamageNumber {
+  pos: THREE.Vector3;
+  life: number;
+  maxLife: number;
+  text: string;
+  crit: boolean;
+}
+
+export class Hud {
+  root: HTMLDivElement;
+  private camera: THREE.PerspectiveCamera;
+  private container: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+  private numbers: DamageNumber[] = [];
+  private numbersCursor = 0;
+
+  private hpSegs: HTMLElement[] = [];
+  private hpNum!: HTMLElement;
+  private dashPips: HTMLElement[] = [];
+  private rankEl!: HTMLElement;
+  private styleBar!: HTMLElement;
+  private weaponName!: HTMLElement;
+  private weaponFam!: HTMLElement;
+  private weaponDesc!: HTMLElement;
+  private weaponCd!: HTMLElement;
+  private armEl!: HTMLElement;
+  private ammoEl!: HTMLElement;
+  private crosshair!: HTMLElement;
+  private bossBar!: HTMLElement;
+  private bossFill!: HTMLElement;
+  private bossName!: HTMLElement;
+  private bossPhase!: HTMLElement;
+  private objectiveEl!: HTMLElement;
+  private quoteEl!: HTMLElement;
+  private dialogEl!: HTMLElement;
+  private tutorialEl!: HTMLElement;
+  private deathEl!: HTMLElement;
+  private deathMsg!: HTMLElement;
+  private toastEl!: HTMLElement;
+  private fpsEl!: HTMLElement;
+  private pauseEl!: HTMLElement;
+  private menuBody!: HTMLElement;
+  private endEl!: HTMLElement;
+  private wheelEl!: HTMLElement;
+
+  private hitTimer = 0;
+  private quoteTimer = 0;
+  private dialogTimer = 0;
+  private toastTimer = 0;
+  private tutorialTimer = 0;
+  private pauseOpen = false;
+  private settings: Settings;
+  private pauseCbs: PauseCallbacks | null = null;
+  private activeTab = 'main';
+  private listeningAction: ActionName | null = null;
+  private lastState: Partial<HudState> = {};
+  private width = 1;
+  private height = 1;
+  private dpr = 1;
+  private statsVisible = false;
+  private runStats = { time: 0, kills: 0, secrets: 0, deaths: 0, points: 0, rank: '' };
+  private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+
+  constructor(container: HTMLElement, camera: THREE.PerspectiveCamera, settings: Settings) {
+    this.container = container;
+    this.camera = camera;
+    this.settings = settings;
+    this.root = document.createElement('div');
+    this.root.className = 'hud';
+    this.root.innerHTML = `
+      <canvas class="hud-canvas"></canvas>
+      <div class="hud-corner hud-tl">
+        <div>TEMPS <b data-time>0:00</b></div>
+        <div>KILLS <b data-kills>0</b> · SECRETS <b data-secrets>0/1</b></div>
+        <div>MORTS <b data-deaths>0</b> · POINTS <b data-points>0</b></div>
+      </div>
+      <div class="hud-objective" data-objective></div>
+      <div class="boss-bar" data-bossbar>
+        <div class="boss-name" data-bossname>—</div>
+        <div class="boss-track"><div class="boss-fill" data-bossfill></div></div>
+        <div class="boss-phase" data-bossphase>PHASE 1</div>
+      </div>
+      <div class="rank-wrap">
+        <div class="rank-text" data-rank></div>
+        <div class="rank-sub" data-ranksub>STYLE</div>
+        <div class="style-bar"><i data-stylebar></i></div>
+      </div>
+      <div class="hud-corner hud-bl">
+        <div class="hp-row">
+          <span class="hp-label">SANTÉ</span>
+          <div class="hp-bar" data-hpbar></div>
+          <span class="hp-num" data-hpnum>100</span>
+        </div>
+        <div class="dash-row">
+          <span class="dash-label">DASH</span>
+          <div class="dash-pips" data-dashpips></div>
+        </div>
+        <div class="dash-row">
+          <span class="dash-label">BRAS</span>
+          <span class="weapon-fam" data-arm></span>
+        </div>
+      </div>
+      <div class="hud-corner hud-br">
+        <div class="weapon-fam" data-weaponfam></div>
+        <div class="weapon-name" data-weaponname></div>
+        <div class="weapon-desc" data-weapondesc style="font-size:8px;letter-spacing:.12em;color:#7d848a;max-width:280px"></div>
+        <div class="weapon-ammo" data-ammo></div>
+        <div class="weapon-cd"><i data-weaponcd></i></div>
+      </div>
+      <div class="crosshair" data-crosshair>
+        <span class="ch-t"></span><span class="ch-b"></span><span class="ch-l"></span><span class="ch-r"></span><span class="ch-dot"></span>
+      </div>
+      <div class="weapon-wheel" data-wheel>
+        <div class="wheel-title">ARMES</div>
+        <div class="wheel-items">
+          <span data-wheel-item="0">REVOLVER</span>
+          <span data-wheel-item="1">SHOTGUN</span>
+          <span data-wheel-item="2">NAILGUN</span>
+          <span data-wheel-item="3">RAILCANNON</span>
+          <span data-wheel-item="4">ROCKET</span>
+        </div>
+        <div class="wheel-hint">MOLETTE POUR TOURNER · RELÂCHE POUR ÉQUIPER</div>
+      </div>
+      <div class="hud-dialog" data-dialog></div>
+      <div class="hud-tutorial" data-tutorial></div>
+      <div class="hud-death" data-death><h2 data-deathmsg>MORT</h2><p>RESPAWN AU DERNIER CHECKPOINT</p></div>
+      <div class="hud-quote" data-quote></div>
+      <div class="hud-hint" data-toast></div>
+      <div class="hud-fps" data-fps></div>
+      <div class="menu-layer hidden" data-pause></div>
+      <div class="end-screen" data-end style="display:none"></div>
+    `;
+    container.appendChild(this.root);
+
+    this.canvas = this.root.querySelector('.hud-canvas') as HTMLCanvasElement;
+    const ctx = this.canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas HUD 2D indisponible');
+    this.ctx = ctx;
+    this.hpSegs = [];
+    const hpBar = this.root.querySelector('[data-hpbar]') as HTMLElement;
+    for (let i = 0; i < 10; i++) {
+      const seg = document.createElement('span');
+      seg.className = 'hp-seg';
+      hpBar.appendChild(seg);
+      this.hpSegs.push(seg);
+    }
+    const dashBar = this.root.querySelector('[data-dashpips]') as HTMLElement;
+    for (let i = 0; i < 3; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'dash-pip';
+      dashBar.appendChild(pip);
+      this.dashPips.push(pip);
+    }
+    this.hpNum = this.root.querySelector('[data-hpnum]') as HTMLElement;
+    this.rankEl = this.root.querySelector('[data-rank]') as HTMLElement;
+    this.styleBar = this.root.querySelector('[data-stylebar]') as HTMLElement;
+    this.weaponName = this.root.querySelector('[data-weaponname]') as HTMLElement;
+    this.weaponFam = this.root.querySelector('[data-weaponfam]') as HTMLElement;
+    this.weaponDesc = this.root.querySelector('[data-weapondesc]') as HTMLElement;
+    this.weaponCd = this.root.querySelector('[data-weaponcd]') as HTMLElement;
+    this.armEl = this.root.querySelector('[data-arm]') as HTMLElement;
+    this.ammoEl = this.root.querySelector('[data-ammo]') as HTMLElement;
+    this.crosshair = this.root.querySelector('[data-crosshair]') as HTMLElement;
+    this.bossBar = this.root.querySelector('[data-bossbar]') as HTMLElement;
+    this.bossFill = this.root.querySelector('[data-bossfill]') as HTMLElement;
+    this.bossName = this.root.querySelector('[data-bossname]') as HTMLElement;
+    this.bossPhase = this.root.querySelector('[data-bossphase]') as HTMLElement;
+    this.objectiveEl = this.root.querySelector('[data-objective]') as HTMLElement;
+    this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
+    this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
+    this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
+    this.deathEl = this.root.querySelector('[data-death]') as HTMLElement;
+    this.deathMsg = this.root.querySelector('[data-deathmsg]') as HTMLElement;
+    this.toastEl = this.root.querySelector('[data-toast]') as HTMLElement;
+    this.fpsEl = this.root.querySelector('[data-fps]') as HTMLElement;
+    this.pauseEl = this.root.querySelector('[data-pause]') as HTMLElement;
+    this.endEl = this.root.querySelector('[data-end]') as HTMLElement;
+    this.wheelEl = this.root.querySelector('[data-wheel]') as HTMLElement;
+    this.endEl.style.display = 'none';
+
+    this.buildTutorial();
+    this.resize();
+    window.addEventListener('resize', this.resize);
+    this.renderPause();
+    this.pauseEl.addEventListener('click', (e) => {
+      if (e.target === this.pauseEl) this.pauseCbs?.onResume();
+    });
+  }
+
+  resize = (): void => {
+    const rect = this.container.getBoundingClientRect();
+    this.width = Math.max(1, rect.width);
+    this.height = Math.max(1, rect.height);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.canvas.style.width = `${this.width}px`;
+    this.canvas.style.height = `${this.height}px`;
+  };
+
+  private buildTutorial(): void {
+    const b = this.settings.bindings;
+    const items: [string, string][] = [
+      [keyLabel(b.forward) + ' ' + keyLabel(b.left) + ' ' + keyLabel(b.back) + ' ' + keyLabel(b.right), 'BOUGER'],
+      ['SOURIS', 'VISER'],
+      [keyLabel(b.jump), 'SAUT ×2 · MUR'],
+      [keyLabel(b.dash), 'DASH (INVINCIBLE)'],
+      [keyLabel(b.slide), 'GLISSADE'],
+      [keyLabel(b.slam), 'SLAM'],
+      [keyLabel(b.arm), 'POING / PARRY'],
+      [keyLabel(b.whiplash), 'WHIPLASH'],
+      ['X', 'CHANGER DE BRAS'],
+      ['1-5', 'ARMES'],
+      [keyLabel(b.variant), 'VARIANTE'],
+      [keyLabel(b.wheel) + ' MAINT.', 'ROUE'],
+      ['CLIC D.', 'ALT'],
+    ];
+    this.tutorialEl.innerHTML = items
+      .map(([key, label]) => `<span class="tut"><kbd>${key}</kbd>${label}</span>`)
+      .join('');
+  }
+
+  showTutorial(seconds = 11): void {
+    this.tutorialTimer = seconds;
+    this.tutorialEl.classList.add('show');
+  }
+
+  hideTutorial(): void {
+    this.tutorialTimer = 0;
+    this.tutorialEl.classList.remove('show');
+  }
+
+  quote(lines: string[], duration = 4): void {
+    this.quoteEl.innerHTML = lines.map((l, i) => `<p class="${i === 2 ? 'dim' : ''}">${l}</p>`).join('');
+    this.quoteEl.classList.add('show');
+    this.quoteTimer = duration;
+  }
+
+  dialogue(text: string, sub = '', duration = 4.5): void {
+    this.dialogEl.innerHTML = `${text}${sub ? `<small>${sub}</small>` : ''}`;
+    this.dialogEl.classList.add('show');
+    this.dialogTimer = duration;
+  }
+
+  toast(text: string, duration = 1.8): void {
+    this.toastEl.textContent = text;
+    this.toastEl.style.color = '#d8d2c8';
+    this.toastTimer = duration;
+  }
+
+  stylePopup(text: string, points: number): void {
+    this.toastEl.textContent = `${text} +${Math.round(points)}`;
+    this.toastEl.style.color = '#ff5a4a';
+    this.toastTimer = 1.5;
+  }
+
+  parryFlash(): void {
+    this.flashScreen = 1;
+  }
+
+  private flashScreen = 0;
+
+  hitmarker(crit: boolean): void {
+    this.hitTimer = 0.1;
+    this.crosshair.classList.add('hit');
+    if (crit) this.crosshair.style.transform = 'translate(-50%, -50%) scale(1.35)';
+  }
+
+  damageNumber(pos: THREE.Vector3, amount: number, crit: boolean): void {
+    const d: DamageNumber = {
+      pos: pos.clone(),
+      life: 0.75,
+      maxLife: 0.75,
+      text: Math.max(1, Math.round(amount)).toString(),
+      crit,
+    };
+    if (this.numbers.length < 64) this.numbers.push(d);
+    else {
+      this.numbers[this.numbersCursor] = d;
+      this.numbersCursor = (this.numbersCursor + 1) % 64;
+    }
+  }
+
+  showWheel(show: boolean, family: number): void {
+    this.wheelEl.classList.toggle('show', show);
+    if (!show) return;
+    this.wheelEl.querySelectorAll<HTMLElement>('[data-wheel-item]').forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.wheelItem) === family);
+    });
+  }
+
+  setObjective(text: string): void {
+    if (this.lastState.objective === text) return;
+    this.lastState.objective = text;
+    this.objectiveEl.innerHTML = text;
+  }
+
+  setPaused(open: boolean): void {
+    this.pauseOpen = open;
+    this.pauseEl.classList.toggle('hidden', !open);
+    if (!open) this.listeningAction = null;
+    if (open) this.renderPause();
+  }
+
+  openPauseTab(tab: 'main' | 'settings' | 'controls' | 'stats'): void {
+    this.activeTab = tab;
+    this.setPaused(true);
+    this.renderPause();
+  }
+
+  setSettings(settings: Settings): void {
+    this.settings = settings;
+    this.buildTutorial();
+  }
+
+  isPaused(): boolean {
+    return this.pauseOpen;
+  }
+
+  setPauseCallbacks(cbs: PauseCallbacks): void {
+    this.pauseCbs = cbs;
+  }
+
+  updateStats(stats: { time: number; kills: number; secrets: number; deaths: number; points: number; rank: string }): void {
+    this.runStats = stats;
+    if (this.pauseOpen && this.activeTab === 'stats') this.renderPause();
+  }
+
+  private renderPause(): void {
+    if (!this.pauseCbs) return;
+    const s = this.settings;
+    const tab = this.activeTab;
+    let body = '';
+    if (tab === 'main') {
+      body = `
+        <div class="menu-actions" style="flex-direction:column;align-items:stretch;max-width:340px">
+          <button class="btn btn-primary" data-act="resume">REPRENDRE</button>
+          <button class="btn" data-act="tab" data-tab="settings">RÉGLAGES</button>
+          <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
+          <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
+          <button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>
+          <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
+          <button class="btn" data-act="quit">QUITTER VERS LE SITE</button>
+        </div>
+        <p class="menu-note">ÉCHAP ou REPRENDRE pour verrouiller la souris. La pause est automatique si le pointeur est relâché.<br>
+        Le jeu sauvegarde uniquement tes réglages, jamais ta partie.</p>
+      `;
+    } else if (tab === 'settings') {
+      const row = (label: string, id: string, value: number, min: number, max: number, step: number, suffix: string): string => `
+        <div class="menu-row">
+          <label for="${id}">${label}</label>
+          <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-set="${id}">
+          <span class="val" data-val="${id}">${value}${suffix}</span>
+        </div>`;
+      body = `
+        ${row('SENSIBILITÉ SOURIS', 'sensitivity', s.sensitivity, 0.2, 3, 0.05, '×')}
+        ${row('VOLUME GÉNÉRAL', 'volume', Math.round(s.volume * 100), 0, 100, 1, '%')}
+        ${row('VOLUME MUSIQUE', 'musicVolume', Math.round(s.musicVolume * 100), 0, 100, 1, '%')}
+        ${row('SECOUSSE CAMÉRA', 'shake', s.shake, 0, 100, 5, '%')}
+        ${row('CHAMP DE VISION', 'fov', s.fov, 70, 110, 1, '°')}
+        <div class="menu-row">
+          <label for="quality">QUALITÉ GRAPHIQUE</label>
+          <select id="quality" data-set="quality">
+            <option value="low" ${s.quality === 'low' ? 'selected' : ''}>BAS</option>
+            <option value="medium" ${s.quality === 'medium' ? 'selected' : ''}>MOYEN</option>
+            <option value="high" ${s.quality === 'high' ? 'selected' : ''}>HAUT</option>
+          </select>
+        </div>
+        <div class="menu-row">
+          <label for="layout">DISPOSITION CLAVIER</label>
+          <select id="layout" data-set="layout">
+            <option value="azerty" ${s.layout === 'azerty' ? 'selected' : ''}>AZERTY (ZQSD)</option>
+            <option value="qwerty" ${s.layout === 'qwerty' ? 'selected' : ''}>QWERTY (WASD)</option>
+          </select>
+        </div>
+        <div class="menu-row">
+          <label for="invertY">INVERSER L’AXE Y</label>
+          <input id="invertY" type="checkbox" data-set="invertY" ${s.invertY ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
+          <span class="val"></span>
+        </div>
+        <div class="menu-row">
+          <label for="showFps">COMPTEUR FPS (F3)</label>
+          <input id="showFps" type="checkbox" data-set="showFps" ${s.showFps ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
+          <span class="val"></span>
+        </div>
+        <p class="menu-note">La disposition change les quatre touches de déplacement. Toutes les touches sont remappables dans COMMANDES.<br>
+        Qualité basse = résolution interne réduite pour les machines modestes.</p>
+      `;
+    } else if (tab === 'controls') {
+      const actions: ActionName[] = [
+        'forward',
+        'back',
+        'left',
+        'right',
+        'jump',
+        'dash',
+        'slide',
+        'slam',
+        'arm',
+        'whiplash',
+        'variant',
+        'wheel',
+        'pause',
+        'stats',
+      ];
+      body = `
+        <div class="bind-grid">
+          ${actions
+            .map(
+              (a) => `<div class="bind-row"><span>${actionLabel(a)}</span><button class="bind-key${this.listeningAction === a ? ' listening' : ''}" data-bind="${a}">${
+                this.listeningAction === a ? 'APPUIE…' : keyLabel(s.bindings[a])
+              }</button></div>`,
+            )
+            .join('')}
+        </div>
+        <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir · CLIC DROIT = tir alternatif · MOLETTE = variante d’arme.<br>
+        Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause.</p>
+      `;
+    } else {
+      const st = this.runStats;
+      body = `
+        <table class="stats-table">
+          <tr><td>TEMPS ÉCOULÉ</td><td>${fmtTime(st.time)}</td></tr>
+          <tr><td>ENNEMIS TUÉS</td><td>${st.kills}</td></tr>
+          <tr><td>SECRETS</td><td>${st.secrets}</td></tr>
+          <tr><td>MORTS</td><td>${st.deaths}</td></tr>
+          <tr><td>POINTS</td><td>${st.points}</td></tr>
+          <tr><td>RANG MAX</td><td>${st.rank || '—'}</td></tr>
+        </table>
+        <p class="menu-note">Le rang ne change pas tes dégâts. Il change le HUD, la musique et ta note finale.</p>
+      `;
+    }
+
+    this.pauseEl.innerHTML = `
+      <div class="menu">
+        <h2>PAUSE</h2>
+        <p class="menu-sub">BLOOD IS FUEL — PRELUDE / THE MOUTH OF HELL</p>
+        <div class="menu-tabs">
+          <button class="menu-tab ${tab === 'main' ? 'active' : ''}" data-act="tab" data-tab="main">PRINCIPAL</button>
+          <button class="menu-tab ${tab === 'settings' ? 'active' : ''}" data-act="tab" data-tab="settings">RÉGLAGES</button>
+          <button class="menu-tab ${tab === 'controls' ? 'active' : ''}" data-act="tab" data-tab="controls">COMMANDES</button>
+          <button class="menu-tab ${tab === 'stats' ? 'active' : ''}" data-act="tab" data-tab="stats">STATS</button>
+        </div>
+        <div class="menu-panel active">${body}</div>
+      </div>
+    `;
+
+    this.pauseEl.querySelectorAll<HTMLElement>('[data-act]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const act = el.dataset.act;
+        if (act === 'resume') {
+          this.pauseCbs?.onResume();
+        } else if (act === 'tab') {
+          this.activeTab = el.dataset.tab ?? 'main';
+          this.renderPause();
+        } else if (act === 'quit') {
+          this.pauseCbs?.onQuit();
+        } else if (act === 'restart') {
+          this.pauseCbs?.onRestart();
+        } else if (act === 'reset') {
+          const fresh = resetSettings();
+          this.settings = fresh;
+          this.pauseCbs?.onSettings(fresh);
+          this.renderPause();
+          this.toast('SAUVEGARDE RÉINITIALISÉE');
+        }
+      });
+    });
+
+    this.pauseEl.querySelectorAll<HTMLInputElement>('[data-set]').forEach((el) => {
+      const key = el.dataset.set;
+      const handler = (): void => {
+        const next: Settings = { ...this.settings, bindings: { ...this.settings.bindings } };
+        if (key === 'sensitivity') next.sensitivity = Number(el.value);
+        else if (key === 'volume') next.volume = Number(el.value) / 100;
+        else if (key === 'musicVolume') next.musicVolume = Number(el.value) / 100;
+        else if (key === 'shake') next.shake = Number(el.value);
+        else if (key === 'fov') next.fov = Number(el.value);
+        else if (key === 'quality') next.quality = el.value === 'low' ? 'low' : el.value === 'high' ? 'high' : 'medium';
+        else if (key === 'layout') {
+          next.layout = el.value === 'qwerty' ? 'qwerty' : 'azerty';
+          const mapping: Record<string, string> = next.layout === 'azerty'
+            ? { forward: 'KeyZ', back: 'KeyS', left: 'KeyQ', right: 'KeyD' }
+            : { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' };
+          next.bindings.forward = mapping.forward!;
+          next.bindings.back = mapping.back!;
+          next.bindings.left = mapping.left!;
+          next.bindings.right = mapping.right!;
+          this.buildTutorial();
+        } else if (key === 'invertY') next.invertY = el.checked;
+        else if (key === 'showFps') next.showFps = el.checked;
+        this.settings = next;
+        const valEl = this.pauseEl.querySelector(`[data-val="${key}"]`);
+        if (valEl) {
+          const suffix = key === 'fov' ? '°' : key === 'sensitivity' ? '×' : '%';
+          valEl.textContent = key === 'volume' || key === 'musicVolume' ? `${el.value}%` : `${el.value}${suffix}`;
+        }
+        this.pauseCbs?.onSettings(next);
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    this.pauseEl.querySelectorAll<HTMLElement>('[data-bind]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.listeningAction = (el.dataset.bind as ActionName) ?? null;
+        this.renderPause();
+        this.listenForKey();
+      });
+    });
+  }
+
+  private listenForKey(): void {
+    if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler, true);
+    this.keyHandler = (e: KeyboardEvent): void => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code === 'Escape') {
+        this.listeningAction = null;
+        this.renderPause();
+        return;
+      }
+      const action = this.listeningAction;
+      if (!action) return;
+      const next: Settings = { ...this.settings, bindings: { ...this.settings.bindings, [action]: e.code } };
+      this.settings = next;
+      this.listeningAction = null;
+      this.pauseCbs?.onSettings(next);
+      this.buildTutorial();
+      this.renderPause();
+    };
+    window.addEventListener('keydown', this.keyHandler, true);
+  }
+
+  showEnd(data: EndData): void {
+    this.pauseEl.classList.add('hidden');
+    this.root.classList.add('ended');
+    this.endEl.style.display = 'flex';
+    this.endEl.innerHTML = `
+      <div class="end-inner">
+        <p class="end-kicker">NIVEAU TERMINÉ — PRELUDE / THE MOUTH OF HELL</p>
+        <h2 class="end-title">${data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.'}</h2>
+        <div class="end-grade">
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : '#fff'}">${data.grade}</div>
+          <div class="end-calc">
+            ${data.breakdown.map((b) => `${b}<br>`).join('')}
+            ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : 'MOYENNE DES NOTES → RANG FINAL'}
+          </div>
+        </div>
+        <div class="end-grid">
+          <div class="end-stat"><span>TEMPS</span><b>${fmtTime(data.time)}</b></div>
+          <div class="end-stat"><span>KILLS</span><b>${data.kills}<em> / ${data.killsTotal}</em></b></div>
+          <div class="end-stat"><span>STYLE MAX</span><b>${data.maxRank}</b></div>
+          <div class="end-stat"><span>SECRETS</span><b>${data.secrets}<em>/ ${data.secretsTotal}</em></b></div>
+          <div class="end-stat"><span>MORTS</span><b>${data.deaths}</b></div>
+          <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>
+        </div>
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-end-act="replay">REJOUER</button>
+          <button class="btn btn-ghost" data-end-act="lore">VOIR LE LORE</button>
+        </div>
+        <p class="menu-note">Le rang récompense la vitesse et l’enchaînement : recommence pour viser le P.</p>
+      </div>
+    `;
+    const replay = this.endEl.querySelector('[data-end-act="replay"]');
+    replay?.addEventListener('click', () => this.endReplay?.());
+    const lore = this.endEl.querySelector('[data-end-act="lore"]');
+    lore?.addEventListener('click', () => this.endLore?.());
+  }
+
+  hideEnd(): void {
+    this.endEl.style.display = 'none';
+    this.endEl.innerHTML = '';
+  }
+
+  endReplay: (() => void) | null = null;
+  endLore: (() => void) | null = null;
+
+  showDeath(message: string): void {
+    this.deathMsg.textContent = message;
+    this.deathEl.classList.add('show');
+  }
+
+  hideDeath(): void {
+    this.deathEl.classList.remove('show');
+  }
+
+  setFps(text: string, visible: boolean): void {
+    this.fpsEl.textContent = text;
+    this.fpsEl.classList.toggle('show', visible);
+  }
+
+  update(state: HudState, dt: number): void {
+    if (this.pauseOpen) {
+      // Les menus restent interactifs : on ne rafraîchit que les chiffres flottants.
+      this.drawNumbers(dt);
+      return;
+    }
+    // Barres de vie.
+    const health = Math.max(0, Math.round(state.health));
+    if (this.lastState.health !== health) {
+      this.lastState.health = health;
+      const segs = Math.ceil((health / state.maxHealth) * 10);
+      for (let i = 0; i < this.hpSegs.length; i++) {
+        const on = i < segs;
+        this.hpSegs[i]!.classList.toggle('on', on);
+        this.hpSegs[i]!.classList.toggle('low', health <= 35);
+      }
+      this.hpNum.textContent = health.toString();
+    }
+    // Dashes.
+    if (this.lastState.dashes !== state.dashes) {
+      this.lastState.dashes = state.dashes;
+      for (let i = 0; i < this.dashPips.length; i++) {
+        const on = i < state.dashes;
+        this.dashPips[i]!.classList.toggle('on', on);
+        this.dashPips[i]!.classList.remove('charge');
+      }
+    }
+    if (state.dashes < 3) {
+      const pip = this.dashPips[state.dashes];
+      if (pip) {
+        pip.classList.add('charge');
+        pip.classList.remove('on');
+        pip.style.setProperty('--p', `${Math.round(state.dashCharge * 100)}%`);
+      }
+    }
+    // Rang et jauge.
+    if (this.lastState.rankName !== state.rankName) {
+      this.lastState.rankName = state.rankName;
+      this.rankEl.textContent = state.rankName;
+      this.rankEl.classList.toggle('show', state.rankIndex >= 0);
+      this.rankEl.style.color = RANK_COLORS[state.rankIndex] ?? '#d9d3c9';
+      this.rankEl.style.textShadow = `3px 3px 0 rgba(0,0,0,.8), 0 0 18px ${RANK_COLORS[state.rankIndex] ?? '#000'}55`;
+      this.rankEl.style.animationDuration = `${Math.max(0.18, 0.6 - state.rankIndex * 0.055)}s`;
+      const shake = state.rankIndex * state.rankIndex * 0.05;
+      this.rankEl.style.transform = `skewY(-2deg) translateX(${(Math.random() - 0.5) * shake}px)`;
+      this.styleBar.style.background = RANK_COLORS[state.rankIndex] ?? '#d9d3c9';
+    }
+    if (Math.abs((this.lastState.styleRatio ?? -1) - state.styleRatio) > 0.005) {
+      this.lastState.styleRatio = state.styleRatio;
+      this.styleBar.style.width = `${Math.round(state.styleRatio * 100)}%`;
+    }
+    // Arme.
+    if (this.lastState.weapon?.name !== state.weapon.name || this.lastState.weapon?.familyName !== state.weapon.familyName) {
+      this.lastState.weapon = state.weapon;
+      this.weaponName.textContent = state.weapon.name;
+      this.weaponName.style.color = `#${state.weapon.color.toString(16).padStart(6, '0')}`;
+      this.weaponFam.textContent = state.weapon.familyName;
+      this.weaponDesc.textContent = state.weapon.desc;
+    }
+    const cdRatio = state.weapon.cooldown;
+    this.weaponCd.style.width = `${Math.round((1 - cdRatio) * 100)}%`;
+    this.weaponCd.style.background = state.weapon.rail < 1 && state.weapon.familyName === 'RAILCANNON' ? '#ffb020' : '#c81018';
+    if (this.lastState.armName !== state.armName) {
+      this.lastState.armName = state.armName;
+      this.armEl.textContent = state.armName;
+    }
+    const ammoRatio = state.weapon.familyName === 'RAILCANNON' ? state.weapon.rail : state.weapon.ammo;
+    const dots = state.weapon.familyName === 'RAILCANNON' ? 1 : 5;
+    const fullDots = Math.ceil(ammoRatio * dots);
+    let ammoHtml = '';
+    for (let i = 0; i < dots; i++) ammoHtml += `<span class="ammo-dot ${i < fullDots ? 'full' : ''}"></span>`;
+    if (this.ammoEl.innerHTML !== ammoHtml) this.ammoEl.innerHTML = ammoHtml;
+    if (this.lastState.objective !== state.objective) this.setObjective(state.objective);
+    // Chiffres du haut.
+    const timeStr = fmtTime(state.time);
+    const tl = this.root.querySelector('[data-time]');
+    if (tl && tl.textContent !== timeStr) tl.textContent = timeStr;
+    const killsEl = this.root.querySelector('[data-kills]');
+    if (killsEl && killsEl.textContent !== String(state.kills)) killsEl.textContent = String(state.kills);
+    const secEl = this.root.querySelector('[data-secrets]');
+    if (secEl) secEl.textContent = `${state.secrets}/1`;
+    const deathEl = this.root.querySelector('[data-deaths]');
+    if (deathEl && deathEl.textContent !== String(state.deaths)) deathEl.textContent = String(state.deaths);
+    const ptEl = this.root.querySelector('[data-points]');
+    if (ptEl) ptEl.textContent = Math.round(state.stylePoints).toString();
+    // Boss.
+    this.bossBar.classList.toggle('show', state.bossActive);
+    this.objectiveEl.style.display = state.bossActive ? 'none' : '';
+    if (state.bossActive) {
+      this.bossFill.style.width = `${Math.max(0, (state.bossHp / state.bossMax) * 100)}%`;
+      if (this.bossName.textContent !== state.bossName) this.bossName.textContent = state.bossName;
+      const phase = `PHASE ${state.bossPhase}${state.bossPhase === 2 ? ' — ENRAGÉ' : ''}`;
+      if (this.bossPhase.textContent !== phase) this.bossPhase.textContent = phase;
+    }
+    // Timers d’overlay.
+    this.hitTimer = Math.max(0, this.hitTimer - dt);
+    if (this.hitTimer <= 0) {
+      this.crosshair.classList.remove('hit');
+      this.crosshair.style.transform = 'translate(-50%, -50%)';
+    }
+    if (this.quoteTimer > 0) {
+      this.quoteTimer -= dt;
+      if (this.quoteTimer <= 0) this.quoteEl.classList.remove('show');
+    }
+    if (this.dialogTimer > 0) {
+      this.dialogTimer -= dt;
+      if (this.dialogTimer <= 0) this.dialogEl.classList.remove('show');
+    }
+    if (this.toastTimer > 0) {
+      this.toastTimer -= dt;
+      if (this.toastTimer <= 0) this.toastEl.textContent = '';
+    }
+    if (this.tutorialTimer > 0) {
+      this.tutorialTimer -= dt;
+      if (this.tutorialTimer <= 0) this.tutorialEl.classList.remove('show');
+    }
+    this.flashScreen = Math.max(0, this.flashScreen - dt * 10);
+    this.drawNumbers(dt);
+  }
+
+  private drawNumbers(dt: number): void {
+    const ctx = this.ctx;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.width, this.height);
+    if (this.numbers.length === 0) return;
+    const w = this.width;
+    const h = this.height;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = this.numbers.length - 1; i >= 0; i--) {
+      const n = this.numbers[i]!;
+      n.life -= dt;
+      if (n.life <= 0) {
+        this.numbers.splice(i, 1);
+        continue;
+      }
+      const t = n.life / n.maxLife;
+      const p = n.pos.clone().project(this.camera);
+      if (p.z > 1 || p.z < -1) continue;
+      const x = (p.x * 0.5 + 0.5) * w;
+      const y = (-p.y * 0.5 + 0.5) * h - (1 - t) * 46;
+      const alpha = Math.min(1, t * 1.6);
+      const size = n.crit ? 20 : 14;
+      ctx.font = `700 ${size}px "Courier New", monospace`;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = n.crit ? '#ffd24a' : '#f4efe6';
+      ctx.fillText(n.text, x + 1, y + 1);
+      ctx.fillStyle = n.crit ? '#ff6a20' : '#e8e2d8';
+      ctx.fillText(n.text, x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  getFlash(): number {
+    return this.flashScreen;
+  }
+
+  dispose(): void {
+    window.removeEventListener('resize', this.resize);
+    if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler, true);
+    this.root.remove();
+  }
+}
