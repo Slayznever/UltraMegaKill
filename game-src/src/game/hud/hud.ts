@@ -3,7 +3,15 @@
 
 import * as THREE from 'three';
 import type { ActionName, Settings } from '../settings';
-import { MOVEMENT_PRESET, actionLabel, keyLabel, movementKeyLabel, resetSettings } from '../settings';
+import {
+  MOVEMENT_PRESET,
+  actionLabel,
+  keyLabel,
+  movementKeyLabel,
+  parseLayout,
+  resetSettings,
+  resolveRemapLayout,
+} from '../settings';
 import { fmtTime } from '../engine/mathx';
 
 export const RANKS = [
@@ -448,7 +456,8 @@ export class Hud {
         <div class="menu-row">
           <label for="layout">DISPOSITION CLAVIER</label>
           <select id="layout" data-set="layout">
-            <option value="qwerty" ${s.layout === 'qwerty' ? 'selected' : ''}>QWERTY / QWERTZ (WASD)</option>
+            <option value="qwerty" ${s.layout === 'qwerty' ? 'selected' : ''}>QWERTY (WASD)</option>
+            <option value="qwertz" ${s.layout === 'qwertz' ? 'selected' : ''}>QWERTZ (WASD)</option>
             <option value="azerty" ${s.layout === 'azerty' ? 'selected' : ''}>AZERTY (ZQSD)</option>
           </select>
         </div>
@@ -462,7 +471,7 @@ export class Hud {
           <input id="showFps" type="checkbox" data-set="showFps" ${s.showFps ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
           <span class="val"></span>
         </div>
-        <p class="menu-note">WASD (QWERTY/QWERTZ) et ZQSD (AZERTY) sont à la même position physique : la disposition règle les libellés et remet les quatre touches de déplacement.<br>
+        <p class="menu-note">WASD (QWERTY/QWERTZ) et ZQSD (AZERTY) sont à la même position physique. La disposition règle les libellés (dont Y et Z sur QWERTZ) et remet les quatre touches de déplacement.<br>
         Toutes les touches sont remappables dans COMMANDES. Qualité basse = résolution interne réduite pour les machines modestes.</p>
       `;
     } else if (tab === 'controls') {
@@ -557,7 +566,7 @@ export class Hud {
         else if (key === 'fov') next.fov = Number(el.value);
         else if (key === 'quality') next.quality = el.value === 'low' ? 'low' : el.value === 'high' ? 'high' : 'medium';
         else if (key === 'layout') {
-          next.layout = el.value === 'azerty' ? 'azerty' : 'qwerty';
+          next.layout = parseLayout(el.value);
           Object.assign(next.bindings, MOVEMENT_PRESET);
           this.buildTutorial();
         } else if (key === 'invertY') next.invertY = el.checked;
@@ -595,7 +604,11 @@ export class Hud {
       }
       const action = this.listeningAction;
       if (!action) return;
-      const next: Settings = { ...this.settings, bindings: { ...this.settings.bindings, [action]: e.code } };
+      const next: Settings = {
+        ...this.settings,
+        layout: resolveRemapLayout(this.settings.layout, e.code, e.key),
+        bindings: { ...this.settings.bindings, [action]: e.code },
+      };
       this.settings = next;
       this.listeningAction = null;
       this.pauseCbs?.onSettings(next);

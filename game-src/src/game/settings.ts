@@ -1,7 +1,7 @@
 // Réglages persistants du joueur (localStorage). Module partagé par le jeu et l'interface.
 
 export type Quality = 'low' | 'medium' | 'high';
-export type Layout = 'qwerty' | 'azerty';
+export type Layout = 'qwerty' | 'qwertz' | 'azerty';
 
 export type ActionName =
   | 'forward'
@@ -78,11 +78,15 @@ function clampNum(value: unknown, min: number, max: number, fallback: number): n
 }
 
 // Fusion défensive : une sauvegarde ancienne ou corrompue ne doit jamais casser le jeu.
+export function parseLayout(value: unknown): Layout {
+  return value === 'azerty' || value === 'qwertz' ? value : 'qwerty';
+}
+
 export function normalizeSettings(raw: unknown): Settings {
   const base = defaultSettings();
   if (!raw || typeof raw !== 'object') return base;
   const src = raw as Partial<Settings>;
-  const layout: Layout = src.layout === 'azerty' ? 'azerty' : 'qwerty';
+  const layout = parseLayout(src.layout);
   const base2 = defaultSettings(layout);
   const quality: Quality =
     src.quality === 'low' || src.quality === 'high' || src.quality === 'medium' ? src.quality : 'medium';
@@ -95,8 +99,9 @@ export function normalizeSettings(raw: unknown): Settings {
   }
   // Ancien préréglage AZERTY : les codes KeyZ/KeyQ ne correspondaient pas aux
   // touches Z/Q d’un clavier AZERTY et bloquaient W/A/S/D sur QWERTY/QWERTZ.
-  // On le migre une fois vers la croix WASD physique (QWERTY/QWERTZ par défaut).
+  // On le migre une fois vers la croix WASD physique (QWERTY par défaut).
   const legacyAzerty =
+    layout !== 'qwertz' &&
     bindings.forward === 'KeyZ' &&
     bindings.left === 'KeyQ' &&
     bindings.back === 'KeyS' &&
@@ -160,19 +165,34 @@ export function actionLabel(action: ActionName): string {
   return labels[action];
 }
 
-// Lettres dont la position physique diffère sur un clavier AZERTY.
-const AZERTY_LETTERS: Record<string, string> = {
-  KeyQ: 'A',
-  KeyW: 'Z',
-  KeyA: 'Q',
-  KeyZ: 'W',
+// Lettres dont la position physique diffère selon la disposition.
+const LAYOUT_LETTERS: Record<Exclude<Layout, 'qwerty'>, Record<string, string>> = {
+  azerty: {
+    KeyQ: 'A',
+    KeyW: 'Z',
+    KeyA: 'Q',
+    KeyZ: 'W',
+  },
+  qwertz: {
+    KeyY: 'Z',
+    KeyZ: 'Y',
+  },
 };
+
+// Disposition à retenir après une touche remappée : un Y/Z inversé par rapport
+// au code physique révèle un clavier QWERTZ resté sur le réglage QWERTY.
+export function resolveRemapLayout(layout: Layout, code: string, key: string): Layout {
+  if (layout !== 'qwerty' || key.length !== 1) return layout;
+  const lower = key.toLowerCase();
+  const qwertzSwap = (code === 'KeyY' && lower === 'z') || (code === 'KeyZ' && lower === 'y');
+  return qwertzSwap ? 'qwertz' : layout;
+}
 
 // Nom lisible d'un code clavier pour le panneau de commandes.
 export function keyLabel(code: string, layout: Layout = 'qwerty'): string {
-  if (layout === 'azerty') {
-    const azertyLetter = AZERTY_LETTERS[code];
-    if (azertyLetter) return azertyLetter;
+  if (layout !== 'qwerty') {
+    const layoutLetter = LAYOUT_LETTERS[layout][code];
+    if (layoutLetter) return layoutLetter;
   }
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
