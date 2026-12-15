@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { enemies, enemyTypes } from '../data/enemies';
 import { audio } from '../lib/audio';
+import { EnemySprite } from './Icons';
 import { SectionHead } from './ui';
 
 function Danger({ value }: { value: number }) {
@@ -105,6 +106,7 @@ export function Bestiary() {
           {list.map((enemy) => (
             <article className="beast" key={enemy.id}>
               <div className="beast__head">
+                <EnemySprite id={enemy.id} className="beast__sprite" />
                 <div>
                   <span className="beast__type">{enemy.type}</span>
                   <h3>{enemy.name}</h3>

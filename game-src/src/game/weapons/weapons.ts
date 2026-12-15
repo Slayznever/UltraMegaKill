@@ -12,6 +12,7 @@ import type { Hud } from '../hud/hud';
 import type { Input } from '../engine/input';
 import type { DamageSource } from '../types';
 import { clamp, damp, rand } from '../engine/mathx';
+import { makeWeaponSprite } from '../engine/weaponSprites';
 
 type FireFn = (w: Weapons) => void;
 
@@ -312,6 +313,9 @@ export class Weapons {
   private modelRoot: THREE.Group;
   private models: Map<number, THREE.Group> = new Map();
   private armMesh: THREE.Group;
+  private weaponSprite: THREE.Sprite | null = null;
+  private weaponSpriteTextures: Map<string, THREE.CanvasTexture> = new Map();
+  private readonly spriteHome = new THREE.Vector3(0.36, -0.40, -0.82);
 
   private eye = new THREE.Vector3();
   private dir = new THREE.Vector3();
@@ -353,6 +357,8 @@ export class Weapons {
     this.armMesh.position.set(0.02, -0.04, 0.02);
     this.modelRoot.add(this.armMesh);
     this.buildModel(0);
+    this.weaponSprite = this.buildWeaponSprite();
+    if (this.weaponSprite) this.modelRoot.visible = false;
 
     const geo = new THREE.IcosahedronGeometry(1, 0);
     const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
@@ -497,6 +503,10 @@ export class Weapons {
     this.coinChain = 0;
     this.coinChainTimer = 0;
     this.armCooldown = 0;
+    if (this.weaponSprite) {
+      this.weaponSprite.position.copy(this.spriteHome);
+      (this.weaponSprite.material as THREE.SpriteMaterial).rotation = 0;
+    }
     for (const p of this.projectiles) {
       p.active = false;
       p.pos.set(0, -999, 0);
@@ -512,6 +522,52 @@ export class Weapons {
   }
 
   // ------------------------------------------------------------- VIEW MODEL
+  private weaponTexture(family: number, variant: number): THREE.CanvasTexture {
+    const key = `${family}:${variant}`;
+    const cached = this.weaponSpriteTextures.get(key);
+    if (cached) return cached;
+    const famWeapons = WEAPONS.filter((w) => w.family === family);
+    const w = famWeapons[variant] ?? famWeapons[0] ?? WEAPONS[0]!;
+    const tex = makeWeaponSprite(family, w.color);
+    this.weaponSpriteTextures.set(key, tex);
+    return tex;
+  }
+
+  private buildWeaponSprite(): THREE.Sprite | null {
+    try {
+      const tex = this.weaponTexture(this.family, this.variant[this.family] ?? 0);
+      const mat = new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        alphaTest: 0.05,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.copy(this.spriteHome);
+      sprite.scale.set(0.50, 0.375, 1);
+      sprite.renderOrder = 1000;
+      sprite.frustumCulled = false;
+      this.camera.add(sprite);
+      return sprite;
+    } catch {
+      // Si le canvas échoue, le modèle low-poly reste visible en secours.
+      return null;
+    }
+  }
+
+  private updateWeaponSprite(): void {
+    if (!this.weaponSprite) return;
+    const variant = this.variant[this.family] ?? 0;
+    const tex = this.weaponTexture(this.family, variant);
+    const mat = this.weaponSprite.material as THREE.SpriteMaterial;
+    if (mat.map !== tex) {
+      mat.map = tex;
+      mat.needsUpdate = true;
+    }
+    this.weaponSprite.visible = true;
+  }
+
   private buildArm(): THREE.Group {
     const g = new THREE.Group();
     const metal = new THREE.MeshLambertMaterial({ color: 0x5a6068, flatShading: true });
@@ -634,6 +690,7 @@ export class Weapons {
     // Un seul modèle visible.
     for (const [fam, m] of this.models) m.visible = fam === family;
     this.armMesh.visible = true;
+    this.updateWeaponSprite();
     void model;
   }
 
@@ -705,12 +762,24 @@ export class Weapons {
   }
 
   private animateModel(dt: number): void {
-    const familyModel = this.models.get(this.family);
-    if (!familyModel) return;
     const sway = Math.sin(this.time * 2.2) * 0.008 + this.player.speed * 0.0015;
     const bob = Math.sin(this.time * 4.4) * 0.006 * this.player.speed * 0.08;
     const kick = this.player.kickback;
     const switchOffset = this.switchAnim * 0.35;
+    if (this.weaponSprite) {
+      this.weaponSprite.position.x = damp(this.weaponSprite.position.x, this.spriteHome.x + sway, 10, dt);
+      this.weaponSprite.position.y = damp(
+        this.weaponSprite.position.y,
+        this.spriteHome.y + bob - switchOffset,
+        12,
+        dt,
+      );
+      this.weaponSprite.position.z = damp(this.weaponSprite.position.z, this.spriteHome.z + kick, 18, dt);
+      const mat = this.weaponSprite.material as THREE.SpriteMaterial;
+      mat.rotation = damp(mat.rotation, -sway * 0.8, 10, dt);
+    }
+    const familyModel = this.models.get(this.family);
+    if (!familyModel) return;
     this.modelRoot.position.x = damp(this.modelRoot.position.x, 0.4 + sway, 10, dt);
     this.modelRoot.position.y = damp(this.modelRoot.position.y, -0.28 + bob - switchOffset, 12, dt);
     this.modelRoot.position.z = damp(this.modelRoot.position.z, -0.95 + kick, 18, dt);
@@ -1629,6 +1698,13 @@ freezeRocket(): void {
 
   dispose(): void {
     this.camera.remove(this.modelRoot);
+    if (this.weaponSprite) {
+      this.camera.remove(this.weaponSprite);
+      (this.weaponSprite.material as THREE.SpriteMaterial).dispose();
+      this.weaponSprite = null;
+    }
+    for (const tex of this.weaponSpriteTextures.values()) tex.dispose();
+    this.weaponSpriteTextures.clear();
     this.scene.remove(this.projMesh);
     this.projMesh.geometry.dispose();
     (this.projMesh.material as THREE.Material).dispose();

@@ -1,6 +1,6 @@
-// Le niveau : Prelude / The Mouth of Hell.
-// Une seule descente : sas, salle d'apprentissage, salle verticale, couloir secret,
-// arène à vagues, puits de descente, arène du boss. Géométrie procédurale low-poly.
+// Les niveaux : Prelude, Le Coffre et La Fournaise.
+// Trois zones séparées dans le même monde, avec des énigmes à interrupteurs.
+// Géométrie procédurale low-poly, sans rechargement de scène.
 
 import * as THREE from 'three';
 import type { World, Box } from '../engine/physics';
@@ -17,6 +17,9 @@ export interface LevelHooks {
   onCheckpoint: (index: number, pos: THREE.Vector3, yaw: number) => void;
   onSecret: () => void;
   onBarrel: (pos: THREE.Vector3) => void;
+  onPuzzleProgress: (level: number, active: number, total: number, reset: boolean) => void;
+  onPuzzleSolved: (level: number) => void;
+  onLevelComplete: (level: number) => void;
 }
 
 export interface Checkpoint {
@@ -41,9 +44,69 @@ interface BloodZone {
   heal: number;
 }
 
+interface PuzzleSwitch {
+  mesh: THREE.Mesh;
+  box: Box;
+  index: number;
+  active: boolean;
+  color: number;
+  material: THREE.MeshBasicMaterial;
+}
+
+interface PuzzleState {
+  level: number;
+  switches: PuzzleSwitch[];
+  gate: THREE.Mesh;
+  gateBox: Box;
+  gateClosedY: number;
+  gateOpenY: number;
+  exit: THREE.Mesh;
+  exitPos: THREE.Vector3;
+  solved: boolean;
+  completed: boolean;
+  order: number[] | null;
+  next: number;
+}
+
+export interface LevelInfo {
+  index: number;
+  name: string;
+  subtitle: string;
+  start: THREE.Vector3;
+  yaw: number;
+  objective: string;
+}
+
 export const ARENA_CENTER = new THREE.Vector3(0, 0, -80);
 export const BOSS_CENTER = new THREE.Vector3(0, -40, -124);
 export const START_POS = new THREE.Vector3(0, 0, 14);
+
+export const LEVELS: LevelInfo[] = [
+  {
+    index: 0,
+    name: 'PRELUDE',
+    subtitle: 'THE MOUTH OF HELL',
+    start: START_POS.clone(),
+    yaw: 0,
+    objective: 'TROUVE LA SORTIE. DESCENDS.',
+  },
+  {
+    index: 1,
+    name: 'LE COFFRE',
+    subtitle: 'GREED / THE VAULT',
+    start: new THREE.Vector3(80, 0, 14),
+    yaw: 0,
+    objective: 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.',
+  },
+  {
+    index: 2,
+    name: 'LA FOURNAISE',
+    subtitle: 'HERESY / THE FURNACE',
+    start: new THREE.Vector3(160, 0, 14),
+    yaw: 0,
+    objective: 'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.',
+  },
+];
 
 export class Level {
   readonly group = new THREE.Group();
@@ -75,6 +138,8 @@ export class Level {
   private barrierWall: Box | null = null;
   private bossGateBox: Box | null = null;
   private bossGateMesh: THREE.Mesh | null = null;
+  private activeLevel = 0;
+  private puzzles = new Map<number, PuzzleState>();
 
   constructor(scene: THREE.Scene, world: World, tex: TextureSet, fx: Fx, hooks: LevelHooks) {
     this.scene = scene;
@@ -493,6 +558,245 @@ export class Level {
     this.addCheckpoint(new THREE.Vector3(0, 0, -3), Math.PI, 0);
     this.addCheckpoint(new THREE.Vector3(0, 0, -63), Math.PI, 1);
     this.addCheckpoint(new THREE.Vector3(0, -40, -99), Math.PI, 2);
+
+    // Détails supplémentaires dans Prelude : tuyaux et caisses près du sas.
+    this.decoPipe(2.8, 2.4, 8, 10, 0.1, 'z');
+    this.solid(-2.2, 0, 6, 1.1, 1.1, 1.1, 'rust', true, 'crate');
+    this.solid(2.4, 0, 11, 0.9, 0.9, 0.9, 'rust', true, 'crate');
+
+    this.buildVault();
+    this.buildFurnace();
+  }
+
+  // ------------------------------------------------------------- LE COFFRE
+  private buildVault(): void {
+    const x = 80;
+    // Sas d'entrée.
+    this.floor(x - 4, x + 4, 0, 17, 0, 'steel');
+    this.ceiling(x - 4, x + 4, 0, 17, 4.6);
+    this.wallX(x - 4, 0, 17, 0, 4.6);
+    this.wallX(x + 4, 0, 17, 0, 4.6);
+    this.wallZ(17, x - 4, x + 4, 0, 4.6);
+    this.wallZ(0, x - 4, x - 2.5, 0, 4.6);
+    this.wallZ(0, x + 2.5, x + 4, 0, 4.6);
+    this.light(new THREE.Vector3(x, 3.8, 8), 0xffd8a8, 24, 16);
+    this.decoPipe(x - 3.5, 3.6, 8, 12, 0.12, 'z');
+    this.decoPipe(x + 3.5, 3.9, 8, 12, 0.08, 'z');
+
+    // Salle du coffre.
+    this.floor(x - 12, x + 12, -26, 0, 0);
+    this.ceiling(x - 12, x + 12, -26, 0, 10);
+    this.wallX(x - 12, -26, 0, 0, 10);
+    this.wallX(x + 12, -26, 0, 0, 10);
+    this.wallZ(0, x - 12, x - 2.5, 0, 10);
+    this.wallZ(0, x + 2.5, x + 12, 0, 10);
+    this.wallZ(-26, x - 12, x - 3, 0, 10);
+    this.wallZ(-26, x + 3, x + 12, 0, 10);
+    this.light(new THREE.Vector3(x, 8, -8), 0xffc890, 50, 26);
+    this.light(new THREE.Vector3(x - 8, 4, -20), 0xff4020, 20, 14);
+    this.light(new THREE.Vector3(x + 8, 4, -20), 0x60a0ff, 20, 14);
+    this.decoPipe(x - 11.4, 4, -13, 22, 0.16, 'z');
+    this.decoPipe(x + 11.4, 6, -13, 22, 0.12, 'z');
+
+    // Chambre du portail.
+    this.floor(x - 6, x + 6, -40, -26, 0, 'steel');
+    this.ceiling(x - 6, x + 6, -40, -26, 6);
+    this.wallX(x - 6, -40, -26, 0, 6);
+    this.wallX(x + 6, -40, -26, 0, 6);
+    this.wallZ(-40, x - 6, x + 6, 0, 6);
+    this.light(new THREE.Vector3(x, 4.5, -33), 0x60d0ff, 30, 18);
+
+    // Porte verrouillée et portail de sortie.
+    const gate = this.solid(x, 0, -26, 6, 6, 0.6, 'steel', true, 'puzzle-gate');
+    const exit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6, 0.18, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0x60d0ff, transparent: true, opacity: 0.9 }),
+    );
+    exit.position.set(x, 2.2, -35);
+    exit.visible = false;
+    this.group.add(exit);
+    const puzzle: PuzzleState = {
+      level: 1,
+      switches: [],
+      gate: gate.mesh,
+      gateBox: gate.box!,
+      gateClosedY: gate.mesh.position.y,
+      gateOpenY: gate.mesh.position.y + 5,
+      exit,
+      exitPos: new THREE.Vector3(x, 0, -35),
+      solved: false,
+      completed: false,
+      order: null,
+      next: 0,
+    };
+    this.puzzles.set(1, puzzle);
+    this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 11.6, 2.2, -8), 0xff3020);
+    this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 11.6, 2.2, -8), 0x40a0ff);
+    this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -24.8), 0xffd040);
+
+    // Caisses, plateformes et sang.
+    for (let i = 0; i < 6; i++) {
+      const s = rand(0.8, 1.5);
+      this.solid(x + rand(-9, 9), 0, rand(-22, -4), s, s, s, 'rust', true, 'crate');
+    }
+    this.solid(x - 6, 0, -14, 3, 1.2, 3, 'steel');
+    this.solid(x + 6, 0, -18, 3, 1.2, 3, 'steel');
+    const blood = new THREE.Mesh(
+      new THREE.CircleGeometry(4, 18),
+      new THREE.MeshBasicMaterial({ color: 0x8a050c, transparent: true, opacity: 0.7, depthWrite: false }),
+    );
+    blood.rotation.x = -Math.PI / 2;
+    blood.position.set(x, 0.02, -12);
+    this.group.add(blood);
+    this.bloodPlanes.push(blood);
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, -12), radius: 4, heal: 5 });
+  }
+
+  // ----------------------------------------------------------- LA FOURNAISE
+  private buildFurnace(): void {
+    const x = 160;
+    // Sas d'entrée.
+    this.floor(x - 4, x + 4, 0, 17, 0, 'steel');
+    this.ceiling(x - 4, x + 4, 0, 17, 4.6);
+    this.wallX(x - 4, 0, 17, 0, 4.6);
+    this.wallX(x + 4, 0, 17, 0, 4.6);
+    this.wallZ(17, x - 4, x + 4, 0, 4.6);
+    this.wallZ(0, x - 4, x - 2.5, 0, 4.6);
+    this.wallZ(0, x + 2.5, x + 4, 0, 4.6);
+    this.light(new THREE.Vector3(x, 3.8, 8), 0xffb080, 24, 16);
+    this.decoPipe(x - 3.5, 3.6, 8, 12, 0.12, 'z');
+
+    // Arène de la fournaise.
+    this.floor(x - 15, x + 15, -30, 0, 0, 'rust');
+    this.ceiling(x - 15, x + 15, -30, 0, 14);
+    this.wallX(x - 15, -30, 0, 0, 14);
+    this.wallX(x + 15, -30, 0, 0, 14);
+    this.wallZ(0, x - 15, x - 2.5, 0, 14);
+    this.wallZ(0, x + 2.5, x + 15, 0, 14);
+    this.wallZ(-30, x - 15, x - 3, 0, 14);
+    this.wallZ(-30, x + 3, x + 15, 0, 14);
+    this.light(new THREE.Vector3(x, 11, -12), 0xff4020, 80, 38);
+    this.light(new THREE.Vector3(x - 10, 6, -22), 0xffc080, 30, 20);
+    this.light(new THREE.Vector3(x + 10, 6, -22), 0xffc080, 30, 20);
+    this.decoPipe(x - 14.4, 5, -15, 26, 0.18, 'z');
+    this.decoPipe(x + 14.4, 8, -15, 26, 0.14, 'z');
+
+    // Chambre du portail.
+    this.floor(x - 6, x + 6, -44, -30, 0, 'steel');
+    this.ceiling(x - 6, x + 6, -44, -30, 6);
+    this.wallX(x - 6, -44, -30, 0, 6);
+    this.wallX(x + 6, -44, -30, 0, 6);
+    this.wallZ(-44, x - 6, x + 6, 0, 6);
+    this.light(new THREE.Vector3(x, 4.5, -37), 0xffd040, 30, 18);
+
+    const gate = this.solid(x, 0, -30, 6, 6, 0.6, 'steel', true, 'puzzle-gate');
+    const exit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6, 0.18, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffd040, transparent: true, opacity: 0.9 }),
+    );
+    exit.position.set(x, 2.2, -39);
+    exit.visible = false;
+    this.group.add(exit);
+    const puzzle: PuzzleState = {
+      level: 2,
+      switches: [],
+      gate: gate.mesh,
+      gateBox: gate.box!,
+      gateClosedY: gate.mesh.position.y,
+      gateOpenY: gate.mesh.position.y + 5,
+      exit,
+      exitPos: new THREE.Vector3(x, 0, -39),
+      solved: false,
+      completed: false,
+      order: [1, 0, 2],
+      next: 0,
+    };
+    this.puzzles.set(2, puzzle);
+    this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 14.6, 2.2, -8), 0xff3020);
+    this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 14.6, 2.2, -8), 0x40a0ff);
+    this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -28.8), 0xffd040);
+
+    // Piliers, barils, caisses et sang.
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      this.solid(x + Math.cos(a) * 9, 0, -15 + Math.sin(a) * 9, 2, 7, 2, 'concrete');
+    }
+    for (const [bx, bz] of [[x - 11, -6], [x + 11, -6], [x - 11, -24], [x + 11, -24]] as [number, number][]) {
+      const b = this.solid(bx, 0, bz, 1.1, 1.4, 1.1, 'rust', true, 'barrel');
+      if (b.box) {
+        b.box.hp = 2;
+        b.box.maxHp = 2;
+        this.destructibles.push({ box: b.box, mesh: b.mesh, kind: 'barrel', hp: 2, maxHp: 2 });
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      const s = rand(0.8, 1.4);
+      this.solid(x + rand(-12, 12), 0, rand(-27, -3), s, s, s, 'rust', true, 'crate');
+    }
+    const blood = new THREE.Mesh(
+      new THREE.CircleGeometry(6, 22),
+      new THREE.MeshBasicMaterial({ color: 0x8c050c, transparent: true, opacity: 0.55, depthWrite: false }),
+    );
+    blood.rotation.x = -Math.PI / 2;
+    blood.position.set(x, 0.02, -15);
+    this.group.add(blood);
+    this.bloodPlanes.push(blood);
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, -15), radius: 6, heal: 6 });
+    for (let i = 0; i < 6; i++) this.steamVents.push(new THREE.Vector3(x + rand(-12, 12), 0.1, rand(-28, -2)));
+  }
+
+  private addPuzzleSwitch(puzzle: PuzzleState, index: number, pos: THREE.Vector3, color: number): void {
+    const material = new THREE.MeshBasicMaterial({ color });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), material);
+    mesh.position.copy(pos);
+    this.group.add(mesh);
+    // hp non nul : les tirs ne déclenchent onWorldHit que sur les boîtes avec hp > 0.
+    // damageBox intercepte les interrupteurs avant toute déduction de PV.
+    const box = this.world.addBox(
+      new THREE.Vector3(pos.x - 0.45, pos.y - 0.45, pos.z - 0.45),
+      new THREE.Vector3(pos.x + 0.45, pos.y + 0.45, pos.z + 0.45),
+      'switch',
+      9999,
+    );
+    this.light(pos.clone(), color, 8, 6);
+    puzzle.switches.push({ mesh, box, index, active: false, color, material });
+  }
+
+  private resetPuzzle(puzzle: PuzzleState): void {
+    puzzle.solved = false;
+    puzzle.completed = false;
+    puzzle.next = 0;
+    for (const sw of puzzle.switches) {
+      sw.active = false;
+      sw.material.color.setHex(sw.color);
+    }
+    puzzle.gateBox.alive = true;
+    puzzle.gate.position.y = puzzle.gateClosedY;
+    puzzle.gate.visible = true;
+    puzzle.exit.visible = false;
+  }
+
+  setActiveLevel(level: number): void {
+    this.activeLevel = level;
+    this.quoteFired = false;
+    this.room1Fired = false;
+    this.room2Fired = false;
+    this.arenaFired = false;
+    this.bossFired = false;
+    this.secretFound = false;
+    this.arenaClosed = false;
+    for (const cp of this.checkpoints) cp.active = false;
+    if (this.gate && this.gateBox) {
+      this.gate.visible = false;
+      this.gateBox.alive = false;
+    }
+    if (this.barrierWall) this.barrierWall.alive = false;
+    if (this.bossGateMesh && this.bossGateBox) {
+      this.bossGateMesh.visible = false;
+      this.bossGateBox.alive = false;
+    }
+    const puzzle = this.puzzles.get(level);
+    if (puzzle) this.resetPuzzle(puzzle);
   }
 
   private addCheckpoint(pos: THREE.Vector3, yaw: number, index: number): void {
@@ -558,28 +862,41 @@ export class Level {
     if (this.gate) this.gate.position.y = clamp(this.gate.position.y, 0, 6.5);
     if (this.bossGateMesh) this.bossGateMesh.position.y += 0;
 
-    // Déclencheurs.
-    if (!this.quoteFired && playerPos.z < 1.4) {
+    // Portails d'énigme : rotation et détection de sortie.
+    const activePuzzle = this.puzzles.get(this.activeLevel);
+    for (const puzzle of this.puzzles.values()) {
+      if (puzzle.exit.visible) {
+        puzzle.exit.rotation.z += dt * 1.2;
+        puzzle.exit.rotation.y += dt * 0.4;
+      }
+    }
+    if (activePuzzle?.solved && !activePuzzle.completed && playerPos.distanceTo(activePuzzle.exitPos) < 2.4) {
+      activePuzzle.completed = true;
+      this.hooks.onLevelComplete(activePuzzle.level);
+    }
+
+    // Déclencheurs de Prelude uniquement.
+    if (this.activeLevel === 0 && !this.quoteFired && playerPos.z < 1.4) {
       this.quoteFired = true;
       this.hooks.onQuote();
     }
-    if (!this.room1Fired && playerPos.z < -1.5) {
+    if (this.activeLevel === 0 && !this.room1Fired && playerPos.z < -1.5) {
       this.room1Fired = true;
       this.hooks.onRoom1();
     }
-    if (!this.room2Fired && playerPos.z < -33) {
+    if (this.activeLevel === 0 && !this.room2Fired && playerPos.z < -33) {
       this.room2Fired = true;
       this.hooks.onRoom2();
     }
-    if (!this.arenaFired && playerPos.z < -67) {
+    if (this.activeLevel === 0 && !this.arenaFired && playerPos.z < -67) {
       this.arenaFired = true;
       this.hooks.onArena();
     }
-    if (!this.bossFired && playerPos.distanceTo(BOSS_CENTER) < 21) {
+    if (this.activeLevel === 0 && !this.bossFired && playerPos.distanceTo(BOSS_CENTER) < 21) {
       this.bossFired = true;
       this.hooks.onBoss();
     }
-    if (!this.secretFound && playerPos.x > 14.2 && playerPos.z > -46.5 && playerPos.z < -41.5) {
+    if (this.activeLevel === 0 && !this.secretFound && playerPos.x > 14.2 && playerPos.z > -46.5 && playerPos.z < -41.5) {
       this.secretFound = true;
       this.hooks.onSecret();
     }
@@ -648,6 +965,35 @@ export class Level {
   }
 
   damageBox(box: Box, damage: number, hitPoint?: THREE.Vector3): boolean {
+    for (const puzzle of this.puzzles.values()) {
+      const sw = puzzle.switches.find((s) => s.box === box);
+      if (!sw) continue;
+      if (puzzle.solved || sw.active) return true;
+      if (puzzle.order && puzzle.order[puzzle.next] !== sw.index) {
+        for (const s of puzzle.switches) {
+          s.active = false;
+          s.material.color.setHex(s.color);
+        }
+        puzzle.next = 0;
+        this.hooks.onPuzzleProgress(puzzle.level, 0, puzzle.switches.length, true);
+        this.fx.sparks(hitPoint ?? sw.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 10, 0xff3020);
+        return true;
+      }
+      sw.active = true;
+      sw.material.color.setHex(0xffffff);
+      puzzle.next++;
+      this.fx.sparks(hitPoint ?? sw.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 10, sw.color);
+      const active = puzzle.switches.filter((s) => s.active).length;
+      this.hooks.onPuzzleProgress(puzzle.level, active, puzzle.switches.length, false);
+      if (active === puzzle.switches.length) {
+        puzzle.solved = true;
+        puzzle.gateBox.alive = false;
+        puzzle.gate.position.y = puzzle.gateOpenY;
+        puzzle.exit.visible = true;
+        this.hooks.onPuzzleSolved(puzzle.level);
+      }
+      return true;
+    }
     const dest = this.destructibles.find((d) => d.box === box);
     if (!dest) return false;
     dest.hp -= damage;
@@ -701,5 +1047,6 @@ export class Level {
     this.checkpoints.length = 0;
     this.bloodZones.length = 0;
     this.bloodPlanes.length = 0;
+    this.puzzles.clear();
   }
 }

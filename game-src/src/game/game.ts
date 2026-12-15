@@ -11,7 +11,7 @@ import { Fx } from './fx/fx';
 import { Player } from './player/player';
 import { Weapons } from './weapons/weapons';
 import { EnemyManager, type Enemy, type EnemyType } from './enemies/enemies';
-import { Level, START_POS, BOSS_CENTER, ARENA_CENTER } from './level/level';
+import { Level, START_POS, BOSS_CENTER, ARENA_CENTER, LEVELS } from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
 import { StyleSystem } from './style/style';
 import {
@@ -69,6 +69,26 @@ const WAVE_3: WaveSpawn[] = [
 
 const WAVES = [WAVE_1, WAVE_2, WAVE_3];
 
+// Ennemis placés au début des deux nouvelles zones.
+const LEVEL_SPAWNS: WaveSpawn[][] = [
+  [],
+  [
+    { type: 'soldier', x: 74, y: 0, z: -6 },
+    { type: 'drone', x: 86, y: 2, z: -10 },
+    { type: 'sentry', x: 80, y: 0, z: -20 },
+    { type: 'filth', x: 72, y: 0, z: -16 },
+    { type: 'filth', x: 88, y: 0, z: -16 },
+  ],
+  [
+    { type: 'drone', x: 154, y: 2, z: -8 },
+    { type: 'soldier', x: 166, y: 0, z: -10 },
+    { type: 'sentry', x: 160, y: 0, z: -22 },
+    { type: 'cerberus', x: 160, y: 0, z: -16 },
+    { type: 'streetcleaner', x: 150, y: 0, z: -20 },
+    { type: 'streetcleaner', x: 170, y: 0, z: -20 },
+  ],
+];
+
 function gradeIndex(letter: string): number {
   return { S: 4, A: 3, B: 2, C: 1, D: 0 }[letter] ?? 0;
 }
@@ -117,6 +137,8 @@ export class Game {
   private checkpointPos = START_POS.clone();
   private checkpointYaw = 0;
   private checkpointIndex = 0;
+  private currentLevel = 0;
+  private levelCompleteTimer = -1;
   private deathTimer = 0;
   private deaths = 0;
   private kills = 0;
@@ -262,6 +284,9 @@ export class Game {
       onCheckpoint: (index, pos, yaw) => this.onCheckpoint(index, pos, yaw),
       onSecret: () => this.onSecret(),
       onBarrel: (pos) => this.onBarrel(pos),
+      onPuzzleProgress: (level, active, total, reset) => this.onPuzzleProgress(level, active, total, reset),
+      onPuzzleSolved: (level) => this.onPuzzleSolved(level),
+      onLevelComplete: (level) => this.onLevelComplete(level),
     });
 
     this.hud.setPauseCallbacks({
@@ -279,13 +304,16 @@ export class Game {
     const moveKeys = movementKeyLabel(bindings, layout);
     this.readyLayer.innerHTML = `
       <div class="menu">
-        <p class="end-kicker">SECTION 01 — PRELUDE / THE MOUTH OF HELL</p>
+        <p class="end-kicker">SECTION 01 — CHOISIS TON NIVEAU / 3 ÉNIGMES</p>
         <h2>BLOOD IS FUEL</h2>
-        <p class="menu-sub">UN FPS DE VITESSE ET DE SANG — 8 À 12 MINUTES</p>
-        <div class="menu-actions">
-          <button class="btn btn-primary" data-act="start">CLIQUE POUR COMMENCER</button>
+        <p class="menu-sub">TROIS NIVEAUX, TROIS ÉNIGMES — 8 À 12 MINUTES</p>
+        <div class="menu-actions" style="flex-direction:column;align-items:stretch;max-width:420px">
+          <button class="btn btn-primary" data-act="start" data-level="0">NIVEAU 1 — PRELUDE</button>
+          <button class="btn" data-act="start" data-level="1">NIVEAU 2 — LE COFFRE</button>
+          <button class="btn" data-act="start" data-level="2">NIVEAU 3 — LA FOURNAISE</button>
         </div>
         <p class="menu-note" style="max-width:560px;line-height:1.9">
+          Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir le portail.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -293,10 +321,11 @@ export class Game {
       </div>
     `;
     container.appendChild(this.readyLayer);
-    const startBtn = this.readyLayer.querySelector('[data-act="start"]');
-    startBtn?.addEventListener('click', () => this.begin());
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-act="start"]').forEach((el) => {
+      el.addEventListener('click', () => this.begin(Number(el.dataset.level ?? 0)));
+    });
     this.readyLayer.addEventListener('click', (e) => {
-      if (e.target === this.readyLayer) this.begin();
+      if (e.target === this.readyLayer) this.begin(0);
     });
 
     this.input.onKeyDown = (code, e) => {
@@ -351,8 +380,10 @@ export class Game {
     this.raf = requestAnimationFrame(loop);
   }
 
-  private begin(): void {
+  private begin(level = 0): void {
     if (this.state !== 'ready') return;
+    const info = LEVELS[level] ?? LEVELS[0]!;
+    this.currentLevel = level;
     this.audio.init();
     this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
     this.audio.startMusic();
@@ -360,9 +391,46 @@ export class Game {
     this.readyLayer.style.display = 'none';
     this.state = 'playing';
     this.input.requestLock();
-    this.hud.showTutorial(11);
-    this.objective = 'TROUVE LA SORTIE. DESCENDS.';
-    this.hud.toast('LE SANG EST LE CARBURANT', 3);
+
+    // Repartir proprement pour le niveau choisi.
+    this.enemies.clear();
+    this.weapons.reset();
+    this.level.setActiveLevel(level);
+    this.player.reset(info.start.clone(), info.yaw);
+    this.checkpointPos.copy(info.start);
+    this.checkpointYaw = info.yaw;
+    this.checkpointIndex = 0;
+    this.elapsed = 0;
+    this.travelTime = 0;
+    this.statsTimer = 0;
+    this.deaths = 0;
+    this.kills = 0;
+    this.totalEnemies = 0;
+    this.secrets = 0;
+    this.points = 0;
+    this.style.reset();
+    this.bossDefeated = false;
+    this.bossStarted = false;
+    this.arena = { active: false, wave: 0, clearTimer: 0, spawned: false };
+    this.endTimer = -1;
+    this.endShown = false;
+    this.levelCompleteTimer = -1;
+    this.lastKillAt = -99;
+    this.multiKillCount = 0;
+    this.bloodStyleTimer = 0;
+    this.deathTimer = 0;
+    this.deathRoll = 0;
+    this.hitstop = 0;
+    this.wheelOpen = false;
+    this.hud.showWheel(false, this.weapons.family);
+    this.hud.hideEnd();
+    this.hud.hideDeath();
+    this.hud.setPaused(false);
+    this.objective = info.objective;
+    this.spawnList(LEVEL_SPAWNS[level] ?? []);
+    // Les niveaux 2 et 3 commencent par un combat : pas de tutoriel plein écran.
+    if (level === 0) this.hud.showTutorial(11);
+    this.hud.toast(`NIVEAU ${level + 1} — ${info.name}`, 3);
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -475,6 +543,35 @@ export class Game {
     this.hud.toast('SECRET TROUVÉ — REGISTRE DE LA MINE', 3);
     this.hud.quote(['REGISTRE 09 : « ELLE BOIT, ET ELLE CHANTE. »', '', 'OBJET DE LORE RÉCUPÉRÉ'], 4);
     this.audio.play('pickup', { volume: 1 });
+  }
+
+  private onPuzzleProgress(level: number, active: number, total: number, reset: boolean): void {
+    if (level !== this.currentLevel) return;
+    if (reset) {
+      this.hud.toast('SÉQUENCE ROMPUE — RECOMMENCE', 2);
+      this.audio.play('click', { volume: 0.6, pitch: 0.6 });
+      return;
+    }
+    this.hud.toast(`INTERRUPTEUR ${active}/${total}`, 1.5);
+    this.audio.play('click', { volume: 0.7, pitch: 1.2 });
+  }
+
+  private onPuzzleSolved(level: number): void {
+    if (level !== this.currentLevel) return;
+    this.objective = 'PORTAIL OUVERT — SORS.';
+    this.hud.toast('ÉNIGME RÉSOLUE — PORTAIL OUVERT', 3);
+    this.style.add(120);
+    this.points += 1000;
+    this.audio.play('pickup', { volume: 1 });
+  }
+
+  private onLevelComplete(level: number): void {
+    if (level !== this.currentLevel) return;
+    this.objective = 'NIVEAU TERMINÉ';
+    this.hud.toast(`NIVEAU ${level + 1} TERMINÉ`, 2.5);
+    this.style.add(200);
+    this.points += 2000;
+    this.levelCompleteTimer = 2.2;
   }
 
   private onBarrel(pos: THREE.Vector3): void {
@@ -766,6 +863,10 @@ export class Game {
       this.endTimer -= dt;
       if (this.endTimer <= 0) this.showEnd();
     }
+    if (this.levelCompleteTimer > 0) {
+      this.levelCompleteTimer -= dt;
+      if (this.levelCompleteTimer <= 0) this.returnToReady();
+    }
     if (this.statsTimer > 0.4) {
       this.statsTimer = 0;
       this.hud.updateStats({
@@ -789,10 +890,10 @@ export class Game {
     // Pas de verrou : on réapparaît du bon côté des portes fermées.
     const pos = this.checkpointPos.clone();
     let yaw = this.checkpointYaw;
-    if (this.bossStarted && this.enemies.getBoss()) {
+    if (this.currentLevel === 0 && this.bossStarted && this.enemies.getBoss()) {
       pos.set(0, -40, -106);
       yaw = 0;
-    } else if (this.arena.active) {
+    } else if (this.currentLevel === 0 && this.arena.active) {
       pos.set(0, 0, -70);
       yaw = 0;
     }
@@ -802,6 +903,27 @@ export class Game {
     this.audio.startMusic();
     this.hud.toast('RESPAWN', 1.5);
     void this.checkpointIndex;
+  }
+
+  private returnToReady(): void {
+    this.levelCompleteTimer = -1;
+    this.currentLevel = 0;
+    this.state = 'ready';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    this.hud.setPaused(false);
+    this.hud.hideEnd();
+    this.hud.hideDeath();
+    this.enemies.clear();
+    this.weapons.reset();
+    this.level.setActiveLevel(0);
+    this.player.reset(LEVELS[0]!.start.clone(), LEVELS[0]!.yaw);
+    this.checkpointPos.copy(LEVELS[0]!.start);
+    this.checkpointYaw = LEVELS[0]!.yaw;
+    this.checkpointIndex = 0;
+    this.objective = LEVELS[0]!.objective;
+    this.readyLayer.style.display = 'flex';
+    this.hud.toast('NIVEAU TERMINÉ — CHOISIS UN NIVEAU', 3);
   }
 
   private updateCamera(dt: number): void {

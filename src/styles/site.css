@@ -3122,6 +3122,24 @@ kbd {
   gap: 12px;
 }
 
+.beast__head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.beast__sprite {
+  width: 54px;
+  height: 68px;
+  flex: 0 0 54px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgba(193, 18, 31, 0.14), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(231, 225, 214, 0.04) 0 1px, transparent 1px 12px),
+    #080706;
+  padding: 4px;
+  color: var(--bone);
+}
+
 .beast__type {
   font-family: var(--font-mono);
   font-size: 7.5px;
@@ -3968,6 +3986,11 @@ kbd {
   .bestiary {
     grid-template-columns: 1fr;
   }
+  .beast__sprite {
+    width: 46px;
+    height: 58px;
+    flex-basis: 46px;
+  }
   .compare__head {
     grid-template-columns: 1fr 1fr;
   }
@@ -4124,6 +4147,9 @@ kbd {
   .bestiary-tools {
     flex-direction: column;
     align-items: stretch;
+  }
+  .bestiary-tools .search {
+    flex: 0 0 auto;
   }
   .sort-select {
     justify-content: space-between;

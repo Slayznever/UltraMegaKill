@@ -1,6 +1,6 @@
-// Ennemis : six types + le boss final. IA lisible, télégraphes francs,
+// Ennemis : neuf types + le boss final. IA lisible, télégraphes francs,
 // faiblesses (tête ×2), fenêtres de parry, gibs et cadavres persistants.
-// Rendu en InstancedMesh par type (un draw call par partie du corps).
+// Les corps sont des sprites pixel-art originaux ; les cadavres restent instanciés.
 
 import * as THREE from 'three';
 import type { World } from '../engine/physics';
@@ -9,8 +9,19 @@ import type { AudioEngine } from '../engine/audio';
 import type { Player } from '../player/player';
 import type { EnemyLike, HitInfo } from '../types';
 import { clamp, damp, rand, randInt } from '../engine/mathx';
+import { clearEnemySpriteTextures, makeEnemySpriteTexture } from '../engine/enemySprites';
 
-export type EnemyType = 'filth' | 'stray' | 'schism' | 'streetcleaner' | 'malicious' | 'cerberus' | 'boss';
+export type EnemyType =
+  | 'filth'
+  | 'stray'
+  | 'schism'
+  | 'streetcleaner'
+  | 'malicious'
+  | 'cerberus'
+  | 'soldier'
+  | 'drone'
+  | 'sentry'
+  | 'boss';
 
 interface EnemyCfg {
   hp: number;
@@ -112,6 +123,48 @@ const CFG: Record<EnemyType, EnemyCfg> = {
     points: 500,
     ranged: 0,
   },
+  soldier: {
+    hp: 12,
+    speed: 5.2,
+    radius: 0.5,
+    height: 1.9,
+    headY: 1.65,
+    headR: 0.3,
+    name: 'SOLDIER',
+    color: 0x8a7658,
+    corpseColor: 0x5a4a38,
+    heal: 14,
+    points: 220,
+    ranged: 24,
+  },
+  drone: {
+    hp: 4,
+    speed: 9,
+    radius: 0.35,
+    height: 0.9,
+    headY: 0.55,
+    headR: 0.25,
+    name: 'DRONE',
+    color: 0x8a9098,
+    corpseColor: 0x4a5058,
+    heal: 8,
+    points: 120,
+    ranged: 0,
+  },
+  sentry: {
+    hp: 18,
+    speed: 0,
+    radius: 0.55,
+    height: 2,
+    headY: 1.7,
+    headR: 0.3,
+    name: 'SENTRY',
+    color: 0x6a7a88,
+    corpseColor: 0x3a4650,
+    heal: 15,
+    points: 280,
+    ranged: 34,
+  },
   boss: {
     hp: 300,
     speed: 11,
@@ -135,6 +188,9 @@ const MAX_PER_TYPE: Record<EnemyType, number> = {
   streetcleaner: 8,
   malicious: 4,
   cerberus: 4,
+  soldier: 8,
+  drone: 10,
+  sentry: 4,
   boss: 1,
 };
 
@@ -233,6 +289,32 @@ function bodyGeometry(type: EnemyType): THREE.BufferGeometry {
         [0.95, 1.45, 0.25, 0.35, 1, 0.35],
         [0, 1.7, 0.55, 0.5, 0.4, 0.3],
       ]);
+    case 'soldier':
+      return mergeBoxes([
+        [0, 0.95, 0, 0.55, 1.1, 0.38],
+        [0, 1.55, 0, 0.6, 0.35, 0.42],
+        [-0.38, 1.1, 0.05, 0.16, 0.9, 0.16],
+        [0.38, 1.1, 0.05, 0.16, 0.9, 0.16],
+        [-0.16, 0.3, 0, 0.18, 0.6, 0.2],
+        [0.16, 0.3, 0, 0.18, 0.6, 0.2],
+        [0, 1.78, 0, 0.34, 0.3, 0.34],
+      ]);
+    case 'drone':
+      return mergeBoxes([
+        [0, 0.5, 0, 0.55, 0.45, 0.45],
+        [0, 0.78, 0, 0.9, 0.08, 0.12],
+        [-0.4, 0.82, 0, 0.2, 0.08, 0.2],
+        [0.4, 0.82, 0, 0.2, 0.08, 0.2],
+      ]);
+    case 'sentry':
+      return mergeBoxes([
+        [0, 0.95, 0, 0.7, 0.9, 0.5],
+        [0, 1.55, 0, 0.55, 0.35, 0.45],
+        [-0.35, 0.35, 0, 0.12, 0.7, 0.12],
+        [0.35, 0.35, 0, 0.12, 0.7, 0.12],
+        [0, 0.35, 0, 0.12, 0.7, 0.12],
+        [0.55, 1.35, 0, 0.5, 0.12, 0.12],
+      ]);
     case 'boss':
       return mergeBoxes([[0, 1.4, 0, 0.9, 1.6, 0.6]]);
   }
@@ -258,6 +340,12 @@ function headGeometry(type: EnemyType): THREE.BufferGeometry {
         [-0.32, 0, 0, 0.46, 0.45, 0.44],
         [0.32, 0, 0, 0.46, 0.45, 0.44],
       ]);
+    case 'soldier':
+      return mergeBoxes([[0, 0, 0, 0.34, 0.34, 0.34]]);
+    case 'drone':
+      return mergeBoxes([[0, 0, 0, 0.3, 0.24, 0.3]]);
+    case 'sentry':
+      return mergeBoxes([[0, 0, 0, 0.36, 0.32, 0.34]]);
     case 'boss':
       return mergeBoxes([[0, 0, 0, 0.5, 0.5, 0.48]]);
   }
@@ -302,6 +390,9 @@ class TypeVisuals {
     this.body.frustumCulled = false;
     this.head.frustumCulled = false;
     this.corpses.frustumCulled = false;
+    // Les sprites remplacent les corps low-poly ; les cadavres restent visibles.
+    this.body.visible = false;
+    this.head.visible = false;
     if (this.body.instanceColor) this.body.instanceColor.setUsage(THREE.DynamicDrawUsage);
     if (this.head.instanceColor) this.head.instanceColor.setUsage(THREE.DynamicDrawUsage);
   }
@@ -401,6 +492,7 @@ export class Enemy implements EnemyLike {
   velocityY = 0;
   grounded = false;
   slot = -1;
+  sprite: THREE.Sprite | null = null;
   bobY = 0;
   anim = 0;
   hitFlash = 0;
@@ -564,7 +656,18 @@ export class EnemyManager {
     this.audio = audio;
     this.player = player;
     this.hooks = hooks;
-    const types: EnemyType[] = ['filth', 'stray', 'schism', 'streetcleaner', 'malicious', 'cerberus', 'boss'];
+    const types: EnemyType[] = [
+      'filth',
+      'stray',
+      'schism',
+      'streetcleaner',
+      'malicious',
+      'cerberus',
+      'soldier',
+      'drone',
+      'sentry',
+      'boss',
+    ];
     this.visuals = {} as Record<EnemyType, TypeVisuals>;
     for (const type of types) {
       const v = new TypeVisuals(type);
@@ -637,6 +740,20 @@ export class EnemyManager {
     } else {
       const slot = this.visuals[type].acquire(enemy);
       enemy.slot = slot;
+      const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: makeEnemySpriteTexture(type),
+          transparent: true,
+          alphaTest: 0.08,
+          depthWrite: false,
+        }),
+      );
+      sprite.center.set(0.5, 0);
+      sprite.scale.set(CFG[type].height * 0.62, CFG[type].height, 1);
+      sprite.position.copy(pos);
+      sprite.renderOrder = 2;
+      this.scene.add(sprite);
+      enemy.sprite = sprite;
     }
     this.list.push(enemy);
     this.fx.ring(pos.clone(), 1.8);
@@ -809,10 +926,12 @@ export class EnemyManager {
       if (!enemy.alive) continue;
       this.updateEnemy(enemy, dt);
     }
+    this.updateEnemySprites();
     // Nettoyage des morts (on garde le boss pour l'écran de fin).
     for (let i = this.list.length - 1; i >= 0; i--) {
       const e = this.list[i]!;
       if (!e.alive && !e.boss) {
+        this.removeEnemySprite(e);
         this.list.splice(i, 1);
         if (e.slot >= 0) this.visuals[e.type].release(e.slot);
       }
@@ -851,6 +970,23 @@ export class EnemyManager {
       }
     }
     void this.playerHeight;
+  }
+
+  private updateEnemySprites(): void {
+    for (const enemy of this.list) {
+      if (!enemy.alive || !enemy.sprite) continue;
+      enemy.sprite.position.set(enemy.pos.x, enemy.pos.y + enemy.bobY, enemy.pos.z);
+      const mat = enemy.sprite.material as THREE.SpriteMaterial;
+      const flash = enemy.hitFlash > 0 || enemy.parryWindow || enemy.telegraph > 0;
+      mat.color.setRGB(flash ? 1.8 : 1, flash ? 1.25 : 1, flash ? 1.15 : 1);
+    }
+  }
+
+  private removeEnemySprite(enemy: Enemy): void {
+    if (!enemy.sprite) return;
+    this.scene.remove(enemy.sprite);
+    (enemy.sprite.material as THREE.SpriteMaterial).dispose();
+    enemy.sprite = null;
   }
 
   private moveGround(enemy: Enemy, dirX: number, dirZ: number, speed: number, dt: number): void {
@@ -949,6 +1085,15 @@ export class EnemyManager {
       case 'cerberus':
         this.aiCerberus(enemy, dt, dist);
         break;
+      case 'soldier':
+        this.aiSoldier(enemy, dt, dist);
+        break;
+      case 'drone':
+        this.aiDrone(enemy, dt, dist);
+        break;
+      case 'sentry':
+        this.aiSentry(enemy, dt, dist);
+        break;
       case 'boss':
         this.aiBoss(enemy, dt, dist);
         break;
@@ -1036,6 +1181,78 @@ export class EnemyManager {
     });
   }
 
+  private aiSoldier(enemy: Enemy, dt: number, dist: number): void {
+    this.rangeAi(enemy, dt, dist, {
+      keepMin: 8,
+      keepMax: 18,
+      windup: 0.38,
+      cd: 1.5,
+      projectileSpeed: 40,
+      damage: 8,
+      predict: 0.25,
+      color: 0xffb060,
+      kind: 'orb',
+      burst: 3,
+    });
+  }
+
+  private aiSentry(enemy: Enemy, dt: number, dist: number): void {
+    this.rangeAi(enemy, dt, dist, {
+      keepMin: 10,
+      keepMax: 30,
+      windup: 1.05,
+      cd: 2.8,
+      projectileSpeed: 72,
+      damage: 16,
+      predict: 0.35,
+      color: 0x8ad8ff,
+      kind: 'orb',
+      fireRange: 34,
+    });
+  }
+
+  private aiDrone(enemy: Enemy, dt: number, dist: number): void {
+    const ground = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+    const desiredY = ground + 2.2 + Math.sin(enemy.anim * 5 + enemy.hoverSeed) * 0.18;
+    enemy.pos.y = damp(enemy.pos.y, desiredY, 6, dt);
+    enemy.bobY = Math.sin(enemy.anim * 8) * 0.04;
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.5;
+      enemy.parryWindow = false;
+      if (enemy.stateTime > 0.38) {
+        this.damageAreaPlayer(enemy.pos, 4, 26);
+        this.fx.explosion(enemy.pos.clone(), 4);
+        this.audio.play('explosion', { volume: 0.9, pan: this.panFor(enemy.pos) });
+        enemy.die({
+          point: enemy.pos.clone(),
+          dir: new THREE.Vector3(0, 1, 0),
+          headshot: false,
+          source: 'environment',
+        });
+      }
+      return;
+    }
+
+    const inv = 1 / Math.max(dist, 0.001);
+    const speed = CFG.drone.speed;
+    const mx = (this.player.pos.x - enemy.pos.x) * inv * speed;
+    const mz = (this.player.pos.z - enemy.pos.z) * inv * speed;
+    enemy.pos.x += mx * dt;
+    enemy.pos.z += mz * dt;
+    const wall = this.world.pointSolid(enemy.pos.x, enemy.pos.y, enemy.pos.z, enemy.radius);
+    if (wall) {
+      enemy.pos.x -= mx * dt * 2;
+      enemy.pos.z -= mz * dt * 2;
+    }
+    if (dist < 2.8 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.7, pan: this.panFor(enemy.pos), pitch: 1.5 });
+    }
+  }
+
   private rangeAi(
     enemy: Enemy,
     dt: number,
@@ -1050,18 +1267,24 @@ export class EnemyManager {
       predict: number;
       color: number;
       kind: Projectile['kind'];
+      burst?: number;
+      fireRange?: number;
     },
   ): void {
     this.facePlayer(enemy, dt, 7);
     if (enemy.state === 'windup') {
       enemy.parryWindow = enemy.stateTime > opts.windup * 0.55;
       enemy.telegraph = 0.6;
-      this.moveGround(enemy, 0, 0, 0.6, dt);
+      this.moveGround(enemy, 0, 0, Math.min(0.6, CFG[enemy.type].speed), dt);
       if (enemy.stateTime >= opts.windup) {
         enemy.state = 'recover';
         enemy.stateTime = 0;
         enemy.parryWindow = false;
-        this.shootAtPlayer(enemy, opts.projectileSpeed, opts.damage, opts.predict, opts.color, opts.kind, true);
+        const burst = opts.burst ?? 1;
+        for (let i = 0; i < burst; i++) {
+          const spread = (i - (burst - 1) / 2) * 0.08;
+          this.shootAtPlayer(enemy, opts.projectileSpeed, opts.damage, opts.predict, opts.color, opts.kind, true, spread);
+        }
       }
       return;
     }
@@ -1093,7 +1316,7 @@ export class EnemyManager {
     const sep = this.separation(enemy);
     this.moveGround(enemy, dirX + sep.x, dirZ + sep.z, CFG[enemy.type].speed, dt);
     enemy.bobY = Math.sin(enemy.anim * 3) * 0.03;
-    if (dist < 24 && enemy.attackCd <= 0 && this.canSee(enemy)) {
+    if (dist < (opts.fireRange ?? 24) && enemy.attackCd <= 0 && this.canSee(enemy)) {
       enemy.state = 'windup';
       enemy.stateTime = 0;
       this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.4 });
@@ -1627,6 +1850,7 @@ export class EnemyManager {
 
   clear(): void {
     for (const enemy of this.list) {
+      this.removeEnemySprite(enemy);
       if (enemy.slot >= 0 && enemy.type !== 'boss') this.visuals[enemy.type].release(enemy.slot);
     }
     this.list.length = 0;
@@ -1659,6 +1883,7 @@ export class EnemyManager {
 
   dispose(): void {
     this.clear();
+    clearEnemySpriteTextures();
     for (const type of Object.keys(this.visuals) as EnemyType[]) {
       this.visuals[type].dispose(this.scene);
     }
@@ -1673,6 +1898,6 @@ export { CFG as ENEMY_CFG };
 export const BOSS_ARENA_CENTER = new THREE.Vector3(0, 0, -112);
 export const isBossAlive = (manager: EnemyManager): boolean => manager.getBoss() !== null;
 export const randomEnemyType = (): EnemyType => {
-  const pool: EnemyType[] = ['filth', 'stray', 'schism', 'streetcleaner', 'cerberus'];
+  const pool: EnemyType[] = ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'drone', 'sentry', 'cerberus'];
   return pool[randInt(0, pool.length - 1)]!;
 };
