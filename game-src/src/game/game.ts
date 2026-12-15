@@ -16,6 +16,7 @@ import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
 import { StyleSystem } from './style/style';
 import {
   loadSettings,
+  movementKeyLabel,
   saveSettings,
   type Settings,
   resetSettings,
@@ -273,6 +274,9 @@ export class Game {
 
     this.readyLayer = document.createElement('div');
     this.readyLayer.className = 'menu-layer';
+    const bindings = this.settings.bindings;
+    const layout = this.settings.layout;
+    const moveKeys = movementKeyLabel(bindings, layout);
     this.readyLayer.innerHTML = `
       <div class="menu">
         <p class="end-kicker">SECTION 01 — PRELUDE / THE MOUTH OF HELL</p>
@@ -283,7 +287,7 @@ export class Game {
         </div>
         <p class="menu-note" style="max-width:560px;line-height:1.9">
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
-          <b style="color:#d8d2c8">ZQSD</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
+          <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
         </p>
       </div>

@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import type { ActionName, Settings } from '../settings';
-import { actionLabel, keyLabel, resetSettings } from '../settings';
+import { MOVEMENT_PRESET, actionLabel, keyLabel, movementKeyLabel, resetSettings } from '../settings';
 import { fmtTime } from '../engine/mathx';
 
 export const RANKS = [
@@ -277,19 +277,21 @@ export class Hud {
 
   private buildTutorial(): void {
     const b = this.settings.bindings;
+    const layout = this.settings.layout;
+    const moveKeys = movementKeyLabel(b, layout);
     const items: [string, string][] = [
-      [keyLabel(b.forward) + ' ' + keyLabel(b.left) + ' ' + keyLabel(b.back) + ' ' + keyLabel(b.right), 'BOUGER'],
+      [moveKeys, 'BOUGER'],
       ['SOURIS', 'VISER'],
-      [keyLabel(b.jump), 'SAUT ×2 · MUR'],
-      [keyLabel(b.dash), 'DASH (INVINCIBLE)'],
-      [keyLabel(b.slide), 'GLISSADE'],
-      [keyLabel(b.slam), 'SLAM'],
-      [keyLabel(b.arm), 'POING / PARRY'],
-      [keyLabel(b.whiplash), 'WHIPLASH'],
+      [keyLabel(b.jump, layout), 'SAUT ×2 · MUR'],
+      [keyLabel(b.dash, layout), 'DASH (INVINCIBLE)'],
+      [keyLabel(b.slide, layout), 'GLISSADE'],
+      [keyLabel(b.slam, layout), 'SLAM'],
+      [keyLabel(b.arm, layout), 'POING / PARRY'],
+      [keyLabel(b.whiplash, layout), 'WHIPLASH'],
       ['X', 'CHANGER DE BRAS'],
       ['1-5', 'ARMES'],
-      [keyLabel(b.variant), 'VARIANTE'],
-      [keyLabel(b.wheel) + ' MAINT.', 'ROUE'],
+      [keyLabel(b.variant, layout), 'VARIANTE'],
+      [keyLabel(b.wheel, layout) + ' MAINT.', 'ROUE'],
       ['CLIC D.', 'ALT'],
     ];
     this.tutorialEl.innerHTML = items
@@ -446,8 +448,8 @@ export class Hud {
         <div class="menu-row">
           <label for="layout">DISPOSITION CLAVIER</label>
           <select id="layout" data-set="layout">
+            <option value="qwerty" ${s.layout === 'qwerty' ? 'selected' : ''}>QWERTY / QWERTZ (WASD)</option>
             <option value="azerty" ${s.layout === 'azerty' ? 'selected' : ''}>AZERTY (ZQSD)</option>
-            <option value="qwerty" ${s.layout === 'qwerty' ? 'selected' : ''}>QWERTY (WASD)</option>
           </select>
         </div>
         <div class="menu-row">
@@ -460,8 +462,8 @@ export class Hud {
           <input id="showFps" type="checkbox" data-set="showFps" ${s.showFps ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
           <span class="val"></span>
         </div>
-        <p class="menu-note">La disposition change les quatre touches de déplacement. Toutes les touches sont remappables dans COMMANDES.<br>
-        Qualité basse = résolution interne réduite pour les machines modestes.</p>
+        <p class="menu-note">WASD (QWERTY/QWERTZ) et ZQSD (AZERTY) sont à la même position physique : la disposition règle les libellés et remet les quatre touches de déplacement.<br>
+        Toutes les touches sont remappables dans COMMANDES. Qualité basse = résolution interne réduite pour les machines modestes.</p>
       `;
     } else if (tab === 'controls') {
       const actions: ActionName[] = [
@@ -485,7 +487,7 @@ export class Hud {
           ${actions
             .map(
               (a) => `<div class="bind-row"><span>${actionLabel(a)}</span><button class="bind-key${this.listeningAction === a ? ' listening' : ''}" data-bind="${a}">${
-                this.listeningAction === a ? 'APPUIE…' : keyLabel(s.bindings[a])
+                this.listeningAction === a ? 'APPUIE…' : keyLabel(s.bindings[a], s.layout)
               }</button></div>`,
             )
             .join('')}
@@ -555,14 +557,8 @@ export class Hud {
         else if (key === 'fov') next.fov = Number(el.value);
         else if (key === 'quality') next.quality = el.value === 'low' ? 'low' : el.value === 'high' ? 'high' : 'medium';
         else if (key === 'layout') {
-          next.layout = el.value === 'qwerty' ? 'qwerty' : 'azerty';
-          const mapping: Record<string, string> = next.layout === 'azerty'
-            ? { forward: 'KeyZ', back: 'KeyS', left: 'KeyQ', right: 'KeyD' }
-            : { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' };
-          next.bindings.forward = mapping.forward!;
-          next.bindings.back = mapping.back!;
-          next.bindings.left = mapping.left!;
-          next.bindings.right = mapping.right!;
+          next.layout = el.value === 'azerty' ? 'azerty' : 'qwerty';
+          Object.assign(next.bindings, MOVEMENT_PRESET);
           this.buildTutorial();
         } else if (key === 'invertY') next.invertY = el.checked;
         else if (key === 'showFps') next.showFps = el.checked;
