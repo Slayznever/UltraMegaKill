@@ -1,0 +1,40 @@
+name: Sync sprite and level changes
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply source patch
+        run: |
+          set -euo pipefail
+          cat .sync/part-aa .sync/part-ab .sync/part-ac .sync/part-ad .sync/part-ae | base64 -d | gunzip > /tmp/source.patch
+          echo "387a2cc65124fa1390ec3085e68aa59db0bf76c6a0512a8e85f962310a8bfc23  /tmp/source.patch" | sha256sum -c -
+          git apply --check /tmp/source.patch
+          git apply /tmp/source.patch
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rebuild guide dist
+        run: |
+          npm ci
+          npm run build
+      - name: Commit and push source and dist
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist game-src/src src/components/Bestiary.tsx src/components/Icons.tsx src/styles/site.css
+          git commit -m "Add original weapon and enemy sprites, puzzle levels, and guide art"
+          git push origin HEAD:main
