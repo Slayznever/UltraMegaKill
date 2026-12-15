@@ -1,7 +1,7 @@
 // Réglages persistants du joueur (localStorage). Module partagé par le jeu et l'interface.
 
 export type Quality = 'low' | 'medium' | 'high';
-export type Layout = 'azerty' | 'qwerty';
+export type Layout = 'qwerty' | 'azerty';
 
 export type ActionName =
   | 'forward'
@@ -34,28 +34,17 @@ export interface Settings {
 
 export const STORAGE_KEY = 'bloodisfuel.settings.v1';
 
-const AZERTY: Record<ActionName, string> = {
-  forward: 'KeyZ',
-  back: 'KeyS',
-  left: 'KeyQ',
-  right: 'KeyD',
-  jump: 'Space',
-  dash: 'ShiftLeft',
-  slide: 'ControlLeft',
-  slam: 'KeyC',
-  arm: 'KeyF',
-  whiplash: 'KeyE',
-  variant: 'KeyR',
-  wheel: 'KeyV',
-  pause: 'Escape',
-  stats: 'Tab',
-};
-
-const QWERTY: Record<ActionName, string> = {
+// Déplacement en codes physiques (KeyboardEvent.code) : la croix WASD est à la
+// même position sur QWERTY et QWERTZ, et porte les lettres ZQSD sur AZERTY.
+export const MOVEMENT_PRESET: Record<'forward' | 'back' | 'left' | 'right', string> = {
   forward: 'KeyW',
   back: 'KeyS',
   left: 'KeyA',
   right: 'KeyD',
+};
+
+const DEFAULT_BINDINGS: Record<ActionName, string> = {
+  ...MOVEMENT_PRESET,
   jump: 'Space',
   dash: 'ShiftLeft',
   slide: 'ControlLeft',
@@ -68,7 +57,7 @@ const QWERTY: Record<ActionName, string> = {
   stats: 'Tab',
 };
 
-export function defaultSettings(layout: Layout = 'azerty'): Settings {
+export function defaultSettings(layout: Layout = 'qwerty'): Settings {
   return {
     sensitivity: 1,
     volume: 0.8,
@@ -79,7 +68,7 @@ export function defaultSettings(layout: Layout = 'azerty'): Settings {
     invertY: false,
     layout,
     showFps: false,
-    bindings: layout === 'azerty' ? { ...AZERTY } : { ...QWERTY },
+    bindings: { ...DEFAULT_BINDINGS },
   };
 }
 
@@ -93,7 +82,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const base = defaultSettings();
   if (!raw || typeof raw !== 'object') return base;
   const src = raw as Partial<Settings>;
-  const layout: Layout = src.layout === 'qwerty' ? 'qwerty' : 'azerty';
+  const layout: Layout = src.layout === 'azerty' ? 'azerty' : 'qwerty';
   const base2 = defaultSettings(layout);
   const quality: Quality =
     src.quality === 'low' || src.quality === 'high' || src.quality === 'medium' ? src.quality : 'medium';
@@ -104,6 +93,15 @@ export function normalizeSettings(raw: unknown): Settings {
       if (typeof value === 'string' && value.length > 1) bindings[key] = value;
     }
   }
+  // Ancien préréglage AZERTY : les codes KeyZ/KeyQ ne correspondaient pas aux
+  // touches Z/Q d’un clavier AZERTY et bloquaient W/A/S/D sur QWERTY/QWERTZ.
+  // On le migre une fois vers la croix WASD physique (QWERTY/QWERTZ par défaut).
+  const legacyAzerty =
+    bindings.forward === 'KeyZ' &&
+    bindings.left === 'KeyQ' &&
+    bindings.back === 'KeyS' &&
+    bindings.right === 'KeyD';
+  if (legacyAzerty) Object.assign(bindings, MOVEMENT_PRESET);
   return {
     sensitivity: clampNum(src.sensitivity, 0.2, 3, 1),
     volume: clampNum(src.volume, 0, 1, 0.8),
@@ -112,7 +110,7 @@ export function normalizeSettings(raw: unknown): Settings {
     shake: clampNum(src.shake, 0, 100, 100),
     fov: clampNum(src.fov, 70, 110, 90),
     invertY: src.invertY === true,
-    layout,
+    layout: legacyAzerty ? 'qwerty' : layout,
     showFps: src.showFps === true,
     bindings,
   };
@@ -162,8 +160,20 @@ export function actionLabel(action: ActionName): string {
   return labels[action];
 }
 
+// Lettres dont la position physique diffère sur un clavier AZERTY.
+const AZERTY_LETTERS: Record<string, string> = {
+  KeyQ: 'A',
+  KeyW: 'Z',
+  KeyA: 'Q',
+  KeyZ: 'W',
+};
+
 // Nom lisible d'un code clavier pour le panneau de commandes.
-export function keyLabel(code: string): string {
+export function keyLabel(code: string, layout: Layout = 'qwerty'): string {
+  if (layout === 'azerty') {
+    const azertyLetter = AZERTY_LETTERS[code];
+    if (azertyLetter) return azertyLetter;
+  }
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   const named: Record<string, string> = {
@@ -183,4 +193,11 @@ export function keyLabel(code: string): string {
     KeyC: 'C',
   };
   return named[code] ?? code.toUpperCase();
+}
+
+// Libellé des quatre touches de déplacement, dans l’ordre WASD/ZQSD.
+export function movementKeyLabel(bindings: Record<ActionName, string>, layout: Layout = 'qwerty'): string {
+  return [bindings.forward, bindings.left, bindings.back, bindings.right]
+    .map((code) => keyLabel(code, layout))
+    .join(' ');
 }
