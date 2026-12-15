@@ -1,0 +1,34 @@
+name: Apply controls UI patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply, commit and push the controls UI patch
+        shell: bash
+        run: |
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/controls-ui.patch
+          echo "625be587bac114266da5dd9c1e9f81ee967eccb1adf69714c403bb2ae868eb08  /tmp/controls-ui.patch" | sha256sum -c -
+          git apply --check /tmp/controls-ui.patch
+          git apply /tmp/controls-ui.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game-src/src/game/game.ts game-src/src/game/hud/hud.ts
+          if git diff --cached --quiet; then
+            echo "Patch already applied"
+            exit 0
+          fi
+          git commit -m "Show WASD labels on the ready screen and in the controls UI"
+          git push origin HEAD:main
