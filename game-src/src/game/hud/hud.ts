@@ -188,7 +188,7 @@ export class Hud {
       <div class="hud-corner hud-br">
         <div class="weapon-fam" data-weaponfam></div>
         <div class="weapon-name" data-weaponname></div>
-        <div class="weapon-desc" data-weapondesc style="font-size:8px;letter-spacing:.12em;color:#7d848a;max-width:280px"></div>
+        <div class="weapon-desc" data-weapondesc></div>
         <div class="weapon-ammo" data-ammo></div>
         <div class="weapon-cd"><i data-weaponcd></i></div>
       </div>

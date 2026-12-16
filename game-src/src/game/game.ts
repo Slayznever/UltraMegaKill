@@ -501,6 +501,7 @@ export class Game {
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
     this.post.resize(w, h);
+    this.weapons.setViewport(w, h);
     this.hud.resize();
   }
 

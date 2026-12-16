@@ -12,7 +12,8 @@ import type { Hud } from '../hud/hud';
 import type { Input } from '../engine/input';
 import type { DamageSource } from '../types';
 import { clamp, damp, rand } from '../engine/mathx';
-import { makeWeaponSprite, makeArmSprite } from '../engine/weaponSprites';
+import { makeArmSprite } from '../engine/weaponSprites';
+import { createWeaponModel, type WeaponModelRig } from '../engine/weaponModels';
 
 type FireFn = (w: Weapons) => void;
 
@@ -343,14 +344,15 @@ export class Weapons {
   private beams: { mesh: THREE.Mesh; life: number; maxLife: number }[] = [];
 
   private modelRoot: THREE.Group;
-  private models: Map<number, THREE.Group> = new Map();
-  private armMesh: THREE.Group;
-  private weaponSprite: THREE.Sprite | null = null;
-  private weaponSpriteTextures: Map<string, THREE.CanvasTexture> = new Map();
+  private models: Map<string, WeaponModelRig> = new Map();
+  private activeRig: WeaponModelRig | null = null;
   private armSprite: THREE.Sprite | null = null;
   private armSpriteTextures: Map<number, THREE.CanvasTexture> = new Map();
-  private readonly spriteHome = new THREE.Vector3(0.34, -0.41, -0.8);
-  private readonly armHome = new THREE.Vector3(0.33, -0.4, -0.8);
+  private readonly viewHome = new THREE.Vector3(0.27, -0.235, -0.58);
+  private readonly armBase = new THREE.Vector3(0.33, -0.4, -0.8);
+  private readonly armBaseScale = new THREE.Vector2(0.56, 0.42);
+  private viewScale = 1;
+  private recoilAnim = 0;
 
   private eye = new THREE.Vector3();
   private dir = new THREE.Vector3();
@@ -381,20 +383,13 @@ export class Weapons {
     this.input = input;
 
     this.modelRoot = new THREE.Group();
-    this.modelRoot.position.set(0.4, -0.28, -0.95);
-    this.modelRoot.scale.setScalar(0.62);
-    this.modelRoot.rotation.y = 0.16;
+    this.modelRoot.position.copy(this.viewHome);
     camera.add(this.modelRoot);
     if (!camera.parent) scene.add(camera);
 
-    this.armMesh = this.buildArm();
-    this.armMesh.scale.setScalar(0.62);
-    this.armMesh.position.set(0.02, -0.04, 0.02);
-    this.modelRoot.add(this.armMesh);
     this.buildModel(0);
-    this.weaponSprite = this.buildWeaponSprite();
     this.armSprite = this.buildArmSprite();
-    if (this.weaponSprite || this.armSprite) this.modelRoot.visible = false;
+    this.setViewport(16, 9);
     this.refreshViewVisibility();
 
     const geo = new THREE.IcosahedronGeometry(1, 0);
@@ -573,15 +568,15 @@ export class Weapons {
     this.armAnim = 0;
     this.punchTimer = 0;
     this.switchAnim = 0;
-    if (this.weaponSprite) {
-      this.weaponSprite.position.copy(this.spriteHome);
-      (this.weaponSprite.material as THREE.SpriteMaterial).rotation = 0;
-    }
+    this.recoilAnim = 0;
     if (this.armSprite) {
-      this.armSprite.position.copy(this.armHome);
-      this.armSprite.scale.set(0.56, 0.42, 1);
+      this.armSprite.position.copy(this.armBase);
+      this.armSprite.scale.set(this.armBaseScale.x, this.armBaseScale.y, 1);
       (this.armSprite.material as THREE.SpriteMaterial).rotation = 0;
     }
+    this.modelRoot.position.copy(this.viewHome);
+    this.modelRoot.rotation.set(0, 0.07, 0);
+    this.modelRoot.scale.setScalar(this.viewScale);
     for (const p of this.projectiles) {
       p.active = false;
       p.pos.set(0, -999, 0);
@@ -598,40 +593,6 @@ export class Weapons {
   }
 
   // ------------------------------------------------------------- VIEW MODEL
-  private weaponTexture(family: number, variant: number): THREE.CanvasTexture {
-    const key = `${family}:${variant}`;
-    const cached = this.weaponSpriteTextures.get(key);
-    if (cached) return cached;
-    const famWeapons = WEAPONS.filter((w) => w.family === family);
-    const w = famWeapons[variant] ?? famWeapons[0] ?? WEAPONS[0]!;
-    const tex = makeWeaponSprite(family, w.color, variant);
-    this.weaponSpriteTextures.set(key, tex);
-    return tex;
-  }
-
-  private buildWeaponSprite(): THREE.Sprite | null {
-    try {
-      const tex = this.weaponTexture(this.family, this.variant[this.family] ?? 0);
-      const mat = new THREE.SpriteMaterial({
-        map: tex,
-        transparent: true,
-        depthTest: false,
-        depthWrite: false,
-        alphaTest: 0.05,
-      });
-      const sprite = new THREE.Sprite(mat);
-      sprite.position.copy(this.spriteHome);
-      sprite.scale.set(0.56, 0.42, 1);
-      sprite.renderOrder = 1000;
-      sprite.frustumCulled = false;
-      this.camera.add(sprite);
-      return sprite;
-    } catch {
-      // Si le canvas échoue, le modèle low-poly reste visible en secours.
-      return null;
-    }
-  }
-
   private armTexture(arm: number): THREE.CanvasTexture {
     const idx = ((arm % ARMS.length) + ARMS.length) % ARMS.length;
     const cached = this.armSpriteTextures.get(idx);
@@ -652,8 +613,8 @@ export class Weapons {
         alphaTest: 0.05,
       });
       const sprite = new THREE.Sprite(mat);
-      sprite.position.copy(this.armHome);
-      sprite.scale.set(0.56, 0.42, 1);
+      sprite.position.copy(this.armBase);
+      sprite.scale.set(this.armBaseScale.x, this.armBaseScale.y, 1);
       sprite.renderOrder = 1001;
       sprite.frustumCulled = false;
       sprite.visible = false;
@@ -676,170 +637,48 @@ export class Weapons {
   }
 
   private refreshViewVisibility(): void {
-    if (this.weaponSprite) {
-      if (this.family === ARM_FAMILY) {
-        this.weaponSprite.visible = false;
-      } else {
-        const tex = this.weaponTexture(this.family, this.variant[this.family] ?? 0);
-        const mat = this.weaponSprite.material as THREE.SpriteMaterial;
-        if (mat.map !== tex) {
-          mat.map = tex;
-          mat.needsUpdate = true;
-        }
-        this.weaponSprite.visible = true;
-      }
-    }
     if (this.armSprite) {
       const showArm = this.family === ARM_FAMILY || this.punchTimer > 0;
       this.armSprite.visible = showArm;
       if (showArm) this.updateArmSprite();
     }
-    // Le modèle low-poly ne sert que de secours si le canvas n’est pas disponible.
-    this.modelRoot.visible = !this.weaponSprite && !this.armSprite;
+    this.modelRoot.visible = this.family !== ARM_FAMILY;
+    if (this.activeRig) this.activeRig.root.visible = this.modelRoot.visible;
   }
 
-  private updateWeaponSprite(): void {
-    if (!this.weaponSprite) return;
-    if (this.family === ARM_FAMILY) {
-      this.weaponSprite.visible = false;
-      return;
+  // Adapte la taille et la position de l’arme au format de l’écran.
+  setViewport(width: number, height: number): void {
+    const aspect = width / Math.max(1, height);
+    const narrow = clamp((1.3 - aspect) / 0.68, 0, 1);
+    const ultrawide = aspect > 1.9 ? 1 + Math.min(0.08, (aspect - 1.9) * 0.12) : 1;
+    this.viewScale = (1 - narrow * 0.24) * ultrawide;
+    this.viewHome.set(0.27 - narrow * 0.09, -0.21 + narrow * 0.02, -0.58 + narrow * 0.035);
+    this.armBase.set(0.9 - narrow * 0.68, -0.46 + narrow * 0.04, -0.8);
+    const armFit = clamp(aspect / 1.78, 0.3, 1.12);
+    this.armBaseScale.set(0.9 * armFit, 0.675 * armFit);
+    this.modelRoot.position.copy(this.viewHome);
+    this.modelRoot.scale.setScalar(this.viewScale);
+    if (this.armSprite && this.punchTimer <= 0 && this.switchAnim <= 0) {
+      this.armSprite.position.copy(this.armBase);
+      this.armSprite.scale.set(this.armBaseScale.x, this.armBaseScale.y, 1);
     }
-    const variant = this.variant[this.family] ?? 0;
-    const tex = this.weaponTexture(this.family, variant);
-    const mat = this.weaponSprite.material as THREE.SpriteMaterial;
-    if (mat.map !== tex) {
-      mat.map = tex;
-      mat.needsUpdate = true;
-    }
-    this.weaponSprite.visible = true;
-  }
-
-  private buildArm(): THREE.Group {
-    const g = new THREE.Group();
-    const metal = new THREE.MeshLambertMaterial({ color: 0x5a6068, flatShading: true });
-    const dark = new THREE.MeshLambertMaterial({ color: 0x2e3238, flatShading: true });
-    const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.26), metal);
-    forearm.position.set(0.1, -0.22, 0.14);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.12), dark);
-    hand.position.set(0.07, -0.12, 0.06);
-    const fingerA = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.1), metal);
-    fingerA.position.set(0.03, -0.09, -0.02);
-    const fingerB = fingerA.clone();
-    fingerB.position.x = 0.08;
-    g.add(forearm, hand, fingerA, fingerB);
-    return g;
-  }
-
-  private mat(color: number): THREE.MeshLambertMaterial {
-    // Légère émission : le modèle reste lisible même dans une salle sombre.
-    return new THREE.MeshLambertMaterial({ color, emissive: 0x0b0d10, flatShading: true });
   }
 
   private buildModel(family: number): void {
     if (family < 0 || family > 4) return;
-    let model = this.models.get(family);
-    if (!model) {
-      model = new THREE.Group();
+    const variant = this.variant[family] ?? 0;
+    const key = `${family}:${variant}`;
+    let rig = this.models.get(key);
+    if (!rig) {
       const famWeapons = WEAPONS.filter((w) => w.family === family);
-      const idx = famWeapons[this.variant[family] ?? 0] ?? famWeapons[0];
-      const accent = idx ? idx.color : 0x888888;
-      const dark = this.mat(0x4c525a);
-      const metal = this.mat(0x8a929a);
-      const accentMat = this.mat(accent);
-      switch (family) {
-        case 0: {
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.52, 6), metal);
-          barrel.rotation.x = Math.PI / 2;
-          barrel.position.set(0, 0.04, -0.26);
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.28), dark);
-          body.position.set(0, 0.02, 0.02);
-          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.1, 6), accentMat);
-          cyl.rotation.x = Math.PI / 2;
-          cyl.position.set(0, 0.04, 0.02);
-          const grip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.26, 0.12), dark);
-          grip.position.set(0, -0.16, 0.15);
-          grip.rotation.x = 0.3;
-          const sight = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.035, 0.04), accentMat);
-          sight.position.set(0, 0.13, -0.4);
-          model.add(barrel, body, cyl, grip, sight);
-          break;
-        }
-        case 1: {
-          const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.72, 6), metal);
-          b1.rotation.x = Math.PI / 2;
-          b1.position.set(-0.03, 0.04, -0.34);
-          const b2 = b1.clone();
-          b2.position.x = 0.05;
-          const stock = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.15, 0.26), dark);
-          stock.position.set(0, 0.01, 0.08);
-          const pump = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.09, 0.2), accentMat);
-          pump.position.set(0, -0.02, -0.28);
-          const grip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.1), dark);
-          grip.position.set(0, -0.14, 0.18);
-          grip.rotation.x = 0.3;
-          model.add(b1, b2, stock, pump, grip);
-          break;
-        }
-        case 2: {
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.34), dark);
-          body.position.set(0, 0.02, 0.02);
-          for (let i = -1; i <= 1; i++) {
-            const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 5), accentMat);
-            b.rotation.x = Math.PI / 2;
-            b.position.set(i * 0.045, 0.03, -0.26);
-            model.add(b);
-          }
-          const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 8), metal);
-          drum.rotation.z = Math.PI / 2;
-          drum.position.set(0, -0.09, 0.02);
-          model.add(body, drum);
-          break;
-        }
-        case 3: {
-          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.62, 8), metal);
-          tube.rotation.x = Math.PI / 2;
-          tube.position.set(0, 0.02, -0.22);
-          for (let i = 0; i < 3; i++) {
-            const coil = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.017, 5, 10), accentMat);
-            coil.position.set(0, 0.02, -0.1 - i * 0.14);
-          }
-          const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.22), dark);
-          stock.position.set(0, 0, 0.18);
-          model.add(tube, stock);
-          for (let i = 0; i < 3; i++) {
-            const coil = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 5, 10), accentMat);
-            coil.position.set(0, 0.02, -0.05 - i * 0.15);
-            model.add(coil);
-          }
-          break;
-        }
-        case 4: {
-          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.56, 8), metal);
-          tube.rotation.x = Math.PI / 2;
-          tube.position.set(0, 0.02, -0.2);
-          const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.12, 8), accentMat);
-          mouth.rotation.x = Math.PI / 2;
-          mouth.position.set(0, 0.02, -0.5);
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.3), dark);
-          body.position.set(0, 0.01, 0.14);
-          model.add(tube, mouth, body);
-          break;
-        }
-      }
-      model.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.frustumCulled = false;
-        }
-      });
-      this.models.set(family, model);
-      this.modelRoot.add(model);
+      const w = famWeapons[variant] ?? famWeapons[0] ?? WEAPONS[0]!;
+      rig = createWeaponModel(family, variant, w.color);
+      this.models.set(key, rig);
+      this.modelRoot.add(rig.root);
     }
-    // Un seul modèle visible.
-    for (const [fam, m] of this.models) m.visible = fam === family;
-    this.armMesh.visible = true;
-    this.updateWeaponSprite();
-    this.modelRoot.visible = !this.weaponSprite;
-    void model;
+    for (const [k, m] of this.models) m.root.visible = k === key;
+    this.activeRig = rig;
+    this.refreshViewVisibility();
   }
 
   // ---------------------------------------------------------------- UPDATE
@@ -851,6 +690,7 @@ export class Weapons {
     this.armAnim = Math.max(0, this.armAnim - dt * 6);
     this.punchTimer = Math.max(0, this.punchTimer - dt);
     this.switchAnim = Math.max(0, this.switchAnim - dt * 5);
+    this.recoilAnim = Math.max(0, this.recoilAnim - dt * 8.5);
     this.coinChainTimer = Math.max(0, this.coinChainTimer - dt);
     if (this.coinChainTimer <= 0) this.coinChain = 0;
     if (this.family === 3) this.railCharge = Math.min(RAIL_CHARGE_TIME, this.railCharge + dt);
@@ -905,6 +745,7 @@ export class Weapons {
     if (isAlt) {
       if (this.altTimer > 0) return;
       this.altTimer = w.altCooldown;
+      this.recoilAnim = Math.min(1.5, this.recoilAnim + 0.35);
       w.alt(this);
       return;
     }
@@ -917,6 +758,8 @@ export class Weapons {
       }
     }
     this.fireTimer = w.cooldown;
+    const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35];
+    this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
     w.fire(this);
   }
 
@@ -936,46 +779,56 @@ export class Weapons {
     const sway = Math.sin(this.time * 2.2) * 0.008 + this.player.speed * 0.0015;
     const bob = Math.sin(this.time * 4.4) * 0.006 * this.player.speed * 0.08;
     const kick = this.player.kickback;
-    const switchOffset = this.switchAnim * 0.35;
+    const gunKick = Math.min(1.5, this.recoilAnim + kick * 2.4);
+    const switchOffset = this.switchAnim * 0.4;
     const punch = this.punchThrust();
     const isArmMode = this.family === ARM_FAMILY;
-    if (this.weaponSprite) {
-      this.weaponSprite.position.x = damp(this.weaponSprite.position.x, this.spriteHome.x + sway, 10, dt);
-      this.weaponSprite.position.y = damp(
-        this.weaponSprite.position.y,
-        this.spriteHome.y + bob - switchOffset - punch * (isArmMode ? 0 : 0.2),
+
+    if (!isArmMode) {
+      // Arme 3D : ballant, recul, relevé du canon et sortie lors du changement.
+      const tx = this.viewHome.x + sway;
+      const ty = this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42;
+      const tz = this.viewHome.z + gunKick * 0.085 + punch * 0.08;
+      this.modelRoot.position.x = damp(this.modelRoot.position.x, tx, 16, dt);
+      this.modelRoot.position.y = damp(this.modelRoot.position.y, ty, 16, dt);
+      this.modelRoot.position.z = damp(this.modelRoot.position.z, tz, 22, dt);
+      this.modelRoot.rotation.x = damp(
+        this.modelRoot.rotation.x,
+        gunKick * 0.085 - switchOffset * 0.55 + punch * 0.28,
+        16,
+        dt,
+      );
+      this.modelRoot.rotation.y = damp(this.modelRoot.rotation.y, 0.075 - sway * 1.6 - punch * 0.12, 14, dt);
+      this.modelRoot.rotation.z = damp(
+        this.modelRoot.rotation.z,
+        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.02 + punch * 0.1,
         14,
         dt,
       );
-      this.weaponSprite.position.z = damp(this.weaponSprite.position.z, this.spriteHome.z + kick, 18, dt);
-      const mat = this.weaponSprite.material as THREE.SpriteMaterial;
-      mat.rotation = damp(mat.rotation, -sway * 0.8 + punch * 0.16, 12, dt);
+      this.modelRoot.scale.setScalar(damp(this.modelRoot.scale.x, this.viewScale, 12, dt));
+      this.activeRig?.update({
+        time: this.time,
+        dt,
+        recoil: this.recoilAnim,
+        heat: clamp(this.heat / 100, 0, 1),
+        charge: clamp(this.railCharge / RAIL_CHARGE_TIME, 0, 1),
+      });
     }
+
     if (this.armSprite) {
       // Le bras sort du coin inférieur droit et vient frapper au centre de l’écran.
-      const tx = this.armHome.x + sway * 0.7 - punch * (isArmMode ? 0.31 : 0.25);
-      const ty = this.armHome.y + bob * 0.8 - switchOffset * 0.6 + punch * 0.1;
-      const tz = this.armHome.z + kick + punch * 0.3;
+      const tx = this.armBase.x + sway * 0.7 - punch * (isArmMode ? 0.26 : 0.21);
+      const ty = this.armBase.y + bob * 0.8 - switchOffset * 0.55 + punch * 0.1;
+      const tz = this.armBase.z + kick + punch * 0.3;
       this.armSprite.position.x = damp(this.armSprite.position.x, tx, 26, dt);
       this.armSprite.position.y = damp(this.armSprite.position.y, ty, 26, dt);
       this.armSprite.position.z = damp(this.armSprite.position.z, tz, 30, dt);
       const sc = 1 + punch * 0.12;
-      this.armSprite.scale.set(0.56 * sc, 0.42 * sc, 1);
+      this.armSprite.scale.set(this.armBaseScale.x * sc, this.armBaseScale.y * sc, 1);
       const armMat = this.armSprite.material as THREE.SpriteMaterial;
       armMat.rotation = damp(armMat.rotation, -sway * 0.7 + punch * 0.16, 18, dt);
       this.armSprite.visible = isArmMode || this.punchTimer > 0;
     }
-    const familyModel = this.models.get(this.family);
-    if (familyModel && !this.weaponSprite) {
-      this.modelRoot.position.x = damp(this.modelRoot.position.x, 0.4 + sway, 10, dt);
-      this.modelRoot.position.y = damp(this.modelRoot.position.y, -0.28 + bob - switchOffset, 12, dt);
-      this.modelRoot.position.z = damp(this.modelRoot.position.z, -0.95 + kick, 18, dt);
-      familyModel.rotation.x = damp(familyModel.rotation.x, kick * 1.5, 14, dt);
-      familyModel.rotation.z = damp(familyModel.rotation.z, -sway * 2, 10, dt);
-    }
-    // Le bras low-poly accompagne le recul (modèle de secours).
-    this.armMesh.position.z = -kick * 1.4;
-    this.armMesh.rotation.x = -this.armAnim * 0.9;
   }
 
   // -------------------------------------------------------------- TIR DE BASE
@@ -1893,20 +1746,25 @@ freezeRocket(): void {
 
   dispose(): void {
     this.camera.remove(this.modelRoot);
-    if (this.weaponSprite) {
-      this.camera.remove(this.weaponSprite);
-      (this.weaponSprite.material as THREE.SpriteMaterial).dispose();
-      this.weaponSprite = null;
-    }
     if (this.armSprite) {
       this.camera.remove(this.armSprite);
       (this.armSprite.material as THREE.SpriteMaterial).dispose();
       this.armSprite = null;
     }
-    for (const tex of this.weaponSpriteTextures.values()) tex.dispose();
-    this.weaponSpriteTextures.clear();
     for (const tex of this.armSpriteTextures.values()) tex.dispose();
     this.armSpriteTextures.clear();
+    for (const rig of this.models.values()) {
+      rig.root.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry.dispose();
+          const mat = obj.material;
+          if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+          else mat.dispose();
+        }
+      });
+    }
+    this.models.clear();
+    this.activeRig = null;
     this.scene.remove(this.projMesh);
     this.projMesh.geometry.dispose();
     (this.projMesh.material as THREE.Material).dispose();
@@ -1926,25 +1784,6 @@ freezeRocket(): void {
       b.mesh.geometry.dispose();
       (b.mesh.material as THREE.Material).dispose();
     }
-    for (const m of this.models.values()) {
-      m.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry.dispose();
-          const mat = obj.material;
-          if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
-          else mat.dispose();
-        }
-      });
-    }
-    this.models.clear();
-    this.armMesh.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        obj.geometry.dispose();
-        const mat = obj.material;
-        if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
-        else mat.dispose();
-      }
-    });
   }
 }
 

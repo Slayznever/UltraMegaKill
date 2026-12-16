@@ -335,6 +335,7 @@ button {
   position: relative;
   width: 100%;
   height: calc(100vh - 48px);
+  height: calc(100dvh - 48px);
   margin-top: 48px;
   background: #000;
 }
@@ -342,6 +343,8 @@ button {
 @media (max-width: 720px) {
   .game-shell {
     height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    margin-top: 0;
   }
 }
 
@@ -474,10 +477,10 @@ canvas.world {
 
 .hud-corner {
   position: absolute;
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: clamp(8px, 1.05vw, 10px);
+  letter-spacing: clamp(0.08em, 0.13vw, 0.16em);
   color: #9aa2a9;
-  line-height: 1.7;
+  line-height: 1.6;
   text-shadow: 0 0 6px #000;
 }
 
@@ -487,50 +490,53 @@ canvas.world {
 }
 
 .hud-tl {
-  top: 16px;
-  left: 18px;
+  top: clamp(10px, 1.6vw, 16px);
+  left: clamp(10px, 1.6vw, 18px);
 }
 
 .hud-bl {
-  bottom: 18px;
-  left: 18px;
+  bottom: calc(clamp(10px, 1.6vh, 18px) + env(safe-area-inset-bottom, 0px));
+  left: clamp(10px, 1.6vw, 18px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(340px, 42vw);
+  gap: clamp(4px, 0.8vh, 8px);
+  width: min(340px, 43vw);
 }
 
 .hud-br {
-  bottom: 18px;
-  right: 18px;
+  bottom: calc(clamp(10px, 1.6vh, 18px) + env(safe-area-inset-bottom, 0px));
+  right: clamp(10px, 1.6vw, 18px);
   text-align: right;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: clamp(3px, 0.6vh, 5px);
+  max-width: min(42vw, 320px);
 }
 
 .hp-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(4px, 0.7vw, 8px);
 }
 
 .hp-label {
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: clamp(7px, 0.85vw, 9px);
+  letter-spacing: clamp(0.1em, 0.16vw, 0.2em);
   color: #c8c2ba;
-  width: 58px;
+  width: clamp(38px, 5.8vw, 58px);
+  flex: 0 0 auto;
 }
 
 .hp-bar {
   display: flex;
   gap: 2px;
   flex: 1;
+  min-width: 0;
 }
 
 .hp-seg {
-  height: 13px;
+  height: clamp(9px, 1.4vh, 13px);
   flex: 1;
   background: #191b1f;
   transform: skewX(-16deg);
@@ -550,23 +556,26 @@ canvas.world {
 }
 
 .hp-num {
-  font-size: 11px;
-  width: 34px;
+  font-size: clamp(9px, 1vw, 11px);
+  width: clamp(24px, 3vw, 34px);
   text-align: right;
   color: #fff;
+  flex: 0 0 auto;
 }
 
 .dash-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(4px, 0.7vw, 8px);
+  min-width: 0;
 }
 
 .dash-label {
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: clamp(7px, 0.85vw, 9px);
+  letter-spacing: clamp(0.1em, 0.16vw, 0.2em);
   color: #c8c2ba;
-  width: 58px;
+  width: clamp(38px, 5.8vw, 58px);
+  flex: 0 0 auto;
 }
 
 .dash-pips {
@@ -592,16 +601,24 @@ canvas.world {
 }
 
 .weapon-name {
-  font-size: 13px;
-  letter-spacing: 0.14em;
+  font-size: clamp(11px, 1.25vw, 13px);
+  letter-spacing: clamp(0.08em, 0.14vw, 0.14em);
   color: #fff;
   font-weight: 700;
 }
 
 .weapon-fam {
-  font-size: 9px;
-  letter-spacing: 0.24em;
+  font-size: clamp(8px, 0.85vw, 9px);
+  letter-spacing: clamp(0.12em, 0.22vw, 0.24em);
   color: #8d949b;
+}
+
+.weapon-desc {
+  font-size: clamp(7px, 0.8vw, 8px);
+  letter-spacing: 0.12em;
+  color: #7d848a;
+  max-width: min(280px, 40vw);
+  line-height: 1.45;
 }
 
 .weapon-fam.active {
@@ -628,7 +645,7 @@ canvas.world {
 }
 
 .weapon-cd {
-  width: 54px;
+  width: clamp(40px, 4.6vw, 54px);
   height: 4px;
   background: #1a1c20;
   border: 1px solid #2a2e34;
@@ -696,16 +713,16 @@ canvas.world {
 /* Rang de style */
 .rank-wrap {
   position: absolute;
-  right: 26px;
+  right: clamp(10px, 1.8vw, 26px);
   top: 50%;
   transform: translateY(-50%);
   text-align: right;
-  width: 340px;
+  width: clamp(170px, 25vw, 340px);
   pointer-events: none;
 }
 
 .rank-text {
-  font-size: clamp(30px, 4.4vw, 54px);
+  font-size: clamp(22px, 4.4vw, 54px);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 0.9;
@@ -761,9 +778,11 @@ canvas.world {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%) scale(0.96);
-  width: 360px;
-  padding: 14px 16px;
-  background: rgba(5, 6, 9, 0.86);
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: clamp(10px, 1.8vh, 14px) clamp(10px, 2vw, 16px);
+  background: rgba(5, 6, 9, 0.9);
   border: 1px solid #3a2a2c;
   opacity: 0;
   pointer-events: none;
@@ -776,10 +795,10 @@ canvas.world {
 }
 
 .wheel-title {
-  font-size: 9px;
-  letter-spacing: 0.34em;
+  font-size: clamp(8px, 0.9vw, 9px);
+  letter-spacing: clamp(0.18em, 0.3vw, 0.34em);
   color: #8b7a72;
-  margin-bottom: 8px;
+  margin-bottom: clamp(4px, 1vh, 8px);
 }
 
 .wheel-items {
@@ -789,10 +808,10 @@ canvas.world {
 }
 
 .wheel-items span {
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-size: clamp(9px, 1.1vw, 11px);
+  letter-spacing: clamp(0.08em, 0.16vw, 0.18em);
   color: #6f767c;
-  padding: 3px 6px;
+  padding: clamp(2px, 0.5vh, 3px) 6px;
   border-left: 2px solid transparent;
 }
 
@@ -803,9 +822,10 @@ canvas.world {
 }
 
 .wheel-hint {
-  margin-top: 9px;
-  font-size: 8px;
-  letter-spacing: 0.16em;
+  margin-top: clamp(5px, 1vh, 9px);
+  font-size: clamp(7px, 0.8vw, 8px);
+  letter-spacing: 0.12em;
+  line-height: 1.5;
   color: #5c6368;
 }
 
@@ -917,13 +937,15 @@ canvas.world {
 
 .hud-objective {
   position: absolute;
-  top: 18px;
+  top: clamp(10px, 1.6vw, 18px);
   left: 50%;
   transform: translateX(-50%);
-  font-size: 10px;
-  letter-spacing: 0.26em;
+  max-width: 46vw;
+  font-size: clamp(8px, 0.95vw, 10px);
+  letter-spacing: clamp(0.1em, 0.22vw, 0.26em);
   color: #b7aea4;
   text-align: center;
+  line-height: 1.45;
   text-shadow: 0 0 6px #000;
 }
 
@@ -934,13 +956,14 @@ canvas.world {
 .hud-tutorial {
   position: absolute;
   left: 50%;
-  bottom: 56px;
+  bottom: clamp(52px, 8vh, 70px);
   transform: translateX(-50%);
   display: flex;
-  gap: 8px;
+  gap: clamp(4px, 0.55vw, 8px);
   flex-wrap: wrap;
   justify-content: center;
-  max-width: 68vw;
+  width: max-content;
+  max-width: min(74vw, 760px);
   opacity: 0;
   transition: opacity 0.4s linear;
 }
@@ -952,22 +975,22 @@ canvas.world {
 .tut {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  gap: clamp(3px, 0.4vw, 5px);
+  font-size: clamp(7px, 0.75vw, 8px);
+  letter-spacing: 0.08em;
   color: #c7c0b7;
   background: rgba(5, 6, 9, 0.62);
   border: 1px solid #262a30;
-  padding: 3px 6px;
+  padding: 2px clamp(4px, 0.5vw, 6px);
 }
 
 .tut kbd {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: clamp(8px, 0.9vw, 10px);
   color: #fff;
   background: #23262b;
   border: 1px solid #3c4249;
-  padding: 1px 5px;
+  padding: 1px clamp(3px, 0.4vw, 5px);
 }
 
 .hud-death {
@@ -1023,10 +1046,13 @@ canvas.world {
 .hud-hint {
   position: absolute;
   left: 50%;
-  bottom: 26px;
+  bottom: calc(clamp(10px, 1.6vh, 26px) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  font-size: 9px;
-  letter-spacing: 0.24em;
+  max-width: 36vw;
+  font-size: clamp(8px, 0.85vw, 9px);
+  letter-spacing: clamp(0.1em, 0.2vw, 0.24em);
+  line-height: 1.4;
+  text-align: center;
   color: #6f767c;
 }
 
@@ -1036,7 +1062,7 @@ canvas.world {
   inset: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   background:
     linear-gradient(180deg, rgba(4, 5, 8, 0.93), rgba(10, 4, 5, 0.96)),
@@ -1044,7 +1070,7 @@ canvas.world {
   pointer-events: auto;
   text-transform: uppercase;
   overflow: auto;
-  padding: 70px 20px 24px;
+  padding: clamp(16px, 7vh, 70px) clamp(12px, 4vw, 24px) 24px;
 }
 
 .menu-layer.hidden {
@@ -1053,6 +1079,7 @@ canvas.world {
 
 .menu {
   width: min(860px, 100%);
+  margin: auto;
 }
 
 .menu h2 {
@@ -1147,8 +1174,13 @@ canvas.world {
 .menu-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 22px;
+  gap: clamp(6px, 1vw, 10px);
+  margin-top: clamp(12px, 2.4vh, 22px);
+}
+
+.menu-actions .btn {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .menu-note {
@@ -1201,15 +1233,16 @@ canvas.world {
     radial-gradient(60% 60% at 50% 0%, rgba(90, 8, 10, 0.35), transparent 70%),
     rgba(4, 4, 6, 0.97);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 80px 20px 30px;
+  padding: clamp(16px, 6vh, 80px) clamp(12px, 4vw, 20px) 24px;
   overflow: auto;
   text-transform: uppercase;
 }
 
 .end-inner {
   width: min(780px, 100%);
+  margin: auto;
 }
 
 .end-kicker {
@@ -1330,9 +1363,293 @@ canvas.world {
 @media (max-width: 900px) {
   .rank-wrap {
     right: 12px;
-    width: 220px;
+    width: clamp(150px, 24vw, 220px);
   }
   .hud-tl {
     font-size: 9px;
+  }
+}
+
+/* Écrans étroits ou en portrait : le HUD s’empile sans se chevaucher. */
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .hud-tl {
+    top: 10px;
+    left: 10px;
+    max-width: 46vw;
+    font-size: 8px;
+    letter-spacing: 0.07em;
+    line-height: 1.45;
+  }
+  .hud-objective {
+    top: 10px;
+    left: auto;
+    right: 10px;
+    transform: none;
+    max-width: 49vw;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    text-align: right;
+  }
+  .boss-bar {
+    top: 54px;
+    width: 72vw;
+  }
+  .rank-wrap {
+    top: 35%;
+    right: 10px;
+    width: min(42vw, 230px);
+  }
+  .rank-text {
+    font-size: clamp(20px, 5.4vw, 38px);
+  }
+  .hud-bl {
+    left: 10px;
+    width: min(300px, 48vw);
+  }
+  .hud-br {
+    right: 10px;
+    max-width: 46vw;
+  }
+  .weapon-desc {
+    max-width: 43vw;
+    font-size: 7px;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+  }
+  .weapon-ammo {
+    gap: 4px;
+  }
+  .ammo-dot {
+    width: 7px;
+    height: 7px;
+  }
+  .hud-hint {
+    bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    max-width: 88vw;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
+  .hud-tutorial {
+    bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 20px);
+    gap: 4px;
+  }
+  .hud-tutorial .tut {
+    font-size: 7px;
+    padding: 2px 4px;
+    letter-spacing: 0.05em;
+  }
+  .hud-tutorial .tut kbd {
+    font-size: 8px;
+    padding: 1px 3px;
+  }
+  .hud-dialog {
+    top: 24%;
+    width: 90vw;
+    font-size: clamp(14px, 3.2vw, 22px);
+  }
+  .weapon-wheel {
+    width: min(360px, calc(100vw - 20px));
+    max-height: calc(100dvh - 20px);
+  }
+  .menu-layer {
+    padding: 16px 12px 20px;
+  }
+  .menu h2 {
+    font-size: clamp(24px, 6.5vw, 36px);
+  }
+  .menu .menu-sub {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    margin-bottom: 14px;
+  }
+  .menu-tabs {
+    margin-bottom: 12px;
+  }
+  .menu-tab {
+    padding: 8px 10px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .menu-row {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 8px 0;
+  }
+  .menu-row label {
+    width: 100%;
+  }
+  .menu-row select {
+    max-width: none;
+  }
+  .bind-grid {
+    grid-template-columns: 1fr;
+  }
+  .end-grade {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+  .end-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .nav {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .nav-brand {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  .nav-link {
+    padding: 5px 6px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .weapon-desc {
+    display: none;
+  }
+  .hud-bl {
+    width: 47vw;
+  }
+  .hud-br {
+    max-width: 45vw;
+  }
+  .bind-key {
+    min-width: 64px;
+  }
+  .end-stat b {
+    font-size: 16px;
+  }
+}
+
+/* Écrans bas (téléphones en paysage, petites fenêtres). */
+@media (max-height: 520px) {
+  .hud-tl {
+    top: 8px;
+    left: 10px;
+    font-size: 8px;
+    line-height: 1.35;
+  }
+  .hud-objective {
+    top: 8px;
+    font-size: 8px;
+    max-width: 44vw;
+  }
+  .hud-bl {
+    bottom: 8px;
+    left: 10px;
+    gap: 3px;
+    width: min(300px, 42vw);
+  }
+  .hud-br {
+    bottom: 8px;
+    right: 10px;
+    max-width: 40vw;
+  }
+  .hp-seg {
+    height: 9px;
+  }
+  .rank-wrap {
+    top: 42%;
+    right: 10px;
+    width: clamp(140px, 21vw, 210px);
+  }
+  .rank-text {
+    font-size: clamp(18px, 7vh, 34px);
+  }
+  .rank-sub {
+    margin-top: 4px;
+  }
+  .style-bar {
+    margin-top: 4px;
+  }
+  .hud-tutorial {
+    bottom: 42px;
+    max-width: 76vw;
+    gap: 3px;
+  }
+  .hud-tutorial .tut {
+    font-size: 6px;
+    padding: 1px 4px;
+  }
+  .hud-tutorial .tut kbd {
+    font-size: 8px;
+  }
+  .hud-hint {
+    bottom: 8px;
+    max-width: 34vw;
+    font-size: 8px;
+  }
+  .weapon-desc {
+    display: none;
+  }
+  .boss-bar {
+    top: 8px;
+    width: 46vw;
+  }
+  .boss-name {
+    margin-bottom: 2px;
+  }
+  .weapon-wheel {
+    padding: 8px 12px;
+  }
+  .wheel-items {
+    gap: 0;
+  }
+  .wheel-items span {
+    padding: 2px 6px;
+  }
+  .menu-layer {
+    padding: 10px 12px 14px;
+  }
+  .menu h2 {
+    font-size: clamp(20px, 6vh, 30px);
+  }
+  .menu .menu-sub {
+    margin-bottom: 8px;
+  }
+  .menu-tabs {
+    margin-bottom: 8px;
+  }
+  .menu-tab {
+    padding: 6px 10px;
+  }
+  .btn {
+    padding: 9px 14px;
+    font-size: 11px;
+  }
+  .menu-note {
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .end-screen {
+    padding: 10px 12px 14px;
+  }
+  .end-title {
+    margin-bottom: 10px;
+  }
+  .end-grade {
+    padding: 10px 0;
+    margin-bottom: 10px;
+  }
+  .end-letter {
+    font-size: clamp(40px, 11vh, 70px);
+  }
+  .end-grid {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-height: 520px) and (max-aspect-ratio: 5/4) {
+  .hud-tutorial {
+    bottom: 98px;
+    max-width: calc(100vw - 24px);
+  }
+  .hud-hint {
+    bottom: 80px;
+    max-width: 86vw;
   }
 }
