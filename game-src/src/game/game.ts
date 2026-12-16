@@ -315,7 +315,8 @@ export class Game {
         <p class="menu-note" style="max-width:560px;line-height:1.9">
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir le portail.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
-          <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
+          <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
+          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">X</b> changer de bras · <b style="color:#d8d2c8">R</b> variante<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
         </p>
       </div>
@@ -792,7 +793,7 @@ export class Game {
         this.hud.showWheel(true, this.weapons.family);
       }
       if (this.input.wheel !== 0) {
-        const next = (this.weapons.family + (this.input.wheel > 0 ? 1 : 4)) % 5;
+        const next = (this.weapons.family + (this.input.wheel > 0 ? 1 : 5)) % 6;
         this.weapons.setFamily(next);
         this.hud.showWheel(true, next);
       }

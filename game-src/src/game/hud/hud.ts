@@ -196,15 +196,16 @@ export class Hud {
         <span class="ch-t"></span><span class="ch-b"></span><span class="ch-l"></span><span class="ch-r"></span><span class="ch-dot"></span>
       </div>
       <div class="weapon-wheel" data-wheel>
-        <div class="wheel-title">ARMES</div>
+        <div class="wheel-title">ARMES &amp; BRAS</div>
         <div class="wheel-items">
-          <span data-wheel-item="0">REVOLVER</span>
-          <span data-wheel-item="1">SHOTGUN</span>
-          <span data-wheel-item="2">NAILGUN</span>
-          <span data-wheel-item="3">RAILCANNON</span>
-          <span data-wheel-item="4">ROCKET</span>
+          <span data-wheel-item="0">1 · REVOLVER</span>
+          <span data-wheel-item="1">2 · SHOTGUN</span>
+          <span data-wheel-item="2">3 · NAILGUN</span>
+          <span data-wheel-item="3">4 · RAILCANNON</span>
+          <span data-wheel-item="4">5 · ROCKET</span>
+          <span data-wheel-item="5">6 · BRAS — POING</span>
         </div>
-        <div class="wheel-hint">MOLETTE POUR TOURNER · RELÂCHE POUR ÉQUIPER</div>
+        <div class="wheel-hint">MOLETTE POUR TOURNER · 1-5 ARMES · 6 BRAS · X CHANGER DE BRAS</div>
       </div>
       <div class="hud-dialog" data-dialog></div>
       <div class="hud-tutorial" data-tutorial></div>
@@ -296,7 +297,8 @@ export class Hud {
       [keyLabel(b.slam, layout), 'SLAM'],
       [keyLabel(b.arm, layout), 'POING / PARRY'],
       [keyLabel(b.whiplash, layout), 'WHIPLASH'],
-      ['X', 'CHANGER DE BRAS'],
+      ['6', 'BRAS / POING'],
+      ['X', 'BRAS SUIVANT'],
       ['1-5', 'ARMES'],
       [keyLabel(b.variant, layout), 'VARIANTE'],
       [keyLabel(b.wheel, layout) + ' MAINT.', 'ROUE'],
@@ -501,7 +503,8 @@ export class Hud {
             )
             .join('')}
         </div>
-        <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir · CLIC DROIT = tir alternatif · MOLETTE = variante d’arme.<br>
+        <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = variante d’arme.<br>
+        1-5 = armes · 6 = bras (poing) · X = changer de bras · F = frapper ou parry · E = whiplash.<br>
         Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause.</p>
       `;
     } else {
@@ -742,8 +745,9 @@ export class Hud {
       this.lastState.armName = state.armName;
       this.armEl.textContent = state.armName;
     }
+    this.armEl.classList.toggle('active', state.weapon.familyName === 'BRAS');
     const ammoRatio = state.weapon.familyName === 'RAILCANNON' ? state.weapon.rail : state.weapon.ammo;
-    const dots = state.weapon.familyName === 'RAILCANNON' ? 1 : 5;
+    const dots = state.weapon.familyName === 'RAILCANNON' || state.weapon.familyName === 'BRAS' ? 1 : 5;
     const fullDots = Math.ceil(ammoRatio * dots);
     let ammoHtml = '';
     for (let i = 0; i < dots; i++) ammoHtml += `<span class="ammo-dot ${i < fullDots ? 'full' : ''}"></span>`;

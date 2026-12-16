@@ -12,7 +12,7 @@ import type { Hud } from '../hud/hud';
 import type { Input } from '../engine/input';
 import type { DamageSource } from '../types';
 import { clamp, damp, rand } from '../engine/mathx';
-import { makeWeaponSprite } from '../engine/weaponSprites';
+import { makeWeaponSprite, makeArmSprite } from '../engine/weaponSprites';
 
 type FireFn = (w: Weapons) => void;
 
@@ -65,6 +65,36 @@ interface FireZone {
 }
 
 const RAIL_CHARGE_TIME = 16;
+const ARM_FAMILY = 5;
+const PUNCH_TIME = 0.34;
+
+interface ArmInfo {
+  name: string;
+  color: number;
+  cooldown: number;
+  desc: string;
+}
+
+const ARMS: ArmInfo[] = [
+  {
+    name: 'FEEDBACKER',
+    color: 0xe33a32,
+    cooldown: 0.36,
+    desc: 'POING RAPIDE ET PRÉCIS. TOUCHE UN ENNEMI POUR TE SOIGNER. PARRY LES ATTAQUES AU CONTACT.',
+  },
+  {
+    name: 'KNUCKLEBLASTER',
+    color: 0xff9a26,
+    cooldown: 0.85,
+    desc: 'POING LOURD. GROS DÉGÂTS, FORTE POUSSÉE. ÉBRÈCHE AUSSI LES BARILS ET LES GRILLES.',
+  },
+  {
+    name: 'WHIPLASH',
+    color: 0x4fd8ff,
+    cooldown: 0.42,
+    desc: 'POING + GRAPPIN. VISE UN ENNEMI OU UN MUR POUR T’Y TIRER, SINON FRAPPE.',
+  },
+];
 
 const WEAPONS: Weapon[] = [
   // ------------------------------------------------------------- REVOLVER
@@ -280,7 +310,7 @@ export class Weapons {
   family = 0;
   variant = [0, 0, 0, 0, 0];
   arm = 0;
-  familyNames = ['REVOLVER', 'SHOTGUN', 'NAILGUN', 'RAILCANNON', 'ROCKET LAUNCHER'];
+  familyNames = ['REVOLVER', 'SHOTGUN', 'NAILGUN', 'RAILCANNON', 'ROCKET LAUNCHER', 'BRAS'];
 
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
@@ -300,7 +330,9 @@ export class Weapons {
   private coinChain = 0;
   private coinChainTimer = 0;
   private armCooldown = 0;
+  private armCooldownMax = ARMS[0]!.cooldown;
   private armAnim = 0;
+  private punchTimer = 0;
   private switchAnim = 0;
   private time = 0;
 
@@ -315,7 +347,10 @@ export class Weapons {
   private armMesh: THREE.Group;
   private weaponSprite: THREE.Sprite | null = null;
   private weaponSpriteTextures: Map<string, THREE.CanvasTexture> = new Map();
-  private readonly spriteHome = new THREE.Vector3(0.36, -0.40, -0.82);
+  private armSprite: THREE.Sprite | null = null;
+  private armSpriteTextures: Map<number, THREE.CanvasTexture> = new Map();
+  private readonly spriteHome = new THREE.Vector3(0.34, -0.41, -0.8);
+  private readonly armHome = new THREE.Vector3(0.33, -0.4, -0.8);
 
   private eye = new THREE.Vector3();
   private dir = new THREE.Vector3();
@@ -358,7 +393,9 @@ export class Weapons {
     this.modelRoot.add(this.armMesh);
     this.buildModel(0);
     this.weaponSprite = this.buildWeaponSprite();
-    if (this.weaponSprite) this.modelRoot.visible = false;
+    this.armSprite = this.buildArmSprite();
+    if (this.weaponSprite || this.armSprite) this.modelRoot.visible = false;
+    this.refreshViewVisibility();
 
     const geo = new THREE.IcosahedronGeometry(1, 0);
     const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
@@ -451,6 +488,18 @@ export class Weapons {
     ammo: number;
     desc: string;
   } {
+    if (this.family === ARM_FAMILY) {
+      const a = ARMS[this.arm] ?? ARMS[0]!;
+      return {
+        familyName: 'BRAS',
+        name: a.name,
+        color: a.color,
+        cooldown: clamp(this.armCooldown / Math.max(0.01, this.armCooldownMax), 0, 1),
+        rail: 1,
+        ammo: 1,
+        desc: a.desc,
+      };
+    }
     const w = this.weapon;
     return {
       familyName: w.familyName,
@@ -464,15 +513,29 @@ export class Weapons {
   }
 
   setFamily(family: number): void {
-    if (family < 0 || family > 4 || family === this.family) return;
+    if (family < 0 || family > ARM_FAMILY || family === this.family) return;
     this.family = family;
     this.switchAnim = 1;
-    this.buildModel(family);
-    this.audio.play('click', { volume: 0.7 });
-    this.fireTimer = Math.max(this.fireTimer, 0.15);
+    this.punchTimer = 0;
+    if (family === ARM_FAMILY) {
+      this.fireTimer = 0;
+      this.altTimer = 0;
+    } else {
+      this.buildModel(family);
+      this.fireTimer = Math.max(this.fireTimer, 0.15);
+    }
+    this.refreshViewVisibility();
+    this.audio.play('click', { volume: 0.7, pitch: family === ARM_FAMILY ? 0.9 : 1 });
+    if (family === ARM_FAMILY) {
+      this.hud.toast(`BRAS ÉQUIPÉ : ${this.armName()} — CLIC G. OU F POUR FRAPPER`);
+    }
   }
 
   cycleVariant(dir: number): void {
+    if (this.family === ARM_FAMILY) {
+      this.setArm(this.arm + dir);
+      return;
+    }
     const famWeapons = WEAPONS.filter((w) => w.family === this.family);
     const cur = this.variant[this.family] ?? 0;
     const next = (cur + dir + famWeapons.length) % famWeapons.length;
@@ -483,14 +546,17 @@ export class Weapons {
   }
 
   setArm(arm: number): void {
-    this.arm = ((arm % 3) + 3) % 3;
+    this.arm = ((arm % ARMS.length) + ARMS.length) % ARMS.length;
+    this.armCooldownMax = ARMS[this.arm]!.cooldown;
+    this.armCooldown = Math.min(this.armCooldown, this.armCooldownMax);
+    this.updateArmSprite();
+    this.refreshViewVisibility();
     this.audio.play('click', { volume: 0.6, pitch: 1.4 });
-    const names = ['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH'];
-    this.hud.toast(`BRAS : ${names[this.arm]}`);
+    this.hud.toast(`BRAS ${this.arm + 1}/3 : ${this.armName()}`);
   }
 
   armName(): string {
-    return ['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH'][this.arm] ?? 'FEEDBACKER';
+    return ARMS[this.arm]?.name ?? 'FEEDBACKER';
   }
 
   reset(): void {
@@ -503,9 +569,18 @@ export class Weapons {
     this.coinChain = 0;
     this.coinChainTimer = 0;
     this.armCooldown = 0;
+    this.armCooldownMax = ARMS[this.arm]!.cooldown;
+    this.armAnim = 0;
+    this.punchTimer = 0;
+    this.switchAnim = 0;
     if (this.weaponSprite) {
       this.weaponSprite.position.copy(this.spriteHome);
       (this.weaponSprite.material as THREE.SpriteMaterial).rotation = 0;
+    }
+    if (this.armSprite) {
+      this.armSprite.position.copy(this.armHome);
+      this.armSprite.scale.set(0.56, 0.42, 1);
+      (this.armSprite.material as THREE.SpriteMaterial).rotation = 0;
     }
     for (const p of this.projectiles) {
       p.active = false;
@@ -519,6 +594,7 @@ export class Weapons {
       z.active = false;
       z.mesh.visible = false;
     }
+    this.refreshViewVisibility();
   }
 
   // ------------------------------------------------------------- VIEW MODEL
@@ -528,7 +604,7 @@ export class Weapons {
     if (cached) return cached;
     const famWeapons = WEAPONS.filter((w) => w.family === family);
     const w = famWeapons[variant] ?? famWeapons[0] ?? WEAPONS[0]!;
-    const tex = makeWeaponSprite(family, w.color);
+    const tex = makeWeaponSprite(family, w.color, variant);
     this.weaponSpriteTextures.set(key, tex);
     return tex;
   }
@@ -545,7 +621,7 @@ export class Weapons {
       });
       const sprite = new THREE.Sprite(mat);
       sprite.position.copy(this.spriteHome);
-      sprite.scale.set(0.50, 0.375, 1);
+      sprite.scale.set(0.56, 0.42, 1);
       sprite.renderOrder = 1000;
       sprite.frustumCulled = false;
       this.camera.add(sprite);
@@ -556,8 +632,78 @@ export class Weapons {
     }
   }
 
+  private armTexture(arm: number): THREE.CanvasTexture {
+    const idx = ((arm % ARMS.length) + ARMS.length) % ARMS.length;
+    const cached = this.armSpriteTextures.get(idx);
+    if (cached) return cached;
+    const tex = makeArmSprite(idx);
+    this.armSpriteTextures.set(idx, tex);
+    return tex;
+  }
+
+  private buildArmSprite(): THREE.Sprite | null {
+    try {
+      const tex = this.armTexture(this.arm);
+      const mat = new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        alphaTest: 0.05,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.copy(this.armHome);
+      sprite.scale.set(0.56, 0.42, 1);
+      sprite.renderOrder = 1001;
+      sprite.frustumCulled = false;
+      sprite.visible = false;
+      this.camera.add(sprite);
+      return sprite;
+    } catch {
+      return null;
+    }
+  }
+
+  private updateArmSprite(): void {
+    if (!this.armSprite) return;
+    const tex = this.armTexture(this.arm);
+    const mat = this.armSprite.material as THREE.SpriteMaterial;
+    if (mat.map !== tex) {
+      mat.map = tex;
+      mat.needsUpdate = true;
+    }
+    this.armSprite.visible = this.family === ARM_FAMILY || this.punchTimer > 0;
+  }
+
+  private refreshViewVisibility(): void {
+    if (this.weaponSprite) {
+      if (this.family === ARM_FAMILY) {
+        this.weaponSprite.visible = false;
+      } else {
+        const tex = this.weaponTexture(this.family, this.variant[this.family] ?? 0);
+        const mat = this.weaponSprite.material as THREE.SpriteMaterial;
+        if (mat.map !== tex) {
+          mat.map = tex;
+          mat.needsUpdate = true;
+        }
+        this.weaponSprite.visible = true;
+      }
+    }
+    if (this.armSprite) {
+      const showArm = this.family === ARM_FAMILY || this.punchTimer > 0;
+      this.armSprite.visible = showArm;
+      if (showArm) this.updateArmSprite();
+    }
+    // Le modèle low-poly ne sert que de secours si le canvas n’est pas disponible.
+    this.modelRoot.visible = !this.weaponSprite && !this.armSprite;
+  }
+
   private updateWeaponSprite(): void {
     if (!this.weaponSprite) return;
+    if (this.family === ARM_FAMILY) {
+      this.weaponSprite.visible = false;
+      return;
+    }
     const variant = this.variant[this.family] ?? 0;
     const tex = this.weaponTexture(this.family, variant);
     const mat = this.weaponSprite.material as THREE.SpriteMaterial;
@@ -590,6 +736,7 @@ export class Weapons {
   }
 
   private buildModel(family: number): void {
+    if (family < 0 || family > 4) return;
     let model = this.models.get(family);
     if (!model) {
       model = new THREE.Group();
@@ -691,6 +838,7 @@ export class Weapons {
     for (const [fam, m] of this.models) m.visible = fam === family;
     this.armMesh.visible = true;
     this.updateWeaponSprite();
+    this.modelRoot.visible = !this.weaponSprite;
     void model;
   }
 
@@ -701,6 +849,7 @@ export class Weapons {
     this.altTimer = Math.max(0, this.altTimer - dt);
     this.armCooldown = Math.max(0, this.armCooldown - dt);
     this.armAnim = Math.max(0, this.armAnim - dt * 6);
+    this.punchTimer = Math.max(0, this.punchTimer - dt);
     this.switchAnim = Math.max(0, this.switchAnim - dt * 5);
     this.coinChainTimer = Math.max(0, this.coinChainTimer - dt);
     if (this.coinChainTimer <= 0) this.coinChain = 0;
@@ -714,19 +863,27 @@ export class Weapons {
       }
     }
 
-    // Entrées armes.
+    // Entrées armes et bras.
     if (this.input.isCodeDown('Digit1')) this.setFamily(0);
     if (this.input.isCodeDown('Digit2')) this.setFamily(1);
     if (this.input.isCodeDown('Digit3')) this.setFamily(2);
     if (this.input.isCodeDown('Digit4')) this.setFamily(3);
     if (this.input.isCodeDown('Digit5')) this.setFamily(4);
+    if (this.input.pressedCode('Digit6')) this.setFamily(ARM_FAMILY);
     if (this.input.wheel !== 0 && !this.input.isDown('wheel')) this.cycleVariant(this.input.wheel > 0 ? 1 : -1);
     if (this.input.pressed('variant')) this.cycleVariant(1);
     if (this.input.pressedCode('KeyX')) this.setArm(this.arm + 1);
 
-    if (this.input.firePressed || (this.input.fireDown && this.weapon.cooldown < 0.09)) this.tryFire(false);
-    if (this.input.altPressed || (this.input.altDown && this.weapon.altCooldown < 0.1)) this.tryFire(true);
-    if (this.input.pressed('arm')) this.useArm();
+    if (this.family === ARM_FAMILY) {
+      // En mode bras, clic gauche / droit : coups de poing (maintien = coups répétés).
+      if (this.input.firePressed || this.input.altPressed) this.useArm();
+      else if ((this.input.fireDown || this.input.altDown) && this.armCooldown <= 0) this.useArm();
+    } else {
+      if (this.input.firePressed || (this.input.fireDown && this.weapon.cooldown < 0.09)) this.tryFire(false);
+      if (this.input.altPressed || (this.input.altDown && this.weapon.altCooldown < 0.1)) this.tryFire(true);
+    }
+    // F (ou la touche remappée « Bras / parry ») frappe toujours, quelle que soit l’arme tenue.
+    if (this.input.isDown('arm')) this.useArm();
     if (this.input.pressed('whiplash')) {
       // Le whiplash est aussi un bras : la touche dédiée le déclenche toujours.
       this.player.tryWhiplashExternal();
@@ -736,12 +893,14 @@ export class Weapons {
     this.updateCoins(dt);
     this.updateZones(dt);
     this.updateBeams(dt);
+    this.refreshViewVisibility();
     this.animateModel(dt);
     void this.eye;
     void this.muzzle;
   }
 
   private tryFire(isAlt: boolean): void {
+    if (this.family === ARM_FAMILY) return;
     const w = this.weapon;
     if (isAlt) {
       if (this.altTimer > 0) return;
@@ -761,31 +920,60 @@ export class Weapons {
     w.fire(this);
   }
 
+  private get punchProgress(): number {
+    return this.punchTimer <= 0 ? 0 : clamp(1 - this.punchTimer / PUNCH_TIME, 0, 1);
+  }
+
+  // 0 → 1 → 0 : sortie rapide du poing, retour plus lent.
+  private punchThrust(): number {
+    const p = this.punchProgress;
+    if (p <= 0) return 0;
+    if (p < 0.3) return Math.sin((p / 0.3) * Math.PI * 0.5);
+    return Math.max(0, 1 - (p - 0.3) / 0.7);
+  }
+
   private animateModel(dt: number): void {
     const sway = Math.sin(this.time * 2.2) * 0.008 + this.player.speed * 0.0015;
     const bob = Math.sin(this.time * 4.4) * 0.006 * this.player.speed * 0.08;
     const kick = this.player.kickback;
     const switchOffset = this.switchAnim * 0.35;
+    const punch = this.punchThrust();
+    const isArmMode = this.family === ARM_FAMILY;
     if (this.weaponSprite) {
       this.weaponSprite.position.x = damp(this.weaponSprite.position.x, this.spriteHome.x + sway, 10, dt);
       this.weaponSprite.position.y = damp(
         this.weaponSprite.position.y,
-        this.spriteHome.y + bob - switchOffset,
-        12,
+        this.spriteHome.y + bob - switchOffset - punch * (isArmMode ? 0 : 0.2),
+        14,
         dt,
       );
       this.weaponSprite.position.z = damp(this.weaponSprite.position.z, this.spriteHome.z + kick, 18, dt);
       const mat = this.weaponSprite.material as THREE.SpriteMaterial;
-      mat.rotation = damp(mat.rotation, -sway * 0.8, 10, dt);
+      mat.rotation = damp(mat.rotation, -sway * 0.8 + punch * 0.16, 12, dt);
+    }
+    if (this.armSprite) {
+      // Le bras sort du coin inférieur droit et vient frapper au centre de l’écran.
+      const tx = this.armHome.x + sway * 0.7 - punch * (isArmMode ? 0.31 : 0.25);
+      const ty = this.armHome.y + bob * 0.8 - switchOffset * 0.6 + punch * 0.1;
+      const tz = this.armHome.z + kick + punch * 0.3;
+      this.armSprite.position.x = damp(this.armSprite.position.x, tx, 26, dt);
+      this.armSprite.position.y = damp(this.armSprite.position.y, ty, 26, dt);
+      this.armSprite.position.z = damp(this.armSprite.position.z, tz, 30, dt);
+      const sc = 1 + punch * 0.12;
+      this.armSprite.scale.set(0.56 * sc, 0.42 * sc, 1);
+      const armMat = this.armSprite.material as THREE.SpriteMaterial;
+      armMat.rotation = damp(armMat.rotation, -sway * 0.7 + punch * 0.16, 18, dt);
+      this.armSprite.visible = isArmMode || this.punchTimer > 0;
     }
     const familyModel = this.models.get(this.family);
-    if (!familyModel) return;
-    this.modelRoot.position.x = damp(this.modelRoot.position.x, 0.4 + sway, 10, dt);
-    this.modelRoot.position.y = damp(this.modelRoot.position.y, -0.28 + bob - switchOffset, 12, dt);
-    this.modelRoot.position.z = damp(this.modelRoot.position.z, -0.95 + kick, 18, dt);
-    familyModel.rotation.x = damp(familyModel.rotation.x, kick * 1.5, 14, dt);
-    familyModel.rotation.z = damp(familyModel.rotation.z, -sway * 2, 10, dt);
-    // Le bras accompagne le recul.
+    if (familyModel && !this.weaponSprite) {
+      this.modelRoot.position.x = damp(this.modelRoot.position.x, 0.4 + sway, 10, dt);
+      this.modelRoot.position.y = damp(this.modelRoot.position.y, -0.28 + bob - switchOffset, 12, dt);
+      this.modelRoot.position.z = damp(this.modelRoot.position.z, -0.95 + kick, 18, dt);
+      familyModel.rotation.x = damp(familyModel.rotation.x, kick * 1.5, 14, dt);
+      familyModel.rotation.z = damp(familyModel.rotation.z, -sway * 2, 10, dt);
+    }
+    // Le bras low-poly accompagne le recul (modèle de secours).
     this.armMesh.position.z = -kick * 1.4;
     this.armMesh.rotation.x = -this.armAnim * 0.9;
   }
@@ -1613,10 +1801,20 @@ freezeRocket(): void {
   private useArm(): void {
     if (this.armCooldown > 0) return;
     const forward = this.player.forward(this.tmp);
+    const arm = ARMS[this.arm] ?? ARMS[0]!;
+    const heavy = this.arm === 1;
+    const whip = this.arm === 2;
     this.armAnim = 1;
-    if (this.arm === 2) {
-      this.armCooldown = 0.5;
-      this.player.tryWhiplashExternal();
+    this.punchTimer = PUNCH_TIME;
+    this.armCooldownMax = arm.cooldown;
+
+    // Bras Whiplash : le grappin part d'abord s'il accroche quelque chose,
+    // sinon le bras frappe normalement au corps à corps.
+    if (whip && this.player.tryWhiplashExternal()) {
+      this.armCooldown = arm.cooldown;
+      this.audio.play('whiplash', { volume: 0.7, pitch: 1.2 });
+      this.player.addShake(0.08);
+      this.hud.toast('WHIPLASH — GRAPPIN');
       return;
     }
 
@@ -1627,53 +1825,50 @@ freezeRocket(): void {
       this.hud.parryFlash();
       this.hud.stylePopup(parry.kind === 'melee' ? 'PARRY' : 'PARRY + REFLECT', 45);
       this.player.addShake(0.2);
-      this.armCooldown = this.arm === 1 ? 0.85 : 0.4;
+      this.armCooldown = heavy ? arm.cooldown : 0.4;
       return;
     }
 
-    if (this.arm === 1) {
-      // Knuckleblaster : lent, lourd, repousse tout.
-      this.armCooldown = 0.85;
-      const origin = this.player.eyePosition(this.tmp2);
-      const hit = this.enemies.raycastEnemy(origin, forward, 3.4);
-      if (hit) {
-        hit.enemy.takeDamage(3.5, {
-          point: hit.point,
-          dir: forward.clone(),
-          headshot: hit.headshot,
-          source: 'melee',
-        });
-        hit.enemy.applyKnockback(forward, 26);
-        this.fx.blood(hit.point, forward, 10, 6);
-        this.hud.hitmarker(hit.headshot);
-      }
-      this.audio.play('slam', { volume: 0.55, pitch: 1.4 });
-      this.player.addShake(0.18);
-      this.player.addRecoil(-0.01, 0, 0.02);
-      this.checkCannonballPunch();
-      return;
-    }
-
-    // Feedbacker : rapide, précis.
-    this.armCooldown = 0.36;
+    // Coup de poing : détecte d'abord l'ennemi, sinon le décor.
+    const reach = heavy ? 3.7 : 3.15;
     const origin = this.player.eyePosition(this.tmp2);
-    const hit = this.enemies.raycastEnemy(origin, forward, 3.1);
+    const hit = this.enemies.raycastEnemy(origin, forward, reach);
+    const wall = this.world.raycast(origin, forward, reach + 0.25);
+    const wallFirst = wall !== null && (!hit || wall.t <= hit.dist);
+    const baseDamage = heavy ? 3.5 : whip ? 2.0 : 2.4;
     if (hit) {
-      hit.enemy.takeDamage(2.4, {
+      const dmg = baseDamage;
+      hit.enemy.takeDamage(dmg, {
         point: hit.point,
         dir: forward.clone(),
         headshot: hit.headshot,
         source: 'melee',
       });
-      hit.enemy.applyKnockback(forward, 7);
-      this.fx.blood(hit.point, forward, 6, 4);
-      this.audio.play('bone', { volume: 0.7 });
-      this.player.heal(4);
+      hit.enemy.applyKnockback(forward, heavy ? 26 : whip ? 11 : 7);
+      const dir = forward.clone();
+      this.fx.blood(hit.point, dir, heavy ? 13 : 7, heavy ? 7 : 5);
+      this.fx.ring(hit.point, heavy ? 1.9 : 1.1);
+      this.fx.sparks(hit.point, dir.clone().negate(), heavy ? 10 : 5, arm.color);
+      this.hud.damageNumber(hit.point, dmg * (hit.headshot ? 2 : 1), hit.headshot);
       this.hud.hitmarker(hit.headshot);
+      this.audio.play(heavy ? 'slam' : 'bone', { volume: heavy ? 0.6 : 0.75, pitch: heavy ? 1.4 : 1.1 });
+      if (!heavy) this.player.heal(4);
+      this.player.addShake(heavy ? 0.22 : 0.1);
+      if (heavy) this.hud.stylePopup('KNUCKLEBLASTER', 15);
+    } else if (wallFirst && wall) {
+      // Impact sur le décor : ça ébrèche les caisses, barils et grilles.
+      const dmg = heavy ? 2.2 : 1.1;
+      this.fx.sparks(wall.point, wall.normal, heavy ? 14 : 7, arm.color);
+      this.fx.ring(wall.point, heavy ? 1.5 : 0.85);
+      if (wall.box.hp > 0) this.onWorldHit?.(wall.box, wall.point, dmg);
+      this.audio.play('bone', { volume: 0.45, pitch: heavy ? 0.7 : 0.9 });
+      this.player.addShake(heavy ? 0.16 : 0.06);
     } else {
-      this.audio.play('nail', { volume: 0.2, pitch: 0.6 });
+      this.audio.play('nail', { volume: 0.22, pitch: 0.55 });
     }
+    this.player.addRecoil(-0.012 - (heavy ? 0.012 : 0), 0, heavy ? 0.03 : 0.012);
     this.checkCannonballPunch();
+    this.armCooldown = arm.cooldown;
   }
 
   private checkCannonballPunch(): void {
@@ -1703,8 +1898,15 @@ freezeRocket(): void {
       (this.weaponSprite.material as THREE.SpriteMaterial).dispose();
       this.weaponSprite = null;
     }
+    if (this.armSprite) {
+      this.camera.remove(this.armSprite);
+      (this.armSprite.material as THREE.SpriteMaterial).dispose();
+      this.armSprite = null;
+    }
     for (const tex of this.weaponSpriteTextures.values()) tex.dispose();
     this.weaponSpriteTextures.clear();
+    for (const tex of this.armSpriteTextures.values()) tex.dispose();
+    this.armSpriteTextures.clear();
     this.scene.remove(this.projMesh);
     this.projMesh.geometry.dispose();
     (this.projMesh.material as THREE.Material).dispose();
@@ -1746,5 +1948,5 @@ freezeRocket(): void {
   }
 }
 
-export { WEAPONS };
-export const WEAPON_FAMILY_COUNT = 5;
+export { WEAPONS, ARMS, ARM_FAMILY };
+export const WEAPON_FAMILY_COUNT = 6;

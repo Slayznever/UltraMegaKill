@@ -1854,10 +1854,13 @@ export class EnemyManager {
       if (enemy.slot >= 0 && enemy.type !== 'boss') this.visuals[enemy.type].release(enemy.slot);
     }
     this.list.length = 0;
-    for (const p of this.projectiles) {
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i]!;
       p.active = false;
       p.pos.set(0, -999, 0);
+      this.projMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
     }
+    this.projMesh.instanceMatrix.needsUpdate = true;
     if (this.bossMesh) {
       this.scene.remove(this.bossMesh);
       this.bossMesh.traverse((obj) => {

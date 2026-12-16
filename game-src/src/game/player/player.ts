@@ -168,11 +168,12 @@ export class Player {
     return !this.dead;
   }
 
-  // Déclencheur externe (touche E ou bras Whiplash).
-  tryWhiplashExternal(): void {
-    if (this.dead) return;
-    if (this.whiplashTarget !== null || this.whiplashCooldown > 0) return;
+  // Déclencheur externe (touche E ou bras Whiplash). Renvoie vrai si le grappin accroche.
+  tryWhiplashExternal(): boolean {
+    if (this.dead) return false;
+    if (this.whiplashTarget !== null || this.whiplashCooldown > 0) return false;
     this.tryWhiplash();
+    return this.whiplashTarget !== null;
   }
 
   forward(out: THREE.Vector3): THREE.Vector3 {
