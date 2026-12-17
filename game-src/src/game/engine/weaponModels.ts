@@ -1,6 +1,6 @@
 // Modèles 3D procéduraux des armes (vue première personne).
-// Chaque famille a une silhouette, des matériaux métalliques, des parties
-// mobiles (barillet, pompe, tambour, foreuse, scie) et des accents lumineux.
+// Silhouettes biseautées, matériaux contrastés, pièces mécaniques animées
+// et effets de tir (flash de bouche, douilles éjectées, fumée, recul).
 // Aucun asset externe : tout est construit avec des primitives Three.js.
 
 import * as THREE from 'three';
@@ -17,56 +17,69 @@ export interface WeaponModelRig {
   root: THREE.Group;
   muzzle: THREE.Vector3;
   update(state: WeaponModelState): void;
+  fire(power?: number): void;
 }
 
 type Axis = 'x' | 'y' | 'z';
+type Pt = [number, number];
 
-// Matériau éclairé en espace caméra : éclairage fixe et lisible pour le viewmodel,
-// indépendant des lumières (très fortes) de la scène.
-const TOON_VERT = /* glsl */ `
+// ------------------------------------------------------------------ MATÉRIAUX
+// Éclairage fixe en espace caméra : contraste fort, reflets métalliques et
+// liseré de contour pour que l'arme se détache du décor sombre.
+const MAT_VERT = /* glsl */ `
 varying vec3 vNormal;
 varying vec3 vViewDir;
+varying vec3 vLocal;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vNormal = normalize(normalMatrix * normal);
   vViewDir = normalize(-mv.xyz);
+  vLocal = position;
   gl_Position = projectionMatrix * mv;
 }
 `;
 
-const TOON_FRAG = /* glsl */ `
+const MAT_FRAG = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uEmissive;
 uniform float uEmissiveIntensity;
 uniform float uMetal;
 uniform float uRough;
+uniform float uDetail;
 varying vec3 vNormal;
 varying vec3 vViewDir;
+varying vec3 vLocal;
+float hash(vec3 p) {
+  return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 45.164))) * 43758.5453);
+}
 void main() {
   vec3 N = normalize(vNormal);
   if (!gl_FrontFacing) N = -N;
   vec3 V = normalize(vViewDir);
-  vec3 keyDir = normalize(vec3(-0.45, 0.72, 0.55));
-  vec3 fillDir = normalize(vec3(0.65, 0.15, 0.55));
-  vec3 backDir = normalize(vec3(0.2, 0.5, -0.8));
-  float key = max(dot(N, keyDir), 0.0);
-  float fill = max(dot(N, fillDir), 0.0);
-  float back = max(dot(N, backDir), 0.0);
+  vec3 L1 = normalize(vec3(-0.55, 0.74, 0.5));
+  vec3 L2 = normalize(vec3(0.8, 0.14, 0.4));
+  vec3 L3 = normalize(vec3(0.25, -0.76, 0.32));
+  float d1 = max(dot(N, L1), 0.0);
+  float d2 = max(dot(N, L2), 0.0);
+  float d3 = max(dot(N, L3), 0.0);
   float hemi = 0.5 + 0.5 * N.y;
-  vec3 sky = vec3(0.38, 0.43, 0.52);
-  vec3 ground = vec3(0.14, 0.09, 0.07);
-  vec3 light = mix(ground, sky, hemi) * 0.5
-    + vec3(1.0, 0.92, 0.82) * key * 0.82
-    + vec3(0.5, 0.64, 0.85) * fill * 0.34
-    + vec3(0.85, 0.9, 1.0) * back * 0.22;
+  vec3 amb = mix(vec3(0.024, 0.024, 0.03), vec3(0.08, 0.09, 0.115), hemi);
+  vec3 light = amb
+    + vec3(1.0, 0.9, 0.76) * d1 * 1.25
+    + vec3(0.45, 0.56, 0.78) * d2 * 0.22
+    + vec3(0.9, 0.46, 0.24) * d3 * 0.28;
+  float n = hash(vLocal * 170.0);
+  light *= mix(1.0, 0.88 + 0.24 * n, uDetail);
   vec3 col = uColor * light;
-  vec3 H = normalize(keyDir + V);
-  float shin = mix(10.0, 84.0, 1.0 - uRough);
-  float spec = pow(max(dot(N, H), 0.0), shin) * mix(0.16, 0.85, uMetal) * (1.0 - uRough * 0.45);
-  col += vec3(1.0, 0.96, 0.88) * spec;
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-  col += uColor * rim * 0.6 + vec3(0.3, 0.4, 0.56) * rim * 0.16;
-  col += uEmissive * uEmissiveIntensity * 1.25;
+  float shin = mix(10.0, 110.0, 1.0 - uRough);
+  vec3 H1 = normalize(L1 + V);
+  float spec = pow(max(dot(N, H1), 0.0), shin) * mix(0.1, 1.05, uMetal) * (1.0 - uRough * 0.35);
+  vec3 H2 = normalize(L2 + V);
+  float spec2 = pow(max(dot(N, H2), 0.0), shin * 0.7) * uMetal * 0.22;
+  col += vec3(1.0, 0.95, 0.86) * spec + vec3(0.6, 0.74, 1.0) * spec2;
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  col += (uColor * 0.95 + vec3(0.12, 0.14, 0.18)) * rim * 0.48;
+  col += uEmissive * uEmissiveIntensity * 1.5;
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
 `;
@@ -76,19 +89,20 @@ type ToonMat = THREE.ShaderMaterial & { emissiveIntensity: number };
 interface Mats {
   steel: ToonMat;
   lightSteel: ToonMat;
-  dark: ToonMat;
+  darkSteel: ToonMat;
   black: ToonMat;
   polymer: ToonMat;
   rubber: ToonMat;
   chrome: ToonMat;
   brass: ToonMat;
+  wood: ToonMat;
   accent: ToonMat;
   accentGlow: ToonMat;
   accentDark: ToonMat;
   lens: ToonMat;
-  redGlow: ToonMat;
   glove: ToonMat;
   cuff: ToonMat;
+  flash: ToonMat;
 }
 
 function std(
@@ -97,6 +111,7 @@ function std(
   roughness: number,
   emissive = 0x000000,
   emissiveIntensity = 1,
+  detail = 0.25,
 ): ToonMat {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
@@ -105,9 +120,10 @@ function std(
       uEmissiveIntensity: { value: emissiveIntensity },
       uMetal: { value: metalness },
       uRough: { value: roughness },
+      uDetail: { value: detail },
     },
-    vertexShader: TOON_VERT,
-    fragmentShader: TOON_FRAG,
+    vertexShader: MAT_VERT,
+    fragmentShader: MAT_FRAG,
   }) as ToonMat;
   Object.defineProperty(mat, 'emissiveIntensity', {
     get() {
@@ -120,7 +136,30 @@ function std(
   return mat;
 }
 
-// Normales plates pour un rendu low-poly net sur les cylindres et anneaux.
+function makeMats(accent: number): Mats {
+  const darkAccent = new THREE.Color(accent).multiplyScalar(0.32).getHex();
+  return {
+    steel: std(0x3c4046, 0.82, 0.32, 0, 1, 0.2),
+    lightSteel: std(0x6b7077, 0.86, 0.25, 0, 1, 0.16),
+    darkSteel: std(0x1d2025, 0.66, 0.42, 0, 1, 0.24),
+    black: std(0x0a0b0d, 0.4, 0.55, 0, 1, 0.28),
+    polymer: std(0x15161a, 0.08, 0.86, 0, 1, 0.4),
+    rubber: std(0x08090a, 0.04, 0.95, 0, 1, 0.25),
+    chrome: std(0xa2a8ae, 0.92, 0.16, 0, 1, 0.12),
+    brass: std(0xc08c38, 0.82, 0.3, 0, 1, 0.16),
+    wood: std(0x552e1a, 0.06, 0.68, 0, 1, 0.5),
+    accent: std(accent, 0.42, 0.38, accent, 0.08, 0.2),
+    accentGlow: std(accent, 0.2, 0.3, accent, 1.35, 0),
+    accentDark: std(darkAccent, 0.32, 0.55, accent, 0.025, 0.25),
+    lens: std(0x0a141a, 0.3, 0.08, accent, 1.8, 0),
+    glove: std(0x1e1a1b, 0.06, 0.85, 0, 1, 0.3),
+    cuff: std(0x74160f, 0.08, 0.75, 0, 1, 0.35),
+    flash: std(0x1b1d21, 0.2, 0.7, 0, 1, 0.25),
+  };
+}
+
+// ------------------------------------------------------------- GÉOMÉTRIE
+// Normales plates : facettes nettes sur les cylindres et les chanfreins.
 function flatGeo<T extends THREE.BufferGeometry>(geo: T): T {
   if (geo.index) {
     const flat = geo.toNonIndexed();
@@ -130,27 +169,6 @@ function flatGeo<T extends THREE.BufferGeometry>(geo: T): T {
   }
   geo.computeVertexNormals();
   return geo;
-}
-
-function makeMats(accent: number): Mats {
-  const darkAccent = new THREE.Color(accent).multiplyScalar(0.34).getHex();
-  return {
-    steel: std(0x697683, 0.55, 0.34),
-    lightSteel: std(0x95a2af, 0.65, 0.26),
-    dark: std(0x242b33, 0.45, 0.46),
-    black: std(0x0d1014, 0.3, 0.55),
-    polymer: std(0x151a20, 0.12, 0.8),
-    rubber: std(0x090b0d, 0.05, 0.94),
-    chrome: std(0xb9c6d2, 0.75, 0.18),
-    brass: std(0xb98636, 0.64, 0.3),
-    accent: std(accent, 0.38, 0.36, accent, 0.06),
-    accentGlow: std(accent, 0.18, 0.3, accent, 1.15),
-    accentDark: std(darkAccent, 0.3, 0.58, accent, 0.02),
-    lens: std(0x0b161d, 0.15, 0.08, accent, 1.6),
-    redGlow: std(0xff2e22, 0.15, 0.3, 0xff2218, 1.5),
-    glove: std(0x1c1918, 0.08, 0.88),
-    cuff: std(0x7c1a15, 0.1, 0.72),
-  };
 }
 
 function box(
@@ -170,6 +188,75 @@ function box(
   mesh.position.set(x, y, z);
   mesh.rotation.set(rx, ry, rz);
   parent.add(mesh);
+  return mesh;
+}
+
+// Profil 2D (z, y) extrudé sur la largeur X, avec chanfreins et perçages.
+function profile(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  pts: Pt[],
+  width: number,
+  x: number,
+  y: number,
+  z: number,
+  bevel = 0.006,
+  holes: Pt[][] = [],
+): THREE.Mesh {
+  const b = Math.min(bevel, width * 0.24);
+  const depth = Math.max(0.001, width - b * 2);
+  const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1])));
+  for (const h of holes) {
+    shape.holes.push(new THREE.Path(h.map((p) => new THREE.Vector2(p[0], p[1]))));
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    steps: 1,
+    bevelEnabled: b > 0,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: 1,
+    curveSegments: 2,
+  });
+  geo.translate(0, 0, -depth / 2);
+  geo.rotateY(-Math.PI / 2);
+  const mesh = new THREE.Mesh(flatGeo(geo), mat);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+// Boîte chanfreinée : arêtes adoucies qui accrochent la lumière.
+function ebox(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  w: number,
+  h: number,
+  d: number,
+  x: number,
+  y: number,
+  z: number,
+  bevel = 0.006,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+): THREE.Mesh {
+  const b = Math.min(bevel, Math.min(w, h, d) * 0.22);
+  const hz = d / 2 - b;
+  const hy = h / 2 - b;
+  const c = Math.min(b, Math.min(hz, hy) * 0.9);
+  const pts: Pt[] = [
+    [-hz + c, -hy],
+    [hz - c, -hy],
+    [hz, -hy + c],
+    [hz, hy - c],
+    [hz - c, hy],
+    [-hz + c, hy],
+    [-hz, hy - c],
+    [-hz, -hy + c],
+  ];
+  const mesh = profile(parent, mat, pts, w, x, y, z, b);
+  mesh.rotation.set(rx, ry, rz);
   return mesh;
 }
 
@@ -193,6 +280,30 @@ function cyl(
   return mesh;
 }
 
+// Pièce tournée : le profil [rayon, longueur] part de (x,y,z) et avance
+// vers -Z (axe 'z'), +X (axe 'x') ou +Y (axe 'y').
+function lathe(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  pts: [number, number][],
+  seg: number,
+  x: number,
+  y: number,
+  z: number,
+  axis: Axis = 'z',
+): THREE.Mesh {
+  const geo = new THREE.LatheGeometry(
+    pts.map((p) => new THREE.Vector2(Math.max(0.0004, p[0]), p[1])),
+    seg,
+  );
+  if (axis === 'z') geo.rotateX(-Math.PI / 2);
+  else if (axis === 'x') geo.rotateZ(-Math.PI / 2);
+  const mesh = new THREE.Mesh(flatGeo(geo), mat);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
 function ring(
   parent: THREE.Object3D,
   mat: THREE.Material,
@@ -202,8 +313,8 @@ function ring(
   y: number,
   z: number,
   axis: Axis = 'z',
-  tubularSeg = 12,
-  radialSeg = 5,
+  tubularSeg = 14,
+  radialSeg = 6,
 ): THREE.Mesh {
   const mesh = new THREE.Mesh(flatGeo(new THREE.TorusGeometry(radius, tube, radialSeg, tubularSeg)), mat);
   if (axis === 'x') mesh.rotation.y = Math.PI / 2;
@@ -220,748 +331,2067 @@ function ball(
   x: number,
   y: number,
   z: number,
-  seg = 8,
+  detail = 1,
 ): THREE.Mesh {
-  const mesh = new THREE.Mesh(flatGeo(new THREE.IcosahedronGeometry(r, 1)), mat);
+  const mesh = new THREE.Mesh(flatGeo(new THREE.IcosahedronGeometry(r, detail)), mat);
   mesh.position.set(x, y, z);
   parent.add(mesh);
   return mesh;
 }
 
-// Gant et avant-bras blindés partagés par toutes les armes.
-function addHand(root: THREE.Group, mats: Mats): void {
-  const hand = new THREE.Group();
-  hand.position.set(0.018, -0.115, 0.075);
-
-  // Paume et dos de la main.
-  box(hand, mats.glove, 0.072, 0.09, 0.09, 0.045, -0.018, 0.006, -0.12, 0, 0);
-  box(hand, mats.dark, 0.068, 0.03, 0.075, 0.058, 0.012, 0.0, -0.12, 0, 0);
-  // Quatre doigts enroulés devant la poignée.
-  for (let i = 0; i < 4; i++) {
-    const y = -0.062 + i * 0.027;
-    box(hand, mats.glove, 0.076, 0.023, 0.034, 0.008, y, -0.032, 0, 0, -0.08 + i * 0.025);
-    box(hand, mats.dark, 0.018, 0.021, 0.03, 0.046, y, -0.035, 0, 0, 0);
-  }
-  // Plaques de knuckles et pouce.
-  box(hand, mats.steel, 0.058, 0.016, 0.012, 0.012, 0.006, -0.052, 0, 0, 0);
-  box(hand, mats.glove, 0.028, 0.064, 0.038, -0.022, 0.028, 0.018, 0.25, 0, -0.3);
-  // Poignet : bande rouge et liseré métallique.
-  box(hand, mats.cuff, 0.078, 0.028, 0.094, 0.048, -0.062, 0.012, -0.12, 0, 0);
-  box(hand, mats.steel, 0.022, 0.016, 0.07, 0.07, -0.038, 0.012, -0.12, 0, 0);
-
-  // Avant-bras plus fin, qui sort vers le coin inférieur droit.
-  box(hand, mats.glove, 0.078, 0.078, 0.3, 0.155, -0.155, 0.16, 0.62, 0.4, 0);
-  box(hand, mats.cuff, 0.086, 0.086, 0.04, 0.112, -0.115, 0.112, 0.62, 0.4, 0);
-  box(hand, mats.dark, 0.058, 0.018, 0.14, 0.152, -0.135, 0.16, 0.62, 0.4, 0);
-  box(hand, mats.steel, 0.044, 0.016, 0.09, 0.11, -0.098, 0.09, 0.62, 0.4, 0);
-
-  root.add(hand);
+// Vis visible sur le flanc gauche (côté caméra).
+function screw(parent: THREE.Object3D, mat: THREE.Material, r: number, x: number, y: number, z: number): THREE.Mesh {
+  cyl(parent, mat, r, r, 0.006, 6, x, y, z, 'x');
+  return box(parent, mat, 0.004, r * 1.5, r * 0.3, x - 0.002, y, z);
 }
 
-// ------------------------------------------------------------------- REVOLVER
-function buildRevolver(root: THREE.Group, mats: Mats, variant: number, accentGlow: (intensity: number) => void) {
+function railLugs(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  x: number,
+  y: number,
+  zStart: number,
+  zEnd: number,
+  step: number,
+  w = 0.026,
+  h = 0.008,
+  d = 0.011,
+): void {
+  const count = Math.max(1, Math.round(Math.abs(zEnd - zStart) / step));
+  for (let i = 0; i <= count; i++) {
+    const z = zStart + ((zEnd - zStart) * i) / count;
+    ebox(parent, mat, w, h, d, x, y, z, 0.002);
+  }
+}
+
+// ------------------------------------------------------------------- FX TIR
+let fxTexturesCache: { flash: THREE.CanvasTexture; glow: THREE.CanvasTexture } | null = null;
+
+function fxTextures(): { flash: THREE.CanvasTexture; glow: THREE.CanvasTexture } {
+  if (fxTexturesCache) return fxTexturesCache;
+  const glowCanvas = document.createElement('canvas');
+  glowCanvas.width = glowCanvas.height = 128;
+  const gctx = glowCanvas.getContext('2d')!;
+  const gg = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gg.addColorStop(0, 'rgba(255,255,255,1)');
+  gg.addColorStop(0.3, 'rgba(255,255,255,0.62)');
+  gg.addColorStop(0.62, 'rgba(255,255,255,0.16)');
+  gg.addColorStop(1, 'rgba(255,255,255,0)');
+  gctx.fillStyle = gg;
+  gctx.fillRect(0, 0, 128, 128);
+  const glow = new THREE.CanvasTexture(glowCanvas);
+  glow.colorSpace = THREE.SRGBColorSpace;
+
+  const flashCanvas = document.createElement('canvas');
+  flashCanvas.width = flashCanvas.height = 128;
+  const fctx = flashCanvas.getContext('2d')!;
+  fctx.translate(64, 64);
+  fctx.globalCompositeOperation = 'lighter';
+  const core = fctx.createRadialGradient(0, 0, 0, 0, 0, 60);
+  core.addColorStop(0, 'rgba(255,255,255,1)');
+  core.addColorStop(0.22, 'rgba(255,255,255,0.85)');
+  core.addColorStop(0.55, 'rgba(255,255,255,0.2)');
+  core.addColorStop(1, 'rgba(255,255,255,0)');
+  fctx.fillStyle = core;
+  fctx.fillRect(-64, -64, 128, 128);
+  const angles = [0, 0.55, 1.2, 1.85, 2.65, 3.3, 4.05, 4.7, 5.35, 5.85];
+  for (let i = 0; i < angles.length; i++) {
+    const a = angles[i]!;
+    const len = 46 + ((i * 29) % 22);
+    const wid = 0.1 + ((i * 13) % 5) * 0.014;
+    fctx.save();
+    fctx.rotate(a);
+    const grad = fctx.createLinearGradient(0, 0, 0, -len);
+    grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    fctx.fillStyle = grad;
+    fctx.beginPath();
+    fctx.moveTo(-len * wid, 0);
+    fctx.quadraticCurveTo(-len * wid * 0.4, -len * 0.55, 0, -len);
+    fctx.quadraticCurveTo(len * wid * 0.4, -len * 0.55, len * wid, 0);
+    fctx.closePath();
+    fctx.fill();
+    fctx.restore();
+  }
+  const flash = new THREE.CanvasTexture(flashCanvas);
+  flash.colorSpace = THREE.SRGBColorSpace;
+  fxTexturesCache = { flash, glow };
+  return fxTexturesCache;
+}
+
+const FLASH_DURATION = 0.085;
+
+class MuzzleFx {
+  group = new THREE.Group();
+  private star: THREE.Mesh;
+  private halo: THREE.Mesh;
+  private cone: THREE.Mesh;
+  private starMat: THREE.MeshBasicMaterial;
+  private haloMat: THREE.MeshBasicMaterial;
+  private coneMat: THREE.MeshBasicMaterial;
+  private t = 0;
+  private duration = FLASH_DURATION;
+  private power = 1;
+  private baseScale: number;
+
+  constructor(root: THREE.Object3D, muzzle: THREE.Vector3, scale: number, color: number) {
+    const tex = fxTextures();
+    this.baseScale = scale;
+    this.group.position.copy(muzzle);
+    this.group.visible = false;
+    root.add(this.group);
+
+    this.haloMat = new THREE.MeshBasicMaterial({
+      map: tex.glow,
+      color,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.haloMat);
+    this.halo.renderOrder = 40;
+    this.group.add(this.halo);
+
+    this.starMat = new THREE.MeshBasicMaterial({
+      map: tex.flash,
+      color: 0xfff1d6,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.star = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.starMat);
+    this.star.position.z = -0.015;
+    this.star.renderOrder = 41;
+    this.group.add(this.star);
+
+    this.coneMat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const coneGeo = new THREE.ConeGeometry(0.075, 0.34, 7, 1, true);
+    coneGeo.rotateX(-Math.PI / 2);
+    this.cone = new THREE.Mesh(coneGeo, this.coneMat);
+    this.cone.position.z = -0.17;
+    this.cone.renderOrder = 39;
+    this.group.add(this.cone);
+  }
+
+  trigger(power = 1, duration = FLASH_DURATION): void {
+    this.t = 1;
+    this.power = power;
+    this.duration = duration;
+    this.star.rotation.z = Math.random() * Math.PI * 2;
+    const v = 0.85 + Math.random() * 0.3;
+    this.star.scale.setScalar(v);
+    this.group.visible = true;
+  }
+
+  update(dt: number): void {
+    if (this.t <= 0) return;
+    this.t = Math.max(0, this.t - dt / this.duration);
+    if (this.t <= 0) {
+      this.group.visible = false;
+      return;
+    }
+    const f = Math.pow(this.t, 0.6);
+    const s = this.baseScale * this.power;
+    this.halo.scale.setScalar(0.52 * s * (0.7 + 0.3 * f));
+    this.haloMat.opacity = f * 0.95;
+    const starScale = this.star.scale.x * s * (0.55 + 0.45 * f);
+    this.star.scale.setScalar(starScale);
+    this.starMat.opacity = f;
+    this.cone.scale.set(s * (0.75 + 0.25 * f), s * (0.75 + 0.25 * f), s * (0.7 + 0.5 * f));
+    this.coneMat.opacity = f * 0.85;
+  }
+}
+
+interface SmokePuff {
+  mesh: THREE.Mesh;
+  mat: THREE.MeshBasicMaterial;
+  vx: number;
+  vy: number;
+  vz: number;
+  life: number;
+  maxLife: number;
+  size: number;
+}
+
+class SmokePool {
+  private puffs: SmokePuff[] = [];
+  private cursor = 0;
+
+  constructor(root: THREE.Object3D, muzzle: THREE.Vector3, color = 0xa9afb8) {
+    const tex = fxTextures();
+    for (let i = 0; i < 5; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex.glow,
+        color,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+      mesh.position.copy(muzzle);
+      mesh.visible = false;
+      mesh.renderOrder = 38;
+      root.add(mesh);
+      this.puffs.push({ mesh, mat, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.4, size: 0.16 });
+    }
+  }
+
+  emit(pos: THREE.Vector3, power = 1): void {
+    const p = this.puffs[this.cursor];
+    this.cursor = (this.cursor + 1) % this.puffs.length;
+    if (!p) return;
+    p.mesh.position.copy(pos);
+    p.vx = (Math.random() - 0.5) * 0.08;
+    p.vy = 0.05 + Math.random() * 0.06;
+    p.vz = -0.55 - Math.random() * 0.35 * power;
+    p.maxLife = 0.3 + Math.random() * 0.16;
+    p.life = p.maxLife;
+    p.size = (0.11 + Math.random() * 0.05) * (0.75 + power * 0.35);
+    p.mesh.rotation.z = Math.random() * Math.PI * 2;
+    p.mesh.visible = true;
+    p.mesh.scale.setScalar(p.size * 0.5);
+  }
+
+  update(dt: number): void {
+    for (const p of this.puffs) {
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      if (p.life <= 0) {
+        p.mesh.visible = false;
+        continue;
+      }
+      const k = 1 - p.life / p.maxLife;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.vz *= 1 - dt * 2.2;
+      p.mesh.scale.setScalar(p.size * (0.55 + k * 1.5));
+      p.mat.opacity = (1 - k) * 0.3;
+    }
+  }
+}
+
+interface Shell {
+  g: THREE.Group;
+  vx: number;
+  vy: number;
+  vz: number;
+  sx: number;
+  sy: number;
+  sz: number;
+  life: number;
+}
+
+class ShellPool {
+  private shells: Shell[] = [];
+  private cursor = 0;
+
+  constructor(root: THREE.Object3D, brass: THREE.Material) {
+    for (let i = 0; i < 6; i++) {
+      const g = new THREE.Group();
+      const casing = lathe(
+        g,
+        brass,
+        [
+          [0.0088, 0],
+          [0.0105, 0.003],
+          [0.0105, 0.007],
+          [0.0086, 0.008],
+          [0.0082, 0.03],
+          [0.0066, 0.036],
+        ],
+        8,
+        0.018,
+        0,
+        0,
+        'z',
+      );
+      casing.scale.setScalar(1.15);
+      g.visible = false;
+      root.add(g);
+      this.shells.push({ g, vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, sz: 0, life: 0 });
+    }
+  }
+
+  spawn(port: THREE.Vector3): void {
+    const s = this.shells[this.cursor];
+    this.cursor = (this.cursor + 1) % this.shells.length;
+    if (!s) return;
+    s.g.position.set(port.x, port.y, port.z);
+    s.g.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    s.vx = 0.85 + Math.random() * 0.45;
+    s.vy = 0.75 + Math.random() * 0.35;
+    s.vz = 0.12 + Math.random() * 0.18;
+    s.sx = (Math.random() - 0.5) * 26;
+    s.sy = (Math.random() - 0.5) * 20;
+    s.sz = (Math.random() - 0.5) * 26;
+    s.life = 0.85;
+    s.g.visible = true;
+  }
+
+  update(dt: number): void {
+    for (const s of this.shells) {
+      if (s.life <= 0) continue;
+      s.life -= dt;
+      if (s.life <= 0) {
+        s.g.visible = false;
+        continue;
+      }
+      s.vy -= 4.6 * dt;
+      s.g.position.x += s.vx * dt;
+      s.g.position.y += s.vy * dt;
+      s.g.position.z += s.vz * dt;
+      s.g.rotation.x += s.sx * dt;
+      s.g.rotation.y += s.sy * dt;
+      s.g.rotation.z += s.sz * dt;
+    }
+  }
+}
+
+// ------------------------------------------------------------- BRAS / MAIN
+// Main gantée et avant-bras blindé, partagés par toutes les armes.
+function addHand(root: THREE.Group, mats: Mats, anchor = new THREE.Vector3(0, -0.125, 0.085)): void {
+  const hand = new THREE.Group();
+  root.add(hand);
+  const ay = anchor.y;
+  const az = anchor.z;
+
+  // Paume et dos de la main sur le côté droit de la poignée.
+  ebox(hand, mats.glove, 0.078, 0.12, 0.086, 0.034, ay - 0.045, az + 0.035, 0.022, 0.16, 0, 0);
+  ebox(hand, mats.darkSteel, 0.018, 0.076, 0.058, 0.072, ay - 0.04, az + 0.03, 0.006, 0.16, 0, 0);
+  box(hand, mats.accentGlow, 0.005, 0.01, 0.042, 0.08, ay - 0.02, az + 0.03, 0.16, 0, 0);
+
+  // Quatre doigts enroulés autour de la poignée (visibles côté caméra).
+  for (let i = 0; i < 4; i++) {
+    const y = ay + 0.012 - i * 0.0275;
+    const curl = i * 0.004;
+    // Phalange côté droit / devant.
+    ebox(hand, mats.glove, 0.052, 0.026, 0.042, 0.032, y, az - 0.052 - curl * 0.5, 0.009);
+    // Phalange médiane sur l'avant de la poignée.
+    ebox(hand, mats.glove, 0.082, 0.024, 0.03, -0.006, y, az - 0.076 + curl * 0.3, 0.009);
+    // Bout du doigt sur le flanc gauche + plaque de protection.
+    ebox(hand, mats.glove, 0.026, 0.024, 0.056, -0.052, y, az - 0.036 + curl * 0.3, 0.009);
+    ebox(hand, mats.darkSteel, 0.008, 0.019, 0.042, -0.065, y, az - 0.036 + curl * 0.3, 0.003);
+  }
+
+  // Pouce replié sur le flanc gauche du cadre.
+  ebox(hand, mats.glove, 0.03, 0.08, 0.042, -0.056, ay + 0.05, az - 0.005, 0.012, 0.52, 0, 0.14);
+  ebox(hand, mats.darkSteel, 0.01, 0.034, 0.024, -0.07, ay + 0.038, az - 0.012, 0.004, 0.52, 0, 0.14);
+  // Paume côté gauche sous la crosse (talon de la main).
+  ebox(hand, mats.glove, 0.036, 0.06, 0.07, -0.046, ay - 0.075, az + 0.06, 0.014, 0.2, 0.2, 0);
+
+  // Poignet : bande rouge et bracelet métallique.
+  ebox(hand, mats.cuff, 0.094, 0.055, 0.096, 0.05, ay - 0.15, az + 0.105, 0.014, 0.34, 0.26, 0);
+  ebox(hand, mats.cuff, 0.06, 0.03, 0.05, -0.012, ay - 0.125, az + 0.085, 0.01, 0.34, 0.26, 0);
+  ebox(hand, mats.darkSteel, 0.098, 0.022, 0.1, 0.058, ay - 0.175, az + 0.125, 0.008, 0.34, 0.26, 0);
+  box(hand, mats.accentGlow, 0.03, 0.006, 0.006, 0.04, ay - 0.172, az + 0.19, 0.34, 0.26, 0);
+
+  // Avant-bras blindé qui sort vers le coin inférieur droit.
+  const forearm = new THREE.Group();
+  forearm.position.set(0.075, ay - 0.185, az + 0.155);
+  const dir = new THREE.Vector3(0.42, -0.6, 0.68).normalize();
+  forearm.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+  hand.add(forearm);
+  ebox(forearm, mats.polymer, 0.09, 0.34, 0.092, 0, -0.17, 0, 0.022);
+  ebox(forearm, mats.darkSteel, 0.1, 0.115, 0.102, 0, -0.085, 0, 0.012);
+  ebox(forearm, mats.steel, 0.098, 0.14, 0.1, 0, -0.225, 0, 0.012);
+  ebox(forearm, mats.accentDark, 0.104, 0.02, 0.106, 0, -0.155, 0, 0.006);
+  ebox(forearm, mats.accentGlow, 0.1, 0.012, 0.102, 0, -0.056, 0, 0.004);
+  box(forearm, mats.chrome, 0.016, 0.16, 0.016, 0.052, -0.21, 0.02);
+}
+
+// Poignée pistolet, pontet et détente génériques.
+function addGrip(
+  root: THREE.Group,
+  mats: Mats,
+  gz: number,
+  gy: number,
+  width = 0.066,
+  height = 0.175,
+  guardMat: ToonMat = mats.darkSteel,
+): THREE.Group {
+  const grip = new THREE.Group();
+  grip.position.set(0, gy, gz);
+  grip.rotation.x = 0.32;
+  root.add(grip);
+  ebox(grip, mats.polymer, width, height, 0.09, 0, -height * 0.38, 0, 0.016);
+  ebox(grip, mats.accentDark, width + 0.004, height * 0.55, 0.062, 0, -height * 0.38, 0, 0.008);
+  // Stries de préhension côté caméra.
+  for (let i = 0; i < 5; i++) {
+    box(grip, mats.rubber, 0.006, 0.008, 0.052, -width / 2 - 0.004, -0.025 - i * 0.022, 0.0, 0, 0, 0);
+  }
+  ebox(grip, mats.steel, width + 0.006, 0.016, 0.096, 0, -height * 0.84, 0, 0.005);
+  screw(grip, mats.lightSteel, 0.009, -width / 2 - 0.006, -height * 0.4, 0.018);
+
+  const guardRing = ring(root, guardMat, 0.031, 0.0065, 0, gy + 0.02, gz - 0.062, 'x', 14, 6);
+  guardRing.scale.set(1.32, 1.12, 1);
+
+  const trigger = new THREE.Group();
+  trigger.position.set(0, gy + 0.012, gz - 0.055);
+  root.add(trigger);
+  ebox(trigger, mats.chrome, 0.012, 0.042, 0.014, 0, -0.024, 0, 0.004, 0.24, 0, 0);
+  box(trigger, mats.steel, 0.014, 0.012, 0.02, 0, -0.044, 0.004, 0.24, 0, 0);
+  return trigger;
+}
+
+// -------------------------------------------------------------- REVOLVER
+function buildRevolver(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  glow: (v: number) => void,
+): BuilderImpl {
   const heavy = variant === 3; // SLAB
   const long = variant === 2; // SHARPSHOOTER
   const marksman = variant === 1; // MARKSMAN
-  const bl = heavy ? 0.34 : long ? 0.44 : marksman ? 0.31 : 0.4;
-  const br = heavy ? 0.046 : 0.03;
-  const yB = 0.05;
-  const zBack = -0.06;
-  const zMid = zBack - bl / 2;
-  const zMuzzle = zBack - bl;
+  const fw = heavy ? 0.08 : 0.066;
+  const yB = 0.052;
+  const zFront = -0.112;
+  const zDrum = -0.02;
+  const rDrum = heavy ? 0.05 : 0.042;
+  const drumLen = heavy ? 0.104 : 0.088;
+  const bl = heavy ? 0.3 : long ? 0.46 : marksman ? 0.27 : 0.37;
+  const zb = zFront;
+  const zMuzzle = zb - bl;
+  const br = heavy ? 0.028 : long ? 0.018 : marksman ? 0.017 : 0.0165;
 
-  // Cadre, culasse et plaques latérales.
-  box(root, mats.dark, heavy ? 0.105 : 0.086, heavy ? 0.092 : 0.078, 0.24, 0, 0.006, -0.025);
-  box(root, mats.steel, heavy ? 0.096 : 0.078, 0.04, 0.22, 0, 0.066, -0.05);
-  box(root, mats.lightSteel, 0.012, 0.046, 0.15, heavy ? 0.055 : 0.046, 0.03, -0.028);
-  box(root, mats.lightSteel, 0.012, 0.046, 0.15, heavy ? -0.055 : -0.046, 0.03, -0.028);
-  box(root, mats.steel, 0.052, 0.018, 0.255, 0, 0.094, -0.075);
+  // Cadre fin : profil extrudé avec fenêtre de barillet percée.
+  const frameOuter: Pt[] = [
+    [-0.126, 0.022],
+    [-0.132, 0.06],
+    [-0.112, 0.094],
+    [-0.062, 0.106],
+    [0.038, 0.108],
+    [0.082, 0.096],
+    [0.112, 0.058],
+    [0.128, 0.02],
+    [0.122, -0.012],
+    [0.088, -0.038],
+    [0.028, -0.024],
+    [-0.045, -0.016],
+    [-0.105, 0.0],
+  ];
+  const windowHole: Pt[] = [
+    [-0.084, 0.016],
+    [0.042, 0.016],
+    [0.042, 0.086],
+    [-0.084, 0.086],
+  ];
+  profile(root, mats.steel, frameOuter, fw, 0, 0, 0, 0.007, [windowHole]);
+  // Flanc gauche (visible) : plaque, gravure lumineuse, vis, latch.
+  ebox(root, mats.darkSteel, 0.01, 0.04, 0.09, -fw / 2 - 0.003, 0.022, -0.045, 0.004);
+  ebox(root, mats.accentGlow, 0.006, 0.006, 0.052, -fw / 2 - 0.008, 0.036, -0.05, 0.002);
+  ebox(root, mats.lightSteel, 0.008, 0.012, 0.06, -fw / 2 - 0.003, -0.008, 0.02, 0.003);
+  screw(root, mats.chrome, 0.007, -fw / 2 - 0.009, -0.006, 0.05);
+  screw(root, mats.chrome, 0.006, -fw / 2 - 0.009, 0.028, 0.07);
+  ebox(root, mats.lightSteel, 0.012, 0.018, 0.042, -fw / 2 - 0.005, 0.06, 0.052, 0.004);
+  for (let i = 0; i < 3; i++) box(root, mats.darkSteel, 0.004, 0.013, 0.004, -fw / 2 - 0.012, 0.06, 0.04 + i * 0.012);
 
-  // Canon, guidon et frein de bouche.
-  cyl(root, mats.steel, br * 0.94, br, bl, 8, 0, yB, zMid, 'z');
-  box(root, mats.steel, heavy ? 0.042 : 0.03, 0.02, bl * 0.9, 0, yB + br * 0.9, zMid);
-  cyl(root, mats.dark, 0.018, 0.018, bl * 0.76, 6, 0, yB - br - 0.02, zMid + 0.015, 'z');
-  box(root, mats.steel, 0.038, 0.032, 0.16, 0, yB - br - 0.036, zMid + 0.075);
-  box(root, mats.accentGlow, 0.008, 0.012, bl * 0.55, br * 0.82, yB + 0.008, zMid + 0.02);
-  box(root, mats.accentGlow, 0.008, 0.012, bl * 0.55, -br * 0.82, yB + 0.008, zMid + 0.02);
-  ring(root, mats.accent, br + 0.006, 0.006, 0, yB, zMuzzle + 0.07, 'z');
-  cyl(root, mats.black, br * 1.35, br * 1.35, 0.062, 8, 0, yB, zMuzzle - 0.026, 'z');
-  if (heavy) {
-    box(root, mats.steel, 0.12, 0.105, 0.095, 0, yB, zMuzzle - 0.028);
-    for (let i = -1; i <= 1; i++) {
-      box(root, mats.black, 0.124, 0.014, 0.014, 0, yB + i * 0.026, zMuzzle - 0.072);
-    }
-    box(root, mats.brass, 0.13, 0.02, 0.05, 0, yB + 0.058, zMuzzle - 0.02);
-    box(root, mats.brass, 0.13, 0.02, 0.05, 0, yB - 0.058, zMuzzle - 0.02);
-  } else {
-    box(root, mats.black, 0.074, 0.018, 0.04, 0, yB + br + 0.004, zMuzzle - 0.025);
-    // Fentes lumineuses du frein.
-    box(root, mats.accentGlow, 0.032, 0.01, 0.012, 0, yB + 0.052, zMuzzle - 0.05);
-    box(root, mats.accentGlow, 0.032, 0.01, 0.012, 0, yB + 0.034, zMuzzle - 0.05);
+  // Bandeau supérieur, hausse et guidon.
+  ebox(root, mats.darkSteel, fw * 0.56, 0.012, 0.11, 0, 0.11, -0.02, 0.004);
+  ebox(root, mats.steel, 0.02, 0.016, 0.018, 0.013, 0.121, 0.07, 0.003);
+  ebox(root, mats.steel, 0.02, 0.016, 0.018, -0.013, 0.121, 0.07, 0.003);
+  ebox(root, mats.accentGlow, 0.008, 0.008, 0.005, 0, 0.12, 0.079, 0.002);
+
+  // Canon tourné avec couronne et âme creuse.
+  lathe(
+    root,
+    mats.steel,
+    [
+      [br * 1.15, 0],
+      [br * 1.15, 0.02],
+      [br * 1.05, 0.035],
+      [br * 1.05, bl - 0.055],
+      [br * 1.22, bl - 0.05],
+      [br * 1.22, bl - 0.016],
+      [br * 1.0, bl - 0.008],
+      [br * 0.62, bl - 0.002],
+    ],
+    12,
+    0,
+    yB,
+    zb,
+    'z',
+  );
+  cyl(root, mats.black, br * 0.62, br * 0.62, 0.006, 12, 0, yB, zMuzzle + 0.004, 'z');
+  ring(root, mats.accentGlow, br * 0.42, 0.0025, 0, yB, zMuzzle - 0.002, 'z', 12, 4);
+  // Nervure supérieure ventilée.
+  ebox(root, mats.darkSteel, br * 1.35, 0.015, bl - 0.08, 0, yB + br + 0.006, zb - (bl - 0.08) / 2, 0.004);
+  for (let i = 0; i < 5; i++) {
+    const z = zb - 0.085 - i * 0.048;
+    if (z > zMuzzle + 0.06) box(root, mats.black, br * 1.45, 0.008, 0.016, 0, yB + br + 0.012, z);
   }
-  cyl(root, mats.black, br * 0.62, br * 0.62, 0.012, 10, 0, yB, zMuzzle - 0.056, 'z');
-  cyl(root, mats.accentGlow, br * 0.32, br * 0.32, 0.008, 8, 0, yB, zMuzzle - 0.062, 'z');
+  // Guidon.
+  ebox(root, mats.steel, 0.02, 0.022, 0.03, 0, yB + br + 0.02, zMuzzle + 0.05, 0.004);
+  ebox(root, mats.accentGlow, 0.007, 0.011, 0.005, 0, yB + br + 0.023, zMuzzle + 0.034, 0.002);
+  // Logement de tige d'éjection sous le canon.
+  ebox(root, mats.darkSteel, br * 1.5, br * 1.7, bl * 0.8, 0, yB - br - 0.012, zb - bl * 0.4, 0.006);
+  lathe(
+    root,
+    mats.lightSteel,
+    [
+      [br * 0.48, 0],
+      [br * 0.48, bl * 0.78],
+      [br * 0.65, bl * 0.785],
+      [br * 0.65, bl * 0.81],
+      [br * 0.28, bl * 0.82],
+    ],
+    10,
+    0,
+    yB - br - 0.014,
+    zb - bl * 0.07,
+    'z',
+  );
 
-  // Barillet pivotant.
+  // Barillet tournant : corps, cannelures, chambres, bandes.
   const drumMount = new THREE.Group();
-  drumMount.position.set(0, 0.04, -0.03);
-  drumMount.rotation.x = Math.PI / 2;
+  drumMount.position.set(0, yB, zDrum);
   root.add(drumMount);
   const drumSpin = new THREE.Group();
   drumMount.add(drumSpin);
-  cyl(drumSpin, mats.steel, heavy ? 0.062 : 0.055, heavy ? 0.062 : 0.055, 0.105, 8, 0, 0, 0, 'y');
+  lathe(
+    drumSpin,
+    mats.steel,
+    [
+      [rDrum * 0.68, 0],
+      [rDrum, 0.01],
+      [rDrum, drumLen - 0.01],
+      [rDrum * 0.84, drumLen],
+      [rDrum * 0.68, drumLen - 0.005],
+    ],
+    16,
+    0,
+    0,
+    drumLen / 2,
+    'z',
+  );
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const fx = Math.cos(a) * (rDrum - 0.0002);
+    const fy = Math.sin(a) * (rDrum - 0.0002);
+    ebox(drumSpin, mats.darkSteel, 0.011, 0.007, drumLen * 0.58, fx, fy, 0, 0.003, 0, 0, a + Math.PI / 2);
+    if (i === 2 || i === 5) {
+      box(drumSpin, mats.lightSteel, 0.006, 0.003, drumLen * 0.54, fx * 0.99, fy * 0.99, 0, 0, 0, a + Math.PI / 2);
+    }
+  }
+  cyl(drumSpin, mats.darkSteel, rDrum + 0.0015, rDrum + 0.0015, 0.012, 16, 0, 0, -drumLen / 2 + 0.008, 'z');
+  cyl(drumSpin, mats.darkSteel, rDrum + 0.0015, rDrum + 0.0015, 0.012, 16, 0, 0, drumLen / 2 - 0.008, 'z');
+  cyl(drumSpin, mats.accent, rDrum + 0.002, rDrum + 0.002, 0.006, 16, 0, 0, -drumLen / 2 + 0.018, 'z');
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    cyl(drumSpin, mats.dark, 0.013, 0.013, 0.112, 6, Math.cos(a) * 0.034, 0, Math.sin(a) * 0.034, 'y');
+    const cx = Math.cos(a) * rDrum * 0.6;
+    const cy = Math.sin(a) * rDrum * 0.6;
+    cyl(drumSpin, mats.black, 0.0085, 0.0085, 0.005, 8, cx, cy, drumLen / 2 - 0.002, 'z');
+    cyl(drumSpin, mats.brass, 0.006, 0.006, 0.005, 8, cx, cy, drumLen / 2 + 0.0006, 'z');
+    cyl(drumSpin, mats.black, 0.0075, 0.0075, 0.005, 8, cx, cy, -drumLen / 2 + 0.001, 'z');
   }
-  cyl(drumSpin, mats.accent, heavy ? 0.064 : 0.057, heavy ? 0.064 : 0.057, 0.014, 8, 0, 0.045, 0, 'y');
-  cyl(drumSpin, mats.accent, heavy ? 0.064 : 0.057, heavy ? 0.064 : 0.057, 0.014, 8, 0, -0.045, 0, 'y');
+  cyl(drumSpin, mats.lightSteel, 0.015, 0.015, 0.01, 8, 0, 0, drumLen / 2 + 0.001, 'z');
+  cyl(drumSpin, mats.darkSteel, 0.006, 0.006, 0.018, 6, 0, 0, drumLen / 2 + 0.004, 'z');
+
+  // Fente de barillet lumineuse (flash entre barillet et canon).
+  const gapGlow = ebox(root, mats.accentGlow, 0.012, 0.008, 0.009, 0, yB + 0.002, zFront + 0.004, 0.002);
 
   // Chien mobile.
   const hammer = new THREE.Group();
-  hammer.position.set(0, 0.084, 0.062);
+  hammer.position.set(0, 0.08, 0.074);
   root.add(hammer);
-  box(hammer, mats.steel, 0.028, 0.042, 0.018, 0, 0.012, 0, 0.18, 0, 0);
-  box(hammer, mats.dark, 0.034, 0.012, 0.022, 0, 0.034, 0.006, 0.18, 0, 0);
+  profile(
+    hammer,
+    mats.darkSteel,
+    [
+      [-0.011, -0.008],
+      [0.011, -0.008],
+      [0.016, 0.014],
+      [0.026, 0.025],
+      [0.032, 0.04],
+      [0.023, 0.046],
+      [0.005, 0.033],
+      [0.0, 0.018],
+      [-0.011, 0.013],
+    ],
+    0.021,
+    0,
+    0,
+    0,
+    0.004,
+  );
+  for (let i = 0; i < 3; i++) box(hammer, mats.lightSteel, 0.023, 0.004, 0.004, 0, 0.042 + i * 0.004, 0.028 + i * 0.005, -0.6, 0, 0);
 
-  // Détente et pontet.
-  ring(root, mats.dark, 0.03, 0.006, 0, -0.042, 0.015, 'x', 10, 5);
-  box(root, mats.accent, 0.009, 0.03, 0.012, 0, -0.036, 0.006, 0.28, 0, 0);
+  // Pontet extrudé et détente.
+  const guardOuter: Pt[] = [
+    [-0.008, -0.022],
+    [0.082, -0.022],
+    [0.092, -0.034],
+    [0.094, -0.074],
+    [0.08, -0.088],
+    [-0.006, -0.088],
+    [-0.016, -0.074],
+    [-0.016, -0.034],
+  ];
+  const guardHole: Pt[] = [
+    [0.004, -0.033],
+    [0.074, -0.033],
+    [0.08, -0.041],
+    [0.08, -0.069],
+    [0.071, -0.077],
+    [0.004, -0.077],
+    [-0.002, -0.069],
+    [-0.002, -0.041],
+  ];
+  profile(root, mats.darkSteel, guardOuter, 0.026, 0, 0, 0, 0.004, [guardHole]);
+  const trigger = new THREE.Group();
+  trigger.position.set(0, -0.026, 0.036);
+  root.add(trigger);
+  profile(
+    trigger,
+    mats.chrome,
+    [
+      [0.0, 0.0],
+      [-0.007, -0.004],
+      [-0.012, -0.022],
+      [-0.021, -0.04],
+      [-0.01, -0.043],
+      [-0.002, -0.024],
+      [0.004, -0.005],
+    ],
+    0.011,
+    0,
+    0,
+    0,
+    0.002,
+  );
 
-  // Poignée et plaquettes.
-  const grip = new THREE.Group();
-  grip.position.set(0, -0.07, 0.086);
-  grip.rotation.x = 0.27;
-  root.add(grip);
-  box(grip, mats.polymer, heavy ? 0.08 : 0.068, heavy ? 0.19 : 0.17, heavy ? 0.1 : 0.088, 0, -0.065, 0);
-  box(grip, mats.accentDark, heavy ? 0.086 : 0.073, 0.105, 0.064, 0, -0.066, 0);
-  box(grip, mats.steel, heavy ? 0.088 : 0.074, 0.016, 0.096, 0, heavy ? -0.162 : -0.15, 0);
-  box(grip, mats.lightSteel, 0.02, 0.02, 0.074, 0.03, -0.14, 0.012);
-
-  // Visées.
-  box(root, mats.steel, 0.044, 0.02, 0.03, 0, 0.108, 0.04);
-  box(root, mats.black, 0.014, 0.02, 0.034, 0.013, 0.118, 0.04);
-  box(root, mats.black, 0.014, 0.02, 0.034, -0.013, 0.118, 0.04);
-  box(root, mats.accentGlow, 0.012, 0.028, 0.02, 0, yB + br + 0.022, zMuzzle + 0.06);
-  box(root, mats.steel, 0.036, 0.03, 0.04, 0, yB + 0.03, zMuzzle + 0.075);
-
-  if (marksman) {
-    // Lunette de visée et médaille.
-    cyl(root, mats.dark, 0.028, 0.028, 0.2, 8, 0, 0.158, -0.05, 'z');
-    cyl(root, mats.steel, 0.035, 0.035, 0.03, 8, 0, 0.158, -0.145, 'z');
-    cyl(root, mats.steel, 0.033, 0.033, 0.026, 8, 0, 0.158, 0.042, 'z');
-    cyl(root, mats.lens, 0.026, 0.026, 0.008, 10, 0, 0.158, -0.162, 'z');
-    cyl(root, mats.accentGlow, 0.022, 0.022, 0.008, 10, 0, 0.158, 0.056, 'z');
-    box(root, mats.steel, 0.04, 0.03, 0.03, 0, 0.118, -0.04);
-    box(root, mats.steel, 0.04, 0.03, 0.03, 0, 0.118, -0.11);
-    cyl(root, mats.brass, 0.023, 0.023, 0.01, 10, 0.056, 0.032, -0.03, 'x');
-    box(root, mats.accentGlow, 0.012, 0.014, 0.014, 0.064, 0.032, -0.03);
-  } else if (long) {
-    // Long rail et lame sous le canon.
-    box(root, mats.chrome, 0.014, 0.022, 0.3, 0, yB + br + 0.022, zMid - 0.02);
-    for (let i = 0; i < 4; i++) {
-      box(root, mats.black, 0.022, 0.008, 0.03, 0, yB + br + 0.036, zBack - 0.1 - i * 0.075);
+  // Poignée : profil extrudé, plaquette quadrillée, médaillon.
+  const gripOuter: Pt[] = [
+    [0.064, -0.018],
+    [0.122, -0.004],
+    [0.148, -0.048],
+    [0.166, -0.115],
+    [0.156, -0.17],
+    [0.082, -0.168],
+    [0.064, -0.1],
+  ];
+  profile(root, mats.polymer, gripOuter, fw * 0.92, 0, 0, 0, 0.009);
+  profile(
+    root,
+    heavy ? mats.wood : mats.accentDark,
+    [
+      [0.08, -0.03],
+      [0.13, -0.016],
+      [0.15, -0.058],
+      [0.16, -0.115],
+      [0.152, -0.156],
+      [0.098, -0.152],
+      [0.082, -0.098],
+    ],
+    0.014,
+    -fw * 0.46 - 0.002,
+    0,
+    0,
+    0.004,
+  );
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 3; c++) {
+      box(root, mats.rubber, 0.005, 0.007, 0.007, -fw * 0.46 - 0.01, -0.045 - r * 0.018, 0.096 + r * 0.0065 + c * 0.016);
     }
-    box(root, mats.chrome, 0.012, 0.036, 0.24, 0, yB - br - 0.034, zMid - 0.08, 0, 0, 0.2);
-    box(root, mats.accent, 0.086, 0.03, 0.08, 0, yB - br - 0.028, zMuzzle + 0.11);
+  }
+  cyl(root, mats.brass, 0.012, 0.012, 0.007, 10, -fw * 0.46 - 0.011, -0.092, 0.122, 'x');
+  cyl(root, mats.accentGlow, 0.006, 0.006, 0.008, 8, -fw * 0.46 - 0.015, -0.092, 0.122, 'x');
+  ebox(root, mats.darkSteel, fw * 0.7, 0.024, 0.026, 0, -0.172, 0.12, 0.005, 0.34, 0, 0);
+
+  // Variantes.
+  if (marksman) {
+    // Lunette de visée, tourelle, pièce d'or.
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.018, 0],
+        [0.022, 0.016],
+        [0.022, 0.085],
+        [0.032, 0.1],
+        [0.032, 0.185],
+        [0.027, 0.198],
+        [0.018, 0.2],
+      ],
+      12,
+      0,
+      0.158,
+      0.06,
+      'z',
+    );
+    cyl(root, mats.lens, 0.026, 0.026, 0.006, 12, 0, 0.158, -0.142, 'z');
+    ring(root, mats.accentGlow, 0.027, 0.004, 0, 0.158, -0.144, 'z', 14, 4);
+    cyl(root, mats.accentGlow, 0.011, 0.011, 0.006, 10, 0, 0.158, 0.064, 'z');
+    ebox(root, mats.steel, 0.034, 0.03, 0.024, 0, 0.126, -0.008, 0.005);
+    ebox(root, mats.steel, 0.034, 0.03, 0.024, 0, 0.126, -0.096, 0.005);
+    cyl(root, mats.steel, 0.016, 0.016, 0.024, 8, 0, 0.192, -0.06, 'y');
+    cyl(root, mats.lightSteel, 0.013, 0.013, 0.022, 8, -0.03, 0.158, -0.05, 'x');
+    cyl(root, mats.brass, 0.018, 0.018, 0.009, 12, -fw / 2 - 0.007, 0.05, 0.02, 'x');
+    cyl(root, mats.accentGlow, 0.01, 0.01, 0.01, 10, -fw / 2 - 0.009, 0.05, 0.02, 'x');
+    ebox(root, mats.darkSteel, 0.044, 0.032, 0.046, 0, yB, zMuzzle + 0.024, 0.007);
+    box(root, mats.accentGlow, 0.048, 0.007, 0.012, 0, yB + 0.008, zMuzzle + 0.03);
+    box(root, mats.accentGlow, 0.048, 0.007, 0.012, 0, yB - 0.008, zMuzzle + 0.03);
+  } else if (long) {
+    // Long rail picatinny, lame sous le canon, frein à fentes.
+    ebox(root, mats.lightSteel, 0.026, 0.012, 0.28, 0, 0.127, -0.08, 0.004);
+    railLugs(root, mats.black, 0, 0.138, 0.02, -0.19, 0.022);
+    profile(
+      root,
+      mats.chrome,
+      [
+        [-0.22, 0.0],
+        [-0.22, -0.045],
+        [-0.11, -0.016],
+        [-0.05, -0.006],
+        [-0.05, 0.0],
+      ],
+      0.01,
+      -0.034,
+      yB - br - 0.03,
+      zb,
+      0.003,
+    );
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [br * 1.25, 0],
+        [br * 1.25, 0.022],
+        [br * 1.55, 0.03],
+        [br * 1.55, 0.068],
+        [br * 1.12, 0.076],
+        [br * 0.6, 0.078],
+      ],
+      12,
+      0,
+      yB,
+      zMuzzle + 0.08,
+      'z',
+    );
+    for (let i = 0; i < 3; i++) {
+      box(root, mats.black, 0.054, 0.01, 0.01, 0, yB + 0.015, zMuzzle + 0.03 + i * 0.016);
+      box(root, mats.black, 0.054, 0.01, 0.01, 0, yB - 0.015, zMuzzle + 0.03 + i * 0.016);
+    }
+    ebox(root, mats.accentGlow, 0.007, 0.01, 0.24, -br - 0.006, yB - 0.004, zb - 0.165, 0.002);
+    ebox(root, mats.accentGlow, 0.007, 0.01, 0.24, br + 0.006, yB - 0.004, zb - 0.165, 0.002);
   } else if (heavy) {
-    // Blindage massif et plaque dorée.
-    box(root, mats.steel, 0.122, 0.085, 0.22, 0, 0.026, -0.025);
-    box(root, mats.brass, 0.126, 0.018, 0.15, 0, 0.072, -0.04);
-    cyl(root, mats.accentGlow, 0.012, 0.012, 0.2, 8, 0.066, 0.03, -0.04, 'z');
-    cyl(root, mats.accentGlow, 0.012, 0.012, 0.2, 8, -0.066, 0.03, -0.04, 'z');
+    // SLAB : blindage massif, frein de bouche à chambres, plaques dorées.
+    ebox(root, mats.steel, fw + 0.012, 0.05, 0.2, 0, 0.022, -0.02, 0.01);
+    ebox(root, mats.brass, fw + 0.018, 0.014, 0.15, 0, 0.058, -0.025, 0.004);
+    ebox(root, mats.brass, 0.11, 0.018, 0.06, 0, yB, zMuzzle + 0.028, 0.005);
+    ebox(root, mats.darkSteel, 0.112, 0.048, 0.06, 0, yB, zMuzzle + 0.056, 0.008);
+    for (const sz of [-0.024, 0, 0.024]) {
+      box(root, mats.black, 0.118, 0.052, 0.011, 0, yB, zMuzzle + 0.056 + sz);
+    }
+    box(root, mats.accentGlow, 0.008, 0.01, 0.12, -fw / 2 - 0.011, 0.05, -0.03);
+    box(root, mats.accentGlow, 0.008, 0.01, 0.12, fw / 2 + 0.011, 0.05, -0.03);
+    ebox(root, mats.darkSteel, fw + 0.014, 0.042, 0.085, 0, -0.004, 0.014, 0.007);
+    ebox(root, mats.brass, 0.04, 0.016, 0.035, 0, 0.088, zMuzzle + 0.085, 0.003);
   } else {
-    // Module rail sous le canon du Piercer.
-    box(root, mats.dark, 0.054, 0.048, 0.27, 0, yB - br - 0.06, zMid - 0.02);
-    box(root, mats.accentGlow, 0.01, 0.014, 0.2, 0.03, yB - br - 0.06, zMid - 0.03);
-    box(root, mats.accentGlow, 0.01, 0.014, 0.2, -0.03, yB - br - 0.06, zMid - 0.03);
-    cyl(root, mats.lens, 0.016, 0.016, 0.012, 8, 0, yB - br - 0.06, zMuzzle + 0.1, 'z');
-    box(root, mats.accent, 0.022, 0.02, 0.09, 0, 0.112, -0.02);
+    // PIERCER : module de charge sous le canon et ouïes lumineuses.
+    ebox(root, mats.darkSteel, 0.05, 0.036, 0.21, 0, yB - br - 0.042, zb - 0.12, 0.008);
+    box(root, mats.accentGlow, 0.007, 0.01, 0.16, -0.027, yB - br - 0.04, zb - 0.115);
+    box(root, mats.accentGlow, 0.007, 0.01, 0.16, 0.027, yB - br - 0.04, zb - 0.115);
+    cyl(root, mats.lens, 0.013, 0.013, 0.01, 10, 0, yB - br - 0.042, zb - 0.228, 'z');
+    ring(root, mats.lightSteel, 0.017, 0.004, 0, yB - br - 0.042, zb - 0.225, 'z', 12, 4);
   }
 
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const x = Math.cos(a) * 0.068;
-    const z = -0.16 + Math.sin(a) * 0.068;
-    box(root, mats.steel, 0.018, 0.02, 0.022, x, 0.035, z);
-  }
+  addHand(root, mats, new THREE.Vector3(0, -0.085, 0.128));
+
+  let cylAngle = 0;
+  let cylTarget = 0;
+  let gapFlash = 0;
 
   return {
-    muzzle: new THREE.Vector3(0, yB, zMuzzle - 0.06),
-    update: (s: WeaponModelState) => {
-      drumSpin.rotation.y += s.dt * (1.1 + s.recoil * 16);
-      hammer.rotation.x = -0.55 * Math.min(1, s.recoil);
-      accentGlow(1.05 + Math.sin(s.time * 5) * 0.12 + Math.min(0.5, s.recoil * 0.4));
+    muzzle: new THREE.Vector3(0, yB, zMuzzle - 0.035),
+    flashScale: heavy ? 1.1 : 0.82,
+    flashColor: 0xffd08a,
+    onFire: () => {
+      cylTarget -= Math.PI / 3;
+      gapFlash = 1;
+    },
+    update: (s, age) => {
+      // Le barillet indexe d'un sixième de tour après chaque tir.
+      const k = 1 - Math.exp(-15 * s.dt);
+      cylAngle += (cylTarget - cylAngle) * k;
+      drumSpin.rotation.z = cylAngle;
+
+      // Chien : armement bref puis retour.
+      const up = Math.min(1, age / 0.045);
+      const down = Math.min(1, Math.max(0, (age - 0.095) / 0.085));
+      hammer.rotation.x = Math.max(0, up * (1 - down)) * 0.82;
+
+      // Détente pressée puis relâchée.
+      const pull = Math.min(1, age / 0.03) * (1 - Math.min(1, Math.max(0, (age - 0.12) / 0.08)));
+      trigger.rotation.x = -0.28 * pull;
+
+      gapFlash = Math.max(0, gapFlash - s.dt * 12);
+      gapGlow.scale.setScalar(0.7 + gapFlash * 1.4 + Math.min(0.4, s.recoil * 0.4));
+      glow(0.95 + Math.sin(s.time * 4.2) * 0.1 + Math.max(0, 1 - age / 0.1) * 0.9 + Math.min(0.45, s.recoil * 0.35));
     },
   };
 }
 
-// -------------------------------------------------------------------- SHOTGUN
-function buildShotgun(root: THREE.Group, mats: Mats, variant: number, accentGlow: (intensity: number) => void) {
+interface BuilderImpl {
+  muzzle: THREE.Vector3;
+  flashScale?: number;
+  flashColor?: number;
+  ejectPort?: THREE.Vector3;
+  ejectDelay?: number;
+  onFire?: (power: number) => void;
+  update: (s: WeaponModelState, age: number) => void;
+}
+
+// ------------------------------------------------------------------ SHOTGUN
+function buildShotgun(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  glow: (v: number) => void,
+): BuilderImpl {
   const core = variant === 0; // CORE EJECT
   const charge = variant === 1; // PUMP CHARGE
   const sawed = variant === 2; // SAWED-ON
   const jack = variant === 3; // JACKHAMMER
-  const yB = 0.052;
-  const frontZ = sawed ? -0.39 : -0.63;
+  const yB = 0.062;
+  const zRecvFront = -0.115;
+  const bl = sawed ? 0.3 : jack ? 0.5 : 0.56;
+  const zMuzzle = zRecvFront - bl;
+  const br = jack ? 0.038 : sawed ? 0.028 : 0.033;
 
-  // Boîtier.
-  box(root, mats.dark, 0.112, 0.135, sawed ? 0.26 : 0.31, 0, 0.012, -0.02);
-  box(root, mats.steel, 0.098, 0.038, sawed ? 0.22 : 0.26, 0, 0.088, -0.03);
-  box(root, mats.lightSteel, 0.116, 0.046, 0.15, 0, 0.034, -0.015);
-  box(root, mats.black, 0.118, 0.016, 0.2, 0, -0.04, -0.01);
-  box(root, mats.accent, 0.014, 0.024, 0.12, 0.058, 0.05, -0.03);
-  box(root, mats.accent, 0.014, 0.024, 0.12, -0.058, 0.05, -0.03);
+  // Boîtier profilé et plaque latérale (côté caméra).
+  const recvOuter: Pt[] = [
+    [-0.118, 0.018],
+    [-0.122, 0.096],
+    [-0.06, 0.114],
+    [0.03, 0.122],
+    [0.098, 0.104],
+    [0.128, 0.06],
+    [0.12, -0.008],
+    [0.06, -0.062],
+    [-0.06, -0.044],
+    [-0.118, -0.014],
+  ];
+  profile(root, mats.steel, recvOuter, 0.102, 0, 0, 0, 0.011);
+  ebox(root, mats.darkSteel, 0.014, 0.06, 0.175, -0.056, 0.028, -0.002, 0.006);
+  screw(root, mats.chrome, 0.008, -0.065, 0.045, 0.062);
+  screw(root, mats.chrome, 0.007, -0.064, -0.01, 0.045);
+  ebox(root, mats.accentGlow, 0.006, 0.007, 0.11, -0.063, 0.028, -0.012, 0.002);
+  // Porte d'éjection + culasse mobile.
+  ebox(root, mats.black, 0.014, 0.034, 0.078, -0.058, 0.074, -0.022, 0.004);
+  const bolt = ebox(root, mats.chrome, 0.014, 0.024, 0.048, -0.061, 0.074, -0.022, 0.004);
+  // Rail supérieur.
+  ebox(root, mats.darkSteel, 0.034, 0.014, 0.18, 0, 0.124, 0.004, 0.005);
+  railLugs(root, mats.lightSteel, 0, 0.136, 0.078, -0.072, 0.022);
 
-  if (!sawed) {
-    // Crosse et plaque de couche.
-    const stockLen = jack ? 0.24 : 0.23;
-    box(root, mats.polymer, 0.086, 0.128, stockLen, 0, -0.032, 0.115 + stockLen / 2, 0.16, 0, 0);
-    box(root, mats.accentDark, 0.09, 0.036, stockLen * 0.55, 0, 0.022, 0.115 + stockLen * 0.5, 0.16, 0, 0);
-    box(root, mats.rubber, 0.098, 0.15, 0.022, 0, -0.072, 0.105 + stockLen, 0.16, 0, 0);
-    box(root, mats.steel, 0.02, 0.02, 0.05, 0.046, 0.0, 0.14);
-  }
-
-  // Canons.
+  // Canons, guidon, boîtier de culasse.
   if (sawed) {
-    for (const x of [-0.028, 0.028]) {
-      cyl(root, mats.steel, 0.03, 0.03, 0.35, 8, x, yB, -0.2, 'z');
-      cyl(root, mats.black, 0.022, 0.022, 0.016, 10, x, yB, -0.372, 'z');
-      cyl(root, mats.accentGlow, 0.011, 0.011, 0.01, 8, x, yB, -0.381, 'z');
-      ring(root, mats.accent, 0.035, 0.005, x, yB, -0.31, 'z');
+    for (const sx of [-0.031, 0.031]) {
+      lathe(
+        root,
+        mats.steel,
+        [
+          [br * 1.28, 0],
+          [br * 1.28, 0.03],
+          [br, 0.05],
+          [br, bl - 0.04],
+          [br * 1.18, bl - 0.03],
+          [br * 1.18, bl - 0.006],
+          [br * 0.82, bl - 0.002],
+        ],
+        12,
+        sx,
+        yB,
+        zRecvFront + 0.01,
+        'z',
+      );
+      cyl(root, mats.black, br * 0.82, br * 0.82, 0.006, 12, sx, yB, zMuzzle + 0.006, 'z');
+      ring(root, mats.accentGlow, br * 0.62, 0.003, sx, yB, zMuzzle - 0.002, 'z', 12, 4);
     }
-    box(root, mats.steel, 0.084, 0.022, 0.25, 0, yB + 0.03, -0.19);
+    ebox(root, mats.darkSteel, 0.092, 0.022, 0.06, 0, yB + br + 0.012, zMuzzle + 0.06, 0.005);
   } else {
-    const br = jack ? 0.038 : 0.034;
-    cyl(root, mats.steel, br * 0.94, br, 0.6, 8, 0, yB, -0.32, 'z');
-    cyl(root, mats.dark, 0.026, 0.026, 0.46, 8, 0, -0.004, -0.27, 'z');
-    box(root, mats.steel, 0.086, 0.076, jack ? 0.32 : 0.27, 0, yB, -0.38);
-    // Ouïes du bouclier thermique.
-    for (let i = 0; i < 5; i++) {
-      const z = -0.27 - i * 0.052;
-      box(root, mats.black, 0.09, 0.014, 0.026, 0, yB + 0.038, z);
-      box(root, mats.black, 0.01, 0.032, 0.026, 0.046, yB, z);
-      box(root, mats.black, 0.01, 0.032, 0.026, -0.046, yB, z);
+    lathe(
+      root,
+      mats.steel,
+      [
+        [br * 1.24, 0],
+        [br * 1.24, 0.035],
+        [br, 0.055],
+        [br, bl - 0.05],
+        [br * 1.12, bl - 0.04],
+        [br * 1.12, bl - 0.008],
+        [br * 0.82, bl - 0.002],
+      ],
+      12,
+      0,
+      yB,
+      zRecvFront + 0.01,
+      'z',
+    );
+    cyl(root, mats.black, br * 0.82, br * 0.82, 0.006, 12, 0, yB, zMuzzle + 0.006, 'z');
+    ring(root, mats.accentGlow, br * 0.6, 0.003, 0, yB, zMuzzle - 0.002, 'z', 12, 4);
+    // Bande de refroidissement et nervure supérieure.
+    cyl(root, mats.darkSteel, br * 1.18, br * 1.18, 0.022, 12, 0, yB, zMuzzle + 0.035, 'z');
+    ebox(root, mats.darkSteel, 0.022, 0.012, bl - 0.09, 0, yB + br + 0.004, zRecvFront - (bl - 0.09) / 2, 0.003);
+    // Tube magasin sous le canon.
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.021, 0],
+        [0.024, 0.012],
+        [0.024, bl - 0.1],
+        [0.027, bl - 0.088],
+        [0.027, bl - 0.06],
+        [0.016, bl - 0.052],
+      ],
+      10,
+      0,
+      yB - 0.064,
+      zRecvFront + 0.02,
+      'z',
+    );
+    ring(root, mats.lightSteel, 0.026, 0.0045, 0, yB - 0.064, zMuzzle + 0.07, 'z', 12, 4);
+    // Collier de maintien canon / tube.
+    ebox(root, mats.steel, 0.084, 0.112, 0.024, 0, yB - 0.03, zMuzzle + 0.12, 0.006);
+    ebox(root, mats.accent, 0.088, 0.014, 0.03, 0, yB - 0.03, zMuzzle + 0.12, 0.003);
+    // Bouclier thermique ajouré.
+    if (!jack) {
+      const shLen = 0.3;
+      const shZ = zRecvFront - 0.05 - shLen / 2;
+      ebox(root, mats.darkSteel, 0.082, 0.078, shLen, 0, yB, shZ, 0.012);
+      for (let i = 0; i < 5; i++) {
+        const z = shZ + shLen / 2 - 0.045 - i * 0.052;
+        box(root, mats.black, 0.086, 0.016, 0.024, 0, yB + 0.03, z);
+        box(root, mats.black, 0.01, 0.04, 0.024, 0.043, yB, z);
+        box(root, mats.black, 0.01, 0.04, 0.024, -0.043, yB, z);
+      }
+      cyl(root, mats.lightSteel, 0.042, 0.042, 0.018, 12, 0, yB, shZ + shLen / 2 + 0.004, 'z');
+      cyl(root, mats.lightSteel, 0.042, 0.042, 0.018, 12, 0, yB, shZ - shLen / 2 - 0.004, 'z');
     }
-    cyl(root, mats.accent, 0.039, 0.039, 0.024, 8, 0, yB, -0.53, 'z');
-    cyl(root, mats.black, br * 1.45, br * 1.45, 0.062, 8, 0, yB, frontZ + 0.025, 'z');
-    ring(root, mats.accentGlow, br * 1.25, 0.007, 0, yB, frontZ - 0.008, 'z');
-    cyl(root, mats.black, br * 0.72, br * 0.72, 0.016, 10, 0, yB, frontZ - 0.004, 'z');
-    cyl(root, mats.accentGlow, br * 0.44, br * 0.44, 0.008, 8, 0, yB, frontZ - 0.012, 'z');
-    // Porte-cartouches latéral.
-    for (let i = 0; i < 3; i++) {
-      cyl(root, mats.brass, 0.013, 0.013, 0.055, 6, -0.07, -0.012, -0.12 + i * 0.055, 'z');
-      cyl(root, mats.accent, 0.014, 0.014, 0.016, 6, -0.07, -0.012, -0.152 + i * 0.055, 'z');
-    }
+    ball(root, mats.brass, 0.009, 0, yB + br + 0.02, zMuzzle + 0.035);
   }
 
-  // Pommeau coulissant.
-  const pumpBaseZ = sawed ? -0.23 : -0.275;
+  // Pommeau coulissant (pompe).
+  const pumpBaseZ = sawed ? -0.265 : -0.325;
   const pump = new THREE.Group();
-  pump.position.set(0, sawed ? -0.055 : -0.04, pumpBaseZ);
+  pump.position.set(0, yB - 0.066, pumpBaseZ);
   root.add(pump);
-  box(pump, mats.polymer, 0.128, 0.098, 0.2, 0, 0, 0);
-  for (let i = 0; i < 4; i++) {
-    box(pump, jack ? mats.accent : mats.steel, 0.136, 0.012, 0.018, 0, 0.05, -0.06 + i * 0.04);
+  ebox(pump, mats.polymer, 0.116, 0.084, 0.186, 0, 0, 0, 0.02);
+  for (let i = 0; i < 6; i++) {
+    ebox(pump, mats.rubber, 0.122, 0.012, 0.014, 0, 0.014, -0.066 + i * 0.027, 0.003);
   }
-  box(pump, mats.accent, 0.132, 0.016, jack ? 0.15 : 0.12, 0, -0.006, 0);
-  box(pump, mats.black, 0.136, 0.018, 0.12, 0, -0.052, 0);
+  ebox(pump, jack ? mats.accent : mats.steel, 0.12, 0.016, 0.12, 0, -0.038, 0, 0.004);
+  ebox(pump, mats.lightSteel, 0.03, 0.022, 0.16, -0.062, 0.012, 0, 0.004);
+  ebox(pump, mats.lightSteel, 0.03, 0.022, 0.16, 0.062, 0.012, 0, 0.004);
 
-  // Poignée pistolet, détente et pontet.
-  const grip = new THREE.Group();
-  grip.position.set(0, -0.075, 0.075);
-  grip.rotation.x = 0.34;
-  root.add(grip);
-  box(grip, mats.polymer, 0.068, 0.17, 0.09, 0, -0.06, 0);
-  box(grip, mats.accentDark, 0.072, 0.1, 0.062, 0, -0.06, 0);
-  box(grip, mats.steel, 0.074, 0.014, 0.096, 0, -0.15, 0);
-  ring(root, mats.dark, 0.031, 0.006, 0, -0.045, 0.012, 'x', 10, 5);
-  box(root, mats.accent, 0.01, 0.03, 0.012, 0, -0.038, 0.006, 0.25, 0, 0);
-
-  // Guidon et hausse.
-  box(root, mats.steel, 0.03, 0.016, 0.03, 0, 0.118, 0.03);
-  box(root, mats.accentGlow, 0.012, 0.024, 0.018, 0, 0.118, sawed ? -0.31 : -0.535);
-  if (jack) {
-    // Rail supérieur et boîtier de laser.
-    box(root, mats.steel, 0.044, 0.022, 0.34, 0, 0.112, -0.17);
-    for (let i = 0; i < 5; i++) box(root, mats.black, 0.048, 0.014, 0.024, 0, 0.116, -0.05 - i * 0.06);
+  // Crosse (sauf sciée).
+  if (!sawed) {
+    const stockMat = jack ? mats.polymer : mats.wood;
+    profile(
+      root,
+      stockMat,
+      [
+        [0.1, 0.08],
+        [0.108, 0.03],
+        [0.235, -0.022],
+        [0.366, -0.044],
+        [0.388, -0.012],
+        [0.378, 0.04],
+        [0.24, 0.07],
+        [0.12, 0.102],
+      ],
+      0.076,
+      0,
+      0,
+      0,
+      0.013,
+    );
+    ebox(root, mats.accentDark, 0.08, 0.03, 0.15, 0, 0.07, 0.245, 0.008, 0.06, 0, 0);
+    ebox(root, mats.rubber, 0.084, 0.14, 0.028, 0, 0.002, 0.392, 0.008, 0.1, 0, 0);
+    screw(root, mats.brass, 0.008, -0.041, 0.0, 0.16);
+    if (jack) {
+      ebox(root, mats.accent, 0.082, 0.018, 0.19, 0, 0.032, 0.22, 0.004, 0.12, 0, 0);
+    }
+  } else {
+    ebox(root, mats.darkSteel, 0.092, 0.1, 0.026, 0, 0.012, 0.132, 0.008);
+    ring(root, mats.lightSteel, 0.02, 0.005, 0, -0.03, 0.14, 'x', 10, 4);
   }
 
+  // Poignée, pontet, détente.
+  const trigger = addGrip(root, mats, 0.088, -0.06, 0.066, 0.172);
+
+  // Variantes.
   if (core) {
-    // Noyau grenade fixé sur le flanc du fusil.
+    // Canister de noyau à gauche, bien visible.
     const can = new THREE.Group();
-    can.position.set(-0.086, 0.04, -0.13);
+    can.position.set(-0.084, 0.036, -0.1);
     root.add(can);
-    cyl(can, mats.dark, 0.038, 0.038, 0.17, 8, 0, 0, 0, 'z');
-    cyl(can, mats.accentGlow, 0.027, 0.027, 0.13, 8, 0, 0, -0.01, 'z');
-    ring(can, mats.steel, 0.04, 0.008, 0, 0, -0.062, 'z');
-    ring(can, mats.steel, 0.04, 0.008, 0, 0, 0.062, 'z');
-    cyl(can, mats.lens, 0.024, 0.024, 0.012, 8, 0, 0, -0.09, 'z');
-    box(root, mats.steel, 0.05, 0.03, 0.06, -0.06, 0.05, -0.05);
-    box(root, mats.steel, 0.05, 0.03, 0.06, -0.06, 0.05, -0.2);
+    lathe(
+      can,
+      mats.darkSteel,
+      [
+        [0.03, 0],
+        [0.038, 0.012],
+        [0.038, 0.15],
+        [0.034, 0.168],
+        [0.028, 0.174],
+      ],
+      12,
+      0,
+      0,
+      0.08,
+      'z',
+    );
+    lathe(
+      can,
+      mats.accentGlow,
+      [
+        [0.02, 0],
+        [0.028, 0.012],
+        [0.028, 0.13],
+        [0.02, 0.142],
+      ],
+      10,
+      0,
+      0,
+      0.062,
+      'z',
+    );
+    ring(can, mats.steel, 0.039, 0.006, 0, 0, -0.062, 'z', 14, 5);
+    ring(can, mats.steel, 0.039, 0.006, 0, 0, 0.062, 'z', 14, 5);
+    cyl(can, mats.lens, 0.026, 0.026, 0.008, 12, 0, 0, -0.092, 'z');
+    ebox(root, mats.steel, 0.06, 0.03, 0.05, -0.058, 0.052, -0.04, 0.005);
+    ebox(root, mats.steel, 0.06, 0.03, 0.05, -0.058, 0.052, -0.16, 0.005);
+    ebox(root, mats.accentGlow, 0.012, 0.014, 0.1, 0.054, 0.086, -0.02, 0.003);
   } else if (charge) {
-    // Cellules de charge alignées sous le canon.
+    // Cellules de charge sous le canon.
     for (let i = 0; i < 3; i++) {
-      const z = -0.34 - i * 0.075;
-      cyl(root, mats.dark, 0.032, 0.032, 0.062, 8, 0, -0.062, z, 'z');
-      cyl(root, mats.accentGlow, 0.023, 0.023, 0.052, 8, 0, -0.062, z, 'z');
-      ring(root, mats.steel, 0.034, 0.006, 0, -0.062, z - 0.03, 'z');
-      ring(root, mats.steel, 0.034, 0.006, 0, -0.062, z + 0.03, 'z');
+      const z = -0.365 - i * 0.062;
+      lathe(
+        root,
+        mats.darkSteel,
+        [
+          [0.022, 0],
+          [0.03, 0.008],
+          [0.03, 0.05],
+          [0.022, 0.058],
+        ],
+        10,
+        0,
+        -0.112,
+        z + 0.03,
+        'z',
+      );
+      lathe(
+        root,
+        mats.accentGlow,
+        [
+          [0.015, 0],
+          [0.02, 0.006],
+          [0.02, 0.044],
+          [0.015, 0.05],
+        ],
+        8,
+        0,
+        -0.112,
+        z + 0.022,
+        'z',
+      );
+      ring(root, mats.accent, 0.03, 0.005, 0, -0.112, z + 0.008, 'z', 12, 4);
+      ring(root, mats.accent, 0.03, 0.005, 0, -0.112, z - 0.03, 'z', 12, 4);
     }
-    box(root, mats.steel, 0.058, 0.03, 0.24, 0, -0.03, -0.42);
-    box(root, mats.accent, 0.04, 0.03, 0.2, 0, 0.12, -0.34);
-  } else if (sawed) {
-    // Scie circulaire sous le canon.
-    box(root, mats.dark, 0.096, 0.115, 0.11, 0, 0.026, -0.37);
-    box(root, mats.steel, 0.076, 0.035, 0.18, 0, 0.118, -0.42, -0.12, 0, 0);
-    box(root, mats.steel, 0.026, 0.08, 0.04, 0.04, 0.075, -0.355, 0.4, 0, 0);
-    const sawMount = new THREE.Group();
-    sawMount.position.set(0, 0.04, -0.455);
-    root.add(sawMount);
-    const sawSpin = new THREE.Group();
-    sawMount.add(sawSpin);
-    cyl(sawSpin, mats.chrome, 0.088, 0.088, 0.018, 16, 0, 0, 0, 'x');
-    cyl(sawSpin, mats.dark, 0.06, 0.06, 0.024, 12, 0, 0, 0, 'x');
-    cyl(sawSpin, mats.accent, 0.03, 0.03, 0.032, 8, 0, 0, 0, 'x');
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      box(sawSpin, mats.chrome, 0.019, 0.03, 0.026, 0, Math.cos(a) * 0.096, Math.sin(a) * 0.096, a, 0, 0);
-    }
-    return {
-      muzzle: new THREE.Vector3(0, yB, frontZ - 0.03),
-      update: (s: WeaponModelState) => {
-        sawSpin.rotation.x -= s.dt * (3 + s.recoil * 30);
-        pump.position.z = pumpBaseZ + Math.min(1, s.recoil * 1.4) * 0.055;
-        accentGlow(1.05 + Math.sin(s.time * 5) * 0.12 + Math.min(0.5, s.recoil * 0.4));
-      },
-    };
-  } else if (jack) {
-    // Boîtier laser sous le canon et bandes jaunes.
-    box(root, mats.dark, 0.062, 0.056, 0.27, 0.045, -0.05, -0.4);
-    box(root, mats.accent, 0.068, 0.02, 0.2, 0.045, -0.026, -0.4);
-    cyl(root, mats.lens, 0.02, 0.02, 0.014, 10, 0.045, -0.05, frontZ + 0.045, 'z');
-    ring(root, mats.accentGlow, 0.023, 0.006, 0.045, -0.05, frontZ + 0.035, 'z');
-    box(root, mats.accent, 0.016, 0.03, 0.2, 0.058, 0.03, -0.42);
-    box(root, mats.accent, 0.016, 0.03, 0.2, -0.058, 0.03, -0.42);
+    ebox(root, mats.darkSteel, 0.05, 0.026, 0.22, 0, -0.088, -0.43, 0.006);
+    for (let i = 0; i < 4; i++) ebox(root, mats.accent, 0.022, 0.03, 0.02, 0.056, 0.09, 0.02 - i * 0.05, 0.004);
   }
+
+  let sawSpin: THREE.Group | null = null;
+  let sawVel = 3;
+  if (sawed) {
+    ebox(root, mats.darkSteel, 0.096, 0.12, 0.09, 0, 0.0, -0.37, 0.01);
+    const sawMount = new THREE.Group();
+    sawMount.position.set(0, -0.048, -0.425);
+    root.add(sawMount);
+    sawSpin = new THREE.Group();
+    sawMount.add(sawSpin);
+    lathe(
+      sawSpin,
+      mats.chrome,
+      [
+        [0.0, 0],
+        [0.079, 0.0],
+        [0.084, 0.004],
+        [0.084, 0.014],
+        [0.079, 0.018],
+        [0.0, 0.018],
+      ],
+      18,
+      -0.009,
+      0,
+      0,
+      'x',
+    );
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      box(sawSpin, mats.lightSteel, 0.016, 0.026, 0.036, 0, Math.cos(a) * 0.094, Math.sin(a) * 0.094, a - Math.PI / 2, 0, 0);
+    }
+    cyl(sawSpin, mats.accent, 0.036, 0.036, 0.034, 10, 0, 0, 0, 'x');
+    cyl(sawSpin, mats.chrome, 0.014, 0.014, 0.044, 6, 0, 0, 0, 'x');
+    ring(sawSpin, mats.accentGlow, 0.068, 0.007, -0.022, 0, 0, 'x', 18, 4);
+    ebox(root, mats.steel, 0.06, 0.035, 0.19, 0, 0.108, -0.36, 0.006, -0.14, 0, 0);
+    ebox(root, mats.steel, 0.026, 0.085, 0.04, 0.05, 0.045, -0.36, 0.005, 0.35, 0, 0);
+  } else if (jack) {
+    // Boîtier laser sous le canon et bandes d'avertissement.
+    ebox(root, mats.darkSteel, 0.062, 0.056, 0.27, 0.0, -0.075, -0.42, 0.008);
+    ebox(root, mats.accent, 0.066, 0.016, 0.2, 0.0, -0.046, -0.42, 0.004);
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.026, 0],
+        [0.03, 0.012],
+        [0.03, 0.04],
+        [0.022, 0.048],
+      ],
+      10,
+      0,
+      -0.075,
+      zMuzzle + 0.11,
+      'z',
+    );
+    cyl(root, mats.lens, 0.019, 0.019, 0.01, 12, 0, -0.075, zMuzzle + 0.058, 'z');
+    ring(root, mats.accentGlow, 0.023, 0.005, 0, -0.075, zMuzzle + 0.07, 'z', 12, 4);
+    ebox(root, mats.accent, 0.106, 0.016, 0.24, 0, 0.086, zRecvFront - 0.25, 0.003);
+    box(root, mats.accentGlow, 0.04, 0.008, 0.18, 0.066, 0.02, -0.2);
+    box(root, mats.accentGlow, 0.04, 0.008, 0.18, -0.066, 0.02, -0.2);
+  }
+
+  addHand(root, mats, new THREE.Vector3(0, -0.132, 0.092));
 
   return {
-    muzzle: new THREE.Vector3(0, yB, frontZ - 0.04),
-    update: (s: WeaponModelState) => {
-      const slide = Math.min(1, s.recoil * 1.45);
-      pump.position.z = pumpBaseZ + slide * 0.09;
-      accentGlow(
-        (charge ? 1.15 : 1.05) + Math.sin(s.time * 6) * 0.14 + Math.min(0.6, s.recoil * 0.5) + (s.heat > 0 ? 0.25 : 0),
+    muzzle: new THREE.Vector3(0, yB, zMuzzle - 0.04),
+    flashScale: sawed ? 1.0 : jack ? 1.2 : 1.12,
+    flashColor: 0xffbf72,
+    ejectPort: new THREE.Vector3(-0.052, 0.1, -0.02),
+    ejectDelay: sawed ? 0.17 : jack ? 0.045 : 0.16,
+    onFire: () => {
+      sawVel = Math.min(80, sawVel + (sawed ? 34 : 0));
+    },
+    update: (s, age) => {
+      // Pompe : recul puis retour (armes à pompe uniquement).
+      let pumpK = 0;
+      if (!jack) {
+        const out = Math.min(1, Math.max(0, (age - 0.14) / 0.105));
+        const back = Math.min(1, Math.max(0, (age - 0.255) / 0.125));
+        pumpK = Math.sin(out * Math.PI * 0.5) * (1 - back * back);
+      }
+      pump.position.z = pumpBaseZ + pumpK * 0.086;
+      // Culasse : va-et-vient rapide à chaque tir.
+      const boltKick = age < 0.16 ? Math.max(0, 1 - age / 0.07) * (age > 0.02 ? Math.max(0, 1 - (age - 0.02) / 0.09) : 1) : 0;
+      bolt.position.z = -0.022 + (jack || sawed ? boltKick * 0.04 : boltKick * 0.022);
+      if (sawSpin) {
+        sawVel += (2.2 - sawVel) * Math.min(1, s.dt * 1.6);
+        sawSpin.rotation.x -= sawVel * s.dt;
+      }
+      trigger.rotation.x = -0.26 * Math.min(1, age / 0.03) * (1 - Math.min(1, Math.max(0, (age - 0.11) / 0.08)));
+      glow(
+        (charge ? 1.05 : 0.95) +
+          Math.sin(s.time * 5.6) * 0.1 +
+          Math.max(0, 1 - age / 0.1) * 0.9 +
+          Math.min(0.5, s.recoil * 0.4) +
+          (s.heat > 0 ? 0.25 : 0),
       );
     },
   };
 }
 
-// -------------------------------------------------------------------- NAILGUN
-function buildNailgun(root: THREE.Group, mats: Mats, variant: number, accentGlow: (intensity: number) => void) {
+// ------------------------------------------------------------------ NAILGUN
+function buildNailgun(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  glow: (v: number) => void,
+): BuilderImpl {
   const attractor = variant === 0;
   const overheat = variant === 1;
   const jumpstart = variant === 2;
   const sawblade = variant === 3;
+  const yC = 0.06;
+  const zFront = sawblade ? -0.345 : -0.5;
 
-  // Boîtier et crosse compacte.
-  box(root, mats.dark, 0.12, 0.145, 0.33, 0, 0.018, -0.025);
-  box(root, mats.steel, 0.098, 0.032, 0.25, 0, 0.1, -0.035);
-  box(root, mats.lightSteel, 0.124, 0.04, 0.16, 0, 0.05, -0.015);
-  box(root, mats.polymer, 0.082, 0.12, 0.16, 0, 0.005, 0.208);
-  box(root, mats.rubber, 0.092, 0.135, 0.022, 0, 0.005, 0.295);
-  box(root, mats.accent, 0.086, 0.02, 0.05, 0, 0.035, 0.235);
-  box(root, mats.accent, 0.016, 0.026, 0.14, 0.062, 0.05, -0.03);
-  box(root, mats.accent, 0.016, 0.026, 0.14, -0.062, 0.05, -0.03);
+  // Boîtier compact profilé.
+  profile(
+    root,
+    mats.steel,
+    [
+      [-0.158, 0.026],
+      [-0.162, 0.108],
+      [-0.06, 0.126],
+      [0.035, 0.128],
+      [0.1, 0.102],
+      [0.124, 0.052],
+      [0.112, -0.012],
+      [0.052, -0.052],
+      [-0.07, -0.046],
+      [-0.158, -0.008],
+    ],
+    0.106,
+    0,
+    0,
+    0,
+    0.011,
+  );
+  // Plaque latérale, vis, fente lumineuse, porte d'éjection.
+  ebox(root, mats.darkSteel, 0.014, 0.066, 0.19, -0.058, 0.032, -0.012, 0.006);
+  screw(root, mats.chrome, 0.008, -0.067, 0.05, 0.06);
+  screw(root, mats.chrome, 0.007, -0.066, -0.005, 0.048);
+  gearStrip(root, mats, -0.066, 0.034, 0.0, 0.12);
+  ebox(root, mats.black, 0.014, 0.03, 0.07, -0.06, 0.082, -0.035, 0.004);
+  ebox(root, mats.chrome, 0.012, 0.02, 0.036, -0.062, 0.082, -0.035, 0.004);
+  // Rail supérieur et poignée de transport ajourée.
+  ebox(root, mats.darkSteel, 0.032, 0.012, 0.24, 0, 0.132, -0.02, 0.004);
+  ebox(root, mats.steel, 0.036, 0.03, 0.03, 0, 0.152, 0.062, 0.005);
+  ebox(root, mats.steel, 0.036, 0.03, 0.03, 0, 0.152, -0.082, 0.005);
+  ebox(root, mats.lightSteel, 0.042, 0.028, 0.21, 0, 0.176, -0.01, 0.007);
+  ebox(root, mats.black, 0.026, 0.012, 0.15, 0, 0.178, -0.01, 0.003);
+  ebox(root, mats.accentGlow, 0.01, 0.008, 0.03, 0, 0.192, 0.07, 0.002);
+  ebox(root, mats.accentGlow, 0.012, 0.018, 0.02, 0, 0.152, zFront + 0.085, 0.004);
 
-  // Faisceau de canons.
-  const bl = sawblade ? 0.17 : 0.34;
-  const frontZ = -0.19 - bl;
-  const barrels: [number, number][] = [
-    [-0.034, 0.066],
-    [0.034, 0.066],
-    [0, 0.015],
+  // Faisceau de canons tournant.
+  const spin = new THREE.Group();
+  spin.position.set(0, yC, 0);
+  root.add(spin);
+  const bl = sawblade ? 0.165 : 0.32;
+  const offsets: [number, number][] = [
+    [-0.031, 0.03],
+    [0.031, 0.03],
+    [0, -0.032],
   ];
-  for (const [x, y] of barrels) {
-    cyl(root, mats.steel, 0.02, 0.02, bl, 7, x, y, -0.19 - bl / 2, 'z');
-    cyl(root, mats.black, 0.014, 0.014, 0.016, 8, x, y, frontZ - 0.004, 'z');
-    cyl(root, mats.accentGlow, 0.008, 0.008, 0.008, 6, x, y, frontZ - 0.012, 'z');
+  for (const [ox, oy] of offsets) {
+    lathe(
+      spin,
+      mats.steel,
+      [
+        [0.017, 0],
+        [0.019, 0.01],
+        [0.019, bl - 0.02],
+        [0.023, bl - 0.016],
+        [0.023, bl - 0.004],
+        [0.014, bl - 0.001],
+      ],
+      10,
+      ox,
+      oy,
+      -0.16,
+      'z',
+    );
+    cyl(spin, mats.black, 0.012, 0.012, 0.005, 10, ox, oy, -0.16 - bl + 0.004, 'z');
+    cyl(spin, mats.accentGlow, 0.007, 0.007, 0.004, 8, ox, oy, -0.16 - bl + 0.001, 'z');
+    // Collier de guidage à mi-longueur.
+    if (!sawblade) {
+      cyl(spin, mats.darkSteel, 0.025, 0.025, 0.014, 10, ox, oy, -0.16 - bl * 0.62, 'z');
+    }
   }
-  box(root, mats.dark, 0.112, 0.108, 0.13, 0, 0.047, -0.24);
-  ring(root, mats.accent, 0.064, 0.01, 0, 0.047, frontZ + 0.035, 'z');
-  box(root, mats.steel, 0.124, 0.02, 0.055, 0, 0.11, -0.25);
-  box(root, mats.black, 0.126, 0.012, 0.26, 0, -0.045, -0.03);
+  // Cage avant du faisceau.
+  if (!sawblade) {
+    lathe(
+      spin,
+      mats.darkSteel,
+      [
+        [0.058, 0],
+        [0.062, 0.008],
+        [0.062, 0.022],
+        [0.058, 0.03],
+        [0.045, 0.03],
+        [0.042, 0.0],
+      ],
+      12,
+      0,
+      0,
+      zFront + 0.05,
+      'z',
+    );
+    ring(spin, mats.accent, 0.056, 0.005, 0, 0, zFront + 0.024, 'z', 14, 4);
+  }
+  // Manchon arrière ajouré.
+  ebox(root, mats.darkSteel, 0.112, 0.118, 0.085, 0, yC, -0.195, 0.012);
+  for (let i = 0; i < 3; i++) {
+    box(root, mats.black, 0.116, 0.018, 0.03, 0, yC + 0.028, -0.175 - i * 0.026);
+  }
+  ebox(root, mats.lightSteel, 0.12, 0.018, 0.05, 0, 0.116, -0.2, 0.004);
+  ebox(root, mats.black, 0.108, 0.012, 0.25, 0, -0.044, -0.03, 0.004);
 
-  // Tambour rotatif latéral.
+  // Chargeur tambour latéral (tourne sur l'axe X).
   const drumMount = new THREE.Group();
-  drumMount.position.set(0, -0.09, -0.03);
-  drumMount.rotation.z = Math.PI / 2;
+  drumMount.position.set(0, -0.062, -0.035);
   root.add(drumMount);
   const drumSpin = new THREE.Group();
   drumMount.add(drumSpin);
-  cyl(drumSpin, mats.steel, 0.086, 0.086, 0.125, 10, 0, 0, 0, 'y');
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    cyl(drumSpin, mats.dark, 0.016, 0.016, 0.136, 6, Math.cos(a) * 0.052, 0, Math.sin(a) * 0.052, 'y');
-    cyl(drumSpin, mats.brass, 0.009, 0.009, 0.143, 6, Math.cos(a) * 0.052, 0, Math.sin(a) * 0.052, 'y');
+  lathe(
+    drumSpin,
+    mats.steel,
+    [
+      [0.062, 0],
+      [0.084, 0.01],
+      [0.086, 0.022],
+      [0.086, 0.104],
+      [0.084, 0.116],
+      [0.062, 0.126],
+    ],
+    14,
+    -0.063,
+    0,
+    0,
+    'x',
+  );
+  cyl(drumSpin, mats.darkSteel, 0.088, 0.088, 0.012, 14, -0.06, 0, 0, 'x');
+  cyl(drumSpin, mats.accent, 0.09, 0.09, 0.008, 14, -0.066, 0, 0, 'x');
+  ring(drumSpin, mats.accentGlow, 0.064, 0.006, -0.069, 0, 0, 'x', 18, 4);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const cy = Math.cos(a) * 0.056;
+    const cz = Math.sin(a) * 0.056;
+    cyl(drumSpin, mats.brass, 0.009, 0.009, 0.008, 8, -0.071, cy, cz, 'x');
+    cyl(drumSpin, mats.darkSteel, 0.005, 0.005, 0.008, 6, 0.07, cy, cz, 'x');
   }
-  cyl(drumSpin, mats.accent, 0.089, 0.089, 0.018, 10, 0, 0.05, 0, 'y');
-  cyl(drumSpin, mats.accent, 0.089, 0.089, 0.018, 10, 0, -0.05, 0, 'y');
-  cyl(drumSpin, mats.lightSteel, 0.026, 0.026, 0.14, 8, 0, 0, 0, 'y');
+  cyl(drumSpin, mats.lightSteel, 0.022, 0.022, 0.02, 10, -0.072, 0, 0, 'x');
 
-  // Poignée, détente, pontet.
-  const grip = new THREE.Group();
-  grip.position.set(0, -0.075, 0.082);
-  grip.rotation.x = 0.32;
-  root.add(grip);
-  box(grip, mats.polymer, 0.068, 0.17, 0.09, 0, -0.06, 0);
-  box(grip, mats.accentDark, 0.073, 0.1, 0.062, 0, -0.06, 0);
-  box(grip, mats.steel, 0.075, 0.014, 0.096, 0, -0.15, 0);
-  ring(root, mats.dark, 0.031, 0.006, 0, -0.045, 0.014, 'x', 10, 5);
-  box(root, mats.accent, 0.01, 0.03, 0.012, 0, -0.038, 0.008, 0.25, 0, 0);
+  // Crosse compacte et plaque de couche.
+  profile(
+    root,
+    mats.polymer,
+    [
+      [0.1, 0.085],
+      [0.235, 0.05],
+      [0.252, 0.01],
+      [0.24, -0.05],
+      [0.115, 0.0],
+    ],
+    0.076,
+    0,
+    0,
+    0,
+    0.012,
+  );
+  ebox(root, mats.accentDark, 0.08, 0.03, 0.075, 0, 0.058, 0.205, 0.006, 0.18, 0, 0);
+  ebox(root, mats.rubber, 0.086, 0.132, 0.022, 0, 0.012, 0.262, 0.006, 0.12, 0, 0);
+  ebox(root, mats.steel, 0.05, 0.05, 0.03, 0, 0.062, 0.118, 0.007);
 
-  // Poignée de transport et visée.
-  box(root, mats.steel, 0.04, 0.044, 0.25, 0, 0.135, -0.04);
-  box(root, mats.dark, 0.026, 0.034, 0.18, 0, 0.14, -0.04);
-  box(root, mats.accentGlow, 0.012, 0.02, 0.02, 0, 0.118, -0.14);
-  box(root, mats.accentGlow, 0.012, 0.028, 0.018, 0, 0.128, frontZ + 0.03);
+  // Poignée, pontet, détente.
+  const trigger = addGrip(root, mats, 0.092, -0.072, 0.066, 0.17);
 
-  let sawSpin: THREE.Group | null = null;
-  const sawMount = new THREE.Group();
-
+  // Variantes.
   if (overheat) {
-    // Ailettes de refroidissement et veine incandescente.
-    for (let i = 0; i < 6; i++) {
-      box(root, mats.steel, 0.152, 0.085, 0.014, 0, 0.045, -0.22 - i * 0.043);
+    for (let i = 0; i < 5; i++) {
+      ebox(root, mats.lightSteel, 0.132, 0.088, 0.012, 0, yC, -0.205 - i * 0.036, 0.003);
     }
-    cyl(root, mats.accentGlow, 0.02, 0.02, 0.3, 8, 0.077, 0.06, -0.2, 'z');
-    box(root, mats.dark, 0.032, 0.012, 0.05, 0.077, 0.082, -0.15);
-    box(root, mats.dark, 0.032, 0.012, 0.05, 0.077, 0.082, -0.25);
-    ring(root, mats.accentGlow, 0.054, 0.009, 0, 0.047, frontZ + 0.055, 'z');
-    box(root, mats.accentGlow, 0.012, 0.02, 0.18, -0.063, 0.06, -0.24);
+    ebox(root, mats.accentGlow, 0.008, 0.014, 0.24, -0.058, 0.052, -0.13, 0.002);
+    ebox(root, mats.accentGlow, 0.04, 0.04, 0.02, 0.0, yC + 0.085, zFront + 0.085, 0.004);
+    ebox(root, mats.darkSteel, 0.036, 0.014, 0.06, 0, 0.146, -0.14, 0.004);
+    ebox(root, mats.darkSteel, 0.036, 0.014, 0.06, 0, 0.146, -0.24, 0.004);
   } else if (jumpstart) {
-    // Bobines Tesla autour du canon et batterie latérale.
     for (let i = 0; i < 3; i++) {
-      ring(root, mats.accentGlow, 0.076, 0.011, 0, 0.047, -0.29 - i * 0.085, 'z');
-      ring(root, mats.steel, 0.082, 0.006, 0, 0.047, -0.29 - i * 0.085, 'z');
+      const z = -0.245 - i * 0.072;
+      ring(root, mats.accentGlow, 0.058, 0.008, 0, yC, z, 'z', 16, 5);
+      ring(root, mats.steel, 0.065, 0.005, 0, yC, z, 'z', 16, 4);
     }
-    box(root, mats.dark, 0.07, 0.13, 0.2, 0.092, 0.022, -0.035);
-    box(root, mats.accent, 0.074, 0.028, 0.12, 0.092, 0.055, -0.035);
-    box(root, mats.accentGlow, 0.076, 0.016, 0.16, 0.094, -0.012, -0.035);
-    ring(root, mats.accentGlow, 0.036, 0.006, 0.092, 0.12, 0.03, 'x', 10, 4);
-    box(root, mats.steel, 0.05, 0.02, 0.06, 0.07, 0.04, 0.065);
-    cyl(root, mats.lens, 0.016, 0.016, 0.012, 8, 0, 0.135, -0.16, 'z');
+    if (!sawblade) ebox(root, mats.accentGlow, 0.012, 0.016, 0.2, 0, yC + 0.058, -0.36, 0.003);
+    // Batterie latérale visible.
+    ebox(root, mats.darkSteel, 0.055, 0.12, 0.2, -0.082, 0.03, -0.02, 0.01);
+    ebox(root, mats.accent, 0.058, 0.03, 0.13, -0.084, 0.066, -0.02, 0.005);
+    ebox(root, mats.accentGlow, 0.06, 0.014, 0.15, -0.086, -0.004, -0.02, 0.003);
+    ebox(root, mats.accentGlow, 0.06, 0.01, 0.11, -0.086, 0.022, -0.02, 0.003);
+    ebox(root, mats.steel, 0.062, 0.022, 0.05, -0.07, 0.04, 0.068, 0.005);
+    ring(root, mats.accentGlow, 0.036, 0.007, -0.082, 0.11, 0.03, 'x', 12, 4);
+    cyl(root, mats.lens, 0.014, 0.014, 0.012, 10, 0, 0.148, -0.15, 'z');
   } else if (sawblade) {
-    // Grande lame circulaire à l'avant.
-    box(root, mats.dark, 0.132, 0.045, 0.1, 0, 0.105, -0.3);
-    sawMount.position.set(0, 0.028, -0.405);
+    // Grande lame circulaire frontale.
+    ebox(root, mats.darkSteel, 0.134, 0.05, 0.1, 0, 0.12, -0.28, 0.01);
+    const sawMount = new THREE.Group();
+    sawMount.position.set(0, 0.03, -0.39);
     root.add(sawMount);
-    sawSpin = new THREE.Group();
+    spin.visible = true;
+    const sawSpin = new THREE.Group();
     sawMount.add(sawSpin);
-    cyl(sawSpin, mats.chrome, 0.115, 0.115, 0.02, 18, 0, 0, 0, 'x');
-    cyl(sawSpin, mats.dark, 0.08, 0.08, 0.026, 14, 0, 0, 0, 'x');
-    cyl(sawSpin, mats.accent, 0.036, 0.036, 0.036, 8, 0, 0, 0, 'x');
-    ring(sawSpin, mats.accentGlow, 0.07, 0.008, 0, 0, 0, 'x', 16, 4);
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      box(sawSpin, mats.chrome, 0.021, 0.036, 0.028, 0, Math.cos(a) * 0.125, Math.sin(a) * 0.125, a, 0, 0);
+    lathe(
+      sawSpin,
+      mats.chrome,
+      [
+        [0.0, 0],
+        [0.108, 0.0],
+        [0.114, 0.004],
+        [0.114, 0.014],
+        [0.108, 0.018],
+        [0.0, 0.018],
+      ],
+      18,
+      -0.009,
+      0,
+      0,
+      'x',
+    );
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      box(sawSpin, mats.lightSteel, 0.016, 0.03, 0.042, 0, Math.cos(a) * 0.124, Math.sin(a) * 0.124, a - Math.PI / 2, 0, 0);
     }
-    box(root, mats.steel, 0.03, 0.1, 0.04, 0.055, 0.08, -0.33, 0.35, 0, 0);
-    box(root, mats.steel, 0.03, 0.1, 0.04, -0.055, 0.08, -0.33, 0.35, 0, 0);
-    box(root, mats.accent, 0.13, 0.02, 0.085, 0, 0.125, -0.3);
+    cyl(sawSpin, mats.darkSteel, 0.078, 0.078, 0.026, 14, 0, 0, 0, 'x');
+    cyl(sawSpin, mats.accent, 0.038, 0.038, 0.038, 10, 0, 0, 0, 'x');
+    ring(sawSpin, mats.accentGlow, 0.068, 0.007, -0.022, 0, 0, 'x', 18, 4);
+    box(root, mats.steel, 0.03, 0.115, 0.045, 0.06, 0.07, -0.345, 0.3, 0, 0);
+    box(root, mats.steel, 0.03, 0.115, 0.045, -0.06, 0.07, -0.345, 0.3, 0, 0);
+    ebox(root, mats.accent, 0.134, 0.018, 0.085, 0, 0.146, -0.28, 0.004);
+    // La lame remplace le faisceau de canons.
+    spin.visible = false;
+    const sawRef = sawSpin;
+    spin.userData.saw = sawRef;
   } else {
-    // Aimant en U du Attractor.
-    box(root, mats.accent, 0.03, 0.15, 0.05, -0.088, 0.06, -0.23);
-    box(root, mats.lightSteel, 0.046, 0.032, 0.17, -0.088, 0.128, -0.22);
-    box(root, mats.lightSteel, 0.046, 0.032, 0.17, -0.088, -0.006, -0.22);
-    box(root, mats.accentGlow, 0.052, 0.038, 0.026, -0.088, 0.128, -0.31);
-    box(root, mats.accentGlow, 0.052, 0.038, 0.026, -0.088, -0.006, -0.31);
-    ring(root, mats.accentGlow, 0.036, 0.009, -0.088, 0.06, -0.12, 'z');
-    cyl(root, mats.accentGlow, 0.012, 0.012, 0.2, 8, 0.052, 0.12, -0.1, 'z');
+    // Aimant en U du Attractor sur le flanc gauche.
+    ebox(root, mats.accent, 0.032, 0.15, 0.055, -0.088, 0.06, -0.2, 0.008);
+    ebox(root, mats.lightSteel, 0.05, 0.032, 0.17, -0.088, 0.132, -0.19, 0.007);
+    ebox(root, mats.lightSteel, 0.05, 0.032, 0.17, -0.088, -0.012, -0.19, 0.007);
+    ebox(root, mats.accentGlow, 0.056, 0.038, 0.028, -0.088, 0.132, -0.282, 0.004);
+    ebox(root, mats.accentGlow, 0.056, 0.038, 0.028, -0.088, -0.012, -0.282, 0.004);
+    ring(root, mats.accentGlow, 0.036, 0.009, -0.088, 0.06, -0.16, 'z', 14, 4);
+    ebox(root, mats.accentGlow, 0.01, 0.014, 0.17, -0.07, 0.058, -0.13, 0.003);
+    ebox(root, mats.steel, 0.056, 0.03, 0.05, -0.066, 0.06, -0.1, 0.005);
   }
+
+  addHand(root, mats, new THREE.Vector3(0, -0.142, 0.096));
+
+  let spinVel = 1.4;
+  let drumVel = 0.8;
+  let sawVel = 2.4;
+  const sawSpin = spin.userData.saw as THREE.Group | undefined;
 
   return {
-    muzzle: new THREE.Vector3(0, 0.047, frontZ - 0.04),
-    update: (s: WeaponModelState) => {
-      drumSpin.rotation.y += s.dt * (0.8 + s.recoil * 24);
-      if (sawSpin) sawSpin.rotation.x -= s.dt * (2 + s.recoil * 34);
-      accentGlow(
-        1.05 + Math.sin(s.time * 7) * 0.12 + Math.min(0.5, s.recoil * 0.4) + (overheat ? s.heat * 0.6 : 0),
+    muzzle: new THREE.Vector3(0, yC, zFront - 0.03),
+    flashScale: 0.72,
+    flashColor: 0xffdc9a,
+    ejectPort: new THREE.Vector3(-0.052, 0.1, -0.03),
+    ejectDelay: 0.015,
+    onFire: () => {
+      spinVel = Math.min(85, spinVel + 34);
+      drumVel = Math.min(60, drumVel + 16);
+      sawVel = Math.min(70, sawVel + 22);
+    },
+    update: (s, age) => {
+      spinVel += (1.4 - spinVel) * Math.min(1, s.dt * 2.6);
+      drumVel += (0.8 - drumVel) * Math.min(1, s.dt * 2.2);
+      sawVel += (2.4 - sawVel) * Math.min(1, s.dt * 2.2);
+      spin.rotation.z += spinVel * s.dt;
+      drumSpin.rotation.x += drumVel * s.dt;
+      if (sawSpin) sawSpin.rotation.x -= sawVel * s.dt;
+      trigger.rotation.x = -0.26 * Math.min(1, age / 0.03) * (1 - Math.min(1, Math.max(0, (age - 0.1) / 0.07)));
+      glow(
+        0.98 +
+          Math.sin(s.time * 7) * 0.1 +
+          Math.max(0, 1 - age / 0.08) * 0.8 +
+          Math.min(0.45, s.recoil * 0.35) +
+          (overheat ? s.heat * 0.7 : 0),
       );
     },
   };
 }
 
-// ----------------------------------------------------------------- RAILCANNON
-function buildRailcannon(root: THREE.Group, mats: Mats, variant: number, accent: number, accentGlow: (intensity: number) => void) {
+function gearStrip(parent: THREE.Object3D, mats: Mats, x: number, y: number, z: number, len: number): void {
+  ebox(parent, mats.accentGlow, 0.006, 0.007, len, x, y, z, 0.002);
+  for (let i = 0; i < 5; i++) {
+    box(parent, mats.darkSteel, 0.008, 0.016, 0.008, x - 0.002, y, z - len / 2 + 0.015 + i * (len - 0.03) / 4);
+  }
+}
+
+// ---------------------------------------------------------------- RAILCANNON
+function buildRailcannon(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  accent: number,
+  glow: (v: number) => void,
+): BuilderImpl {
   const electric = variant === 0;
-  const screw = variant === 1;
+  const isScrew = variant === 1;
   const malicious = variant === 2;
 
-  // Bloc arrière, batterie et crosse.
-  box(root, mats.dark, 0.14, 0.17, 0.25, 0, 0.012, 0.12);
-  box(root, mats.steel, 0.122, 0.05, 0.15, 0, 0.1, 0.1);
-  box(root, mats.rubber, 0.148, 0.16, 0.026, 0, -0.01, 0.252);
-  box(root, mats.polymer, 0.075, 0.13, 0.22, 0, -0.004, 0.215);
-  box(root, mats.accent, 0.142, 0.018, 0.05, 0, 0.08, 0.06);
-  box(root, mats.accent, 0.142, 0.018, 0.05, 0, -0.06, 0.06);
+  // Crosse, joue et bloc arrière.
+  profile(
+    root,
+    mats.darkSteel,
+    [
+      [0.02, 0.095],
+      [0.2, 0.1],
+      [0.252, 0.06],
+      [0.258, -0.05],
+      [0.2, -0.085],
+      [0.06, -0.06],
+      [0.02, -0.02],
+    ],
+    0.132,
+    0,
+    0,
+    0,
+    0.012,
+  );
+  ebox(root, mats.polymer, 0.082, 0.115, 0.2, 0, 0.008, 0.235, 0.02);
+  ebox(root, mats.rubber, 0.142, 0.172, 0.026, 0, -0.006, 0.294, 0.008);
+  ebox(root, mats.steel, 0.12, 0.032, 0.14, 0, 0.098, 0.09, 0.006);
+  ebox(root, mats.accent, 0.138, 0.016, 0.05, 0, 0.08, 0.055, 0.004);
+  ebox(root, mats.accent, 0.138, 0.016, 0.05, 0, -0.06, 0.055, 0.004);
+  screw(root, mats.chrome, 0.009, -0.069, 0.04, 0.16);
+  screw(root, mats.chrome, 0.008, -0.069, -0.04, 0.16);
 
   // Corps principal.
-  box(root, mats.steel, 0.13, 0.11, 0.34, 0, 0.03, -0.13);
-  box(root, mats.dark, 0.11, 0.07, 0.28, 0, -0.025, -0.12);
-  box(root, mats.lightSteel, 0.138, 0.032, 0.16, 0, 0.03, -0.13);
-  box(root, mats.dark, 0.052, 0.025, 0.44, 0, 0.096, -0.24);
+  ebox(root, mats.steel, 0.132, 0.115, 0.34, 0, 0.03, -0.13, 0.012);
+  ebox(root, mats.darkSteel, 0.112, 0.075, 0.29, 0, -0.03, -0.12, 0.01);
+  ebox(root, mats.lightSteel, 0.138, 0.03, 0.16, 0, 0.038, -0.13, 0.006);
+  ebox(root, mats.darkSteel, 0.054, 0.028, 0.46, 0, 0.1, -0.25, 0.008);
+  ebox(root, mats.accentGlow, 0.008, 0.01, 0.14, -0.071, 0.05, -0.13, 0.002);
+  for (let i = 0; i < 4; i++) box(root, mats.lightSteel, 0.008, 0.024, 0.014, -0.072, 0.052, -0.09 - i * 0.032);
 
   // Condensateurs latéraux.
-  for (const x of [-0.088, 0.088]) {
-    cyl(root, mats.dark, 0.026, 0.026, 0.17, 8, x, 0.02, -0.04, 'z');
-    cyl(root, mats.accent, 0.028, 0.028, 0.028, 8, x, 0.02, -0.105, 'z');
-    cyl(root, mats.accent, 0.028, 0.028, 0.028, 8, x, 0.02, 0.02, 'z');
-    box(root, mats.steel, 0.02, 0.06, 0.1, x * 0.7, 0.02, -0.05);
+  for (const x of [-0.092, 0.092]) {
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.022, 0],
+        [0.027, 0.008],
+        [0.027, 0.15],
+        [0.022, 0.158],
+      ],
+      10,
+      x,
+      0.02,
+      0.04,
+      'z',
+    );
+    ring(root, mats.accent, 0.028, 0.006, x, 0.02, -0.04, 'z', 12, 4);
+    ring(root, mats.accent, 0.028, 0.006, x, 0.02, 0.02, 'z', 12, 4);
+    ring(root, mats.accent, 0.028, 0.006, x, 0.02, 0.08, 'z', 12, 4);
+    box(root, mats.steel, 0.02, 0.055, 0.09, x * 0.72, 0.02, -0.06);
   }
 
   // Jauge de charge : 4 barres dédiées.
-  const coreMat = std(accent, 0.2, 0.28, accent, 1.1);
-  const cellMat = std(accent, 0.2, 0.3, accent, 0.5);
-  box(root, mats.dark, 0.014, 0.05, 0.115, -0.073, 0.058, -0.02);
+  const coreMat = std(accent, 0.25, 0.28, accent, 1.1, 0);
+  const cellMat = std(accent, 0.25, 0.3, accent, 0.5, 0);
+  ebox(root, mats.darkSteel, 0.016, 0.054, 0.125, -0.074, 0.06, -0.015, 0.004);
   for (let i = 0; i < 4; i++) {
-    box(root, cellMat, 0.012, 0.026, 0.018, -0.082, 0.058, -0.062 + i * 0.028);
+    box(root, cellMat, 0.012, 0.026, 0.018, -0.084, 0.06, -0.06 + i * 0.03);
   }
 
-  // Poignée / détente.
-  const grip = new THREE.Group();
-  grip.position.set(0, -0.075, 0.085);
-  grip.rotation.x = 0.32;
-  root.add(grip);
-  box(grip, mats.polymer, 0.07, 0.17, 0.09, 0, -0.06, 0);
-  box(grip, mats.accentDark, 0.075, 0.1, 0.062, 0, -0.06, 0);
-  box(grip, mats.steel, 0.076, 0.014, 0.098, 0, -0.152, 0);
-  ring(root, mats.dark, 0.031, 0.006, 0, -0.046, 0.02, 'x', 10, 5);
-  box(root, mats.accent, 0.01, 0.03, 0.012, 0, -0.039, 0.014, 0.25, 0, 0);
+  // Poignée, pontet, détente.
+  const trigger = addGrip(root, mats, 0.095, -0.078, 0.068, 0.172);
 
-  let coreMesh: THREE.Mesh | null = null;
+  // Ensemble avant coulissant (rails, bobines, embout).
+  const slide = new THREE.Group();
+  root.add(slide);
   let drillSpin: THREE.Group | null = null;
-  let sphereOrb: THREE.Mesh | null = null;
+  let orb: THREE.Mesh | null = null;
+  let drillCore: THREE.Mesh | null = null;
 
-  if (screw) {
+  if (isScrew) {
     // Foreuse : corps, cône et anneaux hélicoïdaux.
-    cyl(root, mats.steel, 0.072, 0.056, 0.13, 10, 0, 0.032, -0.36, 'z');
-    ring(root, mats.accent, 0.058, 0.009, 0, 0.032, -0.42, 'z');
+    lathe(
+      slide,
+      mats.steel,
+      [
+        [0.072, 0],
+        [0.076, 0.02],
+        [0.07, 0.06],
+        [0.056, 0.13],
+      ],
+      12,
+      0,
+      0.032,
+      -0.3,
+      'z',
+    );
+    ring(slide, mats.accent, 0.06, 0.009, 0, 0.032, -0.41, 'z', 14, 5);
     drillSpin = new THREE.Group();
-    drillSpin.position.set(0, 0.032, -0.45);
-    root.add(drillSpin);
-    const cone = new THREE.Mesh(flatGeo(new THREE.CylinderGeometry(0.055, 0.008, 0.32, 8, 1)), mats.chrome);
-    cone.rotation.x = Math.PI / 2;
-    cone.position.set(0, 0, -0.1);
-    drillSpin.add(cone);
-    for (let i = 0; i < 4; i++) {
-      const z = -0.015 - i * 0.06;
-      const r = 0.049 - i * 0.012;
-      ring(drillSpin, i % 2 === 0 ? mats.accent : mats.dark, r, 0.007, 0, 0, z, 'z', 12, 4);
+    drillSpin.position.set(0, 0.032, -0.43);
+    slide.add(drillSpin);
+    lathe(
+      drillSpin,
+      mats.chrome,
+      [
+        [0.056, 0],
+        [0.05, 0.04],
+        [0.04, 0.1],
+        [0.026, 0.2],
+        [0.01, 0.3],
+        [0.002, 0.31],
+      ],
+      12,
+      0,
+      0,
+      0,
+      'z',
+    );
+    for (let i = 0; i < 5; i++) {
+      const z = -0.02 - i * 0.055;
+      const r = 0.052 - i * 0.0085;
+      ring(drillSpin, i % 2 === 0 ? mats.accent : mats.darkSteel, r, 0.007, 0, 0, z, 'z', 14, 4);
     }
-    coreMesh = cyl(drillSpin, coreMat, 0.012, 0.012, 0.25, 6, 0, 0, -0.07, 'z');
-    // Réservoir de sang sur le flanc.
-    cyl(root, mats.brass, 0.034, 0.034, 0.16, 8, -0.094, 0.07, -0.08, 'z');
-    cyl(root, mats.accentGlow, 0.02, 0.02, 0.11, 8, -0.094, 0.07, -0.08, 'z');
-    ring(root, mats.steel, 0.036, 0.007, -0.094, 0.07, -0.155, 'z');
-    ring(root, mats.steel, 0.036, 0.007, -0.094, 0.07, -0.005, 'z');
-    box(root, mats.steel, 0.055, 0.03, 0.06, -0.07, 0.068, -0.09);
-    box(root, mats.accentGlow, 0.018, 0.024, 0.04, 0.082, 0.08, -0.3);
+    drillCore = lathe(
+      drillSpin,
+      coreMat,
+      [
+        [0.012, 0],
+        [0.012, 0.26],
+        [0.003, 0.3],
+      ],
+      8,
+      0,
+      0,
+      0,
+      'z',
+    );
+    // Réservoir de sang sur le flanc gauche.
+    lathe(
+      slide,
+      mats.brass,
+      [
+        [0.028, 0],
+        [0.034, 0.01],
+        [0.034, 0.15],
+        [0.028, 0.16],
+      ],
+      12,
+      -0.096,
+      0.07,
+      0.02,
+      'z',
+    );
+    lathe(
+      slide,
+      mats.accentGlow,
+      [
+        [0.017, 0],
+        [0.021, 0.008],
+        [0.021, 0.11],
+        [0.017, 0.118],
+      ],
+      10,
+      -0.096,
+      0.07,
+      0.004,
+      'z',
+    );
+    ring(slide, mats.steel, 0.036, 0.007, -0.096, 0.07, -0.13, 'z', 14, 5);
+    ring(slide, mats.steel, 0.036, 0.007, -0.096, 0.07, 0.01, 'z', 14, 5);
+    ebox(slide, mats.steel, 0.058, 0.03, 0.06, -0.075, 0.07, -0.07, 0.006);
+    ebox(slide, mats.accentGlow, 0.018, 0.024, 0.05, 0.084, 0.08, -0.3, 0.004);
+    ebox(slide, mats.lightSteel, 0.12, 0.02, 0.08, 0, 0.108, -0.34, 0.004);
   } else {
-    // Rails supérieur et inférieur, canal central.
     const railLen = malicious ? 0.5 : 0.52;
-    box(root, mats.steel, 0.056, 0.024, railLen, 0, 0.082, -0.37);
-    box(root, mats.steel, 0.056, 0.024, railLen, 0, -0.016, -0.37);
-    box(root, mats.lightSteel, 0.072, 0.02, 0.07, 0, 0.082, -0.14);
-    box(root, mats.lightSteel, 0.072, 0.02, 0.07, 0, 0.082, -0.48);
-    box(root, mats.lightSteel, 0.072, 0.02, 0.07, 0, -0.016, -0.14);
-    box(root, mats.lightSteel, 0.072, 0.02, 0.07, 0, -0.016, -0.48);
-    box(root, mats.dark, 0.03, 0.07, 0.03, 0, 0.032, -0.12);
-    box(root, mats.dark, 0.03, 0.07, 0.03, 0, 0.032, -0.5);
-    for (const x of [-0.042, 0.042]) {
-      cyl(root, coreMat, 0.009, 0.009, railLen - 0.06, 6, x, 0.033, -0.37, 'z');
+    const zRail = -0.12;
+    // Rails supérieur et inférieur + canal central.
+    ebox(slide, mats.steel, 0.06, 0.03, railLen, 0, 0.084, zRail - railLen / 2, 0.008);
+    ebox(slide, mats.steel, 0.06, 0.03, railLen, 0, -0.016, zRail - railLen / 2, 0.008);
+    ebox(slide, mats.lightSteel, 0.076, 0.022, 0.07, 0, 0.084, zRail - 0.02, 0.006);
+    ebox(slide, mats.lightSteel, 0.076, 0.022, 0.07, 0, 0.084, zRail - railLen + 0.06, 0.006);
+    ebox(slide, mats.lightSteel, 0.076, 0.022, 0.07, 0, -0.016, zRail - 0.02, 0.006);
+    ebox(slide, mats.lightSteel, 0.076, 0.022, 0.07, 0, -0.016, zRail - railLen + 0.06, 0.006);
+    ebox(slide, mats.darkSteel, 0.036, 0.075, 0.035, 0, 0.034, zRail - 0.01, 0.006);
+    ebox(slide, mats.darkSteel, 0.036, 0.075, 0.035, 0, 0.034, zRail - railLen + 0.02, 0.006);
+    for (const x of [-0.043, 0.043]) {
+      lathe(
+        slide,
+        coreMat,
+        [
+          [0.009, 0],
+          [0.009, railLen - 0.08],
+        ],
+        8,
+        x,
+        0.034,
+        zRail - 0.03,
+        'z',
+      );
     }
-    coreMesh = cyl(root, coreMat, 0.016, 0.016, railLen - 0.08, 8, 0, 0.033, -0.37, 'z');
+    lathe(
+      slide,
+      coreMat,
+      [
+        [0.015, 0],
+        [0.015, railLen - 0.1],
+      ],
+      10,
+      0,
+      0.034,
+      zRail - 0.02,
+      'z',
+    );
     for (let i = 0; i < 3; i++) {
-      ring(root, mats.accent, 0.066, 0.011, 0, 0.033, -0.19 - i * 0.12, 'z');
-      ring(root, mats.steel, 0.074, 0.006, 0, 0.033, -0.19 - i * 0.12, 'z');
+      const z = zRail - 0.08 - i * 0.115;
+      ring(slide, mats.accent, 0.068, 0.011, 0, 0.034, z, 'z', 16, 5);
+      ring(slide, mats.lightSteel, 0.076, 0.006, 0, 0.034, z, 'z', 16, 4);
+      for (const sx of [-1, 1]) {
+        box(slide, mats.darkSteel, 0.014, 0.115, 0.02, sx * 0.062, 0.034, z);
+      }
     }
     if (malicious) {
-      ring(root, mats.accentGlow, 0.066, 0.009, 0, 0.033, -0.55, 'z');
+      ring(slide, mats.accentGlow, 0.068, 0.009, 0, 0.034, zRail - railLen - 0.02, 'z', 16, 5);
       for (const sx of [-1, 1]) {
-        box(root, mats.steel, 0.03, 0.13, 0.28, sx * 0.085, 0.03, -0.12);
+        profile(
+          slide,
+          mats.steel,
+          [
+            [-0.32, 0.095],
+            [-0.1, 0.095],
+            [-0.04, 0.06],
+            [-0.04, 0.0],
+            [-0.12, -0.035],
+            [-0.3, -0.035],
+          ],
+          0.03,
+          sx * 0.09,
+          0.03,
+          0,
+          0.008,
+        );
         for (let i = 0; i < 3; i++) {
-          box(root, mats.accent, 0.022, 0.085, 0.1, sx * 0.104, 0.055, -0.02 - i * 0.11, 0, 0, sx * 0.4);
+          ebox(slide, mats.accent, 0.024, 0.08, 0.1, sx * 0.112, 0.055, -0.08 - i * 0.1, 0.005, 0, 0, sx * 0.35);
         }
+        ebox(slide, mats.accentGlow, 0.016, 0.03, 0.2, sx * 0.078, 0.064, -0.16, 0.003);
       }
-      sphereOrb = ball(root, mats.accentGlow, 0.046, 0, 0.14, -0.015, 2);
-      ring(root, mats.steel, 0.06, 0.008, 0, 0.14, -0.015, 'x', 12, 4);
+      orb = ball(slide, mats.accentGlow, 0.048, 0, 0.158, 0.03, 2);
+      ring(slide, mats.lightSteel, 0.062, 0.008, 0, 0.158, 0.03, 'x', 16, 4);
+      ring(slide, mats.accent, 0.058, 0.007, 0, 0.158, 0.03, 'y', 16, 4);
+      ebox(slide, mats.steel, 0.08, 0.06, 0.12, 0, 0.115, 0.04, 0.008);
     } else if (electric) {
-      sphereOrb = ball(root, mats.accentGlow, 0.04, 0, 0.14, 0.03, 2);
-      ring(root, mats.steel, 0.054, 0.008, 0, 0.14, 0.03, 'x', 12, 4);
-      ring(root, mats.accent, 0.05, 0.009, 0, 0.14, 0.03, 'y', 12, 4);
-      box(root, mats.accentGlow, 0.014, 0.03, 0.15, 0.082, 0.065, -0.16);
+      orb = ball(slide, mats.accentGlow, 0.042, 0, 0.156, 0.035, 2);
+      ring(slide, mats.lightSteel, 0.056, 0.008, 0, 0.156, 0.035, 'x', 16, 4);
+      ring(slide, mats.accent, 0.052, 0.008, 0, 0.156, 0.035, 'y', 16, 4);
+      ebox(slide, mats.steel, 0.078, 0.046, 0.1, 0, 0.112, 0.035, 0.008);
+      ebox(slide, mats.accentGlow, 0.014, 0.026, 0.16, 0.084, 0.07, -0.16, 0.003);
     }
-    // Bloc de bouche et fourche.
-    box(root, mats.steel, 0.128, 0.12, 0.06, 0, 0.033, -0.645);
-    box(root, mats.black, 0.068, 0.075, 0.024, 0, 0.033, -0.674);
-    box(root, coreMat, 0.032, 0.045, 0.02, 0, 0.033, -0.686);
-    box(root, mats.accent, 0.044, 0.026, 0.08, 0, 0.1, -0.635);
-    box(root, mats.accent, 0.044, 0.026, 0.08, 0, -0.034, -0.635);
-    if (malicious) {
-      for (const sx of [-1, 1]) {
-        box(root, mats.steel, 0.03, 0.07, 0.08, sx * 0.078, 0.033, -0.635);
-        box(root, mats.accentGlow, 0.014, 0.06, 0.016, sx * 0.063, 0.033, -0.675);
-      }
+    // Bloc de bouche à fourche et pointes lumineuses.
+    ebox(slide, mats.steel, 0.132, 0.126, 0.064, 0, 0.034, zRail - railLen - 0.055, 0.01);
+    ebox(slide, mats.black, 0.07, 0.078, 0.024, 0, 0.034, zRail - railLen - 0.086, 0.005);
+    ebox(slide, coreMat, 0.034, 0.048, 0.022, 0, 0.034, zRail - railLen - 0.098, 0.004);
+    ebox(slide, mats.accent, 0.05, 0.028, 0.085, 0, 0.104, zRail - railLen - 0.045, 0.005);
+    ebox(slide, mats.accent, 0.05, 0.028, 0.085, 0, -0.036, zRail - railLen - 0.045, 0.005);
+    for (const sx of [-1, 1]) {
+      ebox(slide, mats.steel, 0.034, 0.08, 0.16, sx * 0.062, 0.034, zRail - railLen - 0.08, 0.008);
+      ebox(slide, mats.accentGlow, 0.016, 0.022, 0.09, sx * 0.05, 0.034, zRail - railLen - 0.13, 0.004);
     }
-    box(root, mats.accentGlow, 0.012, 0.018, 0.02, 0.06, 0.108, -0.56);
-    box(root, mats.dark, 0.042, 0.02, 0.03, 0, 0.112, 0.01);
+    ebox(slide, mats.accentGlow, 0.014, 0.018, 0.022, 0.06, 0.114, zRail - 0.3, 0.003);
   }
+
+  addHand(root, mats, new THREE.Vector3(0, -0.148, 0.1));
 
   return {
-    muzzle: new THREE.Vector3(0, 0.033, screw ? -0.72 : -0.7),
-    update: (s: WeaponModelState) => {
+    muzzle: new THREE.Vector3(0, 0.034, isScrew ? -0.75 : -0.73),
+    flashScale: 1.4,
+    flashColor: electric ? 0x9fe6ff : isScrew ? 0xffa8c8 : 0xff9a60,
+    onFire: () => undefined,
+    update: (s, age) => {
       const c = Math.max(0, Math.min(1, s.charge));
-      coreMat.emissiveIntensity = 0.35 + c * 2.3 + Math.min(0.5, s.recoil * 0.5);
-      cellMat.emissiveIntensity = 0.25 + c * 2.6;
-      if (drillSpin) drillSpin.rotation.z -= s.dt * (0.6 + s.recoil * 22);
-      if (coreMesh) coreMesh.rotation.z += s.dt * 0.4;
-      if (sphereOrb) {
-        const pulse = 1 + Math.sin(s.time * 5.5) * 0.06 + Math.min(0.22, s.recoil * 0.16);
-        sphereOrb.scale.setScalar(pulse);
+      const kick = age < 0.32 ? Math.max(0, 1 - age / 0.24) : 0;
+      slide.position.z = kick * 0.05;
+      coreMat.emissiveIntensity = 0.35 + c * 2.3 + Math.min(0.8, s.recoil * 0.6) + kick * 1.6;
+      cellMat.emissiveIntensity = 0.25 + c * 2.6 + kick * 0.8;
+      if (drillSpin) drillSpin.rotation.z -= s.dt * (0.7 + s.recoil * 24);
+      if (drillCore) drillCore.scale.setScalar(1 + Math.min(0.2, s.recoil * 0.2));
+      if (orb) {
+        const pulse = 1 + Math.sin(s.time * 5.5) * 0.06 + Math.min(0.25, s.recoil * 0.18);
+        orb.scale.setScalar(pulse);
       }
-      accentGlow(1.05 + Math.sin(s.time * 5) * 0.14 + Math.min(0.5, s.recoil * 0.4) + c * 0.25);
+      trigger.rotation.x = -0.26 * Math.min(1, age / 0.03) * (1 - Math.min(1, Math.max(0, (age - 0.12) / 0.08)));
+      glow(
+        0.98 +
+          Math.sin(s.time * 5) * 0.12 +
+          Math.max(0, 1 - age / 0.12) * 1.1 +
+          Math.min(0.5, s.recoil * 0.4) +
+          c * 0.25,
+      );
     },
   };
 }
 
-// ------------------------------------------------------------- ROCKET LAUNCHER
-function buildRocketLauncher(root: THREE.Group, mats: Mats, variant: number, accentGlow: (intensity: number) => void) {
+// ---------------------------------------------------------- ROCKET LAUNCHER
+function buildRocketLauncher(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  glow: (v: number) => void,
+): BuilderImpl {
   const freeze = variant === 0;
   const cannonball = variant === 1;
   const firestarter = variant === 2;
   const r = cannonball ? 0.085 : 0.07;
   const len = cannonball ? 0.46 : 0.62;
-  const yT = 0.045;
+  const yT = 0.05;
   const zFront = -len - 0.01;
-  const zCenter = -len / 2 + 0.045;
 
-  // Tube principal.
-  cyl(root, mats.steel, r, r, len, 10, 0, yT, zCenter, 'z');
-  cyl(root, mats.dark, r * 1.04, r * 1.04, 0.07, 10, 0, yT, 0.05, 'z');
+  // Tube principal coulissant (recul au tir).
+  const slide = new THREE.Group();
+  root.add(slide);
+  lathe(
+    slide,
+    mats.steel,
+    [
+      [r * 0.9, 0],
+      [r, 0.012],
+      [r, len - 0.03],
+      [r * 1.06, len - 0.02],
+      [r * 1.06, len - 0.004],
+      [r * 0.95, len],
+    ],
+    14,
+    0,
+    yT,
+    0.05,
+    'z',
+  );
   // Bandes de renfort.
-  const bands = cannonball ? [-0.34, -0.2, -0.06] : [-0.42, -0.26, -0.08, 0.055];
+  const bands = cannonball ? [-0.34, -0.2, -0.06] : [-0.42, -0.26, -0.08, 0.03];
   for (let i = 0; i < bands.length; i++) {
     const z = bands[i]!;
-    cyl(root, i === 1 ? mats.accent : mats.lightSteel, r + 0.008, r + 0.008, 0.04, 10, 0, yT, z, 'z');
+    cyl(slide, i === 1 ? mats.accent : mats.lightSteel, r + 0.008, r + 0.008, 0.04, 14, 0, yT, z, 'z');
   }
-  // Évasement de bouche et lueur interne.
-  cyl(root, mats.steel, r * 0.95, r * 1.34, 0.105, 10, 0, yT, zFront - 0.04, 'z');
-  cyl(root, mats.lightSteel, r * 1.36, r * 1.36, 0.03, 10, 0, yT, zFront - 0.085, 'z');
-  cyl(root, mats.black, r * 1.14, r * 1.14, 0.02, 10, 0, yT, zFront - 0.095, 'z');
-  ring(root, mats.accentGlow, r * 1.16, 0.008, 0, yT, zFront - 0.103, 'z');
-  cyl(root, mats.dark, r * 1.02, r * 0.9, 0.07, 10, 0, yT, 0.1, 'z');
+  // Évasement de bouche, âme sombre et lueur interne.
+  lathe(
+    slide,
+    mats.lightSteel,
+    [
+      [r * 0.96, 0],
+      [r * 1.02, 0.01],
+      [r * 1.34, 0.085],
+      [r * 1.38, 0.1],
+      [r * 1.34, 0.108],
+      [r * 1.12, 0.108],
+      [r * 1.02, 0.02],
+    ],
+    14,
+    0,
+    yT,
+    zFront + 0.115,
+    'z',
+  );
+  cyl(slide, mats.black, r * 1.1, r * 1.1, 0.014, 14, 0, yT, zFront + 0.012, 'z');
+  ring(slide, mats.accentGlow, r * 1.12, 0.007, 0, yT, zFront + 0.002, 'z', 16, 4);
+  lathe(
+    slide,
+    mats.darkSteel,
+    [
+      [r * 1.04, 0],
+      [r * 1.04, 0.05],
+      [r * 0.9, 0.075],
+    ],
+    14,
+    0,
+    yT,
+    0.17,
+    'z',
+  );
 
-  // Rail inférieur, poignée avant et crosse.
-  box(root, mats.dark, 0.068, 0.042, len * 0.62, 0, yT - r - 0.004, zCenter - 0.02);
-  box(root, mats.steel, 0.03, 0.03, len * 0.5, 0, yT - r - 0.03, zCenter - 0.02);
-  box(root, mats.accent, 0.074, 0.016, 0.12, 0, yT - r - 0.022, -0.16);
-  box(root, mats.polymer, 0.07, 0.13, 0.085, 0, -0.13, -0.19, 0.32, 0, 0);
-  box(root, mats.accentDark, 0.074, 0.075, 0.06, 0, -0.13, -0.19, 0.32, 0, 0);
+  // Bloc arrière, rail inférieur, poignée avant.
+  ebox(root, mats.darkSteel, 0.12, 0.15, 0.2, 0, 0.02, 0.18, 0.014);
+  ebox(root, mats.steel, 0.126, 0.03, 0.14, 0, 0.088, 0.16, 0.006);
+  ebox(root, mats.darkSteel, 0.07, 0.044, len * 0.62, 0, yT - r - 0.004, -len * 0.28, 0.01);
+  ebox(root, mats.lightSteel, 0.032, 0.03, len * 0.5, 0, yT - r - 0.032, -len * 0.28, 0.006);
+  ebox(root, mats.accent, 0.076, 0.016, 0.12, 0, yT - r - 0.022, -0.16, 0.004);
+  ebox(root, mats.polymer, 0.07, 0.14, 0.088, 0, -0.135, -0.2, 0.016, 0.32, 0, 0);
+  ebox(root, mats.accentDark, 0.074, 0.075, 0.062, 0, -0.135, -0.2, 0.008, 0.32, 0, 0);
 
   // Crosse et plaque de couche.
-  box(root, mats.polymer, 0.11, 0.14, 0.19, 0, -0.035, 0.22, 0.08, 0, 0);
-  box(root, mats.accentDark, 0.114, 0.04, 0.14, 0, 0.012, 0.225, 0.08, 0, 0);
-  box(root, mats.rubber, 0.125, 0.165, 0.024, 0, -0.05, 0.325, 0.08, 0, 0);
-  box(root, mats.steel, 0.035, 0.035, 0.2, 0, yT - r - 0.03, 0.18);
+  profile(
+    root,
+    mats.polymer,
+    [
+      [0.2, 0.09],
+      [0.33, 0.055],
+      [0.36, -0.03],
+      [0.32, -0.085],
+      [0.2, -0.065],
+    ],
+    0.108,
+    0,
+    0,
+    0,
+    0.014,
+  );
+  ebox(root, mats.accentDark, 0.112, 0.035, 0.14, 0, 0.032, 0.255, 0.006, 0.1, 0, 0);
+  ebox(root, mats.rubber, 0.122, 0.172, 0.026, 0, -0.02, 0.365, 0.008, 0.06, 0, 0);
+  ebox(root, mats.steel, 0.038, 0.034, 0.16, 0, yT - r - 0.03, 0.24, 0.006);
 
-  // Poignée pistolet, détente, pontet.
-  const grip = new THREE.Group();
-  grip.position.set(0, -0.075, 0.06);
-  grip.rotation.x = 0.3;
-  root.add(grip);
-  box(grip, mats.polymer, 0.07, 0.17, 0.09, 0, -0.06, 0);
-  box(grip, mats.accentDark, 0.075, 0.1, 0.062, 0, -0.06, 0);
-  box(grip, mats.steel, 0.076, 0.014, 0.098, 0, -0.152, 0);
-  ring(root, mats.dark, 0.032, 0.006, 0, -0.06, 0.015, 'x', 10, 5);
-  box(root, mats.accent, 0.01, 0.03, 0.012, 0, -0.053, 0.008, 0.25, 0, 0);
+  // Poignée, pontet, détente.
+  const trigger = addGrip(root, mats, 0.075, -0.085, 0.068, 0.172);
 
+  // Variantes.
+  let orb: THREE.Mesh | null = null;
   if (cannonball) {
-    // Boulet de canon visible dans la bouche et organes en laiton.
-    ball(root, mats.steel, 0.058, 0, yT, zFront - 0.072, 1);
-    box(root, mats.brass, 0.03, 0.11, 0.26, 0.1, 0.04, -0.22);
-    box(root, mats.brass, 0.03, 0.11, 0.26, -0.1, 0.04, -0.22);
-    box(root, mats.dark, 0.045, 0.06, 0.045, 0, 0.145, 0.02);
-    box(root, mats.accentGlow, 0.02, 0.03, 0.02, 0, 0.16, -0.35);
-    cyl(root, mats.brass, 0.018, 0.018, 0.46, 8, 0.09, -0.07, -0.2, 'z');
-    ring(root, mats.accent, r + 0.008, 0.008, 0, yT, zFront + 0.12, 'z');
+    ball(root, mats.brass, 0.064, 0, yT, zFront + 0.055, 1);
+    ring(root, mats.darkSteel, 0.062, 0.006, 0, yT, zFront + 0.055, 'z', 14, 4);
+    ebox(root, mats.brass, 0.032, 0.115, 0.26, 0.1, 0.04, -0.22, 0.008);
+    ebox(root, mats.brass, 0.032, 0.115, 0.26, -0.1, 0.04, -0.22, 0.008);
+    ebox(root, mats.darkSteel, 0.045, 0.06, 0.045, 0, 0.15, 0.02, 0.008);
+    ebox(root, mats.accentGlow, 0.02, 0.03, 0.02, 0, 0.168, -0.35, 0.004);
+    lathe(
+      root,
+      mats.brass,
+      [
+        [0.016, 0],
+        [0.018, 0.01],
+        [0.018, 0.44],
+        [0.014, 0.46],
+      ],
+      10,
+      0.092,
+      -0.07,
+      0.02,
+      'z',
+    );
+    ring(root, mats.accent, r + 0.008, 0.007, 0, yT, zFront + 0.13, 'z', 16, 4);
   } else {
-    // Lunette de visée.
-    box(root, mats.steel, 0.035, 0.03, 0.04, 0, yT + r + 0.03, -0.04);
-    box(root, mats.steel, 0.035, 0.03, 0.04, 0, yT + r + 0.03, -0.22);
-    cyl(root, mats.dark, 0.028, 0.028, 0.24, 8, 0, yT + r + 0.07, -0.11, 'z');
-    cyl(root, mats.steel, 0.036, 0.036, 0.03, 8, 0, yT + r + 0.07, -0.235, 'z');
-    cyl(root, mats.lens, 0.028, 0.028, 0.008, 10, 0, yT + r + 0.07, -0.252, 'z');
-    cyl(root, mats.steel, 0.034, 0.034, 0.028, 8, 0, yT + r + 0.07, 0.015, 'z');
-    cyl(root, mats.accentGlow, 0.024, 0.024, 0.006, 10, 0, yT + r + 0.07, 0.03, 'z');
-    box(root, mats.steel, 0.028, 0.028, 0.28, 0, yT + r + 0.015, -0.12);
+    // Lunette de visée sur le dessus.
+    ebox(root, mats.steel, 0.036, 0.032, 0.042, 0, yT + r + 0.035, -0.04, 0.006);
+    ebox(root, mats.steel, 0.036, 0.032, 0.042, 0, yT + r + 0.035, -0.22, 0.006);
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.02, 0],
+        [0.026, 0.015],
+        [0.026, 0.07],
+        [0.036, 0.085],
+        [0.036, 0.16],
+        [0.028, 0.175],
+        [0.02, 0.18],
+      ],
+      12,
+      0,
+      yT + r + 0.075,
+      0.06,
+      'z',
+    );
+    cyl(root, mats.lens, 0.03, 0.03, 0.006, 12, 0, yT + r + 0.075, -0.125, 'z');
+    ring(root, mats.accentGlow, 0.031, 0.004, 0, yT + r + 0.075, -0.127, 'z', 14, 4);
+    cyl(root, mats.accentGlow, 0.011, 0.011, 0.006, 10, 0, yT + r + 0.075, 0.064, 'z');
+    cyl(root, mats.lightSteel, 0.016, 0.016, 0.024, 8, -0.032, yT + r + 0.075, 0.0, 'x');
   }
 
   if (freeze) {
     // Bobines de froid et bonbonne cryogénique.
-    ring(root, mats.accentGlow, r + 0.016, 0.009, 0, yT, zFront + 0.16, 'z');
-    ring(root, mats.accentGlow, r + 0.016, 0.009, 0, yT, zFront + 0.26, 'z');
-    ring(root, mats.steel, r + 0.022, 0.006, 0, yT, zFront + 0.16, 'z');
-    ring(root, mats.steel, r + 0.022, 0.006, 0, yT, zFront + 0.26, 'z');
-    cyl(root, mats.dark, 0.034, 0.034, 0.19, 8, -0.09, 0.1, -0.13, 'z');
-    cyl(root, mats.accentGlow, 0.023, 0.023, 0.15, 8, -0.09, 0.1, -0.13, 'z');
-    ring(root, mats.chrome, 0.036, 0.007, -0.09, 0.1, -0.22, 'z');
-    ring(root, mats.chrome, 0.036, 0.007, -0.09, 0.1, -0.04, 'z');
+    ring(root, mats.accentGlow, r + 0.016, 0.009, 0, yT, zFront + 0.2, 'z', 16, 5);
+    ring(root, mats.accentGlow, r + 0.016, 0.009, 0, yT, zFront + 0.3, 'z', 16, 5);
+    ring(root, mats.lightSteel, r + 0.022, 0.006, 0, yT, zFront + 0.2, 'z', 16, 4);
+    ring(root, mats.lightSteel, r + 0.022, 0.006, 0, yT, zFront + 0.3, 'z', 16, 4);
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.028, 0],
+        [0.034, 0.012],
+        [0.034, 0.17],
+        [0.028, 0.186],
+      ],
+      12,
+      -0.102,
+      0.098,
+      0.06,
+      'z',
+    );
+    lathe(
+      root,
+      mats.accentGlow,
+      [
+        [0.018, 0],
+        [0.023, 0.01],
+        [0.023, 0.13],
+        [0.018, 0.142],
+      ],
+      10,
+      -0.102,
+      0.098,
+      0.048,
+      'z',
+    );
+    ring(root, mats.chrome, 0.036, 0.007, -0.102, 0.098, -0.12, 'z', 14, 5);
+    ring(root, mats.chrome, 0.036, 0.007, -0.102, 0.098, 0.055, 'z', 14, 5);
+    ebox(root, mats.darkSteel, 0.06, 0.03, 0.06, -0.08, 0.098, 0.02, 0.005);
     for (let i = 0; i < 4; i++) {
-      box(root, mats.lightSteel, 0.016, 0.036, 0.06, 0.075, yT + 0.03, -0.08 - i * 0.1, 0, 0, 0.35);
+      ebox(root, mats.lightSteel, 0.016, 0.036, 0.06, 0.078, yT + 0.03, -0.08 - i * 0.1, 0.004, 0, 0, 0.35);
     }
-    cyl(root, mats.accentGlow, 0.014, 0.014, 0.18, 6, 0.078, yT + 0.01, -0.24, 'z');
+    ebox(root, mats.accentGlow, 0.014, 0.014, 0.18, 0.08, yT + 0.008, -0.24, 0.003);
   } else if (firestarter) {
-    // Réservoir de carburant, veines et tubes d'allumage.
-    cyl(root, mats.dark, 0.044, 0.044, 0.22, 8, -0.1, 0.03, -0.08, 'z');
-    cyl(root, mats.accent, 0.047, 0.047, 0.03, 8, -0.1, 0.03, -0.15, 'z');
-    cyl(root, mats.accent, 0.047, 0.047, 0.03, 8, -0.1, 0.03, -0.01, 'z');
-    box(root, mats.accentGlow, 0.022, 0.024, 0.14, -0.1, 0.075, -0.08);
+    // Réservoir de carburant et tubes d'allumage.
+    lathe(
+      root,
+      mats.darkSteel,
+      [
+        [0.036, 0],
+        [0.044, 0.014],
+        [0.044, 0.2],
+        [0.036, 0.214],
+      ],
+      12,
+      -0.108,
+      0.035,
+      0.09,
+      'z',
+    );
+    cyl(root, mats.accent, 0.047, 0.047, 0.028, 12, -0.108, 0.035, 0.085, 'z');
+    cyl(root, mats.accent, 0.047, 0.047, 0.028, 12, -0.108, 0.035, -0.11, 'z');
+    ebox(root, mats.accentGlow, 0.022, 0.022, 0.14, -0.108, 0.085, -0.02, 0.004);
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2 + 0.5;
-      const x = Math.cos(a) * 0.055;
-      const y = yT + Math.sin(a) * 0.055;
-      cyl(root, mats.dark, 0.014, 0.014, 0.17, 6, x, y, zFront + 0.16, 'z');
-      cyl(root, mats.accentGlow, 0.008, 0.008, 0.05, 6, x, y, zFront + 0.11, 'z');
+      const x = Math.cos(a) * 0.058;
+      const y = yT + Math.sin(a) * 0.058;
+      ebox(root, mats.darkSteel, 0.022, 0.022, 0.16, x, y, zFront + 0.18, 0.006);
+      ebox(root, mats.accentGlow, 0.016, 0.016, 0.05, x, y, zFront + 0.115, 0.004);
     }
     for (let i = 0; i < 3; i++) {
-      box(root, mats.black, 0.14, 0.02, 0.022, 0, yT, -0.18 - i * 0.055);
+      box(root, mats.black, 0.146, 0.02, 0.02, 0, yT, -0.18 - i * 0.055);
     }
-    box(root, mats.accentGlow, 0.016, 0.022, 0.24, 0.073, yT + 0.01, -0.14);
-    box(root, mats.accentGlow, 0.016, 0.022, 0.24, -0.073, yT + 0.01, -0.14);
+    ebox(root, mats.accentGlow, 0.016, 0.02, 0.22, -0.074, yT + 0.005, -0.14, 0.003);
+    ebox(root, mats.accentGlow, 0.016, 0.02, 0.22, 0.074, yT + 0.005, -0.14, 0.003);
+    orb = ball(root, mats.accentGlow, 0.03, 0, 0.148, -0.04, 1);
   }
 
+  addHand(root, mats, new THREE.Vector3(0, -0.158, 0.105));
+
   return {
-    muzzle: new THREE.Vector3(0, yT, zFront - 0.11),
-    update: (s: WeaponModelState) => {
-      accentGlow(
-        1.05 +
-          Math.sin(s.time * 6.5) * 0.14 +
-          Math.min(0.55, s.recoil * 0.45) +
+    muzzle: new THREE.Vector3(0, yT, zFront - 0.12),
+    flashScale: 1.55,
+    flashColor: 0xff9c58,
+    update: (s, age) => {
+      const kick = age < 0.4 ? Math.max(0, 1 - age / 0.3) : 0;
+      slide.position.z = kick * 0.055;
+      if (orb) orb.scale.setScalar(1 + Math.sin(s.time * 16) * 0.12 + kick * 0.3);
+      trigger.rotation.x = -0.26 * Math.min(1, age / 0.03) * (1 - Math.min(1, Math.max(0, (age - 0.12) / 0.08)));
+      glow(
+        0.98 +
+          Math.sin(s.time * 6.5) * 0.12 +
+          Math.max(0, 1 - age / 0.12) * 1.0 +
+          Math.min(0.5, s.recoil * 0.4) +
           (firestarter ? 0.18 + Math.sin(s.time * 17) * 0.06 : 0),
       );
     },
   };
 }
 
+// ---------------------------------------------------------------- FABRIQUE
 export function createWeaponModel(family: number, variant: number, accent: number): WeaponModelRig {
   const mats = makeMats(accent);
   const root = new THREE.Group();
-  let glowIntensity = 1.2;
+  let glowIntensity = 1.0;
   const accentGlow = (v: number): void => {
     glowIntensity = v;
   };
-  let impl: { muzzle: THREE.Vector3; update(state: WeaponModelState): void };
+  let impl: BuilderImpl;
   switch (family) {
     case 0:
       impl = buildRevolver(root, mats, variant, accentGlow);
@@ -982,19 +2412,40 @@ export function createWeaponModel(family: number, variant: number, accent: numbe
       impl = buildRevolver(root, mats, 0, accentGlow);
       break;
   }
-  addHand(root, mats);
+  const muzzleFx = new MuzzleFx(root, impl.muzzle, impl.flashScale ?? 1, impl.flashColor ?? 0xffcf8a);
+  const smoke = new SmokePool(root, impl.muzzle);
+  const shells = impl.ejectPort ? new ShellPool(root, mats.brass) : null;
+  const ejectDelay = impl.ejectDelay ?? 0;
+  let pendingEject = -1;
+  let age = 99;
+
   root.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) {
-      obj.frustumCulled = false;
-    }
+    if (obj instanceof THREE.Mesh) obj.frustumCulled = false;
   });
+
   return {
     root,
-    muzzle: impl.muzzle,
+    muzzle: impl.muzzle.clone(),
+    fire: (power = 1) => {
+      age = 0;
+      const p = Math.max(0.35, Math.min(1.6, power));
+      muzzleFx.trigger(p, family === 2 ? 0.06 : FLASH_DURATION);
+      smoke.emit(impl.muzzle, p);
+      if (shells && impl.ejectPort) pendingEject = ejectDelay;
+      impl.onFire?.(p);
+    },
     update: (state: WeaponModelState) => {
-      impl.update(state);
+      age += state.dt;
+      if (pendingEject >= 0 && age >= pendingEject && shells && impl.ejectPort) {
+        shells.spawn(impl.ejectPort);
+        pendingEject = -1;
+      }
+      impl.update(state, age);
+      muzzleFx.update(state.dt);
+      smoke.update(state.dt);
+      shells?.update(state.dt);
       mats.accentGlow.emissiveIntensity = glowIntensity;
-      mats.lens.emissiveIntensity = 1.35 + (glowIntensity - 1.05) * 0.8;
+      mats.lens.emissiveIntensity = 1.5 + (glowIntensity - 0.95) * 0.9;
     },
   };
 }

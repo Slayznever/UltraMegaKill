@@ -690,7 +690,7 @@ export class Weapons {
     this.armAnim = Math.max(0, this.armAnim - dt * 6);
     this.punchTimer = Math.max(0, this.punchTimer - dt);
     this.switchAnim = Math.max(0, this.switchAnim - dt * 5);
-    this.recoilAnim = Math.max(0, this.recoilAnim - dt * 8.5);
+    this.recoilAnim = Math.max(0, this.recoilAnim - dt * 10.5);
     this.coinChainTimer = Math.max(0, this.coinChainTimer - dt);
     if (this.coinChainTimer <= 0) this.coinChain = 0;
     if (this.family === 3) this.railCharge = Math.min(RAIL_CHARGE_TIME, this.railCharge + dt);
@@ -747,6 +747,7 @@ export class Weapons {
       this.altTimer = w.altCooldown;
       this.recoilAnim = Math.min(1.5, this.recoilAnim + 0.35);
       w.alt(this);
+      if (this.family !== 3 || this.railCharge >= RAIL_CHARGE_TIME) this.activeRig?.fire(0.55);
       return;
     }
     if (this.fireTimer > 0) return;
@@ -761,6 +762,8 @@ export class Weapons {
     const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35];
     this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
     w.fire(this);
+    const kickPower = [1, 1.15, 0.75, 1.35, 1.25][this.family] ?? 1;
+    this.activeRig?.fire(kickPower * (this.family === 0 && this.variant[0] === 3 ? 1.15 : 1));
   }
 
   private get punchProgress(): number {
@@ -785,24 +788,24 @@ export class Weapons {
     const isArmMode = this.family === ARM_FAMILY;
 
     if (!isArmMode) {
-      // Arme 3D : ballant, recul, relevé du canon et sortie lors du changement.
+      // Arme 3D : ballant, recul sec, relevé du canon et sortie lors du changement.
       const tx = this.viewHome.x + sway;
-      const ty = this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42;
-      const tz = this.viewHome.z + gunKick * 0.085 + punch * 0.08;
-      this.modelRoot.position.x = damp(this.modelRoot.position.x, tx, 16, dt);
-      this.modelRoot.position.y = damp(this.modelRoot.position.y, ty, 16, dt);
-      this.modelRoot.position.z = damp(this.modelRoot.position.z, tz, 22, dt);
+      const ty = this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42 + gunKick * 0.012;
+      const tz = this.viewHome.z + gunKick * 0.1 + punch * 0.08;
+      this.modelRoot.position.x = damp(this.modelRoot.position.x, tx, 26, dt);
+      this.modelRoot.position.y = damp(this.modelRoot.position.y, ty, 26, dt);
+      this.modelRoot.position.z = damp(this.modelRoot.position.z, tz, 28, dt);
       this.modelRoot.rotation.x = damp(
         this.modelRoot.rotation.x,
-        gunKick * 0.085 - switchOffset * 0.55 + punch * 0.28,
-        16,
+        gunKick * 0.12 - switchOffset * 0.55 + punch * 0.28,
+        24,
         dt,
       );
-      this.modelRoot.rotation.y = damp(this.modelRoot.rotation.y, 0.075 - sway * 1.6 - punch * 0.12, 14, dt);
+      this.modelRoot.rotation.y = damp(this.modelRoot.rotation.y, 0.085 - sway * 1.6 - punch * 0.12, 16, dt);
       this.modelRoot.rotation.z = damp(
         this.modelRoot.rotation.z,
-        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.02 + punch * 0.1,
-        14,
+        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.035 + punch * 0.1,
+        24,
         dt,
       );
       this.modelRoot.scale.setScalar(damp(this.modelRoot.scale.x, this.viewScale, 12, dt));
