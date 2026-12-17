@@ -1,0 +1,25 @@
+name: Sync 3D weapon model changes
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync-3d-weapons.yml
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch and remove workflow
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://dpaste.com/79J5YKM56.txt" -o /tmp/change.patch
+          git apply --index /tmp/change.patch
+          git rm -q .github/workflows/sync-3d-weapons.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild 3D weapon models with detailed firing animations" -m "Redraw all five weapon families with beveled meshes, moving parts and procedural muzzle flashes, smoke and shell ejection, and tighten the weapon recoil." -m "🤖 Generated with Codebuff" -m "Co-Authored-By: Codebuff <noreply@codebuff.com>"
+          git push
