@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const sections = [
+  { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
   { id: 'arsenal', label: 'ARSENAL', num: '02' },
   { id: 'personnages', label: 'PERSONNAGES', num: '03' },
@@ -14,7 +15,7 @@ const sections = [
 ];
 
 export function SectionNav() {
-  const [active, setActive] = useState('jeu');
+  const [active, setActive] = useState('debuter');
   const listRef = useRef<HTMLOListElement | null>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 

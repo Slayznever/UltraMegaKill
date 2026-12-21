@@ -201,7 +201,7 @@ export const layers: Layer[] = [
     sin: 'La fraude et la trahison.',
     punishment: 'Ne plus savoir où l’on est, ni qui l’on est.',
     aesthetic:
-      "Un parc à thème religieux, un plateau de jeu, des couloirs de miroirs, des portails, des gravités qui changent. Les distances mentent. Les visages aussi.",
+      "Un hôtel de style années 1950 aux pièces qui changent, une ville de la Nouvelle Paix déformée en cylindre, des bureaux, des entrepôts, des couloirs de miroirs, des portails et des gravités qui basculent. Les distances mentent. Les visages aussi.",
     levels: ['8-1: HURTBREAK WONDERLAND', '8-2: THROUGH THE MIRROR', '8-3: DISINTEGRATION LOOP', '8-4: FINAL FLIGHT'],
     enemies: ['Mannequins', 'Soldats', 'Providences', 'Powers', 'Mirror Reaper'],
     boss: 'Geryon, Watcher of the Skies (8-4) · Mirror Reaper (8-2)',

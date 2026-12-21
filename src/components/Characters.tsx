@@ -3,8 +3,17 @@ import { characterById, characterTypes, characters, graphNodes, relations } from
 import type { Character } from '../data/types';
 import { audio } from '../lib/audio';
 import { useBodyLock } from '../lib/ui';
-import { CopyQuote, SectionHead, Spoiler } from './ui';
+import { CopyLink, CopyQuote, SectionHead, Spoiler } from './ui';
 import { BossGallery } from './BossGallery';
+
+const persoHash = (id: string) => `#perso-${id}`;
+
+function persoIdFromHash(): string | null {
+  const match = window.location.hash.match(/^#perso-([a-z0-9-]+)$/);
+  if (!match) return null;
+  const found = characterById(match[1]);
+  return found ? found.id : null;
+}
 
 function CharacterArt({ character }: { character: Character }) {
   if (character.portrait) {
@@ -62,7 +71,7 @@ function CharacterArt({ character }: { character: Character }) {
   );
 }
 
-function RelationGraph({ onOpen }: { onOpen: (id: string) => void }) {
+function RelationGraph({ onOpen }: { onOpen: (id: string, trigger?: HTMLElement | null) => void }) {
   const [activeNode, setActiveNode] = useState<string | null>(null);
   const visibleRelations = relations.filter(
     (rel) => graphNodes.some((n) => n.id === rel.from) && graphNodes.some((n) => n.id === rel.to)
@@ -110,7 +119,7 @@ function RelationGraph({ onOpen }: { onOpen: (id: string) => void }) {
               onMouseLeave={() => setActiveNode(null)}
               onFocus={() => setActiveNode(node.id)}
               onBlur={() => setActiveNode(null)}
-              onClick={() => onOpen(node.id)}
+              onClick={(event) => onOpen(node.id, event.currentTarget)}
               aria-label={`Ouvrir la fiche de ${c.name}`}
             >
               <span aria-hidden="true" />
@@ -122,11 +131,11 @@ function RelationGraph({ onOpen }: { onOpen: (id: string) => void }) {
       <ul className="relations__list">
         {visibleRelations.map((rel) => (
           <li key={`${rel.from}-${rel.to}`}>
-            <button type="button" onClick={() => onOpen(rel.from)}>
+            <button type="button" onClick={(event) => onOpen(rel.from, event.currentTarget)}>
               {characterById(rel.from)?.name}
             </button>
             <span>{rel.label}</span>
-            <button type="button" onClick={() => onOpen(rel.to)}>
+            <button type="button" onClick={(event) => onOpen(rel.to, event.currentTarget)}>
               {characterById(rel.to)?.name}
             </button>
           </li>
@@ -145,7 +154,7 @@ function Dossier({
   character: Character;
   onClose: () => void;
   onNavigate: (dir: number) => void;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, trigger?: HTMLElement | null) => void;
 }) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -218,7 +227,7 @@ function Dossier({
                 const target = characterById(link.to);
                 return (
                   <li key={link.to}>
-                    <button type="button" onClick={() => onOpen(link.to)}>
+                    <button type="button" onClick={(event) => onOpen(link.to, event.currentTarget)}>
                       <span>{target?.name ?? link.to}</span>
                       <small>{link.label}</small>
                     </button>
@@ -231,6 +240,7 @@ function Dossier({
               <span>FLÈCHES / ÉCHAP</span>
               <button type="button" onClick={() => onNavigate(1)} aria-label="Personnage suivant">→</button>
             </div>
+            <CopyLink hash={persoHash(character.id)} className="btn btn--ghost btn--sm dossier__copy" />
           </aside>
         </div>
       </div>
@@ -240,30 +250,110 @@ function Dossier({
 
 export function Characters() {
   const [filter, setFilter] = useState<(typeof characterTypes)[number]>('Tous');
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(() => persoIdFromHash());
   const lastFocus = useRef<HTMLElement | null>(null);
+  const rosterRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const prevHashRef = useRef('');
+  const deepLinkRef = useRef(Boolean(persoIdFromHash()));
+  const openIdRef = useRef(openId);
+  openIdRef.current = openId;
   const filtered = useMemo(
     () => characters.filter((c) => filter === 'Tous' || c.type === filter),
     [filter]
   );
   const openCharacter = openId ? characterById(openId) : null;
 
-  const open = (id: string) => {
-    if (!openId) lastFocus.current = document.activeElement as HTMLElement;
+  const open = (id: string, trigger?: HTMLElement | null) => {
+    const current = window.location.hash;
+    if (!openIdRef.current) {
+      lastFocus.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      // A boss URL is replaced, never restored: the boss sheet closes when the character sheet opens.
+      prevHashRef.current = current.startsWith('#perso-') || current.startsWith('#boss-') ? '' : current;
+      deepLinkRef.current = false;
+    }
+    try {
+      window.history.replaceState(null, '', persoHash(id));
+    } catch {
+      /* history blocked */
+    }
     setOpenId(id);
     audio.click();
   };
 
-  const close = () => {
+  // silent: another hash target (section, dossier, boss) takes over scroll and focus.
+  const closeSheet = (silent = false) => {
+    const id = openIdRef.current;
+    const wasDeepLink = deepLinkRef.current;
+    const trigger = lastFocus.current;
     setOpenId(null);
-    if (lastFocus.current?.isConnected) lastFocus.current.focus();
+    deepLinkRef.current = false;
+    lastFocus.current = null;
+    if (silent) {
+      prevHashRef.current = '';
+      return;
+    }
+    if (window.location.hash.startsWith('#perso-')) {
+      const restore = prevHashRef.current;
+      try {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${restore}`);
+      } catch {
+        /* history blocked */
+      }
+    }
+    prevHashRef.current = '';
+    const card = id ? rosterRef.current?.querySelector<HTMLButtonElement>(`.char-card--${id}`) : null;
+    if (!wasDeepLink && trigger?.isConnected) {
+      trigger.focus();
+      return;
+    }
+    if (card) {
+      window.requestAnimationFrame(() => {
+        card.scrollIntoView({ behavior: 'instant', block: 'center' });
+        card.focus({ preventScroll: true });
+      });
+    }
   };
+
+  const close = () => closeSheet(false);
+
+  // Deep links: #perso-<id> opens the matching sheet on load and on hash change.
+  useEffect(() => {
+    const onHash = () => {
+      const id = persoIdFromHash();
+      if (id) {
+        if (id === openIdRef.current) return;
+        deepLinkRef.current = true;
+        lastFocus.current = null;
+        prevHashRef.current = '';
+        setFilter('Tous');
+        setOpenId(id);
+        window.requestAnimationFrame(() => {
+          sectionRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        });
+        return;
+      }
+      // Any hash that does not resolve to a character (#dossier-…, #boss-…, a section, a malformed
+      // id, or an empty hash) closes the sheet quietly: the new URL owns scroll and focus.
+      if (openIdRef.current) closeSheet(true);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+    // Only refs and state setters are used; the listener is bound once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const navigate = (dir: number) => {
     if (!openId) return;
     const list = filtered.length ? filtered : characters;
     const index = Math.max(0, list.findIndex((c) => c.id === openId));
     const next = list[(index + dir + list.length) % list.length];
+    if (!next || next.id === openId) return;
+    try {
+      window.history.replaceState(null, '', persoHash(next.id));
+    } catch {
+      /* history blocked */
+    }
     setOpenId(next.id);
     audio.click();
   };
@@ -271,7 +361,7 @@ export function Characters() {
   useBodyLock(Boolean(openId));
 
   return (
-    <section id="personnages" className="guide-section" aria-labelledby="personnages-title">
+    <section id="personnages" className="guide-section" aria-labelledby="personnages-title" ref={sectionRef}>
       <SectionHead
         id="personnages"
         kicker="03 // LES PERSONNAGES"
@@ -309,13 +399,13 @@ export function Characters() {
         </p>
       </div>
 
-      <div className="roster">
+      <div className="roster" ref={rosterRef}>
         {filtered.map((character, index) => (
           <button
             key={character.id}
             type="button"
             className={`char-card char-card--${character.id}${openId === character.id ? ' is-open' : ''}`}
-            onClick={() => open(character.id)}
+            onClick={(event) => open(character.id, event.currentTarget)}
             data-open-char={character.id}
             aria-haspopup="dialog"
             aria-label={`Ouvrir la fiche de ${character.name}`}
@@ -352,7 +442,7 @@ export function Characters() {
       </div>
 
       {openCharacter ? (
-        <Dossier character={openCharacter} onClose={close} onNavigate={navigate} onOpen={open} />
+        <Dossier key={openCharacter.id} character={openCharacter} onClose={close} onNavigate={navigate} onOpen={open} />
       ) : null}
     </section>
   );

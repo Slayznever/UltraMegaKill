@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bosses, bossById } from '../data/bosses';
 import { audio } from '../lib/audio';
-import { useBodyLock, useUI } from '../lib/ui';
+import { useBodyLock } from '../lib/ui';
 import { CopyLink } from './ui';
 
 type OriginFilter = 'all' | 'game' | 'original';
@@ -37,7 +37,6 @@ function Diamonds({ value }: { value: number }) {
 }
 
 export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
-  const { reduced } = useUI();
   const [selectedId, setSelectedId] = useState<string | null>(() => bossIdFromHash());
   const [origin, setOrigin] = useState<OriginFilter>('all');
   const [sort, setSort] = useState<SortKey>('descent');
@@ -67,12 +66,11 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
     const onHash = () => {
       const id = bossIdFromHash();
       if (!id) {
-        // Leaving #boss-* (for example #dossier-rois) closes the sheet: the new hash owns scroll and focus.
-        if (!window.location.hash.startsWith('#boss-')) {
-          skipDeepFocusRef.current = true;
-          deepLinkRef.current = false;
-          setSelectedId((current) => (current ? null : current));
-        }
+        // Any hash that does not resolve to a boss (#dossier-…, #perso-…, a section, a malformed id)
+        // closes the sheet quietly: the new URL owns scroll and focus.
+        skipDeepFocusRef.current = true;
+        deepLinkRef.current = false;
+        setSelectedId((current) => (current ? null : current));
         return;
       }
       skipDeepFocusRef.current = false;
@@ -115,7 +113,8 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
     skipDeepFocusRef.current = false;
     deepLinkRef.current = false;
     setSelectedId(null);
-    if (window.location.hash.startsWith('#boss-')) {
+    // Only rewrite a hash that still names a real boss; a malformed #boss-* id is ignored, as on load.
+    if (bossIdFromHash()) {
       const restore = prevHashRef.current && !prevHashRef.current.startsWith('#boss-') ? prevHashRef.current : '';
       try {
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${restore}`);
@@ -128,7 +127,8 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
       window.requestAnimationFrame(() => {
         const card = galleryRef.current?.querySelector<HTMLButtonElement>(`.boss-card--${closedId}`);
         if (!card) return;
-        card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        // A shared URL must land at once, even when the reader opened it from the glossary far below.
+        card.scrollIntoView({ behavior: 'instant', block: 'center' });
         card.focus({ preventScroll: true });
       });
     }

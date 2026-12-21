@@ -35,7 +35,7 @@ export function Glossary() {
             <span className="is-blood">DE LA DESCENTE.</span>
           </>
         }
-        intro={`${glossary.length} termes pour lire le guide sans se perdre : histoire, machines, Enfer, Ciel et notions de coulisses. Chaque entrée indique son niveau de preuve et renvoie vers la section qui développe le sujet.`}
+        intro={`${glossary.length} termes pour lire le guide sans se perdre : histoire, machines, Enfer, Ciel et notions de coulisses. Les couches VII et VIII y ont leurs entrées, boss compris. Chaque terme indique son niveau de preuve et renvoie vers la section ou la fiche qui développe le sujet.`}
       />
 
       <div className="glossary-tools">

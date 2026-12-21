@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { SectionNav } from './components/SectionNav';
+import { StartHere } from './components/StartHere';
 import { PlaySection } from './components/PlaySection';
 import { Arsenal } from './components/Arsenal';
 import { Characters } from './components/Characters';
@@ -15,6 +16,7 @@ import { Secrets } from './components/Secrets';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { audio } from './lib/audio';
+import { landOn } from './lib/deepLink';
 import { readBool, UIContext, writeBool } from './lib/ui';
 
 type Route = 'guide' | 'play';
@@ -62,24 +64,14 @@ export default function App() {
   useEffect(() => {
     if (route !== 'guide' || !window.location.hash || window.location.hash.startsWith('#/')) return;
     const id = window.location.hash.slice(1);
-    let landedY = -1;
-    // Land immediately (the global smooth scroll would crawl over 10 000 px on a fresh load),
-    // then re-align once fonts and images settle — unless the reader already scrolled away.
-    const align = () => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (landedY >= 0 && Math.abs(window.scrollY - landedY) > 6) return;
-      el.scrollIntoView({ behavior: 'instant', block: 'start' });
-      landedY = window.scrollY;
-    };
-    const first = window.setTimeout(align, 60);
-    const late = window.setTimeout(align, 1400);
-    window.addEventListener('load', align);
-    document.fonts?.ready.then(align).catch(() => {});
+    let landing: (() => void) | null = null;
+    // One tick for the client-rendered targets to exist, then land at once and re-align on load/fonts.
+    const timer = window.setTimeout(() => {
+      landing = landOn(() => document.getElementById(id));
+    }, 60);
     return () => {
-      window.clearTimeout(first);
-      window.clearTimeout(late);
-      window.removeEventListener('load', align);
+      window.clearTimeout(timer);
+      landing?.();
     };
   }, [route]);
 
@@ -97,6 +89,7 @@ export default function App() {
           <div className="guide-shell">
             <SectionNav />
             <main id="guide-main" tabIndex={-1}>
+              <StartHere />
               <PlaySection />
               <Arsenal />
               <Characters />

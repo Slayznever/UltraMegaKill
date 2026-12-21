@@ -62,6 +62,16 @@ export const glossary: GlossaryEntry[] = [
     to: '#enfer',
     toLabel: 'COUCHES DE L’ENFER',
   },
+  {
+    id: 'poeme-du-gutterman',
+    term: 'POÈME DU GUTTERMAN',
+    category: 'HISTOIRE',
+    tag: 'FAIT',
+    definition:
+      "Un texte laissé par un Gutterman, caché dans 7-2. Une parole de machine de la Final War, retrouvée dans Violence.",
+    to: '#enfer',
+    toLabel: 'COUCHE VII',
+  },
 
   // MACHINES
   {
@@ -113,6 +123,26 @@ export const glossary: GlossaryEntry[] = [
     to: '#jeu',
     toLabel: 'LE JEU',
   },
+  {
+    id: 'swordsmachine',
+    term: 'SWORDSMACHINE',
+    category: 'MACHINES',
+    tag: 'FAIT',
+    definition:
+      "Machine de guerre ancienne, armée d'une lame circulaire et d'un fusil. La première garde la sortie du complexe minier ; le Terminal la résume en « lame ancienne, copies imitatrices, détruit ».",
+    to: '#boss-swordsmachine',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'sentry',
+    term: 'SENTRY',
+    category: 'MACHINES',
+    tag: 'FAIT',
+    definition:
+      "Ancienne machine de guerre, croisée de Wrath (5-1) à Fraud : un tireur embusqué dont le laser annonce le tir. Son tir se pare ; pas son coup de pied.",
+    to: '#bestiaire',
+    toLabel: 'BESTIAIRE',
+  },
 
   // ENFER
   {
@@ -141,9 +171,145 @@ export const glossary: GlossaryEntry[] = [
     category: 'ENFER',
     tag: 'FAIT',
     definition:
-      'La couche VIII, sortie en 2026 : un parc à thème religieux, des miroirs, des gravités qui changent. Ses boss sont Mirror Reaper (8-2) et Geryon (8-4).',
+      'La couche VIII, sortie en 2026 : un hôtel aux salles qui changent, une ville de la Nouvelle Paix déformée, des bureaux, des entrepôts, des miroirs, des portails et des gravités qui basculent. Quatre niveaux, de 8-1 à 8-4 ; deux boss : Mirror Reaper (8-2) et Geryon (8-4).',
     to: '#enfer',
     toLabel: 'LES COUCHES',
+  },
+  {
+    id: 'violence',
+    term: 'VIOLENCE',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'La couche VII : la Final War rejouée en décor — tranchées, barbelés, cratères, rivière de sang bouillant. Quatre niveaux, de 7-1 à 7-4, et le 1000-THR « Earthmover » en boss final.',
+    to: '#enfer',
+    toLabel: 'COUCHE VII',
+  },
+  {
+    id: '1000-thr',
+    term: '1000-THR « EARTHMOVER »',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'Désignation complète du boss de 7-4 : une machine suprême, forteresse ambulante haute comme une ville, qui couvre tout le niveau.',
+    to: '#boss-earthmover',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'idole',
+    term: 'IDOLE',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'Créature immobile apparue dans Wrath (5-2), puis revue dans Violence et Fraud : elle protège un seul ennemi de tous les dégâts tant que son lien tient. Priorité absolue.',
+    to: '#bestiaire',
+    toLabel: 'BESTIAIRE',
+  },
+  {
+    id: 'mannequin',
+    term: 'MANNEQUIN',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Démon inférieur introduit dans 7-1: GARDEN OF FORKING PATHS, fait de chair de pécheurs. Un parry aérien l'exécute sur-le-champ.",
+    to: '#bestiaire',
+    toLabel: 'BESTIAIRE',
+  },
+  {
+    id: 'geryon',
+    term: 'GERYON',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Démon suprême de Fraud, boss de 8-4: FINAL FLIGHT. Trois constructions de pierre en forme de corps humains recouvrent sa tête ; l'une tient un arc géant. Après cinq attaques (six en seconde phase), il surchauffe.",
+    to: '#boss-geryon',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'mirror-reaper',
+    term: 'MIRROR REAPER',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'Husk suprême de 8-2: THROUGH THE MIRROR, fait de plusieurs corps fondus. Faux, mains spectrales, orbes acides ; en seconde phase, invisible sauf dans les reflets des miroirs.',
+    to: '#boss-mirror-reaper',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'marionnette',
+    term: 'MARIONNETTE',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Poupée à l'effigie de V1 que Mirror Reaper agite dans les miroirs de 8-2 avant le combat.",
+    to: '#boss-mirror-reaper',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'surchauffe',
+    term: 'SURCHAUFFE',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'Mécanique de Geryon : après cinq attaques (six en seconde phase), son corps surchauffe et devient vulnérable quelques instants.',
+    to: '#boss-geryon',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'hurtbreak-wonderland',
+    term: '8-1: HURTBREAK WONDERLAND',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Premier niveau de Fraud : un hôtel de style années 1950 aux pièces qui changent, puis une ville de la Nouvelle Paix déformée en cylindre. Geryon y apparaît d'abord dans le ciel, en caméo.",
+    to: '#enfer',
+    toLabel: 'COUCHE VIII',
+  },
+  {
+    id: 'through-the-mirror',
+    term: '8-2: THROUGH THE MIRROR',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition: "Deuxième niveau de Fraud, fait de miroirs et de reflets. C'est là que veille Mirror Reaper.",
+    to: '#enfer',
+    toLabel: 'COUCHE VIII',
+  },
+  {
+    id: 'disintegration-loop',
+    term: '8-3: DISINTEGRATION LOOP',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'Troisième niveau de Fraud : portails mobiles, gravité changeante, espaces illogiques. Le cercle carré et les trois principes alchimiques y apparaissent.',
+    to: '#enfer',
+    toLabel: 'COUCHE VIII',
+  },
+  {
+    id: 'final-flight',
+    term: '8-4: FINAL FLIGHT',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition: "Quatrième et dernier niveau de Fraud. Le combat contre Geryon s'y joue en chute libre constante.",
+    to: '#boss-geryon',
+    toLabel: 'FICHE BOSS',
+  },
+  {
+    id: 'statue-god',
+    term: 'STATUE « GOD »',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition: "Statue isolée dans 8-1 : elle montre un géant et une Terre minuscule. La plaque porte un seul mot : « GOD ».",
+    to: '#enfer',
+    toLabel: 'COUCHE VIII',
+  },
+  {
+    id: 'tria-prima',
+    term: 'TRIA PRIMA',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition: 'Symbole alchimique des trois principes, présent dans 8-3 avec le cercle carré.',
+    to: '#enfer',
+    toLabel: 'COUCHE VIII',
   },
   {
     id: 'husk',
@@ -254,6 +420,15 @@ export const glossary: GlossaryEntry[] = [
     to: '#personnages',
     toLabel: 'FICHE GABRIEL',
   },
+  {
+    id: 'cinquieme-archange',
+    term: 'CINQUIÈME ARCHANGE',
+    category: 'CIEL',
+    tag: 'FAIT',
+    definition: "Sur le tableau des archanges, une place est vide : le cinquième a été arraché. Le jeu ne donne pas son nom.",
+    to: '#enfer',
+    toLabel: 'COUCHE VIII',
+  },
 
   // MÉTA
   {
@@ -304,6 +479,16 @@ export const glossary: GlossaryEntry[] = [
       "La campagne originale du simulateur relié à ce guide (niveaux 30 à 39). Elle n'appartient pas au canon d'ULTRAKILL.",
     to: '#jeu',
     toLabel: 'LE JEU',
+  },
+  {
+    id: 'par-ou-commencer',
+    term: 'PAR OÙ COMMENCER',
+    category: 'MÉTA',
+    tag: 'FAIT',
+    definition:
+      "Trois parcours de lecture pour entrer dans le guide — découvrir le jeu, comprendre l'histoire, creuser le lore — et la légende des étiquettes de preuve.",
+    to: '#debuter',
+    toLabel: 'PAR OÙ COMMENCER',
   },
   {
     id: 'theorie-lucifer',

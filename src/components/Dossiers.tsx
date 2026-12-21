@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { dossiers } from '../data/dossiers';
 import type { Dossier } from '../data/types';
 import { audio } from '../lib/audio';
+import { landOn } from '../lib/deepLink';
 import { useUI } from '../lib/ui';
 import { CopyLink, SectionHead, Tag } from './ui';
 
@@ -97,18 +98,7 @@ export function Dossiers() {
 
   // Deep links: #dossier-<id> opens the matching dossier on load and on hash change.
   useEffect(() => {
-    let landedY = -1;
-    let late = 0;
-    // 'instant' bypasses the global `scroll-behavior: smooth`: on a fresh load the page
-    // can be 13 000 px above the reader and a smooth jump would crawl for seconds.
-    // The re-aligns absorb layout shifts from late fonts and images, unless the reader scrolled.
-    const align = () => {
-      const reader = readerRef.current;
-      if (!reader) return;
-      if (landedY >= 0 && Math.abs(window.scrollY - landedY) > 6) return;
-      reader.scrollIntoView({ behavior: 'instant', block: 'start' });
-      landedY = window.scrollY;
-    };
+    let landing: (() => void) | null = null;
     const applyFromHash = (initial: boolean) => {
       const index = activeFromHash();
       if (index < 0) return;
@@ -118,10 +108,8 @@ export function Dossiers() {
       window.requestAnimationFrame(() => {
         revealTab(index);
         if (initial) {
-          align();
-          document.fonts?.ready.then(align).catch(() => {});
-          window.addEventListener('load', align, { once: true });
-          late = window.setTimeout(align, 1400);
+          landing?.();
+          landing = landOn(() => readerRef.current);
         } else {
           // A URL change lands at once, even if the matching dossier is already open (focus it too).
           readerRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -134,8 +122,7 @@ export function Dossiers() {
     window.addEventListener('hashchange', onHash);
     return () => {
       window.removeEventListener('hashchange', onHash);
-      window.removeEventListener('load', align);
-      window.clearTimeout(late);
+      landing?.();
     };
     // Only refs and state setters are used here; the deep link applies once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -201,12 +188,12 @@ export function Dossiers() {
         kicker="06 // LES DOSSIERS DE L'ENFER"
         title={
           <>
-            SIX DOSSIERS.
+            HUIT DOSSIERS.
             <br />
             <span className="is-blood">AUCUNE RÉPONSE FACILE.</span>
           </>
         }
-        intro="Le guide rassemble des faits ; ces six textes les relient. Chaque dossier indique son niveau de preuve, ce qu'il faut retenir et ce qui reste ouvert. Deux dossiers révèlent des événements majeurs : ils attendent que les spoilers soient affichés."
+        intro="Le guide rassemble des faits ; ces huit textes les relient. Chaque dossier indique son niveau de preuve, ce qu'il faut retenir et ce qui reste ouvert. Les couches VII et VIII ont désormais le leur. Deux dossiers révèlent des événements majeurs : ils attendent que les spoilers soient affichés."
       />
 
       <div className="ld-reader" ref={readerRef}>

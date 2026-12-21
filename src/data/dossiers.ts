@@ -100,6 +100,59 @@ export const dossiers: Dossier[] = [
     ],
   },
   {
+    id: 'violence',
+    title: 'LA GUERRE EXPOSÉE',
+    subtitle: 'La couche VII rejoue la Final War comme une relique, puis comme une épreuve.',
+    tag: 'INTERPRÉTATION',
+    lead: "Violence ne raconte pas la Final War : elle la remet en scène. Tranchées, barbelés, cratères, et au bout du chemin, une machine qui n'aurait jamais dû marcher encore.",
+    body: [
+      "La couche VII est un décor de guerre : tranchées, barbelés, cratères, forêt de suicides, rivière de sang bouillant, désert gris sous un ciel cramoisi. Quatre niveaux, de 7-1: GARDEN OF FORKING PATHS à 7-4: ...LIKE ANTENNAS TO HEAVEN, et un boss final, le 1000-THR « Earthmover ». On y croise des Soldats, des Sentries, des Mannequins, des Idoles, et jusqu'aux Guttermen et Guttertanks de la Final War.",
+      "L'anomalie est au bout : tous les Earthmovers étaient morts avant l'invasion de l'Enfer, éteints par la Longue Nuit. Celui de 7-4 marche encore. Il n'est pas là pour garder une porte : il est là comme une citation. À l'intérieur, du sang bouillant ; dans 7-2, un poème laissé par un Gutterman. L'Enfer n'a pas seulement copié la guerre, il en a conservé des pièces.",
+      "Lu comme une lecture, Violence est le miroir de V1 : une machine conçue pour une guerre terminée avant sa production traverse une guerre qui n'en finit pas. Les âmes y rejouent leur violence ; la machine, elle, y retrouve son ancienne fonction. Que l'Enfer l'ait voulu ou non, c'est le seul endroit du jeu où V1 semble rentrer chez lui.",
+    ],
+    facts: [
+      'Couche VII : quatre niveaux, de 7-1 à 7-4, et un boss final, le 1000-THR « Earthmover ».',
+      'Tous les Earthmovers étaient morts avant l’invasion de l’Enfer ; celui de 7-4 marche encore.',
+      'Un poème laissé par un Gutterman est caché dans 7-2.',
+      'Les Idoles protègent un ennemi de tous les dégâts tant que leur lien tient : il faut les détruire d’abord.',
+    ],
+    open:
+      "Le jeu n'explique ni comment un Earthmover mort est arrivé en Enfer, ni pourquoi il s'y est remis à marcher. Sa présence est une anomalie, pas une réponse.",
+    links: [
+      { to: '#enfer', label: 'COUCHE VII — VIOLENCE' },
+      { to: '#boss-earthmover', label: 'FICHE BOSS : EARTHMOVER' },
+      { to: '#chronologie', label: 'CHRONOLOGIE' },
+      { to: '#bestiaire', label: 'BESTIAIRE' },
+    ],
+  },
+  {
+    id: 'fraud',
+    title: 'LE MIROIR DES MENSONGES',
+    subtitle: "Fraud ne cache pas la vérité : elle la dédouble jusqu'à ce qu'on ne sache plus laquelle croire.",
+    tag: 'INTERPRÉTATION',
+    lead: "La couche VIII est une salle de trompe-l'œil. Hôtel aux pièces qui changent, ville déformée, miroirs, portails, gravité qui bascule : tout y est vrai et faux à la fois.",
+    body: [
+      "Sortie en 2026, Fraud compte quatre niveaux : 8-1: HURTBREAK WONDERLAND, 8-2: THROUGH THE MIRROR, 8-3: DISINTEGRATION LOOP et 8-4: FINAL FLIGHT. Le décor ment sur lui-même : un hôtel de style années 1950 dont les pièces changent, puis une ville de la Nouvelle Paix déformée en cylindre ; plus loin, des bureaux, des entrepôts, des couloirs de miroirs, des portails et des gravités qui basculent. Les distances mentent ; les visages aussi.",
+      "Deux gardiens tiennent la couche. En 8-2, Mirror Reaper, husk suprême fait de plusieurs corps fondus, agite une marionnette à l'effigie de V1, puis attaque à la faux, avec des mains spectrales et des orbes acides ; en seconde phase, il devient invisible et seul son reflet dans les miroirs trahit sa position. En 8-4, Geryon, démon suprême aperçu d'abord dans le ciel de 8-1, combat en chute libre : trois constructions de pierre en forme de corps humains recouvrent sa tête, l'une tient un arc géant, et après cinq attaques (six en seconde phase), son corps surchauffe et devient vulnérable quelques instants.",
+      "Fraud pose une question de méthode autant que de lore. La statue « GOD » de 8-1 montre un géant et une Terre minuscule ; le cinquième archange a été arraché du tableau des archanges ; le cercle carré et les trois principes alchimiques apparaissent en 8-3. Des indices, pas des réponses. Le Terminal lui-même s'en méfie : à l'idée que Geryon chasse pour libérer les pécheurs de leur souffrance, il accole la mention « théorie marginale ». Ici, le mensonge n'est pas l'absence de vérité : c'est sa multiplication.",
+    ],
+    facts: [
+      'Couche VIII, sortie en 2026 : quatre niveaux (8-1 à 8-4) ; le niveau secret 8-S est annoncé mais pas encore sorti.',
+      'Boss : Mirror Reaper en 8-2 ; Geryon en 8-4, aperçu d’abord dans le ciel de 8-1.',
+      'En seconde phase, Mirror Reaper devient invisible et ne se voit plus que dans les reflets des miroirs.',
+      'Après cinq attaques (six en seconde phase), Geryon surchauffe et devient vulnérable quelques instants.',
+      'La statue « GOD » de 8-1 montre un géant et une Terre minuscule ; le cinquième archange manque au tableau des archanges.',
+    ],
+    open:
+      "8-S et Treachery ne sont pas sortis. Le rôle de Geryon — gardien, chasseur ou passeur — n'est pas tranché : le Terminal lui-même classe cette lecture parmi les théories marginales.",
+    links: [
+      { to: '#boss-mirror-reaper', label: 'FICHE BOSS : MIRROR REAPER' },
+      { to: '#boss-geryon', label: 'FICHE BOSS : GERYON' },
+      { to: '#enfer', label: 'COUCHE VIII — FRAUD' },
+      { to: '#secrets', label: 'SECRETS' },
+    ],
+  },
+  {
     id: 'scene',
     title: "L'ENFER COMME SCÈNE",
     subtitle: 'Un décor qui regarde, se souvient et s’amuse.',

@@ -14,6 +14,7 @@ export function Footer() {
         </div>
         <div>
           <h4>SECTIONS</h4>
+          <a href="#debuter">Par où commencer</a>
           <a href="#jeu">Comment le jeu se joue</a>
           <a href="#arsenal">Arsenal</a>
           <a href="#personnages">Personnages</a>
@@ -36,7 +37,7 @@ export function Footer() {
           <h4>ACCÈS</h4>
           <a href="#/play">Section jeu ↗</a>
           <a href="#top">Retour en haut ↑</a>
-          <span>LECTURE : 10 MIN</span>
+          <span>LECTURE : 11 MIN</span>
         </div>
       </div>
       <div className="footer__bottom">
