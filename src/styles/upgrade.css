@@ -561,6 +561,18 @@ kbd {
   font-weight: 600;
 }
 
+.sim-strip__link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.sim-strip__link:hover,
+.sim-strip__link:focus-visible {
+  color: #ffd978;
+}
+
 .sim-strip__stats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

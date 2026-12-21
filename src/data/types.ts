@@ -35,13 +35,13 @@ export interface WeaponVariant {
 }
 
 export interface WeaponSim {
-  ammo: number;
-  ammoLabel: string;
-  reload: number;
-  cooldown: number;
+  base: string;
   damage: number;
   pellets: number;
+  cooldown: number;
+  altCooldown: number;
   auto: boolean;
+  note: string;
 }
 
 export interface WeaponFamily {

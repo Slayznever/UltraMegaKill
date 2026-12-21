@@ -154,35 +154,33 @@ export function Arsenal() {
                   <i aria-hidden="true" /> SIMULATEUR WEB
                 </span>
                 <p>
-                  Jouable dans <b>THE BLOOD SIMULATOR</b>, le jeu 3D relié à ce guide.
+                  Jouable dans <b>LE SIMULATEUR</b>, le jeu 3D relié à ce guide.{' '}
+                  <a className="sim-strip__link" href="#/play">SECTION JEU ↗</a>
                 </p>
               </div>
               <dl className="sim-strip__stats">
                 <div>
-                  <dt>CHARGEUR</dt>
-                  <dd>{family.sim.ammo} {family.sim.ammoLabel}</dd>
+                  <dt>VARIANTE DE BASE</dt>
+                  <dd>{family.sim.base}</dd>
                 </div>
                 <div>
                   <dt>DÉGÂTS</dt>
-                  <dd>{family.sim.pellets > 1 ? `${family.sim.damage} × ${family.sim.pellets}` : family.sim.damage}</dd>
+                  <dd>{family.sim.pellets > 1 ? `${num(family.sim.damage)} × ${family.sim.pellets}` : num(family.sim.damage)}</dd>
                 </div>
                 <div>
                   <dt>CADENCE</dt>
                   <dd>{num(family.sim.cooldown)} s</dd>
                 </div>
                 <div>
-                  <dt>RECHARGE</dt>
-                  <dd>{num(family.sim.reload)} s</dd>
+                  <dt>TIR ALTÉRATIF</dt>
+                  <dd>{num(family.sim.altCooldown)} s</dd>
                 </div>
                 <div>
                   <dt>TIR</dt>
                   <dd>{family.sim.auto ? 'AUTOMATIQUE' : 'SEMI-AUTO'}</dd>
                 </div>
               </dl>
-              <p className="sim-strip__note">
-                Le simulateur ne charge que la variante de base. Les variantes bleue, verte et rouge sont des fiches
-                d&apos;archive.
-              </p>
+              <p className="sim-strip__note">{family.sim.note}</p>
             </div>
           ) : null}
 
