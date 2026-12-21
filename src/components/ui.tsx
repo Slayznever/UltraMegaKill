@@ -127,6 +127,30 @@ export function CopyQuote({ text }: { text: string }) {
   );
 }
 
+export function CopyLink({ hash, className = 'btn btn--ghost btn--sm' }: { hash: string; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = url;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <button type="button" className={className} onClick={copy} aria-live="polite">
+      {copied ? 'LIEN COPIÉ ✓' : 'COPIER LE LIEN'}
+    </button>
+  );
+}
+
 export function DossierNote({ children }: { children: ReactNode }) {
   return (
     <p className="source-note">

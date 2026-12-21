@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bosses, bossById } from '../data/bosses';
 import { audio } from '../lib/audio';
-import { useBodyLock } from '../lib/ui';
+import { useBodyLock, useUI } from '../lib/ui';
+import { CopyLink } from './ui';
 
 type OriginFilter = 'all' | 'game' | 'original';
 type SortKey = 'descent' | 'danger' | 'name';
@@ -18,6 +19,13 @@ const originCounts: Record<OriginFilter, number> = {
   original: bosses.filter((boss) => boss.origin === 'original').length,
 };
 
+function bossIdFromHash(): string | null {
+  const match = window.location.hash.match(/^#boss-([a-z0-9-]+)$/);
+  if (!match) return null;
+  const found = bosses.find((boss) => boss.id === match[1]);
+  return found ? found.id : null;
+}
+
 function Diamonds({ value }: { value: number }) {
   return (
     <span className="boss-diamonds" aria-label={`Menace ${value} sur 5`}>
@@ -29,12 +37,17 @@ function Diamonds({ value }: { value: number }) {
 }
 
 export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { reduced } = useUI();
+  const [selectedId, setSelectedId] = useState<string | null>(() => bossIdFromHash());
   const [origin, setOrigin] = useState<OriginFilter>('all');
   const [sort, setSort] = useState<SortKey>('descent');
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const prevHashRef = useRef('');
+  const deepLinkRef = useRef(Boolean(bossIdFromHash()));
+  const skipDeepFocusRef = useRef(false);
   const selected = selectedId ? bossById(selectedId) : null;
 
   useBodyLock(Boolean(selectedId));
@@ -50,6 +63,28 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
     }
   }, [selectedId]);
 
+  useEffect(() => {
+    const onHash = () => {
+      const id = bossIdFromHash();
+      if (!id) {
+        // Leaving #boss-* (for example #dossier-rois) closes the sheet: the new hash owns scroll and focus.
+        if (!window.location.hash.startsWith('#boss-')) {
+          skipDeepFocusRef.current = true;
+          deepLinkRef.current = false;
+          setSelectedId((current) => (current ? null : current));
+        }
+        return;
+      }
+      skipDeepFocusRef.current = false;
+      prevHashRef.current = '';
+      deepLinkRef.current = true;
+      triggerRef.current = null;
+      setSelectedId(id);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   const list = useMemo(() => {
     const filtered = bosses.filter((boss) => origin === 'all' || boss.origin === origin);
     if (sort === 'name') return [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -61,23 +96,57 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
 
   const open = (id: string, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
+    const current = window.location.hash;
+    prevHashRef.current = current.startsWith('#boss-') ? '' : current;
+    deepLinkRef.current = false;
+    try {
+      window.history.replaceState(null, '', `#boss-${id}`);
+    } catch {
+      /* history blocked */
+    }
     setSelectedId(id);
     audio.click();
   };
 
+  const handleClosed = () => {
+    const closedId = selectedId;
+    const wasDeepLink = deepLinkRef.current;
+    const skipFocus = skipDeepFocusRef.current;
+    skipDeepFocusRef.current = false;
+    deepLinkRef.current = false;
+    setSelectedId(null);
+    if (window.location.hash.startsWith('#boss-')) {
+      const restore = prevHashRef.current && !prevHashRef.current.startsWith('#boss-') ? prevHashRef.current : '';
+      try {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${restore}`);
+      } catch {
+        /* history blocked */
+      }
+    }
+    prevHashRef.current = '';
+    if (wasDeepLink && closedId && !skipFocus) {
+      window.requestAnimationFrame(() => {
+        const card = galleryRef.current?.querySelector<HTMLButtonElement>(`.boss-card--${closedId}`);
+        if (!card) return;
+        card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        card.focus({ preventScroll: true });
+      });
+    }
+  };
+
   return (
-    <div className="boss-gallery">
+    <div className="boss-gallery" ref={galleryRef}>
       <div className="boss-gallery__head">
         <h3 className="subhead">
           <span>GALERIE DES BOSS</span>
           <span className="subhead__note">ART DU JEU RELIÉ + ILLUSTRATIONS ORIGINALES · CLIQUER POUR AGRANDIR</span>
         </h3>
         <p>
-          Neuf gardiens de la descente. V2, Gabriel, Minos Prime, Sisyphus Prime et l&apos;Earthmover viennent du
-          jeu web relié à ce guide ; Leviathan, Swordsmachine, Cerberus et Ferryman sont des illustrations
-          originales. Filtre par origine, trie par menace ou par nom, puis ouvre une fiche pour l&apos;agrandir ;
-          quatre boss ont aussi un dossier complet. Les boss de la couche VIII (Geryon, Mirror Reaper) n&apos;ont
-          pas encore de visuel.
+          Onze gardiens de la descente. V2, Gabriel, Minos Prime, Sisyphus Prime et l&apos;Earthmover viennent du
+          jeu web relié à ce guide ; Leviathan, Swordsmachine, Cerberus, Ferryman, Mirror Reaper et Geryon sont des
+          illustrations originales. Filtre par origine, trie par menace ou par nom, puis ouvre une fiche pour
+          l&apos;agrandir ; quatre boss ont aussi un dossier complet. La couche VIII (Fraud) est représentée par ses
+          deux boss : Mirror Reaper en 8-2 et Geryon en 8-4.
         </p>
       </div>
 
@@ -133,7 +202,14 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
                 aria-haspopup="dialog"
                 aria-label={`Voir la fiche de ${boss.name}`}
               >
-                <img src={boss.image} alt={`${boss.name} — ${boss.epithet}`} loading="lazy" decoding="async" />
+                <img
+                  src={boss.image}
+                  alt={`${boss.name} — ${boss.epithet}`}
+                  width={800}
+                  height={1067}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="boss-card__shade" aria-hidden="true" />
                 <span className="boss-card__top">
                   <span>{boss.layer.split('/')[0].trim()}</span>
@@ -159,7 +235,7 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
         ref={dialogRef}
         className={`boss-modal${selected?.id === 'earthmover' ? ' boss-modal--wide' : ''}`}
         aria-labelledby="boss-modal-title"
-        onClose={() => setSelectedId(null)}
+        onClose={handleClosed}
         onClick={(event) => {
           if (event.target === dialogRef.current) dialogRef.current?.close();
         }}
@@ -176,7 +252,12 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
               ✕
             </button>
             <div className="boss-modal__media">
-              <img src={selected.image} alt={`${selected.name} — ${selected.epithet}`} />
+              <img
+                src={selected.image}
+                alt={`${selected.name} — ${selected.epithet}`}
+                width={800}
+                height={1067}
+              />
               <span className="boss-modal__layer">{selected.layer}</span>
             </div>
             <div className="boss-modal__content">
@@ -221,9 +302,13 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
                     type="button"
                     className="btn btn--red btn--sm"
                     onClick={() => {
+                      skipDeepFocusRef.current = true;
                       const id = selected.characterId;
                       dialogRef.current?.close();
-                      triggerRef.current?.focus();
+                      // Give the character dossier a connected trigger to restore focus to: the card
+                      // (card click) or, for a deep link, the matching boss card in the gallery.
+                      const back = galleryRef.current?.querySelector<HTMLButtonElement>(`.boss-card--${selected.id}`);
+                      (triggerRef.current ?? back)?.focus({ preventScroll: true });
                       if (id) onOpen(id);
                     }}
                   >
@@ -234,6 +319,7 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
                     Pas de fiche personnage : ce boss reste dans la galerie et dans sa couche.
                   </span>
                 )}
+                <CopyLink hash={`#boss-${selected.id}`} className="btn btn--ghost btn--sm" />
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
