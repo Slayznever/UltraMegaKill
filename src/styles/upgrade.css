@@ -4961,7 +4961,7 @@ dialog.search-modal .search-modal__panel {
   scroll-margin-top: calc(var(--top, 68px) + 24px);
 }
 
-.proces-lock {
+.proces-spoiler {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -4974,11 +4974,11 @@ dialog.search-modal .search-modal__panel {
     linear-gradient(165deg, var(--panel-2), var(--panel));
 }
 
-.proces-lock .kicker {
+.proces-spoiler .kicker {
   margin: 0;
 }
 
-.proces-lock h3 {
+.proces-spoiler h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
@@ -4988,14 +4988,14 @@ dialog.search-modal .search-modal__panel {
   color: var(--bone);
 }
 
-.proces-lock p {
+.proces-spoiler p {
   max-width: 62ch;
   font-size: 13.5px;
   line-height: 1.7;
   color: var(--bone-dim);
 }
 
-.proces-lock .btn {
+.proces-spoiler .btn {
   margin-top: 4px;
 }
 
@@ -5460,6 +5460,272 @@ html.reading #guide-main .census-card__facts dd {
   }
   .proces-feedback__title {
     font-size: 1.08rem;
+  }
+}
+
+
+/* ======================================================================
+   VAGUE 15 — procès sans verrou global, journal des mises à jour
+   ====================================================================== */
+
+/* ---------- procès : révélation à la demande ---------- */
+
+.proces-spoiler-flag {
+  padding: 3px 7px;
+  border: 1px solid var(--red-line);
+  background: rgba(226, 43, 55, 0.12);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: var(--red-ink);
+}
+
+.proces-spoiler__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+button.proces-link {
+  cursor: pointer;
+}
+
+.proces-recap li.is-masked {
+  border-left-style: dashed;
+  border-left-color: var(--gold);
+  background: rgba(240, 189, 69, 0.04);
+}
+
+.proces-recap li.is-masked .proces-recap__mark {
+  color: var(--gold);
+}
+
+.proces-recap li.is-masked .proces-recap__q {
+  color: var(--bone-dim);
+  font-weight: 500;
+}
+
+/* ---------- journal des mises à jour ---------- */
+
+.journal-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  margin-bottom: clamp(24px, 3vw, 34px);
+  padding: clamp(18px, 2.6vw, 26px);
+  border: 1px solid var(--red-line);
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(226, 43, 55, 0.2), transparent 62%),
+    linear-gradient(160deg, #291b15, #1b1613);
+}
+
+.journal-print .kicker {
+  margin-bottom: 10px;
+}
+
+.journal-print h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  color: var(--bone);
+}
+
+.journal-print p {
+  max-width: 68ch;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--bone-dim);
+}
+
+.journal-print .btn {
+  flex: 0 0 auto;
+  min-height: 48px;
+}
+
+.journal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 900px;
+}
+
+.journal__entry {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.journal__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 5px;
+}
+
+.journal__rail span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.journal__rail i {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(var(--red-line), transparent);
+}
+
+.journal__card {
+  min-width: 0;
+  padding: 16px 18px 17px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--gold);
+  background: linear-gradient(170deg, var(--panel-2), var(--panel));
+  break-inside: avoid-page;
+}
+
+.journal__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.journal__tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--red-ink);
+}
+
+.journal__head time {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.journal__card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--bone);
+}
+
+.journal__summary {
+  max-width: 74ch;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--bone-dim);
+}
+
+.journal__commits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 11px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--line);
+  list-style: none;
+}
+
+.journal__commits li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+.journal__commits code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.journal__commits span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.journal__older {
+  max-width: 72ch;
+  margin: 18px 0 0 56px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+.footer-print {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer-print:hover {
+  color: var(--red);
+}
+
+/* ---------- vague 15 : mode lecture ---------- */
+
+html.reading #guide-main .journal__commits li {
+  font-size: calc(var(--rs-p) - 3.5px);
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .proces-spoiler__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .proces-spoiler__actions .btn {
+    width: 100%;
+  }
+  .journal-print {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .journal-print .btn {
+    width: 100%;
+  }
+  .journal__entry {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .journal__card {
+    padding: 13px 14px 14px;
+  }
+  .journal__older {
+    margin-left: 34px;
   }
 }
 

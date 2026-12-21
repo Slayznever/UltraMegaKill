@@ -8,6 +8,8 @@ export interface ProcesQuestion {
   answer: number;
   /** Shown with the correction, right or wrong. */
   explanation: string;
+  /** True when the question or its correction reveals a spoiler-locked event. */
+  spoiler?: boolean;
   /** Sheet, dossier, term or section that develops the subject. */
   link: { to: string; label: string };
 }
@@ -55,6 +57,7 @@ export const procesQuestions: ProcesQuestion[] = [
     answer: 2,
     explanation:
       "Gabriel tue Minos à Lust, puis décapite Sisyphus devant son armée. Leurs volontés survivent pourtant : elles deviennent Minos Prime et Sisyphus Prime.",
+    spoiler: true,
     link: { to: '#dossier-rois', label: 'DOSSIER : DEUX ROIS, DEUX RÉPONSES' },
   },
   {
@@ -95,6 +98,7 @@ export const procesQuestions: ProcesQuestion[] = [
     answer: 2,
     explanation:
       "En P-1, V1 détruit le Flesh Prison et libère Minos Prime. Sisyphus Prime, lui, sort seul du Flesh Panopticon en P-2: WAIT OF THE WORLD.",
+    spoiler: true,
     link: { to: '#boss-minos-prime', label: 'FICHE BOSS : MINOS PRIME' },
   },
   {
@@ -110,6 +114,7 @@ export const procesQuestions: ProcesQuestion[] = [
     answer: 3,
     explanation:
       "Après Heresy, Gabriel comprend que le Conseil lui a menti. Il rentre au Ciel, massacre les conseillers et redescend en Enfer attendre V1.",
+    spoiler: true,
     link: { to: '#dossier-ciel', label: 'DOSSIER : LE CIEL SANS DIEU' },
   },
   {

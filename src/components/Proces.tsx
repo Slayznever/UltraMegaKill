@@ -30,18 +30,25 @@ function SourceLink({ link }: { link: ProcesQuestion['link'] }) {
 }
 
 export function Proces() {
-  const { spoilers, setSpoilers } = useUI();
+  const { spoilers } = useUI();
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [answers, setAnswers] = useState<(number | null)[]>(() => procesQuestions.map(() => null));
   const [done, setDone] = useState(false);
   const [best, setBest] = useState(() => readInt(BEST_KEY, 0, 0, TOTAL));
+  /** Index of the spoiler question the reader chose to reveal by hand (global spoilers override it). */
+  const [revealedStep, setRevealedStep] = useState<number | null>(null);
+  /** Recap rows whose correction was explicitly revealed after skipping a spoiler question. */
+  const [recapRevealed, setRecapRevealed] = useState<number[]>([]);
   const questionRef = useRef<HTMLHeadingElement | null>(null);
+  const gateRef = useRef<HTMLHeadingElement | null>(null);
+  const recapItemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const feedbackRef = useRef<HTMLParagraphElement | null>(null);
   const resultRef = useRef<HTMLHeadingElement | null>(null);
 
   const question = procesQuestions[step]!;
   const answered = selected !== null;
+  const spoilerGate = Boolean(question.spoiler) && !spoilers && revealedStep !== step && !answered;
   const score = useMemo(
     () => answers.reduce<number>((sum, value, index) => sum + (value === procesQuestions[index]!.answer ? 1 : 0), 0),
     [answers]
@@ -52,9 +59,15 @@ export function Proces() {
     window.setTimeout(() => ref.current?.focus(), 60);
   };
 
-  function unlock() {
+  /** Moves focus to the question, or to the spoiler gate when the next question is locked. */
+  const focusStep = (index: number) => {
+    const target = procesQuestions[index];
+    focusSoon(target?.spoiler && !spoilers ? gateRef : questionRef);
+  };
+
+  function revealQuestion() {
     audio.click();
-    setSpoilers(true);
+    setRevealedStep(step);
     focusSoon(questionRef);
   }
 
@@ -66,12 +79,10 @@ export function Proces() {
     focusSoon(feedbackRef);
   }
 
-  function next() {
-    if (selected === null) return;
-    audio.click();
+  function advance() {
     if (step + 1 >= TOTAL) {
-      // `score` already includes the answer just given (answers updates on choose).
       setDone(true);
+      // `score` already includes the answer just given (answers updates on choose).
       if (score > best) {
         setBest(score);
         writeInt(BEST_KEY, score);
@@ -81,7 +92,27 @@ export function Proces() {
     }
     setStep(step + 1);
     setSelected(null);
-    focusSoon(questionRef);
+    setRevealedStep(null);
+    focusStep(step + 1);
+  }
+
+  function next() {
+    if (selected === null) return;
+    audio.click();
+    advance();
+  }
+
+  function skip() {
+    if (!spoilerGate) return;
+    audio.click();
+    advance();
+  }
+
+  function revealRecap(index: number) {
+    audio.click();
+    setRecapRevealed((prev) => (prev.includes(index) ? prev : [...prev, index]));
+    // The reveal button unmounts: hand focus to the corrected row that replaces it.
+    window.setTimeout(() => recapItemRefs.current[index]?.focus(), 60);
   }
 
   function restart() {
@@ -89,8 +120,10 @@ export function Proces() {
     setAnswers(procesQuestions.map(() => null));
     setStep(0);
     setSelected(null);
+    setRevealedStep(null);
+    setRecapRevealed([]);
     setDone(false);
-    focusSoon(questionRef);
+    focusStep(0);
   }
 
   const verdict = verdictFor(score);
@@ -107,22 +140,10 @@ export function Proces() {
             <span className="is-blood">À TOI DE RÉPONDRE.</span>
           </>
         }
-        intro={`Un contrôle de connaissances en ${TOTAL} questions, tirées de la chronologie, des dossiers, du lexique et des fiches. Chaque réponse est corrigée et renvoie à la fiche qui développe le sujet. Le procès contient des révélations : il s'ouvre avec les spoilers.`}
+        intro={`Un contrôle de connaissances en ${TOTAL} questions, tirées de la chronologie, des dossiers, du lexique et des fiches. Chaque réponse est corrigée et renvoie à la fiche qui développe le sujet. Certaines questions révèlent un événement majeur : leur énoncé et leur correction restent masqués jusqu'à ce que tu cliques sur RÉVÉLER. Tu peux aussi les passer.`}
       />
 
-      {!spoilers ? (
-        <div className="proces-lock">
-          <span className="kicker">SPOILERS MASQUÉS</span>
-          <h3>LE PROCÈS ATTEND SON HEURE.</h3>
-          <p>
-            Les questions portent sur des événements majeurs — la mort des rois, la chute de Gabriel, les Prime Souls.
-            Active les spoilers pour ouvrir l'épreuve. Tu peux les masquer à tout moment dans l'en-tête.
-          </p>
-          <button type="button" className="btn btn--red btn--sm" onClick={unlock}>
-            RÉVÉLER LES SPOILERS ET COMMENCER <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      ) : done ? (
+      {done ? (
         <div className="proces-card proces-result">
           <div className="proces-result__top">
             <div>
@@ -143,15 +164,43 @@ export function Proces() {
             {procesQuestions.map((item, index) => {
               const given = answers[index] ?? null;
               const ok = given === item.answer;
+              const masked = Boolean(item.spoiler) && !spoilers && given === null && !recapRevealed.includes(index);
+              if (masked) {
+                return (
+                  <li key={item.id} className="is-ko is-masked">
+                    <span className="proces-recap__mark" aria-hidden="true">
+                      ?
+                    </span>
+                    <div>
+                      <p className="proces-recap__q">Question {index + 1} passée — spoiler masqué.</p>
+                      <p className="proces-recap__a">
+                        Tu as préféré ne pas révéler cette question. Sa correction reste cachée.
+                      </p>
+                      <div className="proces-recap__links">
+                        <button type="button" className="proces-link" onClick={() => revealRecap(index)}>
+                          RÉVÉLER LA CORRECTION <span aria-hidden="true">→</span>
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              }
               return (
-                <li key={item.id} className={ok ? 'is-ok' : 'is-ko'}>
+                <li
+                  key={item.id}
+                  className={ok ? 'is-ok' : 'is-ko'}
+                  tabIndex={-1}
+                  ref={(el) => {
+                    recapItemRefs.current[index] = el;
+                  }}
+                >
                   <span className="proces-recap__mark" aria-hidden="true">
-                    {ok ? '✓' : '✕'}
+                    {ok ? '✓' : given === null ? '–' : '✕'}
                   </span>
                   <div>
                     <p className="proces-recap__q">
                       <span className="sr-only">
-                        Question {index + 1}, {ok ? 'bonne réponse' : 'réponse incorrecte'} :{' '}
+                        Question {index + 1}, {ok ? 'bonne réponse' : given === null ? 'sans réponse' : 'réponse incorrecte'} :{' '}
                       </span>
                       {item.question}
                     </p>
@@ -189,7 +238,8 @@ export function Proces() {
             <span className="proces-count">
               QUESTION {String(step + 1).padStart(2, '0')} / {TOTAL}
             </span>
-            <span className="proces-origin">{question.origin}</span>
+            <span className="proces-origin">{spoilerGate ? 'SOURCE MASQUÉE' : question.origin}</span>
+            {question.spoiler && !spoilers ? <span className="proces-spoiler-flag">SPOILER</span> : null}
             <span className="proces-score" aria-live="polite">
               SCORE : {score} / {TOTAL}
             </span>
@@ -199,60 +249,83 @@ export function Proces() {
               <i
                 key={item.id}
                 className={
-                  index < step || (index === step && answered) ? 'is-done' : index === step ? 'is-now' : ''
+                  index < step || (index === step && !spoilerGate && answered) ? 'is-done' : index === step ? 'is-now' : ''
                 }
               />
             ))}
           </div>
-          <h3 id="proces-question" className="proces-question" ref={questionRef} tabIndex={-1}>
-            {question.question}
-          </h3>
-          <div className="proces-options" role="group" aria-labelledby="proces-question">
-            {question.options.map((option, index) => {
-              const isAnswer = index === question.answer;
-              const state = !answered ? '' : isAnswer ? ' is-correct' : index === selected ? ' is-wrong' : ' is-dim';
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  className={`proces-option${state}`}
-                  disabled={answered}
-                  onClick={() => choose(index)}
-                >
-                  <span className="proces-option__key" aria-hidden="true">
-                    {LETTERS[index]}
-                  </span>
-                  <span className="proces-option__text">{option}</span>
-                  {answered && isAnswer ? (
-                    <span className="proces-option__mark" aria-hidden="true">
-                      ✓
-                    </span>
-                  ) : null}
-                  {answered && index === selected && !isAnswer ? (
-                    <span className="proces-option__mark" aria-hidden="true">
-                      ✕
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-          {answered ? (
-            <div className={`proces-feedback ${selected === question.answer ? 'is-good' : 'is-bad'}`} aria-live="polite">
-              <p className="proces-feedback__title" ref={feedbackRef} tabIndex={-1}>
-                {selected === question.answer
-                  ? 'BONNE RÉPONSE.'
-                  : `FAUX. LA BONNE RÉPONSE ÉTAIT : ${question.options[question.answer]}`}
+          {spoilerGate ? (
+            <div className="proces-spoiler">
+              <span className="kicker">SPOILER MASQUÉ</span>
+              <h3 ref={gateRef} tabIndex={-1}>
+                CETTE QUESTION RÉVÈLE UN ÉVÉNEMENT MAJEUR.
+              </h3>
+              <p>
+                Sa réponse et sa correction dévoilent un passage que le guide garde masqué par défaut. Révèle-la pour
+                l'afficher, ou passe-la : elle comptera comme sans réponse.
               </p>
-              <p>{question.explanation}</p>
-              <div className="proces-feedback__foot">
-                <SourceLink link={question.link} />
-                <button type="button" className="btn btn--red btn--sm" onClick={next}>
-                  {step + 1 >= TOTAL ? 'VOIR LE SCORE' : 'QUESTION SUIVANTE'} <span aria-hidden="true">→</span>
+              <div className="proces-spoiler__actions">
+                <button type="button" className="btn btn--red btn--sm" onClick={revealQuestion}>
+                  RÉVÉLER CETTE QUESTION <span aria-hidden="true">→</span>
+                </button>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={skip}>
+                  PASSER LA QUESTION <span aria-hidden="true">→</span>
                 </button>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <>
+              <h3 id="proces-question" className="proces-question" ref={questionRef} tabIndex={-1}>
+                {question.question}
+              </h3>
+              <div className="proces-options" role="group" aria-labelledby="proces-question">
+                {question.options.map((option, index) => {
+                  const isAnswer = index === question.answer;
+                  const state = !answered ? '' : isAnswer ? ' is-correct' : index === selected ? ' is-wrong' : ' is-dim';
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      className={`proces-option${state}`}
+                      disabled={answered}
+                      onClick={() => choose(index)}
+                    >
+                      <span className="proces-option__key" aria-hidden="true">
+                        {LETTERS[index]}
+                      </span>
+                      <span className="proces-option__text">{option}</span>
+                      {answered && isAnswer ? (
+                        <span className="proces-option__mark" aria-hidden="true">
+                          ✓
+                        </span>
+                      ) : null}
+                      {answered && index === selected && !isAnswer ? (
+                        <span className="proces-option__mark" aria-hidden="true">
+                          ✕
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+              {answered ? (
+                <div className={`proces-feedback ${selected === question.answer ? 'is-good' : 'is-bad'}`} aria-live="polite">
+                  <p className="proces-feedback__title" ref={feedbackRef} tabIndex={-1}>
+                    {selected === question.answer
+                      ? 'BONNE RÉPONSE.'
+                      : `FAUX. LA BONNE RÉPONSE ÉTAIT : ${question.options[question.answer]}`}
+                  </p>
+                  <p>{question.explanation}</p>
+                  <div className="proces-feedback__foot">
+                    <SourceLink link={question.link} />
+                    <button type="button" className="btn btn--red btn--sm" onClick={next}>
+                      {step + 1 >= TOTAL ? 'VOIR LE SCORE' : 'QUESTION SUIVANTE'} <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
       )}
     </section>

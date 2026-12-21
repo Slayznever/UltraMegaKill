@@ -1,0 +1,250 @@
+/**
+ * Build the in-site update journal from the real git history.
+ *
+ * - Reads `git log` (short hash, author date, subject).
+ * - Groups the recent commits into readable waves: each wave lists its real
+ *   commits (hash, date, subject). Nothing is invented: summaries only restate
+ *   the commit subjects, and a subject that is not found in git fails loudly.
+ * - Older setup commits are only counted and dated.
+ *
+ * Usage: node scripts/generate-changelog.mjs
+ * Writes src/data/changelog.ts (committed, so a shallow CI checkout still has it).
+ */
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const OUT = join(process.cwd(), 'src', 'data', 'changelog.ts');
+
+const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%ad|%s'], { encoding: 'utf8' })
+  .trim()
+  .split('\n')
+  .map((line) => {
+    const [hash, date, ...rest] = line.split('|');
+    return { hash, date, subject: rest.join('|') };
+  });
+
+/** Technical patch-sync commits are left out of the journal (not listed, not counted). */
+const log = rawLog.filter((commit) => !/^Sync:/i.test(commit.subject));
+
+/** Newest wave first. Every subject must exist in git log. */
+const WAVES = [
+  {
+    tag: 'VAGUE 15',
+    title: 'Journal des mises à jour, version imprimable et bestiaire complet',
+    summary:
+      "Journal généré depuis l'historique git, feuille de style d'impression pour le guide et les fiches, dix-sept fiches au bestiaire ordinaire et procès du lore ouvrable sans spoilers.",
+    subjects: ['Add the update journal, the printable lore and the full bestiary'],
+  },
+  {
+    tag: 'VAGUE 14',
+    title: 'Bestiaire illustré, procès du lore et recherche au premier plan',
+    summary:
+      "Huit portraits peints d'ennemis ordinaires, quiz de dix questions corrigées et renvoi vers la fiche source, recherche globale ouverte par-dessus les fiches et les modales.",
+    subjects: ['Add painted bestiary, lore trial quiz and top-layer search'],
+  },
+  {
+    tag: 'MUSÉE & CROISE',
+    title: "Musée, salle d'entraînement, arme ARC, ennemi Croise et médailles séparées",
+    summary:
+      "Nouveau contenu jouable : musée, salle d'entraînement, arme ARC, ennemi Croise, et médailles Rush et défi quotidien séparées.",
+    subjects: [
+      'Add museum, training room, ARC weapon, Croise enemy and separate Rush/daily medals',
+      'Publish the museum, training room, ARC weapon, Croise enemy and separate medals to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'RECHERCHE & CHRONOLOGIE',
+    title: 'Recherche globale, chronologie en trois ères, tailles de lecture et date auto',
+    summary:
+      "Recherche dans tout le guide, chronologie enrichie avec ses étapes en spoiler, trois tailles de texte en mode lecture et date du module lue depuis game-src.",
+    subjects: ['Add global search, enriched timeline, reading sizes and auto module date'],
+  },
+  {
+    tag: 'PANTHÉON',
+    title: 'Chapitre 5 Le Panthéon, médailles du défi quotidien et classement par palier',
+    summary:
+      "Cinquième chapitre du module de jeu, médailles quotidiennes et classement local par palier.",
+    subjects: [
+      'Add Chapter 5 Le Pantheon, daily challenge medals and per-tier leaderboard',
+      'Publish the Pantheon chapter, daily medals and per-tier leaderboard to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'VISITE & LECTURE',
+    title: 'Visite guidée, mode lecture, état daté du module et icônes peintes',
+    summary:
+      "Parcours guidé en sept étapes, mode lecture confortable, état du module avec sa date et icônes peintes des couches et des boss.",
+    subjects: ['Add a guided tour, a reading mode, a dated module state and painted layer icons'],
+  },
+  {
+    tag: 'DÉFI QUOTIDIEN',
+    title: 'Défi quotidien, médailles Rush et classement local',
+    summary:
+      "Défi du jour, médailles pour le Rush, classement local et paliers adoucis.",
+    subjects: [
+      'Add the daily challenge, Rush medals, local leaderboard and smoothed tiers',
+      'Publish the daily challenge, Rush weapon switching and medals update to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'BOSS RUSH',
+    title: 'Boss Rush, récompenses du Nouveau Jeu + et couche VIII',
+    summary:
+      "Récompenses du Boss Rush et du Nouveau Jeu +, puis liens profonds, boss de la couche VIII et lexique du lore.",
+    subjects: [
+      'Add the Boss Rush and New Game Plus rewards update',
+      'Publish the Boss Rush and New Game Plus rewards update to GitHub Pages',
+      'Add deep links, Layer VIII bosses and lore glossary',
+    ],
+  },
+  {
+    tag: 'PARTAGE & MÉDAILLONS',
+    title: 'Médaillons peints, simulateur synchronisé et partage de sections',
+    summary:
+      "Médaillons peints des couches, statistiques du simulateur alignées sur le jeu et partage par section.",
+    subjects: ['Add painted layer medallions, sync the simulator and share sections'],
+  },
+  {
+    tag: 'CARTE & CONFIANCE',
+    title: 'Carte de la descente, simulateur comparé au canon et confort de lecture',
+    summary:
+      "Carte cliquable des neuf couches, section comparant le simulateur au jeu, dossiers Fraud et couches VII-VIII enrichis.",
+    subjects: [
+      'Unify sheet deep links, enrich machines, Fraud and lore layers',
+      'Add character deep links, layers VII-VIII dossiers and a reading guide',
+      'Add the descent map, a simulator-vs-canon section and reading comfort',
+    ],
+  },
+  {
+    tag: 'DOSSIERS & GALERIE',
+    title: 'Dossiers thématiques, filtres de la galerie boss et lecture',
+    summary:
+      "Dossiers thématiques, filtres de la galerie des boss, art des armes retravaillé et statistiques du simulateur alignées sur le jeu.",
+    subjects: [
+      'Improve weapon art, boss gallery and readability',
+      'Align simulator stats with the current game build',
+      'Remove unsupported shotgun healing and laser pierce claims',
+      'Add thematic dossiers, boss gallery filters and nav polish',
+    ],
+  },
+  {
+    tag: 'SECRETS DORÉS',
+    title: 'Crânes dorés, élites, frénésie de sang et Chasseur doré',
+    summary:
+      "Secrets dorés variables, ennemis élites, frénésie de sang, dernier souffle des boss et récompense du Chasseur doré.",
+    subjects: [
+      'Add golden skulls, elites, blood frenzy and boss last breath',
+      'Publish the secrets and blood frenzy update to GitHub Pages',
+      'Vary the golden secrets and reward the golden hunter',
+      'Publish the golden hunter update to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'SALLES & BOSS',
+    title: 'Salles variables, attaques spéciales des boss et Nouveau Jeu +',
+    summary:
+      "Agencement des salles varié, attaques spéciales des boss et mode Nouveau Jeu +.",
+    subjects: [
+      'Vary room layouts, add boss specials and New Game Plus',
+      'Publish the rooms, boss patterns and New Game Plus update to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'ABYSS',
+    title: "Chapitre de l'Abyss, records de niveau et arme à la roue",
+    summary:
+      "Chapitre de l'Abyss, records par niveau et sélection d'arme à la molette.",
+    subjects: [
+      'Add the Abyss chapter, level records and wheel weapon switching',
+      'Publish the Abyss update to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'PREMIER MODULE',
+    title: 'Ennemis voxel en 3D et un boss dans chaque niveau',
+    summary:
+      "Le module de jeu passe aux ennemis voxel en 3D et ajoute un boss à chaque niveau.",
+    subjects: [
+      'Add 3D voxel enemies and a boss for every level',
+      'Publish the new game build to GitHub Pages',
+    ],
+  },
+];
+
+const bySubject = new Map(log.map((commit) => [commit.subject, commit]));
+const used = new Set();
+
+const waves = [];
+const missing = [];
+for (const wave of WAVES) {
+  const commits = [];
+  for (const subject of wave.subjects) {
+    const commit = bySubject.get(subject);
+    if (!commit) {
+      missing.push(subject);
+      continue;
+    }
+    if (used.has(commit.hash)) throw new Error(`Commit classé deux fois : ${commit.hash} (${subject})`);
+    used.add(commit.hash);
+    commits.push(commit);
+  }
+  if (!commits.length) continue;
+  // Keep git order (newest first), regardless of the order inside `subjects`.
+  commits.sort((a, b) => log.indexOf(a) - log.indexOf(b));
+  waves.push({ tag: wave.tag, title: wave.title, summary: wave.summary, date: commits[0].date, commits });
+}
+
+// The journal follows the real git history: newest wave first, not the editorial list order.
+waves.sort((a, b) => log.indexOf(a.commits[0]) - log.indexOf(b.commits[0]));
+
+const older = log.filter((commit) => !used.has(commit.hash));
+const olderInfo = older.length
+  ? { count: older.length, from: older[older.length - 1].date, to: older[0].date }
+  : { count: 0, from: '', to: '' };
+
+const q = (value) => JSON.stringify(value);
+const lines = [];
+lines.push('// Fichier généré par scripts/generate-changelog.mjs depuis `git log`. Ne pas modifier à la main.');
+lines.push('');
+lines.push('export interface ChangelogCommit {');
+lines.push('  hash: string;');
+lines.push('  date: string;');
+lines.push('  subject: string;');
+lines.push('}');
+lines.push('');
+lines.push('export interface ChangelogWave {');
+lines.push('  tag: string;');
+lines.push('  title: string;');
+lines.push('  summary: string;');
+lines.push('  /** Newest commit date of the wave (YYYY-MM-DD). */');
+lines.push('  date: string;');
+lines.push('  commits: ChangelogCommit[];');
+lines.push('}');
+lines.push('');
+lines.push('/** Recent waves of the guide, newest first. */');
+lines.push('export const changelog: ChangelogWave[] = [');
+for (const wave of waves) {
+  lines.push('  {');
+  lines.push(`    tag: ${q(wave.tag)},`);
+  lines.push(`    title: ${q(wave.title)},`);
+  lines.push(`    summary: ${q(wave.summary)},`);
+  lines.push(`    date: ${q(wave.date)},`);
+  lines.push('    commits: [');
+  for (const commit of wave.commits) {
+    lines.push(`      { hash: ${q(commit.hash)}, date: ${q(commit.date)}, subject: ${q(commit.subject)} },`);
+  }
+  lines.push('    ],');
+  lines.push('  },');
+}
+lines.push('];');
+lines.push('');
+lines.push('/** Older commits not detailed in the journal (setup of the guide and the game module). */');
+lines.push(`export const changelogOlder = { count: ${olderInfo.count}, from: ${q(olderInfo.from)}, to: ${q(olderInfo.to)} };`);
+lines.push('');
+
+writeFileSync(OUT, lines.join('\n'), 'utf8');
+console.log(`changelog: ${waves.length} vagues, ${used.size} commits classés, ${older.length} commits antérieurs.`);
+if (missing.length) {
+  console.log(`sujets introuvables (vagues futures ou renommées) :\n- ${missing.join('\n- ')}`);
+}

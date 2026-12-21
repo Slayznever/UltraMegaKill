@@ -15,6 +15,7 @@ import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
 import { Proces } from './components/Proces';
+import { Journal } from './components/Journal';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
@@ -140,6 +141,7 @@ export default function App() {
               <StyleSection />
               <Secrets />
               <Proces />
+              <Journal />
             </main>
           </div>
           <Footer />

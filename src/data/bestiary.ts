@@ -1,9 +1,10 @@
 import { enemies } from './enemies';
+import type { Enemy } from './types';
 
 export interface OrdinaryEnemy {
   id: string;
   name: string;
-  type: 'Husk' | 'Démon' | 'Machine';
+  type: Enemy['type'];
   /** Threat level, 1 to 5, same scale as the combat table below. */
   danger: number;
   /** Original illustration, relative to the site root. */
@@ -18,8 +19,8 @@ type OrdinaryEntry = Omit<OrdinaryEnemy, 'name' | 'type' | 'danger'>;
 
 /**
  * Illustrated bestiary of the ordinary enemies: no boss (the seven enemies that
- * also have a boss sheet stay in the boss gallery). Every portrait is an original
- * illustration painted for the guide, in the same cracked-canvas style as the layers.
+ * also have a boss sheet stay in the boss gallery). Portraits are original
+ * illustrations: eight painted for the guide, nine cut in vector for the rest.
  */
 const entries: OrdinaryEntry[] = [
   {
@@ -102,12 +103,102 @@ const entries: OrdinaryEntry[] = [
     weakness:
       "Le rayon est parryable : un parry au bon moment le lui renvoie au visage. Couper la ligne de vue ou dash au dernier instant fonctionne aussi ; le revolver à la tête l'achève.",
   },
+  {
+    id: 'gutterman',
+    illustration: 'img/bestiary/gutterman.svg',
+    description:
+      "Première machine à sang de la Final War : un fantassin de fer grand comme une porte, casqué comme un soldat des tranchées et bardé d'un bouclier de plusieurs centimètres. Il a appris la guerre aux tranchées, puis il l'a terminée.",
+    behavior:
+      "Avance derrière son bouclier, arrose à la minigun et cogne avec le plat de sa targe. Le bouclier actif absorbe l'essentiel des tirs venus de face.",
+    weakness:
+      "Contourner le bouclier, le briser ou frapper dans le dos ; les explosifs passent mieux que les balles. Ne vide pas un chargeur de face.",
+  },
+  {
+    id: 'hideous-mass',
+    illustration: 'img/bestiary/hideous-mass.svg',
+    description:
+      "Montagne de chair et d'os où l'Enfer a entassé plusieurs pécheurs en un seul corps. Des bras surnuméraires, des mortiers greffés sur le dos et une gueule verticale assez large pour avaler une machine.",
+    behavior:
+      "Bombarde au mortier, projette des débris de chair et piétine tout ce qui reste dessous. Sa masse encaisse énormément avant de tomber.",
+    weakness:
+      "Rester sous lui ou derrière, bouger après chaque salve. Un slam sauté sur son dos ou le railcannon dans la bouche font le plus mal ; ses projectiles lourds ne se parent qu'en partie.",
+  },
+  {
+    id: 'sentry',
+    illustration: 'img/bestiary/sentry.svg',
+    description:
+      "Automate de tir de l'ancienne guerre, longiligne et économe en mouvements. Son unique œil rouge projette un laser de visée avant chaque balle : ce n'est pas une décoration, c'est un compte à rebours.",
+    behavior:
+      "Se poste loin, vise au laser puis tire un projectile de sniper puissant. Si on l'approche, il recule et frappe du pied.",
+    weakness:
+      "Casser la ligne de vue et approcher en zigzag ; une pièce lancée en l'air se pare et le tue, le shotgun au contact aussi.",
+  },
+  {
+    id: 'mindflayer',
+    illustration: 'img/bestiary/mindflayer.svg',
+    description:
+      "Machine d'apparat, mi-ange de porcelaine, mi-poupée articulée, qui flotte en protégeant son faux corps de plastique comme une œuvre d'art. Sous la pose sereine, des rayons et des câbles qui fouettent.",
+    behavior:
+      "Se téléporte, balaie la zone de lasers et envoie des projectiles. Elle change de position sans arrêt et garde ses distances.",
+    weakness:
+      "Dash hors du laser et garder un mur entre soi et elle ; le railcannon ou le parry de son attaque de mêlée l'abattent vite.",
+  },
+  {
+    id: 'drone',
+    illustration: 'img/bestiary/drone.svg',
+    description:
+      "Petit engin volant rond, curieux et bavard, avec un seul gros œil de verre rouge. Il ne pèse presque rien, ne coûte presque rien, et explose avec enthousiasme.",
+    behavior:
+      "Tourne autour de sa cible, tire un petit projectile puis plonge en kamikaze. En groupe, il sature l'espace aérien.",
+    weakness:
+      "Un seul tir suffit ; le parry renvoie sa plongée. Le laisser approcher en meute est la seule vraie erreur.",
+  },
+  {
+    id: 'streetcleaner',
+    illustration: 'img/bestiary/streetcleaner.svg',
+    description:
+      "Éboueur blindé de la vieille industrie, masque à gaz sur la tête et deux réservoirs de carburant dans le dos. Il nettoie les rues de l'Enfer au lance-flammes ; personne ne lui a dit que la rue était encore habitée.",
+    behavior:
+      "S'approche à couvert et arrose d'un jet de flammes continu. Il ne se déplace pas vite, mais le jet interdit tout couloir.",
+    weakness:
+      "Rester hors de portée, utiliser les coins et le descendre à distance ou à l'explosif. Il ne se pare pas ; en revanche, il peut renvoyer tes roquettes.",
+  },
+  {
+    id: 'virtue',
+    illustration: 'img/bestiary/virtue.svg',
+    description:
+      "Ange inférieur, mince comme une lame de lumière et voilé jusqu'aux yeux. Ses yeux sont cachés en Enfer : il ne voit pas la cible, il la sait.",
+    behavior:
+      "Trace un sigil alchimique au sol avant de le déclencher. Lent à préparer, il oblige à quitter la zone marquée.",
+    weakness:
+      "Bouger après le tracé ou couper la ligne ; deux tirs de revolver suffisent, et son sigil se pare.",
+  },
+  {
+    id: 'providence',
+    illustration: 'img/bestiary/providence.svg',
+    description:
+      "Ange gardien envoyé chercher Gabriel, six ailes déployées et couronne d'or sur le front. Il ne vient pas négocier : il vient ramener un juge, de gré ou de force.",
+    behavior:
+      "Frappe à distance d'un rayon lumineux et lâche des projectiles guidés qui suivent la cible. Il change de hauteur pour garder l'avantage.",
+    weakness:
+      "Casser les projectiles guidés, changer de hauteur et punir avec le railcannon et la roquette ; ses rayons ne se parent qu'en partie.",
+  },
+  {
+    id: 'power',
+    illustration: 'img/bestiary/power.svg',
+    description:
+      "Disciple de Gabriel, halo brisé et lames de lumière pleine. Sa forme est incomplète ; sa puissance, elle, ne l'est pas.",
+    behavior:
+      "Se jette au contact en croisant ses lames de lumière et projette des éclats lumineux. Il tourne autour de sa cible pour l'empêcher de respirer.",
+    weakness:
+      "Rester proche, tourner autour de lui et parer ses lames ; le parry ouvre une fenêtre pour une rafale complète.",
+  },
 ];
 
 export const ordinaryEnemies: OrdinaryEnemy[] = entries.map((entry) => {
   const source = enemies.find((enemy) => enemy.id === entry.id);
-  if (!source || source.type === 'Ange') {
-    throw new Error(`Bestiaire ordinaire : ennemi inconnu ou de type Ange (${entry.id})`);
+  if (!source) {
+    throw new Error(`Bestiaire ordinaire : ennemi inconnu (${entry.id})`);
   }
   return { ...entry, name: source.name, type: source.type, danger: source.danger };
 });

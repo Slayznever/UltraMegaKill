@@ -27,6 +27,7 @@ export function Footer() {
           <a href="#style">Système de style</a>
           <a href="#secrets">Secrets</a>
           <a href="#proces">Procès du lore</a>
+          <a href="#journal">Journal des mises à jour</a>
         </div>
         <div>
           <h4>SYSTÈME</h4>
@@ -39,6 +40,9 @@ export function Footer() {
           <h4>ACCÈS</h4>
           <a href="#/play">Section jeu ↗</a>
           <a href="#top">Retour en haut ↑</a>
+          <button type="button" className="footer-print" onClick={() => window.print()}>
+            Imprimer le guide →
+          </button>
           <span>LECTURE : 11 MIN</span>
         </div>
       </div>

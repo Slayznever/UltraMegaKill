@@ -1,0 +1,165 @@
+// Fichier généré par scripts/generate-changelog.mjs depuis `git log`. Ne pas modifier à la main.
+
+export interface ChangelogCommit {
+  hash: string;
+  date: string;
+  subject: string;
+}
+
+export interface ChangelogWave {
+  tag: string;
+  title: string;
+  summary: string;
+  /** Newest commit date of the wave (YYYY-MM-DD). */
+  date: string;
+  commits: ChangelogCommit[];
+}
+
+/** Recent waves of the guide, newest first. */
+export const changelog: ChangelogWave[] = [
+  {
+    tag: "VAGUE 14",
+    title: "Bestiaire illustré, procès du lore et recherche au premier plan",
+    summary: "Huit portraits peints d'ennemis ordinaires, quiz de dix questions corrigées et renvoi vers la fiche source, recherche globale ouverte par-dessus les fiches et les modales.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "da8916a", date: "2026-12-21", subject: "Add painted bestiary, lore trial quiz and top-layer search" },
+    ],
+  },
+  {
+    tag: "MUSÉE & CROISE",
+    title: "Musée, salle d'entraînement, arme ARC, ennemi Croise et médailles séparées",
+    summary: "Nouveau contenu jouable : musée, salle d'entraînement, arme ARC, ennemi Croise, et médailles Rush et défi quotidien séparées.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "4295bc3", date: "2026-12-21", subject: "Publish the museum, training room, ARC weapon, Croise enemy and separate medals to GitHub Pages" },
+      { hash: "5ec2053", date: "2026-12-21", subject: "Add museum, training room, ARC weapon, Croise enemy and separate Rush/daily medals" },
+    ],
+  },
+  {
+    tag: "RECHERCHE & CHRONOLOGIE",
+    title: "Recherche globale, chronologie en trois ères, tailles de lecture et date auto",
+    summary: "Recherche dans tout le guide, chronologie enrichie avec ses étapes en spoiler, trois tailles de texte en mode lecture et date du module lue depuis game-src.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "d0bec4f", date: "2026-12-21", subject: "Add global search, enriched timeline, reading sizes and auto module date" },
+    ],
+  },
+  {
+    tag: "PANTHÉON",
+    title: "Chapitre 5 Le Panthéon, médailles du défi quotidien et classement par palier",
+    summary: "Cinquième chapitre du module de jeu, médailles quotidiennes et classement local par palier.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "8f01994", date: "2026-12-21", subject: "Publish the Pantheon chapter, daily medals and per-tier leaderboard to GitHub Pages" },
+      { hash: "7afbf37", date: "2026-12-21", subject: "Add Chapter 5 Le Pantheon, daily challenge medals and per-tier leaderboard" },
+    ],
+  },
+  {
+    tag: "VISITE & LECTURE",
+    title: "Visite guidée, mode lecture, état daté du module et icônes peintes",
+    summary: "Parcours guidé en sept étapes, mode lecture confortable, état du module avec sa date et icônes peintes des couches et des boss.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "4c9cdda", date: "2026-12-21", subject: "Add a guided tour, a reading mode, a dated module state and painted layer icons" },
+    ],
+  },
+  {
+    tag: "DÉFI QUOTIDIEN",
+    title: "Défi quotidien, médailles Rush et classement local",
+    summary: "Défi du jour, médailles pour le Rush, classement local et paliers adoucis.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "6785d91", date: "2026-12-21", subject: "Publish the daily challenge, Rush weapon switching and medals update to GitHub Pages" },
+      { hash: "3d0b3f9", date: "2026-12-21", subject: "Add the daily challenge, Rush medals, local leaderboard and smoothed tiers" },
+    ],
+  },
+  {
+    tag: "PARTAGE & MÉDAILLONS",
+    title: "Médaillons peints, simulateur synchronisé et partage de sections",
+    summary: "Médaillons peints des couches, statistiques du simulateur alignées sur le jeu et partage par section.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "a326225", date: "2026-12-21", subject: "Add painted layer medallions, sync the simulator and share sections" },
+    ],
+  },
+  {
+    tag: "BOSS RUSH",
+    title: "Boss Rush, récompenses du Nouveau Jeu + et couche VIII",
+    summary: "Récompenses du Boss Rush et du Nouveau Jeu +, puis liens profonds, boss de la couche VIII et lexique du lore.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "ad33ec3", date: "2026-12-21", subject: "Publish the Boss Rush and New Game Plus rewards update to GitHub Pages" },
+      { hash: "c7bb690", date: "2026-12-21", subject: "Add the Boss Rush and New Game Plus rewards update" },
+      { hash: "f3b88a7", date: "2026-12-21", subject: "Add deep links, Layer VIII bosses and lore glossary" },
+    ],
+  },
+  {
+    tag: "CARTE & CONFIANCE",
+    title: "Carte de la descente, simulateur comparé au canon et confort de lecture",
+    summary: "Carte cliquable des neuf couches, section comparant le simulateur au jeu, dossiers Fraud et couches VII-VIII enrichis.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "112c0c1", date: "2026-12-21", subject: "Add the descent map, a simulator-vs-canon section and reading comfort" },
+      { hash: "c60994f", date: "2026-12-21", subject: "Unify sheet deep links, enrich machines, Fraud and lore layers" },
+      { hash: "e638c27", date: "2026-12-21", subject: "Add character deep links, layers VII-VIII dossiers and a reading guide" },
+    ],
+  },
+  {
+    tag: "SALLES & BOSS",
+    title: "Salles variables, attaques spéciales des boss et Nouveau Jeu +",
+    summary: "Agencement des salles varié, attaques spéciales des boss et mode Nouveau Jeu +.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "66ff8b5", date: "2026-12-21", subject: "Publish the rooms, boss patterns and New Game Plus update to GitHub Pages" },
+      { hash: "d58c82f", date: "2026-12-21", subject: "Vary room layouts, add boss specials and New Game Plus" },
+    ],
+  },
+  {
+    tag: "SECRETS DORÉS",
+    title: "Crânes dorés, élites, frénésie de sang et Chasseur doré",
+    summary: "Secrets dorés variables, ennemis élites, frénésie de sang, dernier souffle des boss et récompense du Chasseur doré.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "1c4d5df", date: "2026-12-21", subject: "Publish the golden hunter update to GitHub Pages" },
+      { hash: "6acd81b", date: "2026-12-21", subject: "Vary the golden secrets and reward the golden hunter" },
+      { hash: "fe642a7", date: "2026-12-21", subject: "Publish the secrets and blood frenzy update to GitHub Pages" },
+      { hash: "0c43b73", date: "2026-12-21", subject: "Add golden skulls, elites, blood frenzy and boss last breath" },
+    ],
+  },
+  {
+    tag: "DOSSIERS & GALERIE",
+    title: "Dossiers thématiques, filtres de la galerie boss et lecture",
+    summary: "Dossiers thématiques, filtres de la galerie des boss, art des armes retravaillé et statistiques du simulateur alignées sur le jeu.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "dc7a8b2", date: "2026-12-21", subject: "Add thematic dossiers, boss gallery filters and nav polish" },
+      { hash: "43b0e0d", date: "2026-12-21", subject: "Remove unsupported shotgun healing and laser pierce claims" },
+      { hash: "f588ab4", date: "2026-12-21", subject: "Align simulator stats with the current game build" },
+      { hash: "4a01a11", date: "2026-12-21", subject: "Improve weapon art, boss gallery and readability" },
+    ],
+  },
+  {
+    tag: "ABYSS",
+    title: "Chapitre de l'Abyss, records de niveau et arme à la roue",
+    summary: "Chapitre de l'Abyss, records par niveau et sélection d'arme à la molette.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "997726b", date: "2026-12-21", subject: "Publish the Abyss update to GitHub Pages" },
+      { hash: "6d610c5", date: "2026-12-21", subject: "Add the Abyss chapter, level records and wheel weapon switching" },
+    ],
+  },
+  {
+    tag: "PREMIER MODULE",
+    title: "Ennemis voxel en 3D et un boss dans chaque niveau",
+    summary: "Le module de jeu passe aux ennemis voxel en 3D et ajoute un boss à chaque niveau.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "f19eb0f", date: "2026-12-21", subject: "Publish the new game build to GitHub Pages" },
+      { hash: "22726d5", date: "2026-12-21", subject: "Add 3D voxel enemies and a boss for every level" },
+    ],
+  },
+];
+
+/** Older commits not detailed in the journal (setup of the guide and the game module). */
+export const changelogOlder = { count: 38, from: "2026-12-14", to: "2026-12-21" };

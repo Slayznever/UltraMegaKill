@@ -51,7 +51,7 @@ export function Bestiary() {
             <span className="is-blood">DANS LE NOIR.</span>
           </>
         }
-        intro="Huit ennemis ordinaires ont leur portrait peint et leur fiche complète ; les vingt-quatre créatures, boss compris, gardent leur table de combat : menace, façon d'éviter l'attaque et moyen de tuer vite. Les PV sont des valeurs internes approximatives, pas les points de vie d'un RPG."
+        intro="Dix-sept ennemis ordinaires ont leur portrait et leur fiche complète : huit peints, neuf vectoriels. Les vingt-quatre créatures, boss compris, gardent leur table de combat : menace, façon d'éviter l'attaque et moyen de tuer vite. Les PV sont des valeurs internes approximatives, pas les points de vie d'un RPG."
         tag="FAIT"
       />
 

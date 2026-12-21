@@ -4,6 +4,7 @@ import App from './App';
 import './styles/site.css';
 import './styles/overrides.css';
 import './styles/upgrade.css';
+import './styles/print.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

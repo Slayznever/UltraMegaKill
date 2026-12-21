@@ -95,7 +95,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'bestiaire',
     num: '08',
     label: 'BESTIAIRE',
-    sub: "Huit portraits illustrés d'ennemis ordinaires, puis la table de combat des husks, démons, machines et anges : points faibles, parades et façons de les tuer.",
+    sub: "Dix-sept portraits illustrés d'ennemis ordinaires (huit peints, neuf vectoriels), puis la table de combat des husks, démons, machines et anges : points faibles, parades et façons de les tuer.",
   },
   {
     id: 'lexique',
@@ -122,6 +122,13 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     sub: 'Un quiz de dix questions tirées de la chronologie, des dossiers, du lexique et des fiches : score, correction expliquée et lien vers la fiche concernée.',
     extra: 'quiz qcm questions jeu épreuve',
   },
+  {
+    id: 'journal',
+    num: '13',
+    label: 'JOURNAL DES MISES À JOUR',
+    sub: "Le journal du site généré depuis l'historique git : dates et messages des commits récents, une entrée lisible par vague, et accès à la version imprimable.",
+    extra: 'changelog historique commits versions mises à jour imprimer pdf',
+  },
 ];
 
 /** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */
@@ -145,7 +152,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 13 sections, character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 14 sections, character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(

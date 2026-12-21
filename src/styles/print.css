@@ -1,0 +1,720 @@
+/* ======================================================================
+   VERSION IMPRIMABLE DU LORE
+   Feuille d'impression dédiée : pas de décors, texte noir sur blanc,
+   liens visibles, sauts de page entre sections, fiches et dossiers
+   ouverts rendus en flux statique.
+   ====================================================================== */
+
+@page {
+  size: A4;
+  margin: 13mm 12mm 15mm;
+}
+
+@media print {
+  /* ---------- 1. Page blanche, encre noire, aucun décor ---------- */
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body::before,
+  body::after,
+  #guide-main::before,
+  #guide-main::after,
+  .hero::before,
+  .hero::after,
+  .hero__media,
+  .hero__scan,
+  .hero__embers {
+    display: none !important;
+    content: none !important;
+  }
+
+  #guide-main,
+  #guide-main *,
+  .hero,
+  .hero *,
+  .footer,
+  .footer * {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+    color: #111 !important;
+  }
+
+  #guide-main *,
+  .hero *,
+  .footer * {
+    border-color: #b9b9b9 !important;
+  }
+
+  #guide-main img,
+  #guide-main svg {
+    filter: none !important;
+    opacity: 1 !important;
+    max-width: 100% !important;
+  }
+
+  /* ---------- 2. Navigation, outils et boutons masqués ---------- */
+
+  .skip-link,
+  .topbar,
+  .side-nav,
+  .reading-bar,
+  .search-modal,
+  .to-top,
+  .tour-dock,
+  .tour-invite,
+  .share-btn,
+  .hero__cta,
+  .hero__foot,
+  .hero__live,
+  .footer-print,
+  .journal-print .btn,
+  .census-card__art figcaption,
+  .footer__grid > div:not(:first-child),
+  .bestiary-tools,
+  .boss-tools,
+  .glossary-tools,
+  .roster-toolbar .filters,
+  .roster-toolbar .roster-count,
+  .ld-tabs,
+  .tl-nav,
+  .dmap__style,
+  .descent-head .btn,
+  .relation-block .subhead__note,
+  .relations__chart,
+  .dossier__close,
+  .dossier__nav,
+  .dossier__copy,
+  .copy-btn,
+  .layer-modal__close,
+  .layer-modal__foot,
+  .boss-modal__close,
+  .proces-bar,
+  .proces-result__actions,
+  .proces-spoiler__actions,
+  .proces-feedback .btn {
+    display: none !important;
+  }
+
+  /* ---------- 3. Mise en page linéaire, sans colonnes d'écran ---------- */
+
+  .hero {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 0 9mm !important;
+    margin: 0 0 6mm !important;
+    border-bottom: 1.5pt solid #111 !important;
+  }
+
+  .hero__inner {
+    display: block !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .hero__eyebrow {
+    margin: 0 0 2mm !important;
+    font-size: 8pt !important;
+  }
+
+  .hero__site {
+    margin: 0 0 3mm !important;
+    font-size: 9pt !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .hero__title {
+    margin: 0 0 3mm !important;
+    font-size: 34pt !important;
+    line-height: 0.95 !important;
+    letter-spacing: 0.01em !important;
+    color: #000 !important;
+    -webkit-text-stroke: 0 !important;
+    text-decoration: none !important;
+  }
+
+  .hero__title span,
+  .hero__title .is-outline {
+    color: #000 !important;
+    -webkit-text-stroke: 0 !important;
+    opacity: 1 !important;
+  }
+
+  .hero__sub {
+    max-width: none !important;
+    margin: 0 !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+    color: #222 !important;
+  }
+
+  .guide-shell,
+  .layout,
+  .guide-layout,
+  .guide-body,
+  .content-shell {
+    display: block !important;
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #guide-main {
+    display: block !important;
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .guide-section {
+    margin: 0 !important;
+    padding: 0 0 4mm !important;
+    border: 0 !important;
+    scroll-margin-top: 0 !important;
+  }
+
+  .section-head {
+    margin-bottom: 5mm !important;
+  }
+
+  .section-head > p,
+  .section-head p {
+    max-width: none !important;
+  }
+
+  #guide-main .kicker {
+    color: #444 !important;
+  }
+
+  #guide-main .is-blood {
+    color: #7a0f18 !important;
+  }
+
+  /* ---------- 4. Sauts de page ---------- */
+
+  #guide-main > .guide-section {
+    break-before: page;
+    page-break-before: always;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  #guide-main > .guide-section:first-child {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .subhead,
+  .section-head {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .census-card,
+  .beast,
+  .boss-card,
+  .gloss-card,
+  .char-card,
+  .flip,
+  .tl-step,
+  .tl-step__body,
+  .proces-card,
+  .journal-print,
+  .journal__card,
+  .proces-recap li,
+  .sim-panel,
+  .sim-state__item,
+  figure,
+  blockquote,
+  tr,
+  .callout,
+  .note {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  .proces-result,
+  .proces-recap,
+  .proces-feedback,
+  .dossier,
+  .layer-modal,
+  .ld-panel,
+  .relations__list {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  /* ---------- 5. Grilles réorganisées pour le papier ---------- */
+
+  #bestiaire .census {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5mm !important;
+  }
+
+  #bestiaire .census-card {
+    display: block !important;
+  }
+
+  #bestiaire .census-card img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    transform: none !important;
+  }
+
+  #bestiaire .census-card__art {
+    aspect-ratio: 4 / 3 !important;
+    overflow: hidden !important;
+    break-inside: avoid-page;
+  }
+
+  #bestiaire .census-card__art::before,
+  #bestiaire .census-card__art::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .bestiary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+  }
+
+  .boss-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4mm !important;
+  }
+
+  .glossary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .secret-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .proces-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .proces-split,
+  .play-split,
+  .sim-split,
+  .split {
+    display: block !important;
+  }
+
+  /* ---------- 6. Liens visibles ---------- */
+
+  #guide-main a[href] {
+    color: #0b3f8c !important;
+    text-decoration: underline !important;
+    text-decoration-thickness: 0.6pt !important;
+    text-underline-offset: 2px !important;
+  }
+
+  #guide-main a[href]::after {
+    content: " (" attr(href) ")";
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
+    font-size: 0.76em !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    color: #333 !important;
+    text-decoration: none !important;
+    word-break: break-all !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  #guide-main a[href^="#"]::after {
+    content: " (§ " attr(href) ")";
+  }
+
+  #guide-main .proces-link span[aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* ---------- 7. États du procès et du quiz lisibles sans couleur ---------- */
+
+  #guide-main .proces-option.is-correct,
+  #guide-main .proces-feedback.is-good {
+    border-color: #1c6b2a !important;
+    border-left: 2pt solid #1c6b2a !important;
+  }
+
+  #guide-main .proces-option.is-wrong,
+  #guide-main .proces-feedback.is-bad {
+    border-color: #8b1a1a !important;
+    border-left: 2pt solid #8b1a1a !important;
+  }
+
+  #guide-main .proces-option[aria-pressed="true"] {
+    font-weight: 700 !important;
+  }
+
+  #guide-main .proces-recap li.is-ko {
+    border-left-color: #8b1a1a !important;
+  }
+
+  #guide-main .proces-recap li.is-ok {
+    border-left-color: #1c6b2a !important;
+  }
+
+  #guide-main .proces-recap li.is-masked {
+    border-left-style: dashed !important;
+    border-left-color: #666 !important;
+  }
+
+  #guide-main .proces-spoiler {
+    border: 1pt dashed #555 !important;
+  }
+
+  #guide-main .proces-spoiler-flag {
+    border: 0.6pt solid #555 !important;
+    padding: 1px 4px !important;
+  }
+
+  /* ---------- 8. Journal des mises à jour ---------- */
+
+  .journal-print {
+    border: 1pt solid #777 !important;
+    margin-bottom: 5mm !important;
+  }
+
+  .journal__card {
+    border: 0.6pt solid #999 !important;
+    border-left: 1.5pt solid #111 !important;
+  }
+
+  .journal__commits {
+    border-top: 0.6pt dashed #999 !important;
+  }
+
+  .journal__commits code {
+    border: 0.6pt solid #999 !important;
+    color: #111 !important;
+  }
+
+  .journal__head time,
+  .journal__tag,
+  .journal__older {
+    color: #444 !important;
+  }
+
+  #guide-main .reveal-item,
+  .reveal-ready .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  /* ---------- 9. Feuilles ouvertes (dossier, couche, boss) : rendu en flux ---------- */
+
+  .dossier,
+  .layer-modal,
+  dialog.boss-modal[open] {
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #111 !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  .dossier,
+  .layer-modal {
+    padding-top: 4mm !important;
+    border-top: 1.5pt solid #111 !important;
+  }
+
+  /* Un dialogue modal reste dans le top layer : Chromium impose sa boîte hors flux
+     (position absolute). On masque le reste de la galerie et on rend au conteneur
+     une hauteur de page A4 pour que la fiche soit paginée proprement. */
+  dialog.boss-modal[open] {
+    position: absolute !important;
+  }
+
+  dialog::backdrop {
+    display: none !important;
+  }
+
+  body:has(dialog.boss-modal[open]) .boss-gallery {
+    display: block !important;
+    min-height: 258mm !important;
+  }
+
+  .dossier__panel,
+  .layer-modal__panel,
+  dialog.boss-modal[open] > * {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  body:has(dialog.boss-modal[open]) .boss-modal__inner {
+    display: block !important;
+    padding-top: 4mm !important;
+    border-top: 1.5pt solid #111 !important;
+  }
+
+  /* Visuels de tête : image en flux, sans voile ni décor. */
+  .dossier__hero,
+  .layer-modal__hero,
+  .boss-modal__media {
+    position: static !important;
+    display: block !important;
+    inset: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 0 4mm !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  .dossier__hero > img,
+  .dossier__hero > svg,
+  .layer-modal__hero > img,
+  .layer-modal__hero > svg,
+  .boss-modal__media img {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 78mm !important;
+    margin: 0 0 3mm !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    transform: none !important;
+  }
+
+  .dossier__veil,
+  .layer-modal__ghost,
+  .layer-modal__hero::before,
+  .layer-modal__hero::after,
+  .dossier__hero::before,
+  .dossier__hero::after,
+  .boss-modal__media::before,
+  .boss-modal__media::after,
+  .boss-modal__shade {
+    display: none !important;
+    content: none !important;
+  }
+
+  .dossier__heading,
+  .layer-modal__hero-inner {
+    position: static !important;
+    z-index: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .layer-modal__hero h3 {
+    font-size: 26pt !important;
+    line-height: 0.95 !important;
+    margin: 1mm 0 2mm !important;
+  }
+
+  .layer-modal__kicker,
+  .layer-modal__num {
+    display: inline-block !important;
+    margin-right: 3mm !important;
+  }
+
+  .boss-modal__layer {
+    position: static !important;
+    display: inline-block !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 0 2mm !important;
+    padding: 1px 5px !important;
+    border: 0.6pt solid #999 !important;
+  }
+
+  .boss-modal__content {
+    display: block !important;
+    padding: 2mm 0 0 !important;
+  }
+
+  .boss-modal__actions,
+  .boss-modal__note {
+    display: none !important;
+  }
+
+  .dossier__body,
+  .layer-modal__body {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .layer-modal__side,
+  .dossier__side {
+    margin-top: 4mm !important;
+  }
+
+  .dossier__side ul li {
+    padding: 1.4mm 0 !important;
+    border-bottom: 0.6pt solid #ccc !important;
+  }
+
+  .dossier__side ul li button {
+    display: block !important;
+    width: auto !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+
+  .dossier__side ul li button small {
+    display: block !important;
+    margin-top: 0.6mm !important;
+  }
+
+  /* Un dossier, une couche ou un boss ouvert : on n'imprime que la fiche. */
+  body:has(.dossier) .hero,
+  body:has(.dossier) .footer,
+  body:has(.dossier) #guide-main > .guide-section:not(#personnages),
+  body:has(.dossier) #personnages > *:not(.dossier),
+  body:has(.layer-modal) .hero,
+  body:has(.layer-modal) .footer,
+  body:has(.layer-modal) #guide-main > .guide-section:not(#enfer),
+  body:has(.layer-modal) #enfer > *:not(.layer-modal),
+  body:has(dialog.boss-modal[open]) .hero,
+  body:has(dialog.boss-modal[open]) .footer,
+  body:has(dialog.boss-modal[open]) #guide-main > .guide-section:not(#personnages),
+  body:has(dialog.boss-modal[open]) #personnages > *:not(:has(dialog.boss-modal[open])),
+  body:has(dialog.boss-modal[open]) .boss-gallery > *:not(dialog.boss-modal) {
+    display: none !important;
+  }
+
+  body:has(.dossier) #personnages,
+  body:has(.layer-modal) #enfer,
+  body:has(dialog.boss-modal[open]) #personnages {
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* ---------- 10. Relations, glossaire, chronologie, listes ---------- */
+
+  .relations__list {
+    display: block !important;
+  }
+
+  .gloss-card,
+  .char-card,
+  .boss-card,
+  .tl-step {
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th,
+  td {
+    padding: 2mm 2mm !important;
+    font-size: 8.5pt !important;
+    line-height: 1.4 !important;
+  }
+
+  th {
+    font-weight: 700 !important;
+  }
+
+  /* ---------- 11. Pied de page ---------- */
+
+  .footer {
+    margin: 0 !important;
+    padding: 5mm 0 0 !important;
+    border-top: 1pt solid #777 !important;
+    display: block !important;
+  }
+
+  .footer__grid {
+    display: block !important;
+  }
+
+  .footer__quote {
+    margin: 0 0 4mm !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .footer__quote p {
+    font-size: 13pt !important;
+    line-height: 1.25 !important;
+    color: #111 !important;
+  }
+
+  .footer__bottom {
+    display: block !important;
+    border-top: 0.6pt solid #999 !important;
+    padding-top: 2mm !important;
+    font-size: 7.5pt !important;
+  }
+
+  .footer__bottom span {
+    margin-right: 4mm !important;
+  }
+}
