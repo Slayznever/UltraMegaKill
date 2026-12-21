@@ -1,0 +1,35 @@
+name: Sync V9 patch
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync-v9.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply patch and push
+        env:
+          FOOT: |
+            🤖 Generated with Freebuff
+            Co-Authored-By: Freebuff <noreply@freebuff.com>
+        run: |
+          set -euo pipefail
+          curl -fsSL https://dpaste.com/6NYMJDTQD.txt -o /tmp/p.patch
+          git apply /tmp/p.patch
+          git rm --quiet .github/workflows/sync-v9.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MSG="Add museum, training room, ARC weapon, Croise enemy and separate Rush/daily medals"
+          BODY="Menu museum (bosses met and defeated, skulls per chapter, medals, records and completion screen, saved in localStorage), training room (3 moving targets, free weapon, no score), sixth weapon family ARC (Tesla/Orage, key 0), shielded Croise enemy in chapters 3-5, Rush and daily medals tracked separately with a common total, guide and landing texts updated."
+          git add -A
+          git commit -m "$MSG" -m "$BODY" -m "$FOOT"
+          git push origin HEAD:main
