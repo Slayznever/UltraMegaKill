@@ -132,6 +132,19 @@ export interface StyleBonus {
   how: string;
 }
 
+export interface Dossier {
+  id: string;
+  title: string;
+  subtitle: string;
+  tag: ClassTag;
+  spoiler?: boolean;
+  lead: string;
+  body: string[];
+  facts: string[];
+  open: string;
+  links: { to: string; label: string }[];
+}
+
 export interface SecretCard {
   id: string;
   front: string;

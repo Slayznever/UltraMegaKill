@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const sections = [
   { id: 'jeu', label: 'LE JEU', num: '01' },
@@ -6,13 +6,16 @@ const sections = [
   { id: 'personnages', label: 'PERSONNAGES', num: '03' },
   { id: 'enfer', label: 'LES COUCHES', num: '04' },
   { id: 'chronologie', label: 'CHRONOLOGIE', num: '05' },
-  { id: 'bestiaire', label: 'BESTIAIRE', num: '06' },
-  { id: 'style', label: 'STYLE', num: '07' },
-  { id: 'secrets', label: 'SECRETS', num: '08' },
+  { id: 'dossiers', label: 'DOSSIERS', num: '06' },
+  { id: 'bestiaire', label: 'BESTIAIRE', num: '07' },
+  { id: 'style', label: 'STYLE', num: '08' },
+  { id: 'secrets', label: 'SECRETS', num: '09' },
 ];
 
 export function SectionNav() {
   const [active, setActive] = useState('jeu');
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
     const targets = sections
@@ -32,15 +35,29 @@ export function SectionNav() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const list = listRef.current;
+    const link = linkRefs.current[active];
+    if (!list || !link || list.scrollWidth <= list.clientWidth + 4) return;
+    const listRect = list.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const target = list.scrollLeft + (linkRect.left - listRect.left) - (listRect.width - linkRect.width) / 2;
+    const reduced = document.documentElement.classList.contains('reduce-motion');
+    list.scrollTo({ left: Math.max(0, target), behavior: reduced ? 'auto' : 'smooth' });
+  }, [active]);
+
   const current = Math.max(0, sections.findIndex((s) => s.id === active));
 
   return (
     <nav className="side-nav" aria-label="Sommaire du guide">
       <p className="side-nav__title">SOMMAIRE</p>
-      <ol className="side-nav__list">
+      <ol className="side-nav__list" ref={listRef}>
         {sections.map((s) => (
           <li key={s.id}>
             <a
+              ref={(element) => {
+                linkRefs.current[s.id] = element;
+              }}
               href={`#${s.id}`}
               className={active === s.id ? 'is-active' : ''}
               aria-current={active === s.id ? 'true' : undefined}
@@ -53,7 +70,9 @@ export function SectionNav() {
       </ol>
       <div className="side-nav__depth">
         <span>PROFONDEUR</span>
-        <b>{String(current + 1).padStart(2, '0')} / 08</b>
+        <b>
+          {String(current + 1).padStart(2, '0')} / {String(sections.length).padStart(2, '0')}
+        </b>
         <i aria-hidden="true">
           <span style={{ height: `${((current + 1) / sections.length) * 100}%` }} />
         </i>

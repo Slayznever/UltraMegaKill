@@ -57,7 +57,7 @@ export function StyleSection() {
     <section id="style" className="guide-section" aria-labelledby="style-title">
       <SectionHead
         id="style"
-        kicker="07 // LE SYSTÈME DE STYLE"
+        kicker="08 // LE SYSTÈME DE STYLE"
         title={
           <>
             SOIS RAPIDE.

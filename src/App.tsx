@@ -7,6 +7,7 @@ import { Arsenal } from './components/Arsenal';
 import { Characters } from './components/Characters';
 import { Layers } from './components/Layers';
 import { Timeline } from './components/Timeline';
+import { Dossiers } from './components/Dossiers';
 import { Bestiary } from './components/Bestiary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
@@ -85,6 +86,7 @@ export default function App() {
               <Characters />
               <Layers />
               <Timeline />
+              <Dossiers />
               <Bestiary />
               <StyleSection />
               <Secrets />

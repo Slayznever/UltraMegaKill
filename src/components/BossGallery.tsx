@@ -1,7 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { bosses, bossById } from '../data/bosses';
 import { audio } from '../lib/audio';
 import { useBodyLock } from '../lib/ui';
+
+type OriginFilter = 'all' | 'game' | 'original';
+type SortKey = 'descent' | 'danger' | 'name';
+
+const origins: { value: OriginFilter; label: string }[] = [
+  { value: 'all', label: 'TOUS' },
+  { value: 'game', label: 'JEU RELIÉ' },
+  { value: 'original', label: 'ORIGINALES' },
+];
+
+const originCounts: Record<OriginFilter, number> = {
+  all: bosses.length,
+  game: bosses.filter((boss) => boss.origin === 'game').length,
+  original: bosses.filter((boss) => boss.origin === 'original').length,
+};
 
 function Diamonds({ value }: { value: number }) {
   return (
@@ -15,6 +30,8 @@ function Diamonds({ value }: { value: number }) {
 
 export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<OriginFilter>('all');
+  const [sort, setSort] = useState<SortKey>('descent');
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -33,6 +50,15 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
     }
   }, [selectedId]);
 
+  const list = useMemo(() => {
+    const filtered = bosses.filter((boss) => origin === 'all' || boss.origin === origin);
+    if (sort === 'name') return [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    if (sort === 'danger') {
+      return [...filtered].sort((a, b) => b.danger - a.danger || a.name.localeCompare(b.name, 'fr'));
+    }
+    return filtered;
+  }, [origin, sort]);
+
   const open = (id: string, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
     setSelectedId(id);
@@ -49,38 +75,85 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
         <p>
           Neuf gardiens de la descente. V2, Gabriel, Minos Prime, Sisyphus Prime et l&apos;Earthmover viennent du
           jeu web relié à ce guide ; Leviathan, Swordsmachine, Cerberus et Ferryman sont des illustrations
-          originales. Ouvre une fiche pour l&apos;agrandir ; quatre boss ont aussi un dossier complet. Les boss de
-          la couche VIII (Geryon, Mirror Reaper) n&apos;ont pas encore de visuel.
+          originales. Filtre par origine, trie par menace ou par nom, puis ouvre une fiche pour l&apos;agrandir ;
+          quatre boss ont aussi un dossier complet. Les boss de la couche VIII (Geryon, Mirror Reaper) n&apos;ont
+          pas encore de visuel.
         </p>
       </div>
 
-      <div className="boss-grid">
-        {bosses.map((boss, index) => (
-          <button
-            key={boss.id}
-            type="button"
-            className={`boss-card boss-card--${boss.id}${boss.id === 'earthmover' ? ' boss-card--wide' : ''}`}
-            onClick={(event) => open(boss.id, event.currentTarget)}
-            aria-haspopup="dialog"
-            aria-label={`Voir la fiche de ${boss.name}`}
+      <div className="boss-tools">
+        <div className="filters filters--small" role="group" aria-label="Filtrer les boss par origine">
+          {origins.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              aria-pressed={origin === item.value}
+              className={origin === item.value ? 'is-active' : ''}
+              onClick={() => {
+                setOrigin(item.value);
+                audio.click();
+              }}
+            >
+              {item.label}
+              <span>{originCounts[item.value]}</span>
+            </button>
+          ))}
+        </div>
+        <label className="sort-select">
+          <span>TRIER PAR</span>
+          <select
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value as SortKey);
+              audio.click();
+            }}
           >
-            <img src={boss.image} alt={`${boss.name} — ${boss.epithet}`} loading="lazy" decoding="async" />
-            <span className="boss-card__shade" aria-hidden="true" />
-            <span className="boss-card__top">
-              <span>{boss.layer.split('/')[0].trim()}</span>
-              <Diamonds value={boss.danger} />
-            </span>
-            <span className="boss-card__body">
-              <span className="boss-card__num" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="boss-card__name">{boss.name}</span>
-              <span className="boss-card__epithet">{boss.epithet}</span>
-              <span className="boss-card__open">VOIR LA FICHE ↗</span>
-            </span>
-          </button>
-        ))}
+            <option value="descent">Ordre de la descente</option>
+            <option value="danger">Menace</option>
+            <option value="name">Nom</option>
+          </select>
+        </label>
       </div>
+
+      <p className="result-count boss-count" aria-live="polite">
+        {list.length} BOSS AFFICHÉ{list.length > 1 ? 'S' : ''}
+        {origin === 'game' ? ' · JEU RELIÉ' : origin === 'original' ? ' · ILLUSTRATIONS ORIGINALES' : ''}
+      </p>
+
+      {list.length ? (
+        <div className="boss-grid">
+          {list.map((boss) => {
+            const index = bosses.findIndex((item) => item.id === boss.id);
+            return (
+              <button
+                key={boss.id}
+                type="button"
+                className={`boss-card boss-card--${boss.id}${boss.id === 'earthmover' ? ' boss-card--wide' : ''}`}
+                onClick={(event) => open(boss.id, event.currentTarget)}
+                aria-haspopup="dialog"
+                aria-label={`Voir la fiche de ${boss.name}`}
+              >
+                <img src={boss.image} alt={`${boss.name} — ${boss.epithet}`} loading="lazy" decoding="async" />
+                <span className="boss-card__shade" aria-hidden="true" />
+                <span className="boss-card__top">
+                  <span>{boss.layer.split('/')[0].trim()}</span>
+                  <Diamonds value={boss.danger} />
+                </span>
+                <span className="boss-card__body">
+                  <span className="boss-card__num" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="boss-card__name">{boss.name}</span>
+                  <span className="boss-card__epithet">{boss.epithet}</span>
+                  <span className="boss-card__open">VOIR LA FICHE ↗</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="empty">AUCUN BOSS NE CORRESPOND À CE FILTRE.</p>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -125,6 +198,10 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
                 <div>
                   <dt>LIEU</dt>
                   <dd>{selected.level}</dd>
+                </div>
+                <div>
+                  <dt>ORIGINE</dt>
+                  <dd>{selected.origin === 'game' ? 'Jeu relié à ce guide' : 'Illustration originale du guide'}</dd>
                 </div>
               </dl>
               <ul className="boss-modal__facts">

@@ -5,6 +5,7 @@ export interface Boss {
   layer: string;
   level: string;
   image: string;
+  origin: 'game' | 'original';
   characterId?: string;
   danger: number;
   threat: string;
@@ -22,6 +23,7 @@ export const bosses: Boss[] = [
     layer: 'I · LIMBO / IV · GREED',
     level: '1-4: CLAIR DE LUNE · 4-4: CLAIR DE SOLEIL',
     image: 'img/boss-v2.webp',
+    origin: 'game',
     characterId: 'v2',
     danger: 5,
     threat: 'Revolver, shotgun, pièces, nailgun',
@@ -42,6 +44,7 @@ export const bosses: Boss[] = [
     layer: 'III · GLUTTONY / VI · HERESY',
     level: '3-2: IN THE FLESH · 6-2: AESTHETICS OF HATE',
     image: 'img/boss-gabriel.webp',
+    origin: 'game',
     characterId: 'gabriel',
     danger: 5,
     threat: 'Lames de lumière, téléportation, pluie de projectiles',
@@ -62,6 +65,7 @@ export const bosses: Boss[] = [
     layer: 'PRIME SANCTUM · P-1',
     level: 'P-1: SOUL SURVIVOR',
     image: 'img/boss-minos.webp',
+    origin: 'game',
     characterId: 'minos-prime',
     danger: 5,
     threat: 'Serpents, projectiles, combos rapides',
@@ -82,6 +86,7 @@ export const bosses: Boss[] = [
     layer: 'PRIME SANCTUM · P-2',
     level: 'P-2: WAIT OF THE WORLD',
     image: 'img/boss-sisyphus.webp',
+    origin: 'game',
     characterId: 'sisyphus-prime',
     danger: 5,
     threat: 'Coups lourds, projectiles, pression constante',
@@ -102,6 +107,7 @@ export const bosses: Boss[] = [
     layer: 'V · WRATH',
     level: '5-2: WAVES OF THE STARLESS SEA',
     image: 'img/boss-leviathan.webp',
+    origin: 'original',
     danger: 5,
     threat: 'Charge, projectiles de chair, rayon',
     summary:
@@ -121,6 +127,7 @@ export const bosses: Boss[] = [
     layer: '0 · PRELUDE',
     level: '0 · PRELUDE',
     image: 'img/boss-swordsmachine.webp',
+    origin: 'original',
     danger: 4,
     threat: 'Combos de lame, fusil, charge',
     summary:
@@ -138,6 +145,7 @@ export const bosses: Boss[] = [
     layer: '0 · PRELUDE / I · LIMBO',
     level: '0-5: CERBERUS',
     image: 'img/boss-cerberus.webp',
+    origin: 'original',
     danger: 3,
     threat: 'Boules de feu, charge, morsure',
     summary:
@@ -155,6 +163,7 @@ export const bosses: Boss[] = [
     layer: 'V · WRATH',
     level: 'V · WRATH',
     image: 'img/boss-ferryman.webp',
+    origin: 'original',
     danger: 4,
     threat: 'Charge, coups de rame, projectiles',
     summary:
@@ -172,6 +181,7 @@ export const bosses: Boss[] = [
     layer: 'VII · VIOLENCE',
     level: '7-4: ...LIKE ANTENNAS TO HEAVEN',
     image: 'img/boss-earthmover.webp',
+    origin: 'game',
     danger: 5,
     threat: 'Canons lourds, défenses internes, sang bouillant',
     summary:

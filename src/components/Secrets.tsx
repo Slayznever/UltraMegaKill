@@ -10,7 +10,7 @@ export function Secrets() {
     <section id="secrets" className="guide-section" aria-labelledby="secrets-title">
       <SectionHead
         id="secrets"
-        kicker="08 // SECRETS ET ANECDOTES"
+        kicker="09 // SECRETS ET ANECDOTES"
         title={
           <>
             L'ENFER GARDE
@@ -23,7 +23,7 @@ export function Secrets() {
 
       <div className="secrets-bar">
         <p>
-          Spoilers : <b>{spoilers ? 'affichés' : 'masqués'}</b>. Le réglage est global et s'applique aux fiches, à la chronologie et aux cartes.
+          Spoilers : <b>{spoilers ? 'affichés' : 'masqués'}</b>. Le réglage est global et s'applique aux fiches, à la chronologie, aux dossiers et aux cartes.
         </p>
         <button
           type="button"
