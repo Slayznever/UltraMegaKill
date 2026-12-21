@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'MUTATEURS, ÉPREUVES ET CHRONOS',
+    detail:
+      "Cinq mutateurs de difficulté combinables avant un niveau ou le Boss Rush : pas de soin (×1,25), ennemis rapides (×1,25), boss enragés (×1,3), arme imposée — revolver verrouillé (×1,3) — et une seule vie (×1,5, sans effet en Rush). Leur multiplicateur de score combiné s'affiche dans le menu, le HUD et les écrans de fin, et la sélection est mémorisée. Trois épreuves à part — sans être touché, contre la montre (temps cible du record S) et corps à corps uniquement — ont chacune leur réussite, leur écran de fin et leurs records dédiés, sans toucher aux records de niveau. Chaque niveau enregistre enfin son meilleur temps, affiché à la fin du niveau et dans le musée pour les cinquante niveaux.",
+  },
+  {
+    state: 'FAIT',
     name: 'LE PANTHÉON — CHAPITRE 5',
     detail:
       "Dix niveaux post-game et dix boss inédits, débloqués après les quarante niveaux : une cathédrale d'ivoire et d'or (nef sous le trône, colonnes à chapiteau doré, couronne tournante), trois sceaux à activer dans l'ordre jaune → rose → turquoise, un crâne d'or secret et son propre écran de fin, jusqu'à Gabriel, l'Ange au sommet. Le jeu compte désormais cinquante niveaux, cinq chapitres, cinquante boss et quarante-sept crânes d'or.",

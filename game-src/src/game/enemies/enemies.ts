@@ -748,6 +748,10 @@ export class EnemyManager {
   private rushTier = 1;
   /** Bonus de vitesse du défi du jour (1 = aucun). */
   private rushSpeedBoost = 1;
+  /** Mutateurs de difficulté : vitesse des ennemis, cadence des boss et seuil d'enrage. */
+  private mutSpeed = 1;
+  private mutBossRate = 1;
+  private mutEnrageAt = 0.2;
 
   constructor(scene: THREE.Scene, world: World, fx: Fx, audio: AudioEngine, player: Player, hooks: EnemyHooks) {
     this.scene = scene;
@@ -819,6 +823,13 @@ export class EnemyManager {
     this.rushSpeedBoost = mods?.speed && mods.speed > 0 ? mods.speed : 1;
   }
 
+  // Mutateurs de difficulté du run (null = aucun) : ennemis plus rapides, boss plus prompts, enrage plus précoce.
+  setMutators(mods: { speed?: number; bossRate?: number; enrageAt?: number } | null): void {
+    this.mutSpeed = mods?.speed && mods.speed > 0 ? mods.speed : 1;
+    this.mutBossRate = mods?.bossRate && mods.bossRate > 0 ? mods.bossRate : 1;
+    this.mutEnrageAt = mods?.enrageAt && mods.enrageAt > 0 && mods.enrageAt < 1 ? mods.enrageAt : 0.2;
+  }
+
   private rushMul(): { dmg: number; speed: number; rate: number } {
     return rushTierMul(this.rushTier);
   }
@@ -828,11 +839,11 @@ export class EnemyManager {
   }
 
   private speedMul(): number {
-    return (this.ngPlus ? NG_PLUS.speed : 1) * this.rushMul().speed * this.rushSpeedBoost;
+    return (this.ngPlus ? NG_PLUS.speed : 1) * this.rushMul().speed * this.rushSpeedBoost * this.mutSpeed;
   }
 
   private bossRate(): number {
-    return (this.ngPlus ? NG_PLUS.bossRate : 1) * this.rushMul().rate;
+    return (this.ngPlus ? NG_PLUS.bossRate : 1) * this.rushMul().rate * this.mutBossRate;
   }
 
   // Nombre de couronnes d'un anneau de motif spécial : 2 en Nouveau Jeu + (ou palier 5+ du Boss Rush).
@@ -1720,8 +1731,8 @@ export class EnemyManager {
       enemy.specialActive = false;
       enemy.dashCombo = 0;
       enemy.windupMul = 1;
-    } else if (enemy.phase === 2 && !enemy.enraged && enemy.hp <= enemy.maxHp * 0.2) {
-      // Dernier souffle : sous 20 % de PV en phase 2, le boss s'enrage (cadence × 1/0,68, pluie × 1/0,7).
+    } else if (enemy.phase === 2 && !enemy.enraged && enemy.hp <= enemy.maxHp * this.mutEnrageAt) {
+      // Dernier souffle : sous 20 % de PV en phase 2 (55 % avec le mutateur « boss enragés »), le boss s'enrage (cadence × 1/0,68, pluie × 1/0,7).
       enemy.enraged = true;
       enemy.state = 'windup';
       enemy.stateTime = 0;

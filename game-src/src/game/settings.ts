@@ -1,5 +1,7 @@
 // Réglages persistants du joueur (localStorage). Module partagé par le jeu et l'interface.
 
+import { TRIALS_KEY } from './challenges';
+
 export type Quality = 'low' | 'medium' | 'high';
 export type Layout = 'qwerty' | 'qwertz' | 'azerty';
 
@@ -132,6 +134,8 @@ export interface LevelRecord {
   clears: number;
   /** Crâne d'or trouvé au moins une fois dans ce niveau. */
   secret?: boolean;
+  /** Meilleur temps jamais réalisé sur ce niveau (indépendant de la note). */
+  bestTime?: number;
 }
 
 export type ProgressMap = Record<string, LevelRecord>;
@@ -155,6 +159,8 @@ export interface RushRun {
   ng: boolean;
   /** Date d'enregistrement (ms). */
   date: number;
+  /** Multiplicateur des mutateurs de difficulté du run (absent ou 1 = aucun). */
+  mut?: number;
 }
 
 /** Médaille décernée pour un palier atteint dans le Boss Rush. */
@@ -250,11 +256,17 @@ function loadMap(key: string): ProgressMap {
       const rec = value as Partial<LevelRecord>;
       if (typeof rec.grade !== 'string' || !/^[PSABCD]$/.test(rec.grade)) continue;
       if (typeof rec.time !== 'number' || !Number.isFinite(rec.time)) continue;
+      const time = Math.max(0, rec.time);
+      const bestTime =
+        typeof rec.bestTime === 'number' && Number.isFinite(rec.bestTime) && rec.bestTime > 0
+          ? Math.min(time, Math.max(0, rec.bestTime))
+          : time;
       out[k] = {
         grade: rec.grade,
-        time: Math.max(0, rec.time),
+        time,
         clears: typeof rec.clears === 'number' && Number.isFinite(rec.clears) ? Math.max(1, Math.floor(rec.clears)) : 1,
         secret: rec.secret === true,
+        bestTime,
       };
     }
     return out;
@@ -298,11 +310,12 @@ export function loadRushBest(): RushBest {
     const medals = Array.isArray(p.medals)
       ? Array.from(new Set(p.medals.filter((m): m is string => typeof m === 'string' && RUSH_MEDALS.some((d) => d.id === m))))
       : [];
+    const mutOf = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v > 1 ? Math.round(v * 100) / 100 : undefined);
     const runs: RushRun[] = [];
     if (Array.isArray(p.runs)) {
       for (const r of p.runs as Partial<RushRun>[]) {
         if (!r || typeof r !== 'object') continue;
-        runs.push({ score: num(r.score), bosses: num(r.bosses), tier: num(r.tier), time: time(r.time), ng: r.ng === true, date: num(r.date) });
+        runs.push({ score: num(r.score), bosses: num(r.bosses), tier: num(r.tier), time: time(r.time), ng: r.ng === true, date: num(r.date), mut: mutOf(r.mut) });
       }
     }
     runs.sort(compareRuns);
@@ -313,7 +326,7 @@ export function loadRushBest(): RushBest {
         if (!/^\d+$/.test(k) || !Array.isArray(list)) continue;
         for (const r of list as Partial<RushRun>[]) {
           if (!r || typeof r !== 'object') continue;
-          tierBest = pushTierRun(tierBest, { score: num(r.score), bosses: num(r.bosses), tier: Number(k), time: time(r.time), ng: r.ng === true, date: num(r.date) });
+          tierBest = pushTierRun(tierBest, { score: num(r.score), bosses: num(r.bosses), tier: Number(k), time: time(r.time), ng: r.ng === true, date: num(r.date), mut: mutOf(r.mut) });
         }
       }
     } else {
@@ -406,7 +419,8 @@ export function gradeRank(grade: string): number {
   return GRADE_RANK[grade] ?? 0;
 }
 
-// Efface les records de niveau (normaux et Nouveau Jeu +), le déblocage du Nouveau Jeu + et le Boss Rush.
+// Efface les records de niveau (normaux et Nouveau Jeu +), le déblocage du Nouveau Jeu +, le Boss Rush et les épreuves.
+// Les mutateurs choisis sont une préférence de difficulté : ils restent mémorisés.
 export function resetProgress(): void {
   try {
     localStorage.removeItem(PROGRESS_KEY);
@@ -414,6 +428,7 @@ export function resetProgress(): void {
     localStorage.removeItem(NGPROGRESS_KEY);
     localStorage.removeItem(RUSH_KEY);
     localStorage.removeItem(DAILY_KEY);
+    localStorage.removeItem(TRIALS_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }
@@ -428,7 +443,7 @@ export function recordProgress(
   time: number,
   secretFound = false,
   save: (map: ProgressMap) => void = saveProgress,
-): { map: ProgressMap; record: boolean; newSecret: boolean } {
+): { map: ProgressMap; record: boolean; newSecret: boolean; bestTime: number; timeRecord: boolean } {
   const key = String(level);
   const prev = progress[key];
   const newSecret = secretFound && !prev?.secret;
@@ -444,12 +459,22 @@ export function recordProgress(
       bestTime = Math.min(prev.time, time);
     }
   }
+  // Chrono du niveau : le meilleur temps est suivi séparément de la note (une meilleure note plus lente ne l'efface pas).
+  const prevBestTime = prev ? (prev.bestTime && prev.bestTime > 0 ? Math.min(prev.time, prev.bestTime) : prev.time) : 0;
+  const chronoBest = !prev ? time : Math.min(prevBestTime, time);
+  const timeRecord = !prev || time < prevBestTime;
   const map: ProgressMap = {
     ...progress,
-    [key]: { grade: bestGrade, time: bestTime, clears: (prev?.clears ?? 0) + 1, secret: Boolean(prev?.secret || secretFound) },
+    [key]: {
+      grade: bestGrade,
+      time: bestTime,
+      clears: (prev?.clears ?? 0) + 1,
+      secret: Boolean(prev?.secret || secretFound),
+      bestTime: chronoBest,
+    },
   };
   save(map);
-  return { map, record, newSecret };
+  return { map, record, newSecret, bestTime: chronoBest, timeRecord };
 }
 
 export function loadSettings(): Settings {

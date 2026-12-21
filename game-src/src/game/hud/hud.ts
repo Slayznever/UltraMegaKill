@@ -27,6 +27,8 @@ export const RANKS = [
 ] as const;
 
 const RANK_COLORS = ['#8f8f88', '#b8b8a8', '#d8c890', '#e0a050', '#ff7030', '#ff3a2a', '#ff1a3a', '#ff0a6a'];
+// Multiplicateur lisible (3.96 → « 3,96 » ; 2 → « 2 »).
+const fmtMul = (v: number): string => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
 const ARMN_NAMES = ['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH'];
 
 export interface HudWeaponInfo {
@@ -72,6 +74,8 @@ export interface HudState {
   ngLabel?: string;
   /** Bandeau du Boss Rush (boss en cours, palier, score), vide hors Rush. */
   rush?: string;
+  /** Étiquette des mutateurs de difficulté actifs et de leur multiplicateur de score. */
+  mutLabel?: string;
 }
 
 export interface EndData {
@@ -114,6 +118,12 @@ export interface EndData {
   medals?: { cls: string; name: string; tier: number; earned: boolean; fresh?: boolean }[];
   /** Bannière de déblocage sous le titre (ex. « CHAPITRE 5 DÉBLOQUÉ »). */
   unlock?: string;
+  /** Fin d'une épreuve (défi à part) : écran dédié, couleur cyan. */
+  trial?: boolean;
+  /** Chrono du niveau : meilleur temps enregistré et éventuel nouveau record de temps. */
+  chrono?: { label: string; best: number; record: boolean };
+  /** Mutateurs de difficulté actifs sur le run (fin de niveau normale) : multiplicateur et noms courts. */
+  mut?: { mult: number; names: string };
 }
 
 export interface PauseCallbacks {
@@ -165,6 +175,7 @@ export class Hud {
   private frenzyBar!: HTMLElement;
   private ngEl!: HTMLElement;
   private rushEl!: HTMLElement;
+  private mutEl!: HTMLElement;
   private frenzyShown = false;
   private bossSpecialT = 0;
   private career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number } | null = null;
@@ -218,6 +229,7 @@ export class Hud {
         <div>KILLS <b data-kills>0</b><span data-secrets-wrap> · SECRETS <b data-secrets>0/0</b></span></div>
         <div>MORTS <b data-deaths>0</b> · POINTS <b data-points>0</b></div>
         <div class="hud-ng" data-ng>◆ NOUVEAU JEU +</div>
+        <div class="hud-mut" data-mut></div>
         <div class="hud-rush" data-rush></div>
       </div>
       <div class="hud-training" data-training>SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE</div>
@@ -335,6 +347,7 @@ export class Hud {
     this.frenzyBar = this.root.querySelector('[data-frenzy-bar]') as HTMLElement;
     this.ngEl = this.root.querySelector('[data-ng]') as HTMLElement;
     this.rushEl = this.root.querySelector('[data-rush]') as HTMLElement;
+    this.mutEl = this.root.querySelector('[data-mut]') as HTMLElement;
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
@@ -797,6 +810,7 @@ export class Hud {
     this.endEl.classList.toggle('ngplus', Boolean(data.ngPlus));
     this.endEl.classList.toggle('rush', Boolean(data.rush || data.daily));
     this.endEl.classList.toggle('daily', Boolean(data.daily));
+    this.endEl.classList.toggle('trial', Boolean(data.trial));
     const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
@@ -823,12 +837,17 @@ export class Hud {
             : ''
         }
         <div class="end-grade">
-          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
             ${data.breakdown.map((b) => `${b}<br>`).join('')}
             ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : (data.calcNote ?? 'MOYENNE DES NOTES → RANG FINAL')}
           </div>
         </div>
+        ${
+          data.chrono
+            ? `<div class="end-chrono${data.chrono.record ? ' record' : ''}"><span>⏱ ${data.chrono.label}</span><b>${fmtTime(data.chrono.best)}</b>${data.chrono.record ? '<em>NOUVEAU RECORD DE TEMPS</em>' : ''}</div>`
+            : ''
+        }
         <div class="end-grid">
           ${
             data.stats
@@ -838,7 +857,8 @@ export class Hud {
           <div class="end-stat"><span>STYLE MAX</span><b>${data.maxRank}</b></div>
           ${data.secretsTotal > 0 ? `<div class="end-stat"><span>SECRETS</span><b>${data.secrets}<em>/ ${data.secretsTotal}</em></b></div>` : ''}
           <div class="end-stat"><span>MORTS</span><b>${data.deaths}</b></div>
-          <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>`
+          <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>
+          ${data.mut ? `<div class="end-stat end-stat-mut"><span>MULTIPLICATEUR</span><b>×${fmtMul(data.mut.mult)}</b><em>MUTATEURS : ${data.mut.names}</em></div>` : ''}`
           }
         </div>
         <div class="menu-actions">${buttons.join('')}</div>
@@ -856,7 +876,7 @@ export class Hud {
     this.frenzyShown = false;
     this.bossSpecialT = 0;
     this.bossBar.classList.remove('special');
-    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily');
+    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
@@ -1006,6 +1026,12 @@ export class Hud {
     const rushOn = rushText.length > 0;
     this.rushEl.classList.toggle('show', rushOn);
     if (rushOn && this.rushEl.textContent !== rushText) this.rushEl.textContent = rushText;
+    const mutText = state.mutLabel ?? '';
+    const mutOn = mutText.length > 0;
+    // Étiquette des mutateurs : décale la fiche d'espèce sur mobile pour éviter tout chevauchement.
+    this.root.classList.toggle('has-mut', mutOn);
+    this.mutEl.classList.toggle('show', mutOn);
+    if (mutOn && this.mutEl.textContent !== mutText) this.mutEl.textContent = mutText;
     if (this.bossSpecialT > 0) {
       this.bossSpecialT -= dt;
       if (this.bossSpecialT <= 0) this.bossBar.classList.remove('special');

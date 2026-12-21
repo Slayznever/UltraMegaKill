@@ -537,7 +537,18 @@ export class Weapons {
     };
   }
 
+  /** Arme verrouillée pour la partie (mutateur « arme imposée » ou épreuve « corps à corps ») ; null = libre. */
+  lockedFamily: number | null = null;
+
+  // Verrouille l'arme du run : équipe immédiatement la famille imposée, les autres touches/molette sont ignorées.
+  lockFamily(family: number | null): void {
+    this.lockedFamily = family;
+    if (family === null) return;
+    this.setFamily(family);
+  }
+
   setFamily(family: number): void {
+    if (this.lockedFamily !== null && family !== this.lockedFamily) return;
     if (family < 0 || family > ARM_FAMILY || family === this.family) return;
     this.family = family;
     this.switchAnim = 1;
@@ -561,6 +572,7 @@ export class Weapons {
 
   // Molette : passe à l'arme suivante / précédente (REVOLVER → … → BRAS).
   cycleFamily(dir: number): void {
+    if (this.lockedFamily !== null) return;
     const count = ARM_FAMILY + 1;
     const next = (((this.family + dir) % count) + count) % count;
     if (next !== this.family) this.setFamily(next);
@@ -603,6 +615,11 @@ export class Weapons {
   // `equip` passe aussi en mode bras pour que le changement soit immédiat.
   selectArm(index: number, equip = true): void {
     const id = ((index % ARMS.length) + ARMS.length) % ARMS.length;
+    // Arme verrouillée sur une famille à feu : on peut choisir le bras du poing (F), pas l'équiper.
+    if (this.lockedFamily !== null && this.lockedFamily !== ARM_FAMILY) {
+      if (id !== this.arm) this.setArm(id);
+      return;
+    }
     const changed = id !== this.arm;
     if (changed) this.setArm(id);
     if (equip) this.setFamily(ARM_FAMILY);

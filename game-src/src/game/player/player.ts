@@ -221,8 +221,11 @@ export class Player {
     return this.invulnerable > 0 || this.dashing;
   }
 
+  /** Mutateur « pas de soin » : tout gain de vie est bloqué (sang, élimination, checkpoint, boss). */
+  healBlocked = false;
+
   heal(amount: number, showStyle = true): void {
-    if (this.dead) return;
+    if (this.dead || this.healBlocked) return;
     const before = this.health;
     this.health = Math.min(this.maxHealth, this.health + amount);
     if (this.health > before) {

@@ -9,7 +9,7 @@ import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
 import { Player } from './player/player';
-import { Weapons } from './weapons/weapons';
+import { Weapons, ARM_FAMILY } from './weapons/weapons';
 import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
 import type { EnemyModelType } from './engine/enemyModels';
@@ -89,6 +89,25 @@ import {
   saveMuseum,
   type MuseumState,
 } from './museum';
+import {
+  MUTATORS,
+  MUTATOR_EFFECTS,
+  TRIALS,
+  emptyTrials,
+  loadMutators,
+  loadTrials,
+  mutatorMultiplier,
+  mutatorShortList,
+  recordTrial,
+  saveMutators,
+  saveTrials,
+  trialDef,
+  trialTargetTime,
+  trialsDoneCount,
+  type MutatorId,
+  type TrialId,
+  type TrialsState,
+} from './challenges';
 
 interface GameOptions {
   onExit: () => void;
@@ -323,7 +342,30 @@ export class Game {
   private daily: DailyState = loadDaily();
   private dailyPlan: DailyPlan = dailyPlanFor(localDateKey());
   private dailyDate = this.dailyPlan.key;
-  private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number; secret: boolean } | null = null;
+  private pendingComplete: {
+    level: number;
+    time: number;
+    deaths: number;
+    kills: number;
+    total: number;
+    secret: boolean;
+    trial: TrialId | null;
+    hits: number;
+  } | null = null;
+  /** Mutateurs de difficulté choisis dans le menu (mémorisés d'une session à l'autre). */
+  private mutators: MutatorId[] = loadMutators();
+  /** Mutateurs réellement appliqués au run en cours (vide en défi du jour, en épreuve et en entraînement). */
+  private runMutators: MutatorId[] = [];
+  /** Multiplicateur de score des mutateurs du run en cours (1 = aucun). */
+  private mutMult = 1;
+  /** Épreuve en cours (défi à part) : null hors épreuve. */
+  private trial: TrialId | null = null;
+  /** Coups encaissés pendant l'épreuve en cours (épreuve « sans être touché »). */
+  private trialHits = 0;
+  /** Épreuve armée dans le menu : le prochain niveau cliqué la lance. */
+  private trialPick: TrialId | null = null;
+  /** Réussites et records des 3 épreuves (sauvegarde séparée de la progression des niveaux). */
+  private trials: TrialsState = loadTrials();
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
   private cineTmp = new THREE.Vector3();
@@ -404,11 +446,12 @@ export class Game {
     this.hud = new Hud(container, this.camera, this.settings);
     this.hud.endReplay = (): void => {
       if (this.state !== 'end') return;
-      // Fin d'un run de Boss Rush (ou du défi du jour) : on relance un run neuf ; sinon on rejoue le niveau.
+      // Fin d'un run de Boss Rush (ou du défi du jour) : on relance un run neuf ; sinon on rejoue le niveau
+      // (ou l'épreuve en cours).
       if (this.rush.active) {
         if (this.rush.daily) this.beginDaily();
         else this.beginRush();
-      } else this.begin(this.currentLevel);
+      } else this.begin(this.currentLevel, this.trial);
     };
     this.hud.endNext = (): void => {
       if (this.state === 'end' && this.currentLevel + 1 < LEVEL_COUNT) this.begin(this.currentLevel + 1);
@@ -532,6 +575,7 @@ export class Game {
         this.daily = emptyDaily();
         this.museum = emptyMuseum();
         saveMuseum(this.museum);
+        this.trials = emptyTrials();
         this.rush.newMedals = [];
         this.enemies.setNgPlus(false);
         if (wasRush) {
@@ -591,7 +635,7 @@ export class Game {
               (this.rushBest.tierBest[k] ?? [])
                 .map(
                   (r, i) =>
-                    `<div class="rush-board-row${i === 0 ? ' rt-first' : ''}"><span class="rb-rank">${i === 0 ? `PALIER ${k}` : `#${i + 1}`}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}</span></div>`,
+                    `<div class="rush-board-row${i === 0 ? ' rt-first' : ''}"><span class="rb-rank">${i === 0 ? `PALIER ${k}` : `#${i + 1}`}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}${r.mut && r.mut > 1 ? ` · MUT ×${mulTxt(r.mut)}` : ''}</span></div>`,
                 )
                 .join(''),
             )
@@ -632,7 +676,15 @@ export class Game {
     const dailyMedals = DAILY_MEDALS.filter((m) => this.daily.medals.includes(m.id)).length;
     const medalMax = RUSH_MEDALS.length + DAILY_MEDALS.length;
     const mstat = this.museumCounts();
-    const dailyHint = `DÉFI N°${this.dailyPlan.number} · ${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · MEILLEUR DU JOUR : ${dailyDone ? `${dailyBest.score} PTS` : 'AUCUN'} · SÉRIE : ${dailyStreak} JOUR${dailyStreak > 1 ? 'S' : ''} · MÉDAILLES DÉFI ${dailyMedals}/${DAILY_MEDALS.length}`;
+    const dailyHint = `DÉFI N°${this.dailyPlan.number} · ${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · MEILLEUR DU JOUR : ${dailyDone ? `${dailyBest.score} PTS` : 'AUCUN'} · SÉRIE : ${dailyStreak} JOUR${dailyStreak > 1 ? 'S' : ''} · MÉDAILLES DÉFI ${dailyMedals}/${DAILY_MEDALS.length} · MUTATEURS SANS EFFET`;
+    // Mutateurs : multiplicateur de score combiné (niveau et Rush), sélection mémorisée.
+    const mutMul = mutatorMultiplier(this.mutators, false);
+    const mutMulRush = mutatorMultiplier(this.mutators, true);
+    const mutNames = mutatorShortList(this.mutators);
+    // Épreuves : 3 défis à part, réussite et écran de fin dédiés.
+    const trialsDone = trialsDoneCount(this.trials);
+    const trialLevel = levels[0]?.index ?? 0;
+    const trialPickInfo = this.trialPick ? trialDef(this.trialPick) : null;
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu${allSecrets ? ' gold' : ''}${ngOn ? ' ngplus' : ''}">
         <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
@@ -677,7 +729,7 @@ export class Game {
         <div class="arm-pick rush-pick">
           <span class="arm-pick-label">APRÈS LA FIN</span>
           <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
-          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)${ngOn ? ' · NG+ APPLIQUÉ' : ''}</span>
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · ${this.mutators.includes('forced') ? 'ARME IMPOSÉE : REVOLVER VERROUILLÉ' : 'CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)}` : ''}</span>
         </div>
         ${
           this.rushBest.runs.length > 0
@@ -686,7 +738,7 @@ export class Game {
           ${this.rushBest.runs
             .map(
               (r, i) =>
-                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · PALIER ${r.tier} · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}</span></div>`,
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · PALIER ${r.tier} · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}${r.mut && r.mut > 1 ? ` · MUT ×${mulTxt(r.mut)}` : ''}</span></div>`,
             )
             .join('')}
         </div>`
@@ -725,7 +777,7 @@ export class Game {
           <span class="arm-pick-label">MUSÉE &amp; ENTRAÎNEMENT</span>
           <button class="arm-chip museum-chip" data-ready-museum>◆ MUSÉE — ${mstat.pct} % COMPLET</button>
           <button class="arm-chip training-chip" data-ready-training>◎ SALLE D’ENTRAÎNEMENT</button>
-          <span class="arm-pick-hint">BOSS VAINCUS ${mstat.defeated}/${LEVEL_COUNT} · CRÂNES ${secretsFound}/${secretTotal} · MÉDAILLES ${mstat.medals}/${mstat.medalMax} · CIBLES MOBILES SANS SCORE</span>
+          <span class="arm-pick-hint">BOSS VAINCUS ${mstat.defeated}/${LEVEL_COUNT} · CRÂNES ${secretsFound}/${secretTotal} · MÉDAILLES ${mstat.medals}/${mstat.medalMax} · CIBLES MOBILES SANS SCORE · MUTATEURS IGNORÉS</span>
         </div>
         <div class="arm-pick ready-arms">
           <span class="arm-pick-label">BRAS DE DÉPART</span>
@@ -736,6 +788,28 @@ export class Game {
             )
             .join('')}
           <span class="arm-pick-hint">EN JEU : 7 / 8 / 9 OU BOUTON « CHANGER »</span>
+        </div>
+        <div class="arm-pick mut-pick">
+          <span class="arm-pick-label">MUTATEURS DE DIFFICULTÉ</span>
+          ${MUTATORS.map((m) => {
+            const on = this.mutators.includes(m.id);
+            return `<button class="arm-chip mut-chip${on ? ' active' : ''}" data-ready-mutator="${m.id}" title="${m.desc}">${m.name} ×${mulTxt(m.mult)}</button>`;
+          }).join('')}
+          ${this.mutators.length > 0 ? '<button class="arm-chip mut-clear" data-ready-mutator-clear>EFFACER</button>' : ''}
+          <span class="arm-pick-hint" data-mut-total>MULTIPLICATEUR DE SCORE : <b>×${mulTxt(mutMul)}</b>${mutMulRush !== mutMul ? ` · RUSH ×${mulTxt(mutMulRush)}` : ''} · ${mutNames || 'AUCUN MUTATEUR'} · COMBINABLES · MÉMORISÉS${this.mutators.includes('onelife') ? ' · UNE SEULE VIE SANS EFFET EN RUSH' : ''}</span>
+        </div>
+        <div class="arm-pick trial-pick">
+          <span class="arm-pick-label">ÉPREUVE — 3 DÉFIS À PART</span>
+          ${TRIALS.map((t) => {
+            const done = this.trials.done[t.id];
+            return `<button class="arm-chip trial-chip${this.trialPick === t.id ? ' active' : ''}${done ? ' done' : ''}" data-ready-trial="${t.id}" title="${t.desc}">${t.icon} ${t.name}${done ? ' ✓' : ''}</button>`;
+          }).join('')}
+          <button class="arm-chip trial-go${trialPickInfo ? '' : ' off'}" data-ready-trial-go${trialPickInfo ? '' : ' disabled'}>▶ LANCER${trialPickInfo ? ` ${trialPickInfo.short} SUR ${LEVELS[trialLevel]?.code ?? '1-01'}` : ''}</button>
+          <span class="arm-pick-hint">${
+            trialPickInfo
+              ? `${trialPickInfo.desc}${trialPickInfo.id === 'speed' ? ` Temps cible ${fmtTime(trialTargetTime(trialLevel))}.` : ''} Clique un niveau pour lancer l’épreuve, ou ▶ pour ${LEVELS[trialLevel]?.code ?? '1-01'}.`
+              : 'Choisis une épreuve puis un niveau (ou ▶) : sans être touché, contre la montre, corps à corps uniquement. Chaque épreuve a sa réussite et son écran de fin, sans toucher aux records de niveau.'
+          } MUTATEURS IGNORÉS PENDANT L’ÉPREUVE (SCORE ×1). RÉUSSITES ${trialsDone}/${TRIALS.length}.</span>
         </div>
         <div class="bestiaire">
           <div class="best-row">
@@ -764,6 +838,7 @@ export class Game {
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
           Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin.<br>
           Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-5, 0, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
+          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau ou le Boss Rush : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
@@ -778,7 +853,41 @@ export class Game {
       });
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-act="start"]').forEach((el) => {
-      el.addEventListener('click', () => this.begin(Number(el.dataset.level ?? 0)));
+      el.addEventListener('click', () => this.begin(Number(el.dataset.level ?? 0), this.trialPick));
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-mutator]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.readyMutator as MutatorId;
+        if (!MUTATORS.some((m) => m.id === id)) return;
+        this.mutators = this.mutators.includes(id) ? this.mutators.filter((x) => x !== id) : [...this.mutators, id];
+        saveMutators(this.mutators);
+        this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+        this.renderReady();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-mutator-clear]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.mutators = [];
+        saveMutators(this.mutators);
+        this.audio.play('click', { volume: 0.8, pitch: 0.8 });
+        this.renderReady();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-trial]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.readyTrial as TrialId;
+        if (!TRIALS.some((t) => t.id === id)) return;
+        this.trialPick = this.trialPick === id ? null : id;
+        this.audio.play('click', { volume: 0.8, pitch: 1.25 });
+        this.renderReady();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-trial-go]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (!this.trialPick) return;
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.begin(trialLevel, this.trialPick);
+      });
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-arm]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -869,7 +978,8 @@ export class Game {
         cleared++;
         if (rec.grade === 'S' || rec.grade === 'P') top++;
         if (rec.grade === 'P') perfect++;
-        if (bestTime === 0 || rec.time < bestTime) bestTime = rec.time;
+        const chrono = rec.bestTime && rec.bestTime > 0 ? Math.min(rec.time, rec.bestTime) : rec.time;
+        if (bestTime === 0 || chrono < bestTime) bestTime = chrono;
       }
       if (this.ngProgress[String(l.index)]) ngCleared++;
     }
@@ -955,13 +1065,34 @@ export class Game {
       .join('');
     const recCell = (r: { grade: string; time: number } | undefined): string =>
       r ? `<b class="mus-grade mus-grade-${r.grade}">${r.grade}</b> ${fmtTime(r.time)}` : '<span class="mus-none">—</span>';
+    const chronoCell = (r: { grade: string; time: number; bestTime?: number } | undefined): string => {
+      if (!r) return '<span class="mus-none">—</span>';
+      const t = r.bestTime && r.bestTime > 0 ? Math.min(r.time, r.bestTime) : r.time;
+      return `<b class="mus-chrono">${fmtTime(t)}</b>`;
+    };
     const recRows = levels
       .map((l) => {
         const n = this.progress[String(l.index)];
         const ng = this.ngProgress[String(l.index)];
-        return `<tr><td><span class="mus-code">${l.code}</span> ${l.name}</td><td>${recCell(n)}</td><td>${recCell(ng)}</td><td>${n ? n.clears : 0}</td></tr>`;
+        return `<tr><td><span class="mus-code">${l.code}</span> ${l.name}</td><td>${chronoCell(n)}</td><td>${recCell(n)}</td><td>${recCell(ng)}</td><td>${n ? n.clears : 0}</td></tr>`;
       })
       .join('');
+    // Épreuves : 3 défis à part, affichés hors critères de complétion du musée.
+    const trialsDone = trialsDoneCount(this.trials);
+    const speedBests = Object.values(this.trials.best.speed);
+    const speedBestTxt = speedBests.length > 0 ? fmtTime(Math.min(...speedBests)) : '—';
+    const trialsHtml = `
+      <div class="mus-trials">
+        <span class="rush-board-title">ÉPREUVES — 3 DÉFIS À PART · RÉUSSITES ${trialsDone}/${TRIALS.length}</span>
+        <div class="mus-trial-grid">
+          ${TRIALS.map((t) => {
+            const done = this.trials.done[t.id];
+            const wins = this.trials.wins[t.id];
+            const extra = t.id === 'speed' ? ` · MEILLEUR ${speedBestTxt}` : '';
+            return `<div class="mus-trial${done ? ' done' : ''}"><span class="mus-trial-mark">${done ? '✓' : '✗'}</span><b>${t.icon} ${t.name}</b><em>${done ? `RÉUSSIE · ${wins} VICTOIRE${wins > 1 ? 'S' : ''}${extra}` : `PAS ENCORE RÉUSSIE · ${t.desc}`}</em></div>`;
+          }).join('')}
+        </div>
+      </div>`;
     const bossCards = levels
       .map((l) => {
         const def = bossForLevel(l.index);
@@ -1026,6 +1157,7 @@ export class Game {
         <div class="mus-stat"><span>MEILLEUR TEMPS</span><b>${stats.bestTime > 0 ? fmtTime(stats.bestTime) : '—'}</b></div>
         <div class="mus-stat"><span>ENNEMIS TUÉS</span><b>${stats.kills}</b></div>
         <div class="mus-stat"><span>MORTS</span><b>${stats.deaths}</b></div>
+        <div class="mus-stat"><span>ÉPREUVES RÉUSSIES</span><b>${trialsDone}/${TRIALS.length}</b></div>
       </div>
       <div class="mus-medals">
         <div class="medal-group">
@@ -1062,10 +1194,11 @@ export class Game {
       <div class="mus-records">
         <span class="rush-board-title">RECORDS ET TEMPS — CHAPITRE ${ch + 1}</span>
         <table class="stats-table mus-table">
-          <tr><td>NIVEAU</td><td>RECORD</td><td>NOUVEAU JEU +</td><td>PARTIES</td></tr>
+          <tr><td>NIVEAU</td><td>MEILLEUR TEMPS</td><td>RECORD</td><td>NOUVEAU JEU +</td><td>PARTIES</td></tr>
           ${recRows}
         </table>
       </div>
+      ${trialsHtml}
       <div class="menu-actions">
         <button class="btn${stats.complete ? ' btn-primary' : ''}" data-museum-view="completion">${stats.complete ? '★ ÉCRAN DE COMPLÉTION — 100 %' : '◆ ÉCRAN DE COMPLÉTION'}</button>
         <button class="btn btn-ghost" data-museum-close>RETOUR AU MENU</button>
@@ -1323,9 +1456,17 @@ export class Game {
     this.training = false;
     this.weapons.freeMode = false;
     this.hud.setTraining(false);
+    // Mutateurs, épreuve et verrou d'arme : chaque run repart neutre, les appelants appliquent ensuite leur mode.
+    this.enemies.setMutators(null);
+    this.player.healBlocked = false;
+    this.runMutators = [];
+    this.mutMult = 1;
+    this.trial = null;
+    this.trialHits = 0;
+    this.weapons.lockFamily(null);
   }
 
-  private begin(level = 0): void {
+  private begin(level = 0, trial: TrialId | null = null): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
     const info = LEVELS[level] ?? LEVELS[0]!;
     // Un niveau normal coupe toujours le Boss Rush et l'entraînement.
@@ -1335,6 +1476,7 @@ export class Game {
     this.rush.ending = false;
     this.currentLevel = level;
     this.readyChapter = info.chapter;
+    this.trialPick = null;
     this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
     this.audio.init();
     this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
@@ -1349,17 +1491,63 @@ export class Game {
     this.nextFrenzyAt = 18 + Math.random() * 10;
     this.objective = info.objective;
     this.resetRunCommon();
-    this.enemies.setNgPlus(this.ngActive());
+    // Épreuve : défi à part, hors Nouveau Jeu + et hors mutateurs (arme imposée selon l'épreuve).
+    this.trial = trial;
+    this.enemies.setNgPlus(this.ngActive() && !trial);
     this.enemies.setRushTier(1);
+    this.applyRunModifiers(trial ? 'trial' : 'level');
     this.spawnList(spawnsForLevel(level));
     // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
-    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${this.ngActive() ? ' · NOUVEAU JEU +' : ''}`, 3);
+    const modeTag = trial
+      ? ` · ÉPREUVE : ${trialDef(trial).name}`
+      : this.mutMult > 1
+        ? ` · MUTATEURS ×${mulTxt(this.mutMult)}`
+        : this.ngActive()
+          ? ' · NOUVEAU JEU +'
+          : '';
+    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}`, 3);
     // Carton d'introduction du niveau (le niveau 0 a déjà sa citation), avec la disposition de la salle.
     if (level !== 0) {
-      const layoutName = roomLayoutLabel(level);
-      this.hud.dialogue(`${info.code} — ${info.name}`, `${info.subtitle}${layoutName ? ` · ${layoutName}` : ''}`, 1.8);
+      if (trial) {
+        const td = trialDef(trial);
+        const target = trial === 'speed' ? ` · TEMPS CIBLE ${fmtTime(trialTargetTime(level))}` : '';
+        this.hud.dialogue(`ÉPREUVE — ${td.name}`, `${td.desc}${target} · ${info.code} — ${info.name}`, 2.4);
+      } else {
+        const layoutName = roomLayoutLabel(level);
+        this.hud.dialogue(
+          `${info.code} — ${info.name}`,
+          `${info.subtitle}${layoutName ? ` · ${layoutName}` : ''}${this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)}` : ''}`,
+          1.8,
+        );
+      }
     }
+  }
+
+  // Applique les mutateurs (ou les règles de l'épreuve) au run : ennemis, soins, verrou d'arme, multiplicateur de score.
+  private applyRunModifiers(kind: 'level' | 'rush' | 'daily' | 'trial'): void {
+    const ids: MutatorId[] = kind === 'daily' || kind === 'trial' ? [] : this.mutators;
+    this.runMutators = ids.slice();
+    const fast = ids.includes('fast');
+    const enraged = ids.includes('enraged');
+    this.enemies.setMutators(
+      fast || enraged
+        ? {
+            speed: fast ? MUTATOR_EFFECTS.fastSpeed : 1,
+            bossRate: enraged ? MUTATOR_EFFECTS.enragedBossRate : 1,
+            enrageAt: enraged ? MUTATOR_EFFECTS.enragedAt : 0.2,
+          }
+        : null,
+    );
+    this.player.healBlocked = ids.includes('noheal');
+    const lock =
+      kind === 'trial' && this.trial === 'melee'
+        ? ARM_FAMILY
+        : ids.includes('forced')
+          ? MUTATOR_EFFECTS.forcedFamily
+          : null;
+    this.weapons.lockFamily(lock);
+    this.mutMult = mutatorMultiplier(ids, kind === 'rush');
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -1594,9 +1782,10 @@ export class Game {
 
   // Score : ×1,25 en Nouveau Jeu + (les points de style restent inchangés).
   private scoreMul(): number {
-    // Défi du jour : multiplicateur propre au modificateur (ex. ×2) ; sinon ×1,25 en Nouveau Jeu +.
+    // Défi du jour : multiplicateur propre au modificateur (ex. ×2) ; hors épreuve : ×1,25 en Nouveau Jeu + × mutateurs.
     if (this.rush.active && this.rush.daily) return this.rushMods.score;
-    return this.ngActive() ? NG_PLUS.score : 1;
+    if (this.trial) return 1;
+    return (this.ngActive() ? NG_PLUS.score : 1) * this.mutMult;
   }
 
   // Recharge le plan du défi si la date a changé (minuit passé).
@@ -1682,8 +1871,10 @@ export class Game {
       time: this.elapsed,
       deaths: this.deaths,
       kills: this.kills,
-            total: Math.max(this.totalEnemies, this.kills),
+      total: Math.max(this.totalEnemies, this.kills),
       secret: this.secretThisRun,
+      trial: this.trial,
+      hits: this.trialHits,
     };
     // Pendant le compte à rebours, le joueur est intouchable : le niveau est validé.
     this.player.invulnerable = Math.max(this.player.invulnerable, 2.5);
@@ -1694,7 +1885,8 @@ export class Game {
   // Note d'un niveau : temps, éliminations et morts.
   private gradeLevel(level: number, time: number, deaths: number, kills: number, total: number): { grade: string; breakdown: string[] } {
     const slot = level % LEVELS_PER_CHAPTER;
-    const timeGrade = time <= 110 + slot * 10 ? 'S' : time <= 190 + slot * 14 ? 'A' : time <= 300 + slot * 18 ? 'B' : 'C';
+    // Seuil du S = temps cible de l'épreuve « contre la montre » (même formule partagée).
+    const timeGrade = time <= trialTargetTime(level) ? 'S' : time <= 190 + slot * 14 ? 'A' : time <= 300 + slot * 18 ? 'B' : 'C';
     const ratio = total > 0 ? kills / total : 1;
     const killGrade = ratio >= 0.85 ? 'S' : ratio >= 0.65 ? 'A' : ratio >= 0.45 ? 'B' : 'C';
     const deathGrade = deaths === 0 ? 'S' : deaths === 1 ? 'A' : deaths === 2 ? 'B' : 'C';
@@ -1715,9 +1907,14 @@ export class Game {
   private showLevelComplete(): void {
     const pending = this.pendingComplete;
     if (!pending) return;
-    this.pendingComplete = null;
+        this.pendingComplete = null;
     this.levelCompleteTimer = -1;
     const level = pending.level;
+    // Épreuve : écran de fin dédié (réussite ou échec), aucun record de niveau n'est touché.
+    if (pending.trial) {
+      this.showTrialComplete(pending);
+      return;
+    }
     const info = LEVELS[level] ?? LEVELS[0]!;
     const { grade, breakdown } = this.gradeLevel(level, pending.time, pending.deaths, pending.kills, pending.total);
     const secretsBefore = this.secretsFound();
@@ -1803,6 +2000,12 @@ export class Game {
       grade,
       perfect: false,
       breakdown,
+      chrono: {
+        label: ngOn ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : 'MEILLEUR TEMPS SUR CE NIVEAU',
+        best: res.bestTime,
+        record: res.timeRecord,
+      },
+      mut: this.mutMult > 1 ? { mult: this.mutMult, names: mutatorShortList(this.runMutators) } : undefined,
       next: nextExists,
       replay: true,
       menu: true,
@@ -1810,6 +2013,132 @@ export class Game {
       note,
     };
     this.hud.showEnd(data);
+  }
+
+  // Écran de fin d'une épreuve (défi à part) : réussite ou échec, temps, temps cible, coups encaissés,
+  // réussites cumulées et record de l'épreuve. Aucun record de niveau, aucune note, aucun musée de complétion.
+  private showTrialComplete(pending: {
+    level: number;
+    time: number;
+    deaths: number;
+    kills: number;
+    total: number;
+    secret: boolean;
+    trial: TrialId | null;
+    hits: number;
+  }): void {
+    const trialId = pending.trial;
+    if (!trialId) return;
+    const def = trialDef(trialId);
+    const level = pending.level;
+    const info = LEVELS[level] ?? LEVELS[0]!;
+    const target = trialTargetTime(level);
+    const success = trialId === 'untouched' ? pending.hits === 0 : trialId === 'speed' ? pending.time <= target : true;
+    const res = recordTrial(this.trials, trialId, level, pending.time, success);
+    this.trials = res.state;
+    saveTrials(this.trials);
+    this.frenzyTimer = 0;
+    this.updateCareer();
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    this.audio.play(success ? 'goldFanfare' : 'pickup', { volume: 1 });
+    const doneCount = trialsDoneCount(this.trials);
+    const stats: { label: string; value: string }[] = [
+      { label: 'TEMPS', value: fmtTime(pending.time) },
+    ];
+    if (trialId === 'speed') stats.push({ label: 'TEMPS CIBLE', value: fmtTime(target) });
+    stats.push(
+      { label: 'TOUCHES ENCAISSÉES', value: `${pending.hits}` },
+      { label: 'KILLS', value: `${pending.kills} / ${pending.total}` },
+      { label: 'ÉPREUVE', value: success ? 'RÉUSSIE' : 'ÉCHOUÉE' },
+      { label: 'RÉUSSITES', value: `${doneCount}/${TRIALS.length}` },
+    );
+    if (res.best > 0) stats.push({ label: 'MEILLEUR TEMPS ÉPREUVE', value: fmtTime(res.best) });
+    const detailOk =
+      trialId === 'speed'
+        ? `SOUS LES ${fmtTime(target)}`
+        : trialId === 'untouched'
+          ? 'ZÉRO COUP ENCAISSÉ'
+          : 'CORPS À CORPS UNIQUEMENT';
+    const note = success
+      ? res.firstWin
+        ? `ÉPREUVE RÉUSSIE — PREMIÈRE VICTOIRE ENREGISTRÉE (${detailOk}) · ${doneCount}/${TRIALS.length} ÉPREUVES RÉUSSIES.`
+        : `ÉPREUVE RÉUSSIE — ${detailOk}${res.newBest ? ' · NOUVEAU RECORD DE L’ÉPREUVE' : ` · MEILLEUR ${fmtTime(res.best)}`} · ${doneCount}/${TRIALS.length} ÉPREUVES RÉUSSIES.`
+      : trialId === 'untouched'
+        ? `ÉPREUVE ÉCHOUÉE — ${pending.hits} COUP${pending.hits > 1 ? 'S' : ''} ENCAISSÉ${pending.hits > 1 ? 'S' : ''} · TERMINE LE NIVEAU SANS TE FAIRE TOUCHER.`
+        : `ÉPREUVE ÉCHOUÉE — ${fmtTime(pending.time)} AU LIEU DE ${fmtTime(target)} · IL FALLAIT FINIR AVANT LE TEMPS CIBLE.`;
+    const data: EndData = {
+      kicker: `ÉPREUVE — ${def.name} · ${info.code} — ${info.name} · ${success ? 'RÉUSSIE' : 'ÉCHOUÉE'}`,
+      title: success ? 'ÉPREUVE RÉUSSIE.' : 'ÉPREUVE ÉCHOUÉE.',
+      trial: true,
+      time: pending.time,
+      kills: pending.kills,
+      killsTotal: pending.total,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: pending.deaths,
+      points: this.points,
+      grade: success ? '✓' : '✗',
+      perfect: false,
+      breakdown: [],
+      calcNote: `ÉPREUVE À PART — AUCUNE NOTE, AUCUN RECORD DE NIVEAU · RÉUSSITES ${doneCount}/${TRIALS.length}`,
+      stats,
+      note,
+      next: false,
+      replay: true,
+      replayLabel: 'REJOUER L’ÉPREUVE',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
+  }
+
+  // Mutateur « une seule vie » : la mort clôt le niveau sur un écran de fin dédié (aucun respawn).
+  private showOneLifeEnd(): void {
+    if (this.endShown) return;
+    this.endShown = true;
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    this.hud.hideDeath();
+    const info = LEVELS[this.currentLevel] ?? LEVELS[0]!;
+    this.updateCareer();
+    this.audio.play('pickup', { volume: 0.8, pitch: 0.7 });
+    const total = Math.max(this.totalEnemies, this.kills);
+    const data: EndData = {
+      kicker: `UNE SEULE VIE — ${info.code} — ${info.name} · CHUTE`,
+      title: 'LA MORT CLÔT LE NIVEAU.',
+      rush: true,
+      time: this.elapsed,
+      kills: this.kills,
+      killsTotal: total,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: Math.round(this.points),
+      grade: '✗',
+      perfect: false,
+      breakdown: [],
+      calcNote: 'MUTATEUR « UNE SEULE VIE » — AUCUNE SECONDE CHANCE.',
+      stats: [
+        { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'KILLS', value: `${this.kills} / ${total}` },
+        { label: 'POINTS', value: `${Math.round(this.points)}` },
+        { label: 'MULTIPLICATEUR', value: `×${mulTxt(this.mutMult)}` },
+      ],
+      note: 'Une seule vie : la moindre chute met fin au niveau. Relance le niveau pour retenter le coup.',
+      next: false,
+      replay: true,
+      replayLabel: 'RECOMMENCER',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
   }
 
   private onBarrel(pos: THREE.Vector3): void {
@@ -1840,6 +2169,17 @@ export class Game {
   private onPlayerDamage(amount: number, _from: THREE.Vector3 | null): void {
     this.style.damagePenalty();
     void amount;
+    // Épreuve « sans être touché » : le moindre coup encaissé compromet la réussite.
+    if (this.trial) {
+      this.trialHits++;
+      if (this.trial === 'untouched') {
+        this.hud.toast(
+          this.trialHits === 1 ? 'ÉPREUVE COMPROMISE — COUP ENCAISSÉ' : `ÉPREUVE COMPROMISE — ${this.trialHits} COUPS ENCAISSÉS`,
+          2.2,
+        );
+        this.audio.play('click', { volume: 0.6, pitch: 0.5 });
+      }
+    }
   }
 
   private onPlayerHeal(amount: number): void {
@@ -2194,10 +2534,17 @@ export class Game {
     this.rush.daily = false;
     this.enemies.setNgPlus(this.ngActive());
     this.enemies.setRushTier(1);
+    // Mutateurs choisis dans le menu : appliqués au Rush (multiplicateur de score et effets réels).
+    this.applyRunModifiers('rush');
     // Record avant le run : sert à annoncer un « NOUVEAU RECORD » à la fin, même si le score
     // a déjà été sauvegardé à chaque boss vaincu.
     this.rush.startBest = this.rushBest.score;
-    this.hud.dialogue('BOSS RUSH', 'PALIER TOUTES LES 3 VICTOIRES · CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)', 2.4);
+    const rushTip = this.runMutators.includes('forced')
+      ? 'ARME IMPOSÉE : REVOLVER VERROUILLÉ · BRAS LIBRE (F)'
+      : 'CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)';
+    const mutHint =
+      this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${mutatorShortList(this.runMutators)})` : '';
+    this.hud.dialogue('BOSS RUSH', `PALIER TOUTES LES 3 VICTOIRES · ${rushTip}${mutHint}`, 2.6);
     this.spawnRushBoss();
   }
 
@@ -2213,9 +2560,10 @@ export class Game {
     this.rushMods = this.dailyPlan.mod;
     this.rush.daily = true;
     this.rush.startBest = 0;
-    // Défi du jour : toujours hors NG+ (le multiplicateur de score vient du modificateur).
+    // Défi du jour : toujours hors NG+ et hors mutateurs (le multiplicateur de score vient du modificateur).
     this.enemies.setNgPlus(false);
     this.enemies.setRushTier(1, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
+    this.applyRunModifiers('daily');
     this.hud.dialogue(`DÉFI DU JOUR N°${this.dailyPlan.number}`, `${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)`, 2.6);
     this.spawnRushBoss();
   }
@@ -2298,7 +2646,8 @@ export class Game {
     this.style.add(250);
     const bonus = 1500 * tier + 500;
     this.awardPoints(bonus);
-    const heal = Math.round(40 * this.rushMods.heal);
+    // Mutateur « pas de soin » : le soin du boss vaincu est coupé (et annoncé « SANS SOIN »).
+    const heal = this.player.healBlocked ? 0 : Math.round(40 * this.rushMods.heal);
     if (heal > 0) this.player.heal(heal);
     this.enemies.clearProjectiles();
     const boss = this.enemies.list.find((e) => e.boss);
@@ -2415,7 +2764,15 @@ export class Game {
     this.saveRushScore();
     const improved = score > this.rush.startBest && score > 0;
     // Classement local : le run (s'il a vaincu au moins un boss) rejoint le top 5 global et le top 3 de son palier.
-    const run: RushRun = { score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed, ng: this.ngActive(), date: Date.now() };
+    const run: RushRun = {
+      score,
+      bosses: this.rush.bosses,
+      tier: this.rush.tier,
+      time: this.elapsed,
+      ng: this.ngActive(),
+      date: Date.now(),
+      mut: this.mutMult > 1 ? this.mutMult : undefined,
+    };
     const rank = rushRunRank(this.rushBest.runs, run);
     const tierRank = tierRunRank(this.rushBest.tierBest, run);
     const fresh = this.rush.newMedals.slice();
@@ -2427,7 +2784,7 @@ export class Game {
     }
     const best = this.rushBest;
     this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
-    const ngTag = this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25, ANNEAUX DOUBLE COURONNE)' : '';
+    const ngTag = `${this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25, ANNEAUX DOUBLE COURONNE)' : ''}${this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${mutatorShortList(this.runMutators)})` : ''}`;
     const medalNote =
       fresh.length > 0
         ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => RUSH_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}`
@@ -2462,6 +2819,7 @@ export class Game {
         { label: 'BOSS VAINCUS', value: `${this.rush.bosses}` },
         { label: 'PALIER ATTEINT', value: `${this.rush.tier}` },
         { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'MULTIPLICATEUR', value: `×${mulTxt(this.mutMult)}` },
         { label: 'RECORD', value: `${best.score}` },
         { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} GÉNÉRAL · #${tierRank} PALIER` : '—' },
       ],
@@ -2886,6 +3244,11 @@ export class Game {
       this.showRushEnd();
       return;
     }
+    // Mutateur « une seule vie » (hors épreuve) : la mort clôt le niveau, sans respawn.
+    if (this.runMutators.includes('onelife')) {
+      this.showOneLifeEnd();
+      return;
+    }
     // Pas de verrou : on réapparaît du bon côté des portes fermées.
     const pos = this.checkpointPos.clone();
     let yaw = this.checkpointYaw;
@@ -2916,6 +3279,7 @@ export class Game {
     const wasRush = this.rush.active;
     const wasDaily = this.rush.daily;
     const wasTraining = this.training;
+    const wasTrial = this.trial;
     this.training = false;
     this.weapons.freeMode = false;
     this.hud.setTraining(false);
@@ -2924,6 +3288,15 @@ export class Game {
     this.rush.between = -1;
     this.rush.ending = false;
     this.enemies.setRushTier(1);
+    // Retour au menu : mutateurs et épreuve en cours retombent (la sélection des mutateurs reste mémorisée).
+    this.enemies.setMutators(null);
+    this.player.healBlocked = false;
+    this.runMutators = [];
+    this.mutMult = 1;
+    this.trial = null;
+    this.trialHits = 0;
+    this.trialPick = null;
+    this.weapons.lockFamily(null);
     this.levelCompleteTimer = -1;
     this.pendingComplete = null;
     this.frenzyTimer = 0;
@@ -2958,6 +3331,8 @@ export class Game {
     this.hud.toast(
       wasTraining
         ? 'ENTRAÎNEMENT TERMINÉ — CHOISIS UN MODE'
+        : wasTrial
+        ? `ÉPREUVE TERMINÉE — RÉUSSITES ${trialsDoneCount(this.trials)}/${TRIALS.length} · CHOISIS UN DÉFI`
         : wasRush
         ? wasDaily
           ? 'DÉFI DU JOUR TERMINÉ — RETROUVE TON SCORE DANS LE MENU'
@@ -3026,10 +3401,27 @@ export class Game {
     if (this.hud.isPaused() && this.state !== 'paused') this.hud.setPaused(false);
   }
 
+  // Bandeau du HUD pendant une épreuve : état de la contrainte en cours.
+  private trialHudLine(): string | undefined {
+    if (!this.trial || this.training) return undefined;
+    if (this.trial === 'untouched') {
+      const hits = this.trialHits;
+      return `◆ ÉPREUVE — SANS ÊTRE TOUCHÉ · ${hits === 0 ? 'INTACT' : `${hits} COUP${hits > 1 ? 'S' : ''} ENCAISSÉ${hits > 1 ? 'S' : ''}`} · SCORE ×1`;
+    }
+    if (this.trial === 'speed') {
+      const target = trialTargetTime(this.currentLevel);
+      return `◆ ÉPREUVE — CONTRE LA MONTRE · CIBLE ${fmtTime(target)} · ${this.elapsed <= target ? 'DANS LES TEMPS' : 'HORS DÉLAI'}`;
+    }
+    return '◆ ÉPREUVE — CORPS À CORPS · BRAS UNIQUEMENT · SCORE ×1';
+  }
+
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
     // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
-    const ngShown = this.ngActive() && !this.training && !(this.rush.active && this.rush.daily);
+    const ngShown = this.ngActive() && !this.training && !this.trial && !(this.rush.active && this.rush.daily);
+    // Épreuve en cours : bandeau dédié (coups encaissés, temps cible ou arme imposée).
+    const trialLine = this.trialHudLine();
+    const mutShown = this.mutMult > 1 && this.runMutators.length > 0 && !this.training;
     return {
       health: this.player.health,
       maxHealth: this.player.maxHealth,
@@ -3049,11 +3441,14 @@ export class Game {
       ngLabel: ngShown ? `◆ NOUVEAU JEU + · SCORE ×${mulTxt(NG_PLUS.score)}` : undefined,
       rush: this.training
         ? '◆ SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE'
+        : trialLine
+        ? trialLine
         : this.rush.active
         ? this.rush.daily
           ? `◆ DÉFI DU JOUR — BOSS ${this.rush.index + 1}/${DAILY_BOSS_COUNT} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
-          : `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
+          : `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
         : undefined,
+      mutLabel: mutShown ? `◆ MUTATEURS (${this.runMutators.length}) · SCORE ×${mulTxt(this.mutMult)}` : undefined,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -3079,6 +3474,22 @@ export class Game {
 
   // ------------------------------------------------------------------- fin
   private showEnd(): void {
+    // Épreuve jouée sur le Prélude (fin par le boss) : écran de fin d'épreuve dédié.
+    if (this.trial) {
+      if (this.endShown) return;
+      this.endShown = true;
+      this.showTrialComplete({
+        level: 0,
+        time: this.elapsed,
+        deaths: this.deaths,
+        kills: this.kills,
+        total: Math.max(this.totalEnemies, this.kills),
+        secret: this.secretThisRun,
+        trial: this.trial,
+        hits: this.trialHits,
+      });
+      return;
+    }
     if (this.endShown) return;
     this.endShown = true;
     this.state = 'end';
@@ -3128,6 +3539,12 @@ export class Game {
         `STYLE ${RANKS[this.style.maxRankIndex]} → ${styleGrade}`,
         `MORTS ${this.deaths} → ${deathGrade}`,
       ],
+      chrono: {
+        label: ngOnEnd ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : 'MEILLEUR TEMPS SUR CE NIVEAU',
+        best: endRes.bestTime,
+        record: endRes.timeRecord,
+      },
+      mut: this.mutMult > 1 ? { mult: this.mutMult, names: mutatorShortList(this.runMutators) } : undefined,
     };
     this.hud.showEnd(data);
     this.hud.setPaused(false);
