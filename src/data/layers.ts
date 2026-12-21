@@ -14,6 +14,8 @@ export const layers: Layer[] = [
     enemies: ['Filth', 'Husks', 'Cerberus', 'Swordsmachine'],
     boss: 'Swordsmachine · Cerberus (0-5)',
     bossImage: 'img/boss-swordsmachine.webp',
+    icon: 'img/layers/prelude.webp',
+    iconCredit: 'Swordsmachine',
     color: '#9aa0a6',
     depth: '− 0 m',
     summary:
@@ -43,6 +45,8 @@ export const layers: Layer[] = [
     enemies: ['Filth', 'Strays', 'Schisms', 'Cerberus', 'V2'],
     boss: 'V2',
     bossImage: 'img/boss-v2.webp',
+    icon: 'img/layers/limbo.webp',
+    iconCredit: 'V2',
     color: '#8fbf9f',
     depth: '− 1 200 m',
     summary:
@@ -72,6 +76,8 @@ export const layers: Layer[] = [
     enemies: ['Husks', 'Strays', 'Streetcleaners', 'Malicious Faces', 'Cerberus'],
     boss: 'La Dépouille du Roi Minos',
     bossImage: 'img/boss-minos.webp',
+    icon: 'img/layers/lust.webp',
+    iconCredit: 'Minos',
     color: '#9b6bff',
     depth: '− 2 400 m',
     summary:
@@ -101,6 +107,8 @@ export const layers: Layer[] = [
     enemies: ['Filth', 'Husks', 'Schisms', 'Cerberus', 'Flesh Prison'],
     boss: 'Gabriel',
     bossImage: 'img/boss-gabriel.webp',
+    icon: 'img/layers/gluttony.webp',
+    iconCredit: 'Cerberus',
     color: '#c1121f',
     depth: '− 3 600 m',
     summary:
@@ -130,6 +138,8 @@ export const layers: Layer[] = [
     enemies: ['Husks', 'Sisyphean Insurrectionists', 'Strays', 'Virtues', 'V2'],
     boss: 'V2 (second duel)',
     bossImage: 'img/boss-v2.webp',
+    icon: 'img/layers/greed.webp',
+    iconCredit: 'Sisyphus',
     color: '#d9a621',
     depth: '− 4 800 m',
     summary:
@@ -159,6 +169,8 @@ export const layers: Layer[] = [
     enemies: ['Husks', 'Ferrymen', 'Strays', 'Virtues', 'Sentries', 'Leviathan'],
     boss: 'Leviathan',
     bossImage: 'img/boss-leviathan.webp',
+    icon: 'img/layers/wrath.webp',
+    iconCredit: 'Leviathan',
     color: '#4f86c6',
     depth: '− 6 000 m',
     summary:
@@ -188,6 +200,8 @@ export const layers: Layer[] = [
     enemies: ['Virtues', 'Powers', 'Providence', 'Husks', 'Strays'],
     boss: 'Gabriel (second duel)',
     bossImage: 'img/boss-gabriel.webp',
+    icon: 'img/layers/heresy.webp',
+    iconCredit: 'Gabriel',
     color: '#d8d3ca',
     depth: '− 7 200 m',
     summary:
@@ -217,6 +231,8 @@ export const layers: Layer[] = [
     enemies: ['Soldats', 'Sentries', 'Mannequins', 'Streetcleaners', 'Idols', 'Earthmover'],
     boss: '1000-THR « Earthmover »',
     bossImage: 'img/boss-earthmover.webp',
+    icon: 'img/layers/violence.webp',
+    iconCredit: 'Earthmover',
     color: '#8a8a8a',
     depth: '− 8 400 m',
     summary:
@@ -245,6 +261,8 @@ export const layers: Layer[] = [
     levels: ['8-1: HURTBREAK WONDERLAND', '8-2: THROUGH THE MIRROR', '8-3: DISINTEGRATION LOOP', '8-4: FINAL FLIGHT'],
     enemies: ['Mannequins', 'Soldats', 'Providences', 'Powers', 'Mirror Reaper'],
     boss: 'Geryon, Watcher of the Skies (8-4) · Mirror Reaper (8-2)',
+    icon: 'img/layers/fraud.webp',
+    iconCredit: 'Geryon',
     color: '#d05a7a',
     depth: '− 9 600 m',
     summary:

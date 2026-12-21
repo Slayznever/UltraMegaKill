@@ -2573,7 +2573,7 @@ kbd {
   --layer-color: var(--red);
   position: relative;
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 58px 44px minmax(0, 1fr) auto 16px;
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -2784,7 +2784,7 @@ kbd {
 
 .sim-stats {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   margin: 0 0 14px;
   border: 1px solid rgba(240, 189, 69, 0.32);
@@ -3095,9 +3095,6 @@ kbd {
 /* ---------- responsive ---------- */
 
 @media (max-width: 1000px) {
-  .sim-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .sim-chapters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3120,27 +3117,33 @@ kbd {
     width: 100%;
   }
   .dmap__band {
-    grid-template-columns: 42px minmax(0, 1fr) auto 14px;
-    gap: 9px;
+    grid-template-columns: 40px 32px minmax(0, 1fr) auto;
+    gap: 8px;
     min-height: 46px;
-    padding: 8px 10px;
+    padding: 7px 9px;
+  }
+  .dmap__go {
+    display: none;
   }
   .dmap__num {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
   }
   .dmap__num.is-word {
     font-size: 7.5px;
     letter-spacing: 0.1em;
   }
   .dmap__name {
-    font-size: 1rem;
+    font-size: 0.98rem;
   }
   .dmap__name em {
     font-size: 7.5px;
     letter-spacing: 0.1em;
   }
   .dmap__depth {
-    font-size: 8px;
+    font-size: 7.5px;
+  }
+  .sim-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sim-abyss__list {
     grid-template-columns: 1fr;
@@ -3157,9 +3160,6 @@ kbd {
   .to-top {
     right: 12px;
     bottom: 12px;
-  }
-  .sim-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sim-abyss__list li {
     grid-template-columns: 38px minmax(0, 1fr);
@@ -3178,5 +3178,180 @@ kbd {
   }
   .play-bridge a {
     white-space: normal;
+  }
+}
+
+/* =========================================================
+   VAGUE 11 — médaillons de la carte, état du simulateur, partage
+   ========================================================= */
+
+/* ---------- médaillons peints de la carte de la descente ---------- */
+
+.dmap__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--layer-color) 62%, transparent);
+  border-radius: 2px;
+  background: #0e0b09;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.dmap__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1) brightness(1.05) contrast(1.04);
+  transition: transform 0.3s var(--ease), filter 0.3s ease;
+}
+
+.dmap__band:hover .dmap__icon img,
+.dmap__band:focus-visible .dmap__icon img {
+  transform: scale(1.08);
+  filter: saturate(1.06) brightness(1.12) contrast(1.06);
+}
+
+.dmap__icon--soon {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--layer-color);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--layer-color) 55%, transparent);
+  background: repeating-linear-gradient(135deg, rgba(143, 191, 216, 0.09) 0 4px, transparent 4px 8px), #0e1114;
+}
+
+/* ---------- état du simulateur (synchronisé avec le jeu maison) ---------- */
+
+.sim-state {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 clamp(28px, 3.6vw, 42px);
+  padding: 0;
+  list-style: none;
+}
+
+.sim-state__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 15px 15px;
+  border: 1px solid rgba(247, 242, 232, 0.14);
+  border-top: 2px solid rgba(240, 189, 69, 0.75);
+  background: linear-gradient(170deg, rgba(240, 189, 69, 0.08), rgba(20, 17, 14, 0.6) 58%);
+}
+
+.sim-state__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sim-state__idx {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.sim-state__item h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  color: var(--bone);
+}
+
+.sim-state__item p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--bone-dim);
+}
+
+/* ---------- partage d'une section ---------- */
+
+.share-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  border: 1px solid rgba(247, 242, 232, 0.2);
+  background: rgba(247, 242, 232, 0.035);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.share-btn__glyph {
+  color: var(--gold);
+}
+
+.share-btn:hover,
+.share-btn:focus-visible {
+  color: var(--bone);
+  border-color: rgba(240, 189, 69, 0.7);
+  background: rgba(240, 189, 69, 0.1);
+}
+
+.share-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.share-btn.is-copied {
+  color: #17130f;
+  border-color: #f0bd45;
+  background: #f0bd45;
+}
+
+.share-btn.is-copied .share-btn__glyph {
+  color: #17130f;
+}
+
+/* ---------- responsive et impression ---------- */
+
+@media (max-width: 1000px) {
+  .sim-state {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dmap__icon {
+    width: 32px;
+    height: 32px;
+  }
+  .dmap__icon--soon {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 620px) {
+  .sim-state {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .share-btn {
+    padding: 0 9px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media print {
+  .share-btn {
+    display: none !important;
   }
 }

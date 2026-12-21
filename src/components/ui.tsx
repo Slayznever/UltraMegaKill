@@ -25,6 +25,53 @@ export function Spoiler({ children }: { children: ReactNode }) {
   );
 }
 
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }
+}
+
+/** Copied state with a reset timer, cleared when `key` changes or the component unmounts. */
+function useCopy(key: string, ms: number) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => {
+    setCopied(false);
+    return () => window.clearTimeout(timer.current);
+  }, [key]);
+  const copy = async (text: string) => {
+    await copyText(text);
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), ms);
+  };
+  return { copied, copy };
+}
+
+function ShareSection({ id }: { id: string }) {
+  const { copied, copy } = useCopy(id, 1800);
+  return (
+    <button
+      type="button"
+      className={`share-btn${copied ? ' is-copied' : ''}`}
+      onClick={() => copy(`${window.location.origin}${window.location.pathname}${window.location.search}#${id}`)}
+      title="Copier le lien vers cette section"
+    >
+      <span className="share-btn__glyph" aria-hidden="true">
+        {copied ? '✓' : '#'}
+      </span>
+      <span aria-live="polite">{copied ? 'LIEN COPIÉ' : 'PARTAGER'}</span>
+    </button>
+  );
+}
+
 export function SectionHead({
   id,
   kicker,
@@ -43,6 +90,7 @@ export function SectionHead({
       <div className="section-head__meta">
         <span className="kicker">{kicker}</span>
         {tag ? <Tag value={tag} /> : null}
+        <ShareSection id={id} />
       </div>
       <h2 id={`${id}-title`}>{title}</h2>
       <p>{intro}</p>
@@ -105,59 +153,23 @@ export function FlipCard({
 }
 
 export function CopyQuote({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef(0);
-  useEffect(() => {
-    setCopied(false);
-    return () => window.clearTimeout(timer.current);
-  }, [text]);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
-    }
-    setCopied(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 1600);
-  };
+  const { copied, copy } = useCopy(text, 1600);
   return (
-    <button type="button" className="copy-btn" onClick={copy} aria-live="polite">
+    <button type="button" className="copy-btn" onClick={() => copy(text)} aria-live="polite">
       {copied ? 'COPIÉ' : 'COPIER'}
     </button>
   );
 }
 
 export function CopyLink({ hash, className = 'btn btn--ghost btn--sm' }: { hash: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef(0);
-  useEffect(() => {
-    setCopied(false);
-    return () => window.clearTimeout(timer.current);
-  }, [hash]);
-  const copy = async () => {
-    const url = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = url;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
-    }
-    setCopied(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 1800);
-  };
+  const { copied, copy } = useCopy(hash, 1800);
   return (
-    <button type="button" className={className} onClick={copy} aria-live="polite">
+    <button
+      type="button"
+      className={className}
+      onClick={() => copy(`${window.location.origin}${window.location.pathname}${window.location.search}${hash}`)}
+      aria-live="polite"
+    >
       {copied ? 'LIEN COPIÉ ✓' : 'COPIER LE LIEN'}
     </button>
   );

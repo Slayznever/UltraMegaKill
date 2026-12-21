@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { abyssLevels, simAdds, simBorrows, simCanon, simCanonLinks, simChapters, simStats } from '../data/simulator';
+import { abyssLevels, simAdds, simBorrows, simCanon, simCanonLinks, simChapters, simStats, simUpdates } from '../data/simulator';
 import { audio } from '../lib/audio';
-import { SectionHead } from './ui';
+import { SectionHead, Tag } from './ui';
 
 export function SimulatorSection() {
   return (
@@ -39,6 +39,25 @@ export function SimulatorSection() {
           les encarts « SIMULATEUR WEB » de l&apos;Arsenal décrivent le jeu maison, et ils le signalent.
         </p>
       </div>
+
+      <h3 className="subhead">
+        <span>L&apos;ÉTAT DU MODULE</span>
+        <span className="subhead__note">DERNIÈRES MISES À JOUR</span>
+      </h3>
+      <ol className="sim-state">
+        {simUpdates.map((update, index) => (
+          <li key={update.name} className="sim-state__item">
+            <div className="sim-state__top">
+              <Tag value={update.state} />
+              <span className="sim-state__idx" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+            </div>
+            <h4>{update.name}</h4>
+            <p>{update.detail}</p>
+          </li>
+        ))}
+      </ol>
 
       <h3 className="subhead">
         <span>QUATRE CHAPITRES, QUARANTE NIVEAUX</span>

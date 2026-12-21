@@ -21,7 +21,43 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: '40' },
   { label: 'CRÂNES D’OR', value: '37' },
   { label: 'TYPES D’ENNEMIS', value: '9' },
-  { label: 'NOUVEAU JEU +', value: 'APRÈS 40 / 40' },
+  { label: 'DISPOSITIONS DE SALLE', value: '4' },
+  { label: 'MOTIFS DE PHASE 2', value: '7' },
+  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH' },
+];
+
+export interface SimUpdate {
+  state: 'FAIT' | 'À VENIR';
+  name: string;
+  detail: string;
+}
+
+/** What the home game gained in its latest update, and what it announced next. */
+export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'SALLES VARIÉES',
+    detail:
+      "Chaque zone générée prend l'une de quatre dispositions — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets. Le nom de la salle s'affiche sur le carton d'entrée.",
+  },
+  {
+    state: 'FAIT',
+    name: 'MOTIFS DE PHASE 2',
+    detail:
+      "Chaque archétype de boss lance désormais son propre motif en phase 2 : anneaux de projectiles parables, ruées enchaînées et téléportations intercalées (Croix céleste, Triple marteau, Essaim en spirale…). Les projectiles parables se renvoient ; parer le boss l'étourdit et coupe le motif en cours.",
+  },
+  {
+    state: 'FAIT',
+    name: 'NOUVEAU JEU +',
+    detail:
+      "Débloqué après les quarante niveaux : ennemis et boss à ×1,6 PV, ×1,3 dégâts, 12 % plus rapides, cadence ×1,14 ; score ×1,25, anneaux en double couronne, records NG+ séparés et cinq titres, de Pionnier de l'Abîme + à Maître de l'Abîme +.",
+  },
+  {
+    state: 'FAIT',
+    name: 'BOSS RUSH',
+    detail:
+      "L'arène de fin, ouverte après les quarante niveaux : un enchaînement sans fin de boss, un palier toutes les trois victoires (PV ×1,25 par palier sur les dix premiers), des anneaux en double couronne dès le palier 5 et un record de score, du rang C au rang P.",
+  },
 ];
 
 export const simChapters: SimChapter[] = [
@@ -79,10 +115,11 @@ export const abyssLevels: AbyssLevel[] = [
 export const simAdds: string[] = [
   'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées.',
   'Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé.',
-  'Sept archétypes de boss, chacun avec son motif spécial de phase 2 ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).',
+  'Sept archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale…) : anneaux parables, ruées et téléportations qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).',
   'Les élites : un ennemi renforcé par salle, deux dans l’Abîme.',
-  'Les salles à dispositions variées et les sceaux à activer dans l’ordre.',
-  'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il renforce ennemis et boss.',
+  'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
+  'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',
+  'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5 et un record de score noté de C à P.',
 ];
 
 export const simBorrows: string[] = [

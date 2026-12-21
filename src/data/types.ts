@@ -84,6 +84,10 @@ export interface Layer {
   enemies: string[];
   boss: string;
   bossImage?: string;
+  /** Painted medallion shown on the descent map (crop of the guide's own illustration). */
+  icon?: string;
+  /** Figure shown on the medallion, named in its tooltip. */
+  iconCredit?: string;
   color: string;
   depth: string;
   summary: string;

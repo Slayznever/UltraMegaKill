@@ -13,8 +13,10 @@ export function DescentMap({ onOpen }: { onOpen: (index: number, origin: HTMLEle
           <span className="subhead__note">9 COUCHES SOUS LE SEUIL</span>
         </h3>
         <p className="dmap__intro">
-          Du seuil au fond du puits : chaque strate ouvre sa fiche. Chaque fiche renvoie ensuite aux personnages, boss,
-          dossiers et sections liés. Les largeurs et les profondeurs sont symboliques.
+          Du seuil au fond du puits : chaque strate ouvre sa fiche. Les médaillons sont des extraits de nos illustrations
+          originales — des figures du guide, pas forcément le boss de la couche ; Treachery, sans image, garde un sceau
+          sobre. Chaque fiche renvoie ensuite aux personnages, boss, dossiers et sections liés. Les largeurs et les
+          profondeurs sont symboliques.
         </p>
       </div>
       <div className="dmap__frame">
@@ -41,6 +43,18 @@ export function DescentMap({ onOpen }: { onOpen: (index: number, origin: HTMLEle
                   } : ouvrir la fiche`}
                 >
                   <span className={`dmap__num${threshold ? ' is-word' : ''}`}>{threshold ? 'SEUIL' : item.number}</span>
+                  {item.icon ? (
+                    <span
+                      className="dmap__icon"
+                      title={item.iconCredit ? `Illustration originale : ${item.iconCredit}` : undefined}
+                    >
+                      <img src={item.icon} alt="" width={44} height={44} loading="lazy" decoding="async" />
+                    </span>
+                  ) : (
+                    <span className="dmap__icon dmap__icon--soon" aria-hidden="true">
+                      ?
+                    </span>
+                  )}
                   <span className="dmap__name">
                     {item.name}
                     <em>
