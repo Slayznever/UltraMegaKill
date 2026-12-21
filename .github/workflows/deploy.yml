@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the Boss Rush and New Game Plus rewards update.
+# Published for the daily challenge, weapon switching in Boss Rush and local medals update.
 name: Deploy GitHub Pages
 
 on:
