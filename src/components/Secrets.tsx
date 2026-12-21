@@ -39,8 +39,8 @@ export function Secrets() {
       </div>
 
       <div className="secret-grid">
-        {secrets.map((card) => (
-          <FlipCard key={card.id} front={card.front} back={card.back} tag={card.tag} spoiler={card.spoiler} />
+        {secrets.map((card, index) => (
+          <FlipCard key={card.id} index={index + 1} front={card.front} back={card.back} tag={card.tag} spoiler={card.spoiler} />
         ))}
       </div>
 

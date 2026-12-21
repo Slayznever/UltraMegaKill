@@ -13,6 +13,7 @@ export const layers: Layer[] = [
     levels: ['0-1: INTO THE FIRE', '0-2: THE MEATGRINDER', '0-3: DOUBLE DOWN', '0-4: A ONE-MACHINE ARMY', '0-5: CERBERUS'],
     enemies: ['Filth', 'Husks', 'Cerberus', 'Swordsmachine'],
     boss: 'Swordsmachine · Cerberus (0-5)',
+    bossImage: 'img/boss-swordsmachine.webp',
     color: '#9aa0a6',
     depth: '− 0 m',
     summary:
@@ -36,6 +37,7 @@ export const layers: Layer[] = [
     levels: ['1-1: HEART OF THE SUNRISE', '1-2: THE BURNING WORLD', '1-3: HALLS OF SACRED LIGHT', '1-4: CLAIR DE LUNE'],
     enemies: ['Filth', 'Strays', 'Schisms', 'Cerberus', 'V2'],
     boss: 'V2',
+    bossImage: 'img/boss-v2.webp',
     color: '#8fbf9f',
     depth: '− 1 200 m',
     summary:
@@ -59,6 +61,7 @@ export const layers: Layer[] = [
     levels: ['2-1: BRIDGEBURNER', '2-2: DEATH AT 20,000 VOLTS', '2-3: SHEER HEART ATTACK', '2-4: COURT OF THE CORPSE KING'],
     enemies: ['Husks', 'Strays', 'Streetcleaners', 'Malicious Faces', 'Cerberus'],
     boss: 'La Dépouille du Roi Minos',
+    bossImage: 'img/boss-minos.webp',
     color: '#9b6bff',
     depth: '− 2 400 m',
     summary:
@@ -82,6 +85,7 @@ export const layers: Layer[] = [
     levels: ['3-1: BELLY OF THE BEAST', '3-2: IN THE FLESH'],
     enemies: ['Filth', 'Husks', 'Schisms', 'Cerberus', 'Flesh Prison'],
     boss: 'Gabriel',
+    bossImage: 'img/boss-gabriel.webp',
     color: '#c1121f',
     depth: '− 3 600 m',
     summary:
@@ -105,6 +109,7 @@ export const layers: Layer[] = [
     levels: ['4-1: SLAVES TO POWER', '4-2: GOD DAMN THE SUN', '4-3: A SHOT IN THE DARK', '4-4: CLAIR DE SOLEIL'],
     enemies: ['Husks', 'Sisyphean Insurrectionists', 'Strays', 'Virtues', 'V2'],
     boss: 'V2 (second duel)',
+    bossImage: 'img/boss-v2.webp',
     color: '#d9a621',
     depth: '− 4 800 m',
     summary:
@@ -128,6 +133,7 @@ export const layers: Layer[] = [
     levels: ['5-1: IN THE WAKE OF POSEIDON', '5-2: WAVES OF THE STARLESS SEA', '5-3: SHIP OF FOOLS'],
     enemies: ['Husks', 'Ferrymen', 'Strays', 'Virtues', 'Leviathan'],
     boss: 'Leviathan',
+    bossImage: 'img/boss-leviathan.webp',
     color: '#4f86c6',
     depth: '− 6 000 m',
     summary:
@@ -151,6 +157,7 @@ export const layers: Layer[] = [
     levels: ['6-1: CRY FOR THE WEEPER', '6-2: AESTHETICS OF HATE'],
     enemies: ['Virtues', 'Powers', 'Providence', 'Husks', 'Strays'],
     boss: 'Gabriel (second duel)',
+    bossImage: 'img/boss-gabriel.webp',
     color: '#d8d3ca',
     depth: '− 7 200 m',
     summary:
@@ -174,6 +181,7 @@ export const layers: Layer[] = [
     levels: ['7-1: GARDEN OF FORKING PATHS', '7-2: LIGHT UP THE NIGHT', '7-3: NO SOUND, NO MEMORY', '7-4: ...LIKE ANTENNAS TO HEAVEN'],
     enemies: ['Soldats', 'Sentries', 'Mannequins', 'Streetcleaners', 'Idols', 'Earthmover'],
     boss: '1000-THR « Earthmover »',
+    bossImage: 'img/boss-earthmover.webp',
     color: '#8a8a8a',
     depth: '− 8 400 m',
     summary:

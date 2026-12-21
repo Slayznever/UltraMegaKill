@@ -86,7 +86,7 @@ export function Hero() {
   return (
     <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="hero__media" aria-hidden="true">
-        <img src="img/hero-v1.webp" alt="" fetchPriority="high" />
+        <img src="img/hero-v2.webp" alt="" fetchPriority="high" />
         <div className="hero__scan" />
       </div>
       <Embers />

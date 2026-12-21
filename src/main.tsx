@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/site.css';
 import './styles/overrides.css';
+import './styles/upgrade.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

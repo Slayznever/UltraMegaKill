@@ -34,12 +34,23 @@ export interface WeaponVariant {
   icon: 'revolver' | 'shotgun' | 'nailgun' | 'railcannon' | 'rocket' | 'arm' | 'alt';
 }
 
+export interface WeaponSim {
+  ammo: number;
+  ammoLabel: string;
+  reload: number;
+  cooldown: number;
+  damage: number;
+  pellets: number;
+  auto: boolean;
+}
+
 export interface WeaponFamily {
   id: string;
   name: string;
   short: string;
   kind: 'arme' | 'bras' | 'alternative';
   intro: string;
+  sim?: WeaponSim;
   variants: WeaponVariant[];
 }
 
@@ -72,6 +83,7 @@ export interface Layer {
   levels: string[];
   enemies: string[];
   boss: string;
+  bossImage?: string;
   color: string;
   depth: string;
   summary: string;

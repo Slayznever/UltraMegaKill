@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { characterById, characterTypes, characters, graphNodes, relations } from '../data/characters';
 import type { Character } from '../data/types';
 import { audio } from '../lib/audio';
+import { useBodyLock } from '../lib/ui';
 import { CopyQuote, SectionHead, Spoiler } from './ui';
+import { BossGallery } from './BossGallery';
 
 function CharacterArt({ character }: { character: Character }) {
   if (character.portrait) {
@@ -266,12 +268,7 @@ export function Characters() {
     audio.click();
   };
 
-  useEffect(() => {
-    document.body.style.overflow = openId ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [openId]);
+  useBodyLock(Boolean(openId));
 
   return (
     <section id="personnages" className="guide-section" aria-labelledby="personnages-title">
@@ -340,6 +337,8 @@ export function Characters() {
           </button>
         ))}
       </div>
+
+      <BossGallery onOpen={open} />
 
       <div className="relation-block">
         <div className="relation-block__head">

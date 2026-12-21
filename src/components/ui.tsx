@@ -67,11 +67,13 @@ export function FlipCard({
   back,
   tag,
   spoiler,
+  index,
 }: {
   front: string;
   back: string;
   tag: string;
   spoiler?: boolean;
+  index?: number;
 }) {
   const [flipped, setFlipped] = useState(false);
   const id = useId();
@@ -85,11 +87,13 @@ export function FlipCard({
     >
       <span className="flip__inner">
         <span className="flip__face flip__front" aria-hidden={flipped}>
+          {index ? <span className="flip__num" aria-hidden="true">{String(index).padStart(2, '0')}</span> : null}
           <span className="flip__tag">{tag}</span>
           <span className="flip__q">{front}</span>
           <span className="flip__hint">RETOURNER ↻</span>
         </span>
         <span className="flip__face flip__back" id={id} aria-hidden={!flipped}>
+          {index ? <span className="flip__num" aria-hidden="true">{String(index).padStart(2, '0')}</span> : null}
           <span className="flip__tag">{tag}</span>
           <span className="flip__a">
             {spoiler ? <Spoiler>{back}</Spoiler> : back}

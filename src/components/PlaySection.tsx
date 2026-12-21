@@ -114,8 +114,8 @@ export function PlaySection() {
           <span className="subhead__note">CARTES RETOURNABLES</span>
         </h3>
         <div className="fact-grid">
-          {gameFacts.map((fact) => (
-            <FlipCard key={fact.id} front={fact.front} back={fact.back} tag={fact.tag} />
+          {gameFacts.map((fact, index) => (
+            <FlipCard key={fact.id} index={index + 1} front={fact.front} back={fact.back} tag={fact.tag} />
           ))}
         </div>
       </div>

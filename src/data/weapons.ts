@@ -16,6 +16,7 @@ export const weaponFamilies: WeaponFamily[] = [
     kind: 'arme',
     intro:
       "L'arme de base, et la plus technique. Six balles, une précision parfaite, des pièces qui rebondissent.",
+    sim: { ammo: 6, ammoLabel: 'balles', reload: 0.95, cooldown: 0.26, damage: 36, pellets: 1, auto: false },
     variants: [
       {
         id: 'piercer',
@@ -71,6 +72,7 @@ export const weaponFamilies: WeaponFamily[] = [
     kind: 'arme',
     intro:
       "Le soin de proximité. Au contact, chaque cartouche rend du sang et repousse l'Enfer.",
+    sim: { ammo: 6, ammoLabel: 'cartouches', reload: 1.15, cooldown: 0.62, damage: 15, pellets: 8, auto: false },
     variants: [
       {
         id: 'core-eject',
@@ -126,6 +128,7 @@ export const weaponFamilies: WeaponFamily[] = [
     kind: 'arme',
     intro:
       "La pression constante. Des clous, des aimants, une surchauffe. Le bruit d'une machine qui insiste.",
+    sim: { ammo: 40, ammoLabel: 'clous', reload: 1.35, cooldown: 0.085, damage: 10, pellets: 1, auto: true },
     variants: [
       {
         id: 'attractor',

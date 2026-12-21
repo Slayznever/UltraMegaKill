@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { layers } from '../data/layers';
 import { audio } from '../lib/audio';
+import { useBodyLock } from '../lib/ui';
 import { SectionHead, Tag } from './ui';
 
 const total = layers.length;
@@ -47,12 +48,7 @@ export function Layers() {
     };
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = selected !== null ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [selected]);
+  useBodyLock(selected !== null);
 
   useEffect(() => {
     if (selected === null) return;
@@ -259,7 +255,8 @@ export function Layers() {
                 {layer.note ? <p className="layer-note">{layer.note}</p> : null}
               </div>
               <aside className="layer-modal__side">
-                <div className="layer-boss">
+                <div className={`layer-boss${layer.bossImage ? ' has-art' : ''}`}>
+                  {layer.bossImage ? <img src={layer.bossImage} alt="" loading="lazy" decoding="async" /> : null}
                   <span>BOSS</span>
                   <strong>{layer.boss}</strong>
                 </div>

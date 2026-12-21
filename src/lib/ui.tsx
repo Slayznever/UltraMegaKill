@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
 export interface UIState {
   spoilers: boolean;
@@ -37,4 +37,19 @@ export function writeBool(key: string, value: boolean) {
   } catch {
     /* storage blocked */
   }
+}
+
+let bodyLocks = 0;
+
+/** Shared scroll lock: safe when a dialog opens another dialog. */
+export function useBodyLock(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    bodyLocks += 1;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      bodyLocks = Math.max(0, bodyLocks - 1);
+      if (bodyLocks === 0) document.body.style.overflow = '';
+    };
+  }, [active]);
 }

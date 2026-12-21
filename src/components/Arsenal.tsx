@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { allVariants, weaponFamilies } from '../data/weapons';
 import { audio } from '../lib/audio';
 import { SectionHead } from './ui';
-import { WeaponIcon } from './Icons';
+import { WeaponArt } from './WeaponArt';
 
 const statLabels: Record<string, string> = {
   damage: 'DÉGÂTS',
@@ -11,6 +11,8 @@ const statLabels: Record<string, string> = {
   control: 'CONTRÔLE',
   style: 'STYLE',
 };
+
+const num = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
 
 export function Arsenal() {
   const [familyId, setFamilyId] = useState(weaponFamilies[0].id);
@@ -112,7 +114,7 @@ export function Arsenal() {
               onKeyDown={onTabKey}
               className={f.id === family.id ? 'is-active' : ''}
             >
-              <WeaponIcon type={f.variants[0].icon} />
+              <WeaponArt type={f.variants[0].icon} variantId={f.variants[0].id} color={f.variants[0].color} />
               <span>{f.short}</span>
               <small>{f.kind}</small>
             </button>
@@ -145,12 +147,57 @@ export function Arsenal() {
             </div>
           </div>
 
+          {family.sim ? (
+            <div className="sim-strip">
+              <div className="sim-strip__lead">
+                <span className="sim-strip__badge">
+                  <i aria-hidden="true" /> SIMULATEUR WEB
+                </span>
+                <p>
+                  Jouable dans <b>THE BLOOD SIMULATOR</b>, le jeu 3D relié à ce guide.
+                </p>
+              </div>
+              <dl className="sim-strip__stats">
+                <div>
+                  <dt>CHARGEUR</dt>
+                  <dd>{family.sim.ammo} {family.sim.ammoLabel}</dd>
+                </div>
+                <div>
+                  <dt>DÉGÂTS</dt>
+                  <dd>{family.sim.pellets > 1 ? `${family.sim.damage} × ${family.sim.pellets}` : family.sim.damage}</dd>
+                </div>
+                <div>
+                  <dt>CADENCE</dt>
+                  <dd>{num(family.sim.cooldown)} s</dd>
+                </div>
+                <div>
+                  <dt>RECHARGE</dt>
+                  <dd>{num(family.sim.reload)} s</dd>
+                </div>
+                <div>
+                  <dt>TIR</dt>
+                  <dd>{family.sim.auto ? 'AUTOMATIQUE' : 'SEMI-AUTO'}</dd>
+                </div>
+              </dl>
+              <p className="sim-strip__note">
+                Le simulateur ne charge que la variante de base. Les variantes bleue, verte et rouge sont des fiches
+                d&apos;archive.
+              </p>
+            </div>
+          ) : null}
+
           {!compare ? (
             <div className="weapon-detail">
               <div className="weapon-detail__art">
-                <WeaponIcon type={variant.icon} className="weapon-detail__icon" />
-                <span className="weapon-detail__color">{variant.colorLabel}</span>
-                <span className="weapon-detail__family">{family.name}</span>
+                <div className="weapon-detail__art-head">
+                  <span className="weapon-detail__family">{family.name}</span>
+                  <span className="weapon-detail__color">{variant.colorLabel}</span>
+                </div>
+                <WeaponArt type={variant.icon} variantId={variant.id} color={variant.color} />
+                <div className="weapon-detail__art-foot">
+                  <span>PLAN D&apos;ARMEMENT · VUE LATÉRALE</span>
+                  <span>{family.sim ? 'SIMULATEUR 3D' : 'ARCHIVE V1'}</span>
+                </div>
               </div>
               <div className="weapon-detail__body">
                 <div className="weapon-detail__head">
@@ -220,6 +267,9 @@ export function Arsenal() {
               <div className="compare__grid">
                 {[left, right].map((v, i) => (
                   <article className="compare__card" key={`${v.id}-${i}`}>
+                    <div className="compare__art">
+                      <WeaponArt type={v.icon} variantId={v.id} color={v.color} />
+                    </div>
                     <div className="compare__card-head">
                       <span>{i === 0 ? 'A' : 'B'}</span>
                       <h4>{v.name}</h4>

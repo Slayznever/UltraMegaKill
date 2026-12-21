@@ -1,4 +1,4 @@
-/* Small-screen layer dialog: the panel scrolls, the actions stay visible. */
+/* Small-screen fixes that must win over the main sheet. */
 @media (max-width: 900px) {
   .layer-modal {
     align-items: flex-start;
@@ -16,5 +16,19 @@
     bottom: 0;
     z-index: 4;
     background: #070606;
+  }
+}
+
+/* Mobile hero: keep the machine in the narrow crop and lift the shadows. */
+@media (max-width: 820px) {
+  .hero__media img {
+    object-position: 58% 30%;
+    filter: saturate(0.75) contrast(1.08) brightness(0.82);
+  }
+
+  .hero__media::after {
+    background:
+      linear-gradient(180deg, rgba(5, 5, 5, 0.72) 0%, rgba(5, 5, 5, 0.28) 45%, rgba(5, 5, 5, 0.94) 100%),
+      linear-gradient(90deg, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.18) 72%);
   }
 }
