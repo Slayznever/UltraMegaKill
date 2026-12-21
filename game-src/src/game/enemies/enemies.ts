@@ -438,7 +438,7 @@ export class Enemy implements EnemyLike {
     this.headR = CFG[type].headR;
     if (opts?.elite && !this.boss) {
       this.elite = true;
-      this.hp = Math.round(this.hp * 2.2);
+      this.hp = Math.round(this.hp * 2.0);
       this.maxHp = this.hp;
       this.radius *= 1.1;
       this.height *= 1.14;
@@ -966,7 +966,7 @@ export class EnemyManager {
     const dist = to.length();
     if (dist < 0.001) return true;
     to.normalize();
-    const hit = this.world.raycast(from, to, dist - 0.4);
+    const hit = this.world.raycast(from, to, dist - 0.4, undefined, true);
     return hit === null;
   }
 
@@ -1423,7 +1423,7 @@ export class EnemyManager {
       this.player.addShake(0.6);
       this.rainTimer = 1.2;
     } else if (enemy.phase === 2 && !enemy.enraged && enemy.hp <= enemy.maxHp * 0.2) {
-      // Dernier souffle : sous 20 % de PV en phase 2, le boss s'enrage (cadence accélérée).
+      // Dernier souffle : sous 20 % de PV en phase 2, le boss s'enrage (cadence × 1/0,68, pluie × 1/0,7).
       enemy.enraged = true;
       enemy.state = 'windup';
       enemy.stateTime = 0;
@@ -1459,7 +1459,7 @@ export class EnemyManager {
       if (enemy.stateTime > def.attackDur) {
         enemy.state = 'chase';
         enemy.stateTime = 0;
-        enemy.attackCd = (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) * (enemy.enraged ? 0.62 : 1);
+        enemy.attackCd = (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) * (enemy.enraged ? 0.68 : 1);
       }
       return;
     }
@@ -1498,7 +1498,7 @@ export class EnemyManager {
           );
         }
         this.audio.play('sword', { volume: 0.8 });
-        enemy.attackCd = (enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1) * (enemy.enraged ? 0.62 : 1);
+        enemy.attackCd = (enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1) * (enemy.enraged ? 0.68 : 1);
       } else if (roll < def.volleyChance + (1 - def.volleyChance) * def.meleeChance && dist < 9) {
         enemy.state = 'windup';
         enemy.stateTime = 0;
@@ -1516,14 +1516,14 @@ export class EnemyManager {
         enemy.pos.y = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z) + def.hover;
         this.fx.ring(enemy.pos.clone(), 2);
         this.audio.play('whiplash', { volume: 0.6 });
-        enemy.attackCd = (enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1) * (enemy.enraged ? 0.62 : 1);
+        enemy.attackCd = (enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1) * (enemy.enraged ? 0.68 : 1);
       }
     }
 
     if (enemy.phase === 2) {
       this.rainTimer -= dt;
       if (this.rainTimer <= 0) {
-        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]) * (enemy.enraged ? 0.65 : 1);
+        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]) * (enemy.enraged ? 0.7 : 1);
         // Pluie de projectiles : plusieurs tombes autour du joueur.
         for (let i = 0; i < def.rainCount; i++) {
           const angle = Math.random() * Math.PI * 2;

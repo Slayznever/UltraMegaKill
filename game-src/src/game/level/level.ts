@@ -10,6 +10,9 @@ import type { Fx } from '../fx/fx';
 import type { BossArena, EnemyType } from '../enemies/enemies';
 import { clamp, damp, mulberry32, rand } from '../engine/mathx';
 
+/** Forme du secret d'une zone procédurale : plateforme, nacelle en hauteur, cage scellée ou caisse dorée. */
+export type SecretKind = 'plateforme' | 'hauteur' | 'cage' | 'caisse';
+
 export interface LevelHooks {
   onQuote: () => void;
   onRoom1: () => void;
@@ -19,6 +22,12 @@ export interface LevelHooks {
   onCheckpoint: (index: number, pos: THREE.Vector3, yaw: number) => void;
   onSecret: () => void;
   onCollectible: (level: number) => void;
+  /** Secret verrouillé repéré de près : indice affiché une fois par tentative. */
+  onSecretHint: (level: number, kind: SecretKind) => void;
+  /** Un sceau doré abattu (défi de la cage). */
+  onSecretSeal: (level: number, hits: number, total: number, kind: 'seal' | 'crate') => void;
+  /** Défi doré réussi : la cage s'ouvre ou la caisse libère le crâne. */
+  onSecretUnlocked: (level: number, kind: SecretKind) => void;
   onBarrel: (pos: THREE.Vector3) => void;
   onPuzzleProgress: (level: number, active: number, total: number, reset: boolean) => void;
   onPuzzleSolved: (level: number) => void;
@@ -38,9 +47,35 @@ type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' 
 interface Destructible {
   box: Box;
   mesh: THREE.Mesh;
-  kind: 'grate' | 'barrel' | 'pillar';
+  kind: 'grate' | 'barrel' | 'pillar' | 'goldCrate';
   hp: number;
   maxHp: number;
+}
+
+/** Sceau doré flottant : touché par un tir, il ouvre la cage du crâne. */
+interface GoldSeal {
+  mesh: THREE.Mesh;
+  box: Box;
+  hit: boolean;
+}
+
+/** Défi qui verrouille un crâne d'or : cage (3 sceaux à abattre) ou caisse dorée (3 tirs de revolver à porter). */
+interface SecretChallenge {
+  seals: GoldSeal[];
+  cage: THREE.Group | null;
+  cageBox: Box | null;
+  crate: Destructible | null;
+}
+
+interface Collectible {
+  level: number;
+  kind: SecretKind;
+  pos: THREE.Vector3;
+  mesh: THREE.Group;
+  taken: boolean;
+  locked: boolean;
+  hinted: boolean;
+  challenge: SecretChallenge | null;
 }
 
 interface BloodZone {
@@ -217,6 +252,23 @@ export function proceduralParams(level: number): ProceduralParams {
   return { x, w, len, h, seed, order, colors };
 }
 
+// Sac de variantes de secret : chaque chapitre le mélange (même graine) →
+// 2 plateformes, 3 nacelles en hauteur, 2 cages scellées et 2 caisses dorées par chapitre.
+const SECRET_BAG: SecretKind[] = ['plateforme', 'plateforme', 'hauteur', 'hauteur', 'hauteur', 'cage', 'cage', 'caisse', 'caisse'];
+
+export function secretVariantFor(level: number): SecretKind {
+  const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
+  const slot = level % LEVELS_PER_CHAPTER;
+  if (slot === 0) return 'plateforme';
+  const rng = mulberry32((chapter + 11) * 104729 + 5);
+  const bag = SECRET_BAG.slice();
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [bag[i], bag[j]] = [bag[j]!, bag[i]!];
+  }
+  return bag[slot - 1]!;
+}
+
 export const LEVELS: LevelInfo[] = [];
 for (let ch = 0; ch < CHAPTERS.length; ch++) {
   for (let n = 0; n < LEVELS_PER_CHAPTER; n++) {
@@ -372,8 +424,22 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       const j = Math.floor(rng() * (i + 1));
       [order[i], order[j]] = [order[j]!, order[i]!];
     }
-    const eliteCount = ch === 3 ? 2 : 1;
-    for (let i = 0; i < eliteCount; i++) list[order[i]!]!.elite = true;
+    const first = order[0]!;
+    list[first]!.elite = true;
+    if (ch === 3 && list.length > 1) {
+      // Deuxième élite de l'Abîme : la plus éloignée possible de la première, jamais les deux au même endroit.
+      let far = -1;
+      let best = -1;
+      for (let i = 0; i < list.length; i++) {
+        if (i === first) continue;
+        const dz = Math.abs(list[i]!.z - list[first]!.z);
+        if (dz > best) {
+          best = dz;
+          far = i;
+        }
+      }
+      if (far >= 0) list[far]!.elite = true;
+    }
   }
   return list;
 }
@@ -396,7 +462,7 @@ export class Level {
   private gateBox: Box | null = null;
   private secretObject: THREE.Group | null = null;
   private secretFound = false;
-  private collectibles: { level: number; pos: THREE.Vector3; mesh: THREE.Group; taken: boolean }[] = [];
+  private collectibles: Collectible[] = [];
   private quoteFired = false;
   private room1Fired = false;
   private room2Fired = false;
@@ -606,6 +672,130 @@ export class Level {
     add(0.1, 0.1, 0.05, 0.11, 0.43, 0.22, dark);
     add(0.05, 0.06, 0.05, 0, 0.31, 0.23, dark);
     return g;
+  }
+
+  // Crâne d'or : posé, en cage ou enfermé dans une caisse ; le halo suit le crâne.
+  private addSkull(
+    level: number,
+    kind: SecretKind,
+    x: number,
+    baseY: number,
+    z: number,
+    locked: boolean,
+    challenge: SecretChallenge | null = null,
+  ): Collectible {
+    const skull = this.makeSkull(0xffd24a);
+    skull.position.set(x, baseY, z);
+    const halo = this.addGlow(x, baseY + 0.61, z, 0xffc83a, 2.4, 2.4, 0.42);
+    this.group.remove(halo);
+    halo.position.set(0, 0.61, 0);
+    skull.add(halo);
+    skull.visible = false;
+    this.group.add(skull);
+    const c: Collectible = { level, kind, pos: new THREE.Vector3(x, baseY + 0.53, z), mesh: skull, taken: false, locked, hinted: false, challenge };
+    this.collectibles.push(c);
+    return c;
+  }
+
+  // Sceau doré : octaèdre flottant à abattre pour ouvrir une cage.
+  private addGoldSeal(x: number, y: number, z: number): GoldSeal {
+    const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshBasicMaterial({ color: 0xffd24a }));
+    mesh.position.set(x, y, z);
+    const halo = this.addGlow(x, y, z, 0xffc83a, 2.0, 2.0, 0.35);
+    this.group.remove(halo);
+    halo.position.set(0, 0, 0);
+    mesh.add(halo);
+    mesh.visible = false;
+    this.group.add(mesh);
+    // hp non nul : les tirs déclenchent onWorldHit, puis damageBox intercepte le sceau. Non solide : on le traverse.
+    const box = this.world.addBox(
+      new THREE.Vector3(x - 0.55, y - 0.55, z - 0.55),
+      new THREE.Vector3(x + 0.55, y + 0.55, z + 0.55),
+      'gold-seal',
+      1,
+      false,
+    );
+    box.alive = false;
+    return { mesh, box, hit: false };
+  }
+
+  // Cage dorée : barreaux autour de l'emplacement du crâne.
+  private makeCage(): THREE.Group {
+    const g = new THREE.Group();
+    const gold = new THREE.MeshBasicMaterial({ color: 0xffd24a });
+    const dark = new THREE.MeshBasicMaterial({ color: 0x9a6a12 });
+    const add = (sx: number, sy: number, sz: number, x: number, y: number, z: number, mat: THREE.Material): void => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+      m.position.set(x, y, z);
+      g.add(m);
+    };
+    add(1.5, 0.1, 1.5, 0, 0.05, 0, dark);
+    add(1.5, 0.1, 1.5, 0, 1.45, 0, gold);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) add(0.12, 1.4, 0.12, sx * 0.69, 0.75, sz * 0.69, gold);
+    }
+    for (const t of [-0.34, 0, 0.34]) {
+      add(0.07, 1.3, 0.07, t, 0.75, 0.69, dark);
+      add(0.07, 1.3, 0.07, t, 0.75, -0.69, dark);
+      add(0.07, 1.3, 0.07, 0.69, 0.75, t, dark);
+      add(0.07, 1.3, 0.07, -0.69, 0.75, t, dark);
+    }
+    const halo = new THREE.Sprite(this.glowMat(0xffc83a, 0.3));
+    halo.scale.set(2.8, 2.2, 1);
+    halo.position.set(0, 0.8, 0);
+    g.add(halo);
+    g.visible = false;
+    return g;
+  }
+
+  // Caisse dorée : mesh unique (centre = position) avec sangles et halo ; trois tirs ou une explosion.
+  private makeGoldCrate(): THREE.Mesh {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), new THREE.MeshBasicMaterial({ color: 0xffd24a }));
+    const dark = new THREE.MeshBasicMaterial({ color: 0x9a6a12 });
+    const band = new THREE.BoxGeometry(1.58, 0.16, 1.58);
+    for (const y of [-0.75, 0.75]) {
+      const b = new THREE.Mesh(band, dark);
+      b.position.set(0, y, 0);
+      mesh.add(b);
+    }
+    const post = new THREE.BoxGeometry(0.16, 1.5, 0.16);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const p = new THREE.Mesh(post, dark);
+        p.position.set(sx * 0.72, 0, sz * 0.72);
+        mesh.add(p);
+      }
+    }
+    const halo = new THREE.Sprite(this.glowMat(0xffc83a, 0.32));
+    halo.scale.set(3.4, 3.4, 1);
+    mesh.add(halo);
+    mesh.visible = false;
+    return mesh;
+  }
+
+  // Défi réussi : la cage s'ouvre ou la caisse libère le crâne, qui devient ramassable.
+  private unlockSecret(c: Collectible): void {
+    if (!c.locked) return;
+    c.locked = false;
+    const ch = c.challenge;
+    if (ch) {
+      if (ch.cage) ch.cage.visible = false;
+      if (ch.cageBox) ch.cageBox.alive = false;
+      for (const s of ch.seals) {
+        s.hit = true;
+        s.box.alive = false;
+        s.mesh.visible = false;
+      }
+      if (ch.crate) {
+        ch.crate.hp = 0;
+        ch.crate.box.alive = false;
+        ch.crate.mesh.visible = false;
+      }
+    }
+    c.mesh.visible = c.level === this.activeLevel && !c.taken;
+    this.fx.ring(c.pos.clone().setY(c.pos.y - 0.3), 3.6);
+    this.fx.sparks(c.pos.clone(), new THREE.Vector3(0, 1, 0), 18, 0xffd24a);
+    this.hooks.onSecretUnlocked(c.level, c.kind);
   }
 
   // Luminaire suspendu : boîtier sombre, dalle émissive et halo additif (faux bloom).
@@ -1342,19 +1532,62 @@ export class Level {
       this.addGlow(px, 1.9, pz + 2.1, theme.panel, 3.4, 1.8, 0.2);
       this.floorBand(px - 1.6, px + 1.6, pz - 1.9, pz - 1.6, 'hazard', 1.25);
     }
-    // Secret : un crâne d'or posé sur la première plateforme (saut ou mur).
-    if (platSecret) {
-      const sx = platSecret.x - 0.5;
-      const sz = platSecret.z + 0.6;
-      const skull = this.makeSkull(0xffd24a);
-      skull.position.set(sx, 1.25, sz);
-      // Halo rattaché au crâne : il disparaît avec lui au ramassage.
-      const halo = this.addGlow(sx, 1.86, sz, 0xffc83a, 2.4, 2.4, 0.42);
-      this.group.remove(halo);
-      halo.position.set(0, 0.61, 0);
-      skull.add(halo);
-      this.group.add(skull);
-      this.collectibles.push({ level: info.index, pos: new THREE.Vector3(sx, 1.78, sz), mesh: skull, taken: false });
+    // Secret doré : une variante par zone — plateforme, nacelle en hauteur, cage scellée ou caisse dorée.
+    const secretKind = secretVariantFor(info.index);
+    if (secretKind === 'plateforme' && platSecret) {
+      this.addSkull(info.index, 'plateforme', platSecret.x - 0.5, 1.25, platSecret.z + 0.6, false);
+    } else if (secretKind === 'hauteur') {
+      // Nacelle dorée au fond côté gauche : un relais surélevé puis un saut (double saut, saut mural ou dash).
+      const hx = x - (w - 2.0);
+      const hz = -l * 0.83;
+      const topY = 3.3;
+      this.solid(hx, topY - 0.32, hz, 3.0, 0.32, 3.0, 'steel', true);
+      this.floorBand(hx - 1.5, hx + 1.5, hz + 1.35, hz + 1.5, 'hazard', topY);
+      this.lightBar(hx, topY + 0.03, hz + 1.36, 2.4, 0.06, 0.1, 0xffd24a, 0.8);
+      this.addGlow(hx, topY + 1.1, hz, 0xffc83a, 3.6, 2.6, 0.26);
+      const mx = x - (w - 1.7);
+      const mz = -l * 0.665;
+      this.solid(mx, 1.9, mz, 1.6, 0.26, 1.6, 'steel', true);
+      this.lightBar(mx, 2.19, mz, 1.2, 0.05, 0.1, 0xffd24a, 0.7);
+      this.addSkull(info.index, 'hauteur', hx + 0.2, topY, hz + 0.2, false);
+    } else if (secretKind === 'cage') {
+      // Cage dorée au sol dans le coin arrière gauche : abattre les trois sceaux dorés pour l'ouvrir.
+      const gx = x - (w - 3.4);
+      const gz = -l + 3.4;
+      const cage = this.makeCage();
+      cage.position.set(gx, 0, gz);
+      this.group.add(cage);
+      const cageBox = this.world.addBox(
+        new THREE.Vector3(gx - 0.8, 0, gz - 0.8),
+        new THREE.Vector3(gx + 0.8, 1.55, gz + 0.8),
+        'gold-cage',
+        0,
+      );
+      cageBox.alive = false;
+      const seals = [
+        this.addGoldSeal(x - w * 0.5, 3.0, -l * 0.16),
+        this.addGoldSeal(x + w * 0.5, 3.3, -l * 0.4),
+        this.addGoldSeal(x, 3.7, -l * 0.62),
+      ];
+      this.addSkull(info.index, 'cage', gx, 0, gz, true, { seals, cage, cageBox, crate: null });
+    } else {
+      // Caisse dorée au sol dans le coin arrière droit, près du mur du fond (sans toucher la plateforme latérale) :
+      // trois tirs de revolver (5 dégâts) ou une explosion pour libérer le crâne.
+      const kx = x + (w - 3.0);
+      const kz = -l + 2.0;
+      const crateMesh = this.makeGoldCrate();
+      crateMesh.position.set(kx, 0.75, kz);
+      this.group.add(crateMesh);
+      const crateBox = this.world.addBox(
+        new THREE.Vector3(kx - 0.78, 0, kz - 0.78),
+        new THREE.Vector3(kx + 0.78, 1.5, kz + 0.78),
+        'gold-crate',
+        15,
+      );
+      crateBox.alive = false;
+      const crate: Destructible = { box: crateBox, mesh: crateMesh, kind: 'goldCrate', hp: 15, maxHp: 15 };
+      this.destructibles.push(crate);
+      this.addSkull(info.index, 'caisse', kx, 0, kz, true, { seals: [], cage: null, cageBox: null, crate });
     }
 
     // Caisses et barils explosifs.
@@ -2026,7 +2259,27 @@ export class Level {
     this.secretFound = false;
     for (const c of this.collectibles) {
       c.taken = false;
-      c.mesh.visible = c.level === level;
+      c.hinted = false;
+      const active = c.level === level;
+      const ch = c.challenge;
+      c.locked = ch !== null;
+      c.mesh.visible = active && !c.locked;
+      if (ch) {
+        if (ch.cage) ch.cage.visible = active;
+        if (ch.cageBox) ch.cageBox.alive = active;
+        for (const s of ch.seals) {
+          s.hit = false;
+          s.box.alive = active;
+          s.mesh.visible = active;
+        }
+        if (ch.crate) {
+          ch.crate.hp = ch.crate.maxHp;
+          ch.crate.box.alive = active;
+          ch.crate.mesh.visible = active;
+          ch.crate.mesh.scale.setScalar(1);
+          ch.crate.mesh.rotation.y = 0;
+        }
+      }
     }
     this.arenaClosed = false;
     for (const cp of this.checkpoints) cp.active = false;
@@ -2106,9 +2359,22 @@ export class Level {
       this.secretObject.rotation.y += dt * 0.6;
       this.secretObject.position.y = Math.sin(this.time * 1.4) * 0.08;
     }
-    // Crânes d'or : rotation et ramassage sur la plateforme secrète du niveau actif.
+    // Crânes d'or : rotation, défi doré (sceaux, indice) et ramassage sur le niveau actif.
     for (const c of this.collectibles) {
       if (c.level !== this.activeLevel || c.taken) continue;
+      const ch = c.challenge;
+      if (c.locked && ch) {
+        for (const s of ch.seals) {
+          if (s.hit) continue;
+          s.mesh.rotation.y += dt * 1.9;
+          s.mesh.rotation.x = Math.sin(this.time * 1.6 + s.mesh.position.z) * 0.25;
+        }
+        if (!c.hinted && playerPos.distanceTo(c.pos) < 12) {
+          c.hinted = true;
+          this.hooks.onSecretHint(c.level, c.kind);
+        }
+        continue;
+      }
       c.mesh.rotation.y += dt * 1.6;
       if (playerPos.distanceTo(c.pos) < 1.45) {
         c.taken = true;
@@ -2286,10 +2552,41 @@ export class Level {
       }
       return true;
     }
+    // Sceaux dorés : un tir les éteint ; le dernier ouvre la cage du crâne.
+    for (const c of this.collectibles) {
+      const ch = c.challenge;
+      if (!ch || c.level !== this.activeLevel || c.taken) continue;
+      const seal = ch.seals.find((s) => s.box === box);
+      if (!seal) continue;
+      if (seal.hit || !c.locked) return true;
+      seal.hit = true;
+      seal.box.alive = false;
+      seal.mesh.visible = false;
+      this.fx.sparks(hitPoint ?? seal.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 14, 0xffd24a);
+      this.fx.ring(seal.mesh.position.clone(), 2.4);
+      const hits = ch.seals.filter((s) => s.hit).length;
+      if (hits >= ch.seals.length) {
+        this.unlockSecret(c);
+      } else {
+        this.hooks.onSecretSeal(c.level, hits, ch.seals.length, 'seal');
+      }
+      return true;
+    }
     const dest = this.destructibles.find((d) => d.box === box);
     if (!dest) return false;
     dest.hp -= damage;
     if (dest.hp > 0) {
+      if (dest.kind === 'goldCrate') {
+        // Retour par tir : la caisse se fendille (elle rétrécit) et annonce ses paliers sur trois.
+        const total = 3;
+        const hits = Math.min(total - 1, Math.max(1, Math.ceil(((dest.maxHp - dest.hp) / dest.maxHp) * total)));
+        dest.mesh.scale.setScalar(0.86 + 0.14 * (dest.hp / dest.maxHp));
+        dest.mesh.rotation.y += 0.14;
+        this.fx.sparks(hitPoint ?? dest.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 8, 0xffd24a);
+        const c = this.collectibles.find((k) => k.challenge?.crate === dest);
+        if (c) this.hooks.onSecretSeal(c.level, hits, total, 'crate');
+        return true;
+      }
       this.fx.sparks(hitPoint ?? dest.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 4, 0xffc080);
       return true;
     }
@@ -2300,6 +2597,14 @@ export class Level {
       this.fx.explosion(pos, 5);
       this.fx.ring(pos.clone().setY(this.world.groundAt(pos.x, pos.y + 1, pos.z)), 6);
       this.hooks.onBarrel(pos);
+    } else if (dest.kind === 'goldCrate') {
+      // Caisse dorée brisée : le crâne qu'elle enfermait apparaît.
+      this.fx.gib(pos, new THREE.Vector3(0, 1, 0), 18, 6);
+      this.fx.sparks(pos, new THREE.Vector3(0, 1, 0), 24, 0xffd24a);
+      this.fx.explosion(pos, 4);
+      const c = this.collectibles.find((k) => k.challenge?.crate === dest);
+      if (c) this.unlockSecret(c);
+      return true;
     } else if (dest.kind === 'grate') {
       this.grateBroken = true;
       dest.mesh.visible = false;

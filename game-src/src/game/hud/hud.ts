@@ -90,6 +90,8 @@ export interface EndData {
   note?: string;
   /** Dernier niveau du jeu : écran de fin de l'Abîme. */
   final?: boolean;
+  /** 37/37 crânes d'or : écran de fin doré « CHASSEUR D'OR ». */
+  gold?: boolean;
 }
 
 export interface PauseCallbacks {
@@ -749,6 +751,7 @@ export class Hud {
     this.root.classList.add('ended');
     this.endEl.style.display = 'flex';
     this.endEl.classList.toggle('final', Boolean(data.final));
+    this.endEl.classList.toggle('gold', Boolean(data.gold));
     const kicker = data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
@@ -761,6 +764,7 @@ export class Hud {
     this.endEl.innerHTML = `
       <div class="end-inner">
         <p class="end-kicker">${kicker}</p>
+        ${data.gold ? '<div class="end-gold"><span>★</span> CHASSEUR D’OR — TOUS LES CRÂNES D’OR SONT RÉUNIS <span>★</span></div>' : ''}
         <h2 class="end-title">${title}</h2>
         <div class="end-grade">
           <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : '#fff'}">${data.grade}</div>
@@ -790,7 +794,7 @@ export class Hud {
   hideEnd(): void {
     this.root.classList.remove('ended', 'frenzy');
     this.frenzyShown = false;
-    this.endEl.classList.remove('final');
+    this.endEl.classList.remove('final', 'gold');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }

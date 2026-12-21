@@ -1426,6 +1426,67 @@ canvas.world {
   text-shadow: 0 0 22px rgba(190, 130, 255, 0.7);
 }
 
+/* 37/37 crânes d'or : écran de fin doré « CHASSEUR D'OR » et badge du menu. */
+.end-screen.gold {
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(255, 190, 50, 0.34), transparent 70%),
+    radial-gradient(45% 45% at 85% 100%, rgba(255, 120, 30, 0.16), transparent 70%),
+    rgba(8, 5, 2, 0.97);
+}
+.end-screen.gold.final {
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(255, 190, 50, 0.36), transparent 70%),
+    radial-gradient(45% 45% at 85% 100%, rgba(160, 90, 255, 0.22), transparent 70%),
+    rgba(7, 4, 10, 0.97);
+}
+.end-screen.gold .end-kicker {
+  color: #ffd24a;
+}
+.end-screen.gold .end-title {
+  color: #ffe9a8;
+  text-shadow: 0 0 26px rgba(255, 190, 50, 0.6);
+}
+.end-screen.gold .end-letter {
+  text-shadow: 0 0 22px rgba(255, 200, 60, 0.75);
+}
+.end-gold,
+.gold-badge {
+  display: inline-block;
+  border: 1px solid #ffd24a;
+  background: linear-gradient(90deg, rgba(60, 40, 4, 0.84), rgba(120, 80, 10, 0.88), rgba(60, 40, 4, 0.84));
+  color: #ffd24a;
+  font-size: 10px;
+  text-shadow: 0 0 10px rgba(255, 200, 60, 0.7);
+  box-shadow: 0 0 26px rgba(255, 190, 50, 0.33);
+  animation: goldPulse 1.7s ease-in-out infinite alternate;
+}
+.end-gold {
+  margin: 0 0 16px;
+  padding: 7px 14px;
+  letter-spacing: 0.26em;
+}
+.gold-badge {
+  margin: 2px 0 12px;
+  padding: 6px 14px;
+  letter-spacing: 0.24em;
+}
+.gold-badge span,
+.end-gold span {
+  margin: 0 4px;
+}
+.ready-menu.gold h2 {
+  color: #ffd24a;
+  text-shadow: 2px 0 0 var(--blood), 0 0 32px rgba(255, 200, 60, 0.5);
+}
+@keyframes goldPulse {
+  from {
+    box-shadow: 0 0 14px rgba(255, 190, 50, 0.22);
+  }
+  to {
+    box-shadow: 0 0 30px rgba(255, 200, 60, 0.55);
+  }
+}
+
 .end-grade {
   display: flex;
   align-items: center;

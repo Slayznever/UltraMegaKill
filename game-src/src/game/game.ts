@@ -25,6 +25,7 @@ import {
   LEVELS_PER_CHAPTER,
   bossArenaForLevel,
   generatedSpawns,
+  type SecretKind,
 } from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
 import { StyleSystem } from './style/style';
@@ -406,6 +407,9 @@ export class Game {
       onCheckpoint: (index, pos, yaw) => this.onCheckpoint(index, pos, yaw),
       onSecret: () => this.onSecret(),
       onCollectible: (level) => this.onCollectible(level),
+      onSecretHint: (level, kind) => this.onSecretHint(level, kind),
+      onSecretSeal: (level, hits, total, kind) => this.onSecretSeal(level, hits, total, kind),
+      onSecretUnlocked: (level, kind) => this.onSecretUnlocked(level, kind),
       onBarrel: (pos) => this.onBarrel(pos),
       onPuzzleProgress: (level, active, total, reset) => this.onPuzzleProgress(level, active, total, reset),
       onPuzzleSolved: (level) => this.onPuzzleSolved(level),
@@ -461,10 +465,13 @@ export class Game {
     const clearedTotal = LEVELS.filter((l) => progress[String(l.index)]).length;
     const chapterDone = (id: number): number => LEVELS.filter((l) => l.chapter === id && progress[String(l.index)]).length;
     const secretsFound = this.secretsFound();
+    const secretTotal = this.secretLevelCount();
+    const allSecrets = this.goldenHunter();
     this.readyLayer.innerHTML = `
-      <div class="menu ready-menu">
+      <div class="menu ready-menu${allSecrets ? ' gold' : ''}">
         <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS · ${secretsFound}/${this.secretLevelCount()} SECRETS</p>
         <h2>BLOOD IS FUEL</h2>
+        ${allSecrets ? `<div class="gold-badge"><span>★</span> CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR TROUVÉS <span>★</span></div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map(
@@ -516,7 +523,7 @@ export class Game {
         <p class="menu-note" style="max-width:640px;line-height:1.9">
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
-          Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) sur une plateforme : +1000 points et un record. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
+          Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les 37 crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -706,7 +713,7 @@ export class Game {
     this.secrets = 0;
     this.secretThisRun = false;
     this.frenzyTimer = 0;
-    this.nextFrenzyAt = 16 + Math.random() * 10;
+    this.nextFrenzyAt = 18 + Math.random() * 10;
     this.points = 0;
     this.style.reset();
     this.bossDefeated = false;
@@ -863,6 +870,11 @@ export class Game {
     this.audio.play('pickup', { volume: 1 });
   }
 
+  // 37/37 : tous les crânes d'or sont réunis (récompense « CHASSEUR D'OR » : toast, menu, écran de fin).
+  private goldenHunter(extra = 0): boolean {
+    return this.secretsFound() + extra >= this.secretLevelCount();
+  }
+
   // Crâne d'or ramassé sur la plateforme secrète d'une zone procédurale.
   private onCollectible(level: number): void {
     if (level !== this.currentLevel) return;
@@ -872,7 +884,43 @@ export class Game {
     this.style.add(90);
     this.hud.toast('CRÂNE D’OR — SECRET TROUVÉ (+1000)', 3);
     this.audio.play('pickup', { volume: 1, pitch: 1.2 });
+    this.audio.play('goldSeal', { volume: 0.7, pitch: 1.25 });
     this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z), 3.2);
+    // 37e crâne : la chasse est complète (confirmation aussi à l’écran de fin et au menu).
+    const total = this.secretLevelCount();
+    if (!this.progress[String(level)]?.secret && this.goldenHunter(1)) {
+      this.hud.toast(`CHASSEUR D’OR — ${total}/${total} CRÂNES D’OR TROUVÉS !`, 4);
+      this.audio.play('goldFanfare', { volume: 1 });
+      this.style.add(120);
+    }
+  }
+
+  // Indice affiché une fois quand le joueur approche d'un crâne verrouillé.
+  private onSecretHint(level: number, kind: SecretKind): void {
+    if (level !== this.currentLevel) return;
+    const text =
+      kind === 'cage'
+        ? 'CRÂNE SCELLÉ — ABATS LES TROIS SCEAUX DORÉS'
+        : kind === 'caisse'
+          ? 'CRÂNE ENFERMÉ — BRISE LA CAISSE DORÉE'
+          : '';
+    if (!text) return;
+    this.hud.toast(text, 3);
+    this.audio.play('click', { volume: 0.8, pitch: 0.7 });
+  }
+
+  private onSecretSeal(level: number, hits: number, total: number, kind: 'seal' | 'crate'): void {
+    if (level !== this.currentLevel) return;
+    this.hud.toast(`${kind === 'crate' ? 'CAISSE DORÉE' : 'SCEAU DORÉ'} ${hits}/${total}`, 1.8);
+    this.audio.play('goldSeal', { volume: 0.9 });
+    this.style.add(15);
+  }
+
+  private onSecretUnlocked(level: number, kind: SecretKind): void {
+    if (level !== this.currentLevel) return;
+    this.hud.toast(kind === 'cage' ? 'CAGE DORÉE OUVERTE — LE CRÂNE EST À TOI' : 'CAISSE DORÉE BRISÉE — LE CRÂNE EST À TOI', 2.6);
+    this.audio.play('goldFanfare', { volume: 0.5, pitch: 1.15 });
+    this.style.add(30);
   }
 
   // Dernier souffle d'un boss : sa cadence s'accélère.
@@ -984,6 +1032,7 @@ export class Game {
     const level = pending.level;
     const info = LEVELS[level] ?? LEVELS[0]!;
     const { grade, breakdown } = this.gradeLevel(level, pending.time, pending.deaths, pending.kills, pending.total);
+    const secretsBefore = this.secretsFound();
     const res = recordProgress(this.progress, level, grade, pending.time, pending.secret);
     this.progress = res.map;
     this.frenzyTimer = 0;
@@ -1003,9 +1052,14 @@ export class Game {
     }).length;
     const remaining = Math.max(0, LEVEL_COUNT - cleared);
     const secretsFound = this.secretsFound();
+    const secretTotal = this.secretLevelCount();
+    const allSecrets = this.goldenHunter();
+    const gold = allSecrets && secretsBefore < secretTotal;
     const note = isFinal
       ? allDone
-        ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · ${secretsFound}/${this.secretLevelCount()} SECRETS · RECOMMENCE POUR LE TABLEAU PARFAIT.`
+        ? allSecrets
+          ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR RÉUNIS · RECOMMENCE POUR LE TABLEAU PARFAIT.`
+          : `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · ${secretsFound}/${secretTotal} SECRETS · RECOMMENCE POUR LE TABLEAU PARFAIT.`
         : `IL RESTE ${remaining} NIVEAU${remaining > 1 ? 'X' : ''} À SCELLER — CHOISIS-LES DANS LE MENU DES NIVEAUX.`
       : res.record
         ? 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
@@ -1018,6 +1072,7 @@ export class Game {
         : `${info.code} — ${info.name} TERMINÉ${res.record ? ' · NOUVEAU RECORD' : res.newSecret ? ' · CRÂNE D’OR ENREGISTRÉ' : ''}`,
       title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE CŒUR DE L’ABÎME S’ÉTEINT.') : 'LE NIVEAU EST À TOI.',
       final: isFinal,
+      gold: gold || (isFinal && allSecrets),
       time: pending.time,
       kills: pending.kills,
       killsTotal: pending.total,
@@ -1632,7 +1687,7 @@ export class Game {
       if (this.frenzyTimer === 0) this.hud.toast('LA FRÉNÉSIE RETOMBE', 1.8);
     } else if (this.elapsed >= this.nextFrenzyAt && this.enemies.getAliveCount() > 0) {
       this.frenzyTimer = FRENZY_DURATION;
-      this.nextFrenzyAt = this.elapsed + 44 + Math.random() * 14;
+      this.nextFrenzyAt = this.elapsed + 52 + Math.random() * 16;
       this.hud.toast('FRÉNÉSIE DE SANG — STYLE ×2 · SOIN ×1,5 · POINTS ×2', 3);
       this.audio.play('bossRoar', { volume: 0.38, pitch: 1.6 });
       this.player.addShake(0.25);
@@ -1855,11 +1910,15 @@ export class Game {
     const avg = (gradeIndex(timeGrade) + gradeIndex(killsGrade) + gradeIndex(styleGrade) + gradeIndex(deathGrade)) / 4;
     const perfect = timeGrade === 'S' && killsGrade === 'S' && styleGrade === 'S' && this.deaths === 0;
     const finalGrade = perfect ? 'P' : avgLetter(avg);
+    const secretsBefore = this.secretsFound();
     this.progress = recordProgress(this.progress, 0, finalGrade, this.elapsed, this.secretThisRun).map;
     this.frenzyTimer = 0;
     this.updateCareer();
+    const secretTotal = this.secretLevelCount();
+    const gold0 = this.goldenHunter() && secretsBefore < secretTotal;
     const data: EndData = {
       title: perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.',
+      gold: gold0,
       next: false,
       replay: true,
       menu: true,

@@ -29,7 +29,9 @@ export type SfxName =
   | 'charge'
   | 'sword'
   | 'bossRoar'
-  | 'coinPickup';
+  | 'coinPickup'
+  | 'goldSeal'
+  | 'goldFanfare';
 
 export interface SfxOptions {
   volume?: number;
@@ -301,6 +303,17 @@ export class AudioEngine {
         this.tone(90, 34, 1.4, 'sawtooth', 0.5 * vol, 0);
         this.tone(140, 48, 1.2, 'square', 0.25 * vol, 0.1);
         this.noiseBurst(1.1, 700, 0.35 * vol, 'lowpass', 0.8, 0, 90);
+        break;
+      case 'goldSeal':
+        this.tone(1568 * pitch, 2093 * pitch, 0.1, 'triangle', 0.16 * vol, pan);
+        this.tone(2093 * pitch, 2637 * pitch, 0.18, 'triangle', 0.12 * vol, pan);
+        break;
+      case 'goldFanfare':
+        this.tone(392 * pitch, 523.25 * pitch, 0.14, 'triangle', 0.18 * vol, pan);
+        this.tone(523.25 * pitch, 659.25 * pitch, 0.18, 'triangle', 0.2 * vol, pan);
+        this.tone(659.25 * pitch, 783.99 * pitch, 0.22, 'triangle', 0.2 * vol, pan);
+        this.tone(783.99 * pitch, 1046.5 * pitch, 0.3, 'triangle', 0.22 * vol, pan);
+        this.tone(1046.5 * pitch, 1568 * pitch, 0.55, 'sine', 0.24 * vol, pan);
         break;
     }
     void this.lastListenerTime;

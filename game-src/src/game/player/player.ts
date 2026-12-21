@@ -635,7 +635,7 @@ export class Player {
         return;
       }
     }
-    const ray = this.world.raycast(origin, this.fwd, 44);
+    const ray = this.world.raycast(origin, this.fwd, 44, undefined, true);
     if (ray) {
       this.whiplashTarget = ray.point.clone();
       this.whiplashEnemy = null;

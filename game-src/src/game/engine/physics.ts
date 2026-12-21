@@ -13,6 +13,8 @@ export interface Box {
   /** PV pour les murs destructibles / barils (0 = indestructible). */
   hp: number;
   maxHp: number;
+  /** false = cible traversable (sceau doré, zone de dégâts) : aucune collision, aucun blocage. */
+  solid: boolean;
 }
 
 export interface RayHit {
@@ -33,8 +35,8 @@ export class World {
   readonly boxes: Box[] = [];
   private nextId = 1;
 
-  addBox(min: THREE.Vector3, max: THREE.Vector3, tag = 'world', hp = 0): Box {
-    const box: Box = { id: this.nextId++, min, max, alive: true, tag, hp, maxHp: hp };
+  addBox(min: THREE.Vector3, max: THREE.Vector3, tag = 'world', hp = 0, solid = true): Box {
+    const box: Box = { id: this.nextId++, min, max, alive: true, tag, hp, maxHp: hp, solid };
     this.boxes.push(box);
     return box;
   }
@@ -57,7 +59,7 @@ export class World {
   }
 
   private overlapSolid(px: number, py: number, pz: number, radius: number, height: number, box: Box): boolean {
-    if (!box.alive) return false;
+    if (!box.alive || !box.solid) return false;
     return (
       px - radius < box.max.x &&
       px + radius > box.min.x &&
@@ -70,7 +72,7 @@ export class World {
 
   pointSolid(x: number, y: number, z: number, pad = 0): boolean {
     for (const box of this.boxes) {
-      if (!box.alive) continue;
+      if (!box.alive || !box.solid) continue;
       if (
         x > box.min.x - pad &&
         x < box.max.x + pad &&
@@ -140,7 +142,7 @@ export class World {
   }
 
   /** Rayon contre toutes les AABB. `dir` doit être normalisé. */
-  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number, skipTag?: string): RayHit | null {
+  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number, skipTag?: string, solidOnly = false): RayHit | null {
     let bestT = maxDist;
     let bestBox: Box | null = null;
     let bestNormal = new THREE.Vector3();
@@ -150,6 +152,7 @@ export class World {
 
     for (const box of this.boxes) {
       if (!box.alive) continue;
+      if (solidOnly && !box.solid) continue;
       if (skipTag && box.tag === skipTag) continue;
       let tmin = (box.min.x - origin.x) * ix;
       let tmax = (box.max.x - origin.x) * ix;
@@ -211,19 +214,19 @@ export class World {
   }
 
   raycastDown(x: number, y: number, z: number, maxDist: number): RayHit | null {
-    return this.raycast(new THREE.Vector3(x, y, z), new THREE.Vector3(0, -1, 0), maxDist);
+    return this.raycast(new THREE.Vector3(x, y, z), new THREE.Vector3(0, -1, 0), maxDist, undefined, true);
   }
 
   /** Hauteur du sol sous un point (pour gibs et cadavres). */
   groundAt(x: number, y: number, z: number): number {
-    const hit = this.raycast(new THREE.Vector3(x, y, z), new THREE.Vector3(0, -1, 0), 60);
+    const hit = this.raycastDown(x, y, z, 60);
     return hit ? hit.point.y : -60;
   }
 
   /** Est-ce qu'un mur vertical est proche (saut mural) ? */
   wallProbe(x: number, y: number, z: number, radius: number, dirX: number, dirZ: number): boolean {
     const origin = new THREE.Vector3(x, y + 0.5, z);
-    const hit = this.raycast(origin, new THREE.Vector3(dirX, 0, dirZ), radius + 0.22);
+    const hit = this.raycast(origin, new THREE.Vector3(dirX, 0, dirZ), radius + 0.22, undefined, true);
     return hit !== null;
   }
 }
