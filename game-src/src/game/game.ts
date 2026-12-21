@@ -10,7 +10,7 @@ import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
 import { Player } from './player/player';
 import { Weapons } from './weapons/weapons';
-import { EnemyManager, ENEMY_CFG, NG_PLUS, type Enemy, type EnemyType } from './enemies/enemies';
+import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
 import type { EnemyModelType } from './engine/enemyModels';
 import { ENEMY_TAGS } from './engine/enemyModels';
@@ -44,6 +44,12 @@ import {
   loadNgProgress,
   saveNgProgress,
   loadRushBest,
+  loadDaily,
+  saveDaily,
+  emptyDaily,
+  RUSH_MEDALS,
+  pushRushRun,
+  rushRunRank,
   saveProgress,
   saveRushBest,
   movementKeyLabel,
@@ -51,9 +57,22 @@ import {
   saveSettings,
   type ProgressMap,
   type RushBest,
+  type RushRun,
+  type DailyState,
   type Settings,
   resetSettings,
 } from './settings';
+import {
+  DAILY_BOSS_COUNT,
+  NEUTRAL_MOD,
+  dailyBestFor,
+  dailyPlanFor,
+  dailyStreakFor,
+  localDateKey,
+  previousDateKey,
+  type DailyMod,
+  type DailyPlan,
+} from './daily';
 import { clamp, damp, fmtTime, lerp, smoothstep } from './engine/mathx';
 import type { HitInfo } from './types';
 
@@ -184,13 +203,14 @@ function avgLetter(avg: number): string {
 }
 
 // Rangs du Boss Rush : barème par paliers de score (pas une moyenne de notes).
+// Barème resserré : B dès 3 boss vaincus, A dès 6, S dès 11, P dès 19 (run sans NG+, hors bonus).
 const RUSH_GRADES: [string, number][] = [
-  ['P', 60000],
-  ['S', 30000],
-  ['A', 14000],
-  ['B', 5000],
+  ['P', 150000],
+  ['S', 65000],
+  ['A', 30000],
+  ['B', 12000],
 ];
-const RUSH_GRADE_NOTE = 'RANG DU RUN — C &lt; 5 000 · B ≥ 5 000 · A ≥ 14 000 · S ≥ 30 000 · P ≥ 60 000 PTS';
+const RUSH_GRADE_NOTE = 'RANG DU RUN — C &lt; 12 000 · B ≥ 12 000 · A ≥ 30 000 · S ≥ 65 000 · P ≥ 150 000 PTS';
 
 function rushGrade(score: number): string {
   for (const [letter, min] of RUSH_GRADES) if (score >= min) return letter;
@@ -271,8 +291,14 @@ export class Game {
   private ngProgress: ProgressMap = loadNgProgress();
   /** Meilleur score du Boss Rush. */
   private rushBest: RushBest = loadRushBest();
-  /** État du Boss Rush en cours (mode après la fin). */
-  private rush = { active: false, index: 0, tier: 1, bosses: 0, between: -1, ending: false, startBest: 0 };
+  /** État du Boss Rush (ou du défi du jour) en cours. */
+  private rush = { active: false, index: 0, tier: 1, bosses: 0, between: -1, ending: false, startBest: 0, daily: false, newMedals: [] as string[] };
+  /** Modificateur du run en cours (défi du jour) : neutre hors défi. */
+  private rushMods: DailyMod = NEUTRAL_MOD;
+  /** Défi du jour : sauvegarde (meilleur score du jour, série) et plan tiré pour la date. */
+  private daily: DailyState = loadDaily();
+  private dailyPlan: DailyPlan = dailyPlanFor(localDateKey());
+  private dailyDate = this.dailyPlan.key;
   private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number; secret: boolean } | null = null;
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
@@ -354,9 +380,11 @@ export class Game {
     this.hud = new Hud(container, this.camera, this.settings);
     this.hud.endReplay = (): void => {
       if (this.state !== 'end') return;
-      // Fin d'un run de Boss Rush : on relance un run neuf ; sinon on rejoue le niveau.
-      if (this.rush.active) this.beginRush();
-      else this.begin(this.currentLevel);
+      // Fin d'un run de Boss Rush (ou du défi du jour) : on relance un run neuf ; sinon on rejoue le niveau.
+      if (this.rush.active) {
+        if (this.rush.daily) this.beginDaily();
+        else this.beginRush();
+      } else this.begin(this.currentLevel);
     };
     this.hud.endNext = (): void => {
       if (this.state === 'end' && this.currentLevel + 1 < LEVEL_COUNT) this.begin(this.currentLevel + 1);
@@ -463,23 +491,27 @@ export class Game {
       onToggleStats: () => this.toggleStats(),
       onFullscreen: () => this.toggleFullscreen(),
       onResetSave: () => {
-        // Un reset demandé pendant un run de Boss Rush abandonne le run et revient au menu :
-        // sinon le joueur resterait dans l'arène avec un boss orphelin qui écrirait un record.
+        // Un reset demandé pendant un run de Boss Rush (ou un défi du jour) abandonne le run et
+        // revient au menu : sinon le joueur resterait dans l'arène avec un boss orphelin qui
+        // écrirait un record.
         const wasRush = this.rush.active;
         this.progress = {};
         this.ngProgress = {};
         this.ngPlus = false;
         saveNgPlus(false);
-        this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0 };
-        this.rush.active = false;
-        this.rush.between = -1;
-        this.rush.ending = false;
+        this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [] };
+        this.daily = emptyDaily();
+        this.rush.newMedals = [];
         this.enemies.setNgPlus(false);
-        this.enemies.setRushTier(1);
         if (wasRush) {
+          // returnToReady remet l'état Rush / défi à zéro et annonce la sortie du run.
           this.returnToReady();
           return;
         }
+        this.rush.active = false;
+        this.rush.between = -1;
+        this.rush.ending = false;
+        this.enemies.setRushTier(1);
         this.updateCareer();
         this.renderReady();
       },
@@ -531,6 +563,11 @@ export class Game {
     const ngTitle = this.ngTitleFor(ngDone);
     const ngHint = `${ngTitle ? `TITRE : ${ngTitle} · ` : ''}RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · ENNEMIS ×${mulTxt(NG_PLUS.hp)} PV · DÉGÂTS ×${mulTxt(NG_PLUS.damage)} · BOSS ×${mulTxt(1 / NG_PLUS.bossRate)} CADENCE · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE`;
     const rushBestTxt = this.rushBest.score > 0 ? `${this.rushBest.score} PTS · ${this.rushBest.bosses} BOSS · PALIER ${this.rushBest.tier}` : 'AUCUN RUN';
+    this.refreshDaily();
+    const dailyBest = dailyBestFor(this.daily);
+    const dailyStreak = dailyStreakFor(this.daily);
+    const dailyDone = dailyBest.score > 0;
+    const dailyHint = `DÉFI N°${this.dailyPlan.number} · ${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · MEILLEUR DU JOUR : ${dailyDone ? `${dailyBest.score} PTS` : 'AUCUN'} · SÉRIE : ${dailyStreak} JOUR${dailyStreak > 1 ? 'S' : ''}`;
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu${allSecrets ? ' gold' : ''}${ngOn ? ' ngplus' : ''}">
         <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
@@ -571,10 +608,34 @@ export class Game {
         <div class="arm-pick rush-pick">
           <span class="arm-pick-label">APRÈS LA FIN</span>
           <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
-          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · BOSS À LA SUITE, PALIER TOUTES LES 3 VICTOIRES, ANNEAUX DOUBLE COURONNE AU PALIER 5${ngOn ? ' · NG+ APPLIQUÉ' : ''}</span>
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · MÉDAILLES ${this.rushBest.medals.length}/${RUSH_MEDALS.length} · CHANGE D’ARME LIBRE (1-5 · MOLETTE · V)${ngOn ? ' · NG+ APPLIQUÉ' : ''}</span>
+        </div>
+        <div class="rush-medals" aria-label="Médailles du Boss Rush">
+          ${RUSH_MEDALS.map((m) => {
+            const on = this.rushBest.medals.includes(m.id);
+            return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille gagnée' : `Atteins le palier ${m.tier} dans le Boss Rush`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+          }).join('')}
+        </div>
+        ${
+          this.rushBest.runs.length > 0
+            ? `<div class="rush-board">
+          <span class="rush-board-title">CLASSEMENT LOCAL — TOP ${this.rushBest.runs.length}</span>
+          ${this.rushBest.runs
+            .map(
+              (r, i) =>
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · PALIER ${r.tier} · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}</span></div>`,
+            )
+            .join('')}
         </div>`
             : ''
+        }`
+            : ''
         }
+        <div class="arm-pick daily-pick">
+          <span class="arm-pick-label">DÉFI DU JOUR</span>
+          <button class="arm-chip daily-chip" data-ready-daily>◆ ${dailyDone ? 'REFAIRE LE DÉFI' : 'DÉFI DU JOUR — JOUER'}</button>
+          <span class="arm-pick-hint">${dailyHint}</span>
+        </div>
         <div class="arm-pick ready-arms">
           <span class="arm-pick-label">BRAS DE DÉPART</span>
           ${['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH']
@@ -610,7 +671,7 @@ export class Game {
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
           Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les 37 crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
-          Les 40 niveaux terminés débloquent le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titre de l’Abîme + et records NG+ séparés) et le <b style="color:#ffb060">BOSS RUSH</b> : un enchaînement sans fin de boss avec paliers de difficulté et score enregistré.<br>
+          Les 40 niveaux terminés débloquent le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titre de l’Abîme + et records NG+ séparés) et le <b style="color:#ffb060">BOSS RUSH</b> : un enchaînement sans fin de boss avec paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> (palier 2 à 10) et <b style="color:#ffb060">classement local</b>. Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour et série de jours consécutifs. L’arme et le bras se changent à tout moment (1-5, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -647,6 +708,12 @@ export class Game {
       el.addEventListener('click', () => {
         this.audio.play('click', { volume: 0.8, pitch: 1.1 });
         this.beginRush();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-daily]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+        this.beginDaily();
       });
     });
   }
@@ -824,6 +891,12 @@ export class Game {
     this.hud.hideEnd();
     this.hud.hideDeath();
     this.hud.setPaused(false);
+    // Rush / défi du jour : un run neuf repart sans modificateur ni médaille en attente.
+    this.rush.daily = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.rush.newMedals = [];
+    this.rushMods = NEUTRAL_MOD;
   }
 
   private begin(level = 0): void {
@@ -1085,8 +1158,20 @@ export class Game {
 
   // Score : ×1,25 en Nouveau Jeu + (les points de style restent inchangés).
   private scoreMul(): number {
+    // Défi du jour : multiplicateur propre au modificateur (ex. ×2) ; sinon ×1,25 en Nouveau Jeu +.
+    if (this.rush.active && this.rush.daily) return this.rushMods.score;
     return this.ngActive() ? NG_PLUS.score : 1;
   }
+
+  // Recharge le plan du défi si la date a changé (minuit passé).
+  private refreshDaily(): void {
+    const key = localDateKey();
+    if (key === this.dailyDate) return;
+    this.dailyDate = key;
+    this.dailyPlan = dailyPlanFor(key);
+  }
+
+
 
   private awardPoints(base: number): void {
     this.points += Math.round(base * this.scoreMul());
@@ -1615,13 +1700,14 @@ export class Game {
   // Mode après la fin : un enchaînement sans fin de boss dans l'arène du Prélude.
   // Chaque boss vaincu rapporte des points (enregistrés comme record) et soigne 40 PV ;
   // tous les 3 boss, le palier monte : boss plus résistants, plus rapides, plus dangereux.
-  private beginRush(): void {
-    if (this.state !== 'ready' && this.state !== 'end') return;
-    if (!this.allCleared()) return;
+  // Préparation commune d'un run dans l'arène du Prélude (Boss Rush et Défi du jour) :
+  // décor, joueur, audio, compteurs et état Rush remis à neuf. Les appelants appliquent ensuite
+  // le mode (NG+, modificateur), la sauvegarde de départ, le dialogue et le premier boss.
+  private startArenaRun(label: string, objective: string): void {
     const arenaInfo = bossArenaForLevel(0);
     this.currentLevel = 0;
     this.readyChapter = 0;
-    this.hud.setLevelLabel('BOSS RUSH — ARÈNE DU PRÉLUDE');
+    this.hud.setLevelLabel(label);
     this.audio.init();
     this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
     this.audio.startMusic();
@@ -1634,33 +1720,62 @@ export class Game {
     this.checkpointIndex = 0;
     this.elapsed = 0;
     this.nextFrenzyAt = 22 + Math.random() * 10;
-    this.objective = 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.';
+    this.objective = objective;
     this.resetRunCommon();
-    this.enemies.setNgPlus(this.ngActive());
-    this.enemies.setRushTier(1);
     this.rush.active = true;
     this.rush.index = 0;
     this.rush.tier = 1;
     this.rush.bosses = 0;
     this.rush.between = -1;
     this.rush.ending = false;
+  }
+
+  private beginRush(): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    if (!this.allCleared()) return;
+    this.startArenaRun('BOSS RUSH — ARÈNE DU PRÉLUDE', 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.');
+    this.rush.daily = false;
+    this.enemies.setNgPlus(this.ngActive());
+    this.enemies.setRushTier(1);
     // Record avant le run : sert à annoncer un « NOUVEAU RECORD » à la fin, même si le score
     // a déjà été sauvegardé à chaque boss vaincu.
     this.rush.startBest = this.rushBest.score;
-    this.hud.dialogue('BOSS RUSH', 'UN ENCHAÎNEMENT SANS FIN — TOUS LES 3 BOSS, LE PALIER MONTE', 2.2);
+    this.hud.dialogue('BOSS RUSH', 'PALIER TOUTES LES 3 VICTOIRES · CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)', 2.4);
     this.spawnRushBoss();
   }
 
-  // Boss du rang `idx` : parcourt les 40 boss du jeu (pas de 7, premier avec 40) et applique
-  // la courbe de PV du Rush (×1,25 par palier sur les 10 premiers, puis ×1,08) et celle de l'index
-  // (×1,05 par boss sur les 20 premiers, puis ×1,015). Dégâts, vitesse et cadence sont dans EnemyManager.
+  // Défi du jour : 5 boss imposés et un modificateur, ouvert à tous sans finir le jeu.
+  private beginDaily(): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    this.refreshDaily();
+    this.startArenaRun(
+      `DÉFI DU JOUR N°${this.dailyPlan.number} — ARÈNE DU PRÉLUDE`,
+      `DÉFI DU JOUR — SURVIS ET ENCHAÎNE LES ${DAILY_BOSS_COUNT} BOSS.`,
+    );
+    // Le modificateur du jour s'applique après resetRunCommon (qui remet les valeurs neutres).
+    this.rushMods = this.dailyPlan.mod;
+    this.rush.daily = true;
+    this.rush.startBest = 0;
+    // Défi du jour : toujours hors NG+ (le multiplicateur de score vient du modificateur).
+    this.enemies.setNgPlus(false);
+    this.enemies.setRushTier(1, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
+    this.hud.dialogue(`DÉFI DU JOUR N°${this.dailyPlan.number}`, `${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)`, 2.6);
+    this.spawnRushBoss();
+  }
+
+  // Boss du rang `idx` : parcourt les 40 boss du jeu (pas de 7, premier avec 40) ou, en défi du jour,
+  // les 5 boss tirés pour la date. PV = PV du boss × courbe de palier × courbe d'index × modificateur
+  // (courbes partagées avec EnemyManager : linéaires jusqu'au palier 12, puis adoucies).
   private spawnRushBoss(): void {
     const idx = this.rush.index;
+    const daily = this.rush.daily;
+    if (daily && idx >= DAILY_BOSS_COUNT) return;
     const tier = 1 + Math.floor(idx / 3);
     const prevTier = this.rush.tier;
     this.rush.tier = tier;
-    this.enemies.setRushTier(tier);
-    const def = bossForLevel((idx * 7) % LEVEL_COUNT);
+    this.enemies.setRushTier(tier, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
+    const levelIdx = daily ? (this.dailyPlan.bosses[idx] ?? idx) : (idx * 7) % LEVEL_COUNT;
+    const def = bossForLevel(levelIdx);
     const arenaInfo = bossArenaForLevel(0);
     this.bossDef = def;
     this.bossStarted = true;
@@ -1668,11 +1783,7 @@ export class Game {
     this.bossArenaCenter.copy(arenaInfo.center);
     this.bossGroundY = arenaInfo.groundY;
     this.enemies.clear();
-    const t = tier - 1;
-    const k = Math.min(t, 10);
-    const tierMul = 1 + 0.25 * k + 0.08 * Math.max(0, t - 10);
-    const idxMul = 1 + 0.05 * Math.min(idx, 20) + 0.015 * Math.max(0, idx - 20);
-    const hp = Math.round(def.hp * tierMul * idxMul);
+    const hp = Math.round(def.hp * rushTierMul(tier).hp * rushIndexMul(idx) * this.rushMods.hp);
     const title = `${def.name} — ${def.subtitle}`;
     const enemy = this.enemies.spawn('boss', arenaInfo.spawn.clone(), true, {
       bossKind: def.kind,
@@ -1686,15 +1797,18 @@ export class Game {
     enemy.spawnPoint.copy(arenaInfo.spawn);
     this.onEnemySpawned();
     this.player.addShake(0.45);
-    this.objective = `BOSS ${idx + 1} · PALIER ${tier} — ${title} — TUE-LE`;
-    this.hud.toast(`${def.name} — BOSS ${idx + 1} · PALIER ${tier}`, 2.6);
+    const count = daily ? `/${DAILY_BOSS_COUNT}` : '';
+    this.objective = `${daily ? 'DÉFI DU JOUR' : 'BOSS'} ${idx + 1}${count} · PALIER ${tier} — ${title} — TUE-LE`;
+    this.hud.toast(`${def.name} — BOSS ${idx + 1}${count} · PALIER ${tier}`, 2.6);
     this.hud.pulseBossBar();
     this.audio.play('bossRoar', { volume: 1, pitch: 0.8 + Math.min(tier, 12) * 0.02 });
     if (tier > prevTier) {
-      // Nouveau palier : annonce sonore et visuelle dédiée.
+      // Nouveau palier : médaille éventuelle (hors défi du jour), annonce sonore et visuelle dédiée.
+      const medals = daily ? [] : this.grantRushMedals(false);
       this.audio.play('rushTier', { volume: 0.95 });
+      if (medals.length > 0) this.audio.play('medal', { volume: 0.95 });
       this.hud.toast(
-        tier >= 5 ? `PALIER ${tier} — ANNEAUX DOUBLE COURONNE · LES BOSS S’ACCÉLÈRENT` : `PALIER ${tier} — LES BOSS S’ACCÉLÈRENT`,
+        `PALIER ${tier} — ${medals.length > 0 ? `MÉDAILLE ${medals.join(', ')} · ` : ''}${tier >= 5 ? 'ANNEAUX DOUBLE COURONNE · LES BOSS S’ACCÉLÈRENT' : 'LES BOSS S’ACCÉLÈRENT'}`,
         3,
       );
       this.fx.ring(new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY + 0.3, arenaInfo.center.z), 12);
@@ -1702,16 +1816,19 @@ export class Game {
     }
   }
 
-  // Boss vaincu : bonus de score, soin, sauvegarde du record, puis boss suivant après 2 s.
+  // Boss vaincu : bonus de score, soin (sauf modificateur « soif de sang »), sauvegarde du record
+  // et des médailles, puis boss suivant après 2 s — ou fin du défi du jour après le 5e boss.
   private onRushBossDead(): void {
     if (this.rush.ending) return;
     const tier = this.rush.tier;
+    const daily = this.rush.daily;
     this.rush.bosses++;
     this.bossDefeated = true;
     this.style.add(250);
     const bonus = 1500 * tier + 500;
     this.awardPoints(bonus);
-    this.player.heal(40);
+    const heal = Math.round(40 * this.rushMods.heal);
+    if (heal > 0) this.player.heal(heal);
     this.enemies.clearProjectiles();
     const boss = this.enemies.list.find((e) => e.boss);
     const at = boss ? boss.pos.clone() : this.bossArenaCenter.clone().setY(this.bossGroundY + 1);
@@ -1719,14 +1836,23 @@ export class Game {
     this.fx.ring(at.clone().setY(this.bossGroundY + 0.2), 7);
     this.audio.play('goldFanfare', { volume: 0.9, pitch: 0.85 + Math.min(tier, 12) * 0.02 });
     this.player.addShake(0.55);
-    this.hud.toast(`BOSS ${this.rush.bosses} VAINCU — +${Math.round(bonus * this.scoreMul())} PTS · +40 PV`, 2.4);
-    this.saveRushScore();
-    this.rush.between = 2.0;
-    this.objective = 'BOSS VAINCU — LE SUIVANT ARRIVE…';
+    this.hud.toast(
+      `BOSS ${this.rush.bosses}${daily ? `/${DAILY_BOSS_COUNT}` : ''} VAINCU — +${Math.round(bonus * this.scoreMul())} PTS${heal > 0 ? ` · +${heal} PV` : ' · SANS SOIN'}`,
+      2.6,
+    );
+    if (!daily) this.saveRushScore();
+    if (daily && this.rush.bosses >= DAILY_BOSS_COUNT) {
+      this.rush.between = 1.4;
+      this.objective = 'DÉFI TERMINÉ — CALCUL DU SCORE…';
+    } else {
+      this.rush.between = 2.0;
+      this.objective = 'BOSS VAINCU — LE SUIVANT ARRIVE…';
+    }
   }
 
-  // Enregistre le record du run en cours (appelé à chaque boss vaincu : un plantage ne perd rien).
+  // Enregistre le record du run en cours et les médailles (appelé à chaque boss vaincu : un plantage ne perd rien).
   private saveRushScore(): void {
+    if (this.rush.daily) return;
     const score = Math.round(this.points);
     if (score <= 0 && this.rush.bosses <= 0) return;
     const best = this.rushBest;
@@ -1735,9 +1861,31 @@ export class Game {
       (score === best.score && this.rush.bosses > best.bosses) ||
       (score === best.score && this.rush.bosses === best.bosses && this.rush.tier > best.tier);
     if (better) {
-      this.rushBest = { score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed };
-      saveRushBest(this.rushBest);
+      this.rushBest = { ...best, score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed };
     }
+    // Médailles : décernées dès qu'un palier cap est atteint, même si le score n'est pas un record.
+    this.grantRushMedals(true);
+    if (better) saveRushBest(this.rushBest);
+  }
+
+  // Médailles du Boss Rush : décernées dès qu'un palier cap est atteint (une seule fois chacune).
+  // `announce` affiche le toast et le son quand l'appelant ne le fait pas lui-même.
+  private grantRushMedals(announce: boolean): string[] {
+    const gained: string[] = [];
+    for (const m of RUSH_MEDALS) {
+      if (this.rush.tier >= m.tier && !this.rushBest.medals.includes(m.id)) {
+        this.rushBest.medals.push(m.id);
+        this.rush.newMedals.push(m.id);
+        gained.push(m.name);
+        if (announce) {
+          this.audio.play('medal', { volume: 0.95 });
+          this.hud.toast(`MÉDAILLE ${m.name} — PALIER ${m.tier} ATTEINT`, 3);
+          this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), 4.5);
+        }
+      }
+    }
+    if (gained.length > 0) saveRushBest(this.rushBest);
+    return gained;
   }
 
   // Chaque image en Rush : rappel du joueur dans l'arène et compte à rebours avant le boss suivant.
@@ -1757,34 +1905,59 @@ export class Game {
       this.rush.between -= dt;
       if (this.rush.between <= 0) {
         this.rush.between = -1;
+        // Défi du jour : après le 5e boss, le run se termine par l'écran du défi.
+        if (this.rush.daily && this.rush.bosses >= DAILY_BOSS_COUNT) {
+          this.showRushEnd();
+          return;
+        }
         this.rush.index++;
         this.spawnRushBoss();
       }
     }
   }
 
-  // Mort du joueur en Rush : écran de fin dédié (score, boss, palier, record).
+  // Mort du joueur en Rush (ou fin du défi du jour) : écran de fin dédié (score, boss, palier,
+  // record, rang local, médailles ; ou meilleur du jour et série pour le défi).
   private showRushEnd(): void {
     if (this.rush.ending) return;
     this.rush.ending = true;
     this.rush.between = -1;
     this.enemies.clearProjectiles();
     this.hud.hideDeath();
-    this.saveRushScore();
+    const daily = this.rush.daily;
     const score = Math.round(this.points);
-    const improved = score > this.rush.startBest && score > 0;
-    const best = this.rushBest;
     const gradeLetter = rushGrade(score);
     this.state = 'end';
     this.input.releaseLock();
     this.audio.stopMusic();
+    if (daily) {
+      this.showDailyEnd(score, gradeLetter);
+      return;
+    }
+    this.saveRushScore();
+    const improved = score > this.rush.startBest && score > 0;
+    // Classement local : le run (s'il a vaincu au moins un boss) rejoint les 5 meilleurs.
+    const run: RushRun = { score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed, ng: this.ngActive(), date: Date.now() };
+    const rank = rushRunRank(this.rushBest.runs, run);
+    const fresh = this.rush.newMedals.slice();
+    this.rush.newMedals = [];
+    if (this.rush.bosses > 0) {
+      this.rushBest.runs = pushRushRun(this.rushBest.runs, run);
+      saveRushBest(this.rushBest);
+    }
+    const best = this.rushBest;
     this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
     const ngTag = this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25, ANNEAUX DOUBLE COURONNE)' : '';
+    const medalNote =
+      fresh.length > 0
+        ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => RUSH_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}`
+        : '';
+    const rankNote = this.rush.bosses > 0 ? ` · RANG LOCAL #${rank}` : '';
     const note = improved
-      ? `NOUVEAU RECORD ENREGISTRÉ : ${score} POINTS · ${this.rush.bosses} BOSS · PALIER ${this.rush.tier}${ngTag}.`
+      ? `NOUVEAU RECORD ENREGISTRÉ : ${score} POINTS · ${this.rush.bosses} BOSS · PALIER ${this.rush.tier}${rankNote}${medalNote}${ngTag}.`
       : best.score > 0
-        ? `RECORD À BATTRE : ${best.score} POINTS · ${best.bosses} BOSS · PALIER ${best.tier}${ngTag}.`
-        : `AUCUN RECORD ENREGISTRÉ — VAINCS AU MOINS UN BOSS POUR OUVRIR LE TABLEAU DES RECORDS${ngTag}.`;
+        ? `RECORD À BATTRE : ${best.score} POINTS · ${best.bosses} BOSS · PALIER ${best.tier}${rankNote}${medalNote}${ngTag}.`
+        : `AUCUN RECORD ENREGISTRÉ — VAINCS AU MOINS UN BOSS POUR OUVRIR LE TABLEAU DES RECORDS${medalNote}${ngTag}.`;
     const data: EndData = {
       kicker: `BOSS RUSH TERMINÉ — ${this.rush.bosses} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}`,
       title: improved ? 'NOUVEAU RECORD DU BOSS RUSH.' : 'LE BOSS RUSH T’ATTEND.',
@@ -1803,18 +1976,83 @@ export class Game {
       // Pas de lignes de moyenne : le rang du Rush est un barème de score, et les cartes stats suffisent.
       breakdown: [],
       calcNote: RUSH_GRADE_NOTE,
+      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: best.medals.includes(m.id), fresh: fresh.includes(m.id) })),
       stats: [
         { label: 'SCORE', value: `${score}` },
         { label: 'BOSS VAINCUS', value: `${this.rush.bosses}` },
         { label: 'PALIER ATTEINT', value: `${this.rush.tier}` },
         { label: 'TEMPS', value: fmtTime(this.elapsed) },
         { label: 'RECORD', value: `${best.score}` },
-        { label: 'MEILLEUR RUN', value: best.score > 0 ? `${best.bosses} BOSS · PALIER ${best.tier} · ${fmtTime(best.time)}` : 'AUCUN' },
+        { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} · ${best.runs.length} RUN${best.runs.length > 1 ? 'S' : ''}` : '—' },
       ],
       note,
       next: false,
       replay: true,
       replayLabel: 'REJOUER LE BOSS RUSH',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
+  }
+
+  // Fin du défi du jour : enregistre le meilleur score du jour et la série, puis affiche l'écran.
+  private showDailyEnd(score: number, gradeLetter: string): void {
+    // Date du plan : si minuit passe pendant le run, le score reste crédité au défi commencé.
+    const key = this.dailyPlan.key;
+    const today = dailyBestFor(this.daily, key);
+    const improved = score > today.score && score > 0;
+    const completed = this.rush.bosses >= DAILY_BOSS_COUNT;
+    if (this.rush.bosses > 0) {
+      // Série : premier jour compté, lendemain d'un jour compté (+1), ou déjà compté aujourd'hui (inchangée).
+      if (this.daily.lastDate !== key) {
+        this.daily.streak = this.daily.lastDate === previousDateKey(key) ? this.daily.streak + 1 : 1;
+        this.daily.lastDate = key;
+      }
+      if (improved) {
+        this.daily.todayDate = key;
+        this.daily.todayScore = score;
+        this.daily.todayBosses = this.rush.bosses;
+        this.daily.todayTime = this.elapsed;
+      }
+      saveDaily(this.daily);
+    }
+    const streak = dailyStreakFor(this.daily, key);
+    const streakTxt = `${streak} JOUR${streak > 1 ? 'S' : ''}`;
+    this.audio.play(improved || completed ? 'goldFanfare' : 'pickup', { volume: 1 });
+    const note = improved
+      ? `NOUVEAU RECORD DU JOUR : ${score} POINTS · ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS · SÉRIE ${streakTxt} · UN AUTRE DÉFI T’ATTEND DEMAIN.`
+      : this.daily.todayScore > 0
+        ? `MEILLEUR DU JOUR : ${this.daily.todayScore} POINTS · ${this.daily.todayBosses}/${DAILY_BOSS_COUNT} BOSS · SÉRIE ${streakTxt} · REJOUE POUR AMÉLIORER TON SCORE DU JOUR.`
+        : `AUCUN SCORE ENREGISTRÉ AUJOURD’HUI — VAINCS AU MOINS UN BOSS POUR OUVRIR TON MEILLEUR DU JOUR.`;
+    const data: EndData = {
+      kicker: `DÉFI DU JOUR N°${this.dailyPlan.number} — ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}`,
+      title: completed ? 'DÉFI DU JOUR TERMINÉ.' : improved ? 'NOUVEAU RECORD DU JOUR.' : 'DÉFI DU JOUR.',
+      daily: true,
+      time: this.elapsed,
+      kills: this.rush.bosses,
+      killsTotal: DAILY_BOSS_COUNT,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: score,
+      grade: gradeLetter,
+      perfect: false,
+      breakdown: [],
+      calcNote: RUSH_GRADE_NOTE,
+      stats: [
+        { label: 'SCORE', value: `${score}` },
+        { label: 'BOSS VAINCUS', value: `${this.rush.bosses} / ${DAILY_BOSS_COUNT}` },
+        { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'MEILLEUR DU JOUR', value: this.daily.todayScore > 0 ? `${this.daily.todayScore}` : 'AUCUN' },
+        { label: 'SÉRIE', value: streakTxt },
+        { label: 'MODIFICATEUR', value: this.dailyPlan.mod.name.split(' — ')[0] ?? this.dailyPlan.mod.name },
+      ],
+      note,
+      next: false,
+      replay: true,
+      replayLabel: 'REJOUER LE DÉFI DU JOUR',
       menu: true,
       lore: false,
     };
@@ -2182,7 +2420,9 @@ export class Game {
   private returnToReady(): void {
     const finished = this.currentLevel;
     const wasRush = this.rush.active;
+    const wasDaily = this.rush.daily;
     this.rush.active = false;
+    this.rush.daily = false;
     this.rush.between = -1;
     this.rush.ending = false;
     this.enemies.setRushTier(1);
@@ -2215,9 +2455,11 @@ export class Game {
     const info = LEVELS[finished];
     this.hud.toast(
       wasRush
-        ? this.rushBest.score > 0
-          ? `BOSS RUSH TERMINÉ — RECORD : ${this.rushBest.score} PTS · ${this.rushBest.bosses} BOSS · PALIER ${this.rushBest.tier}`
-          : 'BOSS RUSH TERMINÉ — AUCUN RECORD'
+        ? wasDaily
+          ? 'DÉFI DU JOUR TERMINÉ — RETROUVE TON SCORE DANS LE MENU'
+          : this.rushBest.score > 0
+            ? `BOSS RUSH TERMINÉ — RECORD : ${this.rushBest.score} PTS · ${this.rushBest.bosses} BOSS · PALIER ${this.rushBest.tier}`
+            : 'BOSS RUSH TERMINÉ — AUCUN RECORD'
         : info
           ? `NIVEAU ${info.code} TERMINÉ — CHOISIS UN NIVEAU`
           : 'NIVEAU TERMINÉ — CHOISIS UN NIVEAU',
@@ -2282,6 +2524,8 @@ export class Game {
 
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
+    // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
+    const ngShown = this.ngActive() && !(this.rush.active && this.rush.daily);
     return {
       health: this.player.health,
       maxHealth: this.player.maxHealth,
@@ -2297,9 +2541,13 @@ export class Game {
       secretsTotal: this.rush.active ? 0 : this.secretsTotalFor(this.currentLevel),
       frenzy: this.frenzyTimer,
       frenzyMax: FRENZY_DURATION,
-      ngPlus: this.ngActive(),
-      ngLabel: this.ngActive() ? `◆ NOUVEAU JEU + · SCORE ×${mulTxt(NG_PLUS.score)}` : undefined,
-      rush: this.rush.active ? `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}` : undefined,
+      ngPlus: ngShown,
+      ngLabel: ngShown ? `◆ NOUVEAU JEU + · SCORE ×${mulTxt(NG_PLUS.score)}` : undefined,
+      rush: this.rush.active
+        ? this.rush.daily
+          ? `◆ DÉFI DU JOUR — BOSS ${this.rush.index + 1}/${DAILY_BOSS_COUNT} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
+          : `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
+        : undefined,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),

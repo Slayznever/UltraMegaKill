@@ -33,7 +33,8 @@ export type SfxName =
   | 'goldSeal'
   | 'goldFanfare'
   | 'bossSpecial'
-  | 'rushTier';
+  | 'rushTier'
+  | 'medal';
 
 export interface SfxOptions {
   volume?: number;
@@ -329,6 +330,12 @@ export class AudioEngine {
         this.tone(293.66 * pitch, 587.33 * pitch, 0.22, 'triangle', 0.18 * vol, pan);
         this.tone(392 * pitch, 783.99 * pitch, 0.5, 'triangle', 0.2 * vol, pan);
         this.noiseBurst(0.35, 1800, 0.2 * vol, 'bandpass', 2, pan, 500);
+        break;
+      case 'medal':
+        // Médaille du Boss Rush : trois notes montantes, courtes et cristallines.
+        this.tone(523.25 * pitch, 659.25 * pitch, 0.1, 'triangle', 0.16 * vol, pan);
+        this.tone(659.25 * pitch, 783.99 * pitch, 0.12, 'triangle', 0.18 * vol, pan);
+        this.tone(783.99 * pitch, 1318.5 * pitch, 0.42, 'sine', 0.2 * vol, pan);
         break;
     }
     void this.lastListenerTime;

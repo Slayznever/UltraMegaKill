@@ -31,6 +31,30 @@ export const NG_PLUS = { hp: 1.6, damage: 1.3, speed: 1.12, bossRate: 0.88, scor
 // Taille du pool de projectiles ennemis (double couronne NG+ comprise).
 const PROJECTILE_POOL = 96;
 
+// Courbe du Boss Rush : linéaire jusqu'au palier 12, puis adoucie (logarithmique) pour rester
+// jouable sans plafond (chaque palier supplémentaire rapporte de moins en moins).
+export function rushSoft(x: number): number {
+  return 18 * Math.log1p(Math.max(0, x) / 18);
+}
+
+// Multiplicateurs d'un palier du Boss Rush (palier 1 = aucun bonus) : PV, dégâts, vitesse, cadence.
+export function rushTierMul(tier: number): { hp: number; dmg: number; speed: number; rate: number } {
+  const t = Math.max(0, tier - 1);
+  const early = Math.min(t, 12);
+  const soft = rushSoft(t - 12);
+  return {
+    hp: 1 + 0.25 * early + 0.08 * soft,
+    dmg: 1 + 0.07 * early + 0.02 * soft,
+    speed: 1 + 0.025 * early + 0.008 * soft,
+    rate: 1 / (1 + 0.05 * early + 0.015 * soft),
+  };
+}
+
+// Croissance par numéro de boss dans un run : +5 % sur les 20 premiers, puis +1,5 % adouci.
+export function rushIndexMul(idx: number): number {
+  return 1 + 0.05 * Math.min(Math.max(0, idx), 20) + 0.015 * rushSoft(Math.max(0, idx - 20));
+}
+
 /** Limite de l'arène où le boss est retenu (cercle ou rectangle au sol). */
 export type BossArena =
   | { kind: 'circle'; cx: number; cz: number; r: number }
@@ -624,6 +648,8 @@ export class EnemyManager {
   private ngPlus = false;
   /** Palier du Boss Rush (1 = hors Rush) : dégâts, vitesse et cadence des boss par palier. */
   private rushTier = 1;
+  /** Bonus de vitesse du défi du jour (1 = aucun). */
+  private rushSpeedBoost = 1;
 
   constructor(scene: THREE.Scene, world: World, fx: Fx, audio: AudioEngine, player: Player, hooks: EnemyHooks) {
     this.scene = scene;
@@ -687,21 +713,14 @@ export class EnemyManager {
     this.ngPlus = on;
   }
 
-  // Palier de difficulté du Boss Rush : chaque palier durcit les boss (dégâts, vitesse, cadence).
-  setRushTier(tier: number): void {
+  // Palier de difficulté du Boss Rush (et bonus de vitesse du défi du jour, ex. ×1,15).
+  setRushTier(tier: number, mods?: { speed?: number }): void {
     this.rushTier = Math.max(1, Math.floor(tier));
+    this.rushSpeedBoost = mods?.speed && mods.speed > 0 ? mods.speed : 1;
   }
 
   private rushMul(): { dmg: number; speed: number; rate: number } {
-    const t = this.rushTier - 1;
-    if (t <= 0) return { dmg: 1, speed: 1, rate: 1 };
-    const k = Math.min(t, 12);
-    const extra = Math.max(0, t - 12);
-    return {
-      dmg: 1 + 0.07 * k + 0.02 * extra,
-      speed: 1 + 0.025 * k + 0.008 * extra,
-      rate: 1 / (1 + 0.05 * k + 0.015 * extra),
-    };
+    return rushTierMul(this.rushTier);
   }
 
   private dmgMul(): number {
@@ -709,7 +728,7 @@ export class EnemyManager {
   }
 
   private speedMul(): number {
-    return (this.ngPlus ? NG_PLUS.speed : 1) * this.rushMul().speed;
+    return (this.ngPlus ? NG_PLUS.speed : 1) * this.rushMul().speed * this.rushSpeedBoost;
   }
 
   private bossRate(): number {

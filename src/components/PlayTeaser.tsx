@@ -20,7 +20,10 @@ export function PlayTeaser() {
           variées et trente-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
           niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double couronne,
           score ×1,25, titre à conquérir et records NG+ séparés) et le Boss Rush : un enchaînement sans fin de boss avec
-          paliers de difficulté et score enregistré. Le sang est le carburant. Le module s'ouvre dans un nouvel écran du site.
+          paliers de difficulté, score enregistré, médailles par palier et classement local. Le Défi du jour est ouvert à
+          tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour et série de
+          jours consécutifs. L'arme et le bras se changent à tout moment, Boss Rush compris. Le sang est le carburant. Le
+          module s'ouvre dans un nouvel écran du site.
         </p>
         <div className="play-teaser__status" role="status">
           <span aria-hidden="true" />

@@ -108,6 +108,10 @@ export interface EndData {
   replayLabel?: string;
   /** Formule du rang affichée sous la note (par défaut « MOYENNE DES NOTES → RANG FINAL »). */
   calcNote?: string;
+  /** Fin du défi du jour : même écran orange que le Rush, sans classement. */
+  daily?: boolean;
+  /** Médailles du Boss Rush : rangée sous le titre (gagnées ou verrouillées). */
+  medals?: { cls: string; name: string; tier: number; earned: boolean; fresh?: boolean }[];
 }
 
 export interface PauseCallbacks {
@@ -776,7 +780,8 @@ export class Hud {
     this.endEl.classList.toggle('final', Boolean(data.final));
     this.endEl.classList.toggle('gold', Boolean(data.gold));
     this.endEl.classList.toggle('ngplus', Boolean(data.ngPlus));
-    this.endEl.classList.toggle('rush', Boolean(data.rush));
+    this.endEl.classList.toggle('rush', Boolean(data.rush || data.daily));
+    this.endEl.classList.toggle('daily', Boolean(data.daily));
     const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
@@ -791,8 +796,18 @@ export class Hud {
         <p class="end-kicker">${kicker}</p>
         ${data.gold ? '<div class="end-gold"><span>★</span> CHASSEUR D’OR — TOUS LES CRÂNES D’OR SONT RÉUNIS <span>★</span></div>' : ''}
         <h2 class="end-title">${title}</h2>
+        ${
+          data.medals && data.medals.length > 0
+            ? `<div class="rush-medals">${data.medals
+                .map(
+                  (m) =>
+                    `<span class="rush-medal ${m.cls} ${m.earned ? 'earned' : 'locked'}${m.fresh ? ' fresh' : ''}" title="${m.earned ? 'Médaille gagnée' : `Palier ${m.tier} à atteindre`}">${m.name}${m.earned ? '' : ` · PALIER ${m.tier}`}</span>`,
+                )
+                .join('')}</div>`
+            : ''
+        }
         <div class="end-grade">
-          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.rush ? '#ffb060' : '#fff'}">${data.grade}</div>
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
             ${data.breakdown.map((b) => `${b}<br>`).join('')}
             ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : (data.calcNote ?? 'MOYENNE DES NOTES → RANG FINAL')}
@@ -825,7 +840,7 @@ export class Hud {
     this.frenzyShown = false;
     this.bossSpecialT = 0;
     this.bossBar.classList.remove('special');
-    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush');
+    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }

@@ -1595,6 +1595,151 @@ canvas.world {
   color: #ffe2c4;
 }
 
+/* Défi du jour, médailles et classement local du Boss Rush. */
+.daily-chip {
+  color: #d8f0ff;
+  border-color: #4a9ad8;
+  background: linear-gradient(180deg, #0c2a44, #0a1622);
+  box-shadow: inset 3px 0 0 #4a9ad8, 0 0 14px rgba(60, 150, 255, 0.22);
+  letter-spacing: 0.16em;
+}
+.daily-chip:hover {
+  border-color: #7fc0ff;
+  color: #fff;
+}
+.rush-medals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.ready-menu > .rush-medals {
+  margin-top: 10px;
+}
+.end-screen .rush-medals {
+  justify-content: center;
+  margin: -4px 0 14px;
+}
+.rush-medal {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  padding: 5px 9px;
+  border: 1px solid #343a41;
+  color: #6b7178;
+  background: #121417;
+  white-space: nowrap;
+}
+.rush-medal.locked {
+  border-style: dashed;
+  color: #5f666c;
+  background: transparent;
+}
+.rush-medal.earned {
+  color: #1a1208;
+  font-weight: 700;
+  border-color: #ffd24a;
+}
+.rush-medal.bronze.earned {
+  background: linear-gradient(180deg, #e8a46a, #a45a26);
+  border-color: #f0b47a;
+  box-shadow: 0 0 12px rgba(220, 130, 70, 0.4);
+}
+.rush-medal.silver.earned {
+  background: linear-gradient(180deg, #f0f3f7, #9aa4b2);
+  border-color: #ffffff;
+  box-shadow: 0 0 12px rgba(200, 215, 235, 0.4);
+}
+.rush-medal.gold.earned {
+  background: linear-gradient(180deg, #ffe27a, #d9991c);
+  border-color: #ffe9a8;
+  box-shadow: 0 0 14px rgba(255, 190, 60, 0.48);
+}
+.rush-medal.platinum.earned {
+  background: linear-gradient(180deg, #d8fbff, #6fb6d8);
+  border-color: #eaffff;
+  box-shadow: 0 0 14px rgba(120, 220, 255, 0.45);
+}
+.rush-medal.legend.earned {
+  color: #fff;
+  background: linear-gradient(180deg, #ff7a5a, #b01e2a);
+  border-color: #ffd0b0;
+  box-shadow: 0 0 16px rgba(255, 90, 60, 0.55);
+}
+.rush-medal.fresh {
+  animation: medalGlow 1.2s ease-in-out infinite alternate;
+}
+@keyframes medalGlow {
+  from {
+    transform: translateY(0);
+    filter: brightness(1);
+  }
+  to {
+    transform: translateY(-2px);
+    filter: brightness(1.25);
+  }
+}
+.rush-board {
+  margin-top: 10px;
+  border: 1px solid #2c2f36;
+  background: rgba(14, 12, 12, 0.72);
+  padding: 8px 10px;
+  max-width: 560px;
+}
+.rush-board-title {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: #ffb060;
+  margin-bottom: 6px;
+}
+.rush-board-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #c8c2ba;
+  padding: 3px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.rush-board-row:first-of-type {
+  border-top: 0;
+}
+.rb-rank {
+  color: #ffb060;
+  min-width: 22px;
+}
+.rb-score {
+  color: #fff;
+  font-weight: 700;
+  min-width: 92px;
+}
+.rb-detail {
+  color: #8f867d;
+  flex: 1 1 auto;
+  text-align: right;
+}
+@media (max-width: 640px) {
+  .rush-board-row {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .rb-detail {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .rush-medal {
+    font-size: 8px;
+    padding: 4px 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rush-medal.fresh {
+    animation: none;
+  }
+}
+
 .end-grade {
   display: flex;
   align-items: center;

@@ -136,17 +136,71 @@ export const PROGRESS_KEY = 'bloodisfuel.progress.v1';
 export const NGPLUS_KEY = 'bloodisfuel.ngplus.v1';
 /** Records du Nouveau Jeu +, séparés des records normaux. */
 export const NGPROGRESS_KEY = 'bloodisfuel.progress.ngplus.v1';
-/** Meilleur score du Boss Rush (mode après la fin). */
+/** Meilleur score du Boss Rush, médailles et classement local (mode après la fin). */
 export const RUSH_KEY = 'bloodisfuel.bossrush.v1';
+/** Défi du jour : meilleur score du jour et série de jours consécutifs. */
+export const DAILY_KEY = 'bloodisfuel.daily.v1';
+
+/** Entrée du classement local du Boss Rush. */
+export interface RushRun {
+  score: number;
+  bosses: number;
+  tier: number;
+  time: number;
+  /** Run joué en Nouveau Jeu + (score ×1,25). */
+  ng: boolean;
+  /** Date d'enregistrement (ms). */
+  date: number;
+}
+
+/** Médaille décernée pour un palier atteint dans le Boss Rush. */
+export interface RushMedalDef {
+  id: string;
+  name: string;
+  tier: number;
+}
+
+// Médailles du Boss Rush : une par cap franchi (palier = 1 + boss vaincus / 3).
+export const RUSH_MEDALS: RushMedalDef[] = [
+  { id: 'bronze', name: 'BRONZE', tier: 2 },
+  { id: 'silver', name: 'ARGENT', tier: 4 },
+  { id: 'gold', name: 'OR', tier: 6 },
+  { id: 'platinum', name: 'PLATINE', tier: 8 },
+  { id: 'legend', name: 'LÉGENDE', tier: 10 },
+];
+
+/** Nombre de runs gardés dans le classement local. */
+export const RUSH_RUNS_MAX = 5;
 
 export interface RushBest {
   score: number;
   bosses: number;
   tier: number;
   time: number;
+  /** Ids des médailles déjà gagnées. */
+  medals: string[];
+  /** Classement local : les meilleurs runs, du meilleur au moins bon. */
+  runs: RushRun[];
 }
 
-const EMPTY_RUSH: RushBest = { score: 0, bosses: 0, tier: 0, time: 0 };
+function emptyRush(): RushBest {
+  return { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [] };
+}
+
+// Ordre du classement local : score décroissant, puis temps croissant, puis boss vaincus.
+function compareRuns(a: RushRun, b: RushRun): number {
+  return b.score - a.score || a.time - b.time || b.bosses - a.bosses;
+}
+
+// Ajoute un run au classement local (5 runs maximum).
+export function pushRushRun(runs: RushRun[], run: RushRun): RushRun[] {
+  return [...runs, run].sort(compareRuns).slice(0, RUSH_RUNS_MAX);
+}
+
+// Rang local (1 = premier) qu'occuperait un run dans le classement, sans le modifier.
+export function rushRunRank(runs: RushRun[], run: RushRun): number {
+  return [...runs, run].sort(compareRuns).indexOf(run) + 1;
+}
 
 // Lecture défensive d'une carte de records (normale ou Nouveau Jeu +).
 function loadMap(key: string): ProgressMap {
@@ -198,16 +252,28 @@ export function saveNgProgress(progress: ProgressMap): void {
   saveMap(NGPROGRESS_KEY, progress);
 }
 
-// Meilleur score du Boss Rush : une sauvegarde absente ou corrompue retombe sur zéro.
+// Meilleur score du Boss Rush : une sauvegarde absente, ancienne (sans médailles ni classement) ou corrompue reste lisible.
 export function loadRushBest(): RushBest {
   try {
     const raw = localStorage.getItem(RUSH_KEY);
-    if (!raw) return { ...EMPTY_RUSH };
+    if (!raw) return emptyRush();
     const p = JSON.parse(raw) as Partial<RushBest>;
     const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
-    return { score: num(p.score), bosses: num(p.bosses), tier: num(p.tier), time: typeof p.time === 'number' && Number.isFinite(p.time) ? Math.max(0, p.time) : 0 };
+    const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
+    const medals = Array.isArray(p.medals)
+      ? Array.from(new Set(p.medals.filter((m): m is string => typeof m === 'string' && RUSH_MEDALS.some((d) => d.id === m))))
+      : [];
+    const runs: RushRun[] = [];
+    if (Array.isArray(p.runs)) {
+      for (const r of p.runs as Partial<RushRun>[]) {
+        if (!r || typeof r !== 'object') continue;
+        runs.push({ score: num(r.score), bosses: num(r.bosses), tier: num(r.tier), time: time(r.time), ng: r.ng === true, date: num(r.date) });
+      }
+    }
+    runs.sort(compareRuns);
+    return { score: num(p.score), bosses: num(p.bosses), tier: num(p.tier), time: time(p.time), medals, runs: runs.slice(0, RUSH_RUNS_MAX) };
   } catch {
-    return { ...EMPTY_RUSH };
+    return emptyRush();
   }
 }
 
@@ -216,6 +282,49 @@ export function saveRushBest(best: RushBest): void {
     localStorage.setItem(RUSH_KEY, JSON.stringify(best));
   } catch {
     // Stockage bloqué : le record reste en mémoire.
+  }
+}
+
+/** Défi du jour : meilleur score du jour et série de jours consécutifs joués. */
+export interface DailyState {
+  /** Date (AAAA-MM-JJ, heure locale) du dernier jour compté pour la série. */
+  lastDate: string;
+  streak: number;
+  /** Date du meilleur score du jour enregistré. */
+  todayDate: string;
+  todayScore: number;
+  todayBosses: number;
+  todayTime: number;
+}
+
+export function emptyDaily(): DailyState {
+  return { lastDate: '', streak: 0, todayDate: '', todayScore: 0, todayBosses: 0, todayTime: 0 };
+}
+
+export function loadDaily(): DailyState {
+  try {
+    const raw = localStorage.getItem(DAILY_KEY);
+    if (!raw) return emptyDaily();
+    const p = JSON.parse(raw) as Partial<DailyState>;
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    return {
+      lastDate: typeof p.lastDate === 'string' ? p.lastDate : '',
+      streak: num(p.streak),
+      todayDate: typeof p.todayDate === 'string' ? p.todayDate : '',
+      todayScore: num(p.todayScore),
+      todayBosses: num(p.todayBosses),
+      todayTime: typeof p.todayTime === 'number' && Number.isFinite(p.todayTime) ? Math.max(0, p.todayTime) : 0,
+    };
+  } catch {
+    return emptyDaily();
+  }
+}
+
+export function saveDaily(daily: DailyState): void {
+  try {
+    localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
+  } catch {
+    // Stockage bloqué : le résultat reste en mémoire.
   }
 }
 
@@ -250,6 +359,7 @@ export function resetProgress(): void {
     localStorage.removeItem(NGPLUS_KEY);
     localStorage.removeItem(NGPROGRESS_KEY);
     localStorage.removeItem(RUSH_KEY);
+    localStorage.removeItem(DAILY_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }
