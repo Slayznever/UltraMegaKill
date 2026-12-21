@@ -1,3 +1,4 @@
+# Builds the guide and the game, then publishes both to GitHub Pages.
 name: Deploy GitHub Pages
 
 on:
