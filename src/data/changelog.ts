@@ -18,6 +18,15 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 15",
+    title: "Journal des mises à jour, version imprimable et bestiaire complet",
+    summary: "Journal généré depuis l'historique git, feuille de style d'impression pour le guide et les fiches, dix-sept fiches au bestiaire ordinaire et procès du lore ouvrable sans spoilers.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "42886cb", date: "2026-12-21", subject: "Add the update journal, the printable lore and the full bestiary" },
+    ],
+  },
+  {
     tag: "VAGUE 14",
     title: "Bestiaire illustré, procès du lore et recherche au premier plan",
     summary: "Huit portraits peints d'ennemis ordinaires, quiz de dix questions corrigées et renvoi vers la fiche source, recherche globale ouverte par-dessus les fiches et les modales.",
@@ -162,4 +171,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 38, from: "2026-12-14", to: "2026-12-21" };
+export const changelogOlder = { count: 42, from: "2026-12-14", to: "2026-12-21" };
