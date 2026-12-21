@@ -18,6 +18,7 @@ export interface LevelHooks {
   onBoss: (level: number) => void;
   onCheckpoint: (index: number, pos: THREE.Vector3, yaw: number) => void;
   onSecret: () => void;
+  onCollectible: (level: number) => void;
   onBarrel: (pos: THREE.Vector3) => void;
   onPuzzleProgress: (level: number, active: number, total: number, reset: boolean) => void;
   onPuzzleSolved: (level: number) => void;
@@ -312,6 +313,7 @@ export interface LevelSpawn {
   x: number;
   y: number;
   z: number;
+  elite?: boolean;
 }
 
 const CHAPTER_POOLS: EnemyType[][][] = [
@@ -363,6 +365,16 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const ez = -(7 + rng() * (p.len - 13));
     list.push({ type, x: Number(ex.toFixed(2)), y: 0, z: Number(ez.toFixed(2)) });
   }
+  // Élites : un ennemi renforcé par salle, deux dans l'Abîme.
+  if (list.length >= 4) {
+    const order = list.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [order[i], order[j]] = [order[j]!, order[i]!];
+    }
+    const eliteCount = ch === 3 ? 2 : 1;
+    for (let i = 0; i < eliteCount; i++) list[order[i]!]!.elite = true;
+  }
   return list;
 }
 
@@ -384,6 +396,7 @@ export class Level {
   private gateBox: Box | null = null;
   private secretObject: THREE.Group | null = null;
   private secretFound = false;
+  private collectibles: { level: number; pos: THREE.Vector3; mesh: THREE.Group; taken: boolean }[] = [];
   private quoteFired = false;
   private room1Fired = false;
   private room2Fired = false;
@@ -573,6 +586,26 @@ export class Level {
     sp.scale.set(sx, sy, 1);
     this.group.add(sp);
     return sp;
+  }
+
+  // Crâne d'or voxel : petit trophée lumineux posé sur une plateforme secrète.
+  private makeSkull(color: number): THREE.Group {
+    const g = new THREE.Group();
+    const gold = new THREE.MeshBasicMaterial({ color });
+    const light = new THREE.MeshBasicMaterial({ color: 0xfff0b0 });
+    const dark = new THREE.MeshBasicMaterial({ color: 0x140d06 });
+    const add = (sx: number, sy: number, sz: number, x: number, y: number, z: number, mat: THREE.Material): void => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+      m.position.set(x, y, z);
+      g.add(m);
+    };
+    add(0.46, 0.34, 0.42, 0, 0.43, 0, gold);
+    add(0.3, 0.16, 0.34, 0, 0.16, 0.03, gold);
+    add(0.4, 0.06, 0.05, 0, 0.57, 0.22, light);
+    add(0.1, 0.1, 0.05, -0.11, 0.43, 0.22, dark);
+    add(0.1, 0.1, 0.05, 0.11, 0.43, 0.22, dark);
+    add(0.05, 0.06, 0.05, 0, 0.31, 0.23, dark);
+    return g;
   }
 
   // Luminaire suspendu : boîtier sombre, dalle émissive et halo additif (faux bloom).
@@ -1298,14 +1331,30 @@ export class Level {
 
     // Plateformes latérales surélevées (1 ou 2).
     const platN = w >= 11 ? 2 : 1;
+    let platSecret: { x: number; z: number } | null = null;
     for (let i = 0; i < platN; i++) {
       const side = i === 0 ? -1 : 1;
       const pz = -l * (i === 0 ? 0.48 : 0.8) + (rng() - 0.5) * 1.5;
       const px = x + side * (w - 2.6);
+      if (i === 0) platSecret = { x: px, z: pz };
       this.solid(px, 0, pz, 3.2, 1.25, 3.8, 'steel');
       this.lightBar(px, 1.55, pz + 1.88, 2.6, 0.07, 0.12, theme.panel2);
       this.addGlow(px, 1.9, pz + 2.1, theme.panel, 3.4, 1.8, 0.2);
       this.floorBand(px - 1.6, px + 1.6, pz - 1.9, pz - 1.6, 'hazard', 1.25);
+    }
+    // Secret : un crâne d'or posé sur la première plateforme (saut ou mur).
+    if (platSecret) {
+      const sx = platSecret.x - 0.5;
+      const sz = platSecret.z + 0.6;
+      const skull = this.makeSkull(0xffd24a);
+      skull.position.set(sx, 1.25, sz);
+      // Halo rattaché au crâne : il disparaît avec lui au ramassage.
+      const halo = this.addGlow(sx, 1.86, sz, 0xffc83a, 2.4, 2.4, 0.42);
+      this.group.remove(halo);
+      halo.position.set(0, 0.61, 0);
+      skull.add(halo);
+      this.group.add(skull);
+      this.collectibles.push({ level: info.index, pos: new THREE.Vector3(sx, 1.78, sz), mesh: skull, taken: false });
     }
 
     // Caisses et barils explosifs.
@@ -1975,6 +2024,10 @@ export class Level {
     this.arenaFired = false;
     this.bossFired = false;
     this.secretFound = false;
+    for (const c of this.collectibles) {
+      c.taken = false;
+      c.mesh.visible = c.level === level;
+    }
     this.arenaClosed = false;
     for (const cp of this.checkpoints) cp.active = false;
     if (this.gate && this.gateBox) {
@@ -2052,6 +2105,16 @@ export class Level {
     if (this.secretObject) {
       this.secretObject.rotation.y += dt * 0.6;
       this.secretObject.position.y = Math.sin(this.time * 1.4) * 0.08;
+    }
+    // Crânes d'or : rotation et ramassage sur la plateforme secrète du niveau actif.
+    for (const c of this.collectibles) {
+      if (c.level !== this.activeLevel || c.taken) continue;
+      c.mesh.rotation.y += dt * 1.6;
+      if (playerPos.distanceTo(c.pos) < 1.45) {
+        c.taken = true;
+        c.mesh.visible = false;
+        this.hooks.onCollectible(c.level);
+      }
     }
     if (this.gate) this.gate.position.y = clamp(this.gate.position.y, 0, 6.5);
     if (this.bossGateMesh) this.bossGateMesh.position.y += 0;
@@ -2282,6 +2345,7 @@ export class Level {
     this.mats.clear();
     this.destructibles.length = 0;
     this.spinners.length = 0;
+    this.collectibles.length = 0;
     this.checkpoints.length = 0;
     this.bloodZones.length = 0;
     this.bloodPlanes.length = 0;

@@ -51,6 +51,7 @@ export interface HudState {
   time: number;
   kills: number;
   secrets: number;
+  secretsTotal: number;
   deaths: number;
   weapon: HudWeaponInfo;
   armName: string;
@@ -61,6 +62,10 @@ export interface HudState {
   bossMax: number;
   bossPhase: number;
   bossName: string;
+  /** Secondes restantes de frénésie de sang (0 = inactive). */
+  frenzy: number;
+  /** Durée totale d'une frénésie, pour la jauge du HUD. */
+  frenzyMax: number;
 }
 
 export interface EndData {
@@ -93,6 +98,7 @@ export interface PauseCallbacks {
   onRestart: () => void;
   onSettings: (settings: Settings) => void;
   onToggleStats: () => void;
+  onFullscreen?: () => void;
   /** Efface aussi les records de niveau en mémoire. */
   onResetSave?: () => void;
 }
@@ -131,6 +137,10 @@ export class Hud {
   private bossName!: HTMLElement;
   private bossPhase!: HTMLElement;
   private objectiveEl!: HTMLElement;
+  private secretsWrap!: HTMLElement;
+  private frenzyBar!: HTMLElement;
+  private frenzyShown = false;
+  private career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number } | null = null;
   private quoteEl!: HTMLElement;
   private dialogEl!: HTMLElement;
   private tutorialEl!: HTMLElement;
@@ -178,10 +188,16 @@ export class Hud {
       <canvas class="hud-canvas"></canvas>
       <div class="hud-corner hud-tl">
         <div>TEMPS <b data-time>0:00</b></div>
-        <div>KILLS <b data-kills>0</b> · SECRETS <b data-secrets>0/1</b></div>
+        <div>KILLS <b data-kills>0</b><span data-secrets-wrap> · SECRETS <b data-secrets>0/0</b></span></div>
         <div>MORTS <b data-deaths>0</b> · POINTS <b data-points>0</b></div>
       </div>
       <div class="hud-objective" data-objective></div>
+      <div class="hud-frenzy-vignette" data-frenzy-vignette></div>
+      <div class="hud-frenzy-banner" data-frenzy-banner>
+        <b>FRÉNÉSIE DE SANG</b>
+        <span>STYLE ×2 · SOINS ×1,5 · POINTS ×2</span>
+        <div class="frenzy-track"><i data-frenzy-bar></i></div>
+      </div>
       <div class="boss-bar" data-bossbar>
         <div class="boss-name" data-bossname>—</div>
         <div class="boss-track"><div class="boss-fill" data-bossfill></div></div>
@@ -284,6 +300,8 @@ export class Hud {
     this.bossName = this.root.querySelector('[data-bossname]') as HTMLElement;
     this.bossPhase = this.root.querySelector('[data-bossphase]') as HTMLElement;
     this.objectiveEl = this.root.querySelector('[data-objective]') as HTMLElement;
+    this.secretsWrap = this.root.querySelector('[data-secrets-wrap]') as HTMLElement;
+    this.frenzyBar = this.root.querySelector('[data-frenzy-bar]') as HTMLElement;
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
@@ -305,6 +323,7 @@ export class Hud {
     this.buildTutorial();
     this.resize();
     window.addEventListener('resize', this.resize);
+    document.addEventListener('fullscreenchange', this.onFullscreenChange);
     this.renderPause();
     this.pauseEl.addEventListener('click', (e) => {
       if (e.target === this.pauseEl) this.pauseCbs?.onResume();
@@ -477,15 +496,27 @@ export class Hud {
     if (this.pauseOpen && this.activeTab === 'stats') this.renderPause();
   }
 
+  private readonly onFullscreenChange = (): void => {
+    if (this.pauseOpen) this.renderPause();
+  };
+
+  setCareer(career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number }): void {
+    this.career = career;
+    if (this.pauseOpen && this.activeTab === 'stats') this.renderPause();
+  }
+
   private renderPause(): void {
     if (!this.pauseCbs) return;
     const s = this.settings;
     const tab = this.activeTab;
+    // Le rendu reconstruit le DOM : on retient l'action qui avait le focus pour le lui rendre.
+    const focusAct = this.pauseEl.contains(document.activeElement) ? ((document.activeElement as HTMLElement).dataset.act ?? null) : null;
     let body = '';
     if (tab === 'main') {
       body = `
         <div class="menu-actions" style="flex-direction:column;align-items:stretch;max-width:340px">
           <button class="btn btn-primary" data-act="resume">REPRENDRE</button>
+          <button class="btn" data-act="fullscreen">${document.fullscreenElement ? 'QUITTER LE PLEIN ÉCRAN' : 'PLEIN ÉCRAN'}</button>
           <button class="btn" data-act="tab" data-tab="settings">RÉGLAGES</button>
           <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
           <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
@@ -578,6 +609,7 @@ export class Hud {
       `;
     } else {
       const st = this.runStats;
+      const c = this.career;
       body = `
         <table class="stats-table">
           <tr><td>TEMPS ÉCOULÉ</td><td>${fmtTime(st.time)}</td></tr>
@@ -587,7 +619,14 @@ export class Hud {
           <tr><td>POINTS</td><td>${st.points}</td></tr>
           <tr><td>RANG MAX</td><td>${st.rank || '—'}</td></tr>
         </table>
-        <p class="menu-note">Le rang ne change pas tes dégâts. Il change le HUD, la musique et ta note finale.</p>
+        ${c ? `<p class="menu-sub" style="margin:18px 0 8px">CARRIÈRE</p>
+        <table class="stats-table">
+          <tr><td>NIVEAUX TERMINÉS</td><td>${c.done} / ${c.total}</td></tr>
+          <tr><td>NOTES S OU P</td><td>${c.top}</td></tr>
+          <tr><td>RANGS P (PARFAITS)</td><td>${c.best}</td></tr>
+          <tr><td>SECRETS (CRÂNES D’OR)</td><td>${c.secrets} / ${c.secretTotal}</td></tr>
+        </table>` : ''}
+        <p class="menu-note">Le rang ne change pas tes dégâts. Il change le HUD, la musique et ta note finale. Les records (note, temps, ★ crâne d’or) sont sauvegardés sur cet appareil et visibles dans le menu des niveaux.</p>
       `;
     }
 
@@ -604,12 +643,15 @@ export class Hud {
         <div class="menu-panel active">${body}</div>
       </div>
     `;
+    if (focusAct) this.pauseEl.querySelector<HTMLElement>(`[data-act="${focusAct}"]`)?.focus();
 
     this.pauseEl.querySelectorAll<HTMLElement>('[data-act]').forEach((el) => {
       el.addEventListener('click', () => {
         const act = el.dataset.act;
         if (act === 'resume') {
           this.pauseCbs?.onResume();
+        } else if (act === 'fullscreen') {
+          this.pauseCbs?.onFullscreen?.();
         } else if (act === 'tab') {
           this.activeTab = el.dataset.tab ?? 'main';
           this.renderPause();
@@ -746,7 +788,8 @@ export class Hud {
   }
 
   hideEnd(): void {
-    this.root.classList.remove('ended');
+    this.root.classList.remove('ended', 'frenzy');
+    this.frenzyShown = false;
     this.endEl.classList.remove('final');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
@@ -865,7 +908,16 @@ export class Hud {
     const killsEl = this.root.querySelector('[data-kills]');
     if (killsEl && killsEl.textContent !== String(state.kills)) killsEl.textContent = String(state.kills);
     const secEl = this.root.querySelector('[data-secrets]');
-    if (secEl) secEl.textContent = `${state.secrets}/1`;
+    const secTotal = state.secretsTotal ?? 0;
+    if (secEl) secEl.textContent = `${state.secrets}/${secTotal}`;
+    this.secretsWrap.style.display = secTotal > 0 ? '' : 'none';
+    // Frénésie de sang : bannière et vignette rouge tant qu'elle dure.
+    const frenzyOn = state.frenzy > 0;
+    if (frenzyOn !== this.frenzyShown) {
+      this.frenzyShown = frenzyOn;
+      this.root.classList.toggle('frenzy', frenzyOn);
+    }
+    if (frenzyOn) this.frenzyBar.style.width = `${Math.min(100, (state.frenzy / Math.max(1, state.frenzyMax)) * 100)}%`;
     const deathEl = this.root.querySelector('[data-deaths]');
     if (deathEl && deathEl.textContent !== String(state.deaths)) deathEl.textContent = String(state.deaths);
     const ptEl = this.root.querySelector('[data-points]');
@@ -877,7 +929,7 @@ export class Hud {
     if (state.bossActive) {
       this.bossFill.style.width = `${Math.max(0, (state.bossHp / state.bossMax) * 100)}%`;
       if (this.bossName.textContent !== state.bossName) this.bossName.textContent = state.bossName;
-      const phase = `PHASE ${state.bossPhase}${state.bossPhase === 2 ? ' — ENRAGÉ' : ''}`;
+      const phase = state.bossPhase === 3 ? 'PHASE 2 — DERNIER SOUFFLE' : `PHASE ${state.bossPhase}${state.bossPhase === 2 ? ' — ENRAGÉ' : ''}`;
       if (this.bossPhase.textContent !== phase) this.bossPhase.textContent = phase;
     }
     // Timers d’overlay.
@@ -955,6 +1007,7 @@ export class Hud {
 
   dispose(): void {
     window.removeEventListener('resize', this.resize);
+    document.removeEventListener('fullscreenchange', this.onFullscreenChange);
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler, true);
     this.root.remove();
   }

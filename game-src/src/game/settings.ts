@@ -126,6 +126,8 @@ export interface LevelRecord {
   grade: string;
   time: number;
   clears: number;
+  /** Crâne d'or trouvé au moins une fois dans ce niveau. */
+  secret?: boolean;
 }
 
 export type ProgressMap = Record<string, LevelRecord>;
@@ -155,6 +157,7 @@ export function loadProgress(): ProgressMap {
         grade: rec.grade,
         time: Math.max(0, rec.time),
         clears: typeof rec.clears === 'number' && Number.isFinite(rec.clears) ? Math.max(1, Math.floor(rec.clears)) : 1,
+        secret: rec.secret === true,
       };
     }
     return out;
@@ -186,9 +189,12 @@ export function recordProgress(
   level: number,
   grade: string,
   time: number,
-): { map: ProgressMap; record: boolean } {
+  secretFound = false,
+): { map: ProgressMap; record: boolean; newSecret: boolean } {
   const key = String(level);
   const prev = progress[key];
+  const newSecret = secretFound && !prev?.secret;
+  // Un nouveau record = meilleure note ou meilleur temps ; un premier crâne d'or est signalé à part.
   const record = !prev || gradeRank(grade) > gradeRank(prev.grade) || (gradeRank(grade) === gradeRank(prev.grade) && time < prev.time);
   let bestGrade = grade;
   let bestTime = time;
@@ -202,10 +208,10 @@ export function recordProgress(
   }
   const map: ProgressMap = {
     ...progress,
-    [key]: { grade: bestGrade, time: bestTime, clears: (prev?.clears ?? 0) + 1 },
+    [key]: { grade: bestGrade, time: bestTime, clears: (prev?.clears ?? 0) + 1, secret: Boolean(prev?.secret || secretFound) },
   };
   saveProgress(map);
-  return { map, record };
+  return { map, record, newSecret };
 }
 
 export function loadSettings(): Settings {

@@ -60,6 +60,7 @@ interface WaveSpawn {
   x: number;
   y: number;
   z: number;
+  elite?: boolean;
 }
 
 const WAVE_1: WaveSpawn[] = [
@@ -91,13 +92,15 @@ const WAVE_3: WaveSpawn[] = [
 ];
 
 const WAVES = [WAVE_1, WAVE_2, WAVE_3];
+// Frénésie de sang : durée du bonus (secondes).
+const FRENZY_DURATION = 12;
 
 // Ennemis des zones historiques (niveau 0 = Prélude, 10 = Le Coffre, 20 = La Fournaise,
 // 30 = L'Abîme). Les 36 autres niveaux utilisent generatedSpawns() (déterministe par niveau).
 const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
   0: [],
   10: [
-    { type: 'soldier', x: 74, y: 0, z: -6 },
+    { type: 'soldier', x: 74, y: 0, z: -6, elite: true },
     { type: 'drone', x: 86, y: 2, z: -10 },
     { type: 'sentry', x: 80, y: 0, z: -20 },
     { type: 'filth', x: 72, y: 0, z: -16 },
@@ -107,7 +110,7 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
     { type: 'drone', x: 154, y: 2, z: -8 },
     { type: 'soldier', x: 166, y: 0, z: -10 },
     { type: 'sentry', x: 160, y: 0, z: -22 },
-    { type: 'cerberus', x: 160, y: 0, z: -16 },
+    { type: 'cerberus', x: 160, y: 0, z: -16, elite: true },
     { type: 'streetcleaner', x: 150, y: 0, z: -20 },
     { type: 'streetcleaner', x: 170, y: 0, z: -20 },
   ],
@@ -115,7 +118,7 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
     { type: 'soldier', x: 2870, y: 0, z: -11 },
     { type: 'sentry', x: 2890, y: 0, z: -11 },
     { type: 'drone', x: 2880, y: 3, z: -14 },
-    { type: 'cerberus', x: 2880, y: 0, z: -17.5 },
+    { type: 'cerberus', x: 2880, y: 0, z: -17.5, elite: true },
     { type: 'streetcleaner', x: 2871, y: 0, z: -19.5 },
     { type: 'streetcleaner', x: 2889, y: 0, z: -19.5 },
     { type: 'malicious', x: 2874, y: 3, z: -14.5 },
@@ -210,6 +213,9 @@ export class Game {
   private kills = 0;
   private totalEnemies = 0;
   private secrets = 0;
+  private secretThisRun = false;
+  private frenzyTimer = 0;
+  private nextFrenzyAt = 0;
   private points = 0;
   private bossDefeated = false;
   private endTimer = -1;
@@ -233,7 +239,7 @@ export class Game {
   private wheelOpen = false;
   private readyChapter = 0;
   private progress: ProgressMap = loadProgress();
-  private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number } | null = null;
+  private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number; secret: boolean } | null = null;
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
   private cineTmp = new THREE.Vector3();
@@ -367,6 +373,7 @@ export class Game {
       onKill: (enemy, info) => this.onEnemyKilled(enemy, info),
       onBossPhase: (phase) => this.onBossPhase(phase),
       onBossDead: () => this.onBossDead(),
+      onBossEnrage: () => this.onBossEnrage(),
       onPlayerKilled: () => undefined,
       onSeen: (type) => this.onSpeciesSeen(type),
     });
@@ -398,6 +405,7 @@ export class Game {
       onBoss: (level) => this.startBoss(level),
       onCheckpoint: (index, pos, yaw) => this.onCheckpoint(index, pos, yaw),
       onSecret: () => this.onSecret(),
+      onCollectible: (level) => this.onCollectible(level),
       onBarrel: (pos) => this.onBarrel(pos),
       onPuzzleProgress: (level, active, total, reset) => this.onPuzzleProgress(level, active, total, reset),
       onPuzzleSolved: (level) => this.onPuzzleSolved(level),
@@ -410,8 +418,10 @@ export class Game {
       onRestart: () => this.opts.onRestart(),
       onSettings: (s) => this.applySettings(s),
       onToggleStats: () => this.toggleStats(),
+      onFullscreen: () => this.toggleFullscreen(),
       onResetSave: () => {
         this.progress = {};
+        this.updateCareer();
       },
     });
 
@@ -437,6 +447,7 @@ export class Game {
 
     this.resize();
     this.updateCamera(0);
+    this.updateCareer();
     // Point d'entrée de débogage (F3) : inspection d'état sans exposer d'API réseau.
     (window as unknown as { __bfGame?: Game }).__bfGame = this;
   }
@@ -449,9 +460,10 @@ export class Game {
     const progress = this.progress;
     const clearedTotal = LEVELS.filter((l) => progress[String(l.index)]).length;
     const chapterDone = (id: number): number => LEVELS.filter((l) => l.chapter === id && progress[String(l.index)]).length;
+    const secretsFound = this.secretsFound();
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu">
-        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS</p>
+        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS · ${secretsFound}/${this.secretLevelCount()} SECRETS</p>
         <h2>BLOOD IS FUEL</h2>
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         <div class="menu-tabs ready-chapters">
@@ -465,9 +477,9 @@ export class Game {
             .map((l) => {
               const rec = progress[String(l.index)];
               const titleAttr = rec
-                ? ` title="Meilleur : ${rec.grade} · ${fmtTime(rec.time)} · ${rec.clears} partie${rec.clears > 1 ? 's' : ''}"`
+                ? ` title="Meilleur : ${rec.grade} · ${fmtTime(rec.time)} · ${rec.clears} partie${rec.clears > 1 ? 's' : ''}${rec.secret ? ' · crâne d’or trouvé' : ''}"`
                 : '';
-              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
+              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
             })
             .join('')}
         </div>
@@ -504,6 +516,7 @@ export class Game {
         <p class="menu-note" style="max-width:640px;line-height:1.9">
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
+          Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) sur une plateforme : +1000 points et un record. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -691,6 +704,9 @@ export class Game {
     this.kills = 0;
     this.totalEnemies = 0;
     this.secrets = 0;
+    this.secretThisRun = false;
+    this.frenzyTimer = 0;
+    this.nextFrenzyAt = 16 + Math.random() * 10;
     this.points = 0;
     this.style.reset();
     this.bossDefeated = false;
@@ -772,6 +788,14 @@ export class Game {
     this.input.requestLock();
   }
 
+  private toggleFullscreen(): void {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    } else {
+      void document.documentElement.requestFullscreen().catch(() => undefined);
+    }
+  }
+
   private applySettings(next: Settings): void {
     this.settings = next;
     saveSettings(next);
@@ -831,11 +855,63 @@ export class Game {
 
   private onSecret(): void {
     this.secrets++;
+    this.secretThisRun = true;
     this.points += 500;
     this.style.add(80);
     this.hud.toast('SECRET TROUVÉ — REGISTRE DE LA MINE', 3);
     this.hud.quote(['REGISTRE 09 : « ELLE BOIT, ET ELLE CHANTE. »', '', 'OBJET DE LORE RÉCUPÉRÉ'], 4);
     this.audio.play('pickup', { volume: 1 });
+  }
+
+  // Crâne d'or ramassé sur la plateforme secrète d'une zone procédurale.
+  private onCollectible(level: number): void {
+    if (level !== this.currentLevel) return;
+    this.secrets++;
+    this.secretThisRun = true;
+    this.points += 1000;
+    this.style.add(90);
+    this.hud.toast('CRÂNE D’OR — SECRET TROUVÉ (+1000)', 3);
+    this.audio.play('pickup', { volume: 1, pitch: 1.2 });
+    this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z), 3.2);
+  }
+
+  // Dernier souffle d'un boss : sa cadence s'accélère.
+  private onBossEnrage(): void {
+    this.hud.toast('DERNIER SOUFFLE — LE BOSS S’ENRAGE', 2.4);
+    this.style.add(40);
+  }
+
+  // Niveaux avec un secret : le registre du Prélude et les 36 zones procédurales (crâne d'or).
+  private hasSecret(level: number): boolean {
+    return level === 0 || level % LEVELS_PER_CHAPTER !== 0;
+  }
+
+  private secretsTotalFor(level: number): number {
+    return this.hasSecret(level) ? 1 : 0;
+  }
+
+  private secretLevelCount(): number {
+    return LEVELS.filter((l) => this.hasSecret(l.index)).length;
+  }
+
+  private secretsFound(): number {
+    return LEVELS.filter((l) => this.progress[String(l.index)]?.secret).length;
+  }
+
+  private updateCareer(): void {
+    let done = 0;
+    let top = 0;
+    let best = 0;
+    let secrets = 0;
+    for (const l of LEVELS) {
+      const rec = this.progress[String(l.index)];
+      if (!rec) continue;
+      done++;
+      if (rec.grade === 'S' || rec.grade === 'P') top++;
+      if (rec.grade === 'P') best++;
+      if (rec.secret) secrets++;
+    }
+    this.hud.setCareer({ done, total: LEVEL_COUNT, top, best, secrets, secretTotal: this.secretLevelCount() });
   }
 
   private onPuzzleProgress(level: number, active: number, total: number, reset: boolean): void {
@@ -871,6 +947,7 @@ export class Game {
       deaths: this.deaths,
       kills: this.kills,
             total: Math.max(this.totalEnemies, this.kills),
+      secret: this.secretThisRun,
     };
     // Pendant le compte à rebours, le joueur est intouchable : le niveau est validé.
     this.player.invulnerable = Math.max(this.player.invulnerable, 2.5);
@@ -907,8 +984,10 @@ export class Game {
     const level = pending.level;
     const info = LEVELS[level] ?? LEVELS[0]!;
     const { grade, breakdown } = this.gradeLevel(level, pending.time, pending.deaths, pending.kills, pending.total);
-    const res = recordProgress(this.progress, level, grade, pending.time);
+    const res = recordProgress(this.progress, level, grade, pending.time, pending.secret);
     this.progress = res.map;
+    this.frenzyTimer = 0;
+    this.updateCareer();
     this.state = 'end';
     this.input.releaseLock();
     this.audio.stopMusic();
@@ -923,25 +1002,28 @@ export class Game {
       return g === 'S' || g === 'P';
     }).length;
     const remaining = Math.max(0, LEVEL_COUNT - cleared);
+    const secretsFound = this.secretsFound();
     const note = isFinal
       ? allDone
-        ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · RECOMMENCE POUR LE TABLEAU PARFAIT.`
+        ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · ${secretsFound}/${this.secretLevelCount()} SECRETS · RECOMMENCE POUR LE TABLEAU PARFAIT.`
         : `IL RESTE ${remaining} NIVEAU${remaining > 1 ? 'X' : ''} À SCELLER — CHOISIS-LES DANS LE MENU DES NIVEAUX.`
       : res.record
         ? 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
-        : `MEILLEUR SUR CE NIVEAU : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
+        : res.newSecret
+          ? `CRÂNE D’OR ENREGISTRÉ · MEILLEUR SUR CE NIVEAU : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`
+          : `MEILLEUR SUR CE NIVEAU : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
     const data: EndData = {
       kicker: isFinal
         ? `L’ABÎME SCELLÉ — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
-        : `${info.code} — ${info.name} TERMINÉ${res.record ? ' · NOUVEAU RECORD' : ''}`,
+        : `${info.code} — ${info.name} TERMINÉ${res.record ? ' · NOUVEAU RECORD' : res.newSecret ? ' · CRÂNE D’OR ENREGISTRÉ' : ''}`,
       title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE CŒUR DE L’ABÎME S’ÉTEINT.') : 'LE NIVEAU EST À TOI.',
       final: isFinal,
       time: pending.time,
       kills: pending.kills,
       killsTotal: pending.total,
       maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
-      secrets: 0,
-      secretsTotal: 0,
+      secrets: pending.secret ? 1 : 0,
+      secretsTotal: this.secretsTotalFor(level),
       deaths: pending.deaths,
       points: this.points,
       grade,
@@ -991,6 +1073,7 @@ export class Game {
 
   private onPlayerDeath(message: string): void {
     this.deaths++;
+    this.frenzyTimer = 0;
     // Mort pendant le compte à rebours de fin : on annule la validation, le portail reste à reprendre.
     if (this.pendingComplete) {
       this.pendingComplete = null;
@@ -1006,8 +1089,9 @@ export class Game {
   }
 
   private onEnemyKilled(enemy: Enemy, info: HitInfo): void {
+    const frenzy = this.frenzyTimer > 0;
     this.kills++;
-    this.points += enemy.points;
+    this.points += enemy.points * (frenzy ? 2 : 1);
     const now = this.elapsed;
     this.multiKillCount = now - this.lastKillAt < 0.6 ? this.multiKillCount + 1 : 1;
     this.lastKillAt = now;
@@ -1042,13 +1126,21 @@ export class Game {
       styleGain += 40;
       this.hud.stylePopup(`MULTIKILL ×${this.multiKillCount}`, 40);
     }
+    if (enemy.elite) {
+      styleGain += 60;
+      this.hud.stylePopup('ÉLITE', 60);
+    }
+    if (frenzy) {
+      this.hud.stylePopup('FRÉNÉSIE', styleGain);
+      styleGain *= 2;
+    }
     this.style.add(styleGain);
     if (this.style.points > 1500) this.style.add(0);
 
-    // Le sang guérit : plus on est proche, plus on boit.
+    // Le sang guérit : plus on est proche, plus on boit (davantage en frénésie).
     const dist = enemy.pos.distanceTo(this.player.pos);
     const healScale = clamp(1 - dist / 22, 0.15, 1);
-    const heal = enemy.healValue * healScale;
+    const heal = enemy.healValue * healScale * (frenzy ? 1.5 : 1);
     this.player.heal(heal, false);
     if (heal > 3) {
       this.style.add(10);
@@ -1284,7 +1376,7 @@ export class Game {
 
   private spawnList(list: WaveSpawn[]): void {
     for (const s of list) {
-      this.enemies.spawn(s.type, new THREE.Vector3(s.x, s.y, s.z));
+      this.enemies.spawn(s.type, new THREE.Vector3(s.x, s.y, s.z), false, s.elite ? { elite: true } : undefined);
       this.onEnemySpawned();
     }
   }
@@ -1534,6 +1626,17 @@ export class Game {
     this.level.update(dt, this.player.pos);
     this.fx.update(dt);
     this.updateArena(dt);
+    // Frénésie de sang : événement périodique qui double le style et les points.
+    if (this.frenzyTimer > 0) {
+      this.frenzyTimer = Math.max(0, this.frenzyTimer - dt);
+      if (this.frenzyTimer === 0) this.hud.toast('LA FRÉNÉSIE RETOMBE', 1.8);
+    } else if (this.elapsed >= this.nextFrenzyAt && this.enemies.getAliveCount() > 0) {
+      this.frenzyTimer = FRENZY_DURATION;
+      this.nextFrenzyAt = this.elapsed + 44 + Math.random() * 14;
+      this.hud.toast('FRÉNÉSIE DE SANG — STYLE ×2 · SOIN ×1,5 · POINTS ×2', 3);
+      this.audio.play('bossRoar', { volume: 0.38, pitch: 1.6 });
+      this.player.addShake(0.25);
+    }
     this.style.update(dt);
 
     // Sang au sol : soin lent et style.
@@ -1614,6 +1717,8 @@ export class Game {
     const finished = this.currentLevel;
     this.levelCompleteTimer = -1;
     this.pendingComplete = null;
+    this.frenzyTimer = 0;
+    this.secretThisRun = false;
     this.cancelCinematic();
     this.readyChapter = Math.floor(finished / LEVELS_PER_CHAPTER);
     this.currentLevel = 0;
@@ -1632,6 +1737,7 @@ export class Game {
     this.checkpointIndex = 0;
     this.objective = LEVELS[0]!.objective;
     this.readyLayer.style.display = 'flex';
+    this.updateCareer();
     this.renderReady();
     const info = LEVELS[finished];
     this.hud.toast(info ? `NIVEAU ${info.code} TERMINÉ — CHOISIS UN NIVEAU` : 'NIVEAU TERMINÉ — CHOISIS UN NIVEAU', 3);
@@ -1706,6 +1812,9 @@ export class Game {
       time: this.elapsed,
       kills: this.kills,
       secrets: this.secrets,
+      secretsTotal: this.secretsTotalFor(this.currentLevel),
+      frenzy: this.frenzyTimer,
+      frenzyMax: FRENZY_DURATION,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -1714,7 +1823,7 @@ export class Game {
       bossActive: boss !== null && boss.state !== 'entrance',
       bossHp: boss ? boss.hp : 0,
       bossMax: boss ? boss.maxHp : 1,
-      bossPhase: boss ? boss.phase : 1,
+      bossPhase: boss ? (boss.enraged ? 3 : boss.phase) : 1,
       bossName: boss ? boss.name : '',
     };
   }
@@ -1746,7 +1855,9 @@ export class Game {
     const avg = (gradeIndex(timeGrade) + gradeIndex(killsGrade) + gradeIndex(styleGrade) + gradeIndex(deathGrade)) / 4;
     const perfect = timeGrade === 'S' && killsGrade === 'S' && styleGrade === 'S' && this.deaths === 0;
     const finalGrade = perfect ? 'P' : avgLetter(avg);
-    this.progress = recordProgress(this.progress, 0, finalGrade, this.elapsed).map;
+    this.progress = recordProgress(this.progress, 0, finalGrade, this.elapsed, this.secretThisRun).map;
+    this.frenzyTimer = 0;
+    this.updateCareer();
     const data: EndData = {
       title: perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.',
       next: false,

@@ -1038,6 +1038,71 @@ canvas.world {
   color: var(--blood);
 }
 
+/* Frénésie de sang : vignette rouge + bannière temporaire */
+.hud-frenzy-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s linear;
+  background: radial-gradient(ellipse at center, transparent 46%, rgba(190, 10, 24, 0.36) 100%);
+}
+.hud.frenzy .hud-frenzy-vignette {
+  opacity: 1;
+  animation: frenzyPulse 0.8s ease-in-out infinite alternate;
+}
+.hud-frenzy-banner {
+  position: absolute;
+  top: clamp(54px, 9vh, 92px);
+  left: 50%;
+  transform: translateX(-50%) skewX(-8deg);
+  min-width: min(300px, 80vw);
+  padding: 6px 14px 7px;
+  text-align: center;
+  background: linear-gradient(90deg, rgba(40, 4, 8, 0.85), rgba(96, 8, 16, 0.9), rgba(40, 4, 8, 0.85));
+  border: 1px solid #ff3a3a;
+  box-shadow: 0 0 22px rgba(255, 30, 40, 0.4);
+  opacity: 0;
+  transition: opacity 0.25s linear;
+}
+.hud.frenzy .hud-frenzy-banner {
+  opacity: 1;
+}
+.hud-frenzy-banner b {
+  display: block;
+  color: #ffe9e2;
+  font-size: clamp(10px, 1.3vw, 13px);
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 10px rgba(255, 70, 60, 0.8);
+}
+.hud-frenzy-banner span {
+  display: block;
+  margin-top: 3px;
+  color: #ff9a8a;
+  font-size: clamp(7px, 0.85vw, 9px);
+  letter-spacing: 0.18em;
+}
+.frenzy-track {
+  height: 3px;
+  margin-top: 5px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.frenzy-track i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #ff4a3a;
+  box-shadow: 0 0 8px rgba(255, 80, 60, 0.8);
+}
+@keyframes frenzyPulse {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .hud-tutorial {
   position: absolute;
   left: 50%;
@@ -1550,6 +1615,13 @@ canvas.world {
   border-color: #ffd24a;
   background: rgba(160, 120, 10, 0.4);
 }
+.lv-star {
+  flex: 0 0 auto;
+  color: #ffd24a;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255, 200, 60, 0.65);
+}
 
 /* Choix du bras : bouton HUD + sélecteur pause / menu */
 .arm-row {
@@ -1975,6 +2047,8 @@ canvas.world {
 .hud.cinematic .hud-quote,
 .hud.cinematic .weapon-wheel,
 .hud.cinematic .hud-canvas,
+.hud.cinematic .hud-frenzy-banner,
+.hud.cinematic .hud-frenzy-vignette,
 .hud.cinematic .boss-bar {
   opacity: 0 !important;
   transition: opacity 0.25s linear;

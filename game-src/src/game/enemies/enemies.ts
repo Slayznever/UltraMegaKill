@@ -33,6 +33,8 @@ export interface BossSpawnOpts {
   radius?: number;
   height?: number;
   arena?: BossArena;
+  /** Ennemi d'élite : plus résistant, violet, ×2 points et soin renforcé. */
+  elite?: boolean;
 }
 
 export type EnemyType =
@@ -234,6 +236,8 @@ class TypeVisuals {
   private corpseCursor = 0;
   private white = new THREE.Color(0xffffff);
   private flash = new THREE.Color(2.6, 2.6, 2.6);
+  private eliteBody = new THREE.Color(0.7, 0.38, 1.85);
+  private eliteGlow = new THREE.Color(1.6, 0.8, 2.8);
 
   constructor(type: EnemyModelType) {
     const cap = MAX_PER_TYPE[type];
@@ -340,14 +344,14 @@ class TypeVisuals {
       p.set(enemy.pos.x, enemy.pos.y + enemy.bobY + lift * grow, enemy.pos.z);
       e.set(tiltX, enemy.yaw, tiltZ, 'YXZ');
       q.setFromEuler(e);
-      const bulk = enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1;
+      const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1);
       scale.setScalar(grow * bulk);
       m.compose(p, q, scale);
       this.body.setMatrixAt(slot, m);
       this.glow.setMatrixAt(slot, m);
       const hit = enemy.hitFlash > 0;
-      this.body.setColorAt(slot, hit ? this.flash : this.white);
-      this.glow.setColorAt(slot, hit ? this.flash : this.white);
+      this.body.setColorAt(slot, hit ? this.flash : enemy.elite ? this.eliteBody : this.white);
+      this.glow.setColorAt(slot, hit ? this.flash : enemy.elite ? this.eliteGlow : this.white);
       colorDirty = true;
     }
     this.body.instanceMatrix.needsUpdate = true;
@@ -376,6 +380,10 @@ export class Enemy implements EnemyLike {
   readonly id: number;
   readonly type: EnemyType;
   readonly boss: boolean;
+  /** Variante d'élite : plus résistante, violette, ×2 points. */
+  elite = false;
+  /** Boss en phase 2 sous 20 % de PV : cadence accélérée. */
+  enraged = false;
   alive = true;
   pos: THREE.Vector3;
   vel = new THREE.Vector3();
@@ -428,6 +436,15 @@ export class Enemy implements EnemyLike {
     this.height = opts?.height ?? def?.height ?? CFG[type].height;
     this.headY = CFG[type].headY;
     this.headR = CFG[type].headR;
+    if (opts?.elite && !this.boss) {
+      this.elite = true;
+      this.hp = Math.round(this.hp * 2.2);
+      this.maxHp = this.hp;
+      this.radius *= 1.1;
+      this.height *= 1.14;
+      this.headY *= 1.14;
+      this.headR *= 1.1;
+    }
     this.yaw = rand(0, Math.PI * 2);
   }
 
@@ -444,11 +461,11 @@ export class Enemy implements EnemyLike {
   }
 
   get healValue(): number {
-    return CFG[this.type].heal;
+    return CFG[this.type].heal * (this.elite ? 1.5 : 1);
   }
 
   get points(): number {
-    return CFG[this.type].points;
+    return CFG[this.type].points * (this.elite ? 2 : 1);
   }
 
   takeDamage(amount: number, info: HitInfo): void {
@@ -488,7 +505,7 @@ export class Enemy implements EnemyLike {
     const ground = this.manager.world.groundAt(this.pos.x, this.pos.y + 0.5, this.pos.z);
     this.manager.fx.blood(this.headPos, info.dir, 34, 9);
     this.manager.fx.gib(this.pos.clone().setY(this.pos.y + 0.9), info.dir, this.boss ? 18 : 6, 8);
-    this.manager.fx.bloodPool(new THREE.Vector3(this.pos.x, ground, this.pos.z), this.boss ? 6 : 2.6);
+    this.manager.fx.bloodPool(new THREE.Vector3(this.pos.x, ground, this.pos.z), this.boss ? 6 : this.elite ? 4.2 : 2.6);
     this.manager.fx.decal(new THREE.Vector3(this.pos.x, ground + 0.01, this.pos.z), new THREE.Vector3(0, 1, 0), 1.6);
     this.manager.audio.play('enemyDie', { volume: this.boss ? 1.4 : 0.7, pitch: this.boss ? 0.6 : rand(0.85, 1.15) });
     if (this.slot >= 0 && !this.boss) {
@@ -529,6 +546,8 @@ export interface EnemyHooks {
   onKill: (enemy: Enemy, info: HitInfo) => void;
   onBossPhase: (phase: number) => void;
   onBossDead: () => void;
+  /** Le boss passe en « dernier souffle » sous 20 % de PV. */
+  onBossEnrage?: () => void;
   onPlayerKilled: () => void;
   /** Un ennemi normal est apparu pour la première fois (fiche d'espèce). */
   onSeen?: (type: EnemyModelType) => void;
@@ -1403,6 +1422,16 @@ export class EnemyManager {
       this.audio.play('bossRoar', { volume: 1.2 });
       this.player.addShake(0.6);
       this.rainTimer = 1.2;
+    } else if (enemy.phase === 2 && !enemy.enraged && enemy.hp <= enemy.maxHp * 0.2) {
+      // Dernier souffle : sous 20 % de PV en phase 2, le boss s'enrage (cadence accélérée).
+      enemy.enraged = true;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.fx.ring(enemy.pos.clone(), 6);
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 22, def.auraRage);
+      this.audio.play('bossRoar', { volume: 1.1, pitch: 1.15 });
+      this.player.addShake(0.5);
+      this.hooks.onBossEnrage?.();
     }
 
     if (enemy.state === 'windup') {
@@ -1430,7 +1459,7 @@ export class EnemyManager {
       if (enemy.stateTime > def.attackDur) {
         enemy.state = 'chase';
         enemy.stateTime = 0;
-        enemy.attackCd = enemy.phase === 2 ? def.attackCd2 : def.attackCd1;
+        enemy.attackCd = (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) * (enemy.enraged ? 0.62 : 1);
       }
       return;
     }
@@ -1469,7 +1498,7 @@ export class EnemyManager {
           );
         }
         this.audio.play('sword', { volume: 0.8 });
-        enemy.attackCd = enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1;
+        enemy.attackCd = (enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1) * (enemy.enraged ? 0.62 : 1);
       } else if (roll < def.volleyChance + (1 - def.volleyChance) * def.meleeChance && dist < 9) {
         enemy.state = 'windup';
         enemy.stateTime = 0;
@@ -1487,14 +1516,14 @@ export class EnemyManager {
         enemy.pos.y = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z) + def.hover;
         this.fx.ring(enemy.pos.clone(), 2);
         this.audio.play('whiplash', { volume: 0.6 });
-        enemy.attackCd = enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1;
+        enemy.attackCd = (enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1) * (enemy.enraged ? 0.62 : 1);
       }
     }
 
     if (enemy.phase === 2) {
       this.rainTimer -= dt;
       if (this.rainTimer <= 0) {
-        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]);
+        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]) * (enemy.enraged ? 0.65 : 1);
         // Pluie de projectiles : plusieurs tombes autour du joueur.
         for (let i = 0; i < def.rainCount; i++) {
           const angle = Math.random() * Math.PI * 2;

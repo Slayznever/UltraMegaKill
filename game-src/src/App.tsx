@@ -89,7 +89,7 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
             <b>40</b> NIVEAUX · <b>4</b> CHAPITRES
           </li>
           <li>
-            <b>2</b> PHASES PAR BOSS
+            <b>37</b> SECRETS · <b>2</b> PHASES PAR BOSS
           </li>
         </ul>
       </div>
