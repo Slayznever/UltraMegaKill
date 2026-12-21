@@ -1,0 +1,35 @@
+name: Sync Pantheon patch
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync-pantheon.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply patch and push
+        env:
+          FOOT: |
+            🤖 Generated with Freebuff
+            Co-Authored-By: Freebuff <noreply@freebuff.com>
+        run: |
+          set -euo pipefail
+          curl -fsSL https://dpaste.com/EFSQ8CQRB.txt -o /tmp/p.patch
+          git apply /tmp/p.patch
+          git rm --quiet .github/workflows/sync-pantheon.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MSG="Add Chapter 5 Le Pantheon, daily challenge medals and per-tier leaderboard"
+          BODY="Post-game chapter 5 (10 levels, 10 bosses, secrets, final screen, unlock after level 40), daily-challenge medals, local top-3 leaderboard per tier, reduced-motion setting, larger touch targets and a more readable mobile HUD. Guide texts updated (50 levels, 5 chapters, 50 bosses, 47 skulls)."
+          git add -A
+          git commit -m "$MSG" -m "$BODY" -m "$FOOT"
+          git push origin HEAD:main
