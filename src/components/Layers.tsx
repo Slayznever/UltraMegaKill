@@ -87,6 +87,18 @@ export function Layers() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selected]);
 
+  // Leaving the page by the hash (search result, external link, back button) while a sheet is open:
+  // close the sheet silently so the destination owns the scroll and the focus.
+  useEffect(() => {
+    if (selected === null) return;
+    const onHash = () => {
+      setSelected(null);
+      setGuided(false);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [selected]);
+
   useEffect(() => {
     if (selected === null) return;
     setFlash(true);

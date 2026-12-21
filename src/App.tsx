@@ -14,6 +14,7 @@ import { Bestiary } from './components/Bestiary';
 import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
+import { Proces } from './components/Proces';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
@@ -138,6 +139,7 @@ export default function App() {
               <Glossary />
               <StyleSection />
               <Secrets />
+              <Proces />
             </main>
           </div>
           <Footer />

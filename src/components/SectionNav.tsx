@@ -13,6 +13,7 @@ const sections = [
   { id: 'lexique', label: 'LEXIQUE', num: '09' },
   { id: 'style', label: 'STYLE', num: '10' },
   { id: 'secrets', label: 'SECRETS', num: '11' },
+  { id: 'proces', label: 'PROCÈS', num: '12' },
 ];
 
 export function SectionNav() {

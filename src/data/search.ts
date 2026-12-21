@@ -42,7 +42,7 @@ export const SEARCH_KINDS: { id: SearchFilter; label: string }[] = [
   { id: 'terme', label: 'LEXIQUE' },
 ];
 
-const SECTIONS: { id: string; num: string; label: string; sub: string }[] = [
+const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: string }[] = [
   {
     id: 'debuter',
     num: '00',
@@ -95,7 +95,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string }[] = [
     id: 'bestiaire',
     num: '08',
     label: 'BESTIAIRE',
-    sub: 'Les husks, démons, machines et anges : points faibles, parades et façons de les tuer.',
+    sub: "Huit portraits illustrés d'ennemis ordinaires, puis la table de combat des husks, démons, machines et anges : points faibles, parades et façons de les tuer.",
   },
   {
     id: 'lexique',
@@ -114,6 +114,13 @@ const SECTIONS: { id: string; num: string; label: string; sub: string }[] = [
     num: '11',
     label: 'SECRETS',
     sub: 'Théories, clins d’œil, coulisses et réglage des spoilers.',
+  },
+  {
+    id: 'proces',
+    num: '12',
+    label: 'LE PROCÈS DU LORE',
+    sub: 'Un quiz de dix questions tirées de la chronologie, des dossiers, du lexique et des fiches : score, correction expliquée et lien vers la fiche concernée.',
+    extra: 'quiz qcm questions jeu épreuve',
   },
 ];
 
@@ -138,7 +145,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 12 sections, character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 13 sections, character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(
@@ -150,7 +157,7 @@ export const searchIndex: SearchItem[] = [
         title: section.label,
         sub: section.sub,
       },
-      section.id
+      `${section.id} ${section.extra ?? ''}`
     )
   ),
   ...characters.map((character) =>

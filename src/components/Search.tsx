@@ -12,8 +12,6 @@ import { audio } from '../lib/audio';
 import { useBodyLock } from '../lib/ui';
 
 const LIMIT = 40;
-/** Selectors of the other dialogs that take the keyboard while open. */
-const MODAL_SELECTOR = 'dialog[open], .dossier, .layer-modal';
 
 /**
  * Open a search result: the hash owns the destination, so sheets (#perso-, #boss-),
@@ -44,6 +42,7 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
   const [filter, setFilter] = useState<SearchFilter>('all');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const returnRef = useRef<HTMLElement | null>(null);
   const onOpenRef = useRef(onOpen);
@@ -59,8 +58,7 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (open) return;
-        // One dialog at a time: an open sheet (character, boss <dialog>, layer) owns the keyboard.
-        if (document.querySelector(MODAL_SELECTOR)) return;
+        // Works over any sheet or modal: the search takes the top layer.
         onOpenRef.current();
         return;
       }
@@ -69,7 +67,6 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
         const target = event.target as HTMLElement | null;
         const tag = target?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
-        if (document.querySelector(MODAL_SELECTOR)) return;
         event.preventDefault();
         onOpenRef.current();
       }
@@ -78,15 +75,21 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // Every opening starts from a clean query and focuses the field.
+  // Every opening starts from a clean query, takes the top layer above any sheet or modal,
+  // and focuses the field. The previously focused element is restored on close.
   useEffect(() => {
     if (!open) return;
+    const dialog = dialogRef.current;
     returnRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (dialog && !dialog.open) dialog.showModal();
     setQuery('');
     setFilter('all');
     setActive(0);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (dialog?.open) dialog.close();
+    };
   }, [open]);
 
   const result = useMemo(() => searchSite(query, filter, LIMIT), [query, filter]);
@@ -126,10 +129,12 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
     [onClose]
   );
 
-  const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const onPanelKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    // The search sits above other sheets whose Escape / arrow / Tab handlers listen on window:
+    // nothing typed in the search may reach them.
+    event.stopPropagation();
     if (event.key === 'Escape') {
       event.preventDefault();
-      event.stopPropagation();
       audio.click();
       close();
       return;
@@ -189,9 +194,18 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
       : `${searchCounts.section} SECTIONS · ${searchCounts.perso} FICHES PERSO · ${searchCounts.boss} FICHES BOSS · ${searchCounts.dossier} DOSSIERS · ${searchCounts.terme} TERMES`;
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="search-modal"
-      role="presentation"
+      aria-labelledby="search-title"
+      onCancel={(event) => {
+        // Native Escape (focus outside the panel): close the search first, never the sheet below.
+        event.preventDefault();
+        event.stopPropagation();
+        audio.click();
+        close();
+      }}
+      onKeyDown={onPanelKeyDown}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           audio.click();
@@ -199,14 +213,7 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
         }
       }}
     >
-      <div
-        className="search-modal__panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="search-title"
-        ref={panelRef}
-        onKeyDown={onPanelKeyDown}
-      >
+      <div className="search-modal__panel" ref={panelRef}>
         <div className="search-modal__top">
           <div className="search-modal__head">
             <span className="kicker" id="search-title">
@@ -341,6 +348,6 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
           </span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

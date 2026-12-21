@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ordinaryEnemies } from '../data/bestiary';
 import { enemies, enemyTypes } from '../data/enemies';
 import { audio } from '../lib/audio';
 import { EnemySprite } from './Icons';
@@ -50,10 +51,56 @@ export function Bestiary() {
             <span className="is-blood">DANS LE NOIR.</span>
           </>
         }
-        intro="Vingt-quatre créatures, quatre familles. Chaque fiche donne la menace, la façon d'éviter l'attaque et le moyen de tuer vite. Les PV sont des valeurs internes approximatives, pas les points de vie d'un RPG."
+        intro="Huit ennemis ordinaires ont leur portrait peint et leur fiche complète ; les vingt-quatre créatures, boss compris, gardent leur table de combat : menace, façon d'éviter l'attaque et moyen de tuer vite. Les PV sont des valeurs internes approximatives, pas les points de vie d'un RPG."
         tag="FAIT"
       />
 
+      <h3 className="subhead" id="bestiaire-ordinaires">
+        <span>LES ENNEMIS ORDINAIRES</span>
+        <span className="subhead__note">{ordinaryEnemies.length} PORTRAITS ORIGINAUX · HORS BOSS</span>
+      </h3>
+      <div className="census">
+        {ordinaryEnemies.map((enemy, index) => (
+          <article className="census-card" key={enemy.id} id={`ennemi-${enemy.id}`}>
+            <figure className="census-card__art">
+              <img
+                src={enemy.illustration}
+                alt={`Illustration originale : ${enemy.name}, ${enemy.type.toLowerCase()}`}
+                width={720}
+                height={540}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>{String(index + 1).padStart(2, '0')}</span> {enemy.type}
+              </figcaption>
+            </figure>
+            <div className="census-card__body">
+              <div className="census-card__meta">
+                <span className="census-card__type">{enemy.type}</span>
+                <Danger value={enemy.danger} />
+              </div>
+              <h4>{enemy.name}</h4>
+              <p className="census-card__desc">{enemy.description}</p>
+              <dl className="census-card__facts">
+                <div>
+                  <dt>COMPORTEMENT</dt>
+                  <dd>{enemy.behavior}</dd>
+                </div>
+                <div>
+                  <dt>FAIBLESSE</dt>
+                  <dd>{enemy.weakness}</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h3 className="subhead">
+        <span>TABLE DE COMBAT · 24 CRÉATURES</span>
+        <span className="subhead__note">BOSS COMPRIS · FILTRES ET TRI</span>
+      </h3>
       <div className="bestiary-tools">
         <label className="search">
           <span className="sr-only">Rechercher un ennemi</span>

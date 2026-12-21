@@ -23,7 +23,7 @@ export function Secrets() {
 
       <div className="secrets-bar">
         <p>
-          Spoilers : <b>{spoilers ? 'affichés' : 'masqués'}</b>. Le réglage est global et s'applique aux fiches, à la chronologie, aux dossiers et aux cartes.
+          Spoilers : <b>{spoilers ? 'affichés' : 'masqués'}</b>. Le réglage est global et s'applique aux fiches, à la chronologie, aux dossiers, aux cartes et au procès.
         </p>
         <button
           type="button"
@@ -55,14 +55,14 @@ export function Secrets() {
 
       <div className="archive-callout">
         <div>
-          <span className="kicker">FIN DE LA SECTION LORE</span>
-          <h3>LE GUIDE S'ARRÊTE ICI. LA DESCENTE, NON.</h3>
+          <span className="kicker">FIN DE LA SECTION LORE · ÉPREUVE FINALE</span>
+          <h3>LE LORE S'ARRÊTE ICI. LE PROCÈS COMMENCE.</h3>
           <p>
-            Les couches basses ne sont pas encore écrites. Treachery n'est pas sortie. Tout ce que tu viens de lire distingue le fait, la lecture et la théorie. Garde cette habitude.
+            Dernière étape : dix questions tirées de la chronologie, des dossiers, du lexique et des fiches. Chaque réponse est corrigée et renvoie à sa source. Les couches basses ne sont pas encore écrites : garde l'habitude de distinguer le fait, la lecture et la théorie.
           </p>
         </div>
-        <a className="btn btn--ghost" href="#top">
-          REMONTER À LA SURFACE <span aria-hidden="true">↑</span>
+        <a className="btn btn--red" href="#proces">
+          OUVRIR LE PROCÈS DU LORE <span aria-hidden="true">→</span>
         </a>
       </div>
     </section>
