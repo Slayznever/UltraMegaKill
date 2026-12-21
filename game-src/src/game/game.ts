@@ -10,10 +10,30 @@ import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
 import { Player } from './player/player';
 import { Weapons } from './weapons/weapons';
-import { EnemyManager, type Enemy, type EnemyType } from './enemies/enemies';
-import { Level, START_POS, BOSS_CENTER, ARENA_CENTER, LEVELS } from './level/level';
+import { EnemyManager, ENEMY_CFG, type Enemy, type EnemyType } from './enemies/enemies';
+import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
+import type { EnemyModelType } from './engine/enemyModels';
+import { ENEMY_TAGS } from './engine/enemyModels';
+import {
+  Level,
+  START_POS,
+  BOSS_CENTER,
+  ARENA_CENTER,
+  LEVELS,
+  CHAPTERS,
+  LEVEL_COUNT,
+  LEVELS_PER_CHAPTER,
+  bossArenaForLevel,
+  generatedSpawns,
+} from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
 import { StyleSystem } from './style/style';
+import {
+  BOSS_SPRITE_TYPES,
+  NORMAL_SPRITE_TYPES,
+  getEnemySpriteDataURL,
+  makeEnemySpriteCanvas,
+} from './engine/enemySprites';
 import {
   loadSettings,
   movementKeyLabel,
@@ -21,7 +41,7 @@ import {
   type Settings,
   resetSettings,
 } from './settings';
-import { clamp, damp, fmtTime } from './engine/mathx';
+import { clamp, damp, fmtTime, lerp, smoothstep } from './engine/mathx';
 import type { HitInfo } from './types';
 
 interface GameOptions {
@@ -69,17 +89,18 @@ const WAVE_3: WaveSpawn[] = [
 
 const WAVES = [WAVE_1, WAVE_2, WAVE_3];
 
-// Ennemis placés au début des deux nouvelles zones.
-const LEVEL_SPAWNS: WaveSpawn[][] = [
-  [],
-  [
+// Ennemis des zones historiques (niveau 0 = Prélude, 10 = Le Coffre, 20 = La Fournaise).
+// Les 27 autres niveaux utilisent generatedSpawns() (déterministe par niveau).
+const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
+  0: [],
+  10: [
     { type: 'soldier', x: 74, y: 0, z: -6 },
     { type: 'drone', x: 86, y: 2, z: -10 },
     { type: 'sentry', x: 80, y: 0, z: -20 },
     { type: 'filth', x: 72, y: 0, z: -16 },
     { type: 'filth', x: 88, y: 0, z: -16 },
   ],
-  [
+  20: [
     { type: 'drone', x: 154, y: 2, z: -8 },
     { type: 'soldier', x: 166, y: 0, z: -10 },
     { type: 'sentry', x: 160, y: 0, z: -22 },
@@ -87,7 +108,40 @@ const LEVEL_SPAWNS: WaveSpawn[][] = [
     { type: 'streetcleaner', x: 150, y: 0, z: -20 },
     { type: 'streetcleaner', x: 170, y: 0, z: -20 },
   ],
-];
+};
+
+function spawnsForLevel(level: number): WaveSpawn[] {
+  const handcrafted = HANDCRAFTED_SPAWNS[level];
+  if (handcrafted) return handcrafted;
+  return generatedSpawns(level);
+}
+
+// Cinématiques de boss : caméra sur rails, carton-titre, letterbox.
+type CineKind = 'bossIntro' | 'bossPhase2' | 'bossDeath';
+
+interface CineKey {
+  t: number;
+  pos: THREE.Vector3;
+  look: 'boss' | THREE.Vector3;
+  fov: number;
+  roll?: number;
+  arc?: number;
+}
+
+interface CineEvent {
+  at: number;
+  fire: () => void;
+  fired?: boolean;
+}
+
+interface Cinematic {
+  kind: CineKind;
+  t: number;
+  duration: number;
+  keys: CineKey[];
+  events: CineEvent[];
+  onDone: () => void;
+}
 
 function gradeIndex(letter: string): number {
   return { S: 4, A: 3, B: 2, C: 1, D: 0 }[letter] ?? 0;
@@ -149,6 +203,10 @@ export class Game {
   private endTimer = -1;
   private arena = { active: false, wave: 0, clearTimer: 0, spawned: false };
   private bossStarted = false;
+  private bossDef: BossDef = BOSS_DEFS.boss;
+  private bossArenaCenter = BOSS_CENTER.clone();
+  private bossGroundY = -40;
+  private seenSpecies = new Set<EnemyModelType>();
   private bloodStyleTimer = 0;
   private objective = 'TROUVE LA SORTIE. DESCENDS.';
   private lastKillAt = -99;
@@ -161,6 +219,12 @@ export class Game {
   private statsTimer = 0;
   private travelTime = 0;
   private wheelOpen = false;
+  private readyChapter = 0;
+  private cineLayer: HTMLElement;
+  private cinematic: Cinematic | null = null;
+  private cineTmp = new THREE.Vector3();
+  private cineLookA = new THREE.Vector3();
+  private cineLookB = new THREE.Vector3();
   private hitNotify: HitInfo['source'] = 'revolver';
   private readonly onResize = (): void => this.resize();
   private readonly onPointerLock = (locked: boolean): void => {
@@ -236,6 +300,34 @@ export class Game {
     this.hud = new Hud(container, this.camera, this.settings);
     this.hud.endReplay = (): void => this.opts.onRestart();
     this.hud.endLore = (): void => this.opts.onLore();
+    this.hud.armCycle = (): void => {
+      if (this.state !== 'playing') return;
+      this.weapons.cycleArm();
+    };
+    this.hud.armPick = (index: number): void => {
+      this.weapons.selectArm(index, this.state === 'playing' || this.state === 'paused');
+    };
+
+    // Calque de cinématiques : letterbox, carton-titre avec portrait du boss, textes.
+    this.cineLayer = document.createElement('div');
+    this.cineLayer.className = 'cine-layer';
+    this.cineLayer.innerHTML = `
+      <div class="cine-vignette"></div>
+      <div class="cine-bar top"></div>
+      <div class="cine-bar bottom"></div>
+      <div class="cine-card" data-cine-card>
+        <div class="cine-portrait" data-cine-portrait></div>
+        <div class="cine-titles">
+          <p class="cine-kicker">BOSS — NIVEAU 1-01</p>
+          <h2 class="cine-title">GABRIEL-LIKE</h2>
+          <p class="cine-sub">L’ANGE DE LA MINE</p>
+        </div>
+      </div>
+      <div class="cine-phase" data-cine-phase><span data-cine-phase-text></span></div>
+      <div class="cine-line" data-cine-line></div>
+      <div class="cine-quote" data-cine-quote></div>
+    `;
+    container.appendChild(this.cineLayer);
 
     this.post = new PostFX(this.renderer, this.settings.quality);
 
@@ -254,6 +346,7 @@ export class Game {
       onBossPhase: (phase) => this.onBossPhase(phase),
       onBossDead: () => this.onBossDead(),
       onPlayerKilled: () => undefined,
+      onSeen: (type) => this.onSpeciesSeen(type),
     });
     this.player.setEnemies(this.enemies);
 
@@ -280,7 +373,7 @@ export class Game {
       onRoom1: () => this.onRoom1(),
       onRoom2: () => this.onRoom2(),
       onArena: () => this.startArena(),
-      onBoss: () => this.startBoss(),
+      onBoss: (level) => this.startBoss(level),
       onCheckpoint: (index, pos, yaw) => this.onCheckpoint(index, pos, yaw),
       onSecret: () => this.onSecret(),
       onBarrel: (pos) => this.onBarrel(pos),
@@ -299,35 +392,8 @@ export class Game {
 
     this.readyLayer = document.createElement('div');
     this.readyLayer.className = 'menu-layer';
-    const bindings = this.settings.bindings;
-    const layout = this.settings.layout;
-    const moveKeys = movementKeyLabel(bindings, layout);
-    this.readyLayer.innerHTML = `
-      <div class="menu">
-        <p class="end-kicker">SECTION 01 — CHOISIS TON NIVEAU / 3 ÉNIGMES</p>
-        <h2>BLOOD IS FUEL</h2>
-        <p class="menu-sub">TROIS NIVEAUX, TROIS ÉNIGMES — 8 À 12 MINUTES</p>
-        <div class="menu-actions" style="flex-direction:column;align-items:stretch;max-width:420px">
-          <button class="btn btn-primary" data-act="start" data-level="0">NIVEAU 1 — PRELUDE</button>
-          <button class="btn" data-act="start" data-level="1">NIVEAU 2 — LE COFFRE</button>
-          <button class="btn" data-act="start" data-level="2">NIVEAU 3 — LA FOURNAISE</button>
-        </div>
-        <p class="menu-note" style="max-width:560px;line-height:1.9">
-          Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir le portail.<br>
-          Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
-          <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
-          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">X</b> changer de bras · <b style="color:#d8d2c8">R</b> variante<br>
-          Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
-        </p>
-      </div>
-    `;
     container.appendChild(this.readyLayer);
-    this.readyLayer.querySelectorAll<HTMLElement>('[data-act="start"]').forEach((el) => {
-      el.addEventListener('click', () => this.begin(Number(el.dataset.level ?? 0)));
-    });
-    this.readyLayer.addEventListener('click', (e) => {
-      if (e.target === this.readyLayer) this.begin(0);
-    });
+    this.renderReady();
 
     this.input.onKeyDown = (code, e) => {
       if (code === 'F3') {
@@ -348,6 +414,189 @@ export class Game {
     this.updateCamera(0);
     // Point d'entrée de débogage (F3) : inspection d'état sans exposer d'API réseau.
     (window as unknown as { __bfGame?: Game }).__bfGame = this;
+  }
+
+  // Menu de sélection : 3 chapitres, 10 niveaux par chapitre, choix du bras de départ.
+  private renderReady(): void {
+    const ch = CHAPTERS[this.readyChapter] ?? CHAPTERS[0]!;
+    const levels = LEVELS.filter((l) => l.chapter === ch.id);
+    const moveKeys = movementKeyLabel(this.settings.bindings, this.settings.layout);
+    this.readyLayer.innerHTML = `
+      <div class="menu ready-menu">
+        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · 3 CHAPITRES · ${LEVEL_COUNT} BOSS</p>
+        <h2>BLOOD IS FUEL</h2>
+        <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
+        <div class="menu-tabs ready-chapters">
+          ${CHAPTERS.map(
+            (c) =>
+              `<button class="menu-tab${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${LEVELS_PER_CHAPTER}</span></button>`,
+          ).join('')}
+        </div>
+        <div class="level-grid">
+          ${levels
+            .map(
+              (l) =>
+                `<button class="btn level-btn${l.boss ? ' level-boss' : ''}" data-act="start" data-level="${l.index}"><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`,
+            )
+            .join('')}
+        </div>
+        <div class="arm-pick ready-arms">
+          <span class="arm-pick-label">BRAS DE DÉPART</span>
+          ${['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH']
+            .map(
+              (n, i) =>
+                `<button class="arm-chip${i === this.weapons.arm ? ' active' : ''}" data-ready-arm="${i}">${i + 1} · ${n}</button>`,
+            )
+            .join('')}
+          <span class="arm-pick-hint">EN JEU : 7 / 8 / 9 OU BOUTON « CHANGER »</span>
+        </div>
+        <div class="bestiaire">
+          <div class="best-row">
+            <span class="best-label">ENNEMIS</span>
+            <div class="best-grid">
+              ${NORMAL_SPRITE_TYPES.map(
+                (t) =>
+                  `<figure class="best-card"><img src="${getEnemySpriteDataURL(t)}" alt="${ENEMY_CFG[t].name}" width="64" height="96"><figcaption>${ENEMY_CFG[t].name}</figcaption></figure>`,
+              ).join('')}
+            </div>
+          </div>
+          <div class="best-row">
+            <span class="best-label">BOSS</span>
+            <div class="best-grid boss">
+              ${BOSS_SPRITE_TYPES.map((k) => {
+                const d = BOSS_DEFS[k];
+                return `<figure class="best-card boss"><img src="${getEnemySpriteDataURL(k)}" alt="${d.name}" width="64" height="96"><figcaption>${d.name}</figcaption></figure>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+        <p class="menu-note" style="max-width:640px;line-height:1.9">
+          Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
+          Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
+          <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
+          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> variante<br>
+          Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
+        </p>
+      </div>
+    `;
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-chapter]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.readyChapter = Number(el.dataset.readyChapter ?? 0);
+        this.renderReady();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-act="start"]').forEach((el) => {
+      el.addEventListener('click', () => this.begin(Number(el.dataset.level ?? 0)));
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-arm]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.weapons.setArm(Number(el.dataset.readyArm ?? 0));
+        this.renderReady();
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ CINÉMATIQUES
+  private startCinematic(cine: Cinematic): void {
+    this.cinematic = cine;
+    // Aucun carton, réplique ou citation de la cinématique précédente ne doit rester.
+    this.cineLayer.querySelectorAll('.show').forEach((el) => el.classList.remove('show'));
+    this.cineLayer.classList.add('show');
+    this.hud.setCinematic(true);
+    this.weapons.setCinematic(true);
+    this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
+  }
+
+  private endCinematic(runDone: boolean): void {
+    const cine = this.cinematic;
+    if (!cine) return;
+    this.cinematic = null;
+    this.cineLayer.classList.remove('show', 'paused');
+    this.cineLayer.querySelectorAll('.show').forEach((el) => el.classList.remove('show'));
+    this.hud.setCinematic(false);
+    this.weapons.setCinematic(false);
+    if (runDone) cine.onDone();
+    this.updateCamera(0);
+  }
+
+  private cancelCinematic(): void {
+    if (this.cinematic) this.endCinematic(false);
+  }
+
+  private updateCinematic(dt: number): void {
+    const cine = this.cinematic;
+    if (!cine) return;
+    cine.t += dt;
+    // Le joueur reste intouchable tant que la caméra n'est pas rendue.
+    this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
+    for (const ev of cine.events) {
+      if (!ev.fired && cine.t >= ev.at) {
+        ev.fired = true;
+        ev.fire();
+      }
+    }
+    if (cine.t >= cine.duration) this.endCinematic(true);
+  }
+
+  // Position de caméra sur l'axe boss → centre de l'arène : reste à l'intérieur
+  // du cercle de piliers et ne traverse ni les murs ni les colonnes.
+  private cineRig(center: THREE.Vector3, towardCenter: number, side: number, up: number): THREE.Vector3 {
+    const dx = this.bossArenaCenter.x - center.x;
+    const dz = this.bossArenaCenter.z - center.z;
+    const len = Math.hypot(dx, dz);
+    const nx = len > 0.001 ? dx / len : 0;
+    const nz = len > 0.001 ? dz / len : -1;
+    return new THREE.Vector3(
+      center.x + nx * towardCenter - nz * side,
+      this.bossGroundY + up,
+      center.z + nz * towardCenter + nx * side,
+    );
+  }
+
+  private cineLookTarget(key: CineKey, out: THREE.Vector3): THREE.Vector3 {
+    if (key.look === 'boss') {
+      const boss = this.enemies.getBoss();
+      const p = boss ? boss.pos : this.bossArenaCenter;
+      return out.set(p.x, p.y + this.bossDef.height * 0.68, p.z);
+    }
+    return out.copy(key.look);
+  }
+
+  private applyCinematicCamera(): void {
+    const cine = this.cinematic;
+    if (!cine) return;
+    const u = clamp(cine.t / cine.duration, 0, 1);
+    const keys = cine.keys;
+    let a = keys[0]!;
+    let b = keys[keys.length - 1]!;
+    for (let i = 0; i < keys.length - 1; i++) {
+      const k0 = keys[i]!;
+      const k1 = keys[i + 1]!;
+      if (u >= k0.t && u <= k1.t) {
+        a = k0;
+        b = k1;
+        break;
+      }
+    }
+    const span = Math.max(1e-4, b.t - a.t);
+    const k = smoothstep(0, 1, clamp((u - a.t) / span, 0, 1));
+    const pos = this.cineTmp.copy(a.pos).lerp(b.pos, k);
+    pos.y += Math.sin(k * Math.PI) * ((a.arc ?? 0) + (b.arc ?? 0)) * 0.5;
+    this.cineLookTarget(a, this.cineLookA);
+    this.cineLookTarget(b, this.cineLookB);
+    const look = this.cineLookA.lerp(this.cineLookB, k);
+    const fov = lerp(a.fov, b.fov, k);
+    this.camera.position.copy(pos);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(look);
+    const roll =
+      lerp(a.roll ?? 0, b.roll ?? 0, k) +
+      Math.sin(cine.t * 2.4) * (cine.kind === 'bossDeath' ? 0.006 : 0.012);
+    this.camera.rotation.z += roll;
+    this.fovCurrent = fov;
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
   }
 
   start(): void {
@@ -384,7 +633,10 @@ export class Game {
   private begin(level = 0): void {
     if (this.state !== 'ready') return;
     const info = LEVELS[level] ?? LEVELS[0]!;
+    this.cancelCinematic();
     this.currentLevel = level;
+    this.readyChapter = info.chapter;
+    this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
     this.audio.init();
     this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
     this.audio.startMusic();
@@ -412,6 +664,9 @@ export class Game {
     this.style.reset();
     this.bossDefeated = false;
     this.bossStarted = false;
+    this.bossDef = BOSS_DEFS.boss;
+    this.bossArenaCenter.copy(BOSS_CENTER);
+    this.bossGroundY = -40;
     this.arena = { active: false, wave: 0, clearTimer: 0, spawned: false };
     this.endTimer = -1;
     this.endShown = false;
@@ -428,10 +683,10 @@ export class Game {
     this.hud.hideDeath();
     this.hud.setPaused(false);
     this.objective = info.objective;
-    this.spawnList(LEVEL_SPAWNS[level] ?? []);
-    // Les niveaux 2 et 3 commencent par un combat : pas de tutoriel plein écran.
+    this.spawnList(spawnsForLevel(level));
+    // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
-    this.hud.toast(`NIVEAU ${level + 1} — ${info.name}`, 3);
+    this.hud.toast(`NIVEAU ${info.code} — ${info.name}`, 3);
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -463,6 +718,7 @@ export class Game {
   pause(): void {
     if (this.state !== 'playing') return;
     this.state = 'paused';
+    if (this.cinematic) this.cineLayer.classList.add('paused');
     this.hud.setPaused(true);
     this.audio.setPaused(true);
     this.input.releaseLock();
@@ -476,6 +732,7 @@ export class Game {
   resume(): void {
     if (this.state !== 'paused') return;
     this.state = 'playing';
+    this.cineLayer.classList.remove('paused');
     this.hud.setPaused(false);
     this.audio.setPaused(false);
     this.input.requestLock();
@@ -560,8 +817,9 @@ export class Game {
 
   private onPuzzleSolved(level: number): void {
     if (level !== this.currentLevel) return;
-    this.objective = 'PORTAIL OUVERT — SORS.';
-    this.hud.toast('ÉNIGME RÉSOLUE — PORTAIL OUVERT', 3);
+    // Le portail reste scellé : un boss garde la sortie.
+    this.objective = 'UN BOSS GARDE LE PORTAIL — TUE-LE.';
+    this.hud.toast('ÉNIGME RÉSOLUE — UN BOSS S’ÉVEILLE', 3);
     this.style.add(120);
     this.points += 1000;
     this.audio.play('pickup', { volume: 1 });
@@ -570,7 +828,7 @@ export class Game {
   private onLevelComplete(level: number): void {
     if (level !== this.currentLevel) return;
     this.objective = 'NIVEAU TERMINÉ';
-    this.hud.toast(`NIVEAU ${level + 1} TERMINÉ`, 2.5);
+    this.hud.toast(`NIVEAU ${LEVELS[level]?.code ?? level + 1} TERMINÉ`, 2.5);
     this.style.add(200);
     this.points += 2000;
     this.levelCompleteTimer = 2.2;
@@ -679,27 +937,217 @@ export class Game {
     }
   }
 
+  // Phase 2 : mini-cinématique, le boss s'éveille, l'arène tremble.
   private onBossPhase(phase: number): void {
-    if (phase === 2) {
-      this.hud.dialogue(
-        'ASSEZ. JE VAIS TE RENDRE CE QUE TU M’AS DONNÉ.',
-        'PHASE 2 — L’ANGE SE SOUVIENT',
-        4.5,
-      );
-      this.hud.toast('LE BOSS S’ÉNERVE', 2);
-    }
+    if (phase !== 2) return;
+    const def = this.bossDef;
+    const boss = this.enemies.getBoss();
+    const center = boss ? boss.pos.clone() : this.bossArenaCenter.clone();
+    const gy = this.bossGroundY + 0.2;
+    const eye = this.player.eyePosition(new THREE.Vector3());
+    const startLook = eye.clone().addScaledVector(this.player.forward(new THREE.Vector3()), 6);
+    const phaseEl = this.cineLayer.querySelector<HTMLElement>('[data-cine-phase]');
+    const line = this.cineLayer.querySelector<HTMLElement>('[data-cine-line]');
+    const events: CineEvent[] = [
+      {
+        at: 0.12,
+        fire: () => {
+          if (phaseEl) {
+            const txt = phaseEl.querySelector('[data-cine-phase-text]');
+            if (txt) txt.textContent = def.phase2Title;
+            phaseEl.classList.add('show');
+          }
+          this.audio.play('bossRoar', { volume: 1.3, pitch: 0.8 });
+          this.fx.ring(new THREE.Vector3(center.x, gy, center.z), 22);
+          this.fx.ring(new THREE.Vector3(center.x, gy, center.z), 13);
+          this.fx.sparks(center.clone().setY(center.y + 2), new THREE.Vector3(0, 1, 0), 26, def.auraRage);
+          this.player.addShake(0.9);
+        },
+      },
+      {
+        at: 0.75,
+        fire: () => {
+          if (line) {
+            line.textContent = def.phase2Line;
+            line.classList.add('show');
+          }
+        },
+      },
+      {
+        at: 2.1,
+        fire: () => {
+          phaseEl?.classList.remove('show');
+          line?.classList.remove('show');
+        },
+      },
+    ];
+    // Les salles des niveaux 1..29 sont plus petites que l'arène de Gabriel :
+    // on recule la caméra vers le centre de l'arène pour garder le boss entier.
+    const wide = this.currentLevel === 0;
+    const keys: CineKey[] = [
+      { t: 0, pos: eye.clone(), look: startLook, fov: this.fovCurrent },
+      {
+        t: 0.16,
+        pos: this.cineRig(center, wide ? 6.2 : 10.2, -4.0, 2.3),
+        look: 'boss',
+        fov: wide ? 66 : 70,
+        roll: -0.08,
+        arc: 1.2,
+      },
+      { t: 0.6, pos: this.cineRig(center, wide ? 5.8 : 9.6, 0.3, 2.7), look: 'boss', fov: wide ? 58 : 62, roll: 0.04 },
+      {
+        t: 0.86,
+        pos: this.cineRig(center, wide ? 4.6 : 8.0, 3.4, 1.8),
+        look: 'boss',
+        fov: wide ? 72 : 76,
+        roll: 0.1,
+        arc: 1.2,
+      },
+      { t: 1, pos: this.cineRig(center, wide ? 3.4 : 6.2, 2.2, 1.1), look: 'boss', fov: wide ? 86 : 88, roll: 0 },
+    ];
+    this.startCinematic({
+      kind: 'bossPhase2',
+      t: 0,
+      duration: 2.4,
+      keys,
+      events,
+      onDone: () => {
+        this.hud.dialogue(def.phase2Title, '', 2.5);
+        this.hud.toast('LE BOSS S’ÉNERVE', 2);
+      },
+    });
   }
 
+  // Mort du boss : longue cinématique, dislocation, citation finale puis
+  // ouverture du portail (ou écran de fin pour le niveau 0).
   private onBossDead(): void {
+    const def = this.bossDef;
+    const level = this.currentLevel;
+    const gy = this.bossGroundY;
     this.bossDefeated = true;
-    this.endTimer = 3;
+    this.endTimer = -1;
     this.style.add(300);
     this.points += 5000;
-    this.hud.dialogue('TU N’ÉTAIS QU’UN OUTIL. MOI AUSSI.', 'L’ANGE S’ÉTEINT', 4);
-    this.hud.quote(['LA MINE EST SILENCIEUSE.', 'LE SANG EST LE CARBURANT.', 'ET TU EN AS ASSEZ.'], 3.5);
-    this.audio.play('bossRoar', { volume: 1, pitch: 0.7 });
     this.audio.stopMusic();
-    this.audio.setIntensity(1);
+    this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
+
+    const eye = this.player.eyePosition(new THREE.Vector3());
+    const startLook = eye.clone().addScaledVector(this.player.forward(new THREE.Vector3()), 6);
+    const deadBoss = this.enemies.list.find((e) => e.boss);
+    const center = deadBoss
+      ? new THREE.Vector3(deadBoss.pos.x, deadBoss.pos.y, deadBoss.pos.z)
+      : new THREE.Vector3(this.bossArenaCenter.x, gy, this.bossArenaCenter.z);
+    const phaseEl = this.cineLayer.querySelector<HTMLElement>('[data-cine-phase]');
+    const quoteEl = this.cineLayer.querySelector<HTMLElement>('[data-cine-quote]');
+    const q = def.deathQuote;
+    const events: CineEvent[] = [
+      {
+        at: 0.15,
+        fire: () => {
+          this.fx.explosion(center.clone().setY(center.y + 1.6), 6);
+          this.fx.ring(new THREE.Vector3(center.x, gy + 0.2, center.z), 14);
+          this.audio.play('explosion', { volume: 1.1, pitch: 0.7 });
+          this.player.addShake(0.9);
+          if (phaseEl) {
+            const txt = phaseEl.querySelector('[data-cine-phase-text]');
+            if (txt) txt.textContent = def.deathTitle;
+            phaseEl.classList.add('show');
+          }
+        },
+      },
+      {
+        at: 0.55,
+        fire: () => {
+          this.fx.explosion(center.clone().add(new THREE.Vector3(0.9, 2.2, 0.5)), 4);
+          this.fx.gib(center.clone().setY(center.y + 1.8), new THREE.Vector3(0, 1, 0), 18, 9);
+          this.fx.ring(new THREE.Vector3(center.x, gy + 0.2, center.z), 21);
+          this.audio.play('slam', { volume: 0.9, pitch: 0.6 });
+          this.player.addShake(0.7);
+        },
+      },
+      {
+        at: 0.95,
+        fire: () => {
+          this.fx.explosion(center.clone().add(new THREE.Vector3(-0.8, 1.6, -0.4)), 5);
+          this.fx.bloodPool(new THREE.Vector3(center.x, gy + 0.1, center.z), 9);
+          this.player.addShake(0.6);
+        },
+      },
+      { at: 1.25, fire: () => phaseEl?.classList.remove('show') },
+      {
+        at: 1.45,
+        fire: () => {
+          if (quoteEl) {
+            quoteEl.innerHTML = `<p>${q[0] ?? ''}</p><p>${q[1] ?? ''}</p><p class="dim">${q[2] ?? ''}</p>`;
+            quoteEl.classList.add('show');
+          }
+          this.audio.play('pickup', { volume: 0.8, pitch: 0.6 });
+        },
+      },
+      { at: 3.9, fire: () => quoteEl?.classList.remove('show') },
+    ];
+    const wide = level === 0;
+    const keys: CineKey[] = [
+      { t: 0, pos: eye.clone(), look: startLook, fov: this.fovCurrent },
+      {
+        t: 0.2,
+        pos: this.cineRig(center, wide ? 9.0 : 10.8, -4.2, 2.4),
+        look: new THREE.Vector3(center.x, gy + 2.2, center.z),
+        fov: wide ? 70 : 72,
+        roll: 0.06,
+        arc: 1.4,
+      },
+      {
+        t: 0.62,
+        pos: this.cineRig(center, wide ? 9.8 : 11.4, -2.0, 1.8),
+        look: new THREE.Vector3(center.x, gy + 1.2, center.z),
+        fov: wide ? 58 : 62,
+        roll: -0.03,
+      },
+      {
+        t: 0.85,
+        pos: this.cineRig(center, wide ? 7.8 : 9.2, 3.0, 1.5),
+        look: new THREE.Vector3(center.x, gy - 1.0, center.z),
+        fov: wide ? 50 : 56,
+        roll: 0.08,
+        arc: 1,
+      },
+      {
+        t: 1,
+        pos: this.cineRig(center, wide ? 6.6 : 8.0, 2.2, 0.9),
+        look: new THREE.Vector3(center.x, gy + 0.4, center.z),
+        fov: wide ? 44 : 52,
+        roll: 0,
+      },
+    ];
+    this.startCinematic({
+      kind: 'bossDeath',
+      t: 0,
+      duration: 4.4,
+      keys,
+      events,
+      onDone: () => {
+        if (level === 0) {
+          this.endTimer = 0.5;
+          return;
+        }
+        // Niveau normal : le portail s'allume dans la chambre scellée.
+        this.level.openExit(level);
+        this.objective = 'PORTAIL OUVERT — SORS.';
+        const code = LEVELS[level]?.code ?? String(level + 1);
+        this.hud.toast(`PORTAIL OUVERT — SORS DU NIVEAU ${code}`, 3);
+        this.hud.dialogue('LE PORTAL S’ALLUME DERRIÈRE LA PORTE.', '', 2.5);
+        this.audio.startMusic();
+        this.audio.setIntensity(0.3);
+      },
+    });
+  }
+
+  // Fiche d'espèce : une fois par type d'ennemi normal rencontré.
+  private onSpeciesSeen(type: EnemyModelType): void {
+    if (this.seenSpecies.has(type)) return;
+    this.seenSpecies.add(type);
+    this.hud.speciesCard(getEnemySpriteDataURL(type), ENEMY_CFG[type].name, ENEMY_TAGS[type]);
   }
 
   private onEnemySpawned(): void {
@@ -761,27 +1209,129 @@ export class Game {
   }
 
   // -------------------------------------------------------------------- boss
-  private startBoss(): void {
+  // Entrée du boss du niveau : cutscene sur rails (caméra, descente, carton-titre
+  // avec portrait du boss), puis combat dans l'arène du niveau.
+  private startBoss(level: number): void {
     if (this.bossStarted) return;
     this.bossStarted = true;
-    this.level.setBossGateClosed(true);
-    this.objective = 'GABRIEL-LIKE — L’ANGE DE LA MINE';
+    const def = bossForLevel(level);
+    const info = LEVELS[level] ?? LEVELS[0]!;
+    const arenaInfo = bossArenaForLevel(level);
+    this.bossDef = def;
+    this.bossArenaCenter.copy(arenaInfo.center);
+    this.bossGroundY = arenaInfo.groundY;
+    const title = `${def.name} — ${def.subtitle}`;
+    const gy = arenaInfo.groundY;
+    if (level === 0) this.level.setBossGateClosed(true);
+    this.objective = `${title} — TUE-LE`;
     this.audio.stopMusic();
-    this.hud.dialogue(
-      'TOI. LA CHOSE QUI SAIGNE ENCORE.',
-      'GABRIEL-LIKE — L’ANGE DE LA MINE',
-      4.5,
-    );
-    const boss = this.enemies.spawn('boss', new THREE.Vector3(BOSS_CENTER.x, BOSS_CENTER.y + 14, BOSS_CENTER.z - 6), true);
+    this.audio.play('bossRoar', { volume: 1.1, pitch: level === 0 ? 0.7 : 0.85 });
+    const spawnPos = arenaInfo.spawn.clone();
+    // Les boss des salles descendent du plafond pendant l'intro.
+    if (level !== 0) spawnPos.y += 4.5;
+    const enemy = this.enemies.spawn('boss', spawnPos, true, {
+      bossKind: def.kind,
+      name: title,
+      hp: def.hp,
+      radius: def.radius,
+      height: def.height,
+      arena: arenaInfo.arena,
+    });
+    enemy.spawnPoint.copy(arenaInfo.spawn);
     this.onEnemySpawned();
-    void boss;
-    window.setTimeout(() => {
-      if (this.disposed) return;
-      this.audio.startMusic();
-      this.audio.setIntensity(0.75);
-    }, 2200);
-    this.hud.toast('LE BOSS ARRIVE', 2.5);
-    this.player.addShake(0.4);
+    this.player.addShake(0.5);
+
+    const eye = this.player.eyePosition(new THREE.Vector3());
+    const startLook = eye.clone().addScaledVector(this.player.forward(new THREE.Vector3()), 6);
+    const card = this.cineLayer.querySelector<HTMLElement>('[data-cine-card]');
+    const kicker = card?.querySelector('.cine-kicker');
+    const nameEl = card?.querySelector('.cine-title');
+    const subEl = card?.querySelector('.cine-sub');
+    const portrait = card?.querySelector<HTMLElement>('[data-cine-portrait]');
+    if (kicker) kicker.textContent = `BOSS — NIVEAU ${info.code}`;
+    if (nameEl) nameEl.textContent = def.name;
+    if (subEl) subEl.textContent = def.subtitle;
+    if (portrait) {
+      portrait.innerHTML = '';
+      portrait.appendChild(makeEnemySpriteCanvas(def.sprite));
+    }
+    const line = this.cineLayer.querySelector<HTMLElement>('[data-cine-line]');
+    const events: CineEvent[] = [
+      {
+        at: 0.5,
+        fire: () => {
+          card?.classList.add('show');
+          this.audio.play('sword', { volume: 0.8, pitch: 0.6 });
+        },
+      },
+      {
+        at: 1.5,
+        fire: () => {
+          if (line) {
+            line.textContent = def.introLine;
+            line.classList.add('show');
+          }
+          this.audio.play('bossRoar', { volume: 0.9, pitch: 1.05 });
+        },
+      },
+      { at: 3.05, fire: () => line?.classList.remove('show') },
+      {
+        at: 3.25,
+        fire: () => {
+          card?.classList.remove('show');
+          const p = this.enemies.getBoss()?.pos ?? arenaInfo.spawn;
+          const ground = new THREE.Vector3(p.x, gy + 0.2, p.z);
+          this.fx.ring(ground, 13);
+          this.fx.ring(ground, 7);
+          this.fx.explosion(new THREE.Vector3(p.x, p.y + 1.2, p.z), 5);
+          this.player.addShake(0.85);
+          this.audio.play('slam', { volume: 0.95, pitch: 0.7 });
+        },
+      },
+      {
+        at: 4.1,
+        fire: () => {
+          this.audio.startMusic();
+          this.audio.setIntensity(0.75);
+        },
+      },
+    ];
+    let keys: CineKey[];
+    if (level === 0) {
+      // Trajectoire historique de l'arène circulaire de Gabriel.
+      keys = [
+        { t: 0, pos: eye.clone(), look: startLook, fov: this.fovCurrent },
+        { t: 0.14, pos: new THREE.Vector3(-7.6, gy + 2.6, -106.0), look: 'boss', fov: 78, arc: 1.4 },
+        { t: 0.45, pos: new THREE.Vector3(-8.6, gy + 2.0, -108.4), look: 'boss', fov: 66, roll: 0.04 },
+        { t: 0.72, pos: new THREE.Vector3(-6.6, gy + 3.1, -103.4), look: 'boss', fov: 60, roll: -0.07, arc: 0.8 },
+        { t: 0.86, pos: new THREE.Vector3(-4.0, gy + 2.7, -105.4), look: 'boss', fov: 54, roll: 0.05 },
+        { t: 1, pos: new THREE.Vector3(-2.9, gy + 2.0, -106.2), look: 'boss', fov: 60, roll: 0 },
+      ];
+    } else {
+      // Trajectoire adaptée à la salle du niveau : la caméra recule vers
+      // l'entrée (en restant à distance des murs et au centre, loin des caisses).
+      const c = arenaInfo.center;
+      const back = Math.max(5.5, Math.abs(c.z) - 2.6);
+      const sway = 2.4;
+      keys = [
+        { t: 0, pos: eye.clone(), look: startLook, fov: this.fovCurrent },
+        { t: 0.14, pos: new THREE.Vector3(c.x - sway, gy + 2.9, c.z + back * 0.98), look: 'boss', fov: 70, arc: 1.2 },
+        { t: 0.45, pos: new THREE.Vector3(c.x - sway * 0.85, gy + 2.2, c.z + back * 0.86), look: 'boss', fov: 58, roll: 0.04 },
+        { t: 0.72, pos: new THREE.Vector3(c.x + sway * 0.5, gy + 3.3, c.z + back * 0.92), look: 'boss', fov: 52, roll: -0.06, arc: 0.7 },
+        { t: 0.86, pos: new THREE.Vector3(c.x + sway * 0.2, gy + 2.7, c.z + back * 0.82), look: 'boss', fov: 48, roll: 0.05 },
+        { t: 1, pos: new THREE.Vector3(c.x, gy + 2.1, c.z + back * 0.75), look: 'boss', fov: 58, roll: 0 },
+      ];
+    }
+    this.startCinematic({
+      kind: 'bossIntro',
+      t: 0,
+      duration: 4.5,
+      keys,
+      events,
+      onDone: () => {
+        this.hud.toast(`${def.name} — PHASE 1`, 2.5);
+      },
+    });
   }
 
   // ----------------------------------------------------------------- boucle
@@ -806,6 +1356,24 @@ export class Game {
     this.elapsed += dt;
     this.travelTime += dt;
     this.statsTimer += dt;
+
+    // Cinématique en cours : le joueur et l'IA sont gelés, la caméra et les effets vivent.
+    if (this.cinematic) {
+      this.updateCinematic(dt);
+      if (this.cinematic) {
+        const kind = this.cinematic.kind;
+        if (kind === 'bossIntro') this.enemies.update(dt);
+        else this.enemies.updateCinematicVisual(dt);
+        this.level.update(dt, this.player.pos);
+        this.fx.update(dt);
+        this.style.update(dt);
+        this.audio.update();
+        this.updateCamera(dt);
+        this.updateHud(dt);
+        this.updatePost(dt);
+        return;
+      }
+    }
 
     if (this.hitstop > 0) {
       // Gel bref du monde sur un parry / headshot : le rendu continue.
@@ -895,6 +1463,13 @@ export class Game {
     if (this.currentLevel === 0 && this.bossStarted && this.enemies.getBoss()) {
       pos.set(0, -40, -106);
       yaw = 0;
+    } else if (this.currentLevel !== 0 && this.bossStarted && this.enemies.getBoss()) {
+      // Combat de boss en cours : on revient par l'entrée du niveau, hors de l'arène.
+      const info = LEVELS[this.currentLevel];
+      if (info) {
+        pos.copy(info.start);
+        yaw = info.yaw;
+      }
     } else if (this.currentLevel === 0 && this.arena.active) {
       pos.set(0, 0, -70);
       yaw = 0;
@@ -908,7 +1483,10 @@ export class Game {
   }
 
   private returnToReady(): void {
+    const finished = this.currentLevel;
     this.levelCompleteTimer = -1;
+    this.cancelCinematic();
+    this.readyChapter = Math.floor(finished / LEVELS_PER_CHAPTER);
     this.currentLevel = 0;
     this.state = 'ready';
     this.input.releaseLock();
@@ -925,10 +1503,16 @@ export class Game {
     this.checkpointIndex = 0;
     this.objective = LEVELS[0]!.objective;
     this.readyLayer.style.display = 'flex';
-    this.hud.toast('NIVEAU TERMINÉ — CHOISIS UN NIVEAU', 3);
+    this.renderReady();
+    const info = LEVELS[finished];
+    this.hud.toast(info ? `NIVEAU ${info.code} TERMINÉ — CHOISIS UN NIVEAU` : 'NIVEAU TERMINÉ — CHOISIS UN NIVEAU', 3);
   }
 
   private updateCamera(dt: number): void {
+    if (this.cinematic) {
+      this.applyCinematicCamera();
+      return;
+    }
     const head = this.player.eyePosition(this.eyeVec);
     const shake = this.player.shakeOffset(this.shakeVec);
     const dead = this.player.dead;
@@ -996,6 +1580,7 @@ export class Game {
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
+      armIndex: this.weapons.arm,
       objective: this.objective,
       bossActive: boss !== null && boss.state !== 'entrance',
       bossHp: boss ? boss.hp : 0,
@@ -1076,6 +1661,8 @@ export class Game {
     this.world.clear();
     for (const tex of Object.values(this.textures)) tex.dispose();
     this.renderer.dispose();
+    this.cinematic = null;
+    this.cineLayer.remove();
     this.readyLayer.remove();
     this.canvas.remove();
     this.scene.clear();

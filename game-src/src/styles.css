@@ -935,6 +935,83 @@ canvas.world {
   color: #b25a5a;
 }
 
+/* Fiche d'espèce : sprite 128×192 + nom + accroche, à gauche sous le score. */
+.hud-species {
+  position: absolute;
+  left: clamp(10px, 1.6vw, 22px);
+  top: clamp(74px, 11vh, 118px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(300px, 46vw);
+  padding: 6px 12px 6px 6px;
+  background: linear-gradient(90deg, rgba(10, 11, 14, 0.9), rgba(10, 11, 14, 0.55) 78%, rgba(10, 11, 14, 0));
+  border-left: 3px solid var(--blood);
+  opacity: 0;
+  transform: translateX(-18px);
+  transition:
+    opacity 0.25s linear,
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  pointer-events: none;
+}
+.hud-species.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+/* Barre de boss affichée en haut au centre : la fiche descend pour ne pas la chevaucher. */
+.hud.boss-active .hud-species {
+  top: clamp(118px, 15vh, 150px);
+}
+.species-frame {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 81px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(180, 30, 30, 0.25), transparent 70%),
+    #14161b;
+  border: 1px solid #2d3238;
+  overflow: hidden;
+}
+.species-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.species-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.species-kicker {
+  font-size: 7px;
+  letter-spacing: 0.28em;
+  color: var(--blood);
+}
+.species-txt b {
+  font-size: clamp(10px, 1vw, 12px);
+  letter-spacing: 0.1em;
+  color: #f1ece3;
+  white-space: nowrap;
+}
+.species-tag {
+  font-size: clamp(7px, 0.72vw, 9px);
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  color: #9a938a;
+}
+@media (max-width: 760px) {
+  .hud-species {
+    top: 64px;
+    transform: translateX(-18px) scale(0.85);
+    transform-origin: left top;
+  }
+  .hud-species.show {
+    transform: translateX(0) scale(0.85);
+  }
+}
+
 .hud-objective {
   position: absolute;
   top: clamp(10px, 1.6vw, 18px);
@@ -1238,6 +1315,7 @@ canvas.world {
   padding: clamp(16px, 6vh, 80px) clamp(12px, 4vw, 20px) 24px;
   overflow: auto;
   text-transform: uppercase;
+  pointer-events: auto;
 }
 
 .end-inner {
@@ -1332,6 +1410,507 @@ canvas.world {
 .stats-table td:last-child {
   text-align: right;
   color: #fff;
+}
+
+/* ------------------------------------------- SÉLECTION DES NIVEAUX (30) */
+.ready-menu .menu-sub {
+  margin-bottom: 14px;
+}
+.ready-chapters .tab-count {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  font-size: 8px;
+  letter-spacing: 0;
+  color: #0a0a0c;
+  background: #8a8f94;
+  transform: skewX(-8deg);
+}
+.ready-chapters .menu-tab.active .tab-count {
+  background: var(--blood);
+  color: #fff;
+}
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 0.8vh, 8px) clamp(6px, 1vw, 10px);
+}
+.level-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  padding: 9px 11px;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  background: linear-gradient(90deg, #14161b, #0e1014);
+  border: 1px solid #2d3238;
+  color: #d9d3c9;
+  transition:
+    border-color 0.12s linear,
+    background 0.12s linear,
+    transform 0.12s ease-out;
+}
+.level-btn:hover {
+  border-color: var(--blood);
+  background: linear-gradient(90deg, #2a0d10, #150d0f);
+  transform: translateX(3px);
+}
+.lv-code {
+  flex: 0 0 auto;
+  color: var(--blood);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.lv-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f1ece3;
+}
+.lv-tag {
+  flex: 0 0 auto;
+  font-size: 8px;
+  padding: 2px 5px;
+  color: #fff;
+  background: var(--blood);
+  letter-spacing: 0.12em;
+}
+.level-boss {
+  border-color: #6a1d20;
+  background: linear-gradient(90deg, #2a0b0e, #120b0d);
+}
+
+/* Choix du bras : bouton HUD + sélecteur pause / menu */
+.arm-row {
+  align-items: center;
+}
+.arm-switch {
+  pointer-events: auto;
+  cursor: pointer;
+  margin-left: auto;
+  flex: 0 0 auto;
+  background: rgba(18, 20, 24, 0.86);
+  border: 1px solid #b3141c;
+  color: #ffb4a8;
+  font-family: var(--mono);
+  font-size: clamp(7px, 0.8vw, 9px);
+  letter-spacing: 0.1em;
+  padding: 3px 7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background 0.12s linear,
+    color 0.12s linear;
+}
+.arm-switch:hover {
+  background: var(--blood);
+  color: #fff;
+}
+.arm-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.arm-pick-label {
+  flex: 0 0 auto;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: #8f867d;
+  margin-right: 4px;
+}
+.arm-chip {
+  background: #15171b;
+  border: 1px solid #343a41;
+  color: #c8c2ba;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 6px 9px;
+  cursor: pointer;
+  transition:
+    border-color 0.12s linear,
+    color 0.12s linear,
+    background 0.12s linear;
+}
+.arm-chip:hover {
+  color: #fff;
+  border-color: #8f2a2e;
+}
+.arm-chip.active {
+  color: #fff;
+  border-color: var(--blood);
+  background: linear-gradient(180deg, #3a0f13, #1c0c0e);
+  box-shadow: inset 3px 0 0 var(--blood);
+}
+.arm-pick-hint {
+  flex: 1 1 auto;
+  text-align: right;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: #5f666c;
+}
+.pause-arms {
+  margin-top: 18px;
+}
+.ready-arms {
+  margin-top: 16px;
+}
+
+/* Bestiaire du menu prêt : sprites 128×192 des 9 ennemis et des 7 boss. */
+.bestiaire {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: rgba(10, 11, 15, 0.72);
+  border: 1px solid #24292f;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.best-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.best-label {
+  flex: 0 0 56px;
+  padding-top: 4px;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--blood);
+}
+.best-grid {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+.best-grid.boss {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.best-card {
+  margin: 0;
+  background: linear-gradient(180deg, #171a20, #0e1014);
+  border: 1px solid #2a2f36;
+  padding: 3px 2px 4px;
+  text-align: center;
+}
+.best-card.boss {
+  border-color: #5a1c20;
+  background: linear-gradient(180deg, #241114, #100c0e);
+}
+.best-card img {
+  display: block;
+  width: 46px;
+  height: 69px;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  background: radial-gradient(circle at 50% 42%, rgba(170, 40, 30, 0.22), transparent 72%);
+}
+.best-card figcaption {
+  margin-top: 3px;
+  font-size: 6.5px;
+  letter-spacing: 0.08em;
+  color: #b9b2a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 760px) {
+  .best-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .best-label {
+    flex: none;
+  }
+  .best-grid {
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .best-grid.boss {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .best-card img {
+    width: 40px;
+    height: 60px;
+  }
+}
+
+/* ----------------------------------------------------- CINÉMATIQUES BOSS */
+.cine-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  color: #f4ede2;
+}
+.cine-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(75% 70% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+  opacity: 0;
+  transition: opacity 0.5s linear;
+}
+.cine-layer.show .cine-vignette {
+  opacity: 1;
+}
+/* Pause pendant une cinématique : le menu reste lisible, la scène reprend au retour. */
+.cine-layer.paused {
+  display: none;
+}
+.cine-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(44px, 11vh, 110px);
+  background: #000;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 2;
+}
+.cine-bar.top {
+  top: 0;
+  transform: translateY(-101%);
+}
+.cine-bar.bottom {
+  bottom: 0;
+  transform: translateY(101%);
+}
+.cine-layer.show .cine-bar {
+  transform: translateY(0);
+}
+.cine-card {
+  position: absolute;
+  left: clamp(14px, 6vw, 96px);
+  bottom: clamp(56px, 15vh, 150px);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(10px, 2vw, 26px);
+  opacity: 0;
+  transform: translateX(-56px) skewX(-9deg) scale(1.03);
+  transition:
+    opacity 0.35s linear,
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 3;
+}
+.cine-card.show {
+  opacity: 1;
+  transform: translateX(0) skewX(-6deg) scale(1);
+}
+.cine-portrait {
+  flex: 0 0 auto;
+  height: clamp(110px, 30vh, 240px);
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 0 22px rgba(255, 120, 50, 0.45));
+}
+.cine-portrait canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: cineFloat 3.4s ease-in-out infinite;
+}
+.cine-titles {
+  padding-bottom: 6px;
+}
+.cine-kicker {
+  margin: 0 0 6px;
+  font-size: clamp(8px, 1vw, 11px);
+  letter-spacing: 0.42em;
+  color: #ff5a48;
+  text-shadow: 0 0 10px rgba(255, 60, 40, 0.5);
+}
+.cine-title {
+  margin: 0;
+  font-size: clamp(30px, 6.4vw, 84px);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  color: #f8f2e8;
+  text-shadow:
+    4px 0 0 rgba(200, 16, 24, 0.85),
+    -3px 0 0 rgba(60, 140, 200, 0.45),
+    0 0 40px rgba(255, 120, 40, 0.35);
+  animation: cineGlitch 2.6s steps(1) infinite;
+}
+.cine-sub {
+  margin: 10px 0 0;
+  font-size: clamp(9px, 1.3vw, 14px);
+  letter-spacing: 0.36em;
+  color: #cdbfa8;
+}
+.cine-phase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  z-index: 3;
+  padding: clamp(10px, 1.8vh, 20px) 0;
+  text-align: center;
+  opacity: 0;
+  transform: scaleY(0.15) skewX(-14deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(120, 8, 12, 0.88) 16%,
+    rgba(226, 28, 30, 0.94) 50%,
+    rgba(120, 8, 12, 0.88) 84%,
+    transparent
+  );
+  border-top: 2px solid rgba(255, 214, 150, 0.85);
+  border-bottom: 2px solid rgba(255, 214, 150, 0.85);
+  transition:
+    opacity 0.28s linear,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cine-phase.show {
+  opacity: 1;
+  transform: scaleY(1) skewX(-6deg);
+}
+.cine-phase span {
+  display: inline-block;
+  font-size: clamp(15px, 3.1vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fff7ec;
+  text-shadow:
+    3px 0 #1a0406,
+    0 0 26px rgba(255, 90, 42, 0.9);
+  animation: cineGlitch 1.4s steps(1) infinite;
+}
+.cine-line {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(52px, 14vh, 150px);
+  z-index: 3;
+  transform: translateX(-50%) translateY(10px);
+  width: min(880px, 88vw);
+  text-align: center;
+  font-size: clamp(13px, 1.9vw, 24px);
+  letter-spacing: 0.14em;
+  color: #f6efe4;
+  opacity: 0;
+  transition:
+    opacity 0.25s linear,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  text-shadow:
+    2px 0 0 rgba(200, 16, 24, 0.75),
+    -2px 0 0 rgba(40, 120, 180, 0.5),
+    0 0 16px #000;
+}
+.cine-line.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.cine-quote {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 5vw;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.45s linear;
+  background: radial-gradient(52% 50% at 50% 50%, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0.1));
+}
+.cine-quote.show {
+  opacity: 1;
+}
+.cine-quote p {
+  margin: 0;
+  font-size: clamp(18px, 2.9vw, 38px);
+  letter-spacing: 0.16em;
+  color: #f1e9dd;
+  text-shadow:
+    3px 0 0 rgba(200, 16, 24, 0.6),
+    0 0 22px rgba(0, 0, 0, 0.8);
+}
+.cine-quote p:first-child {
+  animation: cineLineIn 0.7s both cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cine-quote p:nth-child(2) {
+  animation: cineLineIn 0.7s 0.25s both cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cine-quote p:nth-child(3) {
+  animation: cineLineIn 0.7s 0.55s both cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cine-quote p.dim {
+  color: #948b82;
+  font-size: clamp(11px, 1.3vw, 15px);
+  letter-spacing: 0.34em;
+}
+@keyframes cineLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scaleY(1.4);
+    letter-spacing: 0.4em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    letter-spacing: 0.16em;
+  }
+}
+@keyframes cineFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes cineGlitch {
+  0%,
+  86%,
+  100% {
+    transform: translate(0, 0) skewX(0);
+  }
+  87% {
+    transform: translate(-3px, 1px) skewX(-4deg);
+  }
+  89% {
+    transform: translate(3px, -1px) skewX(3deg);
+  }
+  91% {
+    transform: translate(-1px, 0) skewX(0);
+  }
+  93% {
+    transform: translate(2px, 1px) skewX(-2deg);
+  }
+}
+/* Pendant une cinématique, le HUD s'efface (sauf écran de fin / pause). */
+.hud.cinematic .crosshair,
+.hud.cinematic .hud-bl,
+.hud.cinematic .hud-br,
+.hud.cinematic .hud-tl,
+.hud.cinematic .hud-objective,
+.hud.cinematic .rank-wrap,
+.hud.cinematic .hud-hint,
+.hud.cinematic .hud-tutorial,
+.hud.cinematic .hud-dialog,
+.hud.cinematic .hud-species,
+.hud.cinematic .hud-quote,
+.hud.cinematic .weapon-wheel,
+.hud.cinematic .hud-canvas,
+.hud.cinematic .boss-bar {
+  opacity: 0 !important;
+  transition: opacity 0.25s linear;
 }
 
 /* Avertissement WebGL */
@@ -1651,5 +2230,88 @@ canvas.world {
   .hud-hint {
     bottom: 80px;
     max-width: 86vw;
+  }
+}
+
+/* Sélection des niveaux, bras et cinématiques : adaptations écrans étroits / bas. */
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .level-btn {
+    padding: 7px 8px;
+    font-size: 9px;
+    gap: 6px;
+  }
+  .lv-code {
+    font-size: 10px;
+  }
+  .lv-name {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .arm-pick-hint {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .cine-card {
+    left: 12px;
+    right: 12px;
+    bottom: 17vh;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .cine-portrait {
+    height: clamp(84px, 21vh, 170px);
+  }
+  .cine-title {
+    font-size: clamp(24px, 7.4vw, 48px);
+  }
+  .cine-sub {
+    letter-spacing: 0.2em;
+  }
+  .cine-line {
+    bottom: 13vh;
+    font-size: clamp(11px, 2.9vw, 17px);
+    letter-spacing: 0.08em;
+  }
+  .cine-phase span {
+    font-size: clamp(13px, 4vw, 24px);
+    letter-spacing: 0.08em;
+  }
+  .cine-quote p {
+    font-size: clamp(15px, 4.2vw, 26px);
+    letter-spacing: 0.1em;
+  }
+  .arm-switch {
+    padding: 2px 5px;
+    font-size: 7px;
+  }
+}
+
+@media (max-height: 520px) {
+  .level-btn {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+  .ready-arms,
+  .arm-pick {
+    margin-top: 8px;
+  }
+  .arm-chip {
+    padding: 4px 7px;
+  }
+  .cine-card {
+    bottom: 16vh;
+  }
+  .cine-portrait {
+    height: clamp(70px, 24vh, 130px);
+  }
+  .cine-title {
+    font-size: clamp(20px, 6.6vh, 42px);
+  }
+  .cine-line {
+    bottom: 15vh;
+    font-size: clamp(10px, 2.6vh, 16px);
+  }
+  .cine-quote p {
+    font-size: clamp(14px, 4vh, 26px);
   }
 }

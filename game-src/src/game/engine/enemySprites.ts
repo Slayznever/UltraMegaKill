@@ -1,23 +1,57 @@
 // Sprites pixel-art originaux pour les ennemis. Aucun asset du jeu original.
-// Chaque texture est dessinée au canvas puis mise en cache et partagée.
+// Les neuf ennemis et les six nouveaux boss sont rendus depuis leurs modèles
+// voxel (rendu 3/4 ombré 128×192) ; Gabriel garde son dessin pixel-art dédié.
+// Les PNG (data URL) sont mis en cache et partagés (bestiaire, fiche, cinématique).
 
-import * as THREE from 'three';
+import { bossSpriteParts, bossSpriteYaw, type BossKind } from '../enemies/bosses';
+import { ENEMY_MODELS, type EnemyModelType } from './enemyModels';
+import { renderVoxSprite } from './voxel';
 
 export type EnemySpriteType =
-  | 'filth'
-  | 'stray'
-  | 'schism'
-  | 'streetcleaner'
-  | 'malicious'
-  | 'cerberus'
-  | 'soldier'
-  | 'drone'
-  | 'sentry'
-  | 'boss';
+  | EnemyModelType
+  | 'boss'
+  | 'warden'
+  | 'hive'
+  | 'choir'
+  | 'miser'
+  | 'crucible'
+  | 'wyrm';
 
-const W = 64;
-const H = 96;
-const cache = new Map<EnemySpriteType, THREE.CanvasTexture>();
+export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
+  'filth',
+  'stray',
+  'schism',
+  'streetcleaner',
+  'malicious',
+  'cerberus',
+  'soldier',
+  'drone',
+  'sentry',
+];
+
+// Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
+const NORMAL_GLOW: Record<EnemyModelType, number> = {
+  filth: 0x331a0c,
+  stray: 0x33140a,
+  schism: 0x221848,
+  streetcleaner: 0x33180a,
+  malicious: 0x332808,
+  cerberus: 0x33140a,
+  soldier: 0x22160c,
+  drone: 0x06263a,
+  sentry: 0x2a0616,
+};
+
+const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {
+  warden: 0x381c0e,
+  hive: 0x36220c,
+  choir: 0x1c2444,
+  miser: 0x362c0a,
+  crucible: 0x38160c,
+  wyrm: 0x3c140c,
+};
+
+const dataUrls = new Map<EnemySpriteType, string>();
 
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
   ctx.fillStyle = color;
@@ -28,310 +62,401 @@ function shadow(ctx: CanvasRenderingContext2D, x = 10, y = 90, w = 44): void {
   px(ctx, x, y, w, 4, 'rgba(0,0,0,0.38)');
 }
 
-function eye(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
-  px(ctx, x, y, 4, 3, color);
-  px(ctx, x + 1, y, 1, 1, '#fff4dc');
-}
 
-function drawFilth(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx);
-  px(ctx, 18, 62, 10, 28, '#2a1511');
-  px(ctx, 36, 62, 10, 28, '#2a1511');
-  px(ctx, 20, 64, 6, 24, '#5a2a20');
-  px(ctx, 38, 64, 6, 24, '#5a2a20');
-  px(ctx, 14, 34, 36, 34, '#2a1511');
-  px(ctx, 17, 37, 30, 28, '#7a3426');
-  px(ctx, 22, 42, 20, 18, '#9a4a34');
-  px(ctx, 6, 40, 10, 26, '#2a1511');
-  px(ctx, 48, 40, 10, 26, '#2a1511');
-  px(ctx, 8, 42, 6, 22, '#6a2e22');
-  px(ctx, 50, 42, 6, 22, '#6a2e22');
-  px(ctx, 4, 64, 8, 4, '#c8b8a0');
-  px(ctx, 52, 64, 8, 4, '#c8b8a0');
-  px(ctx, 22, 16, 20, 20, '#2a1511');
-  px(ctx, 24, 18, 16, 16, '#8a3a2a');
-  px(ctx, 26, 28, 12, 4, '#1a0c0a');
-  px(ctx, 27, 28, 2, 3, '#d8c8a8');
-  px(ctx, 32, 28, 2, 3, '#d8c8a8');
-  px(ctx, 37, 28, 2, 3, '#d8c8a8');
-  eye(ctx, 27, 22, '#ff4a2a');
-  eye(ctx, 35, 22, '#ff4a2a');
-  px(ctx, 18, 34, 4, 10, '#b45a44');
-  px(ctx, 42, 34, 4, 10, '#b45a44');
-}
-
-function drawStray(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 16, 90, 32);
-  px(ctx, 22, 64, 8, 26, '#1a1c20');
-  px(ctx, 34, 64, 8, 26, '#1a1c20');
-  px(ctx, 24, 66, 4, 22, '#5c6068');
-  px(ctx, 36, 66, 4, 22, '#5c6068');
-  px(ctx, 18, 34, 28, 34, '#1a1c20');
-  px(ctx, 21, 37, 22, 28, '#7a8088');
-  px(ctx, 24, 40, 16, 22, '#9aa0aa');
-  px(ctx, 12, 38, 8, 30, '#1a1c20');
-  px(ctx, 44, 38, 8, 30, '#1a1c20');
-  px(ctx, 14, 40, 4, 26, '#6c727a');
-  px(ctx, 46, 40, 4, 26, '#6c727a');
-  px(ctx, 24, 14, 16, 20, '#1a1c20');
-  px(ctx, 26, 16, 12, 16, '#8a9098');
-  px(ctx, 28, 20, 8, 4, '#2a2c30');
-  eye(ctx, 28, 22, '#ff8a3a');
-  eye(ctx, 34, 22, '#ff8a3a');
-  px(ctx, 44, 48, 16, 4, '#3a3e44');
-  px(ctx, 58, 46, 4, 8, '#8a9098');
-  px(ctx, 42, 46, 4, 8, '#2a2c30');
-  px(ctx, 18, 34, 28, 3, '#b8b8a8');
-}
-
-function drawSchism(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 12, 90, 40);
-  px(ctx, 20, 64, 8, 26, '#20140f');
-  px(ctx, 36, 64, 8, 26, '#20140f');
-  px(ctx, 22, 66, 4, 22, '#6c3c2c');
-  px(ctx, 38, 66, 4, 22, '#6c3c2c');
-  px(ctx, 16, 36, 32, 32, '#20140f');
-  px(ctx, 19, 39, 26, 26, '#8a5a44');
-  px(ctx, 8, 40, 8, 28, '#20140f');
-  px(ctx, 48, 40, 8, 28, '#20140f');
-  px(ctx, 10, 42, 4, 24, '#6c4434');
-  px(ctx, 50, 42, 4, 24, '#6c4434');
-  px(ctx, 18, 14, 12, 20, '#20140f');
-  px(ctx, 34, 14, 12, 20, '#20140f');
-  px(ctx, 20, 16, 8, 16, '#a46a50');
-  px(ctx, 36, 16, 8, 16, '#a46a50');
-  px(ctx, 22, 22, 4, 3, '#ffe27a');
-  px(ctx, 38, 22, 4, 3, '#ffe27a');
-  px(ctx, 26, 28, 12, 4, '#2a1812');
-  px(ctx, 4, 64, 8, 8, '#ffe27a');
-  px(ctx, 52, 64, 8, 8, '#ffe27a');
-  px(ctx, 6, 66, 4, 4, '#fff4c0');
-  px(ctx, 54, 66, 4, 4, '#fff4c0');
-  px(ctx, 18, 36, 28, 3, '#c8a080');
-}
-
-function drawStreetcleaner(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 12, 90, 40);
-  px(ctx, 18, 64, 12, 26, '#1a2018');
-  px(ctx, 34, 64, 12, 26, '#1a2018');
-  px(ctx, 20, 66, 8, 22, '#46523c');
-  px(ctx, 36, 66, 8, 22, '#46523c');
-  px(ctx, 14, 32, 36, 36, '#1a2018');
-  px(ctx, 17, 35, 30, 30, '#748a70');
-  px(ctx, 20, 40, 24, 20, '#8aa080');
-  px(ctx, 44, 26, 10, 24, '#2a3028');
-  px(ctx, 46, 28, 6, 20, '#5a6a50');
-  px(ctx, 22, 14, 20, 20, '#1a2018');
-  px(ctx, 24, 16, 16, 16, '#6a7a60');
-  px(ctx, 26, 24, 12, 8, '#2a3028');
-  px(ctx, 28, 26, 8, 4, '#9aa890');
-  eye(ctx, 28, 20, '#ffb040');
-  eye(ctx, 34, 20, '#ffb040');
-  px(ctx, 8, 44, 8, 6, '#3a4038');
-  px(ctx, 4, 42, 6, 10, '#8a9a80');
-  px(ctx, 2, 40, 4, 4, '#ff8a30');
-  px(ctx, 12, 40, 8, 24, '#2a3028');
-  px(ctx, 14, 42, 4, 20, '#5a6a50');
-  px(ctx, 18, 32, 28, 3, '#b8c0a8');
-}
-
-function drawMalicious(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 8, 90, 48);
-  px(ctx, 10, 30, 44, 40, '#2a2622');
-  px(ctx, 13, 33, 38, 34, '#8a8070');
-  px(ctx, 18, 14, 28, 24, '#2a2622');
-  px(ctx, 20, 16, 24, 20, '#c8bca8');
-  px(ctx, 22, 22, 8, 6, '#2a1812');
-  px(ctx, 34, 22, 8, 6, '#2a1812');
-  px(ctx, 23, 23, 6, 4, '#ff7a30');
-  px(ctx, 35, 23, 6, 4, '#ff7a30');
-  px(ctx, 24, 34, 16, 6, '#2a1812');
-  px(ctx, 26, 35, 2, 4, '#d8c8a8');
-  px(ctx, 31, 35, 2, 4, '#d8c8a8');
-  px(ctx, 36, 35, 2, 4, '#d8c8a8');
-  px(ctx, 2, 40, 8, 24, '#2a2622');
-  px(ctx, 54, 40, 8, 24, '#2a2622');
-  px(ctx, 4, 42, 4, 20, '#8a8070');
-  px(ctx, 56, 42, 4, 20, '#8a8070');
-  px(ctx, 18, 30, 4, 12, '#5a5048');
-  px(ctx, 42, 34, 4, 14, '#5a5048');
-  px(ctx, 24, 44, 16, 3, '#5a5048');
-  px(ctx, 14, 60, 6, 6, '#6a6058');
-  px(ctx, 44, 58, 6, 6, '#6a6058');
-}
-
-function drawCerberus(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 6, 90, 52);
-  px(ctx, 14, 64, 12, 26, '#1a0e0a');
-  px(ctx, 38, 64, 12, 26, '#1a0e0a');
-  px(ctx, 16, 66, 8, 22, '#5a382c');
-  px(ctx, 40, 66, 8, 22, '#5a382c');
-  px(ctx, 10, 36, 44, 32, '#1a0e0a');
-  px(ctx, 13, 39, 38, 26, '#966a58');
-  px(ctx, 18, 44, 28, 16, '#b08068');
-  px(ctx, 2, 40, 10, 28, '#1a0e0a');
-  px(ctx, 52, 40, 10, 28, '#1a0e0a');
-  px(ctx, 4, 42, 6, 24, '#7a5040');
-  px(ctx, 54, 42, 6, 24, '#7a5040');
-  px(ctx, 10, 14, 18, 22, '#1a0e0a');
-  px(ctx, 36, 14, 18, 22, '#1a0e0a');
-  px(ctx, 12, 16, 14, 18, '#a87860');
-  px(ctx, 38, 16, 14, 18, '#a87860');
-  px(ctx, 14, 22, 4, 3, '#ffb040');
-  px(ctx, 20, 22, 4, 3, '#ffb040');
-  px(ctx, 40, 22, 4, 3, '#ffb040');
-  px(ctx, 46, 22, 4, 3, '#ffb040');
-  px(ctx, 16, 30, 6, 3, '#2a1812');
-  px(ctx, 42, 30, 6, 3, '#2a1812');
-  px(ctx, 8, 10, 4, 8, '#d8c8a8');
-  px(ctx, 24, 10, 4, 8, '#d8c8a8');
-  px(ctx, 36, 10, 4, 8, '#d8c8a8');
-  px(ctx, 52, 10, 4, 8, '#d8c8a8');
-  px(ctx, 10, 36, 44, 3, '#c8a080');
-}
-
-function drawSoldier(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 14, 90, 36);
-  px(ctx, 20, 64, 8, 26, '#1a1814');
-  px(ctx, 36, 64, 8, 26, '#1a1814');
-  px(ctx, 22, 66, 4, 22, '#5a4a38');
-  px(ctx, 38, 66, 4, 22, '#5a4a38');
-  px(ctx, 16, 34, 32, 32, '#1a1814');
-  px(ctx, 19, 37, 26, 26, '#6a5a44');
-  px(ctx, 22, 42, 20, 16, '#8a7658');
-  px(ctx, 20, 14, 24, 12, '#2a2820');
-  px(ctx, 22, 16, 20, 8, '#7a6a50');
-  px(ctx, 22, 24, 20, 12, '#2a2820');
-  px(ctx, 24, 26, 16, 8, '#9a8a70');
-  eye(ctx, 26, 28, '#ff4a2a');
-  eye(ctx, 34, 28, '#ff4a2a');
-  px(ctx, 12, 40, 8, 24, '#1a1814');
-  px(ctx, 14, 42, 4, 20, '#5a4a38');
-  px(ctx, 36, 44, 22, 4, '#2a2820');
-  px(ctx, 38, 42, 8, 8, '#5a4a38');
-  px(ctx, 58, 42, 4, 8, '#8a8a80');
-  px(ctx, 44, 48, 8, 4, '#5a4a38');
-  px(ctx, 18, 34, 28, 3, '#b8a888');
-}
-
-function drawDrone(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 22, 90, 20);
-  px(ctx, 22, 34, 20, 20, '#1a1c20');
-  px(ctx, 24, 36, 16, 16, '#8a9098');
-  px(ctx, 26, 38, 12, 10, '#b0b8c0');
-  px(ctx, 28, 40, 8, 6, '#1a1c20');
-  px(ctx, 30, 41, 4, 4, '#ff3a2a');
-  px(ctx, 10, 26, 44, 4, '#2a2c30');
-  px(ctx, 8, 22, 8, 4, '#5a6068');
-  px(ctx, 48, 22, 8, 4, '#5a6068');
-  px(ctx, 31, 18, 2, 10, '#5a6068');
-  px(ctx, 29, 16, 6, 3, '#ff3a2a');
-  px(ctx, 16, 44, 6, 12, '#2a2c30');
-  px(ctx, 42, 44, 6, 12, '#2a2c30');
-  px(ctx, 18, 46, 2, 8, '#8a9098');
-  px(ctx, 44, 46, 2, 8, '#8a9098');
-  px(ctx, 28, 56, 8, 10, '#ff8a30');
-  px(ctx, 30, 58, 4, 8, '#ffd060');
-  px(ctx, 24, 34, 16, 2, '#c8d0d8');
-}
-
-function drawSentry(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 12, 90, 40);
-  px(ctx, 16, 64, 4, 26, '#1a1c20');
-  px(ctx, 44, 64, 4, 26, '#1a1c20');
-  px(ctx, 30, 64, 4, 26, '#1a1c20');
-  px(ctx, 14, 88, 8, 3, '#5a6068');
-  px(ctx, 42, 88, 8, 3, '#5a6068');
-  px(ctx, 28, 88, 8, 3, '#5a6068');
-  px(ctx, 18, 34, 28, 28, '#1a1c20');
-  px(ctx, 21, 37, 22, 22, '#6a7a88');
-  px(ctx, 24, 40, 16, 16, '#8a9aa8');
-  px(ctx, 22, 18, 20, 16, '#1a1c20');
-  px(ctx, 24, 20, 16, 12, '#7a8a98');
-  px(ctx, 28, 24, 8, 6, '#1a1c20');
-  px(ctx, 30, 25, 4, 4, '#8ad8ff');
-  px(ctx, 40, 30, 22, 4, '#2a2c30');
-  px(ctx, 60, 28, 4, 8, '#b0b8c0');
-  px(ctx, 34, 42, 8, 8, '#5a6068');
-  px(ctx, 18, 34, 28, 3, '#b8c8d0');
-  px(ctx, 22, 14, 2, 6, '#8ad8ff');
-}
+const BOSS_W = 128;
+const BOSS_H = 192;
 
 function drawBoss(ctx: CanvasRenderingContext2D): void {
-  shadow(ctx, 8, 90, 48);
-  px(ctx, 22, 62, 8, 28, '#2a2418');
-  px(ctx, 34, 62, 8, 28, '#2a2418');
-  px(ctx, 18, 34, 28, 32, '#2a2418');
-  px(ctx, 21, 37, 22, 26, '#cabf9f');
-  px(ctx, 24, 40, 16, 20, '#e0d4b4');
-  px(ctx, 24, 16, 16, 18, '#2a2418');
-  px(ctx, 26, 18, 12, 14, '#d8cdb4');
-  px(ctx, 28, 22, 8, 3, '#2a2418');
-  px(ctx, 30, 23, 4, 2, '#ffe9a0');
-  px(ctx, 8, 38, 10, 28, '#2a2418');
-  px(ctx, 46, 38, 10, 28, '#2a2418');
-  px(ctx, 10, 40, 6, 24, '#cabf9f');
-  px(ctx, 48, 40, 6, 24, '#cabf9f');
-  px(ctx, 18, 10, 28, 3, '#ffe9a0');
-  px(ctx, 22, 6, 20, 3, '#ffe9a0');
-  px(ctx, 48, 34, 4, 30, '#ffe9a0');
-  px(ctx, 50, 32, 4, 4, '#fff4c0');
-  px(ctx, 8, 30, 8, 4, '#8a7f68');
-  px(ctx, 48, 30, 8, 4, '#8a7f68');
-}
+  const OUT = '#120f0c';
+  const GOLD = '#ffd75e';
+  const GOLD_HI = '#fff3b4';
+  const GOLD_DK = '#a97a26';
+  const IVORY = '#d9ccab';
+  const IVORY_HI = '#f4ecd4';
+  const IVORY_DK = '#a3946f';
+  const DARK = '#2a241c';
+  const DARKER = '#17130f';
+  const CAPE = '#4e1a1f';
+  const CAPE_DK = '#2d0e12';
+  const CAPE_HI = '#7a2c30';
 
-export function makeEnemySpriteTexture(type: EnemySpriteType): THREE.CanvasTexture {
-  const existing = cache.get(type);
-  if (existing) return existing;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas 2D indisponible pour les sprites ennemis');
-  ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, W, H);
-  switch (type) {
-    case 'filth':
-      drawFilth(ctx);
-      break;
-    case 'stray':
-      drawStray(ctx);
-      break;
-    case 'schism':
-      drawSchism(ctx);
-      break;
-    case 'streetcleaner':
-      drawStreetcleaner(ctx);
-      break;
-    case 'malicious':
-      drawMalicious(ctx);
-      break;
-    case 'cerberus':
-      drawCerberus(ctx);
-      break;
-    case 'soldier':
-      drawSoldier(ctx);
-      break;
-    case 'drone':
-      drawDrone(ctx);
-      break;
-    case 'sentry':
-      drawSentry(ctx);
-      break;
-    case 'boss':
-      drawBoss(ctx);
-      break;
+  // Trait pixelisé (plumet, lame, membre) avec miroir optionnel autour de x = 64.
+  const seg = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    th: number,
+    color: string,
+    mirror = false,
+  ): void => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    ctx.fillStyle = color;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = Math.round(x0 + (x1 - x0) * t);
+      const y = Math.round(y0 + (y1 - y0) * t);
+      const w = Math.max(1, Math.round(th * (1 - 0.82 * Math.pow(t, 1.25))));
+      if (mirror) ctx.fillRect(128 - x - w, y - Math.floor(w / 2), w, w);
+      else ctx.fillRect(x - Math.floor(w / 2), y - Math.floor(w / 2), w, w);
+    }
+  };
+  // Plume : contour, remplissage, arête claire, pointe dorée.
+  const plume = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    th: number,
+    fill: string,
+    hi: string,
+    mirror: boolean,
+  ): void => {
+    seg(x0, y0, x1, y1, th + 2, OUT, mirror);
+    seg(x0, y0, x1, y1, th, fill, mirror);
+    seg(x0, y0 - 1, x0 + (x1 - x0) * 0.78, y0 + (y1 - y0) * 0.78 - 1, Math.max(1, th * 0.28), hi, mirror);
+    const tx = Math.round(x1 + (x1 - x0) * 0.04);
+    const ty = Math.round(y1 + (y1 - y0) * 0.04);
+    if (mirror) ctx.fillRect(128 - tx - 2, ty - 1, 3, 3);
+    else ctx.fillRect(tx - 1, ty - 1, 3, 3);
+    ctx.fillStyle = GOLD;
+    if (mirror) ctx.fillRect(128 - tx - 2, ty - 1, 3, 3);
+    else ctx.fillRect(tx - 1, ty - 1, 3, 3);
+    ctx.fillStyle = GOLD_HI;
+    if (mirror) ctx.fillRect(128 - tx - 2, ty - 1, 1, 1);
+    else ctx.fillRect(tx - 1, ty - 1, 1, 1);
+  };
+
+  // Ombre au sol : le boss flotte au-dessus.
+  for (let i = 0; i < 4; i++) {
+    px(ctx, 24 + i * 4, 183 + i, 80 - i * 8, 1, `rgba(0,0,0,${0.34 - i * 0.06})`);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  cache.set(type, tex);
-  return tex;
+
+  // ------------------------------------------------------------- AURÉOLE
+  const haloGaps = [
+    [0.42, 0.78],
+    [3.52, 3.86],
+    [5.25, 5.42],
+  ];
+  for (const [rx, ry, th, col] of [
+    [28, 10, 4, GOLD_DK],
+    [28, 10, 2, GOLD],
+    [24, 7, 1, GOLD_HI],
+  ] as [number, number, number, string][]) {
+    ctx.fillStyle = col;
+    for (let a = 0; a < Math.PI * 2; a += 0.015) {
+      const deg = a > Math.PI ? a - Math.PI * 2 : a;
+      let gap = false;
+      for (const [g0, g1] of haloGaps) if (deg > g0 && deg < g1) gap = true;
+      if (gap) continue;
+      const x = Math.round(64 + Math.cos(a) * rx);
+      const y = Math.round(28 + Math.sin(a) * ry);
+      ctx.fillRect(x - (th >> 1), y - (th >> 1), th, th);
+    }
+  }
+  // Éclats d'auréole brisée.
+  px(ctx, 87, 17, 5, 2, GOLD);
+  px(ctx, 89, 16, 2, 1, GOLD_HI);
+  px(ctx, 35, 21, 4, 2, GOLD);
+  px(ctx, 30, 39, 2, 4, GOLD);
+  px(ctx, 99, 40, 2, 3, GOLD);
+
+  // --------------------------------------------------------------- AILES
+  const wingsBack: [number, number, number][] = [
+    [9, 64, 8],
+    [13, 80, 8],
+    [22, 97, 7],
+  ];
+  const wingsMid: [number, number, number][] = [
+    [6, 38, 10],
+    [4, 55, 10],
+    [14, 73, 9],
+  ];
+  const wingsFront: [number, number, number][] = [
+    [16, 15, 11],
+    [7, 29, 11],
+    [10, 48, 10],
+  ];
+  for (const mirror of [false, true]) {
+    for (const [tx, ty, th] of wingsBack) plume(51, 82, tx, ty, th, '#9e9072', '#c3b593', mirror);
+    for (const [tx, ty, th] of wingsMid) plume(49, 77, tx, ty, th, '#c8ba98', '#e6dcc0', mirror);
+    for (const [tx, ty, th] of wingsFront) plume(47, 73, tx, ty, th, '#e8dfc6', '#fbf6e8', mirror);
+  }
+  // Couvertures d'épaule qui masquent la base des ailes.
+  for (const mirror of [false, true]) {
+    const R = (x: number, y: number, w: number, h: number, c: string): void => {
+      if (mirror) ctx.fillRect(128 - x - w, y, w, h);
+      else ctx.fillRect(x, y, w, h);
+    };
+    R(30, 64, 22, 20, OUT);
+    R(32, 66, 18, 16, IVORY);
+    R(33, 67, 15, 4, IVORY_HI);
+    R(32, 79, 18, 3, IVORY_DK);
+    R(34, 70, 3, 7, GOLD);
+    R(43, 70, 2, 7, GOLD_DK);
+    R(32, 62, 6, 4, OUT);
+    R(33, 59, 4, 4, GOLD);
+    R(40, 61, 4, 3, GOLD_DK);
+    R(30, 82, 22, 2, DARK);
+  }
+
+  // ---------------------------------------------------- JAMBES ET CAPE
+  for (const mirror of [false, true]) {
+    const R = (x: number, y: number, w: number, h: number, c: string): void => {
+      if (mirror) ctx.fillRect(128 - x - w, y, w, h);
+      else ctx.fillRect(x, y, w, h);
+    };
+    R(46, 142, 14, 36, OUT);
+    R(48, 144, 10, 32, DARK);
+    R(49, 146, 4, 26, IVORY_DK);
+    R(48, 160, 11, 4, GOLD_DK);
+    R(50, 168, 10, 5, IVORY_DK);
+    R(46, 173, 16, 7, OUT);
+    R(48, 174, 12, 5, DARK);
+    R(51, 176, 6, 2, GOLD_DK);
+    R(58, 178, 6, 3, OUT);
+  }
+  // Cape : traîne déchirée qui ondule derrière les jambes.
+  for (let y = 72; y <= 174; y++) {
+    const t = (y - 72) / 102;
+    const wave = Math.sin(y * 0.22) * 2;
+    const half = 15 + t * 25 + wave;
+    let tear = 0;
+    if (y > 148) tear = Math.max(0, Math.sin((y - 148) * 0.5 + 1) * (y - 148) * 0.42);
+    const hw = Math.round(half - tear);
+    const x0 = 64 - hw;
+    px(ctx, x0 - 1, y, hw * 2 + 2, 1, OUT);
+    px(ctx, x0, y, hw * 2, 1, y % 9 === 0 ? CAPE_DK : CAPE);
+    px(ctx, x0 + 3, y, Math.max(1, Math.round(hw * 0.32)), 1, CAPE_HI);
+    px(ctx, x0 + Math.round(hw * 1.25), y, Math.round(hw * 0.75), 1, CAPE_DK);
+  }
+  // Liseré doré de la cape.
+  for (let i = 0; i < 22; i++) {
+    px(ctx, 42 - Math.round(i * 0.55), 118 + i, 2, 3, i % 4 === 0 ? GOLD_HI : GOLD_DK);
+  }
+
+  // ---------------------------------------------------------------- TORSE
+  px(ctx, 43, 66, 42, 56, OUT);
+  px(ctx, 45, 68, 38, 52, IVORY);
+  px(ctx, 46, 69, 14, 48, IVORY_HI);
+  px(ctx, 73, 70, 10, 48, IVORY_DK);
+  // Plastron ouvragé.
+  px(ctx, 46, 76, 36, 3, GOLD_DK);
+  px(ctx, 46, 78, 36, 1, GOLD);
+  px(ctx, 54, 74, 20, 2, IVORY_HI);
+  px(ctx, 52, 86, 24, 22, OUT);
+  px(ctx, 54, 88, 20, 18, DARK);
+  px(ctx, 55, 89, 18, 2, '#3d3428');
+  for (const [cx, cy] of [
+    [56, 93],
+    [72, 93],
+    [56, 104],
+    [72, 104],
+  ] as [number, number][]) {
+    px(ctx, cx - 2, cy - 1, 4, 3, GOLD_DK);
+    px(ctx, cx - 1, cy - 2, 2, 5, GOLD);
+    px(ctx, cx - 1, cy - 1, 1, 1, GOLD_HI);
+  }
+  // Cœur lumineux (diamant).
+  px(ctx, 60, 90, 8, 12, OUT);
+  px(ctx, 62, 88, 4, 2, '#ff8a2a');
+  px(ctx, 61, 92, 6, 8, '#ff8a2a');
+  px(ctx, 63, 90, 2, 12, GOLD);
+  px(ctx, 62, 93, 4, 6, GOLD_HI);
+  px(ctx, 63, 95, 2, 2, '#ffffff');
+  px(ctx, 60, 102, 8, 2, '#ff5a1e');
+  for (const [sx, sy] of [
+    [58, 86],
+    [70, 87],
+    [59, 110],
+    [69, 108],
+  ] as [number, number][]) {
+    px(ctx, sx, sy, 1, 1, GOLD_HI);
+    px(ctx, sx + 1, sy - 1, 1, 1, '#ff8a2a');
+  }
+  // Abdomen à lamelles et ceinture.
+  for (let y = 112; y <= 122; y += 4) {
+    px(ctx, 48, y, 32, 1, OUT);
+    px(ctx, 50, y - 2, 28, 1, IVORY_DK);
+  }
+  px(ctx, 42, 120, 44, 9, OUT);
+  px(ctx, 44, 121, 40, 7, DARK);
+  px(ctx, 44, 122, 40, 1, '#4a3d2c');
+  px(ctx, 59, 119, 10, 11, OUT);
+  px(ctx, 61, 120, 6, 9, GOLD_DK);
+  px(ctx, 62, 121, 4, 5, GOLD);
+  px(ctx, 63, 122, 2, 2, GOLD_HI);
+  // Tabard cramoisi entre les jambes.
+  px(ctx, 58, 129, 12, 34, OUT);
+  px(ctx, 60, 130, 8, 32, CAPE);
+  px(ctx, 60, 130, 2, 30, CAPE_HI);
+  px(ctx, 60, 162, 8, 3, GOLD);
+  px(ctx, 62, 160, 4, 6, GOLD_DK);
+  px(ctx, 59, 166, 10, 4, OUT);
+  px(ctx, 61, 167, 6, 2, CAPE_DK);
+
+  // ----------------------------------------------------------------- TÊTE
+  px(ctx, 48, 40, 32, 28, OUT);
+  px(ctx, 50, 42, 28, 24, IVORY);
+  px(ctx, 51, 43, 10, 20, IVORY_HI);
+  px(ctx, 72, 44, 6, 20, IVORY_DK);
+  // Visière et yeux luisants.
+  px(ctx, 52, 49, 24, 6, DARKER);
+  px(ctx, 54, 50, 20, 1, '#3a2c22');
+  px(ctx, 55, 51, 6, 3, '#ff8a2a');
+  px(ctx, 67, 51, 6, 3, '#ff8a2a');
+  px(ctx, 56, 51, 4, 2, GOLD_HI);
+  px(ctx, 68, 51, 4, 2, GOLD_HI);
+  px(ctx, 57, 52, 2, 1, '#ffffff');
+  px(ctx, 69, 52, 2, 1, '#ffffff');
+  // Grille de masque.
+  for (let x = 55; x <= 72; x += 4) px(ctx, x, 58, 2, 6, DARKER);
+  px(ctx, 53, 59, 22, 1, IVORY_DK);
+  // Diadème à pointes et joyau frontal.
+  px(ctx, 48, 39, 32, 4, OUT);
+  px(ctx, 50, 40, 28, 2, GOLD_DK);
+  px(ctx, 50, 40, 28, 1, GOLD);
+  for (const [sx, sy, sh] of [
+    [52, 30, 10],
+    [60, 26, 14],
+    [68, 28, 12],
+    [76, 32, 8],
+  ] as [number, number, number][]) {
+    px(ctx, sx - 1, sy, 4, sh + 2, OUT);
+    px(ctx, sx, sy + 2, 2, sh - 2, GOLD);
+    px(ctx, sx, sy + 2, 1, 2, GOLD_HI);
+  }
+  px(ctx, 60, 36, 8, 5, OUT);
+  px(ctx, 62, 37, 4, 3, '#ff5a2a');
+  px(ctx, 63, 37, 2, 1, '#ffffff');
+  // Cornes sombres recourbées.
+  for (const mirror of [false, true]) {
+    seg(49, 48, 38, 34, 6, OUT, mirror);
+    seg(49, 47, 39, 35, 4, DARK, mirror);
+    seg(39, 35, 34, 24, 4, OUT, mirror);
+    seg(39, 34, 35, 26, 2, IVORY_DK, mirror);
+    seg(35, 26, 33, 20, 2, GOLD, mirror);
+  }
+  // Col d'armure et gorgerin.
+  px(ctx, 50, 66, 28, 5, OUT);
+  px(ctx, 52, 67, 24, 3, IVORY_DK);
+  px(ctx, 58, 68, 12, 2, DARK);
+  px(ctx, 59, 68, 10, 1, GOLD_DK);
+
+  // ------------------------------------------------------ BRAS GAUCHE (MENOTTES)
+  // Bras levé, paume ouverte, éclats d'énergie dorés.
+  seg(36, 84, 28, 102, 9, OUT);
+  seg(36, 84, 28, 102, 7, IVORY);
+  seg(34, 86, 30, 96, 2, IVORY_HI);
+  px(ctx, 24, 100, 12, 9, OUT);
+  px(ctx, 26, 101, 8, 6, IVORY_DK);
+  px(ctx, 25, 100, 10, 2, GOLD);
+  seg(29, 108, 22, 114, 4, IVORY);
+  seg(31, 108, 26, 116, 3, IVORY_DK);
+  seg(30, 110, 20, 120, 3, OUT);
+  seg(31, 111, 22, 119, 2, GOLD);
+  seg(35, 108, 32, 122, 3, IVORY_DK);
+  px(ctx, 29, 111, 5, 6, OUT);
+  px(ctx, 30, 112, 3, 4, DARK);
+  px(ctx, 31, 113, 1, 2, GOLD_HI);
+  for (const [sx, sy, s] of [
+    [16, 104, 2],
+    [12, 112, 2],
+    [20, 96, 2],
+    [9, 120, 1],
+    [24, 124, 1],
+    [14, 100, 1],
+  ] as [number, number, number][]) {
+    px(ctx, sx, sy, s, s, GOLD_HI);
+    px(ctx, sx + s, sy - 1, 1, 1, '#ff8a2a');
+  }
+
+  // --------------------------------------------------- BRAS DROIT ET ÉPÉE
+  seg(90, 84, 94, 104, 10, OUT);
+  seg(90, 84, 94, 104, 8, IVORY);
+  seg(89, 86, 92, 98, 2, IVORY_HI);
+  px(ctx, 86, 102, 12, 7, OUT);
+  px(ctx, 88, 103, 8, 4, IVORY_DK);
+  px(ctx, 87, 102, 10, 2, GOLD);
+  // Main et poignée.
+  px(ctx, 86, 108, 12, 10, OUT);
+  px(ctx, 88, 109, 8, 8, DARK);
+  px(ctx, 89, 110, 2, 6, IVORY_DK);
+  px(ctx, 92, 110, 2, 6, IVORY_DK);
+  px(ctx, 86, 112, 14, 4, GOLD_DK);
+  px(ctx, 87, 113, 12, 2, GOLD);
+  px(ctx, 94, 112, 2, 4, GOLD_HI);
+  // Lame longue (vers le bas), tranchant clair, runes dorées.
+  px(ctx, 86, 116, 12, 62, OUT);
+  px(ctx, 88, 118, 8, 56, '#b9c2ca');
+  px(ctx, 88, 118, 3, 56, '#eef4f8');
+  px(ctx, 93, 118, 3, 52, '#7f8a94');
+  px(ctx, 90, 120, 2, 50, GOLD_DK);
+  for (let y = 124; y < 168; y += 8) {
+    px(ctx, 89, y, 4, 2, GOLD);
+    px(ctx, 90, y, 2, 1, GOLD_HI);
+  }
+  // Pointe de l'épée.
+  px(ctx, 88, 172, 8, 4, OUT);
+  px(ctx, 89, 173, 6, 2, '#eef4f8');
+  px(ctx, 90, 175, 4, 3, OUT);
+  px(ctx, 91, 176, 2, 2, '#eef4f8');
+  px(ctx, 91, 178, 2, 2, '#ffffff');
+  // Éclats autour de la lame.
+  for (const [sx, sy] of [
+    [84, 124],
+    [100, 132],
+    [83, 144],
+    [101, 150],
+    [85, 162],
+    [99, 122],
+  ] as [number, number][]) {
+    px(ctx, sx, sy, 2, 1, GOLD_HI);
+    px(ctx, sx + 1, sy + 1, 1, 1, '#ff8a2a');
+  }
+
+  // Fines particules dorées autour de la silhouette.
+  for (const [sx, sy, s] of [
+    [20, 34, 1],
+    [108, 30, 1],
+    [14, 52, 2],
+    [112, 58, 1],
+    [19, 90, 1],
+    [109, 92, 2],
+  ] as [number, number, number][]) {
+    px(ctx, sx, sy, s, s, GOLD_HI);
+  }
 }
 
-export function clearEnemySpriteTextures(): void {
-  for (const tex of cache.values()) tex.dispose();
-  cache.clear();
+// Canvas brut d'un sprite ennemi (fiche d'espèce, bestiaire, portrait de cinématique).
+export function makeEnemySpriteCanvas(type: EnemySpriteType): HTMLCanvasElement {
+  if (type === 'boss') {
+    const canvas = document.createElement('canvas');
+    canvas.width = BOSS_W;
+    canvas.height = BOSS_H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D indisponible pour les sprites ennemis');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBoss(ctx);
+    return canvas;
+  }
+  if (!(BOSS_SPRITE_KEYS as string[]).includes(type)) {
+    const key = type as EnemyModelType;
+    return renderVoxSprite(ENEMY_MODELS[key], { glowBack: NORMAL_GLOW[key] });
+  }
+  const kind = type as Exclude<BossKind, 'boss'>;
+  return renderVoxSprite(bossSpriteParts(kind), { glowBack: BOSS_GLOW[kind], yaw: bossSpriteYaw(kind) });
 }
+
+// Version PNG (data URL) mise en cache pour les <img> du HUD et du menu.
+export function getEnemySpriteDataURL(type: EnemySpriteType): string {
+  const hit = dataUrls.get(type);
+  if (hit) return hit;
+  const url = makeEnemySpriteCanvas(type).toDataURL('image/png');
+  dataUrls.set(type, url);
+  return url;
+}
+
+const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = ['warden', 'hive', 'choir', 'miser', 'crucible', 'wyrm'];
+export const BOSS_SPRITE_TYPES: BossKind[] = ['boss', ...BOSS_SPRITE_KEYS];

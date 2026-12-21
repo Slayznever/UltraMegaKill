@@ -26,6 +26,7 @@ export const RANKS = [
 ] as const;
 
 const RANK_COLORS = ['#8f8f88', '#b8b8a8', '#d8c890', '#e0a050', '#ff7030', '#ff3a2a', '#ff1a3a', '#ff0a6a'];
+const ARMN_NAMES = ['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH'];
 
 export interface HudWeaponInfo {
   familyName: string;
@@ -52,6 +53,7 @@ export interface HudState {
   deaths: number;
   weapon: HudWeaponInfo;
   armName: string;
+  armIndex: number;
   objective: string;
   bossActive: boolean;
   bossHp: number;
@@ -127,8 +129,14 @@ export class Hud {
   private menuBody!: HTMLElement;
   private endEl!: HTMLElement;
   private wheelEl!: HTMLElement;
+  private speciesEl!: HTMLElement;
+  private speciesImg!: HTMLImageElement;
+  private speciesName!: HTMLElement;
+  private speciesTag!: HTMLElement;
 
   private hitTimer = 0;
+  private speciesTimer = 0;
+  private speciesQueue: { img: string; name: string; tag: string }[] = [];
   private quoteTimer = 0;
   private dialogTimer = 0;
   private toastTimer = 0;
@@ -180,9 +188,10 @@ export class Hud {
           <span class="dash-label">DASH</span>
           <div class="dash-pips" data-dashpips></div>
         </div>
-        <div class="dash-row">
+        <div class="dash-row arm-row">
           <span class="dash-label">BRAS</span>
           <span class="weapon-fam" data-arm></span>
+          <button class="arm-switch" data-arm-btn type="button" title="Changer de bras (X)">⟳ CHANGER</button>
         </div>
       </div>
       <div class="hud-corner hud-br">
@@ -205,9 +214,17 @@ export class Hud {
           <span data-wheel-item="4">5 · ROCKET</span>
           <span data-wheel-item="5">6 · BRAS — POING</span>
         </div>
-        <div class="wheel-hint">MOLETTE POUR TOURNER · 1-5 ARMES · 6 BRAS · X CHANGER DE BRAS</div>
+        <div class="wheel-hint">MOLETTE POUR TOURNER · 1-5 ARMES · 6 BRAS · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
       </div>
       <div class="hud-dialog" data-dialog></div>
+      <div class="hud-species" data-species>
+        <div class="species-frame"><img data-species-img alt="" width="64" height="96"></div>
+        <div class="species-txt">
+          <span class="species-kicker">NOUVELLE ESPÈCE</span>
+          <b data-species-name></b>
+          <span class="species-tag" data-species-tag></span>
+        </div>
+      </div>
       <div class="hud-tutorial" data-tutorial></div>
       <div class="hud-death" data-death><h2 data-deathmsg>MORT</h2><p>RESPAWN AU DERNIER CHECKPOINT</p></div>
       <div class="hud-quote" data-quote></div>
@@ -262,7 +279,12 @@ export class Hud {
     this.pauseEl = this.root.querySelector('[data-pause]') as HTMLElement;
     this.endEl = this.root.querySelector('[data-end]') as HTMLElement;
     this.wheelEl = this.root.querySelector('[data-wheel]') as HTMLElement;
+    this.speciesEl = this.root.querySelector('[data-species]') as HTMLElement;
+    this.speciesImg = this.root.querySelector('[data-species-img]') as HTMLImageElement;
+    this.speciesName = this.root.querySelector('[data-species-name]') as HTMLElement;
+    this.speciesTag = this.root.querySelector('[data-species-tag]') as HTMLElement;
     this.endEl.style.display = 'none';
+    this.root.querySelector('[data-arm-btn]')?.addEventListener('click', () => this.armCycle?.());
 
     this.buildTutorial();
     this.resize();
@@ -298,6 +320,7 @@ export class Hud {
       [keyLabel(b.arm, layout), 'POING / PARRY'],
       [keyLabel(b.whiplash, layout), 'WHIPLASH'],
       ['6', 'BRAS / POING'],
+      ['7-9', 'BRAS DIRECT'],
       ['X', 'BRAS SUIVANT'],
       ['1-5', 'ARMES'],
       [keyLabel(b.variant, layout), 'VARIANTE'],
@@ -329,6 +352,26 @@ export class Hud {
     this.dialogEl.innerHTML = `${text}${sub ? `<small>${sub}</small>` : ''}`;
     this.dialogEl.classList.add('show');
     this.dialogTimer = duration;
+  }
+
+  // Fiche d'espèce : sprite pixel-art 128×192 + nom + accroche. Les fiches
+  // s'enchaînent (2,6 s chacune, 0,9 s de pause) pour ne pas se chevaucher.
+  speciesCard(img: string, name: string, tag: string): void {
+    if (this.speciesQueue.length >= 30) return;
+    this.speciesQueue.push({ img, name, tag });
+    if (this.speciesTimer <= 0 && !this.speciesEl.classList.contains('show')) this.showNextSpecies();
+  }
+
+  private showNextSpecies(): void {
+    const next = this.speciesQueue.shift();
+    if (!next) return;
+    this.speciesImg.src = next.img;
+    this.speciesName.textContent = next.name;
+    this.speciesTag.textContent = next.tag;
+    this.speciesEl.classList.remove('swap');
+    void this.speciesEl.offsetWidth;
+    this.speciesEl.classList.add('show', 'swap');
+    this.speciesTimer = 2.6;
   }
 
   toast(text: string, duration = 1.8): void {
@@ -431,8 +474,15 @@ export class Hud {
           <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
           <button class="btn" data-act="quit">QUITTER VERS LE SITE</button>
         </div>
+        <div class="arm-pick pause-arms">
+          <span class="arm-pick-label">BRAS</span>
+          ${ARMN_NAMES.map(
+            (n, i) =>
+              `<button class="arm-chip${this.armIndex === i ? ' active' : ''}" data-arm-pick="${i}">${i + 1} · ${n}</button>`,
+          ).join('')}
+        </div>
         <p class="menu-note">ÉCHAP ou REPRENDRE pour verrouiller la souris. La pause est automatique si le pointeur est relâché.<br>
-        Le jeu sauvegarde uniquement tes réglages, jamais ta partie.</p>
+        Choisis ton bras ici ou avec 7 / 8 / 9 en jeu (X = bras suivant). Le jeu sauvegarde uniquement tes réglages, jamais ta partie.</p>
       `;
     } else if (tab === 'settings') {
       const row = (label: string, id: string, value: number, min: number, max: number, step: number, suffix: string): string => `
@@ -504,7 +554,7 @@ export class Hud {
             .join('')}
         </div>
         <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = variante d’arme.<br>
-        1-5 = armes · 6 = bras (poing) · X = changer de bras · F = frapper ou parry · E = whiplash.<br>
+        1-5 = armes · 6 = bras (poing) · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
         Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause.</p>
       `;
     } else {
@@ -525,7 +575,7 @@ export class Hud {
     this.pauseEl.innerHTML = `
       <div class="menu">
         <h2>PAUSE</h2>
-        <p class="menu-sub">BLOOD IS FUEL — PRELUDE / THE MOUTH OF HELL</p>
+        <p class="menu-sub">BLOOD IS FUEL — ${this.levelLabel}</p>
         <div class="menu-tabs">
           <button class="menu-tab ${tab === 'main' ? 'active' : ''}" data-act="tab" data-tab="main">PRINCIPAL</button>
           <button class="menu-tab ${tab === 'settings' ? 'active' : ''}" data-act="tab" data-tab="settings">RÉGLAGES</button>
@@ -555,6 +605,16 @@ export class Hud {
           this.renderPause();
           this.toast('SAUVEGARDE RÉINITIALISÉE');
         }
+      });
+    });
+
+    this.pauseEl.querySelectorAll<HTMLElement>('[data-arm-pick]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.armPick ?? 0);
+        this.armIndex = idx;
+        delete this.lastState.armName;
+        this.armPick?.(idx);
+        this.renderPause();
       });
     });
 
@@ -627,7 +687,7 @@ export class Hud {
     this.endEl.style.display = 'flex';
     this.endEl.innerHTML = `
       <div class="end-inner">
-        <p class="end-kicker">NIVEAU TERMINÉ — PRELUDE / THE MOUTH OF HELL</p>
+        <p class="end-kicker">NIVEAU TERMINÉ — ${this.levelLabel}</p>
         <h2 class="end-title">${data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.'}</h2>
         <div class="end-grade">
           <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : '#fff'}">${data.grade}</div>
@@ -658,12 +718,25 @@ export class Hud {
   }
 
   hideEnd(): void {
+    this.root.classList.remove('ended');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
 
   endReplay: (() => void) | null = null;
   endLore: (() => void) | null = null;
+  armCycle: (() => void) | null = null;
+  armPick: ((index: number) => void) | null = null;
+  private armIndex = 0;
+  private levelLabel = 'PRELUDE / THE MOUTH OF HELL';
+
+  setLevelLabel(label: string): void {
+    this.levelLabel = label;
+  }
+
+  setCinematic(active: boolean): void {
+    this.root.classList.toggle('cinematic', active);
+  }
 
   showDeath(message: string): void {
     this.deathMsg.textContent = message;
@@ -680,6 +753,7 @@ export class Hud {
   }
 
   update(state: HudState, dt: number): void {
+    this.armIndex = state.armIndex;
     if (this.pauseOpen) {
       // Les menus restent interactifs : on ne rafraîchit que les chiffres flottants.
       this.drawNumbers(dt);
@@ -767,6 +841,7 @@ export class Hud {
     if (ptEl) ptEl.textContent = Math.round(state.stylePoints).toString();
     // Boss.
     this.bossBar.classList.toggle('show', state.bossActive);
+    this.root.classList.toggle('boss-active', state.bossActive);
     this.objectiveEl.style.display = state.bossActive ? 'none' : '';
     if (state.bossActive) {
       this.bossFill.style.width = `${Math.max(0, (state.bossHp / state.bossMax) * 100)}%`;
@@ -787,6 +862,16 @@ export class Hud {
     if (this.dialogTimer > 0) {
       this.dialogTimer -= dt;
       if (this.dialogTimer <= 0) this.dialogEl.classList.remove('show');
+    }
+    if (this.speciesTimer > 0) {
+      this.speciesTimer -= dt;
+      if (this.speciesTimer <= 0) {
+        this.speciesEl.classList.remove('show');
+        this.speciesTimer = -0.9;
+      }
+    } else if (this.speciesTimer < 0) {
+      this.speciesTimer = Math.min(0, this.speciesTimer + dt);
+      if (this.speciesTimer === 0) this.showNextSpecies();
     }
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;

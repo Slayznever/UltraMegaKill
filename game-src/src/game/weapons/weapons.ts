@@ -349,10 +349,12 @@ export class Weapons {
   private armSprite: THREE.Sprite | null = null;
   private armSpriteTextures: Map<number, THREE.CanvasTexture> = new Map();
   private readonly viewHome = new THREE.Vector3(0.27, -0.235, -0.58);
-  private readonly armBase = new THREE.Vector3(0.33, -0.4, -0.8);
+  // Le bras sort du coin inférieur GAUCHE (miroir du sprite + position négative en X).
+  private readonly armBase = new THREE.Vector3(-0.33, -0.4, -0.8);
   private readonly armBaseScale = new THREE.Vector2(0.56, 0.42);
   private viewScale = 1;
   private recoilAnim = 0;
+  private cinematic = false;
 
   private eye = new THREE.Vector3();
   private dir = new THREE.Vector3();
@@ -543,11 +545,32 @@ export class Weapons {
   setArm(arm: number): void {
     this.arm = ((arm % ARMS.length) + ARMS.length) % ARMS.length;
     this.armCooldownMax = ARMS[this.arm]!.cooldown;
-    this.armCooldown = Math.min(this.armCooldown, this.armCooldownMax);
+          this.armCooldown = Math.min(this.armCooldown, this.armCooldownMax);
     this.updateArmSprite();
     this.refreshViewVisibility();
     this.audio.play('click', { volume: 0.6, pitch: 1.4 });
     this.hud.toast(`BRAS ${this.arm + 1}/3 : ${this.armName()}`);
+  }
+
+  // Choix direct d'un bras (boutons HUD / pause, touches 7-9).
+  // `equip` passe aussi en mode bras pour que le changement soit immédiat.
+  selectArm(index: number, equip = true): void {
+    const id = ((index % ARMS.length) + ARMS.length) % ARMS.length;
+    const changed = id !== this.arm;
+    if (changed) this.setArm(id);
+    if (equip) this.setFamily(ARM_FAMILY);
+    if (!changed && equip) this.hud.toast(`BRAS ÉQUIPÉ : ${this.armName()}`);
+  }
+
+  cycleArm(): void {
+    this.setArm(this.arm + 1);
+    this.setFamily(ARM_FAMILY);
+  }
+
+  // Pendant une cinématique, l'arme et le bras sont masqués.
+  setCinematic(active: boolean): void {
+    this.cinematic = active;
+    this.refreshViewVisibility();
   }
 
   armName(): string {
@@ -598,6 +621,11 @@ export class Weapons {
     const cached = this.armSpriteTextures.get(idx);
     if (cached) return cached;
     const tex = makeArmSprite(idx);
+    // Miroir horizontal : le bras dessiné à droite devient un bras gauche.
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.x = -1;
+    tex.offset.x = 1;
+    tex.needsUpdate = true;
     this.armSpriteTextures.set(idx, tex);
     return tex;
   }
@@ -638,11 +666,11 @@ export class Weapons {
 
   private refreshViewVisibility(): void {
     if (this.armSprite) {
-      const showArm = this.family === ARM_FAMILY || this.punchTimer > 0;
+      const showArm = !this.cinematic && (this.family === ARM_FAMILY || this.punchTimer > 0);
       this.armSprite.visible = showArm;
       if (showArm) this.updateArmSprite();
     }
-    this.modelRoot.visible = this.family !== ARM_FAMILY;
+    this.modelRoot.visible = !this.cinematic && this.family !== ARM_FAMILY;
     if (this.activeRig) this.activeRig.root.visible = this.modelRoot.visible;
   }
 
@@ -653,7 +681,7 @@ export class Weapons {
     const ultrawide = aspect > 1.9 ? 1 + Math.min(0.08, (aspect - 1.9) * 0.12) : 1;
     this.viewScale = (1 - narrow * 0.24) * ultrawide;
     this.viewHome.set(0.27 - narrow * 0.09, -0.21 + narrow * 0.02, -0.58 + narrow * 0.035);
-    this.armBase.set(0.9 - narrow * 0.68, -0.46 + narrow * 0.04, -0.8);
+    this.armBase.set(-(0.9 - narrow * 0.68), -0.46 + narrow * 0.04, -0.8);
     const armFit = clamp(aspect / 1.78, 0.3, 1.12);
     this.armBaseScale.set(0.9 * armFit, 0.675 * armFit);
     this.modelRoot.position.copy(this.viewHome);
@@ -710,6 +738,9 @@ export class Weapons {
     if (this.input.isCodeDown('Digit4')) this.setFamily(3);
     if (this.input.isCodeDown('Digit5')) this.setFamily(4);
     if (this.input.pressedCode('Digit6')) this.setFamily(ARM_FAMILY);
+    if (this.input.pressedCode('Digit7')) this.selectArm(0);
+    if (this.input.pressedCode('Digit8')) this.selectArm(1);
+    if (this.input.pressedCode('Digit9')) this.selectArm(2);
     if (this.input.wheel !== 0 && !this.input.isDown('wheel')) this.cycleVariant(this.input.wheel > 0 ? 1 : -1);
     if (this.input.pressed('variant')) this.cycleVariant(1);
     if (this.input.pressedCode('KeyX')) this.setArm(this.arm + 1);
@@ -819,8 +850,8 @@ export class Weapons {
     }
 
     if (this.armSprite) {
-      // Le bras sort du coin inférieur droit et vient frapper au centre de l’écran.
-      const tx = this.armBase.x + sway * 0.7 - punch * (isArmMode ? 0.26 : 0.21);
+      // Le bras sort du coin inférieur gauche et vient frapper au centre de l’écran.
+      const tx = this.armBase.x + sway * 0.7 + punch * (isArmMode ? 0.26 : 0.21);
       const ty = this.armBase.y + bob * 0.8 - switchOffset * 0.55 + punch * 0.1;
       const tz = this.armBase.z + kick + punch * 0.3;
       this.armSprite.position.x = damp(this.armSprite.position.x, tx, 26, dt);
@@ -829,8 +860,8 @@ export class Weapons {
       const sc = 1 + punch * 0.12;
       this.armSprite.scale.set(this.armBaseScale.x * sc, this.armBaseScale.y * sc, 1);
       const armMat = this.armSprite.material as THREE.SpriteMaterial;
-      armMat.rotation = damp(armMat.rotation, -sway * 0.7 + punch * 0.16, 18, dt);
-      this.armSprite.visible = isArmMode || this.punchTimer > 0;
+      armMat.rotation = damp(armMat.rotation, sway * 0.7 - punch * 0.16, 18, dt);
+      this.armSprite.visible = !this.cinematic && (isArmMode || this.punchTimer > 0);
     }
   }
 

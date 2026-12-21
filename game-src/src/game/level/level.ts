@@ -1,19 +1,21 @@
-// Les niveaux : Prelude, Le Coffre et La Fournaise.
-// Trois zones séparées dans le même monde, avec des énigmes à interrupteurs.
-// Géométrie procédurale low-poly, sans rechargement de scène.
+// Les niveaux : 3 chapitres de 10 niveaux (30 au total).
+// Le premier niveau de chaque chapitre est une zone historique (Prelude, Le Coffre,
+// La Fournaise) ; les 27 autres sont des zones procédurales générées dans le même monde.
+// Chaque niveau a ses interrupteurs, son portail et ses ennemis.
 
 import * as THREE from 'three';
 import type { World, Box } from '../engine/physics';
 import type { TextureSet } from '../engine/textures';
 import type { Fx } from '../fx/fx';
-import { clamp, damp, rand } from '../engine/mathx';
+import type { BossArena, EnemyType } from '../enemies/enemies';
+import { clamp, damp, mulberry32, rand } from '../engine/mathx';
 
 export interface LevelHooks {
   onQuote: () => void;
   onRoom1: () => void;
   onRoom2: () => void;
   onArena: () => void;
-  onBoss: () => void;
+  onBoss: (level: number) => void;
   onCheckpoint: (index: number, pos: THREE.Vector3, yaw: number) => void;
   onSecret: () => void;
   onBarrel: (pos: THREE.Vector3) => void;
@@ -65,6 +67,10 @@ interface PuzzleState {
   exit: THREE.Mesh;
   exitPos: THREE.Vector3;
   solved: boolean;
+  /** Le boss du niveau a été invoqué (une seule fois par tentative). */
+  bossFired: boolean;
+  /** Le boss est mort : le portail s'ouvre. */
+  bossDead: boolean;
   completed: boolean;
   order: number[] | null;
   next: number;
@@ -77,38 +83,243 @@ export interface LevelInfo {
   start: THREE.Vector3;
   yaw: number;
   objective: string;
+  chapter: number;
+  code: string;
+  boss: boolean;
+}
+
+export interface ChapterInfo {
+  id: number;
+  name: string;
+  subtitle: string;
+  color: number;
 }
 
 export const ARENA_CENTER = new THREE.Vector3(0, 0, -80);
 export const BOSS_CENTER = new THREE.Vector3(0, -40, -124);
 export const START_POS = new THREE.Vector3(0, 0, 14);
+export const LEVELS_PER_CHAPTER = 10;
 
-export const LEVELS: LevelInfo[] = [
-  {
-    index: 0,
-    name: 'PRELUDE',
-    subtitle: 'THE MOUTH OF HELL',
-    start: START_POS.clone(),
-    yaw: 0,
-    objective: 'TROUVE LA SORTIE. DESCENDS.',
-  },
-  {
-    index: 1,
-    name: 'LE COFFRE',
-    subtitle: 'GREED / THE VAULT',
-    start: new THREE.Vector3(80, 0, 14),
-    yaw: 0,
-    objective: 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.',
-  },
-  {
-    index: 2,
-    name: 'LA FOURNAISE',
-    subtitle: 'HERESY / THE FURNACE',
-    start: new THREE.Vector3(160, 0, 14),
-    yaw: 0,
-    objective: 'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.',
-  },
+export const CHAPTERS: ChapterInfo[] = [
+  { id: 0, name: 'PRÉLUDE', subtitle: 'THE MOUTH OF HELL', color: 0xff5a3a },
+  { id: 1, name: 'LE COFFRE', subtitle: 'GREED / THE VAULT', color: 0x5ac8ff },
+  { id: 2, name: 'LA FOURNAISE', subtitle: 'HERESY / THE FURNACE', color: 0xff9a40 },
 ];
+
+// [nom affiché, sous-titre] — 10 niveaux par chapitre, le premier est la zone historique.
+const CHAPTER_LEVEL_NAMES: [string, string][][] = [
+  [
+    ['PRELUDE', 'THE MOUTH OF HELL'],
+    ['LES CENDRES', 'ASH RUN'],
+    ['LE CONVOYEUR', 'BELT FEED'],
+    ['SALLE DES PISTONS', 'PISTON HALL'],
+    ['LE DÉTROIT', 'THE NARROWS'],
+    ['FONDERIE 09', 'FOUNDRY 09'],
+    ['LES FOURCHES', 'THE FORKS'],
+    ['LE VENTRE', 'THE GULLET'],
+    ['ASCENSEUR ZÉRO', 'LIFT ZERO'],
+    ['LA VEILLE', 'THE VIGIL'],
+  ],
+  [
+    ['LE COFFRE', 'GREED / THE VAULT'],
+    ['SALLE DES COMPTES', 'THE LEDGER'],
+    ['COFFRE-FORT 02', 'VAULT 02'],
+    ['LE GRAND LIVRE', 'THE GREAT BOOK'],
+    ['ARCHIVES FROIDES', 'COLD ARCHIVES'],
+    ['LE PÉAGE', 'THE TOLL'],
+    ['CHAMBRE 404', 'ROOM 404'],
+    ['LA CHAMBRE FORTE', 'THE STRONGROOM'],
+    ['SERRURE D’OR', 'GOLD LOCK'],
+    ['LE BUTIN', 'THE HAUL'],
+  ],
+  [
+    ['LA FOURNAISE', 'HERESY / THE FURNACE'],
+    ['LES BRAISES', 'EMBERS'],
+    ['LE CREUSET', 'THE CRUCIBLE'],
+    ['SOUFFLET 03', 'BELLOWS 03'],
+    ['LA COULÉE', 'THE POUR'],
+    ['MÉTAL EN FUSION', 'MOLTEN'],
+    ['LE MARTEAU', 'THE HAMMER'],
+    ['SCORIES', 'SLAG'],
+    ['LA CHEMINÉE', 'THE STACK'],
+    ['CŒUR DU FOUR', 'HEART OF THE FURNACE'],
+  ],
+];
+
+const SEAL_COLORS: [number, number, number][] = [
+  [0xff3020, 0x40a0ff, 0xffd040],
+  [0x40a0ff, 0xffd040, 0xff3020],
+  [0x40a0ff, 0xff3020, 0xffd040],
+];
+const SEAL_NAMES: Record<number, string> = { 0xff3020: 'ROUGE', 0x40a0ff: 'BLEU', 0xffd040: 'JAUNE' };
+const HANDCRAFTED_X = [0, 80, 160];
+const HANDCRAFTED_Z = [14, 14, 14];
+
+export interface ProceduralParams {
+  x: number;
+  w: number;
+  len: number;
+  h: number;
+  seed: number;
+  order: [number, number, number] | null;
+  colors: [number, number, number];
+}
+
+// Paramètres déterministes d'une zone générée : même niveau = même salle.
+export function proceduralParams(level: number): ProceduralParams {
+  const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
+  const slot = level % LEVELS_PER_CHAPTER;
+  const seed = (level + 3) * 7919 + 17;
+  const rng = mulberry32(seed);
+  const w = 10 + Math.floor(rng() * 3);
+  const len = 28 + Math.floor(rng() * 3) * 2;
+  const h = 8 + Math.floor(rng() * 3);
+  const colors = SEAL_COLORS[chapter] ?? SEAL_COLORS[0]!;
+  let order: [number, number, number] | null = null;
+  if (rng() < 0.45) {
+    const variants: [number, number, number][] = [
+      [1, 0, 2],
+      [2, 1, 0],
+      [0, 2, 1],
+    ];
+    order = variants[Math.floor(rng() * variants.length)]!;
+  }
+  const x = 240 + (chapter * (LEVELS_PER_CHAPTER - 1) + (slot - 1)) * 72;
+  return { x, w, len, h, seed, order, colors };
+}
+
+export const LEVELS: LevelInfo[] = [];
+for (let ch = 0; ch < CHAPTERS.length; ch++) {
+  for (let n = 0; n < LEVELS_PER_CHAPTER; n++) {
+    const index = ch * LEVELS_PER_CHAPTER + n;
+    const names = CHAPTER_LEVEL_NAMES[ch]?.[n] ?? ['SECTEUR', 'INCONNU'];
+    const code = `${ch + 1}-${String(n + 1).padStart(2, '0')}`;
+    let start: THREE.Vector3;
+    let objective: string;
+    if (n === 0) {
+      start = new THREE.Vector3(HANDCRAFTED_X[ch] ?? ch * 80, 0, HANDCRAFTED_Z[ch] ?? 14);
+      objective =
+        ch === 0
+          ? 'TROUVE LA SORTIE. DESCENDS.'
+          : ch === 1
+            ? 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.'
+            : 'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.';
+    } else {
+      const p = proceduralParams(index);
+      start = new THREE.Vector3(p.x, 0, 9);
+      objective = p.order
+        ? `ACTIVE LES SCEAUX DANS L’ORDRE : ${p.order.map((i) => SEAL_NAMES[p.colors[i]!] ?? '?').join(' → ')}.`
+        : 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.';
+    }
+    LEVELS.push({
+      index,
+      name: names[0] ?? 'SECTEUR',
+      subtitle: names[1] ?? '',
+      start,
+      yaw: 0,
+      objective,
+      chapter: ch,
+      code,
+      boss: true,
+    });
+  }
+}
+
+export const LEVEL_COUNT = LEVELS.length;
+
+// Arène du boss d'un niveau : où il apparaît, le centre de la pièce et la
+// zone (cercle ou rectangle) où il reste retenu pendant le combat.
+export interface BossArenaInfo {
+  arena: BossArena;
+  spawn: THREE.Vector3;
+  center: THREE.Vector3;
+  groundY: number;
+}
+
+export function bossArenaForLevel(level: number): BossArenaInfo {
+  if (level === 0) {
+    return {
+      arena: { kind: 'circle', cx: 0, cz: -124, r: 19.5 },
+      spawn: new THREE.Vector3(0, -24, -128),
+      center: new THREE.Vector3(0, -40, -124),
+      groundY: -40,
+    };
+  }
+  if (level === 10) {
+    return {
+      arena: { kind: 'rect', minX: 70.6, maxX: 89.4, minZ: -23, maxZ: -3.6 },
+      spawn: new THREE.Vector3(80, 0, -15),
+      center: new THREE.Vector3(80, 0, -13),
+      groundY: 0,
+    };
+  }
+  if (level === 20) {
+    return {
+      arena: { kind: 'rect', minX: 149.8, maxX: 170.2, minZ: -27, maxZ: -3.8 },
+      spawn: new THREE.Vector3(160, 0, -15),
+      center: new THREE.Vector3(160, 0, -15),
+      groundY: 0,
+    };
+  }
+  const p = proceduralParams(level);
+  return {
+    arena: { kind: 'rect', minX: p.x - p.w + 3.6, maxX: p.x + p.w - 3.6, minZ: -p.len + 2.6, maxZ: -3.4 },
+    spawn: new THREE.Vector3(p.x, 0, -p.len * 0.55),
+    center: new THREE.Vector3(p.x, 0, -p.len / 2),
+    groundY: 0,
+  };
+}
+
+export interface LevelSpawn {
+  type: EnemyType;
+  x: number;
+  y: number;
+  z: number;
+}
+
+const CHAPTER_POOLS: EnemyType[][][] = [
+  [
+    ['filth', 'filth', 'stray', 'schism'],
+    ['filth', 'stray', 'schism', 'schism', 'drone'],
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone'],
+    ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'sentry', 'drone'],
+    ['filth', 'schism', 'streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'drone'],
+  ],
+  [
+    ['filth', 'stray', 'schism', 'soldier'],
+    ['stray', 'schism', 'streetcleaner', 'drone', 'sentry'],
+    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus'],
+    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry'],
+    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry'],
+  ],
+  [
+    ['filth', 'schism', 'streetcleaner', 'soldier'],
+    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus'],
+    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious'],
+    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious'],
+    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism'],
+  ],
+];
+
+// Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
+export function generatedSpawns(level: number): LevelSpawn[] {
+  const ch = Math.floor(level / LEVELS_PER_CHAPTER);
+  const n = level % LEVELS_PER_CHAPTER;
+  if (n === 0) return [];
+  const p = proceduralParams(level);
+  const rng = mulberry32(p.seed + 99);
+  const stage = clamp(Math.floor((n - 1) / 2), 0, 4);
+  const pool = CHAPTER_POOLS[ch]?.[stage] ?? CHAPTER_POOLS[0]![0]!;
+  const count = 4 + Math.min(5, Math.floor(n * 0.65));
+  const list: LevelSpawn[] = [];
+  for (let i = 0; i < count; i++) {
+    const type = pool[Math.floor(rng() * pool.length)]!;
+    const ex = p.x + (rng() * 2 - 1) * Math.max(2, p.w - 3.2);
+    const ez = -(7 + rng() * (p.len - 13));
+    list.push({ type, x: Number(ex.toFixed(2)), y: 0, z: Number(ez.toFixed(2)) });
+  }
+  return list;
+}
 
 export class Level {
   readonly group = new THREE.Group();
@@ -144,6 +355,7 @@ export class Level {
   private bossGateMesh: THREE.Mesh | null = null;
   private activeLevel = 0;
   private puzzles = new Map<number, PuzzleState>();
+  private procLights = new Map<number, THREE.PointLight[]>();
 
   constructor(scene: THREE.Scene, world: World, tex: TextureSet, fx: Fx, hooks: LevelHooks) {
     this.scene = scene;
@@ -905,6 +1117,222 @@ export class Level {
 
     this.buildVault();
     this.buildFurnace();
+    for (const info of LEVELS) {
+      if (info.index % LEVELS_PER_CHAPTER === 0) continue;
+      this.buildProceduralZone(info);
+    }
+  }
+
+  // ------------------------------------------------- NIVEAUX PROCÉDURAUX (27)
+  // Sas, salle à trois sceaux, chambre de portail. Aucune lumière dynamique
+  // permanente : deux PointLight par zone, activées seulement pour le niveau choisi.
+  private buildProceduralZone(info: LevelInfo): void {
+    const ch = info.chapter;
+    const p = proceduralParams(info.index);
+    const { x, w, len: l, h, colors } = p;
+    const rng = mulberry32(p.seed + 31337);
+    const theme =
+      ch === 0
+        ? {
+            wall: 'rust' as SurfaceKind,
+            hall: 'concrete' as SurfaceKind,
+            chamber: 'steel' as SurfaceKind,
+            panel: 0xff5a3a,
+            panel2: 0xffb070,
+            portal: 0xff6a3a,
+            sign: 0xff8a5a,
+          }
+        : ch === 1
+          ? {
+              wall: 'tile' as SurfaceKind,
+              hall: 'concrete' as SurfaceKind,
+              chamber: 'tile' as SurfaceKind,
+              panel: 0x5ac8ff,
+              panel2: 0xffc040,
+              portal: 0x60d0ff,
+              sign: 0x6ac8ff,
+            }
+          : {
+              wall: 'ember' as SurfaceKind,
+              hall: 'ember' as SurfaceKind,
+              chamber: 'concrete' as SurfaceKind,
+              panel: 0xff7030,
+              panel2: 0xffd040,
+              portal: 0xffd040,
+              sign: 0xff8a50,
+            };
+
+    // Sas d'entrée.
+    this.floor(x - 4, x + 4, 0, 14, 0, 'steel');
+    this.ceiling(x - 4, x + 4, 0, 14, 4.6);
+    this.wallX(x - 4, 0, 14, 0, 4.6, 'steel');
+    this.wallX(x + 4, 0, 14, 0, 4.6, 'steel');
+    this.wallZ(14, x - 4, x + 4, 0, 4.6, 'steel');
+    this.wallZ(0, x - 4, x - 2.5, 0, 4.6, theme.wall);
+    this.wallZ(0, x + 2.5, x + 4, 0, 4.6, theme.wall);
+    this.ceilLight(x, 4.5, 10, theme.panel2, 2.0, 'x', 1);
+    this.ceilLight(x, 4.5, 4, theme.panel, 1.8, 'x', 0.95);
+    this.ribsAtX(x - 3.85, 2.6, 14, 0, 4.35, 2.8, 'steel');
+    this.ribsAtX(x + 3.85, 2.6, 14, 0, 4.35, 2.8, 'steel');
+    this.floorBand(x - 4, x + 4, 2.0, 2.45, 'hazard');
+    this.lightBar(x - 3.5, 0.036, 7, 0.07, 0.02, 10, theme.panel, 0.35);
+    this.lightBar(x + 3.5, 0.036, 7, 0.07, 0.02, 10, theme.panel, 0.35);
+    this.wallSign(
+      info.name,
+      x + 3.66,
+      3.05,
+      7.5,
+      theme.sign,
+      3.0,
+      -Math.PI / 2,
+      `${info.code} // ${CHAPTERS[ch]?.name ?? ''}`,
+    );
+    this.addGlow(x, 2.6, 2.2, theme.panel, 3.4, 3.4, 0.22);
+
+    // Salle principale.
+    this.floor(x - w, x + w, -l, 0, 0, theme.hall);
+    this.ceiling(x - w, x + w, -l, 0, h, 'concrete');
+    this.wallX(x - w, -l, 0, 0, h, theme.wall);
+    this.wallX(x + w, -l, 0, 0, h, theme.wall);
+    this.wallZ(0, x - w, x - 2.5, 0, h, theme.wall);
+    this.wallZ(0, x + 2.5, x + w, 0, h, theme.wall);
+    this.wallZ(-l, x - w, x - 3, 0, h, theme.wall);
+    this.wallZ(-l, x + 3, x + w, 0, h, theme.wall);
+    for (let z = -4; z >= -l + 2; z -= 5) this.roofBeam(x, h - 0.45, z, w * 2 - 0.4, 'steel');
+    this.ribsAtX(x - w + 0.48, -l, 0, 0, h - 0.3, 4.4, 'steel');
+    this.ribsAtX(x + w - 0.48, -l, 0, 0, h - 0.3, 4.4, 'steel');
+    this.ceilLight(x, h - 0.28, -l * 0.25, theme.panel2, 3.4, 'x', 1.05);
+    this.ceilLight(x, h - 0.28, -l * 0.72, theme.panel, 3.2, 'x', 1);
+    this.ceilLight(x - w * 0.45, h - 0.28, -l * 0.5, theme.panel, 2.4, 'z', 0.85);
+    this.floorBand(x - w, x - w + 0.5, -l, 0, 'hazard');
+    this.floorBand(x + w - 0.5, x + w, -l, 0, 'hazard');
+    this.floorBand(x - w, x + w, -l, -l + 0.45, 'hazard');
+    this.floorBand(x - w, x - 3.4, -0.45, 0, 'hazard');
+    this.floorBand(x + 3.4, x + w, -0.45, 0, 'hazard');
+    this.lightBar(x - w + 0.55, 0.036, -l / 2, 0.07, 0.02, l - 1, theme.panel, 0.4);
+    this.lightBar(x + w - 0.55, 0.036, -l / 2, 0.07, 0.02, l - 1, theme.panel, 0.4);
+    this.lightBar(x, 0.045, -l / 2, 0.08, 0.02, l - 3, theme.panel2, 0.3);
+    this.wallSign(info.name, x, h - 2.1, -l + 0.38, theme.sign, 5.6, 0, `NIVEAU ${info.code} // TROIS SCEAUX`);
+    this.addGlow(x, h - 4, -l / 2, theme.panel, 9, 6, 0.18);
+
+    // Plateformes latérales surélevées (1 ou 2).
+    const platN = w >= 11 ? 2 : 1;
+    for (let i = 0; i < platN; i++) {
+      const side = i === 0 ? -1 : 1;
+      const pz = -l * (i === 0 ? 0.48 : 0.8) + (rng() - 0.5) * 1.5;
+      const px = x + side * (w - 2.6);
+      this.solid(px, 0, pz, 3.2, 1.25, 3.8, 'steel');
+      this.lightBar(px, 1.55, pz + 1.88, 2.6, 0.07, 0.12, theme.panel2);
+      this.addGlow(px, 1.9, pz + 2.1, theme.panel, 3.4, 1.8, 0.2);
+      this.floorBand(px - 1.6, px + 1.6, pz - 1.9, pz - 1.6, 'hazard', 1.25);
+    }
+
+    // Caisses et barils explosifs.
+    const crateN = 2 + Math.floor(rng() * 2);
+    for (let i = 0; i < crateN; i++) {
+      const s = 0.8 + rng() * 0.6;
+      const side = rng() < 0.5 ? -1 : 1;
+      const cz = -4 - rng() * (l - 9);
+      this.solid(x + side * (w - 1.6), 0, cz, s, s, s, 'rust', true, 'crate');
+    }
+    const barrelN = 2 + Math.floor(rng() * 3);
+    for (let i = 0; i < barrelN; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const bz = -5 - rng() * (l - 11);
+      const b = this.solid(x + side * (w - 2.1), 0, bz, 1.1, 1.4, 1.1, 'rust', true, 'barrel');
+      if (b.box) {
+        b.box.hp = 2;
+        b.box.maxHp = 2;
+        this.destructibles.push({ box: b.box, mesh: b.mesh, kind: 'barrel', hp: 2, maxHp: 2 });
+      }
+    }
+
+    // Sang au sol : soin lent et style.
+    const bloodR = 3.2 + rng() * 1.4;
+    const bloodZ = -l * (0.42 + rng() * 0.14);
+    const blood = new THREE.Mesh(
+      new THREE.CircleGeometry(bloodR, 20),
+      new THREE.MeshBasicMaterial({ color: 0x8a050c, transparent: true, opacity: 0.65, depthWrite: false }),
+    );
+    blood.rotation.x = -Math.PI / 2;
+    blood.position.set(x, 0.02, bloodZ);
+    this.group.add(blood);
+    this.bloodPlanes.push(blood);
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: 5 });
+
+    // Deux lumières par zone, activées uniquement quand le niveau est sélectionné.
+    const l1 = new THREE.PointLight(theme.panel2, 60, 36, 1.7);
+    l1.position.set(x, h - 1.4, -l * 0.4);
+    l1.visible = false;
+    this.group.add(l1);
+    const l2 = new THREE.PointLight(theme.panel, 40, 28, 1.7);
+    l2.position.set(x, 4, -l - 7);
+    l2.visible = false;
+    this.group.add(l2);
+    this.procLights.set(info.index, [l1, l2]);
+
+    // Chambre du portail.
+    const ex = -l - 9;
+    this.floor(x - 6, x + 6, -l - 14, -l, 0, theme.chamber);
+    this.ceiling(x - 6, x + 6, -l - 14, -l, 6, 'concrete');
+    this.wallX(x - 6, -l - 14, -l, 0, 6, theme.chamber);
+    this.wallX(x + 6, -l - 14, -l, 0, 6, theme.chamber);
+    this.wallZ(-l - 14, x - 6, x + 6, 0, 6, theme.chamber);
+    this.ceilLight(x, 5.72, ex, theme.portal, 3.6, 'z', 1.05);
+    this.ribsAtX(x - 5.52, -l - 14, -l, 0, 5.8, 2.8, 'steel');
+    this.ribsAtX(x + 5.52, -l - 14, -l, 0, 5.8, 2.8, 'steel');
+    this.floorBand(x - 6, x - 5.55, -l - 14, -l, 'hazard');
+    this.floorBand(x + 5.55, x + 6, -l - 14, -l, 'hazard');
+    this.floorBand(x - 6, x + 6, -l - 14, -l - 13.55, 'hazard');
+    this.lightBar(x - 1.92, 0.04, ex, 0.08, 0.02, 11, theme.portal, 0.55);
+    this.lightBar(x + 1.92, 0.04, ex, 0.08, 0.02, 11, theme.portal, 0.55);
+    this.lightBar(x, 0.04, -l - 13.55, 3.8, 0.02, 0.08, theme.panel2, 0.5);
+    this.addGlow(x, 3.0, -l - 12.8, theme.portal, 6.4, 5.2, 0.26);
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.07, 8, 28),
+      new THREE.MeshBasicMaterial({ color: theme.portal, transparent: true, opacity: 0.55 }),
+    );
+    arch.position.set(x, 2.2, -l - 13.55);
+    this.group.add(arch);
+
+    // Porte scellée, cadre et portail de sortie.
+    const gate = this.solid(x, 0, -l, 6, 6, 0.6, 'steel', true, 'puzzle-gate');
+    this.solid(x - 3.55, 0, -l + 0.65, 0.9, 6.5, 0.6, theme.chamber, false);
+    this.solid(x + 3.55, 0, -l + 0.65, 0.9, 6.5, 0.6, theme.chamber, false);
+    this.solid(x, 6.25, -l + 0.65, 8, 0.65, 0.6, 'steel', false);
+    this.lightBar(x - 3.06, 3.15, -l + 0.97, 0.08, 5.8, 0.08, theme.panel);
+    this.lightBar(x + 3.06, 3.15, -l + 0.97, 0.08, 5.8, 0.08, theme.panel);
+    this.lightBar(x, 5.9, -l + 0.97, 6.0, 0.08, 0.08, theme.panel2);
+    this.addGlow(x, 3.3, -l + 0.8, theme.panel2, 5.4, 4.2, 0.24);
+    const exit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6, 0.18, 8, 24),
+      new THREE.MeshBasicMaterial({ color: theme.portal, transparent: true, opacity: 0.9 }),
+    );
+    exit.position.set(x, 2.2, ex);
+    exit.visible = false;
+    this.group.add(exit);
+    const puzzle: PuzzleState = {
+      level: info.index,
+      switches: [],
+      gate: gate.mesh,
+      gateBox: gate.box!,
+      gateClosedY: gate.mesh.position.y,
+      gateOpenY: gate.mesh.position.y + 5,
+      exit,
+      exitPos: new THREE.Vector3(x, 0, ex),
+      solved: false,
+      bossFired: false,
+      bossDead: false,
+      completed: false,
+      order: p.order,
+      next: 0,
+    };
+    this.puzzles.set(info.index, puzzle);
+    this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - w + 1.15, 2.2, -l * 0.3), colors[0]);
+    this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + w - 1.15, 2.2, -l * 0.64), colors[1]);
+    this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -l + 1.7), colors[2]);
+
+    this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
   }
 
   // ------------------------------------------------------------- LE COFFRE
@@ -1019,7 +1447,7 @@ export class Level {
     exit.visible = false;
     this.group.add(exit);
     const puzzle: PuzzleState = {
-      level: 1,
+      level: 10,
       switches: [],
       gate: gate.mesh,
       gateBox: gate.box!,
@@ -1028,11 +1456,13 @@ export class Level {
       exit,
       exitPos: new THREE.Vector3(x, 0, -35),
       solved: false,
+      bossFired: false,
+      bossDead: false,
       completed: false,
       order: null,
       next: 0,
     };
-    this.puzzles.set(1, puzzle);
+    this.puzzles.set(10, puzzle);
     this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 11.6, 2.2, -8), 0xff3020);
     this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 11.6, 2.2, -8), 0x40a0ff);
     this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -24.8), 0xffd040);
@@ -1160,7 +1590,7 @@ export class Level {
     exit.visible = false;
     this.group.add(exit);
     const puzzle: PuzzleState = {
-      level: 2,
+      level: 20,
       switches: [],
       gate: gate.mesh,
       gateBox: gate.box!,
@@ -1169,11 +1599,13 @@ export class Level {
       exit,
       exitPos: new THREE.Vector3(x, 0, -39),
       solved: false,
+      bossFired: false,
+      bossDead: false,
       completed: false,
       order: [1, 0, 2],
       next: 0,
     };
-    this.puzzles.set(2, puzzle);
+    this.puzzles.set(20, puzzle);
     this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 14.6, 2.2, -8), 0xff3020);
     this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 14.6, 2.2, -8), 0x40a0ff);
     this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -28.8), 0xffd040);
@@ -1235,13 +1667,17 @@ export class Level {
       'switch',
       9999,
     );
-    this.light(pos.clone(), color, 8, 6);
-    this.pedestal(pos.x, pos.z, color, puzzle.level === 2 ? 'ember' : 'tile');
+    // Une lumière par interrupteur uniquement dans les zones historiques
+    // (les zones générées se contentent de leurs deux lumières de zone).
+    if (puzzle.level % LEVELS_PER_CHAPTER === 0) this.light(pos.clone(), color, 8, 6);
+    this.pedestal(pos.x, pos.z, color, puzzle.level >= 20 ? 'ember' : 'tile');
     puzzle.switches.push({ mesh, box, index, active: false, color, material });
   }
 
   private resetPuzzle(puzzle: PuzzleState): void {
     puzzle.solved = false;
+    puzzle.bossFired = false;
+    puzzle.bossDead = false;
     puzzle.completed = false;
     puzzle.next = 0;
     for (const sw of puzzle.switches) {
@@ -1273,11 +1709,14 @@ export class Level {
       this.bossGateMesh.visible = false;
       this.bossGateBox.alive = false;
     }
-    const puzzle = this.puzzles.get(level);
-    if (puzzle) this.resetPuzzle(puzzle);
+    for (const puzzle of this.puzzles.values()) this.resetPuzzle(puzzle);
+    for (const [lvl, lights] of this.procLights) {
+      const on = lvl === level;
+      for (const li of lights) li.visible = on;
+    }
   }
 
-  private addCheckpoint(pos: THREE.Vector3, yaw: number, index: number): void {
+  private addCheckpoint(pos: THREE.Vector3, yaw: number, index: number, withLight = true): void {
     const mesh = new THREE.Mesh(
       new THREE.CircleGeometry(1.3, 16),
       new THREE.MeshBasicMaterial({ color: 0xff2020, transparent: true, opacity: 0.55, depthWrite: false }),
@@ -1293,7 +1732,7 @@ export class Level {
     ring.position.set(pos.x, pos.y + 0.04, pos.z);
     this.group.add(ring);
     this.checkpoints.push({ pos: pos.clone(), yaw, active: false, mesh, ring });
-    this.light(pos.clone().setY(pos.y + 1.4), 0xff2010, 8, 7);
+    if (withLight) this.light(pos.clone().setY(pos.y + 1.4), 0xff2010, 8, 7);
     // Colonne de lumière : le checkpoint se lit de loin.
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(1.15, 1.35, 7, 12, 1, true),
@@ -1357,7 +1796,18 @@ export class Level {
         }
       }
     }
-    if (activePuzzle?.solved && !activePuzzle.completed && playerPos.distanceTo(activePuzzle.exitPos) < 2.4) {
+    // Énigme résolue : le boss du niveau est invoqué (une fois).
+    if (activePuzzle && activePuzzle.solved && !activePuzzle.bossFired) {
+      activePuzzle.bossFired = true;
+      this.hooks.onBoss(activePuzzle.level);
+    }
+    // Le portail ne s'active qu'après la mort du boss.
+    if (
+      activePuzzle?.solved &&
+      activePuzzle.bossDead &&
+      !activePuzzle.completed &&
+      playerPos.distanceTo(activePuzzle.exitPos) < 2.4
+    ) {
       activePuzzle.completed = true;
       this.hooks.onLevelComplete(activePuzzle.level);
     }
@@ -1381,7 +1831,7 @@ export class Level {
     }
     if (this.activeLevel === 0 && !this.bossFired && playerPos.distanceTo(BOSS_CENTER) < 21) {
       this.bossFired = true;
-      this.hooks.onBoss();
+      this.hooks.onBoss(0);
     }
     if (this.activeLevel === 0 && !this.secretFound && playerPos.x > 14.2 && playerPos.z > -46.5 && playerPos.z < -41.5) {
       this.secretFound = true;
@@ -1451,6 +1901,15 @@ export class Level {
     }
   }
 
+  // Appelé à la mort du boss : le portail du niveau s'allume derrière la porte.
+  openExit(level: number): void {
+    const puzzle = this.puzzles.get(level);
+    if (!puzzle) return;
+    puzzle.bossDead = true;
+    puzzle.exit.visible = true;
+    this.fx.ring(puzzle.exitPos.clone().setY(0.4), 6);
+  }
+
   damageBox(box: Box, damage: number, hitPoint?: THREE.Vector3): boolean {
     for (const puzzle of this.puzzles.values()) {
       const sw = puzzle.switches.find((s) => s.box === box);
@@ -1476,7 +1935,6 @@ export class Level {
         puzzle.solved = true;
         puzzle.gateBox.alive = false;
         puzzle.gate.position.y = puzzle.gateOpenY;
-        puzzle.exit.visible = true;
         this.hooks.onPuzzleSolved(puzzle.level);
       }
       return true;
@@ -1543,5 +2001,6 @@ export class Level {
     this.bloodZones.length = 0;
     this.bloodPlanes.length = 0;
     this.puzzles.clear();
+    this.procLights.clear();
   }
 }

@@ -1,6 +1,7 @@
-// Ennemis : neuf types + le boss final. IA lisible, télégraphes francs,
-// faiblesses (tête ×2), fenêtres de parry, gibs et cadavres persistants.
-// Les corps sont des sprites pixel-art originaux ; les cadavres restent instanciés.
+// Ennemis : neuf types + les sept boss (Gabriel et six archétypes). IA lisible,
+// télégraphes francs, faiblesses (tête ×2), fenêtres de parry, gibs et cadavres
+// persistants. Les corps sont des modèles voxel 3D (un InstancedMesh par type),
+// les boss des rigs voxel articulés ; les mêmes modèles génèrent les sprites.
 
 import * as THREE from 'three';
 import type { World } from '../engine/physics';
@@ -9,7 +10,30 @@ import type { AudioEngine } from '../engine/audio';
 import type { Player } from '../player/player';
 import type { EnemyLike, HitInfo } from '../types';
 import { clamp, damp, rand, randInt } from '../engine/mathx';
-import { clearEnemySpriteTextures, makeEnemySpriteTexture } from '../engine/enemySprites';
+import { ENEMY_MODELS, type EnemyModelType } from '../engine/enemyModels';
+import { disposeVoxMats, makeVoxMats, voxGeometry, type VoxMats } from '../engine/voxel';
+import {
+  BOSS_DEFS,
+  animateBossRig,
+  buildBossRig,
+  disposeBossRig,
+  type BossKind,
+  type BossRig,
+} from './bosses';
+
+/** Limite de l'arène où le boss est retenu (cercle ou rectangle au sol). */
+export type BossArena =
+  | { kind: 'circle'; cx: number; cz: number; r: number }
+  | { kind: 'rect'; minX: number; maxX: number; minZ: number; maxZ: number };
+
+export interface BossSpawnOpts {
+  bossKind?: BossKind;
+  name?: string;
+  hp?: number;
+  radius?: number;
+  height?: number;
+  arena?: BossArena;
+}
 
 export type EnemyType =
   | 'filth'
@@ -194,207 +218,51 @@ const MAX_PER_TYPE: Record<EnemyType, number> = {
   boss: 1,
 };
 
-// ---------------------------------------------------------------- géométrie
-function mergeBoxes(parts: number[][]): THREE.BufferGeometry {
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  let offset = 0;
-  for (const p of parts) {
-    const geo = new THREE.BoxGeometry(p[3]!, p[4]!, p[5]!);
-    geo.translate(p[0]!, p[1]!, p[2]!);
-    const pos = geo.attributes.position!;
-    const nor = geo.attributes.normal!;
-    const uv = geo.attributes.uv!;
-    for (let i = 0; i < pos.count; i++) {
-      positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
-      normals.push(nor.getX(i), nor.getY(i), nor.getZ(i));
-      uvs.push(uv.getX(i), uv.getY(i));
-    }
-    const index = geo.index;
-    if (index) {
-      for (let i = 0; i < index.count; i++) indices.push(index.getX(i) + offset);
-    }
-    offset += pos.count;
-    geo.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  out.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  out.setIndex(indices);
-  return out;
-}
-
-function bodyGeometry(type: EnemyType): THREE.BufferGeometry {
-  switch (type) {
-    case 'filth':
-      return mergeBoxes([
-        [0, 0.55, 0, 0.62, 0.7, 0.5],
-        [0, 1.05, 0.12, 0.5, 0.4, 0.42],
-        [-0.36, 0.95, 0.24, 0.18, 0.55, 0.18],
-        [0.36, 0.95, 0.24, 0.18, 0.55, 0.18],
-        [-0.2, 0.22, 0, 0.2, 0.45, 0.22],
-        [0.2, 0.22, 0, 0.2, 0.45, 0.22],
-        [0, 1.2, 0.34, 0.26, 0.18, 0.2],
-      ]);
-    case 'stray':
-      return mergeBoxes([
-        [0, 0.85, 0, 0.44, 1.05, 0.34],
-        [0, 1.5, 0, 0.56, 0.36, 0.4],
-        [-0.36, 1.15, 0.05, 0.16, 1, 0.16],
-        [0.36, 1.2, 0.25, 0.2, 0.2, 0.6],
-        [-0.15, 0.3, 0, 0.16, 0.6, 0.18],
-        [0.15, 0.3, 0, 0.16, 0.6, 0.18],
-        [0, 1.8, 0, 0.34, 0.3, 0.34],
-      ]);
-    case 'schism':
-      return mergeBoxes([
-        [0, 0.9, 0, 0.7, 1.05, 0.44],
-        [0, 1.55, 0, 0.8, 0.34, 0.46],
-        [-0.55, 1.05, 0.1, 0.22, 0.75, 0.22],
-        [0.55, 1.05, 0.1, 0.22, 0.75, 0.22],
-        [-0.55, 1.6, 0.18, 0.3, 0.24, 0.4],
-        [0.55, 1.6, 0.18, 0.3, 0.24, 0.4],
-        [-0.18, 0.32, 0, 0.24, 0.65, 0.24],
-        [0.18, 0.32, 0, 0.24, 0.65, 0.24],
-        [0, 1.78, 0.02, 0.36, 0.34, 0.36],
-      ]);
-    case 'streetcleaner':
-      return mergeBoxes([
-        [0, 0.8, 0, 0.95, 0.9, 0.6],
-        [0, 1.35, 0, 0.7, 0.5, 0.5],
-        [-0.42, 0.45, 0, 0.26, 0.7, 0.26],
-        [0.42, 0.45, 0, 0.26, 0.7, 0.26],
-        [0.6, 1.1, 0, 0.35, 0.7, 0.35],
-        [-0.62, 1.15, 0.28, 0.2, 0.2, 0.55],
-        [0, 1.62, 0.06, 0.44, 0.4, 0.4],
-      ]);
-    case 'malicious':
-      return mergeBoxes([
-        [0, 1.15, 0, 1.3, 1.2, 0.7],
-        [0, 1.9, 0, 0.9, 0.5, 0.55],
-        [-0.85, 1.1, 0, 0.3, 0.9, 0.35],
-        [0.85, 1.1, 0, 0.3, 0.9, 0.35],
-        [0, 0.5, 0, 0.5, 0.35, 0.4],
-      ]);
-    case 'cerberus':
-      return mergeBoxes([
-        [0, 1.1, 0, 1.5, 1.5, 0.95],
-        [0, 2, 0, 1.15, 0.45, 0.85],
-        [-0.85, 0.6, 0, 0.34, 0.95, 0.34],
-        [0.85, 0.6, 0, 0.34, 0.95, 0.34],
-        [-0.95, 1.45, 0.25, 0.35, 1, 0.35],
-        [0.95, 1.45, 0.25, 0.35, 1, 0.35],
-        [0, 1.7, 0.55, 0.5, 0.4, 0.3],
-      ]);
-    case 'soldier':
-      return mergeBoxes([
-        [0, 0.95, 0, 0.55, 1.1, 0.38],
-        [0, 1.55, 0, 0.6, 0.35, 0.42],
-        [-0.38, 1.1, 0.05, 0.16, 0.9, 0.16],
-        [0.38, 1.1, 0.05, 0.16, 0.9, 0.16],
-        [-0.16, 0.3, 0, 0.18, 0.6, 0.2],
-        [0.16, 0.3, 0, 0.18, 0.6, 0.2],
-        [0, 1.78, 0, 0.34, 0.3, 0.34],
-      ]);
-    case 'drone':
-      return mergeBoxes([
-        [0, 0.5, 0, 0.55, 0.45, 0.45],
-        [0, 0.78, 0, 0.9, 0.08, 0.12],
-        [-0.4, 0.82, 0, 0.2, 0.08, 0.2],
-        [0.4, 0.82, 0, 0.2, 0.08, 0.2],
-      ]);
-    case 'sentry':
-      return mergeBoxes([
-        [0, 0.95, 0, 0.7, 0.9, 0.5],
-        [0, 1.55, 0, 0.55, 0.35, 0.45],
-        [-0.35, 0.35, 0, 0.12, 0.7, 0.12],
-        [0.35, 0.35, 0, 0.12, 0.7, 0.12],
-        [0, 0.35, 0, 0.12, 0.7, 0.12],
-        [0.55, 1.35, 0, 0.5, 0.12, 0.12],
-      ]);
-    case 'boss':
-      return mergeBoxes([[0, 1.4, 0, 0.9, 1.6, 0.6]]);
-  }
-}
-
-function headGeometry(type: EnemyType): THREE.BufferGeometry {
-  switch (type) {
-    case 'filth':
-      return mergeBoxes([[0, 0, 0, 0.42, 0.34, 0.4]]);
-    case 'stray':
-      return mergeBoxes([[0, 0, 0, 0.32, 0.4, 0.32]]);
-    case 'schism':
-      return mergeBoxes([[0, 0, 0, 0.36, 0.36, 0.36]]);
-    case 'streetcleaner':
-      return mergeBoxes([[0, 0, 0, 0.42, 0.38, 0.4]]);
-    case 'malicious':
-      return mergeBoxes([
-        [0, 0, 0, 0.8, 0.8, 0.2],
-        [0, 0.35, 0, 0.2, 0.2, 0.1],
-      ]);
-    case 'cerberus':
-      return mergeBoxes([
-        [-0.32, 0, 0, 0.46, 0.45, 0.44],
-        [0.32, 0, 0, 0.46, 0.45, 0.44],
-      ]);
-    case 'soldier':
-      return mergeBoxes([[0, 0, 0, 0.34, 0.34, 0.34]]);
-    case 'drone':
-      return mergeBoxes([[0, 0, 0, 0.3, 0.24, 0.3]]);
-    case 'sentry':
-      return mergeBoxes([[0, 0, 0, 0.36, 0.32, 0.34]]);
-    case 'boss':
-      return mergeBoxes([[0, 0, 0, 0.5, 0.5, 0.48]]);
-  }
-}
-
 // ------------------------------------------------------------- visuels type
+// Un InstancedMesh pour le corps (Lambert, couleurs par sommet) + un pour les
+// parties lumineuses (Basic), par type d'ennemi : 18 draw calls pour tous les
+// ennemis du niveau, quelle que soit leur nombre. Les mêmes boîtes voxel
+// servent à générer les sprites 128×192.
 class TypeVisuals {
   body: THREE.InstancedMesh;
-  head: THREE.InstancedMesh;
+  glow: THREE.InstancedMesh;
   corpses: THREE.InstancedMesh;
   capacity: number;
   used = new Map<number, Enemy>();
   free: number[] = [];
+  private mats: VoxMats;
   private corpseCursor = 0;
-  private baseColor: THREE.Color;
+  private white = new THREE.Color(0xffffff);
+  private flash = new THREE.Color(2.6, 2.6, 2.6);
 
-  constructor(type: EnemyType) {
+  constructor(type: EnemyModelType) {
     const cap = MAX_PER_TYPE[type];
     this.capacity = cap;
-    this.baseColor = new THREE.Color(CFG[type].color);
-    const bodyGeo = bodyGeometry(type);
-    const headGeo = headGeometry(type);
-    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
-    this.body = new THREE.InstancedMesh(bodyGeo, mat, cap);
-    this.head = new THREE.InstancedMesh(headGeo, mat.clone(), cap);
-    const corpseMat = new THREE.MeshLambertMaterial({ color: CFG[type].corpseColor, flatShading: true });
+    const parts = ENEMY_MODELS[type];
+    this.mats = makeVoxMats();
+    const bodyGeo = voxGeometry(parts, false);
+    const glowGeo = voxGeometry(parts, true);
+    this.body = new THREE.InstancedMesh(bodyGeo, this.mats.body, cap);
+    this.glow = new THREE.InstancedMesh(glowGeo, this.mats.glow, cap);
+    const corpseMat = new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x5c5450 });
     this.corpses = new THREE.InstancedMesh(bodyGeo.clone(), corpseMat, 10);
+    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
     for (let i = 0; i < cap; i++) {
       this.free.push(i);
-      this.body.setColorAt(i, this.baseColor);
-      this.head.setColorAt(i, this.baseColor);
-      const m = new THREE.Matrix4().makeScale(0, 0, 0);
-      this.body.setMatrixAt(i, m);
-      this.head.setMatrixAt(i, m);
+      this.body.setColorAt(i, this.white);
+      this.glow.setColorAt(i, this.white);
+      this.body.setMatrixAt(i, zero);
+      this.glow.setMatrixAt(i, zero);
     }
-    for (let i = 0; i < 10; i++) {
-      this.corpses.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
-    }
+    for (let i = 0; i < 10; i++) this.corpses.setMatrixAt(i, zero);
     this.body.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.head.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.glow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.corpses.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.body.frustumCulled = false;
-    this.head.frustumCulled = false;
+    this.glow.frustumCulled = false;
     this.corpses.frustumCulled = false;
-    // Les sprites remplacent les corps low-poly ; les cadavres restent visibles.
-    this.body.visible = false;
-    this.head.visible = false;
     if (this.body.instanceColor) this.body.instanceColor.setUsage(THREE.DynamicDrawUsage);
-    if (this.head.instanceColor) this.head.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    if (this.glow.instanceColor) this.glow.instanceColor.setUsage(THREE.DynamicDrawUsage);
   }
 
   acquire(enemy: Enemy): number {
@@ -417,9 +285,9 @@ class TypeVisuals {
     this.used.delete(slot);
     const m = new THREE.Matrix4().makeScale(0, 0, 0);
     this.body.setMatrixAt(slot, m);
-    this.head.setMatrixAt(slot, m);
+    this.glow.setMatrixAt(slot, m);
     this.body.instanceMatrix.needsUpdate = true;
-    this.head.instanceMatrix.needsUpdate = true;
+    this.glow.instanceMatrix.needsUpdate = true;
   }
 
   addCorpse(pos: THREE.Vector3, yaw: number, groundY: number): void {
@@ -427,7 +295,7 @@ class TypeVisuals {
     this.corpseCursor = (this.corpseCursor + 1) % 10;
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, yaw, 0));
-    m.compose(new THREE.Vector3(pos.x, groundY + 0.32, pos.z), q, new THREE.Vector3(1, 1, 1));
+    m.compose(new THREE.Vector3(pos.x, groundY + 0.24, pos.z), q, new THREE.Vector3(1, 1, 1));
     this.corpses.setMatrixAt(slot, m);
     this.corpses.instanceMatrix.needsUpdate = true;
   }
@@ -435,41 +303,70 @@ class TypeVisuals {
   update(): void {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
-    const scale = new THREE.Vector3(1, 1, 1);
+    const e = new THREE.Euler();
+    const scale = new THREE.Vector3();
     const p = new THREE.Vector3();
-    const flash = new THREE.Color(0xffffff);
+    let colorDirty = false;
     for (const [slot, enemy] of this.used) {
       if (!enemy.alive) {
         this.release(slot);
         continue;
       }
-      p.copy(enemy.pos);
-      p.y += enemy.bobY;
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), enemy.yaw);
+      const t = enemy.anim;
+      // Naissance : jaillit en grossissant.
+      const grow = enemy.state === 'spawn' ? clamp(0.08 + (enemy.stateTime / 0.45) * 0.92, 0.08, 1) : 1;
+      // Allure : dandinement à la course, buste penché en attaque, recul en charge.
+      const moving = enemy.state === 'chase' && Math.hypot(enemy.vel.x, enemy.vel.z) > 0.6;
+      const stride = moving ? Math.sin(t * (enemy.type === 'drone' ? 9 : 8.2) + enemy.id) : 0;
+      let tiltX = 0.03 * Math.sin(t * 3.1 + enemy.id);
+      let tiltZ = moving ? stride * 0.07 : 0.025 * Math.sin(t * 1.7 + enemy.id);
+      let lift = 0;
+      if (enemy.state === 'windup') {
+        tiltX = -0.15 + Math.sin(t * 28) * 0.035;
+        lift = 0.05;
+      } else if (enemy.state === 'attack') {
+        tiltX = 0.28;
+        lift = 0.09;
+      } else if (enemy.state === 'stunned') {
+        tiltX = -0.22;
+        tiltZ = Math.sin(t * 20) * 0.14;
+        lift = -0.06;
+      }
+      if (enemy.type === 'drone') {
+        tiltX += 0.14;
+        tiltZ = Math.sin(t * 6 + enemy.id) * 0.12;
+      }
+      if (enemy.parryWindow && enemy.state !== 'stunned') lift += 0.06 + Math.sin(t * 30) * 0.03;
+      p.set(enemy.pos.x, enemy.pos.y + enemy.bobY + lift * grow, enemy.pos.z);
+      e.set(tiltX, enemy.yaw, tiltZ, 'YXZ');
+      q.setFromEuler(e);
+      const bulk = enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1;
+      scale.setScalar(grow * bulk);
       m.compose(p, q, scale);
       this.body.setMatrixAt(slot, m);
-      this.head.setMatrixAt(slot, m);
-      const alert = enemy.hitFlash > 0 || enemy.parryWindow || enemy.telegraph > 0;
-      const color = alert ? flash : this.baseColor;
-      this.body.setColorAt(slot, color);
-      this.head.setColorAt(slot, color);
+      this.glow.setMatrixAt(slot, m);
+      const hit = enemy.hitFlash > 0;
+      this.body.setColorAt(slot, hit ? this.flash : this.white);
+      this.glow.setColorAt(slot, hit ? this.flash : this.white);
+      colorDirty = true;
     }
     this.body.instanceMatrix.needsUpdate = true;
-    this.head.instanceMatrix.needsUpdate = true;
-    if (this.body.instanceColor) this.body.instanceColor.needsUpdate = true;
-    if (this.head.instanceColor) this.head.instanceColor.needsUpdate = true;
+    this.glow.instanceMatrix.needsUpdate = true;
+    if (colorDirty) {
+      if (this.body.instanceColor) this.body.instanceColor.needsUpdate = true;
+      if (this.glow.instanceColor) this.glow.instanceColor.needsUpdate = true;
+    }
   }
 
   dispose(scene: THREE.Scene): void {
-    scene.remove(this.body, this.head, this.corpses);
+    scene.remove(this.body, this.glow, this.corpses);
     this.body.geometry.dispose();
-    this.head.geometry.dispose();
+    this.glow.geometry.dispose();
     this.corpses.geometry.dispose();
-    (this.body.material as THREE.Material).dispose();
-    (this.head.material as THREE.Material).dispose();
+    disposeVoxMats(this.mats);
     (this.corpses.material as THREE.Material).dispose();
     this.body.dispose();
-    this.head.dispose();
+    this.glow.dispose();
     this.corpses.dispose();
   }
 }
@@ -492,7 +389,12 @@ export class Enemy implements EnemyLike {
   velocityY = 0;
   grounded = false;
   slot = -1;
-  sprite: THREE.Sprite | null = null;
+  /** Boss uniquement : archétype, nom affiché et arène de retenue. */
+  bossKind: BossKind = 'boss';
+  bossName = '';
+  arena: BossArena | null = null;
+  headY: number;
+  headR: number;
   bobY = 0;
   anim = 0;
   hitFlash = 0;
@@ -509,31 +411,36 @@ export class Enemy implements EnemyLike {
   lastHeadshot = false;
   private manager: EnemyManager;
 
-  constructor(id: number, type: EnemyType, pos: THREE.Vector3, manager: EnemyManager) {
+  constructor(id: number, type: EnemyType, pos: THREE.Vector3, manager: EnemyManager, opts?: BossSpawnOpts) {
     this.id = id;
     this.type = type;
     this.boss = type === 'boss';
     this.manager = manager;
     this.pos = pos.clone();
     this.spawnPoint = pos.clone();
-    this.hp = CFG[type].hp;
-    this.maxHp = CFG[type].hp;
-    this.radius = CFG[type].radius;
-    this.height = CFG[type].height;
+    const def = this.boss ? BOSS_DEFS[opts?.bossKind ?? 'boss'] : null;
+    this.bossKind = opts?.bossKind ?? 'boss';
+    this.bossName = opts?.name ?? (def ? `${def.name} — ${def.subtitle}` : CFG[type].name);
+    this.arena = opts?.arena ?? null;
+    this.hp = opts?.hp ?? def?.hp ?? CFG[type].hp;
+    this.maxHp = this.hp;
+    this.radius = opts?.radius ?? def?.radius ?? CFG[type].radius;
+    this.height = opts?.height ?? def?.height ?? CFG[type].height;
+    this.headY = CFG[type].headY;
+    this.headR = CFG[type].headR;
     this.yaw = rand(0, Math.PI * 2);
   }
 
   get headPos(): THREE.Vector3 {
-    const cfg = CFG[this.type];
-    return new THREE.Vector3(this.pos.x, this.pos.y + cfg.headY + this.bobY, this.pos.z);
+    return new THREE.Vector3(this.pos.x, this.pos.y + this.headY + this.bobY, this.pos.z);
   }
 
   get headRadius(): number {
-    return CFG[this.type].headR;
+    return this.headR;
   }
 
   get name(): string {
-    return CFG[this.type].name;
+    return this.boss ? this.bossName : CFG[this.type].name;
   }
 
   get healValue(): number {
@@ -584,7 +491,9 @@ export class Enemy implements EnemyLike {
     this.manager.fx.bloodPool(new THREE.Vector3(this.pos.x, ground, this.pos.z), this.boss ? 6 : 2.6);
     this.manager.fx.decal(new THREE.Vector3(this.pos.x, ground + 0.01, this.pos.z), new THREE.Vector3(0, 1, 0), 1.6);
     this.manager.audio.play('enemyDie', { volume: this.boss ? 1.4 : 0.7, pitch: this.boss ? 0.6 : rand(0.85, 1.15) });
-    if (this.slot >= 0) this.manager.visuals[this.type].addCorpse(this.pos, this.yaw, ground);
+    if (this.slot >= 0 && !this.boss) {
+      this.manager.visuals[this.type as EnemyModelType].addCorpse(this.pos, this.yaw, ground);
+    }
     this.manager.onEnemyKilled(this, info);
   }
 }
@@ -621,6 +530,8 @@ export interface EnemyHooks {
   onBossPhase: (phase: number) => void;
   onBossDead: () => void;
   onPlayerKilled: () => void;
+  /** Un ennemi normal est apparu pour la première fois (fiche d'espèce). */
+  onSeen?: (type: EnemyModelType) => void;
 }
 
 export class EnemyManager {
@@ -629,7 +540,7 @@ export class EnemyManager {
   readonly fx: Fx;
   readonly audio: AudioEngine;
   readonly scene: THREE.Scene;
-  readonly visuals: Record<EnemyType, TypeVisuals>;
+  readonly visuals: Record<EnemyModelType, TypeVisuals>;
   private player: Player;
   private hooks: EnemyHooks;
   private nextId = 1;
@@ -637,9 +548,26 @@ export class EnemyManager {
   private projMesh: THREE.InstancedMesh;
   private projColors: THREE.Color[] = [];
   private bossMesh: THREE.Group | null = null;
-  private bossSword: THREE.Mesh | null = null;
-  private bossHalo: THREE.Mesh | null = null;
-  private bossWings: THREE.Mesh[] = [];
+  private customRig: BossRig | null = null;
+  private bossParts: {
+    body: THREE.Group;
+    head: THREE.Group;
+    armR: THREE.Group;
+    armL: THREE.Group;
+    swordPivot: THREE.Group;
+    wingsL: THREE.Group[];
+    wingsR: THREE.Group[];
+    halo: THREE.Group;
+    haloMat: THREE.MeshBasicMaterial;
+    eyeMat: THREE.MeshBasicMaterial;
+    bladeMat: THREE.MeshBasicMaterial;
+    coreMat: THREE.MeshBasicMaterial;
+    handMat: THREE.MeshBasicMaterial;
+    aura: THREE.PointLight;
+    cape: THREE.Mesh;
+  } | null = null;
+  private bossDeathT = -1;
+  private bossSparkTimer = 0;
   private rainTimer = 0;
   private teleportTimer = 2;
   private growlTimer = 2;
@@ -656,7 +584,7 @@ export class EnemyManager {
     this.audio = audio;
     this.player = player;
     this.hooks = hooks;
-    const types: EnemyType[] = [
+    const types: EnemyModelType[] = [
       'filth',
       'stray',
       'schism',
@@ -666,15 +594,12 @@ export class EnemyManager {
       'soldier',
       'drone',
       'sentry',
-      'boss',
     ];
-    this.visuals = {} as Record<EnemyType, TypeVisuals>;
+    this.visuals = {} as Record<EnemyModelType, TypeVisuals>;
     for (const type of types) {
       const v = new TypeVisuals(type);
       this.visuals[type] = v;
-      if (type !== 'boss') {
-        scene.add(v.body, v.head, v.corpses);
-      }
+      scene.add(v.body, v.glow, v.corpses);
     }
 
     // Projectiles ennemis (orbes et lames).
@@ -728,38 +653,42 @@ export class EnemyManager {
     return n;
   }
 
-  spawn(type: EnemyType, pos: THREE.Vector3, entrance = false): Enemy {
-    const enemy = new Enemy(this.nextId++, type, pos, this);
+  spawn(type: EnemyType, pos: THREE.Vector3, entrance = false, opts?: BossSpawnOpts): Enemy {
+    const enemy = new Enemy(this.nextId++, type, pos, this, opts);
     enemy.state = entrance ? 'entrance' : 'spawn';
     enemy.stateTime = 0;
     if (type === 'boss') {
-      this.bossMesh = this.buildBossMesh();
-      this.scene.add(this.bossMesh);
+      // Un seul boss à la fois : on libère l'éventuel rig précédent.
+      this.disposeBoss();
+      if (enemy.bossKind === 'boss') {
+        this.bossMesh = this.buildBossMesh();
+        this.scene.add(this.bossMesh);
+      } else {
+        this.customRig = buildBossRig(enemy.bossKind);
+        this.scene.add(this.customRig.group);
+      }
+      this.bossDeathT = -1;
       enemy.state = 'entrance';
       enemy.stateTime = 0;
+      // Gabriel (mesh historique orienté dos à +z) démarre avec un demi-tour.
+      enemy.yaw = (enemy.bossKind === 'boss' ? Math.PI : 0) + rand(-0.25, 0.25);
     } else {
-      const slot = this.visuals[type].acquire(enemy);
+      const slot = this.visuals[type as EnemyModelType].acquire(enemy);
       enemy.slot = slot;
-      const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: makeEnemySpriteTexture(type),
-          transparent: true,
-          alphaTest: 0.08,
-          depthWrite: false,
-        }),
-      );
-      sprite.center.set(0.5, 0);
-      sprite.scale.set(CFG[type].height * 0.62, CFG[type].height, 1);
-      sprite.position.copy(pos);
-      sprite.renderOrder = 2;
-      this.scene.add(sprite);
-      enemy.sprite = sprite;
+      this.hooks.onSeen?.(type as EnemyModelType);
     }
     this.list.push(enemy);
     this.fx.ring(pos.clone(), 1.8);
     this.fx.steam(pos.clone(), 6);
     this.audio.play('steam', { volume: 0.35, pan: this.panFor(pos) });
     return enemy;
+  }
+
+  // Pendant une cinématique, l'IA est gelée mais le boss continue de s'animer.
+  updateCinematicVisual(dt: number): void {
+    this.updateBossVisual(dt);
+    this.updateProjectiles(dt * 0.15);
+    this.updateLaser(dt * 0.15);
   }
 
   private panFor(pos: THREE.Vector3): number {
@@ -926,29 +855,20 @@ export class EnemyManager {
       if (!enemy.alive) continue;
       this.updateEnemy(enemy, dt);
     }
-    this.updateEnemySprites();
     // Nettoyage des morts (on garde le boss pour l'écran de fin).
     for (let i = this.list.length - 1; i >= 0; i--) {
       const e = this.list[i]!;
       if (!e.alive && !e.boss) {
-        this.removeEnemySprite(e);
         this.list.splice(i, 1);
-        if (e.slot >= 0) this.visuals[e.type].release(e.slot);
+        if (e.slot >= 0) this.visuals[e.type as EnemyModelType].release(e.slot);
       }
     }
     this.updateProjectiles(dt);
     this.updateLaser(dt);
-    for (const type of Object.keys(this.visuals) as EnemyType[]) {
-      if (type !== 'boss') this.visuals[type].update();
+    for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
+      this.visuals[type].update();
     }
     this.updateBossVisual(dt);
-
-    if (this.bossMesh) {
-      const boss = this.getBoss();
-      if (!boss) {
-        this.bossMesh.visible = false;
-      }
-    }
 
     // Ambiance : grognements pannés pour entendre les ennemis dans le dos.
     this.growlTimer -= dt;
@@ -970,23 +890,6 @@ export class EnemyManager {
       }
     }
     void this.playerHeight;
-  }
-
-  private updateEnemySprites(): void {
-    for (const enemy of this.list) {
-      if (!enemy.alive || !enemy.sprite) continue;
-      enemy.sprite.position.set(enemy.pos.x, enemy.pos.y + enemy.bobY, enemy.pos.z);
-      const mat = enemy.sprite.material as THREE.SpriteMaterial;
-      const flash = enemy.hitFlash > 0 || enemy.parryWindow || enemy.telegraph > 0;
-      mat.color.setRGB(flash ? 1.8 : 1, flash ? 1.25 : 1, flash ? 1.15 : 1);
-    }
-  }
-
-  private removeEnemySprite(enemy: Enemy): void {
-    if (!enemy.sprite) return;
-    this.scene.remove(enemy.sprite);
-    (enemy.sprite.material as THREE.SpriteMaterial).dispose();
-    enemy.sprite = null;
   }
 
   private moveGround(enemy: Enemy, dirX: number, dirZ: number, speed: number, dt: number): void {
@@ -1468,14 +1371,22 @@ export class EnemyManager {
   }
 
   // ------------------------------------------------------------------ boss
+  // IA commune aux sept boss, paramétrée par BOSS_DEFS[bossKind] : phase 2 à
+  // mi-vie, ruée télégraphiée (parryable), volée de projectiles, téléportation
+  // orbitale et pluie de projectiles en phase 2.
   private aiBoss(enemy: Enemy, dt: number, dist: number): void {
+    const def = BOSS_DEFS[enemy.bossKind];
+    // Gabriel (mesh historique) est modélisé dos à +z : son yaw est décalé de PI.
+    const flip = enemy.bossKind === 'boss' ? Math.PI : 0;
     if (enemy.state === 'entrance') {
       const t = enemy.stateTime;
       const ground = this.world.groundAt(enemy.pos.x, enemy.pos.y + 1, enemy.pos.z);
+      // Gabriel descend au-dessus de l'arène puis glisse vers son point de pose.
+      const homeZ = enemy.bossKind === 'boss' ? enemy.spawnPoint.z + 16 : enemy.spawnPoint.z;
       enemy.pos.y = damp(enemy.pos.y, ground, 3, dt);
-      enemy.pos.z = damp(enemy.pos.z, -112, 2, dt);
-      enemy.pos.x = damp(enemy.pos.x, 0, 2, dt);
-      enemy.yaw = Math.PI;
+      enemy.pos.z = damp(enemy.pos.z, homeZ, 2, dt);
+      enemy.pos.x = damp(enemy.pos.x, enemy.spawnPoint.x, 2, dt);
+      enemy.yaw = flip;
       if (t > 3.2) {
         enemy.state = 'chase';
         enemy.stateTime = 0;
@@ -1495,83 +1406,99 @@ export class EnemyManager {
     }
 
     if (enemy.state === 'windup') {
-      enemy.parryWindow = enemy.stateTime < 0.55;
+      enemy.parryWindow = enemy.stateTime < def.parryWindow;
       enemy.telegraph = 0.7;
-      if (enemy.stateTime > 0.8) {
+      if (enemy.stateTime > def.windup) {
         enemy.state = 'attack';
         enemy.stateTime = 0;
         enemy.parryWindow = false;
         // Dash tranchant vers le joueur.
         const inv = 1 / Math.max(dist, 0.001);
-        enemy.vel.x = (this.player.pos.x - enemy.pos.x) * inv * 34;
-        enemy.vel.z = (this.player.pos.z - enemy.pos.z) * inv * 34;
+        enemy.vel.x = (this.player.pos.x - enemy.pos.x) * inv * def.dashSpeed;
+        enemy.vel.z = (this.player.pos.z - enemy.pos.z) * inv * def.dashSpeed;
         this.audio.play('sword', { volume: 1, pan: this.panFor(enemy.pos) });
       }
       return;
     }
     if (enemy.state === 'attack') {
-      if (dist < 3.4) this.damagePlayer(20, enemy);
+      if (dist < def.attackDist) this.damagePlayer(def.attackDamage, enemy);
       enemy.pos.x += enemy.vel.x * dt;
       enemy.pos.z += enemy.vel.z * dt;
       enemy.vel.x *= 0.9;
       enemy.vel.z *= 0.9;
-      if (enemy.stateTime > 0.5) {
+      this.clampBossPos(enemy);
+      if (enemy.stateTime > def.attackDur) {
         enemy.state = 'chase';
         enemy.stateTime = 0;
-        enemy.attackCd = enemy.phase === 2 ? 0.7 : 1.4;
+        enemy.attackCd = enemy.phase === 2 ? def.attackCd2 : def.attackCd1;
       }
       return;
     }
 
     // Hover et déplacement.
     const ground = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
-    enemy.pos.y = damp(enemy.pos.y, ground + 1.2 + Math.sin(enemy.anim * 1.8) * 0.2, 5, dt);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 1.8) * 0.2, 5, dt);
     enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.06;
     const inv = 1 / Math.max(dist, 0.001);
-    const orbit = dist > 12 ? 1 : -0.4;
-    enemy.pos.x += (this.player.pos.x - enemy.pos.x) * inv * 4 * orbit * dt;
-    enemy.pos.z += (this.player.pos.z - enemy.pos.z) * inv * 4 * orbit * dt;
+    const orbit = dist > def.orbitRange ? 1 : -0.4;
+    enemy.pos.x += (this.player.pos.x - enemy.pos.x) * inv * def.speed * orbit * dt;
+    enemy.pos.z += (this.player.pos.z - enemy.pos.z) * inv * def.speed * orbit * dt;
     // Orbite lente.
     enemy.pos.x += Math.cos(enemy.anim * 0.6) * 1.6 * dt;
     enemy.pos.z += Math.sin(enemy.anim * 0.6) * 1.6 * dt;
-    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    this.clampBossPos(enemy);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z) + flip;
 
     if (enemy.attackCd <= 0) {
       const roll = Math.random();
-      if (roll < 0.45) {
-        // Volée de lames parables.
-        for (let i = -1; i <= 1; i++) {
-          this.shootAtPlayer(enemy, 20, 12, 0, 0xffe08a, 'sword', true, i * 0.16);
+      if (roll < def.volleyChance) {
+        // Volée de projectiles parables, en éventail.
+        const n = def.volleyCount;
+        for (let i = 0; i < n; i++) {
+          const off = (i - (n - 1) / 2) * def.volleySpread;
+          this.shootAtPlayer(
+            enemy,
+            def.volleySpeed,
+            def.volleyDamage,
+            0,
+            def.volleyColor,
+            def.volleyKind,
+            true,
+            off,
+            def.volleyScale,
+          );
         }
         this.audio.play('sword', { volume: 0.8 });
-        enemy.attackCd = enemy.phase === 2 ? 2.1 : 3.2;
-      } else if (roll < 0.75 && dist < 9) {
+        enemy.attackCd = enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1;
+      } else if (roll < def.volleyChance + (1 - def.volleyChance) * def.meleeChance && dist < 9) {
         enemy.state = 'windup';
         enemy.stateTime = 0;
       } else {
-        // Téléportation.
+        // Téléportation orbitale autour du joueur.
         this.teleportTimer -= dt;
         const angle = Math.random() * Math.PI * 2;
-        const r = 14;
+        const r = def.teleportR;
         const px = this.player.pos.x + Math.cos(angle) * r;
         const pz = this.player.pos.z + Math.sin(angle) * r;
         this.fx.ring(enemy.pos.clone(), 2);
         this.fx.steam(enemy.pos.clone(), 8);
-        enemy.pos.set(px, ground + 1.2, pz);
+        enemy.pos.set(px, enemy.pos.y, pz);
+        this.clampBossPos(enemy);
+        enemy.pos.y = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z) + def.hover;
         this.fx.ring(enemy.pos.clone(), 2);
         this.audio.play('whiplash', { volume: 0.6 });
-        enemy.attackCd = enemy.phase === 2 ? 0.8 : 1.6;
+        enemy.attackCd = enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1;
       }
     }
 
     if (enemy.phase === 2) {
       this.rainTimer -= dt;
       if (this.rainTimer <= 0) {
-        this.rainTimer = rand(2.6, 4);
-        // Pluie de lames : plusieurs épées tombent autour du joueur.
-        for (let i = 0; i < 5; i++) {
+        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]);
+        // Pluie de projectiles : plusieurs tombes autour du joueur.
+        for (let i = 0; i < def.rainCount; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const radius = rand(1, 6);
+          const radius = rand(1, def.rainRadius);
           this.spawnProjectile(
             new THREE.Vector3(
               this.player.pos.x + Math.cos(angle) * radius,
@@ -1579,16 +1506,39 @@ export class EnemyManager {
               this.player.pos.z + Math.sin(angle) * radius,
             ),
             new THREE.Vector3(0, -1, 0),
-            10,
-            26,
+            def.rainDamage,
+            def.rainSpeed,
             true,
-            'sword',
+            def.rainKind,
             0.9,
+            def.volleyColor,
+            def.rainKind === 'orb' ? 1.15 : 1,
           );
         }
         this.audio.play('sword', { volume: 0.8, pitch: 0.7 });
       }
     }
+  }
+
+  // Le boss n'a pas de collision : on le retient dans l'arène de son niveau
+  // (cercle pour Gabriel, rectangle pour les autres) pour qu'il ne recule ni
+  // ne se téléporte dans le vide autour.
+  private clampBossPos(enemy: Enemy): void {
+    const a = enemy.arena;
+    if (!a) return;
+    if (a.kind === 'circle') {
+      const dx = enemy.pos.x - a.cx;
+      const dz = enemy.pos.z - a.cz;
+      const r = Math.hypot(dx, dz);
+      if (r > a.r) {
+        enemy.pos.x = a.cx + (dx / r) * a.r;
+        enemy.pos.z = a.cz + (dz / r) * a.r;
+      }
+      return;
+    }
+    const pad = enemy.radius + 0.3;
+    enemy.pos.x = clamp(enemy.pos.x, a.minX + pad, a.maxX - pad);
+    enemy.pos.z = clamp(enemy.pos.z, a.minZ + pad, a.maxZ - pad);
   }
 
   // ---------------------------------------------------------------- helpers
@@ -1613,8 +1563,9 @@ export class EnemyManager {
     kind: Projectile['kind'],
     parryable: boolean,
     yOffset = 0,
+    scaleMul = 1,
   ): void {
-    const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + CFG[enemy.type].headY, enemy.pos.z);
+    const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY, enemy.pos.z);
     const target = this.player.pos.clone().setY(this.player.pos.y + 1);
     if (predict > 0) {
       target.x += this.player.vel.x * predict;
@@ -1625,7 +1576,7 @@ export class EnemyManager {
       dir.x += yOffset;
       dir.normalize();
     }
-    this.spawnProjectile(origin, dir, damage, speed, parryable, kind, 0, color);
+    this.spawnProjectile(origin, dir, damage, speed, parryable, kind, 0, color, scaleMul);
     this.audio.play('revolver', { volume: 0.3, pan: this.panFor(enemy.pos), pitch: 1.6 });
   }
 
@@ -1638,6 +1589,7 @@ export class EnemyManager {
     kind: Projectile['kind'],
     delay = 0,
     color = 0xff6a3a,
+    scaleMul = 1,
   ): void {
     let slot = this.projectiles.findIndex((p) => !p.active);
     if (slot < 0) slot = 0;
@@ -1648,13 +1600,13 @@ export class EnemyManager {
     p.vel.copy(dir).multiplyScalar(speed);
     p.life = 6;
     p.damage = damage;
-    p.radius = kind === 'sword' ? 0.4 : 0.28;
+    p.radius = (kind === 'sword' ? 0.4 : 0.28) * Math.max(0.8, scaleMul);
     p.parryable = parryable;
     p.reflected = false;
     p.kind = kind;
     p.delay = delay;
     p.homing = 0;
-    p.scale = kind === 'sword' ? 1.8 : 1;
+    p.scale = (kind === 'sword' ? 1.8 : 1) * scaleMul;
     this.projColors[slot]!.setHex(color);
     this.projMesh.setColorAt(slot, this.projColors[slot]!);
     if (this.projMesh.instanceColor) this.projMesh.instanceColor.needsUpdate = true;
@@ -1779,88 +1731,436 @@ export class EnemyManager {
     void m;
   }
 
+  // Boss final : ange de la mine. Armure ivoire et or, cape cramoisie, six ailes
+  // articulées, auréole à deux anneaux et éclats, épée à runes, orbe à la main gauche.
   private buildBossMesh(): THREE.Group {
     const group = new THREE.Group();
-    const armor = new THREE.MeshLambertMaterial({ color: 0xcabf9f, flatShading: true });
-    const dark = new THREE.MeshLambertMaterial({ color: 0x4a4438, flatShading: true });
-    const glow = new THREE.MeshBasicMaterial({ color: 0xffe9a0 });
+    const armor = new THREE.MeshLambertMaterial({ color: 0xd9ccab, emissive: 0x1a1610, flatShading: true });
+    const armorHi = new THREE.MeshLambertMaterial({ color: 0xf2e9d2, emissive: 0x1c1812, flatShading: true });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x2c261d, emissive: 0x0e0c08, flatShading: true });
+    const cloth = new THREE.MeshLambertMaterial({ color: 0x561c22, emissive: 0x1d0608, flatShading: true });
+    const gold = new THREE.MeshLambertMaterial({ color: 0xd8a83a, emissive: 0x4a3208, flatShading: true });
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0xffe9a0 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffe9a0 });
+    const bladeMat = new THREE.MeshBasicMaterial({ color: 0xffe9a0 });
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffd05a });
+    const handMat = new THREE.MeshBasicMaterial({ color: 0xff8a3a });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.7), armor);
-    torso.position.y = 1.9;
-    const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1, 5), armor);
-    skirt.position.y = 1.1;
-    skirt.rotation.y = 0.4;
-    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.5), dark);
-    legs.position.y = 0.55;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.48), armor);
-    head.position.y = 2.75;
-    const mask = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.1), dark);
-    mask.position.set(0, 2.7, 0.27);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 5, 18), glow);
-    halo.position.set(0, 3.1, -0.15);
-    halo.rotation.x = Math.PI / 2.1;
-    const sword = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 0.16), glow);
-    sword.position.set(0.85, 1.9, 0.2);
-    sword.rotation.z = -0.35;
-    const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.9), dark);
-    wingL.position.set(-0.62, 2.2, -0.25);
-    wingL.rotation.z = 0.35;
-    const wingR = wingL.clone();
-    wingR.position.x = 0.62;
-    wingR.rotation.z = -0.35;
-    this.bossWings = [wingL, wingR];
-    this.bossSword = sword;
-    this.bossHalo = halo;
-    group.add(torso, skirt, legs, head, mask, halo, sword, wingL, wingR);
+    const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      return m;
+    };
+
+    const body = new THREE.Group();
+    group.add(body);
+
+    // Cape déchirée et tabard.
+    const cape = box(1.4, 1.85, 0.1, cloth, 0, 1.5, -0.44);
+    cape.rotation.x = 0.12;
+    body.add(cape);
+    for (let i = 0; i < 3; i++) {
+      const strip = box(0.34, 0.5 + i * 0.12, 0.08, cloth, (i - 1) * 0.42, 0.35, -0.56);
+      strip.rotation.x = 0.2;
+      strip.rotation.z = (i - 1) * 0.08;
+      body.add(strip);
+    }
+    body.add(box(0.42, 1.05, 0.08, cloth, 0, 0.82, 0.36));
+    body.add(box(0.46, 0.1, 0.1, gold, 0, 0.32, 0.36));
+
+    // Jambes, bassin, ceinture, abdomen et plastron.
+    for (const side of [-1, 1]) {
+      body.add(box(0.3, 0.7, 0.34, dark, side * 0.3, 0.55, 0));
+      body.add(box(0.36, 0.26, 0.46, armor, side * 0.3, 0.2, 0.06));
+      body.add(box(0.38, 0.08, 0.48, gold, side * 0.3, 0.42, 0.06));
+    }
+    body.add(box(0.95, 0.42, 0.64, armor, 0, 1.22, 0));
+    body.add(box(1.05, 0.15, 0.7, gold, 0, 1.4, 0));
+    body.add(box(0.22, 0.2, 0.12, coreMat, 0, 1.4, 0.36));
+    body.add(box(0.82, 0.34, 0.6, dark, 0, 1.58, 0));
+    body.add(box(1.16, 1.02, 0.74, armor, 0, 2.02, 0));
+    body.add(box(0.86, 0.62, 0.12, armorHi, 0, 2.12, 0.37));
+    body.add(box(0.98, 0.1, 0.78, gold, 0, 2.48, 0));
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), coreMat);
+    core.position.set(0, 2.08, 0.47);
+    core.scale.set(0.9, 1.5, 0.55);
+    body.add(core);
+    for (const sx of [-1, 1]) {
+      body.add(box(0.08, 0.08, 0.06, gold, sx * 0.24, 2.26, 0.44));
+      body.add(box(0.08, 0.08, 0.06, gold, sx * 0.24, 1.9, 0.44));
+    }
+
+    // Épaulettes à pointes.
+    for (const side of [-1, 1]) {
+      const pauldron = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), armor);
+      pauldron.position.set(side * 0.84, 2.48, 0);
+      pauldron.scale.set(1.2, 0.82, 1.1);
+      body.add(pauldron);
+      body.add(box(0.66, 0.09, 0.72, gold, side * 0.86, 2.68, 0));
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.5, 4), gold);
+      spike.position.set(side * 1.04, 2.9, -0.06);
+      spike.rotation.z = -side * 0.55;
+      body.add(spike);
+      const small = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34, 4), gold);
+      small.position.set(side * 0.68, 2.84, -0.06);
+      small.rotation.z = -side * 0.25;
+      body.add(small);
+    }
+
+    // Tête casquée : visière, yeux luisants, grille, couronne à pointes, cornes.
+    const head = new THREE.Group();
+    head.position.set(0, 2.74, 0.03);
+    head.add(box(0.34, 0.2, 0.32, dark, 0, 0.02, 0));
+    head.add(box(0.56, 0.52, 0.52, armor, 0, 0.36, 0));
+    head.add(box(0.44, 0.36, 0.1, armorHi, 0, 0.35, 0.28));
+    head.add(box(0.38, 0.1, 0.06, dark, 0, 0.43, 0.33));
+    head.add(box(0.1, 0.055, 0.06, eyeMat, -0.11, 0.43, 0.35));
+    head.add(box(0.1, 0.055, 0.06, eyeMat, 0.11, 0.43, 0.35));
+    for (const gx of [-0.09, 0, 0.09]) head.add(box(0.035, 0.14, 0.05, dark, gx, 0.22, 0.335));
+    head.add(box(0.6, 0.08, 0.56, gold, 0, 0.6, 0));
+    for (const [cx, ch, cy] of [
+      [-0.2, 0.26, 0.76],
+      [-0.07, 0.36, 0.82],
+      [0.07, 0.4, 0.84],
+      [0.2, 0.28, 0.77],
+    ] as [number, number, number][]) {
+      const prong = new THREE.Mesh(new THREE.ConeGeometry(0.055, ch, 4), gold);
+      prong.position.set(cx, cy, 0.1);
+      head.add(prong);
+    }
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), coreMat);
+    gem.position.set(0, 0.63, 0.3);
+    head.add(gem);
+    for (const side of [-1, 1]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.62, 5), dark);
+      horn.position.set(side * 0.4, 0.66, 0);
+      horn.rotation.z = -side * 0.85;
+      horn.rotation.x = -0.2;
+      head.add(horn);
+      const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), gold);
+      tip.position.set(side * 0.62, 0.88, -0.06);
+      head.add(tip);
+    }
+    body.add(head);
+
+    // Bras gauche : paume ouverte et orbe d'énergie.
+    const armL = new THREE.Group();
+    armL.position.set(-0.86, 2.42, 0);
+    armL.add(box(0.28, 0.64, 0.3, dark, -0.06, -0.36, 0));
+    const elbowL = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), gold);
+    elbowL.position.set(-0.08, -0.7, 0);
+    armL.add(elbowL);
+    const foreL = box(0.26, 0.62, 0.28, armor, -0.11, -1.02, 0.1);
+    foreL.rotation.x = -0.45;
+    armL.add(foreL);
+    armL.add(box(0.3, 0.26, 0.3, dark, -0.14, -1.26, 0.32));
+    for (const fx of [-0.09, 0, 0.09]) armL.add(box(0.055, 0.24, 0.08, armorHi, -0.14 + fx, -1.44, 0.42));
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), handMat);
+    orb.position.set(-0.14, -1.32, 0.52);
+    armL.add(orb);
+    body.add(armL);
+
+    // Bras droit et grande épée à runes.
+    const armR = new THREE.Group();
+    armR.position.set(0.86, 2.42, 0);
+    armR.add(box(0.28, 0.64, 0.3, dark, 0.06, -0.36, 0));
+    const elbowR = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), gold);
+    elbowR.position.set(0.08, -0.7, 0);
+    armR.add(elbowR);
+    armR.add(box(0.26, 0.64, 0.28, armor, 0.12, -1.02, 0.05));
+    armR.add(box(0.32, 0.26, 0.32, dark, 0.14, -1.36, 0.08));
+    armR.add(box(0.34, 0.07, 0.34, gold, 0.14, -1.24, 0.08));
+    const swordPivot = new THREE.Group();
+    swordPivot.position.set(0.14, -1.38, 0.1);
+    swordPivot.add(box(0.08, 0.34, 0.1, dark, 0, 0.04, 0));
+    swordPivot.add(box(0.62, 0.1, 0.18, gold, 0, -0.14, 0));
+    for (const sx of [-1, 1]) {
+      const quillon = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 4), gold);
+      quillon.position.set(sx * 0.36, -0.14, 0);
+      quillon.rotation.z = sx * Math.PI * 0.5;
+      swordPivot.add(quillon);
+    }
+    const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), gold);
+    pommel.position.set(0, 0.26, 0);
+    swordPivot.add(pommel);
+    swordPivot.add(box(0.12, 2.1, 0.22, bladeMat, 0, -1.26, 0));
+    swordPivot.add(box(0.035, 2.0, 0.24, new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 0.02, -1.22, 0));
+    const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.42, 4), bladeMat);
+    bladeTip.position.set(0, -2.52, 0);
+    bladeTip.rotation.x = Math.PI;
+    bladeTip.rotation.y = Math.PI / 4;
+    swordPivot.add(bladeTip);
+    armR.add(swordPivot);
+    body.add(armR);
+
+    // Ailes : trois plumes dorées par côté, articulées à l'épaule.
+    const makeFeather = (len: number, w: number, thick: number): THREE.Group => {
+      const fg = new THREE.Group();
+      fg.add(box(w, len, thick, armorHi, 0, len / 2 + 0.1, 0));
+      fg.add(box(w * 0.4, len * 0.92, thick + 0.02, armor, 0, len / 2 + 0.08, 0.005));
+      fg.add(box(w * 0.7, 0.2, thick + 0.04, gold, 0, len + 0.14, 0));
+      const tipCone = new THREE.Mesh(new THREE.ConeGeometry(w * 0.36, 0.34, 4), gold);
+      tipCone.position.set(0, len + 0.36, 0);
+      fg.add(tipCone);
+      return fg;
+    };
+    const wingsL: THREE.Group[] = [];
+    const wingsR: THREE.Group[] = [];
+    const featherSpecs: [number, number, number][] = [
+      [1.9, 0.34, 0.06],
+      [1.6, 0.3, 0.055],
+      [1.25, 0.26, 0.05],
+    ];
+    for (let i = 0; i < 3; i++) {
+      const spec = featherSpecs[i]!;
+      const wl = new THREE.Group();
+      wl.position.set(-0.34, 2.42, -0.38);
+      wl.add(makeFeather(spec[0], spec[1], spec[2]));
+      body.add(wl);
+      wingsL.push(wl);
+      const wr = new THREE.Group();
+      wr.position.set(0.34, 2.42, -0.38);
+      wr.add(makeFeather(spec[0], spec[1], spec[2]));
+      body.add(wr);
+      wingsR.push(wr);
+    }
+
+    // Auréole : deux anneaux et six éclats, tourne autour de son axe.
+    const halo = new THREE.Group();
+    halo.position.set(0, 3.72, -0.24);
+    halo.rotation.x = Math.PI / 2 - 0.24;
+    halo.add(new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.035, 6, 30), haloMat));
+    halo.add(new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.022, 6, 24), haloMat));
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), haloMat);
+      shard.position.set(Math.cos(a) * 0.86, Math.sin(a) * 0.86, (i % 2 === 0 ? 1 : -1) * 0.08);
+      shard.scale.set(1, 1.8, 0.6);
+      halo.add(shard);
+    }
+    body.add(halo);
+
     // Lumière portée : le boss reste lisible dans la pénombre de l'arène.
-    const aura = new THREE.PointLight(0xffd28a, 26, 16, 1.4);
-    aura.position.set(0, 2.2, 0);
-    group.add(aura);
+    const aura = new THREE.PointLight(0xffd28a, 32, 18, 1.4);
+    aura.position.set(0, 2.3, 0.4);
+    body.add(aura);
+
+    this.bossParts = {
+      body,
+      head,
+      armR,
+      armL,
+      swordPivot,
+      wingsL,
+      wingsR,
+      halo,
+      haloMat,
+      eyeMat,
+      bladeMat,
+      coreMat,
+      handMat,
+      aura,
+      cape,
+    };
+    group.scale.setScalar(1.3);
     group.position.set(0, 0, -112);
     return group;
   }
 
-  private updateBossVisual(dt: number): void {
-    const boss = this.getBoss();
-    if (!this.bossMesh) return;
+  // Boss voxel (archétypes 1 à 6) : le rig articulé est animé par bosses.ts ;
+  // ici on gère la pose racine (position, orientation, échelle) et la mort.
+  private updateCustomBossVisual(rig: BossRig, dt: number): void {
+    const mesh = rig.group;
+    const boss = this.list.find((e) => e.boss) ?? null;
     if (!boss) {
-      this.bossMesh.visible = false;
+      mesh.visible = false;
       return;
     }
-    this.bossMesh.visible = true;
-    this.bossMesh.position.set(boss.pos.x, boss.pos.y + boss.bobY, boss.pos.z);
-    this.bossMesh.rotation.y = boss.yaw + Math.PI;
     const t = performance.now() / 1000;
-    if (this.bossHalo) {
-      this.bossHalo.rotation.z += dt * (boss.phase === 2 ? 4 : 1.4);
-      (this.bossHalo.material as THREE.MeshBasicMaterial).color.setHex(boss.phase === 2 ? 0xff4030 : 0xffe9a0);
+    const phase2 = boss.phase === 2 || boss.hp <= boss.maxHp * 0.5;
+
+    if (!boss.alive) {
+      if (this.bossDeathT < 0) this.bossDeathT = 0;
+      this.bossDeathT += dt;
+      const k = clamp(this.bossDeathT / 1.9, 0, 1);
+      mesh.visible = k < 1;
+      mesh.position.set(boss.pos.x, boss.pos.y + boss.bobY - k * k * 1.7, boss.pos.z);
+      mesh.rotation.set(0, boss.yaw + k * k * 8, k * 1.1);
+      mesh.scale.setScalar(rig.scale * (1 - k * 0.55));
+      animateBossRig(rig, {
+        t,
+        dt,
+        phase2: true,
+        entrance: false,
+        windup: false,
+        attack: false,
+        stateTime: 0,
+        hit: false,
+        parry: false,
+        dead: true,
+        deathT: this.bossDeathT,
+      });
+      return;
     }
-    for (let i = 0; i < this.bossWings.length; i++) {
-      const w = this.bossWings[i];
-      if (w) w.rotation.z = (i === 0 ? 1 : -1) * (0.35 + Math.sin(t * 3) * 0.12);
-    }
-    if (this.bossSword) {
-      const mat = this.bossSword.material as THREE.MeshBasicMaterial;
-      mat.color.setHex(boss.parryWindow ? 0xffffff : boss.phase === 2 ? 0xff3020 : 0xffe9a0);
-    }
-    if (boss.alive && boss.hp < boss.maxHp * 0.5) {
-      this.bossMesh.position.y += Math.sin(t * 9) * 0.02;
+
+    this.bossDeathT = -1;
+    mesh.visible = true;
+    mesh.position.set(boss.pos.x, boss.pos.y + boss.bobY, boss.pos.z);
+    mesh.rotation.set(0, boss.yaw, 0);
+    mesh.scale.setScalar(rig.scale);
+    animateBossRig(rig, {
+      t,
+      dt,
+      phase2,
+      entrance: boss.state === 'entrance',
+      windup: boss.state === 'windup',
+      attack: boss.state === 'attack',
+      stateTime: boss.stateTime,
+      hit: boss.hitFlash > 0,
+      parry: boss.parryWindow,
+      dead: false,
+      deathT: 0,
+    });
+
+    // Braises / éclats en phase 2.
+    this.bossSparkTimer -= dt;
+    if (phase2 && boss.state !== 'entrance' && this.bossSparkTimer <= 0) {
+      this.bossSparkTimer = 0.16;
+      const def = BOSS_DEFS[rig.kind];
+      this.fx.sparks(
+        new THREE.Vector3(
+          boss.pos.x + rand(-1.2, 1.2),
+          boss.pos.y + def.sparkY + rand(0, 1.2),
+          boss.pos.z + rand(-1.2, 1.2),
+        ),
+        new THREE.Vector3(0, 1, 0),
+        2,
+        def.sparkColor,
+      );
     }
   }
 
-  clear(): void {
-    for (const enemy of this.list) {
-      this.removeEnemySprite(enemy);
-      if (enemy.slot >= 0 && enemy.type !== 'boss') this.visuals[enemy.type].release(enemy.slot);
+  // Animations procédurales de Gabriel : entrée, vol, charge d'épée, tranche,
+  // phase 2 enragée et dislocation à la mort.
+  private updateBossVisual(dt: number): void {
+    if (this.customRig) {
+      this.updateCustomBossVisual(this.customRig, dt);
+      return;
     }
-    this.list.length = 0;
-    for (let i = 0; i < this.projectiles.length; i++) {
-      const p = this.projectiles[i]!;
-      p.active = false;
-      p.pos.set(0, -999, 0);
-      this.projMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+    const mesh = this.bossMesh;
+    const parts = this.bossParts;
+    if (!mesh || !parts) return;
+    const boss = this.list.find((e) => e.boss) ?? null;
+    if (!boss) {
+      mesh.visible = false;
+      return;
     }
-    this.projMesh.instanceMatrix.needsUpdate = true;
+    const t = performance.now() / 1000;
+
+    if (!boss.alive) {
+      // Mort : le corps se tord, s'enfonce et rétrécit jusqu'à disparaître.
+      if (this.bossDeathT < 0) this.bossDeathT = 0;
+      this.bossDeathT += dt;
+      const k = clamp(this.bossDeathT / 1.9, 0, 1);
+      mesh.visible = k < 1;
+      mesh.position.set(boss.pos.x, boss.pos.y + boss.bobY - k * k * 1.7, boss.pos.z);
+      mesh.rotation.y = boss.yaw + Math.PI + k * k * 8;
+      mesh.rotation.z = k * 1.1;
+      mesh.scale.setScalar(1.3 * (1 - k * 0.55));
+      parts.haloMat.color.setHex(k < 0.5 ? 0xffffff : 0xff3a22);
+      parts.eyeMat.color.setHex(0xffffff);
+      parts.bladeMat.color.setHex(0xffffff);
+      parts.aura.intensity = 70 * (1 - k) + Math.sin(k * 60) * 25 * (1 - k);
+      for (let i = 0; i < 3; i++) {
+        const l = parts.wingsL[i];
+        const r = parts.wingsR[i];
+        if (l) l.rotation.z = 0.9 + i * 0.45 + k * 1.6 + Math.sin(t * 22 + i) * 0.1;
+        if (r) r.rotation.z = -(0.9 + i * 0.45 + k * 1.6 + Math.sin(t * 22 + i) * 0.1);
+      }
+      return;
+    }
+
+    this.bossDeathT = -1;
+    mesh.visible = true;
+    mesh.position.set(boss.pos.x, boss.pos.y + boss.bobY, boss.pos.z);
+    mesh.rotation.y = boss.yaw + Math.PI;
+    mesh.rotation.z = 0;
+    mesh.scale.setScalar(1.3);
+
+    const phase2 = boss.phase === 2 || boss.hp <= boss.maxHp * 0.5;
+    const entrance = boss.state === 'entrance';
+    const windup = boss.state === 'windup';
+    const attack = boss.state === 'attack';
+    const st = boss.stateTime;
+    const hit = boss.hitFlash > 0;
+    const attackK = attack ? clamp(st / 0.22, 0, 1) : 0;
+
+    // Corps : flottement, inclinaison, secousse quand touché.
+    parts.body.position.y = Math.sin(t * 2.2) * 0.05;
+    parts.body.position.x = hit ? Math.sin(t * 80) * 0.06 : 0;
+    parts.body.rotation.x =
+      (entrance ? Math.sin(clamp(st / 3.2, 0, 1) * Math.PI) * 0.2 : 0) +
+      (windup ? -0.22 : attack ? 0.4 : 0.04 + Math.sin(t * 1.7) * 0.02);
+    parts.body.rotation.z = Math.sin(t * 1.3) * 0.03 + (attack ? -0.12 * attackK : 0);
+    parts.body.rotation.y = attack ? Math.sin(attackK * Math.PI) * 0.5 : windup ? -0.25 : 0;
+
+    // Tête : regarde autour, se penche sur la charge.
+    parts.head.rotation.x = windup ? 0.24 : attack ? -0.18 : Math.sin(t * 1.9) * 0.04;
+    parts.head.rotation.y = entrance ? Math.sin(t * 2.4) * 0.25 : Math.sin(t * 0.9) * 0.12;
+
+    // Ailes : battement ample, déployées à l'entrée et en phase 2, repliées en attaque.
+    const flapSpeed = phase2 ? 7.6 : entrance ? 5.4 : 3.2;
+    const spread = entrance ? 1.22 : phase2 ? 1.12 : windup ? 1.34 : attack ? 0.7 : 1;
+    for (let i = 0; i < 3; i++) {
+      const base = [0.98, 0.46, 0.02][i] ?? 0.46;
+      const wave = Math.sin(t * flapSpeed + i * 0.55) * (phase2 ? 0.2 : 0.13);
+      const angle = (base + wave) * spread - (attack ? attackK * 0.3 : 0);
+      const l = parts.wingsL[i];
+      const r = parts.wingsR[i];
+      if (l) l.rotation.z = angle;
+      if (r) r.rotation.z = -angle;
+    }
+
+    // Bras et épée : levée à l'entrée et en charge, grand fauchage en attaque.
+    const armTarget = entrance ? -2.55 : windup ? -2.35 : attack ? 0.95 : 0.12 + Math.sin(t * 1.6) * 0.05;
+    parts.armR.rotation.x = damp(parts.armR.rotation.x, armTarget, entrance ? 9 : 18, dt);
+    parts.armR.rotation.z = 0.26 + Math.sin(t * 1.4) * 0.04;
+    const swordTarget = entrance ? -0.35 : windup ? -0.55 + Math.sin(t * 26) * 0.03 : attack ? 0.25 : 0.1;
+    parts.swordPivot.rotation.x = damp(parts.swordPivot.rotation.x, swordTarget, 16, dt);
+    parts.swordPivot.rotation.z = damp(parts.swordPivot.rotation.z, windup ? 0.3 : attack ? -0.2 : -0.08, 14, dt);
+    parts.armL.rotation.x = damp(parts.armL.rotation.x, entrance ? -1.05 : windup ? -0.75 : phase2 ? -0.5 : -0.25, 10, dt);
+    parts.armL.rotation.z = -0.34 - Math.sin(t * 1.8) * 0.06;
+
+    // Cape : flotte et claque pendant la ruée.
+    parts.cape.rotation.x = 0.12 + Math.sin(t * 2.6) * 0.07 + attackK * 0.45;
+    parts.cape.rotation.z = Math.sin(t * 1.9) * 0.05;
+
+    // Auréole et lumières : or calmement tourné, rouge incandescent en phase 2.
+    parts.halo.rotation.z += dt * (phase2 ? 4.2 : entrance ? 6 : 1.6);
+    const haloHex = boss.parryWindow || hit ? 0xffffff : phase2 ? 0xff3a22 : 0xffe9a0;
+    parts.haloMat.color.setHex(haloHex);
+    parts.eyeMat.color.setHex(haloHex);
+    parts.bladeMat.color.setHex(haloHex);
+    parts.coreMat.color.setHex(phase2 ? 0xff5a2a : 0xffd05a);
+    parts.handMat.color.setHex(phase2 ? 0xff3018 : 0xff8a3a);
+    parts.aura.color.setHex(phase2 ? 0xff4a24 : 0xffd28a);
+    parts.aura.intensity = (entrance ? 48 : 32) + Math.sin(t * (phase2 ? 9 : 5)) * 7;
+
+    // Braises en phase 2.
+    this.bossSparkTimer -= dt;
+    if (phase2 && !entrance && this.bossSparkTimer <= 0) {
+      this.bossSparkTimer = 0.16;
+      this.fx.sparks(
+        new THREE.Vector3(boss.pos.x + rand(-1.3, 1.3), boss.pos.y + 1.4 + rand(0, 1.6), boss.pos.z + rand(-1.3, 1.3)),
+        new THREE.Vector3(0, 1, 0),
+        2,
+        0xff5a2a,
+      );
+    }
+  }
+
+  // Libère le boss courant (Gabriel ou rig voxel) et sa lumière d'appoint.
+  private disposeBoss(): void {
     if (this.bossMesh) {
       this.scene.remove(this.bossMesh);
       this.bossMesh.traverse((obj) => {
@@ -1872,10 +2172,29 @@ export class EnemyManager {
         }
       });
       this.bossMesh = null;
-      this.bossSword = null;
-      this.bossHalo = null;
-      this.bossWings = [];
+      this.bossParts = null;
     }
+    if (this.customRig) {
+      this.scene.remove(this.customRig.group);
+      disposeBossRig(this.customRig);
+      this.customRig = null;
+    }
+    this.bossDeathT = -1;
+  }
+
+  clear(): void {
+    for (const enemy of this.list) {
+      if (enemy.slot >= 0 && !enemy.boss) this.visuals[enemy.type as EnemyModelType].release(enemy.slot);
+    }
+    this.list.length = 0;
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i]!;
+      p.active = false;
+      p.pos.set(0, -999, 0);
+      this.projMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+    }
+    this.projMesh.instanceMatrix.needsUpdate = true;
+    this.disposeBoss();
     if (this.laser) {
       this.scene.remove(this.laser.mesh);
       this.laser.mesh.geometry.dispose();
@@ -1886,8 +2205,7 @@ export class EnemyManager {
 
   dispose(): void {
     this.clear();
-    clearEnemySpriteTextures();
-    for (const type of Object.keys(this.visuals) as EnemyType[]) {
+    for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].dispose(this.scene);
     }
     this.scene.remove(this.projMesh);
