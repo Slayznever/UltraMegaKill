@@ -68,6 +68,10 @@ export interface HudState {
   frenzyMax: number;
   /** Nouveau Jeu + actif : étiquette dédiée dans le HUD. */
   ngPlus?: boolean;
+  /** Texte de l'étiquette Nouveau Jeu + (multiplicateur de score). */
+  ngLabel?: string;
+  /** Bandeau du Boss Rush (boss en cours, palier, score), vide hors Rush. */
+  rush?: string;
 }
 
 export interface EndData {
@@ -96,6 +100,14 @@ export interface EndData {
   gold?: boolean;
   /** Partie jouée en Nouveau Jeu + : préfixe et couleur du carton. */
   ngPlus?: boolean;
+  /** Fin d'un run de Boss Rush : écran dédié (orange) et statistiques sur mesure. */
+  rush?: boolean;
+  /** Statistiques sur mesure affichées à la place de la grille habituelle. */
+  stats?: { label: string; value: string }[];
+  /** Libellé du bouton REJOUER (par défaut « REJOUER »). */
+  replayLabel?: string;
+  /** Formule du rang affichée sous la note (par défaut « MOYENNE DES NOTES → RANG FINAL »). */
+  calcNote?: string;
 }
 
 export interface PauseCallbacks {
@@ -146,6 +158,7 @@ export class Hud {
   private secretsWrap!: HTMLElement;
   private frenzyBar!: HTMLElement;
   private ngEl!: HTMLElement;
+  private rushEl!: HTMLElement;
   private frenzyShown = false;
   private bossSpecialT = 0;
   private career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number } | null = null;
@@ -199,6 +212,7 @@ export class Hud {
         <div>KILLS <b data-kills>0</b><span data-secrets-wrap> · SECRETS <b data-secrets>0/0</b></span></div>
         <div>MORTS <b data-deaths>0</b> · POINTS <b data-points>0</b></div>
         <div class="hud-ng" data-ng>◆ NOUVEAU JEU +</div>
+        <div class="hud-rush" data-rush></div>
       </div>
       <div class="hud-objective" data-objective></div>
       <div class="hud-frenzy-vignette" data-frenzy-vignette></div>
@@ -312,6 +326,7 @@ export class Hud {
     this.secretsWrap = this.root.querySelector('[data-secrets-wrap]') as HTMLElement;
     this.frenzyBar = this.root.querySelector('[data-frenzy-bar]') as HTMLElement;
     this.ngEl = this.root.querySelector('[data-ng]') as HTMLElement;
+    this.rushEl = this.root.querySelector('[data-rush]') as HTMLElement;
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
@@ -761,12 +776,13 @@ export class Hud {
     this.endEl.classList.toggle('final', Boolean(data.final));
     this.endEl.classList.toggle('gold', Boolean(data.gold));
     this.endEl.classList.toggle('ngplus', Boolean(data.ngPlus));
+    this.endEl.classList.toggle('rush', Boolean(data.rush));
     const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
     if (data.next) buttons.push('<button class="btn btn-primary" data-end-act="next">NIVEAU SUIVANT →</button>');
     if (data.replay !== false) {
-      buttons.push(`<button class="btn${data.next ? '' : ' btn-primary'}" data-end-act="replay">REJOUER</button>`);
+      buttons.push(`<button class="btn${data.next ? '' : ' btn-primary'}" data-end-act="replay">${data.replayLabel ?? 'REJOUER'}</button>`);
     }
     if (data.menu) buttons.push('<button class="btn btn-ghost" data-end-act="menu">MENU DES NIVEAUX</button>');
     if (data.lore) buttons.push('<button class="btn btn-ghost" data-end-act="lore">VOIR LE LORE</button>');
@@ -776,19 +792,23 @@ export class Hud {
         ${data.gold ? '<div class="end-gold"><span>★</span> CHASSEUR D’OR — TOUS LES CRÂNES D’OR SONT RÉUNIS <span>★</span></div>' : ''}
         <h2 class="end-title">${title}</h2>
         <div class="end-grade">
-          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : '#fff'}">${data.grade}</div>
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.rush ? '#ffb060' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
             ${data.breakdown.map((b) => `${b}<br>`).join('')}
-            ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : 'MOYENNE DES NOTES → RANG FINAL'}
+            ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : (data.calcNote ?? 'MOYENNE DES NOTES → RANG FINAL')}
           </div>
         </div>
         <div class="end-grid">
-          <div class="end-stat"><span>TEMPS</span><b>${fmtTime(data.time)}</b></div>
+          ${
+            data.stats
+              ? data.stats.map((s) => `<div class="end-stat"><span>${s.label}</span><b>${s.value}</b></div>`).join('')
+              : `<div class="end-stat"><span>TEMPS</span><b>${fmtTime(data.time)}</b></div>
           <div class="end-stat"><span>KILLS</span><b>${data.kills}<em> / ${data.killsTotal}</em></b></div>
           <div class="end-stat"><span>STYLE MAX</span><b>${data.maxRank}</b></div>
           ${data.secretsTotal > 0 ? `<div class="end-stat"><span>SECRETS</span><b>${data.secrets}<em>/ ${data.secretsTotal}</em></b></div>` : ''}
           <div class="end-stat"><span>MORTS</span><b>${data.deaths}</b></div>
-          <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>
+          <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>`
+          }
         </div>
         <div class="menu-actions">${buttons.join('')}</div>
         <p class="menu-note">${data.note ?? 'Le rang récompense la vitesse et l’enchaînement : recommence pour viser le P.'}</p>
@@ -805,7 +825,7 @@ export class Hud {
     this.frenzyShown = false;
     this.bossSpecialT = 0;
     this.bossBar.classList.remove('special');
-    this.endEl.classList.remove('final', 'gold', 'ngplus');
+    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
@@ -940,6 +960,11 @@ export class Hud {
     }
     if (frenzyOn) this.frenzyBar.style.width = `${Math.min(100, (state.frenzy / Math.max(1, state.frenzyMax)) * 100)}%`;
     this.ngEl.classList.toggle('show', Boolean(state.ngPlus));
+    if (state.ngLabel && this.ngEl.textContent !== state.ngLabel) this.ngEl.textContent = state.ngLabel;
+    const rushText = state.rush ?? '';
+    const rushOn = rushText.length > 0;
+    this.rushEl.classList.toggle('show', rushOn);
+    if (rushOn && this.rushEl.textContent !== rushText) this.rushEl.textContent = rushText;
     if (this.bossSpecialT > 0) {
       this.bossSpecialT -= dt;
       if (this.bossSpecialT <= 0) this.bossBar.classList.remove('special');

@@ -41,10 +41,16 @@ import {
   loadProgress,
   loadNgPlus,
   saveNgPlus,
+  loadNgProgress,
+  saveNgProgress,
+  loadRushBest,
+  saveProgress,
+  saveRushBest,
   movementKeyLabel,
   recordProgress,
   saveSettings,
   type ProgressMap,
+  type RushBest,
   type Settings,
   resetSettings,
 } from './settings';
@@ -177,6 +183,20 @@ function avgLetter(avg: number): string {
   return 'D';
 }
 
+// Rangs du Boss Rush : barème par paliers de score (pas une moyenne de notes).
+const RUSH_GRADES: [string, number][] = [
+  ['P', 60000],
+  ['S', 30000],
+  ['A', 14000],
+  ['B', 5000],
+];
+const RUSH_GRADE_NOTE = 'RANG DU RUN — C &lt; 5 000 · B ≥ 5 000 · A ≥ 14 000 · S ≥ 30 000 · P ≥ 60 000 PTS';
+
+function rushGrade(score: number): string {
+  for (const [letter, min] of RUSH_GRADES) if (score >= min) return letter;
+  return 'C';
+}
+
 export class Game {
   private container: HTMLElement;
   private opts: GameOptions;
@@ -247,6 +267,12 @@ export class Game {
   private readyChapter = 0;
   private progress: ProgressMap = loadProgress();
   private ngPlus = loadNgPlus();
+  /** Records du Nouveau Jeu + (séparés des records normaux). */
+  private ngProgress: ProgressMap = loadNgProgress();
+  /** Meilleur score du Boss Rush. */
+  private rushBest: RushBest = loadRushBest();
+  /** État du Boss Rush en cours (mode après la fin). */
+  private rush = { active: false, index: 0, tier: 1, bosses: 0, between: -1, ending: false, startBest: 0 };
   private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number; secret: boolean } | null = null;
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
@@ -327,7 +353,10 @@ export class Game {
 
     this.hud = new Hud(container, this.camera, this.settings);
     this.hud.endReplay = (): void => {
-      if (this.state === 'end') this.begin(this.currentLevel);
+      if (this.state !== 'end') return;
+      // Fin d'un run de Boss Rush : on relance un run neuf ; sinon on rejoue le niveau.
+      if (this.rush.active) this.beginRush();
+      else this.begin(this.currentLevel);
     };
     this.hud.endNext = (): void => {
       if (this.state === 'end' && this.currentLevel + 1 < LEVEL_COUNT) this.begin(this.currentLevel + 1);
@@ -408,11 +437,12 @@ export class Game {
     };
 
     this.level = new Level(this.scene, this.world, this.textures, this.fx, {
-      onQuote: () => this.onQuote(),
-      onRoom1: () => this.onRoom1(),
-      onRoom2: () => this.onRoom2(),
-      onArena: () => this.startArena(),
-      onBoss: (level) => this.startBoss(level),
+      // En Boss Rush, l'arène du Prélude est réutilisée : aucun déclencheur de niveau ne doit s'armer.
+      onQuote: () => { if (!this.rush.active) this.onQuote(); },
+      onRoom1: () => { if (!this.rush.active) this.onRoom1(); },
+      onRoom2: () => { if (!this.rush.active) this.onRoom2(); },
+      onArena: () => { if (!this.rush.active) this.startArena(); },
+      onBoss: (level) => { if (!this.rush.active) this.startBoss(level); },
       onCheckpoint: (index, pos, yaw) => this.onCheckpoint(index, pos, yaw),
       onSecret: () => this.onSecret(),
       onCollectible: (level) => this.onCollectible(level),
@@ -433,10 +463,23 @@ export class Game {
       onToggleStats: () => this.toggleStats(),
       onFullscreen: () => this.toggleFullscreen(),
       onResetSave: () => {
+        // Un reset demandé pendant un run de Boss Rush abandonne le run et revient au menu :
+        // sinon le joueur resterait dans l'arène avec un boss orphelin qui écrirait un record.
+        const wasRush = this.rush.active;
         this.progress = {};
+        this.ngProgress = {};
         this.ngPlus = false;
         saveNgPlus(false);
+        this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0 };
+        this.rush.active = false;
+        this.rush.between = -1;
+        this.rush.ending = false;
         this.enemies.setNgPlus(false);
+        this.enemies.setRushTier(1);
+        if (wasRush) {
+          this.returnToReady();
+          return;
+        }
         this.updateCareer();
         this.renderReady();
       },
@@ -474,21 +517,27 @@ export class Game {
     const ch = CHAPTERS[this.readyChapter] ?? CHAPTERS[0]!;
     const levels = LEVELS.filter((l) => l.chapter === ch.id);
     const moveKeys = movementKeyLabel(this.settings.bindings, this.settings.layout);
-    const progress = this.progress;
-    const clearedTotal = LEVELS.filter((l) => progress[String(l.index)]).length;
+    // En Nouveau Jeu +, le menu affiche les records NG+ (les records normaux restent dans les infobulles).
+    const ngOn = this.ngActive();
+    const progress = ngOn ? this.ngProgress : this.progress;
+    const clearedTotal = LEVELS.filter((l) => this.progress[String(l.index)]).length;
     const chapterDone = (id: number): number => LEVELS.filter((l) => l.chapter === id && progress[String(l.index)]).length;
     const secretsFound = this.secretsFound();
     const secretTotal = this.secretLevelCount();
     const allSecrets = this.goldenHunter();
     const ngUnlocked = clearedTotal >= LEVEL_COUNT;
-    const ngOn = this.ngActive();
-    const ngHint = `ENNEMIS ×${mulTxt(NG_PLUS.hp)} PV · DÉGÂTS ×${mulTxt(NG_PLUS.damage)} · PLUS RAPIDES · BOSS ×${mulTxt(1 / NG_PLUS.bossRate)} CADENCE — CRÂNES ET RECORDS CONSERVÉS`;
+    const ngDone = this.ngClearedCount();
+    const ngMaster = ngDone >= LEVEL_COUNT;
+    const ngTitle = this.ngTitleFor(ngDone);
+    const ngHint = `${ngTitle ? `TITRE : ${ngTitle} · ` : ''}RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · ENNEMIS ×${mulTxt(NG_PLUS.hp)} PV · DÉGÂTS ×${mulTxt(NG_PLUS.damage)} · BOSS ×${mulTxt(1 / NG_PLUS.bossRate)} CADENCE · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE`;
+    const rushBestTxt = this.rushBest.score > 0 ? `${this.rushBest.score} PTS · ${this.rushBest.bosses} BOSS · PALIER ${this.rushBest.tier}` : 'AUCUN RUN';
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu${allSecrets ? ' gold' : ''}${ngOn ? ' ngplus' : ''}">
-        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS · ${secretsFound}/${this.secretLevelCount()} SECRETS</p>
+        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
         <h2>BLOOD IS FUEL</h2>
         ${allSecrets ? `<div class="gold-badge"><span>★</span> CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR TROUVÉS <span>★</span></div>` : ''}
-        ${ngOn ? '<div class="ng-badge">◆ NOUVEAU JEU + — ENNEMIS ET BOSS RENFORCÉS</div>' : ''}
+        ${ngOn ? `<div class="ng-badge${ngMaster ? ' master' : ''}">◆ NOUVEAU JEU + — ${ngMaster ? 'MAÎTRE DE L’ABÎME +' : ngTitle || 'TITRE À CONQUÉRIR'} · RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE</div>` : ''}
+        ${ngUnlocked && ngTitle && !ngOn ? `<div class="ng-badge"><span>◆</span> TITRE NOUVEAU JEU + : ${ngTitle}</div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map(
@@ -500,12 +549,15 @@ export class Game {
           ${levels
             .map((l) => {
               const rec = progress[String(l.index)];
+              const normalRec = this.progress[String(l.index)];
+              const ngRec = this.ngProgress[String(l.index)];
+              const recTxt = (r: typeof rec, name: string): string =>
+                r
+                  ? `${name} : ${r.grade} · ${fmtTime(r.time)} · ${r.clears} partie${r.clears > 1 ? 's' : ''}${r.secret ? ' · crâne d’or trouvé' : ''}`
+                  : `${name} : jamais terminé`;
               const layoutName = roomLayoutLabel(l.index);
-              const bestTxt = rec
-                ? `Meilleur : ${rec.grade} · ${fmtTime(rec.time)} · ${rec.clears} partie${rec.clears > 1 ? 's' : ''}${rec.secret ? ' · crâne d’or trouvé' : ''}`
-                : 'Jamais terminé';
-              const titleAttr = ` title="${bestTxt}${layoutName ? ` · Salle : ${layoutName}` : ''}${ngOn ? ' · Nouveau Jeu +' : ''}"`;
-              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
+              const titleAttr = ` title="${recTxt(normalRec, 'Normal')} · ${recTxt(ngRec, 'NG+')}${layoutName ? ` · Salle : ${layoutName}` : ''}"`;
+              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}${ngOn && rec ? ' ng-rec' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${ngOn ? '<span class="lv-ng">NG+</span>' : ''}${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
             })
             .join('')}
         </div>
@@ -515,6 +567,11 @@ export class Game {
           <span class="arm-pick-label">NOUVEAU JEU +</span>
           <button class="arm-chip ng-chip${ngOn ? ' active' : ''}" data-ready-ng>${ngOn ? '★ ACTIVÉ' : 'DÉSACTIVÉ'}</button>
           <span class="arm-pick-hint">${ngHint}</span>
+        </div>
+        <div class="arm-pick rush-pick">
+          <span class="arm-pick-label">APRÈS LA FIN</span>
+          <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · BOSS À LA SUITE, PALIER TOUTES LES 3 VICTOIRES, ANNEAUX DOUBLE COURONNE AU PALIER 5${ngOn ? ' · NG+ APPLIQUÉ' : ''}</span>
         </div>`
             : ''
         }
@@ -552,7 +609,8 @@ export class Game {
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
           Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les 37 crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
-          Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>. Les 40 niveaux terminés débloquent le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés).<br>
+          Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
+          Les 40 niveaux terminés débloquent le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titre de l’Abîme + et records NG+ séparés) et le <b style="color:#ffb060">BOSS RUSH</b> : un enchaînement sans fin de boss avec paliers de difficulté et score enregistré.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -581,8 +639,14 @@ export class Game {
         saveNgPlus(this.ngPlus);
         this.enemies.setNgPlus(this.ngActive());
         this.audio.play('goldSeal', { volume: 0.8, pitch: this.ngPlus ? 0.9 : 0.6 });
-        this.hud.toast(this.ngPlus ? 'NOUVEAU JEU + ACTIVÉ — ENNEMIS ET BOSS RENFORCÉS' : 'NOUVEAU JEU + DÉSACTIVÉ', 2.5);
+        this.hud.toast(this.ngPlus ? 'NOUVEAU JEU + ACTIVÉ — SCORE ×1,25 · ANNEAUX DOUBLE COURONNE' : 'NOUVEAU JEU + DÉSACTIVÉ', 2.5);
         this.renderReady();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-rush]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.beginRush();
       });
     });
   }
@@ -721,30 +785,14 @@ export class Game {
     this.raf = requestAnimationFrame(loop);
   }
 
-  private begin(level = 0): void {
-    if (this.state !== 'ready' && this.state !== 'end') return;
-    const info = LEVELS[level] ?? LEVELS[0]!;
+  // Remise à zéro commune à un niveau et à un run de Boss Rush : compte, style, boss, HUD, audio.
+  private resetRunCommon(): void {
     this.cancelCinematic();
-    this.currentLevel = level;
-    this.readyChapter = info.chapter;
-    this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
-    this.audio.init();
-    this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
-    this.audio.startMusic();
-    this.audio.setIntensity(0);
     this.readyLayer.style.display = 'none';
     this.state = 'playing';
     this.input.requestLock();
-
-    // Repartir proprement pour le niveau choisi.
     this.enemies.clear();
     this.weapons.reset();
-    this.level.setActiveLevel(level);
-    this.player.reset(info.start.clone(), info.yaw);
-    this.checkpointPos.copy(info.start);
-    this.checkpointYaw = info.yaw;
-    this.checkpointIndex = 0;
-    this.elapsed = 0;
     this.travelTime = 0;
     this.statsTimer = 0;
     this.deaths = 0;
@@ -753,7 +801,6 @@ export class Game {
     this.secrets = 0;
     this.secretThisRun = false;
     this.frenzyTimer = 0;
-    this.nextFrenzyAt = 18 + Math.random() * 10;
     this.points = 0;
     this.style.reset();
     this.bossDefeated = false;
@@ -765,6 +812,7 @@ export class Game {
     this.endTimer = -1;
     this.endShown = false;
     this.levelCompleteTimer = -1;
+    this.pendingComplete = null;
     this.lastKillAt = -99;
     this.multiKillCount = 0;
     this.bloodStyleTimer = 0;
@@ -772,13 +820,37 @@ export class Game {
     this.deathRoll = 0;
     this.hitstop = 0;
     this.wheelOpen = false;
-    this.pendingComplete = null;
     this.hud.showWheel(false, this.weapons.family);
     this.hud.hideEnd();
     this.hud.hideDeath();
     this.hud.setPaused(false);
+  }
+
+  private begin(level = 0): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    const info = LEVELS[level] ?? LEVELS[0]!;
+    // Un niveau normal coupe toujours le Boss Rush.
+    this.rush.active = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.currentLevel = level;
+    this.readyChapter = info.chapter;
+    this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
+    this.audio.init();
+    this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
+    this.audio.startMusic();
+    this.audio.setIntensity(0);
+    this.level.setActiveLevel(level);
+    this.player.reset(info.start.clone(), info.yaw);
+    this.checkpointPos.copy(info.start);
+    this.checkpointYaw = info.yaw;
+    this.checkpointIndex = 0;
+    this.elapsed = 0;
+    this.nextFrenzyAt = 18 + Math.random() * 10;
     this.objective = info.objective;
+    this.resetRunCommon();
     this.enemies.setNgPlus(this.ngActive());
+    this.enemies.setRushTier(1);
     this.spawnList(spawnsForLevel(level));
     // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
@@ -896,6 +968,7 @@ export class Game {
   }
 
   private onCheckpoint(index: number, pos: THREE.Vector3, yaw: number): void {
+    if (this.rush.active) return;
     this.checkpointPos.copy(pos);
     this.checkpointYaw = yaw;
     this.checkpointIndex = index;
@@ -905,9 +978,10 @@ export class Game {
   }
 
   private onSecret(): void {
+    if (this.rush.active) return;
     this.secrets++;
     this.secretThisRun = true;
-    this.points += 500;
+    this.awardPoints(500);
     this.style.add(80);
     this.hud.toast('SECRET TROUVÉ — REGISTRE DE LA MINE', 3);
     this.hud.quote(['REGISTRE 09 : « ELLE BOIT, ET ELLE CHANTE. »', '', 'OBJET DE LORE RÉCUPÉRÉ'], 4);
@@ -921,10 +995,11 @@ export class Game {
 
   // Crâne d'or ramassé sur la plateforme secrète d'une zone procédurale.
   private onCollectible(level: number): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     this.secrets++;
     this.secretThisRun = true;
-    this.points += 1000;
+    this.awardPoints(1000);
     this.style.add(90);
     this.hud.toast('CRÂNE D’OR — SECRET TROUVÉ (+1000)', 3);
     this.audio.play('pickup', { volume: 1, pitch: 1.2 });
@@ -932,7 +1007,8 @@ export class Game {
     this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z), 3.2);
     // 37e crâne : la chasse est complète (confirmation aussi à l’écran de fin et au menu).
     const total = this.secretLevelCount();
-    if (!this.progress[String(level)]?.secret && this.goldenHunter(1)) {
+    const alreadySecret = Boolean(this.progress[String(level)]?.secret || this.ngProgress[String(level)]?.secret);
+    if (!alreadySecret && this.goldenHunter(1)) {
       this.hud.toast(`CHASSEUR D’OR — ${total}/${total} CRÂNES D’OR TROUVÉS !`, 4);
       this.audio.play('goldFanfare', { volume: 1 });
       this.style.add(120);
@@ -941,6 +1017,7 @@ export class Game {
 
   // Indice affiché une fois quand le joueur approche d'un crâne verrouillé.
   private onSecretHint(level: number, kind: SecretKind): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     const text =
       kind === 'cage'
@@ -954,6 +1031,7 @@ export class Game {
   }
 
   private onSecretSeal(level: number, hits: number, total: number, kind: 'seal' | 'crate'): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     this.hud.toast(`${kind === 'crate' ? 'CAISSE DORÉE' : 'SCEAU DORÉ'} ${hits}/${total}`, 1.8);
     this.audio.play('goldSeal', { volume: 0.9 });
@@ -961,6 +1039,7 @@ export class Game {
   }
 
   private onSecretUnlocked(level: number, kind: SecretKind): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     this.hud.toast(kind === 'cage' ? 'CAGE DORÉE OUVERTE — LE CRÂNE EST À TOI' : 'CAISSE DORÉE BRISÉE — LE CRÂNE EST À TOI', 2.6);
     this.audio.play('goldFanfare', { volume: 0.5, pitch: 1.15 });
@@ -990,6 +1069,29 @@ export class Game {
     return this.ngPlus && this.allCleared();
   }
 
+  // Records NG+ : niveaux terminés en Nouveau Jeu + et titre associé (palier tous les 10 niveaux).
+  private ngClearedCount(): number {
+    return LEVELS.filter((l) => Boolean(this.ngProgress[String(l.index)])).length;
+  }
+
+  private ngTitleFor(done: number): string {
+    if (done >= LEVEL_COUNT) return 'MAÎTRE DE L’ABÎME +';
+    if (done >= 30) return 'SEIGNEUR DE L’ENFER +';
+    if (done >= 20) return 'FLÉAU DU NOUVEAU JEU +';
+    if (done >= 10) return 'BRISEUR DE L’ABÎME +';
+    if (done >= 1) return 'PIONNIER DE L’ABÎME +';
+    return '';
+  }
+
+  // Score : ×1,25 en Nouveau Jeu + (les points de style restent inchangés).
+  private scoreMul(): number {
+    return this.ngActive() ? NG_PLUS.score : 1;
+  }
+
+  private awardPoints(base: number): void {
+    this.points += Math.round(base * this.scoreMul());
+  }
+
   // Niveaux avec un secret : le registre du Prélude et les 36 zones procédurales (crâne d'or).
   private hasSecret(level: number): boolean {
     return level === 0 || level % LEVELS_PER_CHAPTER !== 0;
@@ -1003,8 +1105,9 @@ export class Game {
     return LEVELS.filter((l) => this.hasSecret(l.index)).length;
   }
 
+  // Crânes trouvés : union des records normaux et des records Nouveau Jeu +.
   private secretsFound(): number {
-    return LEVELS.filter((l) => this.progress[String(l.index)]?.secret).length;
+    return LEVELS.filter((l) => Boolean(this.progress[String(l.index)]?.secret || this.ngProgress[String(l.index)]?.secret)).length;
   }
 
   private updateCareer(): void {
@@ -1024,6 +1127,7 @@ export class Game {
   }
 
   private onPuzzleProgress(level: number, active: number, total: number, reset: boolean): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     if (reset) {
       this.hud.toast('SÉQUENCE ROMPUE — RECOMMENCE', 2);
@@ -1035,21 +1139,23 @@ export class Game {
   }
 
   private onPuzzleSolved(level: number): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     // Le portail reste scellé : un boss garde la sortie.
     this.objective = 'UN BOSS GARDE LE PORTAIL — TUE-LE.';
     this.hud.toast('ÉNIGME RÉSOLUE — UN BOSS S’ÉVEILLE', 3);
     this.style.add(120);
-    this.points += 1000;
+    this.awardPoints(1000);
     this.audio.play('pickup', { volume: 1 });
   }
 
   private onLevelComplete(level: number): void {
+    if (this.rush.active) return;
     if (level !== this.currentLevel) return;
     this.objective = 'NIVEAU TERMINÉ';
     this.hud.toast(`NIVEAU ${LEVELS[level]?.code ?? level + 1} TERMINÉ`, 2.5);
     this.style.add(200);
-    this.points += 2000;
+    this.awardPoints(2000);
     this.pendingComplete = {
       level,
       time: this.elapsed,
@@ -1094,8 +1200,18 @@ export class Game {
     const info = LEVELS[level] ?? LEVELS[0]!;
     const { grade, breakdown } = this.gradeLevel(level, pending.time, pending.deaths, pending.kills, pending.total);
     const secretsBefore = this.secretsFound();
-    const res = recordProgress(this.progress, level, grade, pending.time, pending.secret);
-    this.progress = res.map;
+    const ngOn = this.ngActive();
+    const ngDoneBefore = this.ngClearedCount();
+    // Les records du Nouveau Jeu + vont dans leur propre carte, séparés des records normaux.
+    const res = recordProgress(ngOn ? this.ngProgress : this.progress, level, grade, pending.time, pending.secret, ngOn ? saveNgProgress : saveProgress);
+    if (ngOn) this.ngProgress = res.map;
+    else this.progress = res.map;
+    // 40e niveau terminé en Nouveau Jeu + : titre « MAÎTRE DE L'ABÎME + ».
+    const ngMasterNow = ngOn && ngDoneBefore < LEVEL_COUNT && this.ngClearedCount() >= LEVEL_COUNT;
+    if (ngMasterNow) {
+      this.hud.toast('MAÎTRE DE L’ABÎME + — NOUVEAU JEU + TERMINÉ', 4);
+      this.audio.play('goldFanfare', { volume: 1, pitch: 0.9 });
+    }
     this.frenzyTimer = 0;
     this.updateCareer();
     this.state = 'end';
@@ -1104,7 +1220,8 @@ export class Game {
     this.audio.play('pickup', { volume: 1 });
     const nextExists = level + 1 < LEVEL_COUNT;
     const isFinal = !nextExists;
-    const best = this.progress[String(level)];
+    const best = (ngOn ? this.ngProgress : this.progress)[String(level)];
+    const ngDone = this.ngClearedCount();
     const cleared = LEVELS.filter((l) => this.progress[String(l.index)]).length;
     const allDone = cleared >= LEVEL_COUNT;
     const topGrades = LEVELS.filter((l) => {
@@ -1116,8 +1233,12 @@ export class Game {
     const secretTotal = this.secretLevelCount();
     const allSecrets = this.goldenHunter();
     const gold = allSecrets && secretsBefore < secretTotal;
-    const ngOn = this.ngActive();
-    const ngNote = ngOn ? 'NOUVEAU JEU + TERMINÉ' : 'NOUVEAU JEU + DÉBLOQUÉ DANS LE MENU';
+    const ngTitle = this.ngTitleFor(ngDone);
+    const ngNote = ngOn
+      ? ngDone >= LEVEL_COUNT
+        ? 'NOUVEAU JEU + TERMINÉ (40/40 — MAÎTRE DE L’ABÎME +)'
+        : `NOUVEAU JEU + — ${ngDone}/${LEVEL_COUNT} NIVEAUX TERMINÉS${ngTitle ? ` · TITRE : ${ngTitle}` : ''}`
+      : 'NOUVEAU JEU + DÉBLOQUÉ DANS LE MENU';
     const note = isFinal
       ? allDone
         ? allSecrets
@@ -1125,10 +1246,12 @@ export class Game {
           : `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · ${secretsFound}/${secretTotal} SECRETS · ${ngNote} · RECOMMENCE POUR LE TABLEAU PARFAIT.`
         : `IL RESTE ${remaining} NIVEAU${remaining > 1 ? 'X' : ''} À SCELLER — CHOISIS-LES DANS LE MENU DES NIVEAUX.`
       : res.record
-        ? 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
+        ? ngOn
+          ? 'NOUVEAU RECORD NOUVEAU JEU + ENREGISTRÉ — SÉPARÉ DES RECORDS NORMAUX · SCORE ×1,25.'
+          : 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
         : res.newSecret
-          ? `CRÂNE D’OR ENREGISTRÉ · MEILLEUR SUR CE NIVEAU : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`
-          : `MEILLEUR SUR CE NIVEAU : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
+          ? `CRÂNE D’OR ENREGISTRÉ · MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`
+          : `MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
     const data: EndData = {
       kicker: isFinal
         ? `L’ABÎME SCELLÉ — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
@@ -1158,6 +1281,7 @@ export class Game {
   }
 
   private onBarrel(pos: THREE.Vector3): void {
+    if (this.rush.active) return;
     this.fx.explosion(pos, 6);
     this.audio.play('explosion', { volume: 1 });
     this.enemies.damageArea(pos, 7, 20, {
@@ -1210,7 +1334,7 @@ export class Game {
   private onEnemyKilled(enemy: Enemy, info: HitInfo): void {
     const frenzy = this.frenzyTimer > 0;
     this.kills++;
-    this.points += enemy.points * (frenzy ? 2 : 1);
+    this.awardPoints(enemy.points * (frenzy ? 2 : 1));
     const now = this.elapsed;
     this.multiKillCount = now - this.lastKillAt < 0.6 ? this.multiKillCount + 1 : 1;
     this.lastKillAt = now;
@@ -1360,13 +1484,18 @@ export class Game {
   // Mort du boss : longue cinématique, dislocation, citation finale puis
   // ouverture du portail (ou écran de fin pour le niveau 0).
   private onBossDead(): void {
+    // En Boss Rush : pas de cinématique, bonus de score, soin et boss suivant.
+    if (this.rush.active) {
+      this.onRushBossDead();
+      return;
+    }
     const def = this.bossDef;
     const level = this.currentLevel;
     const gy = this.bossGroundY;
     this.bossDefeated = true;
     this.endTimer = -1;
     this.style.add(300);
-    this.points += 5000;
+    this.awardPoints(5000);
     this.audio.stopMusic();
     this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
 
@@ -1480,6 +1609,217 @@ export class Game {
         this.audio.setIntensity(0.3);
       },
     });
+  }
+
+  // ------------------------------------------------------------- BOSS RUSH
+  // Mode après la fin : un enchaînement sans fin de boss dans l'arène du Prélude.
+  // Chaque boss vaincu rapporte des points (enregistrés comme record) et soigne 40 PV ;
+  // tous les 3 boss, le palier monte : boss plus résistants, plus rapides, plus dangereux.
+  private beginRush(): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    if (!this.allCleared()) return;
+    const arenaInfo = bossArenaForLevel(0);
+    this.currentLevel = 0;
+    this.readyChapter = 0;
+    this.hud.setLevelLabel('BOSS RUSH — ARÈNE DU PRÉLUDE');
+    this.audio.init();
+    this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
+    this.audio.startMusic();
+    this.audio.setIntensity(0.6);
+    this.level.setActiveLevel(0);
+    const start = new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY, arenaInfo.center.z + 5.5);
+    this.player.reset(start, 0);
+    this.checkpointPos.copy(start);
+    this.checkpointYaw = 0;
+    this.checkpointIndex = 0;
+    this.elapsed = 0;
+    this.nextFrenzyAt = 22 + Math.random() * 10;
+    this.objective = 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.';
+    this.resetRunCommon();
+    this.enemies.setNgPlus(this.ngActive());
+    this.enemies.setRushTier(1);
+    this.rush.active = true;
+    this.rush.index = 0;
+    this.rush.tier = 1;
+    this.rush.bosses = 0;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    // Record avant le run : sert à annoncer un « NOUVEAU RECORD » à la fin, même si le score
+    // a déjà été sauvegardé à chaque boss vaincu.
+    this.rush.startBest = this.rushBest.score;
+    this.hud.dialogue('BOSS RUSH', 'UN ENCHAÎNEMENT SANS FIN — TOUS LES 3 BOSS, LE PALIER MONTE', 2.2);
+    this.spawnRushBoss();
+  }
+
+  // Boss du rang `idx` : parcourt les 40 boss du jeu (pas de 7, premier avec 40) et applique
+  // la courbe de PV du Rush (×1,25 par palier sur les 10 premiers, puis ×1,08) et celle de l'index
+  // (×1,05 par boss sur les 20 premiers, puis ×1,015). Dégâts, vitesse et cadence sont dans EnemyManager.
+  private spawnRushBoss(): void {
+    const idx = this.rush.index;
+    const tier = 1 + Math.floor(idx / 3);
+    const prevTier = this.rush.tier;
+    this.rush.tier = tier;
+    this.enemies.setRushTier(tier);
+    const def = bossForLevel((idx * 7) % LEVEL_COUNT);
+    const arenaInfo = bossArenaForLevel(0);
+    this.bossDef = def;
+    this.bossStarted = true;
+    this.bossDefeated = false;
+    this.bossArenaCenter.copy(arenaInfo.center);
+    this.bossGroundY = arenaInfo.groundY;
+    this.enemies.clear();
+    const t = tier - 1;
+    const k = Math.min(t, 10);
+    const tierMul = 1 + 0.25 * k + 0.08 * Math.max(0, t - 10);
+    const idxMul = 1 + 0.05 * Math.min(idx, 20) + 0.015 * Math.max(0, idx - 20);
+    const hp = Math.round(def.hp * tierMul * idxMul);
+    const title = `${def.name} — ${def.subtitle}`;
+    const enemy = this.enemies.spawn('boss', arenaInfo.spawn.clone(), true, {
+      bossKind: def.kind,
+      name: title,
+      hp,
+      radius: def.radius,
+      height: def.height,
+      arena: arenaInfo.arena,
+      arenaGroundY: arenaInfo.groundY,
+    });
+    enemy.spawnPoint.copy(arenaInfo.spawn);
+    this.onEnemySpawned();
+    this.player.addShake(0.45);
+    this.objective = `BOSS ${idx + 1} · PALIER ${tier} — ${title} — TUE-LE`;
+    this.hud.toast(`${def.name} — BOSS ${idx + 1} · PALIER ${tier}`, 2.6);
+    this.hud.pulseBossBar();
+    this.audio.play('bossRoar', { volume: 1, pitch: 0.8 + Math.min(tier, 12) * 0.02 });
+    if (tier > prevTier) {
+      // Nouveau palier : annonce sonore et visuelle dédiée.
+      this.audio.play('rushTier', { volume: 0.95 });
+      this.hud.toast(
+        tier >= 5 ? `PALIER ${tier} — ANNEAUX DOUBLE COURONNE · LES BOSS S’ACCÉLÈRENT` : `PALIER ${tier} — LES BOSS S’ACCÉLÈRENT`,
+        3,
+      );
+      this.fx.ring(new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY + 0.3, arenaInfo.center.z), 12);
+      this.player.addShake(0.6);
+    }
+  }
+
+  // Boss vaincu : bonus de score, soin, sauvegarde du record, puis boss suivant après 2 s.
+  private onRushBossDead(): void {
+    if (this.rush.ending) return;
+    const tier = this.rush.tier;
+    this.rush.bosses++;
+    this.bossDefeated = true;
+    this.style.add(250);
+    const bonus = 1500 * tier + 500;
+    this.awardPoints(bonus);
+    this.player.heal(40);
+    this.enemies.clearProjectiles();
+    const boss = this.enemies.list.find((e) => e.boss);
+    const at = boss ? boss.pos.clone() : this.bossArenaCenter.clone().setY(this.bossGroundY + 1);
+    this.fx.explosion(at, 5);
+    this.fx.ring(at.clone().setY(this.bossGroundY + 0.2), 7);
+    this.audio.play('goldFanfare', { volume: 0.9, pitch: 0.85 + Math.min(tier, 12) * 0.02 });
+    this.player.addShake(0.55);
+    this.hud.toast(`BOSS ${this.rush.bosses} VAINCU — +${Math.round(bonus * this.scoreMul())} PTS · +40 PV`, 2.4);
+    this.saveRushScore();
+    this.rush.between = 2.0;
+    this.objective = 'BOSS VAINCU — LE SUIVANT ARRIVE…';
+  }
+
+  // Enregistre le record du run en cours (appelé à chaque boss vaincu : un plantage ne perd rien).
+  private saveRushScore(): void {
+    const score = Math.round(this.points);
+    if (score <= 0 && this.rush.bosses <= 0) return;
+    const best = this.rushBest;
+    const better =
+      score > best.score ||
+      (score === best.score && this.rush.bosses > best.bosses) ||
+      (score === best.score && this.rush.bosses === best.bosses && this.rush.tier > best.tier);
+    if (better) {
+      this.rushBest = { score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed };
+      saveRushBest(this.rushBest);
+    }
+  }
+
+  // Chaque image en Rush : rappel du joueur dans l'arène et compte à rebours avant le boss suivant.
+  private updateRush(dt: number): void {
+    const arenaInfo = bossArenaForLevel(0);
+    const c = arenaInfo.center;
+    const dx = this.player.pos.x - c.x;
+    const dz = this.player.pos.z - c.z;
+    const r = arenaInfo.arena.kind === 'circle' ? arenaInfo.arena.r - 1.2 : 18.3;
+    const d = Math.hypot(dx, dz);
+    if (d > r && d > 0.0001) {
+      const k = r / d;
+      this.player.pos.x = c.x + dx * k;
+      this.player.pos.z = c.z + dz * k;
+    }
+    if (this.rush.between > 0) {
+      this.rush.between -= dt;
+      if (this.rush.between <= 0) {
+        this.rush.between = -1;
+        this.rush.index++;
+        this.spawnRushBoss();
+      }
+    }
+  }
+
+  // Mort du joueur en Rush : écran de fin dédié (score, boss, palier, record).
+  private showRushEnd(): void {
+    if (this.rush.ending) return;
+    this.rush.ending = true;
+    this.rush.between = -1;
+    this.enemies.clearProjectiles();
+    this.hud.hideDeath();
+    this.saveRushScore();
+    const score = Math.round(this.points);
+    const improved = score > this.rush.startBest && score > 0;
+    const best = this.rushBest;
+    const gradeLetter = rushGrade(score);
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
+    const ngTag = this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25, ANNEAUX DOUBLE COURONNE)' : '';
+    const note = improved
+      ? `NOUVEAU RECORD ENREGISTRÉ : ${score} POINTS · ${this.rush.bosses} BOSS · PALIER ${this.rush.tier}${ngTag}.`
+      : best.score > 0
+        ? `RECORD À BATTRE : ${best.score} POINTS · ${best.bosses} BOSS · PALIER ${best.tier}${ngTag}.`
+        : `AUCUN RECORD ENREGISTRÉ — VAINCS AU MOINS UN BOSS POUR OUVRIR LE TABLEAU DES RECORDS${ngTag}.`;
+    const data: EndData = {
+      kicker: `BOSS RUSH TERMINÉ — ${this.rush.bosses} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}`,
+      title: improved ? 'NOUVEAU RECORD DU BOSS RUSH.' : 'LE BOSS RUSH T’ATTEND.',
+      rush: true,
+      ngPlus: this.ngActive(),
+      time: this.elapsed,
+      kills: this.rush.bosses,
+      killsTotal: this.rush.bosses,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: score,
+      grade: gradeLetter,
+      perfect: false,
+      // Pas de lignes de moyenne : le rang du Rush est un barème de score, et les cartes stats suffisent.
+      breakdown: [],
+      calcNote: RUSH_GRADE_NOTE,
+      stats: [
+        { label: 'SCORE', value: `${score}` },
+        { label: 'BOSS VAINCUS', value: `${this.rush.bosses}` },
+        { label: 'PALIER ATTEINT', value: `${this.rush.tier}` },
+        { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'RECORD', value: `${best.score}` },
+        { label: 'MEILLEUR RUN', value: best.score > 0 ? `${best.bosses} BOSS · PALIER ${best.tier} · ${fmtTime(best.time)}` : 'AUCUN' },
+      ],
+      note,
+      next: false,
+      replay: true,
+      replayLabel: 'REJOUER LE BOSS RUSH',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
   }
 
   // Fiche d'espèce : une fois par type d'ennemi normal rencontré.
@@ -1739,6 +2079,7 @@ export class Game {
     }
 
     this.player.update(dt, this.elapsed);
+    if (this.rush.active) this.updateRush(dt);
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
     this.weapons.hitstop = 0;
@@ -1808,6 +2149,11 @@ export class Game {
 
   private respawn(): void {
     this.deathTimer = 0;
+    // En Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    if (this.rush.active) {
+      this.showRushEnd();
+      return;
+    }
     // Pas de verrou : on réapparaît du bon côté des portes fermées.
     const pos = this.checkpointPos.clone();
     let yaw = this.checkpointYaw;
@@ -1835,6 +2181,11 @@ export class Game {
 
   private returnToReady(): void {
     const finished = this.currentLevel;
+    const wasRush = this.rush.active;
+    this.rush.active = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.enemies.setRushTier(1);
     this.levelCompleteTimer = -1;
     this.pendingComplete = null;
     this.frenzyTimer = 0;
@@ -1858,9 +2209,20 @@ export class Game {
     this.objective = LEVELS[0]!.objective;
     this.readyLayer.style.display = 'flex';
     this.updateCareer();
+    // Le HUD n'est plus rafraîchi hors jeu : on retire tout de suite le bandeau du Boss Rush.
+    this.hud.update(this.buildHudState(), 0);
     this.renderReady();
     const info = LEVELS[finished];
-    this.hud.toast(info ? `NIVEAU ${info.code} TERMINÉ — CHOISIS UN NIVEAU` : 'NIVEAU TERMINÉ — CHOISIS UN NIVEAU', 3);
+    this.hud.toast(
+      wasRush
+        ? this.rushBest.score > 0
+          ? `BOSS RUSH TERMINÉ — RECORD : ${this.rushBest.score} PTS · ${this.rushBest.bosses} BOSS · PALIER ${this.rushBest.tier}`
+          : 'BOSS RUSH TERMINÉ — AUCUN RECORD'
+        : info
+          ? `NIVEAU ${info.code} TERMINÉ — CHOISIS UN NIVEAU`
+          : 'NIVEAU TERMINÉ — CHOISIS UN NIVEAU',
+      3,
+    );
   }
 
   private updateCamera(dt: number): void {
@@ -1932,10 +2294,12 @@ export class Game {
       time: this.elapsed,
       kills: this.kills,
       secrets: this.secrets,
-      secretsTotal: this.secretsTotalFor(this.currentLevel),
+      secretsTotal: this.rush.active ? 0 : this.secretsTotalFor(this.currentLevel),
       frenzy: this.frenzyTimer,
       frenzyMax: FRENZY_DURATION,
       ngPlus: this.ngActive(),
+      ngLabel: this.ngActive() ? `◆ NOUVEAU JEU + · SCORE ×${mulTxt(NG_PLUS.score)}` : undefined,
+      rush: this.rush.active ? `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}` : undefined,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -1977,7 +2341,11 @@ export class Game {
     const perfect = timeGrade === 'S' && killsGrade === 'S' && styleGrade === 'S' && this.deaths === 0;
     const finalGrade = perfect ? 'P' : avgLetter(avg);
     const secretsBefore = this.secretsFound();
-    this.progress = recordProgress(this.progress, 0, finalGrade, this.elapsed, this.secretThisRun).map;
+    const ngOnEnd = this.ngActive();
+    // En Nouveau Jeu +, le Prélude enregistre son record dans la carte NG+ (record normal intact).
+    const endRes = recordProgress(ngOnEnd ? this.ngProgress : this.progress, 0, finalGrade, this.elapsed, this.secretThisRun, ngOnEnd ? saveNgProgress : saveProgress);
+    if (ngOnEnd) this.ngProgress = endRes.map;
+    else this.progress = endRes.map;
     this.frenzyTimer = 0;
     this.updateCareer();
     const secretTotal = this.secretLevelCount();

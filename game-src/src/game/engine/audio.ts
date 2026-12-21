@@ -32,7 +32,8 @@ export type SfxName =
   | 'coinPickup'
   | 'goldSeal'
   | 'goldFanfare'
-  | 'bossSpecial';
+  | 'bossSpecial'
+  | 'rushTier';
 
 export interface SfxOptions {
   volume?: number;
@@ -321,6 +322,13 @@ export class AudioEngine {
         this.tone(659.25 * pitch, 783.99 * pitch, 0.22, 'triangle', 0.2 * vol, pan);
         this.tone(783.99 * pitch, 1046.5 * pitch, 0.3, 'triangle', 0.22 * vol, pan);
         this.tone(1046.5 * pitch, 1568 * pitch, 0.55, 'sine', 0.24 * vol, pan);
+        break;
+      case 'rushTier':
+        // Palier de Boss Rush : montée de cuivre, puis accord grave qui monte.
+        this.tone(196 * pitch, 392 * pitch, 0.2, 'sawtooth', 0.16 * vol, pan);
+        this.tone(293.66 * pitch, 587.33 * pitch, 0.22, 'triangle', 0.18 * vol, pan);
+        this.tone(392 * pitch, 783.99 * pitch, 0.5, 'triangle', 0.2 * vol, pan);
+        this.noiseBurst(0.35, 1800, 0.2 * vol, 'bandpass', 2, pan, 500);
         break;
     }
     void this.lastListenerTime;

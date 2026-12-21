@@ -134,6 +134,90 @@ export type ProgressMap = Record<string, LevelRecord>;
 
 export const PROGRESS_KEY = 'bloodisfuel.progress.v1';
 export const NGPLUS_KEY = 'bloodisfuel.ngplus.v1';
+/** Records du Nouveau Jeu +, séparés des records normaux. */
+export const NGPROGRESS_KEY = 'bloodisfuel.progress.ngplus.v1';
+/** Meilleur score du Boss Rush (mode après la fin). */
+export const RUSH_KEY = 'bloodisfuel.bossrush.v1';
+
+export interface RushBest {
+  score: number;
+  bosses: number;
+  tier: number;
+  time: number;
+}
+
+const EMPTY_RUSH: RushBest = { score: 0, bosses: 0, tier: 0, time: 0 };
+
+// Lecture défensive d'une carte de records (normale ou Nouveau Jeu +).
+function loadMap(key: string): ProgressMap {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out: ProgressMap = {};
+    for (const [k, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!value || typeof value !== 'object') continue;
+      const rec = value as Partial<LevelRecord>;
+      if (typeof rec.grade !== 'string' || !/^[PSABCD]$/.test(rec.grade)) continue;
+      if (typeof rec.time !== 'number' || !Number.isFinite(rec.time)) continue;
+      out[k] = {
+        grade: rec.grade,
+        time: Math.max(0, rec.time),
+        clears: typeof rec.clears === 'number' && Number.isFinite(rec.clears) ? Math.max(1, Math.floor(rec.clears)) : 1,
+        secret: rec.secret === true,
+      };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function saveMap(key: string, progress: ProgressMap): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(progress));
+  } catch {
+    // Stockage plein ou bloqué : la progression reste en mémoire.
+  }
+}
+
+export function loadProgress(): ProgressMap {
+  return loadMap(PROGRESS_KEY);
+}
+
+export function saveProgress(progress: ProgressMap): void {
+  saveMap(PROGRESS_KEY, progress);
+}
+
+export function loadNgProgress(): ProgressMap {
+  return loadMap(NGPROGRESS_KEY);
+}
+
+export function saveNgProgress(progress: ProgressMap): void {
+  saveMap(NGPROGRESS_KEY, progress);
+}
+
+// Meilleur score du Boss Rush : une sauvegarde absente ou corrompue retombe sur zéro.
+export function loadRushBest(): RushBest {
+  try {
+    const raw = localStorage.getItem(RUSH_KEY);
+    if (!raw) return { ...EMPTY_RUSH };
+    const p = JSON.parse(raw) as Partial<RushBest>;
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    return { score: num(p.score), bosses: num(p.bosses), tier: num(p.tier), time: typeof p.time === 'number' && Number.isFinite(p.time) ? Math.max(0, p.time) : 0 };
+  } catch {
+    return { ...EMPTY_RUSH };
+  }
+}
+
+export function saveRushBest(best: RushBest): void {
+  try {
+    localStorage.setItem(RUSH_KEY, JSON.stringify(best));
+  } catch {
+    // Stockage bloqué : le record reste en mémoire.
+  }
+}
 
 // Nouveau Jeu + : débloqué quand les 40 niveaux sont terminés, gardé d'une session à l'autre.
 export function loadNgPlus(): boolean {
@@ -159,57 +243,27 @@ export function gradeRank(grade: string): number {
   return GRADE_RANK[grade] ?? 0;
 }
 
-// Lecture défensive : une sauvegarde absente ou corrompue ne casse jamais le menu.
-export function loadProgress(): ProgressMap {
-  try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return {};
-    const out: ProgressMap = {};
-    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (!value || typeof value !== 'object') continue;
-      const rec = value as Partial<LevelRecord>;
-      if (typeof rec.grade !== 'string' || !/^[PSABCD]$/.test(rec.grade)) continue;
-      if (typeof rec.time !== 'number' || !Number.isFinite(rec.time)) continue;
-      out[key] = {
-        grade: rec.grade,
-        time: Math.max(0, rec.time),
-        clears: typeof rec.clears === 'number' && Number.isFinite(rec.clears) ? Math.max(1, Math.floor(rec.clears)) : 1,
-        secret: rec.secret === true,
-      };
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-
-export function saveProgress(progress: ProgressMap): void {
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-  } catch {
-    // Stockage plein ou bloqué : la progression reste en mémoire.
-  }
-}
-
-// Efface les records de niveau et le déblocage du Nouveau Jeu + (bouton « Réinitialiser la sauvegarde »).
+// Efface les records de niveau (normaux et Nouveau Jeu +), le déblocage du Nouveau Jeu + et le Boss Rush.
 export function resetProgress(): void {
   try {
     localStorage.removeItem(PROGRESS_KEY);
     localStorage.removeItem(NGPLUS_KEY);
+    localStorage.removeItem(NGPROGRESS_KEY);
+    localStorage.removeItem(RUSH_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }
 }
 
 // Enregistre un niveau terminé : garde la meilleure note et le meilleur temps.
+// `save` choisit la carte de destination : saveProgress (records normaux) ou saveNgProgress (records NG+).
 export function recordProgress(
   progress: ProgressMap,
   level: number,
   grade: string,
   time: number,
   secretFound = false,
+  save: (map: ProgressMap) => void = saveProgress,
 ): { map: ProgressMap; record: boolean; newSecret: boolean } {
   const key = String(level);
   const prev = progress[key];
@@ -230,7 +284,7 @@ export function recordProgress(
     ...progress,
     [key]: { grade: bestGrade, time: bestTime, clears: (prev?.clears ?? 0) + 1, secret: Boolean(prev?.secret || secretFound) },
   };
-  saveProgress(map);
+  save(map);
   return { map, record, newSecret };
 }
 

@@ -18,7 +18,9 @@ export function PlayTeaser() {
           Un FPS complet : la mine, neuf types d'ennemis dont des élites, quarante boss à deux phases avec un dernier
           souffle enragé et un motif spécial par archétype, quarante niveaux répartis en quatre chapitres aux salles
           variées et trente-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
-          niveaux terminés débloquent le Nouveau Jeu +. Le sang est le carburant. Le module s'ouvre dans un nouvel écran du site.
+          niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double couronne,
+          score ×1,25, titre à conquérir et records NG+ séparés) et le Boss Rush : un enchaînement sans fin de boss avec
+          paliers de difficulté et score enregistré. Le sang est le carburant. Le module s'ouvre dans un nouvel écran du site.
         </p>
         <div className="play-teaser__status" role="status">
           <span aria-hidden="true" />

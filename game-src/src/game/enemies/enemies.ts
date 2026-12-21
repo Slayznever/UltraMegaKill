@@ -24,8 +24,12 @@ import {
   type BossSpecial,
 } from './bosses';
 
-// Nouveau Jeu + : ennemis et boss plus durs (PV, dégâts, vitesse, cadence des boss).
-export const NG_PLUS = { hp: 1.6, damage: 1.3, speed: 1.12, bossRate: 0.88 };
+// Nouveau Jeu + : ennemis et boss plus durs (PV, dégâts, vitesse, cadence des boss)
+// et score multiplié. Les anneaux de phase 2 passent en double couronne.
+export const NG_PLUS = { hp: 1.6, damage: 1.3, speed: 1.12, bossRate: 0.88, score: 1.25 };
+
+// Taille du pool de projectiles ennemis (double couronne NG+ comprise).
+const PROJECTILE_POOL = 96;
 
 /** Limite de l'arène où le boss est retenu (cercle ou rectangle au sol). */
 export type BossArena =
@@ -618,6 +622,8 @@ export class EnemyManager {
   private playerHeight = 1.78;
   /** Nouveau Jeu + actif : PV, dégâts et vitesse renforcés. */
   private ngPlus = false;
+  /** Palier du Boss Rush (1 = hors Rush) : dégâts, vitesse et cadence des boss par palier. */
+  private rushTier = 1;
 
   constructor(scene: THREE.Scene, world: World, fx: Fx, audio: AudioEngine, player: Player, hooks: EnemyHooks) {
     this.scene = scene;
@@ -647,10 +653,10 @@ export class EnemyManager {
     // Projectiles ennemis (orbes et lames).
     const geo = new THREE.IcosahedronGeometry(0.28, 0);
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 });
-    this.projMesh = new THREE.InstancedMesh(geo, mat, 64);
+    this.projMesh = new THREE.InstancedMesh(geo, mat, PROJECTILE_POOL);
     this.projMesh.frustumCulled = false;
     this.projMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < PROJECTILE_POOL; i++) {
       this.projectiles.push({
         active: false,
         pos: new THREE.Vector3(0, -999, 0),
@@ -681,16 +687,49 @@ export class EnemyManager {
     this.ngPlus = on;
   }
 
+  // Palier de difficulté du Boss Rush : chaque palier durcit les boss (dégâts, vitesse, cadence).
+  setRushTier(tier: number): void {
+    this.rushTier = Math.max(1, Math.floor(tier));
+  }
+
+  private rushMul(): { dmg: number; speed: number; rate: number } {
+    const t = this.rushTier - 1;
+    if (t <= 0) return { dmg: 1, speed: 1, rate: 1 };
+    const k = Math.min(t, 12);
+    const extra = Math.max(0, t - 12);
+    return {
+      dmg: 1 + 0.07 * k + 0.02 * extra,
+      speed: 1 + 0.025 * k + 0.008 * extra,
+      rate: 1 / (1 + 0.05 * k + 0.015 * extra),
+    };
+  }
+
   private dmgMul(): number {
-    return this.ngPlus ? NG_PLUS.damage : 1;
+    return (this.ngPlus ? NG_PLUS.damage : 1) * this.rushMul().dmg;
   }
 
   private speedMul(): number {
-    return this.ngPlus ? NG_PLUS.speed : 1;
+    return (this.ngPlus ? NG_PLUS.speed : 1) * this.rushMul().speed;
   }
 
   private bossRate(): number {
-    return this.ngPlus ? NG_PLUS.bossRate : 1;
+    return (this.ngPlus ? NG_PLUS.bossRate : 1) * this.rushMul().rate;
+  }
+
+  // Nombre de couronnes d'un anneau de motif spécial : 2 en Nouveau Jeu + (ou palier 5+ du Boss Rush).
+  private ringCrowns(): number {
+    return Math.min(2, 1 + (this.ngPlus ? 1 : 0) + (this.rushTier >= 5 ? 1 : 0));
+  }
+
+  // Efface les projectiles ennemis en vol sans toucher aux ennemis (fin d'un boss du Boss Rush).
+  clearProjectiles(): void {
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i]!;
+      p.active = false;
+      p.pos.set(0, -999, 0);
+      this.projMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+    }
+    this.projMesh.instanceMatrix.needsUpdate = true;
   }
 
   healPlayer(amount: number): void {
@@ -1676,18 +1715,27 @@ export class EnemyManager {
   }
 
   // Anneau de projectiles parables autour du boss (motif spécial de phase 2).
+  // En Nouveau Jeu + (et au palier 5+ du Boss Rush), l'anneau devient une double couronne :
+  // deux cercles entrelacés, la couronne interne plus petite et un peu plus lente.
   private fireBossRing(enemy: Enemy, sp: BossSpecial, offset: number): void {
     if (sp.ring <= 0) return;
     // L'anneau part du corps du boss mais vise la poitrine du joueur : un boss qui flotte haut
     // (chœur, wyrm, Gabriel) ne voit pas ses projectiles passer au-dessus d'un joueur au sol.
     const origin = new THREE.Vector3(enemy.pos.x, Math.min(enemy.pos.y + 1.0, this.player.pos.y + 1.15), enemy.pos.z);
     const dir = new THREE.Vector3();
-    for (let i = 0; i < sp.ring; i++) {
-      const a = offset + (i / sp.ring) * Math.PI * 2;
-      dir.set(Math.cos(a), 0, Math.sin(a));
-      this.spawnProjectile(origin, dir, sp.damage, sp.speed, true, sp.kind, 0, sp.color, sp.scale);
+    const crowns = this.ringCrowns();
+    for (let c = 0; c < crowns; c++) {
+      const n = sp.ring;
+      const off = offset + (c > 0 ? Math.PI / n : 0);
+      const scale = c === 0 ? sp.scale : sp.scale * 0.82;
+      const speed = c === 0 ? sp.speed : sp.speed * 0.88;
+      for (let i = 0; i < n; i++) {
+        const a = off + (i / n) * Math.PI * 2;
+        dir.set(Math.cos(a), 0, Math.sin(a));
+        this.spawnProjectile(origin, dir, sp.damage, speed, true, sp.kind, 0, sp.color, scale);
+      }
     }
-    this.audio.play('sword', { volume: 0.7, pitch: 0.7, pan: this.panFor(enemy.pos) });
+    this.audio.play('sword', { volume: 0.7, pitch: crowns > 1 ? 0.6 : 0.7, pan: this.panFor(enemy.pos) });
   }
 
   // Le boss n'a pas de collision : on le retient dans l'arène de son niveau
@@ -2357,13 +2405,7 @@ export class EnemyManager {
       if (enemy.slot >= 0 && !enemy.boss) this.visuals[enemy.type as EnemyModelType].release(enemy.slot);
     }
     this.list.length = 0;
-    for (let i = 0; i < this.projectiles.length; i++) {
-      const p = this.projectiles[i]!;
-      p.active = false;
-      p.pos.set(0, -999, 0);
-      this.projMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
-    }
-    this.projMesh.instanceMatrix.needsUpdate = true;
+    this.clearProjectiles();
     this.disposeBoss();
     if (this.laser) {
       this.scene.remove(this.laser.mesh);
