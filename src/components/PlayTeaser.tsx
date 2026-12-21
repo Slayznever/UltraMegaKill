@@ -16,8 +16,9 @@ export function PlayTeaser() {
         </h1>
         <p>
           Un FPS complet : la mine, neuf types d'ennemis dont des élites, quarante boss à deux phases avec un dernier
-          souffle enragé, quarante niveaux répartis en quatre chapitres et trente-sept crânes d’or cachés, avec le
-          style et le rang final à chaque porte. Le sang est le carburant. Le module s'ouvre dans un nouvel écran du site.
+          souffle enragé et un motif spécial par archétype, quarante niveaux répartis en quatre chapitres aux salles
+          variées et trente-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
+          niveaux terminés débloquent le Nouveau Jeu +. Le sang est le carburant. Le module s'ouvre dans un nouvel écran du site.
         </p>
         <div className="play-teaser__status" role="status">
           <span aria-hidden="true" />

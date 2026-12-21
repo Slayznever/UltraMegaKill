@@ -133,6 +133,25 @@ export interface LevelRecord {
 export type ProgressMap = Record<string, LevelRecord>;
 
 export const PROGRESS_KEY = 'bloodisfuel.progress.v1';
+export const NGPLUS_KEY = 'bloodisfuel.ngplus.v1';
+
+// Nouveau Jeu + : débloqué quand les 40 niveaux sont terminés, gardé d'une session à l'autre.
+export function loadNgPlus(): boolean {
+  try {
+    return localStorage.getItem(NGPLUS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveNgPlus(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(NGPLUS_KEY, '1');
+    else localStorage.removeItem(NGPLUS_KEY);
+  } catch {
+    // Stockage bloqué : le mode reste en mémoire.
+  }
+}
 
 const GRADE_RANK: Record<string, number> = { D: 0, C: 1, B: 2, A: 3, S: 4, P: 5 };
 
@@ -174,10 +193,11 @@ export function saveProgress(progress: ProgressMap): void {
   }
 }
 
-// Efface les records de niveau (bouton « Réinitialiser la sauvegarde »).
+// Efface les records de niveau et le déblocage du Nouveau Jeu + (bouton « Réinitialiser la sauvegarde »).
 export function resetProgress(): void {
   try {
     localStorage.removeItem(PROGRESS_KEY);
+    localStorage.removeItem(NGPLUS_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }

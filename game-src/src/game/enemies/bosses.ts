@@ -542,6 +542,147 @@ export function bossForLevel(level: number): BossDef {
   };
 }
 
+// Motif spécial de phase 2, propre à chaque archétype : anneau(s) de projectiles
+// parables autour du boss, téléportations intercalées et ruées enchaînées.
+// S'ajoute aux attaques existantes (ruée, volée, pluie) sans les remplacer.
+export interface BossSpecial {
+  name: string;
+  /** Projectiles par anneau (0 = pas d'anneau). */
+  ring: number;
+  /** Nombre d'anneaux successifs. */
+  waves: number;
+  /** Délai entre deux anneaux (secondes). */
+  waveDelay: number;
+  /** Rotation de l'anneau suivant (radians). */
+  spin: number;
+  speed: number;
+  damage: number;
+  kind: 'orb' | 'sword';
+  color: number;
+  scale: number;
+  /** Ruées enchaînées à la fin du motif (0 = aucune). */
+  dash: number;
+  /** Téléportations intercalées entre les anneaux (0 = aucune). */
+  hops: number;
+  cooldown: number;
+  enragedCooldown: number;
+}
+
+export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
+  boss: {
+    name: 'CROIX CÉLESTE',
+    ring: 8,
+    waves: 2,
+    waveDelay: 0.42,
+    spin: 0.39,
+    speed: 13,
+    damage: 14,
+    kind: 'sword',
+    color: 0xffe08a,
+    scale: 1,
+    dash: 1,
+    hops: 0,
+    cooldown: 7.5,
+    enragedCooldown: 4.5,
+  },
+  warden: {
+    name: 'TRIPLE MARTEAU',
+    ring: 6,
+    waves: 1,
+    waveDelay: 0,
+    spin: 0,
+    speed: 12,
+    damage: 16,
+    kind: 'orb',
+    color: 0xffb060,
+    scale: 1.1,
+    dash: 2,
+    hops: 0,
+    cooldown: 8,
+    enragedCooldown: 5,
+  },
+  hive: {
+    name: 'ESSAIM EN SPIRALE',
+    ring: 5,
+    waves: 4,
+    waveDelay: 0.22,
+    spin: 0.55,
+    speed: 14,
+    damage: 11,
+    kind: 'orb',
+    color: 0xd8ff7a,
+    scale: 0.95,
+    dash: 0,
+    hops: 1,
+    cooldown: 7.5,
+    enragedCooldown: 4.5,
+  },
+  choir: {
+    name: 'CHŒUR EN CERCLES',
+    ring: 12,
+    waves: 2,
+    waveDelay: 0.5,
+    spin: 0.26,
+    speed: 10,
+    damage: 13,
+    kind: 'sword',
+    color: 0x9ad8ff,
+    scale: 1,
+    dash: 0,
+    hops: 0,
+    cooldown: 8,
+    enragedCooldown: 5,
+  },
+  miser: {
+    name: 'PLUIE D’OR',
+    ring: 7,
+    waves: 3,
+    waveDelay: 0.28,
+    spin: 0.9,
+    speed: 13,
+    damage: 12,
+    kind: 'orb',
+    color: 0xffd24a,
+    scale: 1,
+    dash: 0,
+    hops: 2,
+    cooldown: 7,
+    enragedCooldown: 4.2,
+  },
+  crucible: {
+    name: 'COURONNE DE FEU',
+    ring: 14,
+    waves: 2,
+    waveDelay: 0.34,
+    spin: 0.22,
+    speed: 9,
+    damage: 15,
+    kind: 'orb',
+    color: 0xff7a30,
+    scale: 1.1,
+    dash: 0,
+    hops: 0,
+    cooldown: 8,
+    enragedCooldown: 5,
+  },
+  wyrm: {
+    name: 'MORSURES D’ABÎME',
+    ring: 9,
+    waves: 2,
+    waveDelay: 0.3,
+    spin: 0.17,
+    speed: 19,
+    damage: 15,
+    kind: 'sword',
+    color: 0xb46cff,
+    scale: 1,
+    dash: 0,
+    hops: 1,
+    cooldown: 7.5,
+    enragedCooldown: 4.5,
+  },
+};
+
 // ------------------------------------------------------ modèles voxel des boss
 
 export interface VoxPart {

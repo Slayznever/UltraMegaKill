@@ -10,7 +10,7 @@ import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
 import { Player } from './player/player';
 import { Weapons } from './weapons/weapons';
-import { EnemyManager, ENEMY_CFG, type Enemy, type EnemyType } from './enemies/enemies';
+import { EnemyManager, ENEMY_CFG, NG_PLUS, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
 import type { EnemyModelType } from './engine/enemyModels';
 import { ENEMY_TAGS } from './engine/enemyModels';
@@ -25,6 +25,7 @@ import {
   LEVELS_PER_CHAPTER,
   bossArenaForLevel,
   generatedSpawns,
+  roomLayoutLabel,
   type SecretKind,
 } from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
@@ -38,6 +39,8 @@ import {
 import {
   loadSettings,
   loadProgress,
+  loadNgPlus,
+  saveNgPlus,
   movementKeyLabel,
   recordProgress,
   saveSettings,
@@ -55,6 +58,9 @@ interface GameOptions {
 }
 
 type GameState = 'ready' | 'playing' | 'paused' | 'end';
+
+// Multiplicateur lisible pour l'indice du Nouveau Jeu + (1,6 → « 1,6 » ; 1,136 → « 1,14 »).
+const mulTxt = (v: number): string => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
 
 interface WaveSpawn {
   type: EnemyType;
@@ -240,6 +246,7 @@ export class Game {
   private wheelOpen = false;
   private readyChapter = 0;
   private progress: ProgressMap = loadProgress();
+  private ngPlus = loadNgPlus();
   private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number; secret: boolean } | null = null;
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
@@ -375,9 +382,11 @@ export class Game {
       onBossPhase: (phase) => this.onBossPhase(phase),
       onBossDead: () => this.onBossDead(),
       onBossEnrage: () => this.onBossEnrage(),
+      onBossSpecial: (name) => this.onBossSpecial(name),
       onPlayerKilled: () => undefined,
       onSeen: (type) => this.onSpeciesSeen(type),
     });
+    this.enemies.setNgPlus(this.ngActive());
     this.player.setEnemies(this.enemies);
 
     this.weapons = new Weapons(
@@ -425,7 +434,11 @@ export class Game {
       onFullscreen: () => this.toggleFullscreen(),
       onResetSave: () => {
         this.progress = {};
+        this.ngPlus = false;
+        saveNgPlus(false);
+        this.enemies.setNgPlus(false);
         this.updateCareer();
+        this.renderReady();
       },
     });
 
@@ -467,11 +480,15 @@ export class Game {
     const secretsFound = this.secretsFound();
     const secretTotal = this.secretLevelCount();
     const allSecrets = this.goldenHunter();
+    const ngUnlocked = clearedTotal >= LEVEL_COUNT;
+    const ngOn = this.ngActive();
+    const ngHint = `ENNEMIS ×${mulTxt(NG_PLUS.hp)} PV · DÉGÂTS ×${mulTxt(NG_PLUS.damage)} · PLUS RAPIDES · BOSS ×${mulTxt(1 / NG_PLUS.bossRate)} CADENCE — CRÂNES ET RECORDS CONSERVÉS`;
     this.readyLayer.innerHTML = `
-      <div class="menu ready-menu${allSecrets ? ' gold' : ''}">
+      <div class="menu ready-menu${allSecrets ? ' gold' : ''}${ngOn ? ' ngplus' : ''}">
         <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS · ${secretsFound}/${this.secretLevelCount()} SECRETS</p>
         <h2>BLOOD IS FUEL</h2>
         ${allSecrets ? `<div class="gold-badge"><span>★</span> CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR TROUVÉS <span>★</span></div>` : ''}
+        ${ngOn ? '<div class="ng-badge">◆ NOUVEAU JEU + — ENNEMIS ET BOSS RENFORCÉS</div>' : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map(
@@ -483,13 +500,24 @@ export class Game {
           ${levels
             .map((l) => {
               const rec = progress[String(l.index)];
-              const titleAttr = rec
-                ? ` title="Meilleur : ${rec.grade} · ${fmtTime(rec.time)} · ${rec.clears} partie${rec.clears > 1 ? 's' : ''}${rec.secret ? ' · crâne d’or trouvé' : ''}"`
-                : '';
+              const layoutName = roomLayoutLabel(l.index);
+              const bestTxt = rec
+                ? `Meilleur : ${rec.grade} · ${fmtTime(rec.time)} · ${rec.clears} partie${rec.clears > 1 ? 's' : ''}${rec.secret ? ' · crâne d’or trouvé' : ''}`
+                : 'Jamais terminé';
+              const titleAttr = ` title="${bestTxt}${layoutName ? ` · Salle : ${layoutName}` : ''}${ngOn ? ' · Nouveau Jeu +' : ''}"`;
               return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
             })
             .join('')}
         </div>
+        ${
+          ngUnlocked
+            ? `<div class="arm-pick ng-pick">
+          <span class="arm-pick-label">NOUVEAU JEU +</span>
+          <button class="arm-chip ng-chip${ngOn ? ' active' : ''}" data-ready-ng>${ngOn ? '★ ACTIVÉ' : 'DÉSACTIVÉ'}</button>
+          <span class="arm-pick-hint">${ngHint}</span>
+        </div>`
+            : ''
+        }
         <div class="arm-pick ready-arms">
           <span class="arm-pick-label">BRAS DE DÉPART</span>
           ${['FEEDBACKER', 'KNUCKLEBLASTER', 'WHIPLASH']
@@ -524,6 +552,7 @@ export class Game {
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
           Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les 37 crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
+          Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>. Les 40 niveaux terminés débloquent le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés).<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -542,6 +571,17 @@ export class Game {
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-arm]').forEach((el) => {
       el.addEventListener('click', () => {
         this.weapons.setArm(Number(el.dataset.readyArm ?? 0));
+        this.renderReady();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-ng]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (!this.allCleared()) return;
+        this.ngPlus = !this.ngPlus;
+        saveNgPlus(this.ngPlus);
+        this.enemies.setNgPlus(this.ngActive());
+        this.audio.play('goldSeal', { volume: 0.8, pitch: this.ngPlus ? 0.9 : 0.6 });
+        this.hud.toast(this.ngPlus ? 'NOUVEAU JEU + ACTIVÉ — ENNEMIS ET BOSS RENFORCÉS' : 'NOUVEAU JEU + DÉSACTIVÉ', 2.5);
         this.renderReady();
       });
     });
@@ -738,12 +778,16 @@ export class Game {
     this.hud.hideDeath();
     this.hud.setPaused(false);
     this.objective = info.objective;
+    this.enemies.setNgPlus(this.ngActive());
     this.spawnList(spawnsForLevel(level));
     // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
-    this.hud.toast(`NIVEAU ${info.code} — ${info.name}`, 3);
-    // Carton d'introduction du niveau (le niveau 0 a déjà sa citation).
-    if (level !== 0) this.hud.dialogue(`${info.code} — ${info.name}`, info.subtitle, 1.8);
+    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${this.ngActive() ? ' · NOUVEAU JEU +' : ''}`, 3);
+    // Carton d'introduction du niveau (le niveau 0 a déjà sa citation), avec la disposition de la salle.
+    if (level !== 0) {
+      const layoutName = roomLayoutLabel(level);
+      this.hud.dialogue(`${info.code} — ${info.name}`, `${info.subtitle}${layoutName ? ` · ${layoutName}` : ''}`, 1.8);
+    }
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -929,6 +973,23 @@ export class Game {
     this.style.add(40);
   }
 
+  // Motif spécial de phase 2 du boss (propre à son archétype) : toast, pulsation de la barre et bonus de style.
+  private onBossSpecial(name: string): void {
+    this.hud.toast(`${this.bossDef.name} — ${name}`, 2.4);
+    this.hud.pulseBossBar();
+    this.style.add(25);
+  }
+
+  // Les 40 niveaux sont terminés : le Nouveau Jeu + est débloqué.
+  private allCleared(): boolean {
+    return LEVELS.every((l) => Boolean(this.progress[String(l.index)]));
+  }
+
+  // Nouveau Jeu + réellement actif (débloqué et coché) : ennemis et boss renforcés.
+  private ngActive(): boolean {
+    return this.ngPlus && this.allCleared();
+  }
+
   // Niveaux avec un secret : le registre du Prélude et les 36 zones procédurales (crâne d'or).
   private hasSecret(level: number): boolean {
     return level === 0 || level % LEVELS_PER_CHAPTER !== 0;
@@ -1055,11 +1116,13 @@ export class Game {
     const secretTotal = this.secretLevelCount();
     const allSecrets = this.goldenHunter();
     const gold = allSecrets && secretsBefore < secretTotal;
+    const ngOn = this.ngActive();
+    const ngNote = ngOn ? 'NOUVEAU JEU + TERMINÉ' : 'NOUVEAU JEU + DÉBLOQUÉ DANS LE MENU';
     const note = isFinal
       ? allDone
         ? allSecrets
-          ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR RÉUNIS · RECOMMENCE POUR LE TABLEAU PARFAIT.`
-          : `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · ${secretsFound}/${secretTotal} SECRETS · RECOMMENCE POUR LE TABLEAU PARFAIT.`
+          ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR RÉUNIS · ${ngNote} · RECOMMENCE POUR LE TABLEAU PARFAIT.`
+          : `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · ${secretsFound}/${secretTotal} SECRETS · ${ngNote} · RECOMMENCE POUR LE TABLEAU PARFAIT.`
         : `IL RESTE ${remaining} NIVEAU${remaining > 1 ? 'X' : ''} À SCELLER — CHOISIS-LES DANS LE MENU DES NIVEAUX.`
       : res.record
         ? 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
@@ -1073,6 +1136,7 @@ export class Game {
       title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE CŒUR DE L’ABÎME S’ÉTEINT.') : 'LE NIVEAU EST À TOI.',
       final: isFinal,
       gold: gold || (isFinal && allSecrets),
+      ngPlus: ngOn,
       time: pending.time,
       kills: pending.kills,
       killsTotal: pending.total,
@@ -1511,6 +1575,7 @@ export class Game {
       radius: def.radius,
       height: def.height,
       arena: arenaInfo.arena,
+      arenaGroundY: arenaInfo.groundY,
     });
     enemy.spawnPoint.copy(arenaInfo.spawn);
     this.onEnemySpawned();
@@ -1870,6 +1935,7 @@ export class Game {
       secretsTotal: this.secretsTotalFor(this.currentLevel),
       frenzy: this.frenzyTimer,
       frenzyMax: FRENZY_DURATION,
+      ngPlus: this.ngActive(),
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -1919,6 +1985,7 @@ export class Game {
     const data: EndData = {
       title: perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.',
       gold: gold0,
+      ngPlus: this.ngActive(),
       next: false,
       replay: true,
       menu: true,

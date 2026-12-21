@@ -31,7 +31,8 @@ export type SfxName =
   | 'bossRoar'
   | 'coinPickup'
   | 'goldSeal'
-  | 'goldFanfare';
+  | 'goldFanfare'
+  | 'bossSpecial';
 
 export interface SfxOptions {
   volume?: number;
@@ -307,6 +308,12 @@ export class AudioEngine {
       case 'goldSeal':
         this.tone(1568 * pitch, 2093 * pitch, 0.1, 'triangle', 0.16 * vol, pan);
         this.tone(2093 * pitch, 2637 * pitch, 0.18, 'triangle', 0.12 * vol, pan);
+        break;
+      case 'bossSpecial':
+        // Motif spécial de phase 2 : montée criarde, souffle grave, puis chute.
+        this.tone(220 * pitch, 880 * pitch, 0.32, 'sawtooth', 0.18 * vol, pan);
+        this.tone(110 * pitch, 52 * pitch, 0.7, 'square', 0.28 * vol, pan);
+        this.noiseBurst(0.5, 2400, 0.28 * vol, 'bandpass', 2, pan, 600);
         break;
       case 'goldFanfare':
         this.tone(392 * pitch, 523.25 * pitch, 0.14, 'triangle', 0.18 * vol, pan);

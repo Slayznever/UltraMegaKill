@@ -269,6 +269,92 @@ export function secretVariantFor(level: number): SecretKind {
   return bag[slot - 1]!;
 }
 
+// Disposition de la salle d'une zone procédurale : change le combat, pas seulement la déco.
+export type RoomLayout = 'standard' | 'piliers' | 'couloir' | 'galerie';
+
+export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
+  standard: 'SALLE OUVERTE',
+  piliers: 'PILIERS',
+  couloir: 'COULOIR CENTRAL',
+  galerie: 'GALERIES SURÉLEVÉES',
+};
+
+// Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
+// (plus la salle historique du slot 0), 2 salles à piliers, 2 couloirs centraux et 2 salles à galeries.
+const LAYOUT_BAG: RoomLayout[] = [
+  'standard',
+  'standard',
+  'standard',
+  'piliers',
+  'piliers',
+  'couloir',
+  'couloir',
+  'galerie',
+  'galerie',
+];
+
+export function roomLayoutFor(level: number): RoomLayout {
+  const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
+  const slot = level % LEVELS_PER_CHAPTER;
+  if (slot === 0) return 'standard';
+  const rng = mulberry32((chapter + 23) * 7919 + 3);
+  const bag = LAYOUT_BAG.slice();
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [bag[i], bag[j]] = [bag[j]!, bag[i]!];
+  }
+  return bag[slot - 1]!;
+}
+
+export interface LayoutBlock {
+  x: number;
+  z: number;
+  sx: number;
+  sy: number;
+  sz: number;
+}
+
+// Blocs de couverture ajoutés par la disposition choisie (tous bas : le boss et les sauts
+// restent lisibles). Déterministe, sans aléa : même niveau = mêmes blocs.
+export function layoutBlocks(level: number): LayoutBlock[] {
+  const layout = roomLayoutFor(level);
+  if (layout === 'standard') return [];
+  const p = proceduralParams(level);
+  const { x, w, len: l } = p;
+  const blocks: LayoutBlock[] = [];
+  if (layout === 'piliers') {
+    // Quatre piliers bas (1,55 m) : couverts contre les projectiles et les lignes de vue.
+    for (const side of [-1, 1]) {
+      for (const f of [0.3, 0.62]) {
+        blocks.push({ x: x + side * w * 0.42, z: -l * f, sx: 1.6, sy: 1.55, sz: 1.6 });
+      }
+    }
+  } else if (layout === 'couloir') {
+    // Deux murs bas (1,15 m) de part et d'autre de l'axe central, percés d'une porte au milieu.
+    for (const side of [-1, 1]) {
+      const cx = x + side * 2.3;
+      blocks.push({ x: cx, z: -l * 0.3, sx: 0.6, sy: 1.15, sz: l * 0.2 });
+      blocks.push({ x: cx, z: -l * 0.6, sx: 0.6, sy: 1.15, sz: l * 0.2 });
+    }
+  } else {
+    // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * (w - 1.35), z: -l * 0.38, sx: 2.7, sy: 0.65, sz: l * 0.5 });
+    }
+  }
+  return blocks;
+}
+
+// Vrai si le point (x, z) est à moins de r mètres d'un bloc de la disposition de la salle.
+export function inLayoutBlocks(blocks: LayoutBlock[], x: number, z: number, r: number): boolean {
+  return blocks.some((b) => Math.abs(x - b.x) < b.sx / 2 + r && Math.abs(z - b.z) < b.sz / 2 + r);
+}
+
+// Nom de la disposition d'une salle pour les cartons et les info-bulles (vide pour les salles historiques du slot 0).
+export function roomLayoutLabel(level: number): string {
+  return level % LEVELS_PER_CHAPTER === 0 ? '' : ROOM_LAYOUT_NAMES[roomLayoutFor(level)];
+}
+
 export const LEVELS: LevelInfo[] = [];
 for (let ch = 0; ch < CHAPTERS.length; ch++) {
   for (let n = 0; n < LEVELS_PER_CHAPTER; n++) {
@@ -406,6 +492,9 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   if (n === 0) return [];
   const p = proceduralParams(level);
   const rng = mulberry32(p.seed + 99);
+  // Les ennemis n'apparaissent jamais dans les blocs de couverture de la salle.
+  const blocks = layoutBlocks(level);
+  const blocked = (ex: number, ez: number): boolean => inLayoutBlocks(blocks, ex, ez, 0.9);
   const stage = clamp(Math.floor((n - 1) / 2), 0, 4);
   const pool = CHAPTER_POOLS[ch]?.[stage] ?? CHAPTER_POOLS[0]![0]!;
   // L'Abîme ajoute deux ennemis par salle : le dernier chapitre est le plus dense.
@@ -413,8 +502,18 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const list: LevelSpawn[] = [];
   for (let i = 0; i < count; i++) {
     const type = pool[Math.floor(rng() * pool.length)]!;
-    const ex = p.x + (rng() * 2 - 1) * Math.max(2, p.w - 3.2);
-    const ez = -(7 + rng() * (p.len - 13));
+    let ex = 0;
+    let ez = 0;
+    for (let t = 0; t < 10; t++) {
+      ex = p.x + (rng() * 2 - 1) * Math.max(2, p.w - 3.2);
+      ez = -(7 + rng() * (p.len - 13));
+      if (!blocked(ex, ez)) break;
+    }
+    // Repli : l'axe central reste toujours dégagé, quel que soit la disposition.
+    if (blocked(ex, ez)) {
+      ex = p.x + ((i % 3) - 1) * 0.8;
+      ez = -8 - ((i * 2.7) % (p.len - 15));
+    }
     list.push({ type, x: Number(ex.toFixed(2)), y: 0, z: Number(ez.toFixed(2)) });
   }
   // Élites : un ennemi renforcé par salle, deux dans l'Abîme.
@@ -1402,6 +1501,8 @@ export class Level {
     const p = proceduralParams(info.index);
     const { x, w, len: l, h, colors } = p;
     const rng = mulberry32(p.seed + 31337);
+    const layout = roomLayoutFor(info.index);
+    const blocks = layoutBlocks(info.index);
     const theme =
       ch === 0
         ? {
@@ -1525,7 +1626,8 @@ export class Level {
     for (let i = 0; i < platN; i++) {
       const side = i === 0 ? -1 : 1;
       const pz = -l * (i === 0 ? 0.48 : 0.8) + (rng() - 0.5) * 1.5;
-      const px = x + side * (w - 2.6);
+      // En salle à galeries, la plateforme secrète gauche se pose juste contre la galerie (pas de blocs imbriqués).
+      const px = x + side * (w - (i === 0 && layout === 'galerie' ? 4.35 : 2.6));
       if (i === 0) platSecret = { x: px, z: pz };
       this.solid(px, 0, pz, 3.2, 1.25, 3.8, 'steel');
       this.lightBar(px, 1.55, pz + 1.88, 2.6, 0.07, 0.12, theme.panel2);
@@ -1590,18 +1692,33 @@ export class Level {
       this.addSkull(info.index, 'caisse', kx, 0, kz, true, { seals: [], cage: null, cageBox: null, crate });
     }
 
-    // Caisses et barils explosifs.
+    // Disposition de la salle (piliers, couloir central ou galeries surélevées) : des blocs
+    // bas qui changent le combat — couverts contre les projectiles, couloirs, haute main.
+    for (const b of blocks) {
+      this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, 'steel');
+      // Liseré lumineux et bande de sol : la couverture reste lisible dans la pénombre.
+      if (b.sx > b.sz) this.lightBar(b.x, b.sy + 0.03, b.z, b.sx * 0.72, 0.05, 0.1, theme.panel2, 0.75);
+      else this.lightBar(b.x, b.sy + 0.03, b.z, 0.1, 0.05, b.sz * 0.72, theme.panel2, 0.75);
+      this.floorBand(b.x - b.sx / 2 - 0.14, b.x + b.sx / 2 + 0.14, b.z - b.sz / 2 - 0.14, b.z + b.sz / 2 + 0.14, 'hazard');
+    }
+    const inLayout = (bx: number, bz: number, r: number): boolean => inLayoutBlocks(blocks, bx, bz, r);
+
+    // Caisses et barils explosifs (jamais dans les blocs de la disposition).
     const crateN = 2 + Math.floor(rng() * 2);
     for (let i = 0; i < crateN; i++) {
       const s = 0.8 + rng() * 0.6;
       const side = rng() < 0.5 ? -1 : 1;
-      const cz = -4 - rng() * (l - 9);
+      let cz = -4 - rng() * (l - 9);
+      for (let t = 0; t < 6 && inLayout(x + side * (w - 1.6), cz, s / 2 + 0.15); t++) cz = -4 - rng() * (l - 9);
+      if (inLayout(x + side * (w - 1.6), cz, s / 2 + 0.15)) continue;
       this.solid(x + side * (w - 1.6), 0, cz, s, s, s, 'rust', true, 'crate');
     }
     const barrelN = 2 + Math.floor(rng() * 3);
     for (let i = 0; i < barrelN; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const bz = -5 - rng() * (l - 11);
+      let bz = -5 - rng() * (l - 11);
+      for (let t = 0; t < 6 && inLayout(x + side * (w - 2.1), bz, 0.7); t++) bz = -5 - rng() * (l - 11);
+      if (inLayout(x + side * (w - 2.1), bz, 0.7)) continue;
       const b = this.solid(x + side * (w - 2.1), 0, bz, 1.1, 1.4, 1.1, 'rust', true, 'barrel');
       if (b.box) {
         b.box.hp = 2;
@@ -1610,9 +1727,9 @@ export class Level {
       }
     }
 
-    // Sang au sol : soin lent et style.
+    // Sang au sol : soin lent et style. Dans le couloir central, la flaque reste au milieu.
     const bloodR = 3.2 + rng() * 1.4;
-    const bloodZ = -l * (0.42 + rng() * 0.14);
+    const bloodZ = layout === 'couloir' ? -l * 0.45 : -l * (0.42 + rng() * 0.14);
     const blood = new THREE.Mesh(
       new THREE.CircleGeometry(bloodR, 20),
       new THREE.MeshBasicMaterial({ color: 0x8a050c, transparent: true, opacity: 0.65, depthWrite: false }),

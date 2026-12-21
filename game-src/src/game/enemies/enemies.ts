@@ -14,12 +14,18 @@ import { ENEMY_MODELS, type EnemyModelType } from '../engine/enemyModels';
 import { disposeVoxMats, makeVoxMats, voxGeometry, type VoxMats } from '../engine/voxel';
 import {
   BOSS_DEFS,
+  BOSS_SPECIALS,
   animateBossRig,
   buildBossRig,
   disposeBossRig,
+  type BossDef,
   type BossKind,
   type BossRig,
+  type BossSpecial,
 } from './bosses';
+
+// Nouveau Jeu + : ennemis et boss plus durs (PV, dégâts, vitesse, cadence des boss).
+export const NG_PLUS = { hp: 1.6, damage: 1.3, speed: 1.12, bossRate: 0.88 };
 
 /** Limite de l'arène où le boss est retenu (cercle ou rectangle au sol). */
 export type BossArena =
@@ -33,6 +39,8 @@ export interface BossSpawnOpts {
   radius?: number;
   height?: number;
   arena?: BossArena;
+  /** Sol de l'arène : le boss flotte à hauteur fixe au-dessus. */
+  arenaGroundY?: number;
   /** Ennemi d'élite : plus résistant, violet, ×2 points et soin renforcé. */
   elite?: boolean;
 }
@@ -413,6 +421,16 @@ export class Enemy implements EnemyLike {
   attackCd = rand(0.4, 1.6);
   phase = 1;
   phaseTwoDone = false;
+  /** Sol de l'arène : le boss flotte à hauteur fixe au-dessus, même au-dessus d'un couvert. */
+  arenaGroundY = 0;
+  /** Motif spécial de phase 2 (anneaux, ruées enchaînées, téléportations). */
+  specialCd = 0;
+  specialTimer = 0;
+  specialLeft = 0;
+  specialSpin = 0;
+  specialActive = false;
+  dashCombo = 0;
+  windupMul = 1;
   hoverSeed = rand(0, Math.PI * 2);
   spawnPoint: THREE.Vector3;
   lastSource: HitInfo['source'] = 'revolver';
@@ -430,6 +448,7 @@ export class Enemy implements EnemyLike {
     this.bossKind = opts?.bossKind ?? 'boss';
     this.bossName = opts?.name ?? (def ? `${def.name} — ${def.subtitle}` : CFG[type].name);
     this.arena = opts?.arena ?? null;
+    this.arenaGroundY = opts?.arenaGroundY ?? 0;
     this.hp = opts?.hp ?? def?.hp ?? CFG[type].hp;
     this.maxHp = this.hp;
     this.radius = opts?.radius ?? def?.radius ?? CFG[type].radius;
@@ -548,6 +567,8 @@ export interface EnemyHooks {
   onBossDead: () => void;
   /** Le boss passe en « dernier souffle » sous 20 % de PV. */
   onBossEnrage?: () => void;
+  /** Le boss déclenche son motif spécial de phase 2. */
+  onBossSpecial?: (name: string) => void;
   onPlayerKilled: () => void;
   /** Un ennemi normal est apparu pour la première fois (fiche d'espèce). */
   onSeen?: (type: EnemyModelType) => void;
@@ -595,6 +616,8 @@ export class EnemyManager {
   private tmp = new THREE.Vector3();
   private tmp2 = new THREE.Vector3();
   private playerHeight = 1.78;
+  /** Nouveau Jeu + actif : PV, dégâts et vitesse renforcés. */
+  private ngPlus = false;
 
   constructor(scene: THREE.Scene, world: World, fx: Fx, audio: AudioEngine, player: Player, hooks: EnemyHooks) {
     this.scene = scene;
@@ -653,6 +676,23 @@ export class EnemyManager {
     this.player = player;
   }
 
+  // Active ou coupe le Nouveau Jeu + (les ennemis déjà apparus gardent leurs PV actuels).
+  setNgPlus(on: boolean): void {
+    this.ngPlus = on;
+  }
+
+  private dmgMul(): number {
+    return this.ngPlus ? NG_PLUS.damage : 1;
+  }
+
+  private speedMul(): number {
+    return this.ngPlus ? NG_PLUS.speed : 1;
+  }
+
+  private bossRate(): number {
+    return this.ngPlus ? NG_PLUS.bossRate : 1;
+  }
+
   healPlayer(amount: number): void {
     this.player.heal(amount);
   }
@@ -676,6 +716,10 @@ export class EnemyManager {
     const enemy = new Enemy(this.nextId++, type, pos, this, opts);
     enemy.state = entrance ? 'entrance' : 'spawn';
     enemy.stateTime = 0;
+    if (this.ngPlus) {
+      enemy.hp = Math.round(enemy.hp * NG_PLUS.hp);
+      enemy.maxHp = enemy.hp;
+    }
     if (type === 'boss') {
       // Un seul boss à la fois : on libère l'éventuel rig précédent.
       this.disposeBoss();
@@ -814,6 +858,11 @@ export class EnemyManager {
       bestEnemy.stateTime = 0;
       bestEnemy.parryWindow = false;
       bestEnemy.telegraph = 0;
+      // Un étourdissement annule le motif spécial en cours et les ruées enchaînées.
+      bestEnemy.dashCombo = 0;
+      bestEnemy.windupMul = 1;
+      bestEnemy.specialActive = false;
+      bestEnemy.specialCd = Math.max(bestEnemy.specialCd, 1.2);
       bestEnemy.hp = Math.max(1, bestEnemy.hp);
       bestEnemy.takeDamage(8, {
         point: bestEnemy.headPos,
@@ -913,8 +962,9 @@ export class EnemyManager {
 
   private moveGround(enemy: Enemy, dirX: number, dirZ: number, speed: number, dt: number): void {
     const accel = enemy.grounded ? 14 : 4;
-    enemy.vel.x = damp(enemy.vel.x, dirX * speed, accel, dt);
-    enemy.vel.z = damp(enemy.vel.z, dirZ * speed, accel, dt);
+    const spd = speed * this.speedMul();
+    enemy.vel.x = damp(enemy.vel.x, dirX * spd, accel, dt);
+    enemy.vel.z = damp(enemy.vel.z, dirZ * spd, accel, dt);
     enemy.velocityY -= 26 * dt;
     const res = { grounded: false, ceiling: false, wallX: 0, wallZ: 0 };
     this.tmp.set(enemy.vel.x * dt, enemy.velocityY * dt, enemy.vel.z * dt);
@@ -1158,7 +1208,7 @@ export class EnemyManager {
     }
 
     const inv = 1 / Math.max(dist, 0.001);
-    const speed = CFG.drone.speed;
+    const speed = CFG.drone.speed * this.speedMul();
     const mx = (this.player.pos.x - enemy.pos.x) * inv * speed;
     const mz = (this.player.pos.z - enemy.pos.z) * inv * speed;
     enemy.pos.x += mx * dt;
@@ -1305,14 +1355,15 @@ export class EnemyManager {
 
     let mx = 0;
     let mz = 0;
+    const mSpd = CFG.malicious.speed * this.speedMul();
     if (dist > 9) {
       const inv = 1 / Math.max(dist, 0.001);
-      mx = (this.player.pos.x - enemy.pos.x) * inv * CFG.malicious.speed;
-      mz = (this.player.pos.z - enemy.pos.z) * inv * CFG.malicious.speed;
+      mx = (this.player.pos.x - enemy.pos.x) * inv * mSpd;
+      mz = (this.player.pos.z - enemy.pos.z) * inv * mSpd;
     } else if (dist < 5) {
       const inv = 1 / Math.max(dist, 0.001);
-      mx = -(this.player.pos.x - enemy.pos.x) * inv * CFG.malicious.speed * 0.7;
-      mz = -(this.player.pos.z - enemy.pos.z) * inv * CFG.malicious.speed * 0.7;
+      mx = -(this.player.pos.x - enemy.pos.x) * inv * mSpd * 0.7;
+      mz = -(this.player.pos.z - enemy.pos.z) * inv * mSpd * 0.7;
     }
     enemy.pos.x += mx * dt;
     enemy.pos.z += mz * dt;
@@ -1392,14 +1443,15 @@ export class EnemyManager {
   // ------------------------------------------------------------------ boss
   // IA commune aux sept boss, paramétrée par BOSS_DEFS[bossKind] : phase 2 à
   // mi-vie, ruée télégraphiée (parryable), volée de projectiles, téléportation
-  // orbitale et pluie de projectiles en phase 2.
+  // orbitale, pluie de projectiles en phase 2 et motif spécial propre à chaque
+  // archétype (BOSS_SPECIALS : anneaux, ruées enchaînées, téléportations).
   private aiBoss(enemy: Enemy, dt: number, dist: number): void {
     const def = BOSS_DEFS[enemy.bossKind];
     // Gabriel (mesh historique) est modélisé dos à +z : son yaw est décalé de PI.
     const flip = enemy.bossKind === 'boss' ? Math.PI : 0;
     if (enemy.state === 'entrance') {
       const t = enemy.stateTime;
-      const ground = this.world.groundAt(enemy.pos.x, enemy.pos.y + 1, enemy.pos.z);
+      const ground = enemy.arenaGroundY;
       // Gabriel descend au-dessus de l'arène puis glisse vers son point de pose.
       const homeZ = enemy.bossKind === 'boss' ? enemy.spawnPoint.z + 16 : enemy.spawnPoint.z;
       enemy.pos.y = damp(enemy.pos.y, ground, 3, dt);
@@ -1422,11 +1474,18 @@ export class EnemyManager {
       this.audio.play('bossRoar', { volume: 1.2 });
       this.player.addShake(0.6);
       this.rainTimer = 1.2;
+      enemy.specialCd = 3.4;
+      enemy.specialActive = false;
+      enemy.dashCombo = 0;
+      enemy.windupMul = 1;
     } else if (enemy.phase === 2 && !enemy.enraged && enemy.hp <= enemy.maxHp * 0.2) {
       // Dernier souffle : sous 20 % de PV en phase 2, le boss s'enrage (cadence × 1/0,68, pluie × 1/0,7).
       enemy.enraged = true;
       enemy.state = 'windup';
       enemy.stateTime = 0;
+      enemy.windupMul = 1;
+      enemy.dashCombo = 0;
+      enemy.specialCd = Math.min(enemy.specialCd, 1.6);
       this.fx.ring(enemy.pos.clone(), 6);
       this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 22, def.auraRage);
       this.audio.play('bossRoar', { volume: 1.1, pitch: 1.15 });
@@ -1435,16 +1494,18 @@ export class EnemyManager {
     }
 
     if (enemy.state === 'windup') {
-      enemy.parryWindow = enemy.stateTime < def.parryWindow;
+      const windupDur = def.windup * enemy.windupMul * this.bossRate();
+      enemy.parryWindow = enemy.stateTime < Math.min(def.parryWindow, windupDur * 0.7);
       enemy.telegraph = 0.7;
-      if (enemy.stateTime > def.windup) {
+      if (enemy.stateTime > windupDur) {
         enemy.state = 'attack';
         enemy.stateTime = 0;
         enemy.parryWindow = false;
         // Dash tranchant vers le joueur.
         const inv = 1 / Math.max(dist, 0.001);
-        enemy.vel.x = (this.player.pos.x - enemy.pos.x) * inv * def.dashSpeed;
-        enemy.vel.z = (this.player.pos.z - enemy.pos.z) * inv * def.dashSpeed;
+        const dash = def.dashSpeed * this.speedMul();
+        enemy.vel.x = (this.player.pos.x - enemy.pos.x) * inv * dash;
+        enemy.vel.z = (this.player.pos.z - enemy.pos.z) * inv * dash;
         this.audio.play('sword', { volume: 1, pan: this.panFor(enemy.pos) });
       }
       return;
@@ -1457,28 +1518,84 @@ export class EnemyManager {
       enemy.vel.z *= 0.9;
       this.clampBossPos(enemy);
       if (enemy.stateTime > def.attackDur) {
-        enemy.state = 'chase';
-        enemy.stateTime = 0;
-        enemy.attackCd = (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) * (enemy.enraged ? 0.68 : 1);
+        if (enemy.dashCombo > 0) {
+          // Ruée enchaînée (motif de phase 2) : le boss se réoriente et repart aussitôt.
+          enemy.dashCombo--;
+          enemy.windupMul = 0.62;
+          enemy.state = 'windup';
+          enemy.stateTime = 0;
+        } else {
+          enemy.windupMul = 1;
+          enemy.state = 'chase';
+          enemy.stateTime = 0;
+          enemy.attackCd = (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) * (enemy.enraged ? 0.68 : 1) * this.bossRate();
+        }
       }
       return;
     }
 
     // Hover et déplacement.
-    const ground = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+    const ground = this.bossGround(enemy);
     enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 1.8) * 0.2, 5, dt);
     enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.06;
     const inv = 1 / Math.max(dist, 0.001);
     const orbit = dist > def.orbitRange ? 1 : -0.4;
-    enemy.pos.x += (this.player.pos.x - enemy.pos.x) * inv * def.speed * orbit * dt;
-    enemy.pos.z += (this.player.pos.z - enemy.pos.z) * inv * def.speed * orbit * dt;
+    const speed = def.speed * this.speedMul();
+    enemy.pos.x += (this.player.pos.x - enemy.pos.x) * inv * speed * orbit * dt;
+    enemy.pos.z += (this.player.pos.z - enemy.pos.z) * inv * speed * orbit * dt;
     // Orbite lente.
     enemy.pos.x += Math.cos(enemy.anim * 0.6) * 1.6 * dt;
     enemy.pos.z += Math.sin(enemy.anim * 0.6) * 1.6 * dt;
     this.clampBossPos(enemy);
     enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z) + flip;
 
-    if (enemy.attackCd <= 0) {
+    // Motif spécial de phase 2, propre à chaque archétype : anneaux de projectiles,
+    // téléportations intercalées et ruées enchaînées, annoncé par un toast et un son.
+    if (enemy.phase === 2) {
+      const sp = BOSS_SPECIALS[enemy.bossKind];
+      if (enemy.specialActive) {
+        if (enemy.state === 'chase') {
+          enemy.specialTimer -= dt;
+          if (enemy.specialTimer <= 0) {
+            enemy.specialLeft--;
+            this.fireBossRing(enemy, sp, enemy.specialSpin);
+            enemy.specialSpin += sp.spin;
+            if (enemy.specialLeft <= 0) {
+              enemy.specialActive = false;
+              enemy.specialCd = (enemy.enraged ? sp.enragedCooldown : sp.cooldown) * this.bossRate();
+              if (sp.dash > 0) {
+                enemy.dashCombo = sp.dash - 1;
+                enemy.windupMul = 0.62;
+                enemy.state = 'windup';
+                enemy.stateTime = 0;
+                enemy.attackCd = 0.7;
+              } else {
+                enemy.attackCd = Math.max(enemy.attackCd, 0.8);
+              }
+            } else {
+              enemy.specialTimer = sp.waveDelay;
+              if (sp.hops > 0) this.teleportBoss(enemy, def);
+            }
+          }
+        }
+      } else {
+        enemy.specialCd -= dt;
+        if (enemy.specialCd <= 0) {
+          enemy.specialActive = true;
+          enemy.specialLeft = sp.waves;
+          enemy.specialSpin = rand(0, Math.PI * 2);
+          enemy.specialTimer = 0.5;
+          enemy.attackCd = Math.max(enemy.attackCd, 1.4);
+          enemy.telegraph = 0.7;
+          this.fx.ring(enemy.pos.clone(), 4);
+          this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.2), new THREE.Vector3(0, 1, 0), 16, sp.color);
+          this.audio.play('bossSpecial', { volume: 0.95, pan: this.panFor(enemy.pos) });
+          this.hooks.onBossSpecial?.(sp.name);
+        }
+      }
+    }
+
+    if (enemy.attackCd <= 0 && !enemy.specialActive && enemy.state === 'chase') {
       const roll = Math.random();
       if (roll < def.volleyChance) {
         // Volée de projectiles parables, en éventail.
@@ -1498,32 +1615,22 @@ export class EnemyManager {
           );
         }
         this.audio.play('sword', { volume: 0.8 });
-        enemy.attackCd = (enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1) * (enemy.enraged ? 0.68 : 1);
+        enemy.attackCd = (enemy.phase === 2 ? def.volleyCd2 : def.volleyCd1) * (enemy.enraged ? 0.68 : 1) * this.bossRate();
       } else if (roll < def.volleyChance + (1 - def.volleyChance) * def.meleeChance && dist < 9) {
         enemy.state = 'windup';
         enemy.stateTime = 0;
       } else {
         // Téléportation orbitale autour du joueur.
         this.teleportTimer -= dt;
-        const angle = Math.random() * Math.PI * 2;
-        const r = def.teleportR;
-        const px = this.player.pos.x + Math.cos(angle) * r;
-        const pz = this.player.pos.z + Math.sin(angle) * r;
-        this.fx.ring(enemy.pos.clone(), 2);
-        this.fx.steam(enemy.pos.clone(), 8);
-        enemy.pos.set(px, enemy.pos.y, pz);
-        this.clampBossPos(enemy);
-        enemy.pos.y = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z) + def.hover;
-        this.fx.ring(enemy.pos.clone(), 2);
-        this.audio.play('whiplash', { volume: 0.6 });
-        enemy.attackCd = (enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1) * (enemy.enraged ? 0.68 : 1);
+        this.teleportBoss(enemy, def);
+        enemy.attackCd = (enemy.phase === 2 ? def.teleportCd2 : def.teleportCd1) * (enemy.enraged ? 0.68 : 1) * this.bossRate();
       }
     }
 
     if (enemy.phase === 2) {
       this.rainTimer -= dt;
       if (this.rainTimer <= 0) {
-        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]) * (enemy.enraged ? 0.7 : 1);
+        this.rainTimer = rand(def.rainInterval[0], def.rainInterval[1]) * (enemy.enraged ? 0.7 : 1) * this.bossRate();
         // Pluie de projectiles : plusieurs tombes autour du joueur.
         for (let i = 0; i < def.rainCount; i++) {
           const angle = Math.random() * Math.PI * 2;
@@ -1547,6 +1654,40 @@ export class EnemyManager {
         this.audio.play('sword', { volume: 0.8, pitch: 0.7 });
       }
     }
+  }
+
+  // Sol sous le boss : plafonné à 1,6 m au-dessus du sol de l'arène pour qu'un couvert bas
+  // ne l'envoie jamais au plafond.
+  private bossGround(enemy: Enemy): number {
+    return Math.min(this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z), enemy.arenaGroundY + 1.6);
+  }
+
+  // Téléportation orbitale autour du joueur (attaque de base et motif spécial).
+  private teleportBoss(enemy: Enemy, def: BossDef): void {
+    const angle = Math.random() * Math.PI * 2;
+    const r = def.teleportR;
+    this.fx.ring(enemy.pos.clone(), 2);
+    this.fx.steam(enemy.pos.clone(), 8);
+    enemy.pos.set(this.player.pos.x + Math.cos(angle) * r, enemy.pos.y, this.player.pos.z + Math.sin(angle) * r);
+    this.clampBossPos(enemy);
+    enemy.pos.y = this.bossGround(enemy) + def.hover;
+    this.fx.ring(enemy.pos.clone(), 2);
+    this.audio.play('whiplash', { volume: 0.6 });
+  }
+
+  // Anneau de projectiles parables autour du boss (motif spécial de phase 2).
+  private fireBossRing(enemy: Enemy, sp: BossSpecial, offset: number): void {
+    if (sp.ring <= 0) return;
+    // L'anneau part du corps du boss mais vise la poitrine du joueur : un boss qui flotte haut
+    // (chœur, wyrm, Gabriel) ne voit pas ses projectiles passer au-dessus d'un joueur au sol.
+    const origin = new THREE.Vector3(enemy.pos.x, Math.min(enemy.pos.y + 1.0, this.player.pos.y + 1.15), enemy.pos.z);
+    const dir = new THREE.Vector3();
+    for (let i = 0; i < sp.ring; i++) {
+      const a = offset + (i / sp.ring) * Math.PI * 2;
+      dir.set(Math.cos(a), 0, Math.sin(a));
+      this.spawnProjectile(origin, dir, sp.damage, sp.speed, true, sp.kind, 0, sp.color, sp.scale);
+    }
+    this.audio.play('sword', { volume: 0.7, pitch: 0.7, pan: this.panFor(enemy.pos) });
   }
 
   // Le boss n'a pas de collision : on le retient dans l'arène de son niveau
@@ -1573,13 +1714,13 @@ export class EnemyManager {
   // ---------------------------------------------------------------- helpers
   private damagePlayer(amount: number, enemy: Enemy): void {
     if (!this.player.isAlive()) return;
-    this.player.takeDamage(amount, enemy.pos);
+    this.player.takeDamage(amount * this.dmgMul(), enemy.pos);
   }
 
   private damageAreaPlayer(pos: THREE.Vector3, radius: number, damage: number): void {
     const d = Math.hypot(this.player.pos.x - pos.x, this.player.pos.z - pos.z);
     if (d <= radius) {
-      this.player.takeDamage(damage * (1 - d / (radius * 1.4)), pos);
+      this.player.takeDamage(damage * this.dmgMul() * (1 - d / (radius * 1.4)), pos);
     }
   }
 
@@ -1674,7 +1815,7 @@ export class EnemyManager {
         this.laser.mesh.scale.x = 1;
         this.laser.mesh.scale.z = 1;
         const d = Math.hypot(this.player.pos.x - this.laser.x, this.player.pos.z - this.laser.z);
-        if (d < 1.6) this.player.takeDamage(26, new THREE.Vector3(this.laser.x, this.player.pos.y, this.laser.z));
+        if (d < 1.6) this.player.takeDamage(26 * this.dmgMul(), new THREE.Vector3(this.laser.x, this.player.pos.y, this.laser.z));
         this.audio.play('railFire', { volume: 0.9, pitch: 1.2 });
         this.player.addShake(0.4);
         this.fx.sparks(new THREE.Vector3(this.laser.x, this.player.pos.y, this.laser.z), new THREE.Vector3(0, 1, 0), 16, 0xff3040);
@@ -1718,7 +1859,7 @@ export class EnemyManager {
             p.pos.y > this.player.pos.y - 0.3 &&
             p.pos.y < this.player.pos.y + 1.9
           ) {
-            this.player.takeDamage(p.damage, p.pos);
+            this.player.takeDamage(p.damage * this.dmgMul(), p.pos);
             this.fx.blood(p.pos.clone(), dir.clone().negate(), 8, 4);
             p.active = false;
             this.projMesh.setMatrixAt(i, m.makeScale(0, 0, 0));

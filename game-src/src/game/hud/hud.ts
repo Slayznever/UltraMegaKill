@@ -66,6 +66,8 @@ export interface HudState {
   frenzy: number;
   /** Durée totale d'une frénésie, pour la jauge du HUD. */
   frenzyMax: number;
+  /** Nouveau Jeu + actif : étiquette dédiée dans le HUD. */
+  ngPlus?: boolean;
 }
 
 export interface EndData {
@@ -92,6 +94,8 @@ export interface EndData {
   final?: boolean;
   /** 37/37 crânes d'or : écran de fin doré « CHASSEUR D'OR ». */
   gold?: boolean;
+  /** Partie jouée en Nouveau Jeu + : préfixe et couleur du carton. */
+  ngPlus?: boolean;
 }
 
 export interface PauseCallbacks {
@@ -141,7 +145,9 @@ export class Hud {
   private objectiveEl!: HTMLElement;
   private secretsWrap!: HTMLElement;
   private frenzyBar!: HTMLElement;
+  private ngEl!: HTMLElement;
   private frenzyShown = false;
+  private bossSpecialT = 0;
   private career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number } | null = null;
   private quoteEl!: HTMLElement;
   private dialogEl!: HTMLElement;
@@ -192,6 +198,7 @@ export class Hud {
         <div>TEMPS <b data-time>0:00</b></div>
         <div>KILLS <b data-kills>0</b><span data-secrets-wrap> · SECRETS <b data-secrets>0/0</b></span></div>
         <div>MORTS <b data-deaths>0</b> · POINTS <b data-points>0</b></div>
+        <div class="hud-ng" data-ng>◆ NOUVEAU JEU +</div>
       </div>
       <div class="hud-objective" data-objective></div>
       <div class="hud-frenzy-vignette" data-frenzy-vignette></div>
@@ -304,6 +311,7 @@ export class Hud {
     this.objectiveEl = this.root.querySelector('[data-objective]') as HTMLElement;
     this.secretsWrap = this.root.querySelector('[data-secrets-wrap]') as HTMLElement;
     this.frenzyBar = this.root.querySelector('[data-frenzy-bar]') as HTMLElement;
+    this.ngEl = this.root.querySelector('[data-ng]') as HTMLElement;
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
@@ -752,7 +760,8 @@ export class Hud {
     this.endEl.style.display = 'flex';
     this.endEl.classList.toggle('final', Boolean(data.final));
     this.endEl.classList.toggle('gold', Boolean(data.gold));
-    const kicker = data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`;
+    this.endEl.classList.toggle('ngplus', Boolean(data.ngPlus));
+    const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
     if (data.next) buttons.push('<button class="btn btn-primary" data-end-act="next">NIVEAU SUIVANT →</button>');
@@ -794,7 +803,9 @@ export class Hud {
   hideEnd(): void {
     this.root.classList.remove('ended', 'frenzy');
     this.frenzyShown = false;
-    this.endEl.classList.remove('final', 'gold');
+    this.bossSpecialT = 0;
+    this.bossBar.classList.remove('special');
+    this.endEl.classList.remove('final', 'gold', 'ngplus');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
@@ -814,6 +825,12 @@ export class Hud {
 
   setCinematic(active: boolean): void {
     this.root.classList.toggle('cinematic', active);
+  }
+
+  // Motif spécial du boss : la barre de vie s'illumine brièvement.
+  pulseBossBar(): void {
+    this.bossSpecialT = 0.9;
+    this.bossBar.classList.add('special');
   }
 
   showDeath(message: string): void {
@@ -922,6 +939,11 @@ export class Hud {
       this.root.classList.toggle('frenzy', frenzyOn);
     }
     if (frenzyOn) this.frenzyBar.style.width = `${Math.min(100, (state.frenzy / Math.max(1, state.frenzyMax)) * 100)}%`;
+    this.ngEl.classList.toggle('show', Boolean(state.ngPlus));
+    if (this.bossSpecialT > 0) {
+      this.bossSpecialT -= dt;
+      if (this.bossSpecialT <= 0) this.bossBar.classList.remove('special');
+    }
     const deathEl = this.root.querySelector('[data-deaths]');
     if (deathEl && deathEl.textContent !== String(state.deaths)) deathEl.textContent = String(state.deaths);
     const ptEl = this.root.querySelector('[data-points]');
