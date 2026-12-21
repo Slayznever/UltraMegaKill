@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { SectionNav } from './components/SectionNav';
@@ -17,6 +17,7 @@ import { Secrets } from './components/Secrets';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
+import { Tour } from './components/Tour';
 import { audio } from './lib/audio';
 import { landOn } from './lib/deepLink';
 import { useSectionReveal } from './lib/reveal';
@@ -35,7 +36,11 @@ export default function App() {
     readBool('uk-reduced', typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   );
   const [sound, setSound] = useState(() => readBool('uk-sound', true));
+  const [reading, setReading] = useState(() => readBool('uk-reading', false));
+  const [tour, setTour] = useState(false);
   const [route, setRoute] = useState<Route>(() => getRoute());
+  const startTour = useCallback(() => setTour(true), []);
+  const endTour = useCallback(() => setTour(false), []);
   useSectionReveal(route);
 
   useEffect(() => {
@@ -57,6 +62,15 @@ export default function App() {
     writeBool('uk-sound', sound);
     audio.setEnabled(sound);
   }, [sound]);
+
+  useEffect(() => {
+    writeBool('uk-reading', reading);
+    document.documentElement.classList.toggle('reading', reading);
+  }, [reading]);
+
+  useEffect(() => {
+    if (route !== 'guide') setTour(false);
+  }, [route]);
 
   useEffect(() => {
     document.title =
@@ -86,7 +100,7 @@ export default function App() {
   }, [route]);
 
   return (
-    <UIContext.Provider value={{ spoilers, setSpoilers, reduced, setReduced, sound, setSound }}>
+    <UIContext.Provider value={{ spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading }}>
       <a className="skip-link" href="#guide-main">
         Aller au contenu
       </a>
@@ -95,11 +109,11 @@ export default function App() {
         <PlayTeaser />
       ) : (
         <>
-          <Hero />
+          <Hero onStartTour={startTour} />
           <div className="guide-shell">
             <SectionNav />
             <main id="guide-main" tabIndex={-1}>
-              <StartHere />
+              <StartHere onStartTour={startTour} />
               <PlaySection />
               <SimulatorSection />
               <Arsenal />
@@ -115,6 +129,7 @@ export default function App() {
           </div>
           <Footer />
           <ToTop />
+          {tour ? <Tour onClose={endTour} /> : null}
         </>
       )}
     </UIContext.Provider>

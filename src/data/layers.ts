@@ -16,6 +16,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-swordsmachine.webp',
     icon: 'img/layers/prelude.webp',
     iconCredit: 'Swordsmachine',
+    iconPainted: 'img/layers/painted/prelude.webp',
     color: '#9aa0a6',
     depth: '− 0 m',
     summary:
@@ -47,6 +48,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-v2.webp',
     icon: 'img/layers/limbo.webp',
     iconCredit: 'V2',
+    iconPainted: 'img/layers/painted/limbo.webp',
     color: '#8fbf9f',
     depth: '− 1 200 m',
     summary:
@@ -78,6 +80,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-minos.webp',
     icon: 'img/layers/lust.webp',
     iconCredit: 'Minos',
+    iconPainted: 'img/layers/painted/lust.webp',
     color: '#9b6bff',
     depth: '− 2 400 m',
     summary:
@@ -109,6 +112,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-gabriel.webp',
     icon: 'img/layers/gluttony.webp',
     iconCredit: 'Cerberus',
+    iconPainted: 'img/layers/painted/gluttony.webp',
     color: '#c1121f',
     depth: '− 3 600 m',
     summary:
@@ -140,6 +144,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-v2.webp',
     icon: 'img/layers/greed.webp',
     iconCredit: 'Sisyphus',
+    iconPainted: 'img/layers/painted/greed.webp',
     color: '#d9a621',
     depth: '− 4 800 m',
     summary:
@@ -171,6 +176,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-leviathan.webp',
     icon: 'img/layers/wrath.webp',
     iconCredit: 'Leviathan',
+    iconPainted: 'img/layers/painted/wrath.webp',
     color: '#4f86c6',
     depth: '− 6 000 m',
     summary:
@@ -202,6 +208,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-gabriel.webp',
     icon: 'img/layers/heresy.webp',
     iconCredit: 'Gabriel',
+    iconPainted: 'img/layers/painted/heresy.webp',
     color: '#d8d3ca',
     depth: '− 7 200 m',
     summary:
@@ -233,6 +240,7 @@ export const layers: Layer[] = [
     bossImage: 'img/boss-earthmover.webp',
     icon: 'img/layers/violence.webp',
     iconCredit: 'Earthmover',
+    iconPainted: 'img/layers/painted/violence.webp',
     color: '#8a8a8a',
     depth: '− 8 400 m',
     summary:
@@ -263,6 +271,7 @@ export const layers: Layer[] = [
     boss: 'Geryon, Watcher of the Skies (8-4) · Mirror Reaper (8-2)',
     icon: 'img/layers/fraud.webp',
     iconCredit: 'Geryon',
+    iconPainted: 'img/layers/painted/fraud.webp',
     color: '#d05a7a',
     depth: '− 9 600 m',
     summary:

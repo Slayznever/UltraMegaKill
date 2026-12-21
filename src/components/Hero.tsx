@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { audio } from '../lib/audio';
 import { useUI } from '../lib/ui';
 
 function Embers() {
@@ -65,7 +66,7 @@ function Embers() {
   return <canvas className="hero__embers" ref={ref} aria-hidden="true" />;
 }
 
-export function Hero() {
+export function Hero({ onStartTour }: { onStartTour: () => void }) {
   const { reduced } = useUI();
   const [layersLeft, setLayersLeft] = useState(reduced ? 9 : 0);
 
@@ -110,6 +111,16 @@ export function Hero() {
           <a className="btn btn--ghost" href="#jeu">
             COMMENCER LA DESCENTE <span aria-hidden="true">↓</span>
           </a>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              audio.click();
+              onStartTour();
+            }}
+          >
+            VISITE GUIDÉE · 7 ÉTAPES <span aria-hidden="true">→</span>
+          </button>
         </div>
         <div className="hero__foot">
           <div className="hero__counter" aria-live="off">

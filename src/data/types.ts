@@ -88,6 +88,8 @@ export interface Layer {
   icon?: string;
   /** Figure shown on the medallion, named in its tooltip. */
   iconCredit?: string;
+  /** Painted icon shown when the map switches to painted style (original landscape of the layer). */
+  iconPainted?: string;
   color: string;
   depth: string;
   summary: string;

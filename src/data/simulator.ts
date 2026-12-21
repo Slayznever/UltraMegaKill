@@ -26,6 +26,9 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH' },
 ];
 
+/** Date of the latest home game update, taken from the game repository history. */
+export const simModuleUpdated = '21 DÉC. 2026';
+
 export interface SimUpdate {
   state: 'FAIT' | 'À VENIR';
   name: string;

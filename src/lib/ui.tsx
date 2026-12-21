@@ -7,6 +7,8 @@ export interface UIState {
   setReduced: (value: boolean) => void;
   sound: boolean;
   setSound: (value: boolean) => void;
+  reading: boolean;
+  setReading: (value: boolean) => void;
 }
 
 export const UIContext = createContext<UIState>({
@@ -16,6 +18,8 @@ export const UIContext = createContext<UIState>({
   setReduced: () => {},
   sound: true,
   setSound: () => {},
+  reading: false,
+  setReading: () => {},
 });
 
 export const useUI = () => useContext(UIContext);

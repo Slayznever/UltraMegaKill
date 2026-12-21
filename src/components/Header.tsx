@@ -5,7 +5,7 @@ import { useUI } from '../lib/ui';
 import { BrandSigil } from './Icons';
 
 export function Header() {
-  const { spoilers, setSpoilers, reduced, setReduced, sound, setSound } = useUI();
+  const { spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading } = useUI();
   const [progress, setProgress] = useState(0);
   const barRef = useRef<HTMLElement | null>(null);
 
@@ -38,6 +38,10 @@ export function Header() {
     if (!sound) {
       window.setTimeout(() => audio.click(), 40);
     }
+  };
+  const toggleReading = () => {
+    audio.click();
+    setReading(!reading);
   };
 
   return (
@@ -83,6 +87,17 @@ export function Header() {
             <span className="switch__led" aria-hidden="true" />
             <span className="switch__short" aria-hidden="true">SON</span>
             <span className="switch__full">SON : {sound ? 'ON' : 'OFF'}</span>
+          </button>
+          <button
+            type="button"
+            className={`switch${reading ? ' is-on' : ''}`}
+            aria-pressed={reading}
+            onClick={toggleReading}
+            title="Mode lecture : colonne étroite, texte plus grand, décors masqués"
+          >
+            <span className="switch__led" aria-hidden="true" />
+            <span className="switch__short" aria-hidden="true">LECT.</span>
+            <span className="switch__full">LECTURE : {reading ? 'CONFORT' : 'NORMALE'}</span>
           </button>
           <a className="btn btn--red btn--sm" href="#/play" onClick={() => audio.click()}>
             JOUER <span aria-hidden="true">↗</span>

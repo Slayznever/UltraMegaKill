@@ -2,7 +2,7 @@ import { evidenceLegend, startPaths, warMachines } from '../data/start';
 import { audio } from '../lib/audio';
 import { SectionHead, Tag } from './ui';
 
-export function StartHere() {
+export function StartHere({ onStartTour }: { onStartTour: () => void }) {
   return (
     <section id="debuter" className="guide-section start-here" aria-labelledby="debuter-title">
       <SectionHead
@@ -17,6 +17,26 @@ export function StartHere() {
         }
         intro="Nouveau venu ou relecture : choisis ton itinéraire. Le guide sépare les faits, les interprétations et les théories, et garde deux dossiers verrouillés tant que tu n'as pas demandé les spoilers."
       />
+
+      <div className="tour-invite">
+        <div className="tour-invite__text">
+          <span className="kicker">VISITE GUIDÉE · 7 ÉTAPES</span>
+          <p>
+            Un parcours en sept étapes, du choix de l&apos;itinéraire au lexique : avance, reviens en arrière ou quitte quand tu
+            veux.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn--red"
+          onClick={() => {
+            audio.click();
+            onStartTour();
+          }}
+        >
+          COMMENCER LA VISITE <span aria-hidden="true">→</span>
+        </button>
+      </div>
 
       <div className="start-paths">
         {startPaths.map((path) => (

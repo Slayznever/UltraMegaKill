@@ -1,5 +1,15 @@
 import type { CSSProperties } from 'react';
-import { abyssLevels, simAdds, simBorrows, simCanon, simCanonLinks, simChapters, simStats, simUpdates } from '../data/simulator';
+import {
+  abyssLevels,
+  simAdds,
+  simBorrows,
+  simCanon,
+  simCanonLinks,
+  simChapters,
+  simModuleUpdated,
+  simStats,
+  simUpdates,
+} from '../data/simulator';
 import { audio } from '../lib/audio';
 import { SectionHead, Tag } from './ui';
 
@@ -42,7 +52,7 @@ export function SimulatorSection() {
 
       <h3 className="subhead">
         <span>L&apos;ÉTAT DU MODULE</span>
-        <span className="subhead__note">DERNIÈRES MISES À JOUR</span>
+        <span className="subhead__note">MISE À JOUR DU {simModuleUpdated}</span>
       </h3>
       <ol className="sim-state">
         {simUpdates.map((update, index) => (
