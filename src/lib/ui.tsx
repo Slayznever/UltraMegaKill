@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect } from 'react';
 
+export type ReadingSize = 0 | 1 | 2;
+
 export interface UIState {
   spoilers: boolean;
   setSpoilers: (value: boolean) => void;
@@ -9,6 +11,8 @@ export interface UIState {
   setSound: (value: boolean) => void;
   reading: boolean;
   setReading: (value: boolean) => void;
+  readingSize: ReadingSize;
+  setReadingSize: (value: ReadingSize) => void;
 }
 
 export const UIContext = createContext<UIState>({
@@ -20,6 +24,8 @@ export const UIContext = createContext<UIState>({
   setSound: () => {},
   reading: false,
   setReading: () => {},
+  readingSize: 0,
+  setReadingSize: () => {},
 });
 
 export const useUI = () => useContext(UIContext);
@@ -38,6 +44,27 @@ export function readBool(key: string, fallback: boolean): boolean {
 export function writeBool(key: string, value: boolean) {
   try {
     window.localStorage.setItem(key, value ? '1' : '0');
+  } catch {
+    /* storage blocked */
+  }
+}
+
+export function readInt(key: string, fallback: number, min: number, max: number): number {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw !== null) {
+      const value = Number(raw);
+      if (Number.isInteger(value) && value >= min && value <= max) return value;
+    }
+  } catch {
+    /* storage blocked */
+  }
+  return fallback;
+}
+
+export function writeInt(key: string, value: number) {
+  try {
+    window.localStorage.setItem(key, String(value));
   } catch {
     /* storage blocked */
   }

@@ -1,0 +1,271 @@
+import { bosses } from './bosses';
+import { characters } from './characters';
+import { dossiers } from './dossiers';
+import { glossary } from './glossary';
+
+export type SearchKind = 'section' | 'perso' | 'boss' | 'dossier' | 'terme';
+export type SearchFilter = 'all' | SearchKind;
+
+export interface SearchItem {
+  /** Unique key, used by the keyboard navigation. */
+  key: string;
+  kind: SearchKind;
+  /** Hash link to the result (section anchor, sheet deep link or glossary term). */
+  to: string;
+  /** Small label above the title (section number, sheet type, dossier number...). */
+  meta: string;
+  title: string;
+  sub: string;
+  /** Normalised text the query is matched against. */
+  hay: string;
+  titleNorm: string;
+  /** Title without a leading article (“LE SIMULATEUR” → “simulateur”), used for ranking. */
+  titleCore: string;
+}
+
+export const SEARCH_KIND_ORDER: SearchKind[] = ['section', 'perso', 'boss', 'dossier', 'terme'];
+
+export const SEARCH_LABELS: Record<SearchKind, string> = {
+  section: 'SECTIONS',
+  perso: 'FICHES PERSO',
+  boss: 'FICHES BOSS',
+  dossier: 'DOSSIERS',
+  terme: 'LEXIQUE',
+};
+
+export const SEARCH_KINDS: { id: SearchFilter; label: string }[] = [
+  { id: 'all', label: 'TOUT' },
+  { id: 'section', label: 'SECTIONS' },
+  { id: 'perso', label: 'PERSOS' },
+  { id: 'boss', label: 'BOSS' },
+  { id: 'dossier', label: 'DOSSIERS' },
+  { id: 'terme', label: 'LEXIQUE' },
+];
+
+const SECTIONS: { id: string; num: string; label: string; sub: string }[] = [
+  {
+    id: 'debuter',
+    num: '00',
+    label: 'PAR OÙ COMMENCER',
+    sub: "Trois parcours selon le temps disponible, les étiquettes FAIT, INTERPRÉTATION et THÉORIE, et l'accès à la visite guidée.",
+  },
+  {
+    id: 'jeu',
+    num: '01',
+    label: 'LE JEU',
+    sub: "La boucle d'ULTRAKILL : tuer, boire le sang, avancer. Mouvements, boucle de gameplay et commandes.",
+  },
+  {
+    id: 'simulateur',
+    num: '02',
+    label: 'LE SIMULATEUR',
+    sub: 'Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour et état du module.',
+  },
+  {
+    id: 'arsenal',
+    num: '03',
+    label: 'ARSENAL',
+    sub: "Les cinq familles d'armes, leurs variantes, les bras et les statistiques du simulateur.",
+  },
+  {
+    id: 'personnages',
+    num: '04',
+    label: 'PERSONNAGES',
+    sub: "V1, V2, Gabriel, le Conseil du Ciel, Minos, Sisyphus, Cerberus, Leviathan, l'Enfer et l'humanité.",
+  },
+  {
+    id: 'enfer',
+    num: '05',
+    label: "LES COUCHES DE L'ENFER",
+    sub: "La carte de la descente, les neuf cercles du seuil à Treachery, leurs fiches, médaillons et icônes peintes.",
+  },
+  {
+    id: 'chronologie',
+    num: '06',
+    label: 'CHRONOLOGIE',
+    sub: "La ligne du temps du lore : de la Final War aux Prime Souls, jusqu'à Fraud et à la couche IX encore fermée.",
+  },
+  {
+    id: 'dossiers',
+    num: '07',
+    label: 'DOSSIERS',
+    sub: "Huit dossiers thématiques : le sang, la Final War, le Ciel, les rois, la guerre exposée, Fraud, l'Enfer comme scène, le Terminal.",
+  },
+  {
+    id: 'bestiaire',
+    num: '08',
+    label: 'BESTIAIRE',
+    sub: 'Les husks, démons, machines et anges : points faibles, parades et façons de les tuer.',
+  },
+  {
+    id: 'lexique',
+    num: '09',
+    label: 'LEXIQUE',
+    sub: '58 termes du lore : histoire, machines, Enfer, Ciel et coulisses, avec leur niveau de preuve.',
+  },
+  {
+    id: 'style',
+    num: '10',
+    label: 'STYLE',
+    sub: 'Les rangs de style, les bonus, les points et la décroissance du compteur.',
+  },
+  {
+    id: 'secrets',
+    num: '11',
+    label: 'SECRETS',
+    sub: 'Théories, clins d’œil, coulisses et réglage des spoilers.',
+  },
+];
+
+/** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */
+export function normalizeSearch(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, extra: string): SearchItem {
+  const titleNorm = normalizeSearch(item.title);
+  return {
+    ...item,
+    hay: normalizeSearch(`${item.title} ${item.sub} ${item.meta} ${extra}`),
+    titleNorm,
+    titleCore: titleNorm.replace(/^(?:le|la|les)\s+/, '').replace(/^l'/, ''),
+  };
+}
+
+/** Everything the search can find: 12 sections, character sheets, boss sheets, dossiers and glossary terms. */
+export const searchIndex: SearchItem[] = [
+  ...SECTIONS.map((section) =>
+    makeItem(
+      {
+        key: `section-${section.id}`,
+        kind: 'section',
+        to: `#${section.id}`,
+        meta: `SECTION ${section.num}`,
+        title: section.label,
+        sub: section.sub,
+      },
+      section.id
+    )
+  ),
+  ...characters.map((character) =>
+    makeItem(
+      {
+        key: `perso-${character.id}`,
+        kind: 'perso',
+        to: `#perso-${character.id}`,
+        meta: `FICHE PERSO · ${character.type}`,
+        title: character.name,
+        sub: character.role,
+      },
+      character.id
+    )
+  ),
+  ...bosses.map((boss) =>
+    makeItem(
+      {
+        key: `boss-${boss.id}`,
+        kind: 'boss',
+        to: `#boss-${boss.id}`,
+        meta: 'FICHE BOSS',
+        title: boss.name,
+        sub: `${boss.epithet} · ${boss.layer}`,
+      },
+      `${boss.id} ${boss.level ?? ''}`
+    )
+  ),
+  ...dossiers.map((dossier, index) =>
+    makeItem(
+      {
+        key: `dossier-${dossier.id}`,
+        kind: 'dossier',
+        to: `#dossier-${dossier.id}`,
+        meta: `DOSSIER ${String(index + 1).padStart(2, '0')} · ${dossier.tag}`,
+        title: dossier.title,
+        sub: dossier.subtitle,
+      },
+      // Locked dossiers only expose what is already visible on their tab, never their hidden text.
+      dossier.spoiler ? dossier.id : `${dossier.id} ${dossier.lead}`
+    )
+  ),
+  ...glossary.map((entry) =>
+    makeItem(
+      {
+        key: `terme-${entry.id}`,
+        kind: 'terme',
+        to: `#terme-${entry.id}`,
+        meta: `LEXIQUE · ${entry.category}`,
+        title: entry.term,
+        sub: entry.definition,
+      },
+      entry.id
+    )
+  ),
+];
+
+export const searchCounts = {
+  section: SECTIONS.length,
+  perso: characters.length,
+  boss: bosses.length,
+  dossier: dossiers.length,
+  terme: glossary.length,
+};
+
+export interface SearchResult {
+  /** Items in display order (grouped by kind, best match first inside each group). */
+  items: SearchItem[];
+  /** Number of matches before the display limit. */
+  total: number;
+}
+
+/**
+ * Find sections, sheets, dossiers and terms. An empty query lists the sections
+ * (or every item of the chosen kind). Every token of the query must match.
+ */
+export function searchSite(rawQuery: string, filter: SearchFilter = 'all', limit = 40): SearchResult {
+  const scoped = filter === 'all' ? searchIndex : searchIndex.filter((item) => item.kind === filter);
+  const query = normalizeSearch(rawQuery);
+  if (!query) {
+    const base = filter === 'all' ? scoped.filter((item) => item.kind === 'section') : scoped;
+    return { items: base.slice(0, limit), total: base.length };
+  }
+  const tokens = query.split(' ').filter(Boolean);
+  const scored: { item: SearchItem; score: number }[] = [];
+  for (const item of scoped) {
+    if (!tokens.every((token) => item.hay.includes(token))) continue;
+    let score = 0;
+    if (item.titleCore === query || item.titleNorm === query) score += 140;
+    else if (item.titleCore.startsWith(query) || item.titleNorm.startsWith(query)) score += 70;
+    else if (item.titleCore.includes(query) || item.titleNorm.includes(query)) score += 45;
+    const words = `${item.titleCore} ${item.titleNorm}`.split(/[^a-z0-9]+/);
+    for (const token of tokens) {
+      if (words.some((word) => word.startsWith(token))) score += 14;
+      else if (item.titleNorm.includes(token)) score += 8;
+      else score += 2;
+    }
+    scored.push({ item, score });
+  }
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      SEARCH_KIND_ORDER.indexOf(a.item.kind) - SEARCH_KIND_ORDER.indexOf(b.item.kind) ||
+      a.item.title.localeCompare(b.item.title, 'fr')
+  );
+  const picked = scored.slice(0, limit).map((entry) => entry.item);
+  const scoreByKey = new Map(scored.map((entry) => [entry.item.key, entry.score]));
+  // Results stay grouped by kind, and the group holding the best match comes first:
+  // "gabriel" opens on the sheet, not on the section that mentions it.
+  const groups = SEARCH_KIND_ORDER.map((kind) => {
+    const entries = picked.filter((item) => item.kind === kind);
+    const best = entries.reduce((max, item) => Math.max(max, scoreByKey.get(item.key) ?? 0), 0);
+    return { kind, entries, best };
+  })
+    .filter((group) => group.entries.length > 0)
+    .sort((a, b) => b.best - a.best || SEARCH_KIND_ORDER.indexOf(a.kind) - SEARCH_KIND_ORDER.indexOf(b.kind));
+  return { items: groups.flatMap((group) => group.entries), total: scored.length };
+}

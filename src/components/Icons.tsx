@@ -340,6 +340,22 @@ export function TimelineIcon({ type, className }: IconProps & { type: string }) 
       </svg>
     );
   }
+  if (type === 'crown') {
+    return (
+      <svg {...common}>
+        <path d="M8 34h32l-2-18-9 7-5-11-5 11-9-7z" />
+        <path d="M10 40h28" />
+      </svg>
+    );
+  }
+  if (type === 'prime') {
+    return (
+      <svg {...common}>
+        <path d="M24 5c6 8 12 12 12 22a12 12 0 01-24 0c0-5 2-8 5-11 0 4 2 6 4 7-1-6 1-12 3-18z" />
+        <path d="M24 42v-8" />
+      </svg>
+    );
+  }
   if (type === 'mirror') {
     return (
       <svg {...common}>

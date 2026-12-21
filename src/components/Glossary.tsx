@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { glossary, glossaryCategories } from '../data/glossary';
 import { audio } from '../lib/audio';
+import { parseHashId } from '../lib/deepLink';
 import { SectionHead, Tag } from './ui';
 
 const normalize = (value: string) =>
@@ -13,7 +14,33 @@ const normalize = (value: string) =>
 export function Glossary() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<(typeof glossaryCategories)[number]>('Tous');
+  const [target, setTarget] = useState<{ id: string; tick: number } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  // Deep links: #terme-<id> clears the filters, reveals the term and lands on it.
+  useEffect(() => {
+    const apply = () => {
+      const id = parseHashId(window.location.hash, 'terme');
+      if (!id || !glossary.some((entry) => entry.id === id)) return;
+      setQuery('');
+      setCategory('Tous');
+      setTarget((prev) => ({ id, tick: (prev?.tick ?? 0) + 1 }));
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, []);
+
+  useEffect(() => {
+    if (!target || query.trim() || category !== 'Tous') return;
+    const card = document.getElementById(`terme-${target.id}`);
+    if (!card) return;
+    const timer = window.setTimeout(() => {
+      card.scrollIntoView({ behavior: 'instant', block: 'center' });
+      card.focus({ preventScroll: true });
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [target, query, category]);
 
   const list = useMemo(() => {
     const needle = normalize(query.trim());
@@ -46,7 +73,10 @@ export function Glossary() {
             ref={inputRef}
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              if (target) setTarget(null);
+            }}
             placeholder="RECHERCHER UN TERME, UNE IDÉE…"
             autoComplete="off"
           />
@@ -55,6 +85,7 @@ export function Glossary() {
               type="button"
               onClick={() => {
                 setQuery('');
+                setTarget(null);
                 inputRef.current?.focus();
               }}
               aria-label="Effacer la recherche"
@@ -72,6 +103,7 @@ export function Glossary() {
               className={category === item ? 'is-active' : ''}
               onClick={() => {
                 setCategory(item);
+                setTarget(null);
                 audio.click();
               }}
             >
@@ -88,7 +120,12 @@ export function Glossary() {
       {list.length ? (
         <div className="glossary">
           {list.map((entry) => (
-            <article className="gloss-card" key={entry.id}>
+            <article
+              className={`gloss-card${target?.id === entry.id ? ' is-target' : ''}`}
+              key={entry.id}
+              id={`terme-${entry.id}`}
+              tabIndex={-1}
+            >
               <div className="gloss-card__top">
                 <span className="gloss-card__cat">{entry.category}</span>
                 <Tag value={entry.tag} />

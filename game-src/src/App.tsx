@@ -1,6 +1,7 @@
 // Site vitrine + point de montage du jeu. Le bundle du jeu est chargé au clic sur JOUER.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Game } from './game/game';
+import { GAME_VERSION } from './game/version';
 
 type View = 'home' | 'game';
 type Section = 'jeu' | 'lore';
@@ -95,7 +96,7 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
       </div>
       <div className="landing-foot">
         <span>CLAQUIER + SOURIS</span>
-        <span>VERTICAL SLICE — 60 FPS</span>
+        <span>VERSION {GAME_VERSION} — 60 FPS</span>
         <span>PAS D’ASSET ORIGINAL</span>
       </div>
     </div>

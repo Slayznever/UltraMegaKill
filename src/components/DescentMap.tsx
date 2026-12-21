@@ -1,12 +1,9 @@
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { layers } from '../data/layers';
 import { audio } from '../lib/audio';
-import { readBool, writeBool } from '../lib/ui';
 
 /** Width of each stratum, from the surface to the bottom of the pit (symbolic funnel). */
 const WIDTHS = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55];
-
-const ICON_STORE = 'uk-layer-icons';
 
 const INTRO_START = 'Du seuil au fond du puits : chaque strate ouvre sa fiche. ';
 const INTRO_END =
@@ -16,13 +13,18 @@ const INTRO_FIGURES =
 const INTRO_PAINTED =
   "Les icônes peintes sont des vues originales de chaque couche — un décor et une ambiance, pas une capture du jeu ; Treachery, sans image, garde un sceau sobre.";
 
-export function DescentMap({ onOpen }: { onOpen: (index: number, origin: HTMLElement) => void }) {
-  const [painted, setPainted] = useState<boolean>(() => readBool(ICON_STORE, false));
-
+export function DescentMap({
+  painted,
+  onPaintedChange,
+  onOpen,
+}: {
+  painted: boolean;
+  onPaintedChange: (next: boolean) => void;
+  onOpen: (index: number, origin: HTMLElement) => void;
+}) {
   function chooseStyle(next: boolean) {
     if (next === painted) return;
-    setPainted(next);
-    writeBool(ICON_STORE, next);
+    onPaintedChange(next);
     audio.click();
   }
 

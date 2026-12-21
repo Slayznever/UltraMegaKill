@@ -112,16 +112,42 @@ export interface Enemy {
   note: string;
 }
 
+export type TimelineIconName =
+  | 'humanity'
+  | 'god'
+  | 'death'
+  | 'descent'
+  | 'duel'
+  | 'betrayal'
+  | 'mirror'
+  | 'end'
+  | 'crown'
+  | 'prime';
+
+export interface TimelineEra {
+  id: string;
+  /** Roman numeral shown on the timeline. */
+  num: string;
+  name: string;
+  caption: string;
+}
+
 export interface TimelineStep {
   id: string;
+  /** Era id, see `timelineEras`. */
+  era: string;
   label: string;
   title: string;
   text: string;
+  /** Key facts of the step, listed before the quote. */
+  marks: string[];
   quote: string;
   quoteSource: string;
   quoteKind: 'citation' | 'note';
   more: string;
-  icon: 'humanity' | 'god' | 'death' | 'descent' | 'duel' | 'betrayal' | 'mirror' | 'end';
+  /** Sheets, dossiers and sections that develop the step. */
+  links: { to: string; label: string }[];
+  icon: TimelineIconName;
   spoiler?: boolean;
 }
 

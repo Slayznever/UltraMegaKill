@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '../lib/audio';
 import { useRafScroll } from '../lib/useRafScroll';
-import { useUI } from '../lib/ui';
+import { useUI, type ReadingSize } from '../lib/ui';
 import { BrandSigil } from './Icons';
 
-export function Header() {
-  const { spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading } = useUI();
+const READING_SIZES: { value: ReadingSize; full: string; short: string; aria: string }[] = [
+  { value: 0, full: 'NORMALE', short: 'NORMAL', aria: 'normale' },
+  { value: 1, full: 'GRANDE', short: 'GRAND', aria: 'grande' },
+  { value: 2, full: 'TRÈS GRANDE', short: 'MAX', aria: 'très grande' },
+];
+
+export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const { spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading, readingSize, setReadingSize } =
+    useUI();
   const [progress, setProgress] = useState(0);
   const barRef = useRef<HTMLElement | null>(null);
 
@@ -34,6 +41,7 @@ export function Header() {
     setReduced(!reduced);
   };
   const toggleSound = () => {
+    audio.click();
     setSound(!sound);
     if (!sound) {
       window.setTimeout(() => audio.click(), 40);
@@ -55,6 +63,26 @@ export function Header() {
           </span>
         </a>
         <div className="topbar__actions">
+          <button
+            type="button"
+            className="search-trigger"
+            onClick={() => {
+              audio.click();
+              onOpenSearch();
+            }}
+            aria-label="Rechercher sur le site"
+            title="Rechercher (Ctrl+K)"
+          >
+            <span className="search-trigger__glyph" aria-hidden="true">
+              ⌕
+            </span>
+            <span className="search-trigger__label" aria-hidden="true">
+              RECHERCHER
+            </span>
+            <kbd className="search-trigger__kbd" aria-hidden="true">
+              Ctrl K
+            </kbd>
+          </button>
           <button
             type="button"
             className={`switch${spoilers ? ' is-on' : ''}`}
@@ -104,6 +132,41 @@ export function Header() {
           </a>
         </div>
       </div>
+      {reading ? (
+        <div className="reading-bar">
+          <div className="reading-bar__inner">
+            <span className="reading-bar__mode">
+              <span aria-hidden="true">▸</span> MODE LECTURE
+            </span>
+            <span className="reading-bar__label" id="reading-size-label">
+              TAILLE DU TEXTE
+            </span>
+            <div className="reading-size" role="group" aria-labelledby="reading-size-label">
+              {READING_SIZES.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  className={readingSize === item.value ? 'is-on' : ''}
+                  aria-pressed={readingSize === item.value}
+                  aria-label={`Taille de texte : ${item.aria}`}
+                  onClick={() => {
+                    audio.click();
+                    setReadingSize(item.value);
+                  }}
+                >
+                  <span className="rs-full" aria-hidden="true">
+                    {item.full}
+                  </span>
+                  <span className="rs-short" aria-hidden="true">
+                    {item.short}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <span className="reading-bar__hint">COLONNE 900 PX · DÉCORS MASQUÉS · CHOIX MÉMORISÉ</span>
+          </div>
+        </div>
+      ) : null}
       <div className="topbar__progress" aria-hidden="true">
         <i style={{ transform: `scaleX(${progress})` }} />
       </div>

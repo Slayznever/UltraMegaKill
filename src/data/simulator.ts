@@ -1,3 +1,5 @@
+import { GAME_UPDATED, GAME_VERSION } from '../../game-src/src/game/version';
+
 export interface SimChapter {
   num: string;
   name: string;
@@ -26,8 +28,18 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON' },
 ];
 
-/** Date of the latest home game update, taken from the game repository history. */
-export const simModuleUpdated = '21 DÉC. 2026';
+const MONTHS_FR = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
+
+/** Format an ISO date (AAAA-MM-JJ) from the game data as “21 DÉC. 2026”. */
+export function formatGameDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  if (!year || !month || !day || month < 1 || month > 12 || day < 1 || day > 31) return iso;
+  return `${String(day).padStart(2, '0')} ${MONTHS_FR[month - 1]} ${year}`;
+}
+
+/** Latest home game update date and version, generated from game-src (never written by hand here). */
+export const simModuleVersion = GAME_VERSION;
+export const simModuleUpdated = formatGameDate(GAME_UPDATED);
 
 export interface SimUpdate {
   state: 'FAIT' | 'À VENIR';
@@ -35,7 +47,7 @@ export interface SimUpdate {
   detail: string;
 }
 
-/** What the home game gained in its latest update, and what it announced next. */
+/** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',

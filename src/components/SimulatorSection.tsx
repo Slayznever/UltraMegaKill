@@ -8,6 +8,7 @@ import {
   simCanonLinks,
   simChapters,
   simModuleUpdated,
+  simModuleVersion,
   simStats,
   simUpdates,
 } from '../data/simulator';
@@ -53,7 +54,9 @@ export function SimulatorSection() {
 
       <h3 className="subhead">
         <span>L&apos;ÉTAT DU MODULE</span>
-        <span className="subhead__note">MISE À JOUR DU {simModuleUpdated}</span>
+        <span className="subhead__note">
+          MISE À JOUR DU {simModuleUpdated} · v{simModuleVersion}
+        </span>
       </h3>
       <ol className="sim-state">
         {simUpdates.map((update, index) => (

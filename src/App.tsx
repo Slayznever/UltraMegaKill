@@ -18,10 +18,11 @@ import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
 import { Tour } from './components/Tour';
+import { Search } from './components/Search';
 import { audio } from './lib/audio';
 import { landOn } from './lib/deepLink';
 import { useSectionReveal } from './lib/reveal';
-import { readBool, UIContext, writeBool } from './lib/ui';
+import { readBool, readInt, UIContext, writeBool, writeInt, type ReadingSize } from './lib/ui';
 
 type Route = 'guide' | 'play';
 
@@ -37,10 +38,14 @@ export default function App() {
   );
   const [sound, setSound] = useState(() => readBool('uk-sound', true));
   const [reading, setReading] = useState(() => readBool('uk-reading', false));
+  const [readingSize, setReadingSize] = useState<ReadingSize>(() => readInt('uk-reading-size', 0, 0, 2) as ReadingSize);
   const [tour, setTour] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [route, setRoute] = useState<Route>(() => getRoute());
   const startTour = useCallback(() => setTour(true), []);
   const endTour = useCallback(() => setTour(false), []);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
   useSectionReveal(route);
 
   useEffect(() => {
@@ -67,6 +72,11 @@ export default function App() {
     writeBool('uk-reading', reading);
     document.documentElement.classList.toggle('reading', reading);
   }, [reading]);
+
+  useEffect(() => {
+    writeInt('uk-reading-size', readingSize);
+    document.documentElement.dataset.readingSize = String(readingSize);
+  }, [readingSize]);
 
   useEffect(() => {
     if (route !== 'guide') setTour(false);
@@ -100,11 +110,14 @@ export default function App() {
   }, [route]);
 
   return (
-    <UIContext.Provider value={{ spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading }}>
+    <UIContext.Provider
+      value={{ spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading, readingSize, setReadingSize }}
+    >
       <a className="skip-link" href="#guide-main">
         Aller au contenu
       </a>
-      <Header />
+      <Header onOpenSearch={openSearch} />
+      <Search open={searchOpen} onOpen={openSearch} onClose={closeSearch} />
       {route === 'play' ? (
         <PlayTeaser />
       ) : (

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { layers } from '../data/layers';
 import { audio } from '../lib/audio';
-import { useBodyLock } from '../lib/ui';
+import { readBool, useBodyLock, writeBool } from '../lib/ui';
 import { DescentMap } from './DescentMap';
 import { SectionHead, Tag } from './ui';
 
@@ -13,6 +13,7 @@ export function Layers() {
   const [visibleIndex, setVisibleIndex] = useState(0);
   const [railOn, setRailOn] = useState(false);
   const [flash, setFlash] = useState(false);
+  const [painted, setPainted] = useState<boolean>(() => readBool('uk-layer-icons', false));
   const sectionRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -50,6 +51,12 @@ export function Layers() {
   }, []);
 
   useBodyLock(selected !== null);
+
+  // The map toggle also dresses each layer sheet with its painted icon.
+  function changePainted(next: boolean) {
+    setPainted(next);
+    writeBool('uk-layer-icons', next);
+  }
 
   useEffect(() => {
     if (selected === null) return;
@@ -148,7 +155,7 @@ export function Layers() {
         </button>
       </div>
 
-      <DescentMap onOpen={(index, origin) => openLayer(index, false, origin)} />
+      <DescentMap painted={painted} onPaintedChange={changePainted} onOpen={(index, origin) => openLayer(index, false, origin)} />
 
       <ol className="layer-list">
         {layers.map((item, index) => (
@@ -277,6 +284,24 @@ export function Layers() {
                 ) : null}
               </div>
               <aside className="layer-modal__side">
+                {painted && layer.iconPainted ? (
+                  <figure className="layer-painted">
+                    <img
+                      src={layer.iconPainted}
+                      alt={`Icône peinte originale : ${layer.name} — ${layer.subtitle}`}
+                      width={104}
+                      height={104}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      <span>ICÔNE PEINTE ORIGINALE</span>
+                      <b>
+                        {layer.name} · {layer.subtitle}
+                      </b>
+                    </figcaption>
+                  </figure>
+                ) : null}
                 <div className={`layer-boss${layer.bossImage ? ' has-art' : ''}`}>
                   {layer.bossImage ? <img src={layer.bossImage} alt="" loading="lazy" decoding="async" /> : null}
                   <span>BOSS</span>
