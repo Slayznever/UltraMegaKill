@@ -56,7 +56,7 @@ export function Timeline() {
     <section id="chronologie" className="guide-section" aria-labelledby="chronologie-title">
       <SectionHead
         id="chronologie"
-        kicker="05 // LA CHRONOLOGIE"
+        kicker="06 // LA CHRONOLOGIE"
         title={
           <>
             TOUT A COMMENCÉ

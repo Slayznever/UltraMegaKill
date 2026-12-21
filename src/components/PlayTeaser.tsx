@@ -32,6 +32,11 @@ export function PlayTeaser() {
             RETOUR À L'ARCHIVE
           </a>
         </div>
+        <p className="play-teaser__more">
+          <a href="#simulateur">
+            CE QUE LE SIMULATEUR AJOUTE, CE QUI RESTE DU CANON <span aria-hidden="true">→</span>
+          </a>
+        </p>
         <p className="play-teaser__note">
           Clavier et souris requis. Le jeu charge son moteur 3D uniquement au clic sur JOUER.
         </p>

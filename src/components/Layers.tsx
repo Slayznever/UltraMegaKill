@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { layers } from '../data/layers';
 import { audio } from '../lib/audio';
 import { useBodyLock } from '../lib/ui';
+import { DescentMap } from './DescentMap';
 import { SectionHead, Tag } from './ui';
 
 const total = layers.length;
@@ -102,6 +103,13 @@ export function Layers() {
     }, 0);
   }
 
+  // Following a link out of the sheet: the hash change owns scroll and focus, so close silently.
+  function followLink() {
+    setSelected(null);
+    setGuided(false);
+    audio.click();
+  }
+
   function go(dir: number) {
     if (selected === null) return;
     const next = Math.min(total - 1, Math.max(0, selected + dir));
@@ -115,7 +123,7 @@ export function Layers() {
     <section id="enfer" className="guide-section layers-section" aria-labelledby="enfer-title" ref={sectionRef}>
       <SectionHead
         id="enfer"
-        kicker="04 // LES COUCHES DE L'ENFER"
+        kicker="05 // LES COUCHES DE L'ENFER"
         title={
           <>
             NEUF CERCLES.
@@ -123,7 +131,7 @@ export function Layers() {
             <span className="is-blood">AUCUNE SORTIE.</span>
           </>
         }
-        intro="Chaque couche est un monde, pas une salle. Clique un cercle pour ouvrir sa fiche. Lance la descente guidée pour les traverser dans l'ordre, avec un son par couche."
+        intro="Chaque couche est un monde, pas une salle. La carte de la descente donne la vue d'ensemble : clique une couche pour ouvrir sa fiche. La liste et la descente guidée prennent le relais, avec un son par couche."
         tag="FAIT"
       />
 
@@ -139,6 +147,8 @@ export function Layers() {
           DESCENTE GUIDÉE <span aria-hidden="true">↓</span>
         </button>
       </div>
+
+      <DescentMap onOpen={(index, origin) => openLayer(index, false, origin)} />
 
       <ol className="layer-list">
         {layers.map((item, index) => (
@@ -253,6 +263,18 @@ export function Layers() {
                   </div>
                 </div>
                 {layer.note ? <p className="layer-note">{layer.note}</p> : null}
+                {layer.links?.length ? (
+                  <div className="layer-block layer-links">
+                    <h4>FICHES ET SECTIONS LIÉES</h4>
+                    <div className="layer-links__row">
+                      {layer.links.map((item) => (
+                        <a key={item.to} href={item.to} className="layer-link" onClick={followLink}>
+                          {item.label} <span aria-hidden="true">→</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </div>
               <aside className="layer-modal__side">
                 <div className={`layer-boss${layer.bossImage ? ' has-art' : ''}`}>

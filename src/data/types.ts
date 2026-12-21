@@ -90,6 +90,7 @@ export interface Layer {
   status: ClassTag;
   note?: string;
   secrets: string[];
+  links?: { to: string; label: string }[];
 }
 
 export interface Enemy {

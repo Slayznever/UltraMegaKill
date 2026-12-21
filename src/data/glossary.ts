@@ -547,9 +547,19 @@ export const glossary: GlossaryEntry[] = [
     category: 'MÉTA',
     tag: 'FAIT',
     definition:
-      "La campagne originale du simulateur relié à ce guide (niveaux 30 à 39). Elle n'appartient pas au canon d'ULTRAKILL.",
-    to: '#jeu',
-    toLabel: 'LE JEU',
+      "La campagne originale du simulateur relié à ce guide (chapitre 4, niveaux 4-01 à 4-10). Elle n'appartient pas au canon d'ULTRAKILL.",
+    to: '#simulateur',
+    toLabel: 'LE SIMULATEUR',
+  },
+  {
+    id: 'simulateur',
+    term: 'SIMULATEUR (LE)',
+    category: 'MÉTA',
+    tag: 'FAIT',
+    definition:
+      "Le jeu maison du site : un FPS original en quatre chapitres et quarante niveaux, avec ses boss, ses élites, ses crânes d'or et son Nouveau Jeu +. Il cite ULTRAKILL sans compléter son canon.",
+    to: '#simulateur',
+    toLabel: 'LE SIMULATEUR',
   },
   {
     id: 'par-ou-commencer',

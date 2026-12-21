@@ -16,6 +16,7 @@ export function Footer() {
           <h4>SECTIONS</h4>
           <a href="#debuter">Par où commencer</a>
           <a href="#jeu">Comment le jeu se joue</a>
+          <a href="#simulateur">Le simulateur</a>
           <a href="#arsenal">Arsenal</a>
           <a href="#personnages">Personnages</a>
           <a href="#enfer">Couches de l'Enfer</a>

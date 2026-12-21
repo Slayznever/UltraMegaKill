@@ -42,7 +42,7 @@ export function Bestiary() {
     <section id="bestiaire" className="guide-section" aria-labelledby="bestiaire-title">
       <SectionHead
         id="bestiaire"
-        kicker="07 // LE BESTIAIRE"
+        kicker="08 // LE BESTIAIRE"
         title={
           <>
             CE QUI VIT

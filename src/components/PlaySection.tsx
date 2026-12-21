@@ -119,6 +119,17 @@ export function PlaySection() {
           ))}
         </div>
       </div>
+
+      <aside className="play-bridge">
+        <span className="kicker">LE JEU MAISON</span>
+        <p>
+          Ce guide décrit ULTRAKILL. Le bouton JOUER de ce site ouvre un FPS original, <b>Le Simulateur</b>, dont la
+          campagne — l&apos;Abîme — ne fait pas partie du canon.{' '}
+          <a href="#simulateur">
+            CE QUE LE SIMULATEUR AJOUTE <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </aside>
     </section>
   );
 }

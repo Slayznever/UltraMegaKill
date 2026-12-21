@@ -19,6 +19,11 @@ export const layers: Layer[] = [
     summary:
       "Le vestibule. V1 s'éveille dans les installations abandonnées du projet d'exploration et force le passage vers la première couche.",
     status: 'FAIT',
+    links: [
+      { to: '#perso-v1', label: 'FICHE : V1' },
+      { to: '#boss-swordsmachine', label: 'BOSS : SWORDSMACHINE' },
+      { to: '#arsenal', label: 'ARSENAL' },
+    ],
     secrets: [
       'Le fusil à pompe est ici.',
       'Le premier Swordsmachine garde la sortie.',
@@ -43,6 +48,11 @@ export const layers: Layer[] = [
     summary:
       "Le Ciel imité. Limbo est la couche la plus propre et la plus vide : une punition par absence. V1 y rencontre V2 pour la première fois.",
     status: 'FAIT',
+    links: [
+      { to: '#perso-v2', label: 'FICHE : V2' },
+      { to: '#boss-v2', label: 'BOSS : V2' },
+      { to: '#dossier-sang', label: 'DOSSIER : LE SANG COMME CARBURANT' },
+    ],
     secrets: [
       'Crânes-clés bleus et rouges pour les autels secondaires.',
       'Le ciel n’est pas un ciel : c’est un décor entretenu par l’Enfer.',
@@ -67,6 +77,11 @@ export const layers: Layer[] = [
     summary:
       "La cité de Minos. Elle prouvait que l'Enfer pouvait être réformé. Gabriel l'a détruite en tuant son roi ; le cadavre du roi a fini le travail.",
     status: 'FAIT',
+    links: [
+      { to: '#perso-minos', label: 'FICHE : MINOS' },
+      { to: '#dossier-rois', label: 'DOSSIER : DEUX ROIS, DEUX RÉPONSES' },
+      { to: '#dossier-scene', label: 'DOSSIER : L’ENFER COMME SCÈNE' },
+    ],
     secrets: [
       'Le livre du témoin du meurtre de Minos est dans 2-2.',
       'La centrale électrique peut tuer les husks à ta place.',
@@ -91,6 +106,11 @@ export const layers: Layer[] = [
     summary:
       "La couche qui saigne. Elle nourrit les machines autant qu'elle les digère. C'est ici que V1 vainc Gabriel pour la première fois.",
     status: 'FAIT',
+    links: [
+      { to: '#perso-gabriel', label: 'FICHE : GABRIEL' },
+      { to: '#perso-minos-prime', label: 'FICHE : MINOS PRIME' },
+      { to: '#chronologie', label: 'CHRONOLOGIE' },
+    ],
     secrets: [
       'L’accès du Prime Sanctum P-1 est caché dans la couche.',
       'Le Flesh Prison retient la volonté de Minos.',
@@ -115,6 +135,11 @@ export const layers: Layer[] = [
     summary:
       "Le royaume de Sisyphus. Une révolution écrasée, un roi décapité, une pyramide qui garde son corps. V2 y attend V1 pour la dernière fois.",
     status: 'FAIT',
+    links: [
+      { to: '#perso-sisyphus', label: 'FICHE : SISYPHUS' },
+      { to: '#perso-v2', label: 'FICHE : V2' },
+      { to: '#dossier-rois', label: 'DOSSIER : DEUX ROIS, DEUX RÉPONSES' },
+    ],
     secrets: [
       'La chambre funéraire de Sisyphus est au cœur de la pyramide.',
       'Les mécanismes de 4-3 utilisent de vrais procédés alchimiques.',
@@ -139,6 +164,11 @@ export const layers: Layer[] = [
     summary:
       "L'océan Styx. L'extinction de l'humanité a changé son courant : toutes les âmes sont arrivées en même temps. Le Leviathan patrouille dessous.",
     status: 'FAIT',
+    links: [
+      { to: '#boss-leviathan', label: 'BOSS : LEVIATHAN' },
+      { to: '#boss-ferryman', label: 'BOSS : FERRYMAN' },
+      { to: '#dossier-guerre', label: 'DOSSIER : LA FINAL WAR ET LA LONGUE NUIT' },
+    ],
     secrets: [
       'Le livre de 5-2 confirme le changement de courant après l’extinction.',
       'Les textes de 5-1 racontent les tentatives de sauvetage de Minos.',
@@ -163,6 +193,11 @@ export const layers: Layer[] = [
     summary:
       "Le Ciel vient juger. Gabriel y revient après sa défaite, ses épées enfin dégainées. Il perd une seconde fois, et sa foi avec.",
     status: 'FAIT',
+    links: [
+      { to: '#perso-gabriel', label: 'FICHE : GABRIEL' },
+      { to: '#boss-gabriel', label: 'BOSS : GABRIEL' },
+      { to: '#dossier-ciel', label: 'DOSSIER : LE CIEL SANS DIEU' },
+    ],
     secrets: [
       'Avant le duel, Gabriel est assis aux claviers du grand orgue de 6-2.',
       'Les vitraux racontent la chute de Lucifer.',
@@ -187,6 +222,11 @@ export const layers: Layer[] = [
     summary:
       "La Final War exposée comme une relique. L'Earthmover ne devrait pas être en Enfer : tous sont morts avant l'invasion. Sa présence est une citation.",
     status: 'FAIT',
+    links: [
+      { to: '#dossier-violence', label: 'DOSSIER : LA GUERRE EXPOSÉE' },
+      { to: '#boss-earthmover', label: 'BOSS : EARTHMOVER' },
+      { to: '#chronologie', label: 'CHRONOLOGIE' },
+    ],
     secrets: [
       'Un poème laissé par un Gutterman est caché dans 7-2.',
       'L’intérieur de l’Earthmover est rempli de sang bouillant.',
@@ -211,6 +251,11 @@ export const layers: Layer[] = [
       "La couche de la tromperie. Sortie en 2026, elle mélange les salles des couches précédentes et retourne la gravité. Le niveau secret 8-S est annoncé, pas encore sorti.",
     status: 'FAIT',
     note: "Layer 8 est disponible. 8-S a été montré en avant-première en novembre 2026, mais il n'est pas encore sorti : son accès, en construction, existe dans 8-2 (code 142412). Treachery reste la seule couche inédite.",
+    links: [
+      { to: '#dossier-fraud', label: 'DOSSIER : LE MIROIR DES MENSONGES' },
+      { to: '#boss-geryon', label: 'BOSS : GERYON' },
+      { to: '#boss-mirror-reaper', label: 'BOSS : MIRROR REAPER' },
+    ],
     secrets: [
       'La statue « GOD » de 8-1 montre un géant et une Terre minuscule.',
       'Le cinquième archange a été arraché du tableau des archanges.',
@@ -235,6 +280,11 @@ export const layers: Layer[] = [
       "La couche finale, pas encore sortie. Gabriel a quitté le Ciel pour y attendre V1. Le reste est théorie, et doit être lu comme telle.",
     status: 'À VENIR',
     note: "Non confirmé : le décor, les ennemis et le déroulement de Treachery. Les anges Providences et Powers ont été envoyés chercher Gabriel.",
+    links: [
+      { to: '#perso-gabriel', label: 'FICHE : GABRIEL' },
+      { to: '#chronologie', label: 'CHRONOLOGIE' },
+      { to: '#secrets', label: 'SECRETS ET THÉORIES' },
+    ],
     secrets: [
       'Gabriel est présumé attendre V1 pour un duel final.',
       'Aucune archive fiable sur le contenu de la couche.',

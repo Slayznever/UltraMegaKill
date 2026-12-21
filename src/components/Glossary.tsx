@@ -27,7 +27,7 @@ export function Glossary() {
     <section id="lexique" className="guide-section" aria-labelledby="lexique-title">
       <SectionHead
         id="lexique"
-        kicker="08 // LE LEXIQUE DE L'ENFER"
+        kicker="09 // LE LEXIQUE DE L'ENFER"
         title={
           <>
             LES MOTS

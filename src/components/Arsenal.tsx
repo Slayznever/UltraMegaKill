@@ -87,7 +87,7 @@ export function Arsenal() {
     <section id="arsenal" className="guide-section" aria-labelledby="arsenal-title">
       <SectionHead
         id="arsenal"
-        kicker="02 // L'ARSENAL"
+        kicker="03 // L'ARSENAL"
         title={
           <>
             21 VARIANTES.

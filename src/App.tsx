@@ -4,6 +4,7 @@ import { Hero } from './components/Hero';
 import { SectionNav } from './components/SectionNav';
 import { StartHere } from './components/StartHere';
 import { PlaySection } from './components/PlaySection';
+import { SimulatorSection } from './components/SimulatorSection';
 import { Arsenal } from './components/Arsenal';
 import { Characters } from './components/Characters';
 import { Layers } from './components/Layers';
@@ -15,8 +16,10 @@ import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
+import { ToTop } from './components/ToTop';
 import { audio } from './lib/audio';
 import { landOn } from './lib/deepLink';
+import { useSectionReveal } from './lib/reveal';
 import { readBool, UIContext, writeBool } from './lib/ui';
 
 type Route = 'guide' | 'play';
@@ -33,6 +36,7 @@ export default function App() {
   );
   const [sound, setSound] = useState(() => readBool('uk-sound', true));
   const [route, setRoute] = useState<Route>(() => getRoute());
+  useSectionReveal(route);
 
   useEffect(() => {
     const onHash = () => setRoute(getRoute());
@@ -67,7 +71,13 @@ export default function App() {
     let landing: (() => void) | null = null;
     // One tick for the client-rendered targets to exist, then land at once and re-align on load/fonts.
     const timer = window.setTimeout(() => {
+      const target = document.getElementById(id);
       landing = landOn(() => document.getElementById(id));
+      // A route change does not move the sequential focus start: hand focus to the landed section.
+      if (target && document.activeElement === document.body) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
     }, 60);
     return () => {
       window.clearTimeout(timer);
@@ -91,6 +101,7 @@ export default function App() {
             <main id="guide-main" tabIndex={-1}>
               <StartHere />
               <PlaySection />
+              <SimulatorSection />
               <Arsenal />
               <Characters />
               <Layers />
@@ -103,6 +114,7 @@ export default function App() {
             </main>
           </div>
           <Footer />
+          <ToTop />
         </>
       )}
     </UIContext.Provider>

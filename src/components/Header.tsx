@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '../lib/audio';
+import { useRafScroll } from '../lib/useRafScroll';
 import { useUI } from '../lib/ui';
 import { BrandSigil } from './Icons';
 
 export function Header() {
   const { spoilers, setSpoilers, reduced, setReduced, sound, setSound } = useUI();
   const [progress, setProgress] = useState(0);
-  const raf = useRef(0);
   const barRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -19,25 +19,11 @@ export function Header() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => {
-      if (raf.current) return;
-      raf.current = window.requestAnimationFrame(() => {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-        raf.current = 0;
-      });
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf.current) window.cancelAnimationFrame(raf.current);
-    };
-  }, []);
+  useRafScroll(() => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+  });
 
   const toggleSpoilers = () => {
     audio.click();

@@ -298,7 +298,7 @@ export function Characters() {
     <section id="personnages" className="guide-section" aria-labelledby="personnages-title" ref={sectionRef}>
       <SectionHead
         id="personnages"
-        kicker="03 // LES PERSONNAGES"
+        kicker="04 // LES PERSONNAGES"
         title={
           <>
             LES DAMNÉS

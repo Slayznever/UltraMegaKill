@@ -3,15 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 const sections = [
   { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
-  { id: 'arsenal', label: 'ARSENAL', num: '02' },
-  { id: 'personnages', label: 'PERSONNAGES', num: '03' },
-  { id: 'enfer', label: 'LES COUCHES', num: '04' },
-  { id: 'chronologie', label: 'CHRONOLOGIE', num: '05' },
-  { id: 'dossiers', label: 'DOSSIERS', num: '06' },
-  { id: 'bestiaire', label: 'BESTIAIRE', num: '07' },
-  { id: 'lexique', label: 'LEXIQUE', num: '08' },
-  { id: 'style', label: 'STYLE', num: '09' },
-  { id: 'secrets', label: 'SECRETS', num: '10' },
+  { id: 'simulateur', label: 'SIMULATEUR', num: '02' },
+  { id: 'arsenal', label: 'ARSENAL', num: '03' },
+  { id: 'personnages', label: 'PERSONNAGES', num: '04' },
+  { id: 'enfer', label: 'LES COUCHES', num: '05' },
+  { id: 'chronologie', label: 'CHRONOLOGIE', num: '06' },
+  { id: 'dossiers', label: 'DOSSIERS', num: '07' },
+  { id: 'bestiaire', label: 'BESTIAIRE', num: '08' },
+  { id: 'lexique', label: 'LEXIQUE', num: '09' },
+  { id: 'style', label: 'STYLE', num: '10' },
+  { id: 'secrets', label: 'SECRETS', num: '11' },
 ];
 
 export function SectionNav() {

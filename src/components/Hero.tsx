@@ -84,7 +84,7 @@ export function Hero() {
   }, [reduced]);
 
   return (
-    <section id="top" className="hero" aria-labelledby="hero-title">
+    <section id="top" className="hero" aria-labelledby="hero-title" tabIndex={-1}>
       <div className="hero__media" aria-hidden="true">
         <img src="img/hero-v2.webp" alt="" fetchPriority="high" />
         <div className="hero__scan" />

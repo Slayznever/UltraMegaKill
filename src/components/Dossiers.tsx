@@ -172,7 +172,7 @@ export function Dossiers() {
     <section id="dossiers" className="guide-section" aria-labelledby="dossiers-title">
       <SectionHead
         id="dossiers"
-        kicker="06 // LES DOSSIERS DE L'ENFER"
+        kicker="07 // LES DOSSIERS DE L'ENFER"
         title={
           <>
             HUIT DOSSIERS.
@@ -343,8 +343,8 @@ export function Dossiers() {
       <div className="ld-outro">
         <p>
           <b>Le simulateur n&apos;est pas le canon.</b> Le jeu relié à ce guide possède sa propre campagne originale,
-          l&apos;Abîme (niveaux 30 à 39). Elle ne fait pas partie d&apos;ULTRAKILL et n&apos;entre dans aucun de ces
-          dossiers.
+          l&apos;Abîme (chapitre 4, niveaux 4-01 à 4-10). Elle ne fait pas partie d&apos;ULTRAKILL et n&apos;entre dans
+          aucun de ces dossiers. <a href="#simulateur">Ce que le simulateur ajoute →</a>
         </p>
         <a className="btn btn--ghost btn--sm" href="#/play" onClick={() => audio.click()}>
           OUVRIR LE SIMULATEUR <span aria-hidden="true">↗</span>
