@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the museum, training room, ARC weapon, Croise enemy and separate Rush/daily medals.
+# Published for difficulty mutators, three trial challenges and per-level best times.
 name: Deploy GitHub Pages
 
 on:
