@@ -132,6 +132,18 @@ export interface StyleBonus {
   how: string;
 }
 
+export type GlossaryCategory = 'HISTOIRE' | 'MACHINES' | 'ENFER' | 'CIEL' | 'MÉTA';
+
+export interface GlossaryEntry {
+  id: string;
+  term: string;
+  category: GlossaryCategory;
+  tag: ClassTag;
+  definition: string;
+  to: string;
+  toLabel?: string;
+}
+
 export interface Dossier {
   id: string;
   title: string;

@@ -3,10 +3,18 @@ import { dossiers } from '../data/dossiers';
 import type { Dossier } from '../data/types';
 import { audio } from '../lib/audio';
 import { useUI } from '../lib/ui';
-import { SectionHead, Tag } from './ui';
+import { CopyLink, SectionHead, Tag } from './ui';
 
 const READ_KEY = 'uk-dossiers-lus';
 const ACTIVE_KEY = 'uk-dossier-actif';
+
+const hashForDossier = (id: string) => `#dossier-${id}`;
+
+function activeFromHash(): number {
+  const match = window.location.hash.match(/^#dossier-([a-z-]+)$/);
+  if (!match) return -1;
+  return dossiers.findIndex((item) => item.id === match[1]);
+}
 
 function loadStored(key: string): string | null {
   try {
@@ -39,6 +47,8 @@ function readList(): string[] {
 }
 
 function readActive(): number {
+  const fromHash = activeFromHash();
+  if (fromHash >= 0) return fromHash;
   const index = dossiers.findIndex((d) => d.id === loadStored(ACTIVE_KEY));
   return index >= 0 ? index : 0;
 }
@@ -62,6 +72,8 @@ export function Dossiers() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const focusPanelRef = useRef(false);
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   const dossier = dossiers[active] ?? dossiers[0]!;
   const locked = Boolean(dossier.spoiler) && !spoilers;
@@ -83,6 +95,52 @@ export function Dossiers() {
     panelRef.current?.focus({ preventScroll: true });
   }, [active, locked]);
 
+  // Deep links: #dossier-<id> opens the matching dossier on load and on hash change.
+  useEffect(() => {
+    let landedY = -1;
+    let late = 0;
+    // 'instant' bypasses the global `scroll-behavior: smooth`: on a fresh load the page
+    // can be 13 000 px above the reader and a smooth jump would crawl for seconds.
+    // The re-aligns absorb layout shifts from late fonts and images, unless the reader scrolled.
+    const align = () => {
+      const reader = readerRef.current;
+      if (!reader) return;
+      if (landedY >= 0 && Math.abs(window.scrollY - landedY) > 6) return;
+      reader.scrollIntoView({ behavior: 'instant', block: 'start' });
+      landedY = window.scrollY;
+    };
+    const applyFromHash = (initial: boolean) => {
+      const index = activeFromHash();
+      if (index < 0) return;
+      const same = activeRef.current === index;
+      if (!initial && !same) focusPanelRef.current = true;
+      setActive(index);
+      window.requestAnimationFrame(() => {
+        revealTab(index);
+        if (initial) {
+          align();
+          document.fonts?.ready.then(align).catch(() => {});
+          window.addEventListener('load', align, { once: true });
+          late = window.setTimeout(align, 1400);
+        } else {
+          // A URL change lands at once, even if the matching dossier is already open (focus it too).
+          readerRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+          if (same) panelRef.current?.focus({ preventScroll: true });
+        }
+      });
+    };
+    const onHash = () => applyFromHash(false);
+    if (activeFromHash() >= 0) applyFromHash(true);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('load', align);
+      window.clearTimeout(late);
+    };
+    // Only refs and state setters are used here; the deep link applies once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const revealTab = (index: number) => {
     const strip = tabsRef.current;
     const tab = tabRefs.current[index];
@@ -98,6 +156,14 @@ export function Dossiers() {
     if (options.turn) focusPanelRef.current = true;
     setActive(next);
     audio.click();
+    const nextId = dossiers[next]?.id;
+    if (nextId) {
+      try {
+        window.history.replaceState(null, '', hashForDossier(nextId));
+      } catch {
+        /* history blocked */
+      }
+    }
     window.requestAnimationFrame(() => {
       revealTab(next);
       if (options.focus) tabRefs.current[next]?.focus();
@@ -283,16 +349,19 @@ export function Dossiers() {
                 SUIVANT <span aria-hidden="true">→</span>
               </button>
             </div>
-            {locked ? null : (
-              <button
-                type="button"
-                className={`btn btn--ghost btn--sm ld-read${isRead ? ' is-read' : ''}`}
-                aria-pressed={isRead}
-                onClick={toggleRead}
-              >
-                {isRead ? '✓ LU — RETIRER' : 'MARQUER COMME LU'}
-              </button>
-            )}
+            <div className="ld-end">
+              {locked ? null : (
+                <button
+                  type="button"
+                  className={`btn btn--ghost btn--sm ld-read${isRead ? ' is-read' : ''}`}
+                  aria-pressed={isRead}
+                  onClick={toggleRead}
+                >
+                  {isRead ? '✓ LU — RETIRER' : 'MARQUER COMME LU'}
+                </button>
+              )}
+              <CopyLink hash={hashForDossier(dossier.id)} className="btn btn--ghost btn--sm ld-copy" />
+            </div>
           </div>
         </div>
       </div>

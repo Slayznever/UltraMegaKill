@@ -10,7 +10,7 @@ export function Secrets() {
     <section id="secrets" className="guide-section" aria-labelledby="secrets-title">
       <SectionHead
         id="secrets"
-        kicker="09 // SECRETS ET ANECDOTES"
+        kicker="10 // SECRETS ET ANECDOTES"
         title={
           <>
             L'ENFER GARDE

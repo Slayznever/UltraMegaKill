@@ -21,6 +21,7 @@ export function Footer() {
           <a href="#chronologie">Chronologie</a>
           <a href="#dossiers">Dossiers de l'Enfer</a>
           <a href="#bestiaire">Bestiaire</a>
+          <a href="#lexique">Lexique</a>
           <a href="#style">Système de style</a>
           <a href="#secrets">Secrets</a>
         </div>
@@ -35,7 +36,7 @@ export function Footer() {
           <h4>ACCÈS</h4>
           <a href="#/play">Section jeu ↗</a>
           <a href="#top">Retour en haut ↑</a>
-          <span>LECTURE : 8 MIN</span>
+          <span>LECTURE : 10 MIN</span>
         </div>
       </div>
       <div className="footer__bottom">

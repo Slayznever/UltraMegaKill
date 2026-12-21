@@ -9,6 +9,7 @@ import { Layers } from './components/Layers';
 import { Timeline } from './components/Timeline';
 import { Dossiers } from './components/Dossiers';
 import { Bestiary } from './components/Bestiary';
+import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
 import { Footer } from './components/Footer';
@@ -59,12 +60,27 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
-    if (route === 'guide' && window.location.hash && !window.location.hash.startsWith('#/')) {
-      const id = window.location.hash.slice(1);
-      window.setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView();
-      }, 60);
-    }
+    if (route !== 'guide' || !window.location.hash || window.location.hash.startsWith('#/')) return;
+    const id = window.location.hash.slice(1);
+    let landedY = -1;
+    // Land immediately (the global smooth scroll would crawl over 10 000 px on a fresh load),
+    // then re-align once fonts and images settle — unless the reader already scrolled away.
+    const align = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (landedY >= 0 && Math.abs(window.scrollY - landedY) > 6) return;
+      el.scrollIntoView({ behavior: 'instant', block: 'start' });
+      landedY = window.scrollY;
+    };
+    const first = window.setTimeout(align, 60);
+    const late = window.setTimeout(align, 1400);
+    window.addEventListener('load', align);
+    document.fonts?.ready.then(align).catch(() => {});
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(late);
+      window.removeEventListener('load', align);
+    };
   }, [route]);
 
   return (
@@ -88,6 +104,7 @@ export default function App() {
               <Timeline />
               <Dossiers />
               <Bestiary />
+              <Glossary />
               <StyleSection />
               <Secrets />
             </main>

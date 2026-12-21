@@ -8,8 +8,9 @@ const sections = [
   { id: 'chronologie', label: 'CHRONOLOGIE', num: '05' },
   { id: 'dossiers', label: 'DOSSIERS', num: '06' },
   { id: 'bestiaire', label: 'BESTIAIRE', num: '07' },
-  { id: 'style', label: 'STYLE', num: '08' },
-  { id: 'secrets', label: 'SECRETS', num: '09' },
+  { id: 'lexique', label: 'LEXIQUE', num: '08' },
+  { id: 'style', label: 'STYLE', num: '09' },
+  { id: 'secrets', label: 'SECRETS', num: '10' },
 ];
 
 export function SectionNav() {

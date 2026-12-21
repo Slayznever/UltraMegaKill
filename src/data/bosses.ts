@@ -192,6 +192,48 @@ export const bosses: Boss[] = [
       'Sa mort peut tuer les ennemis encore en vie dans la zone.',
     ],
   },
+  {
+    id: 'mirror-reaper',
+    name: 'MIRROR REAPER',
+    epithet: 'LE FAUCHEUR DES REFLETS',
+    layer: 'VIII · FRAUD',
+    level: '8-2: THROUGH THE MIRROR',
+    image: 'img/boss-mirror-reaper.webp',
+    origin: 'original',
+    danger: 5,
+    threat: 'Faux, mains spectrales, orbes acides, téléportation',
+    summary:
+      "Un husk suprême fait de plusieurs corps fondus. Il observe V1 dans les miroirs de 8-2, agite une marionnette à l'effigie de V1, puis attaque. En seconde phase, il disparaît : seul son reflet trahit encore sa position.",
+    facts: [
+      'Boss de 8-2: THROUGH THE MIRROR ; il suit V1 dans les miroirs et manipule une marionnette à l’effigie de V1 avant le combat.',
+      "Il reste près de sa cible : coups de faux, mains spectrales, et orbes acides dès que V1 s'éloigne ou saute.",
+      'Les mains spectrales se détruisent ou se parent ; les orbes acides éclatent en nuages toxiques.',
+      'Seconde phase : il devient invisible et ne se voit plus que dans les reflets des miroirs.',
+    ],
+    quote: "Un amalgame de plusieurs husks agencés d'une manière délibérée et tordue, qui semble exister entre les espaces.",
+    quoteSource: 'Terminal — Mirror Reaper · trad. du guide',
+  },
+  {
+    id: 'geryon',
+    name: 'GERYON',
+    epithet: 'LE VEILLEUR DES CIEUX',
+    layer: 'VIII · FRAUD',
+    level: '8-4: FINAL FLIGHT',
+    image: 'img/boss-geryon.webp',
+    origin: 'original',
+    danger: 5,
+    threat: 'Volées de projectiles, rayons, ondes de choc, surchauffe',
+    summary:
+      "Le démon suprême qui garde le ciel de Fraud. Trois consciences dans un seul corps, un arc géant, et un combat qui se joue en chute libre. Geryon frappe par vagues jusqu'à ce que son corps surchauffe et le livre à V1.",
+    facts: [
+      'Boss de 8-4: FINAL FLIGHT ; on l’aperçoit d’abord dans le ciel de 8-1, en caméo.',
+      'Le combat se joue en chute libre constante : on ajuste sa hauteur pour rester au-dessus, en dessous ou à sa hauteur.',
+      'Après cinq attaques (six en seconde phase), son corps surchauffe et devient vulnérable quelques instants.',
+      'Trois constructions de pierre en forme de corps humains recouvrent sa tête ; l’une tient l’arc.',
+    ],
+    quote: 'Peut-être que Geryon ne chasse pas par jeu, mais pour libérer les pécheurs de leur souffrance.',
+    quoteSource: 'Terminal — Geryon (théorie marginale) · trad. du guide',
+  },
 ];
 
 export const bossById = (id: string) => bosses.find((b) => b.id === id);
