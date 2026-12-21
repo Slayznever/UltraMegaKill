@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the golden hunter update.
+# Published for the rooms, boss patterns and New Game Plus update.
 name: Deploy GitHub Pages
 
 on:
