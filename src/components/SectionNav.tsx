@@ -62,7 +62,7 @@ export function SectionNav() {
               }}
               href={`#${s.id}`}
               className={active === s.id ? 'is-active' : ''}
-              aria-current={active === s.id ? 'true' : undefined}
+              aria-current={active === s.id ? 'location' : undefined}
             >
               <span className="side-nav__num">{s.num}</span>
               <span>{s.label}</span>

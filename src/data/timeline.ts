@@ -74,6 +74,19 @@ export const timeline: TimelineStep[] = [
     icon: 'betrayal',
   },
   {
+    id: 'fraud',
+    label: 'PLUS BAS',
+    title: 'VIOLENCE ROUVRE LA GUERRE. FRAUD DÉDOUBLE TOUT.',
+    text: "Dans Violence, un Earthmover mort marche encore. Dans Fraud, un hôtel change de pièces, une ville se courbe en cylindre, et deux gardiens attendent : Mirror Reaper dans les miroirs, Geryon dans le ciel.",
+    quote: "Tous les Earthmovers étaient morts avant l'invasion de l'Enfer. Celui de 7-4 marche encore.",
+    quoteSource: 'Synthèse d’après le Terminal — Earthmover',
+    quoteKind: 'note',
+    more:
+      "Fraud compte quatre niveaux, de 8-1 à 8-4, et reste inachevée. Le niveau secret 8-S a été montré en avant-première en novembre 2026 (« Employee of the Month »), mais il n'est pas encore sorti : le code 142412 tapé dans l'ascenseur de 8-2 mène à une porte en construction. Treachery n'est pas ouverte.",
+    icon: 'mirror',
+    spoiler: true,
+  },
+  {
     id: 'end',
     label: 'MAINTENANT',
     title: "L'ENFER ATTEND. GABRIEL AUSSI.",

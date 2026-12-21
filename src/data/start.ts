@@ -110,4 +110,28 @@ export const warMachines: MachineRow[] = [
     key: 'Lame circulaire et fusil ; « lame ancienne, copies imitatrices ».',
     status: 'La première garde la sortie du complexe minier',
   },
+  {
+    name: 'SENTRY',
+    origin: 'Machine de guerre ancienne, laissée en Enfer',
+    key: 'Tireur sniper : son laser annonce le tir, qui se pare. Coup de pied non parryable.',
+    status: 'De Wrath (5-1) à Fraud',
+  },
+  {
+    name: 'STREETCLEANER',
+    origin: 'Purificateur d’air recyclé en éclaireur',
+    key: 'Lance-flammes non parryable ; la bonbonne de gaz dans le dos explose sous un tir hitscan.',
+    status: 'Courant dès Limbo (1-2)',
+  },
+  {
+    name: 'DRONE',
+    origin: 'Drone de surveillance de masse',
+    key: 'Tire des salves ; à sa mort, plonge sur sa cible et explose.',
+    status: 'Courant dès Limbo (1-1)',
+  },
+  {
+    name: 'MINDFLAYER',
+    origin: 'Machine supérieure adaptée à l’énergie de l’Enfer',
+    key: 'Téléporte, tire des projectiles guidés ou un rayon balayant ; explose à sa mort.',
+    status: 'Dès Lust (2-3)',
+  },
 ];

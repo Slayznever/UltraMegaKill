@@ -60,14 +60,14 @@ export function StartHere() {
 
       <div className="start-compare">
         <h3 className="subhead">
-          <span>REPÈRES // LES MACHINES DE LA GUERRE</span>
+          <span>REPÈRES // LES MACHINES DE LA DESCENTE</span>
           <span className="subhead__note">QUI FAIT QUOI, ET POURQUOI</span>
         </h3>
         <p className="start-compare__intro">
-          Six machines, un même héritage : la Final War. De quoi ne plus confondre un Gutterman avec un Earthmover.
+          Dix machines, de la Final War aux gardiens du complexe minier : qui fait quoi, et pourquoi. De quoi ne plus confondre un Gutterman avec un Earthmover.
         </p>
         <p className="start-compare__hint">FAIRE DÉFILER LE TABLEAU →</p>
-        <div className="start-compare__scroll" tabIndex={0} role="region" aria-label="Comparaison des machines de guerre">
+        <div className="start-compare__scroll" tabIndex={0} role="region" aria-label="Comparaison des machines de la descente">
           <table>
             <thead>
               <tr>

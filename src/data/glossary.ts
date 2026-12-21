@@ -72,6 +72,16 @@ export const glossary: GlossaryEntry[] = [
     to: '#enfer',
     toLabel: 'COUCHE VII',
   },
+  {
+    id: 'humanite',
+    term: 'HUMANITÉ',
+    category: 'HISTOIRE',
+    tag: 'FAIT',
+    definition:
+      "L'espèce qui a construit les machines à sang, perdu la Final War, puis disparu sans cause connue après la Nouvelle Paix. Ses âmes ont changé le courant de Wrath.",
+    to: '#perso-humanite',
+    toLabel: 'FICHE HUMANITÉ',
+  },
 
   // MACHINES
   {
@@ -81,7 +91,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       'Le premier modèle de la série V, et le seul exemplaire construit avant la fin de la guerre. Son blindage absorbe le sang au contact : tuer le soigne.',
-    to: '#personnages',
+    to: '#perso-v1',
     toLabel: 'FICHE V1',
   },
   {
@@ -91,7 +101,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       'Le second modèle de la série V, plus blindé. Deux duels contre V1, dans Limbo puis dans Greed ; V1 récupère son bras, le Whiplash.',
-    to: '#personnages',
+    to: '#perso-v2',
     toLabel: 'FICHE V2',
   },
   {
@@ -101,7 +111,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "Le carburant des machines de la Final War. En Enfer, il reste la seule ressource de V1 : son blindage l'absorbe au contact.",
-    to: '#personnages',
+    to: '#perso-v1',
     toLabel: 'FICHE V1',
   },
   {
@@ -327,8 +337,8 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "La volonté d'un être trop forte pour s'éteindre avec son corps. Minos et Sisyphus en sont devenus après leur mort.",
-    to: '#personnages',
-    toLabel: 'FICHES MINOS & SISYPHE',
+    to: '#perso-minos-prime',
+    toLabel: 'FICHE MINOS PRIME',
   },
   {
     id: 'soul-orb',
@@ -347,7 +357,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "La prison de chair construite par le Ciel pour empêcher la formation d'un Prime Soul après la mort de Minos. V1 la détruit en P-1.",
-    to: '#personnages',
+    to: '#perso-minos',
     toLabel: 'FICHE MINOS',
   },
   {
@@ -357,8 +367,8 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "La prison de chair qui retenait la volonté de Sisyphus. Elle n'a pas tenu : Sisyphus Prime en sort seul, en P-2.",
-    to: '#personnages',
-    toLabel: 'FICHE SISYPHE',
+    to: '#perso-sisyphus',
+    toLabel: 'FICHE SISYPHUS',
   },
   {
     id: 'bouche-de-lenfer',
@@ -368,6 +378,66 @@ export const glossary: GlossaryEntry[] = [
     definition: "L'entrée de V1 en Enfer, dans un ancien complexe minier. C'est par elle que commence la descente.",
     to: '#chronologie',
     toLabel: 'CHRONOLOGIE',
+  },
+  {
+    id: 'cerberus',
+    term: 'CERBERUS',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Démon gardien à tête unique, masse de pierre et de feu. Ses boules de feu se parent ; il garde les portes de l'Enfer et revient sur plusieurs couches.",
+    to: '#perso-cerberus',
+    toLabel: 'FICHE CERBERUS',
+  },
+  {
+    id: 'leviathan',
+    term: 'LEVIATHAN',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Démon colossal fait de la chair de plusieurs pécheurs, dans l'océan de Wrath. Son cœur exposé prend trois fois plus de dégâts : c'est son seul point faible.",
+    to: '#perso-leviathan',
+    toLabel: 'FICHE LEVIATHAN',
+  },
+  {
+    id: 'minos',
+    term: 'MINOS',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Roi juste de Lust et ancien Juge de l'Enfer. Il transforme la couche en cité ; Gabriel le tue sans l'écouter. Sa volonté devient Minos Prime.",
+    to: '#perso-minos',
+    toLabel: 'FICHE MINOS',
+  },
+  {
+    id: 'minos-prime',
+    term: 'MINOS PRIME',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "La volonté de Minos, premier Prime Soul, libérée du Flesh Prison par V1 en P-1. Il remercie la machine, puis la condamne pour les crimes de son espèce.",
+    to: '#perso-minos-prime',
+    toLabel: 'FICHE MINOS PRIME',
+  },
+  {
+    id: 'sisyphus',
+    term: 'SISYPHUS',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      "Roi de Greed. Il transforme la couche en armée contre le Ciel ; Gabriel le décapite. Sa volonté devient Sisyphus Prime.",
+    to: '#perso-sisyphus',
+    toLabel: 'FICHE SISYPHUS',
+  },
+  {
+    id: 'sisyphus-prime',
+    term: 'SISYPHUS PRIME',
+    category: 'ENFER',
+    tag: 'FAIT',
+    definition:
+      'La volonté de Sisyphus, sortie seule du Flesh Panopticon en P-2. Le combat le plus dur du jeu, et le plus philosophique.',
+    to: '#perso-sisyphus-prime',
+    toLabel: 'FICHE SISYPHUS PRIME',
   },
 
   // CIEL
@@ -387,8 +457,8 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "Le gouvernement des anges après la disparition de Dieu. Il envoie Gabriel reprendre l'Enfer, puis l'accuse de trahison.",
-    to: '#personnages',
-    toLabel: 'FICHE GABRIEL',
+    to: '#perso-conseil',
+    toLabel: 'FICHE CONSEIL',
   },
   {
     id: 'gabriel',
@@ -397,7 +467,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "Archange suprême et Juge de l'Enfer, vaincu deux fois par V1. Il massacre le Conseil, puis redescend en Enfer attendre la machine.",
-    to: '#personnages',
+    to: '#perso-gabriel',
     toLabel: 'FICHE GABRIEL',
   },
   {
@@ -407,7 +477,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "Ce qui maintient les anges en vie. Le Conseil en prive Gabriel après sa première défaite et ne lui laisse que vingt-quatre heures.",
-    to: '#personnages',
+    to: '#perso-gabriel',
     toLabel: 'FICHE GABRIEL',
   },
   {
@@ -417,7 +487,7 @@ export const glossary: GlossaryEntry[] = [
     tag: 'FAIT',
     definition:
       "Titre hérité par Gabriel après avoir tué Minos et décapité Sisyphus. Minos l'avait porté avant lui.",
-    to: '#personnages',
+    to: '#perso-gabriel',
     toLabel: 'FICHE GABRIEL',
   },
   {
@@ -456,7 +526,8 @@ export const glossary: GlossaryEntry[] = [
     term: '8-S',
     category: 'MÉTA',
     tag: 'À VENIR',
-    definition: "Le niveau secret de la couche VIII. Il a été annoncé, mais il n'est pas encore sorti.",
+    definition:
+      "Le niveau secret de Fraud, annoncé mais pas encore sorti. En novembre 2026, une avant-première officielle (« Employee of the Month ») montre des bureaux et l'embauche d'une machine ; en jeu, le code 142412 tapé dans l'ascenseur de 8-2 mène à une porte en construction.",
     to: '#enfer',
     toLabel: 'COUCHE VIII',
   },

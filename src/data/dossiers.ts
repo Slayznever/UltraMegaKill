@@ -20,7 +20,9 @@ export const dossiers: Dossier[] = [
     open:
       "La cause exacte de l'extinction humaine n'est jamais donnée. Tout ce que le jeu confirme, c'est l'afflux massif d'âmes en Enfer.",
     links: [
-      { to: '#personnages', label: 'FICHES : V1, V2, L’ENFER' },
+      { to: '#perso-v1', label: 'FICHE : V1' },
+      { to: '#perso-v2', label: 'FICHE : V2' },
+      { to: '#perso-enfer', label: 'FICHE : L’ENFER' },
       { to: '#arsenal', label: 'ARSENAL' },
       { to: '#secrets', label: 'SECRETS' },
     ],
@@ -46,7 +48,8 @@ export const dossiers: Dossier[] = [
     links: [
       { to: '#chronologie', label: 'CHRONOLOGIE' },
       { to: '#enfer', label: 'COUCHES DE L’ENFER' },
-      { to: '#personnages', label: 'FICHES : V1, HUMANITÉ' },
+      { to: '#perso-v1', label: 'FICHE : V1' },
+      { to: '#perso-humanite', label: 'FICHE : HUMANITÉ' },
     ],
   },
   {
@@ -69,7 +72,8 @@ export const dossiers: Dossier[] = [
     open:
       "Ce que devient le Ciel après le massacre n'est pas raconté. La disparition de Dieu n'est pas expliquée.",
     links: [
-      { to: '#personnages', label: 'FICHES : GABRIEL, LE CONSEIL' },
+      { to: '#perso-gabriel', label: 'FICHE : GABRIEL' },
+      { to: '#perso-conseil', label: 'FICHE : LE CONSEIL' },
       { to: '#chronologie', label: 'CHRONOLOGIE' },
       { to: '#enfer', label: 'COUCHES DE L’ENFER' },
     ],
@@ -94,7 +98,10 @@ export const dossiers: Dossier[] = [
     open:
       "Le devenir de leurs royaumes après leur chute n'est pas détaillé. Le jeu s'arrête sur les Prime Souls.",
     links: [
-      { to: '#personnages', label: 'FICHES : MINOS, SISYPHE' },
+      { to: '#perso-minos', label: 'FICHE : MINOS' },
+      { to: '#perso-sisyphus', label: 'FICHE : SISYPHUS' },
+      { to: '#perso-minos-prime', label: 'FICHE : MINOS PRIME' },
+      { to: '#perso-sisyphus-prime', label: 'FICHE : SISYPHUS PRIME' },
       { to: '#enfer', label: 'COUCHES : LUST, GREED' },
       { to: '#chronologie', label: 'CHRONOLOGIE' },
     ],
@@ -121,6 +128,7 @@ export const dossiers: Dossier[] = [
     links: [
       { to: '#enfer', label: 'COUCHE VII — VIOLENCE' },
       { to: '#boss-earthmover', label: 'FICHE BOSS : EARTHMOVER' },
+      { to: '#perso-v1', label: 'FICHE : V1' },
       { to: '#chronologie', label: 'CHRONOLOGIE' },
       { to: '#bestiaire', label: 'BESTIAIRE' },
     ],
@@ -137,18 +145,19 @@ export const dossiers: Dossier[] = [
       "Fraud pose une question de méthode autant que de lore. La statue « GOD » de 8-1 montre un géant et une Terre minuscule ; le cinquième archange a été arraché du tableau des archanges ; le cercle carré et les trois principes alchimiques apparaissent en 8-3. Des indices, pas des réponses. Le Terminal lui-même s'en méfie : à l'idée que Geryon chasse pour libérer les pécheurs de leur souffrance, il accole la mention « théorie marginale ». Ici, le mensonge n'est pas l'absence de vérité : c'est sa multiplication.",
     ],
     facts: [
-      'Couche VIII, sortie en 2026 : quatre niveaux (8-1 à 8-4) ; le niveau secret 8-S est annoncé mais pas encore sorti.',
+      'Couche VIII, sortie en 2026 : quatre niveaux (8-1 à 8-4). Le niveau secret 8-S est annoncé et montré en avant-première en novembre 2026, mais il n’est pas encore sorti.',
       'Boss : Mirror Reaper en 8-2 ; Geryon en 8-4, aperçu d’abord dans le ciel de 8-1.',
       'En seconde phase, Mirror Reaper devient invisible et ne se voit plus que dans les reflets des miroirs.',
       'Après cinq attaques (six en seconde phase), Geryon surchauffe et devient vulnérable quelques instants.',
       'La statue « GOD » de 8-1 montre un géant et une Terre minuscule ; le cinquième archange manque au tableau des archanges.',
     ],
     open:
-      "8-S et Treachery ne sont pas sortis. Le rôle de Geryon — gardien, chasseur ou passeur — n'est pas tranché : le Terminal lui-même classe cette lecture parmi les théories marginales.",
+      "8-S et Treachery ne sont pas sortis. 8-S a été montré en avant-première en novembre 2026 (« Employee of the Month » : des bureaux, une embauche) et son accès, encore en construction, existe dans 8-2 (code 142412) ; son contenu reste inconnu. Le rôle de Geryon — gardien, chasseur ou passeur — n'est pas tranché : le Terminal lui-même classe cette lecture parmi les théories marginales.",
     links: [
       { to: '#boss-mirror-reaper', label: 'FICHE BOSS : MIRROR REAPER' },
       { to: '#boss-geryon', label: 'FICHE BOSS : GERYON' },
       { to: '#enfer', label: 'COUCHE VIII — FRAUD' },
+      { to: '#perso-v1', label: 'FICHE : V1' },
       { to: '#secrets', label: 'SECRETS' },
     ],
   },
@@ -171,6 +180,7 @@ export const dossiers: Dossier[] = [
     open:
       "La nature exacte de l'Enfer n'est pas expliquée : organisme, mécanisme, volonté, ou les trois. Le jeu ne tranche pas.",
     links: [
+      { to: '#perso-enfer', label: 'FICHE : L’ENFER' },
       { to: '#enfer', label: 'COUCHES DE L’ENFER' },
       { to: '#style', label: 'SYSTÈME DE STYLE' },
       { to: '#secrets', label: 'SECRETS' },
@@ -197,6 +207,7 @@ export const dossiers: Dossier[] = [
       { to: '#secrets', label: 'SECRETS ET THÉORIES' },
       { to: '#chronologie', label: 'CHRONOLOGIE' },
       { to: '#enfer', label: 'COUCHES VIII & IX' },
+      { to: '#perso-enfer', label: 'FICHE : L’ENFER' },
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { ClassTag } from '../data/types';
 import { useUI } from '../lib/ui';
 
@@ -106,6 +106,11 @@ export function FlipCard({
 
 export function CopyQuote({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => {
+    setCopied(false);
+    return () => window.clearTimeout(timer.current);
+  }, [text]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -118,7 +123,8 @@ export function CopyQuote({ text }: { text: string }) {
       area.remove();
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1600);
   };
   return (
     <button type="button" className="copy-btn" onClick={copy} aria-live="polite">
@@ -129,6 +135,11 @@ export function CopyQuote({ text }: { text: string }) {
 
 export function CopyLink({ hash, className = 'btn btn--ghost btn--sm' }: { hash: string; className?: string }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => {
+    setCopied(false);
+    return () => window.clearTimeout(timer.current);
+  }, [hash]);
   const copy = async () => {
     const url = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
     try {
@@ -142,7 +153,8 @@ export function CopyLink({ hash, className = 'btn btn--ghost btn--sm' }: { hash:
       area.remove();
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1800);
   };
   return (
     <button type="button" className={className} onClick={copy} aria-live="polite">

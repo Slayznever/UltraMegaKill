@@ -131,7 +131,7 @@ export const layers: Layer[] = [
     aesthetic:
       "Océan noir, tempête permanente, épaves, phares éteints. Des ponts suspendus au-dessus de l'eau. Les vagues sont lentes et lourdes.",
     levels: ['5-1: IN THE WAKE OF POSEIDON', '5-2: WAVES OF THE STARLESS SEA', '5-3: SHIP OF FOOLS'],
-    enemies: ['Husks', 'Ferrymen', 'Strays', 'Virtues', 'Leviathan'],
+    enemies: ['Husks', 'Ferrymen', 'Strays', 'Virtues', 'Sentries', 'Leviathan'],
     boss: 'Leviathan',
     bossImage: 'img/boss-leviathan.webp',
     color: '#4f86c6',
@@ -208,9 +208,9 @@ export const layers: Layer[] = [
     color: '#d05a7a',
     depth: '− 9 600 m',
     summary:
-      "La couche de la tromperie. Sortie en 2026, elle mélange les salles des couches précédentes et retourne la gravité. Le niveau secret 8-S est encore à venir.",
+      "La couche de la tromperie. Sortie en 2026, elle mélange les salles des couches précédentes et retourne la gravité. Le niveau secret 8-S est annoncé, pas encore sorti.",
     status: 'FAIT',
-    note: "Layer 8 est disponible. 8-S a été annoncé, pas encore sorti. Treachery reste la seule couche inédite.",
+    note: "Layer 8 est disponible. 8-S a été montré en avant-première en novembre 2026, mais il n'est pas encore sorti : son accès, en construction, existe dans 8-2 (code 142412). Treachery reste la seule couche inédite.",
     secrets: [
       'La statue « GOD » de 8-1 montre un géant et une Terre minuscule.',
       'Le cinquième archange a été arraché du tableau des archanges.',

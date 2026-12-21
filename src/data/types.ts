@@ -114,7 +114,7 @@ export interface TimelineStep {
   quoteSource: string;
   quoteKind: 'citation' | 'note';
   more: string;
-  icon: 'humanity' | 'god' | 'death' | 'descent' | 'duel' | 'betrayal' | 'end';
+  icon: 'humanity' | 'god' | 'death' | 'descent' | 'duel' | 'betrayal' | 'mirror' | 'end';
   spoiler?: boolean;
 }
 

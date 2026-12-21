@@ -38,9 +38,22 @@ export const secrets: SecretCard[] = [
     tag: 'INTERPRÉTATION',
   },
   {
+    id: '8-s',
+    front: 'OÙ EN EST LE NIVEAU 8-S ?',
+    back: "Annoncé mais pas encore sorti. En novembre 2026, une avant-première officielle (« Employee of the Month ») a montré des bureaux et l'embauche d'une machine. En jeu, le code 142412 tapé dans l'ascenseur de 8-2 mène à une porte encore en construction.",
+    tag: 'À VENIR',
+  },
+  {
     id: 'god',
     front: 'OÙ EST DIEU ?',
     back: "Personne ne le sait. Sa disparition déclenche tout le drame. Une statue nommée « GOD » apparaît dans 8-1, un géant tenant une Terre minuscule. Le jeu ne donne aucune réponse.",
+    tag: 'MYSTÈRE',
+    spoiler: true,
+  },
+  {
+    id: 'cinquieme-archange',
+    front: 'QUI EST LE CINQUIÈME ARCHANGE ?',
+    back: "Sur le tableau des archanges de 8-1, une place est vide : le cinquième a été arraché. Le jeu ne donne pas son nom.",
     tag: 'MYSTÈRE',
     spoiler: true,
   },

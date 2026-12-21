@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bosses, bossById } from '../data/bosses';
 import { audio } from '../lib/audio';
+import { hashFor } from '../lib/deepLink';
+import { useDeepLinkController } from '../lib/deepLinkController';
 import { useBodyLock } from '../lib/ui';
 import { CopyLink } from './ui';
+
+const bossIds = bosses.map((boss) => boss.id);
 
 type OriginFilter = 'all' | 'game' | 'original';
 type SortKey = 'descent' | 'danger' | 'name';
@@ -19,13 +23,6 @@ const originCounts: Record<OriginFilter, number> = {
   original: bosses.filter((boss) => boss.origin === 'original').length,
 };
 
-function bossIdFromHash(): string | null {
-  const match = window.location.hash.match(/^#boss-([a-z0-9-]+)$/);
-  if (!match) return null;
-  const found = bosses.find((boss) => boss.id === match[1]);
-  return found ? found.id : null;
-}
-
 function Diamonds({ value }: { value: number }) {
   return (
     <span className="boss-diamonds" aria-label={`Menace ${value} sur 5`}>
@@ -37,16 +34,20 @@ function Diamonds({ value }: { value: number }) {
 }
 
 export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
-  const [selectedId, setSelectedId] = useState<string | null>(() => bossIdFromHash());
   const [origin, setOrigin] = useState<OriginFilter>('all');
   const [sort, setSort] = useState<SortKey>('descent');
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const galleryRef = useRef<HTMLDivElement | null>(null);
-  const prevHashRef = useRef('');
-  const deepLinkRef = useRef(Boolean(bossIdFromHash()));
-  const skipDeepFocusRef = useRef(false);
+  // Set when the sheet hands over to the character dossier: that close must not restore hash or focus.
+  const handoverRef = useRef(false);
+  const sheet = useDeepLinkController({
+    prefix: 'boss',
+    ids: bossIds,
+    noRestore: ['boss', 'perso'],
+    getCard: (id) => galleryRef.current?.querySelector<HTMLButtonElement>(`.boss-card--${id}`) ?? null,
+  });
+  const selectedId = sheet.id;
   const selected = selectedId ? bossById(selectedId) : null;
 
   useBodyLock(Boolean(selectedId));
@@ -62,27 +63,6 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
     }
   }, [selectedId]);
 
-  useEffect(() => {
-    const onHash = () => {
-      const id = bossIdFromHash();
-      if (!id) {
-        // Any hash that does not resolve to a boss (#dossier-…, #perso-…, a section, a malformed id)
-        // closes the sheet quietly: the new URL owns scroll and focus.
-        skipDeepFocusRef.current = true;
-        deepLinkRef.current = false;
-        setSelectedId((current) => (current ? null : current));
-        return;
-      }
-      skipDeepFocusRef.current = false;
-      prevHashRef.current = '';
-      deepLinkRef.current = true;
-      triggerRef.current = null;
-      setSelectedId(id);
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-
   const list = useMemo(() => {
     const filtered = bosses.filter((boss) => origin === 'all' || boss.origin === origin);
     if (sort === 'name') return [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -92,46 +72,20 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
     return filtered;
   }, [origin, sort]);
 
-  const open = (id: string, trigger: HTMLButtonElement) => {
-    triggerRef.current = trigger;
-    const current = window.location.hash;
-    prevHashRef.current = current.startsWith('#boss-') ? '' : current;
-    deepLinkRef.current = false;
-    try {
-      window.history.replaceState(null, '', `#boss-${id}`);
-    } catch {
-      /* history blocked */
-    }
-    setSelectedId(id);
+  const open = (id: string, trigger?: HTMLElement | null) => {
+    sheet.open(id, trigger);
     audio.click();
   };
 
+  // The native dialog funnels every close (Escape, backdrop, buttons). A handover to the character
+  // dossier closes it without restoring hash or focus; any other close is a normal user close.
   const handleClosed = () => {
-    const closedId = selectedId;
-    const wasDeepLink = deepLinkRef.current;
-    const skipFocus = skipDeepFocusRef.current;
-    skipDeepFocusRef.current = false;
-    deepLinkRef.current = false;
-    setSelectedId(null);
-    // Only rewrite a hash that still names a real boss; a malformed #boss-* id is ignored, as on load.
-    if (bossIdFromHash()) {
-      const restore = prevHashRef.current && !prevHashRef.current.startsWith('#boss-') ? prevHashRef.current : '';
-      try {
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${restore}`);
-      } catch {
-        /* history blocked */
-      }
+    if (handoverRef.current) {
+      handoverRef.current = false;
+      sheet.dismiss();
+      return;
     }
-    prevHashRef.current = '';
-    if (wasDeepLink && closedId && !skipFocus) {
-      window.requestAnimationFrame(() => {
-        const card = galleryRef.current?.querySelector<HTMLButtonElement>(`.boss-card--${closedId}`);
-        if (!card) return;
-        // A shared URL must land at once, even when the reader opened it from the glossary far below.
-        card.scrollIntoView({ behavior: 'instant', block: 'center' });
-        card.focus({ preventScroll: true });
-      });
-    }
+    sheet.close();
   };
 
   return (
@@ -302,14 +256,16 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
                     type="button"
                     className="btn btn--red btn--sm"
                     onClick={() => {
-                      skipDeepFocusRef.current = true;
                       const id = selected.characterId;
+                      if (!id) return;
+                      handoverRef.current = true;
                       dialogRef.current?.close();
-                      // Give the character dossier a connected trigger to restore focus to: the card
-                      // (card click) or, for a deep link, the matching boss card in the gallery.
+                      // Give the character sheet a connected trigger to return focus to: the matching boss
+                      // card. Land on it at once (behind the sheet) so closing the sheet needs no long scroll.
                       const back = galleryRef.current?.querySelector<HTMLButtonElement>(`.boss-card--${selected.id}`);
-                      (triggerRef.current ?? back)?.focus({ preventScroll: true });
-                      if (id) onOpen(id);
+                      back?.scrollIntoView({ behavior: 'instant', block: 'center' });
+                      back?.focus({ preventScroll: true });
+                      onOpen(id);
                     }}
                   >
                     OUVRIR LE DOSSIER COMPLET <span aria-hidden="true">↗</span>
@@ -319,7 +275,7 @@ export function BossGallery({ onOpen }: { onOpen: (id: string) => void }) {
                     Pas de fiche personnage : ce boss reste dans la galerie et dans sa couche.
                   </span>
                 )}
-                <CopyLink hash={`#boss-${selected.id}`} className="btn btn--ghost btn--sm" />
+                <CopyLink hash={hashFor('boss', selected.id)} className="btn btn--ghost btn--sm" />
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"

@@ -340,6 +340,15 @@ export function TimelineIcon({ type, className }: IconProps & { type: string }) 
       </svg>
     );
   }
+  if (type === 'mirror') {
+    return (
+      <svg {...common}>
+        <ellipse cx="24" cy="18" rx="10" ry="13" />
+        <path d="M24 31v9M15 42h18" />
+        <path d="M20 12l8 12M28 12l-8 12" opacity="0.7" />
+      </svg>
+    );
+  }
   return (
     <svg {...common}>
       <circle cx="24" cy="24" r="16" />

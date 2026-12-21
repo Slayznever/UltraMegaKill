@@ -2,20 +2,14 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { dossiers } from '../data/dossiers';
 import type { Dossier } from '../data/types';
 import { audio } from '../lib/audio';
-import { landOn } from '../lib/deepLink';
+import { hashFor, landOn } from '../lib/deepLink';
+import { useDeepLinkController } from '../lib/deepLinkController';
 import { useUI } from '../lib/ui';
 import { CopyLink, SectionHead, Tag } from './ui';
 
 const READ_KEY = 'uk-dossiers-lus';
 const ACTIVE_KEY = 'uk-dossier-actif';
-
-const hashForDossier = (id: string) => `#dossier-${id}`;
-
-function activeFromHash(): number {
-  const match = window.location.hash.match(/^#dossier-([a-z-]+)$/);
-  if (!match) return -1;
-  return dossiers.findIndex((item) => item.id === match[1]);
-}
+const dossierIds = dossiers.map((item) => item.id);
 
 function loadStored(key: string): string | null {
   try {
@@ -47,11 +41,10 @@ function readList(): string[] {
   return [];
 }
 
-function readActive(): number {
-  const fromHash = activeFromHash();
-  if (fromHash >= 0) return fromHash;
-  const index = dossiers.findIndex((d) => d.id === loadStored(ACTIVE_KEY));
-  return index >= 0 ? index : 0;
+function storedActiveId(): string {
+  const stored = loadStored(ACTIVE_KEY);
+  const found = dossiers.find((item) => item.id === stored);
+  return found ? found.id : dossiers[0]!.id;
 }
 
 function readingMinutes(dossier: Dossier) {
@@ -66,16 +59,54 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
 export function Dossiers() {
   const { spoilers, setSpoilers, reduced } = useUI();
-  const [active, setActive] = useState(readActive);
   const [read, setRead] = useState<string[]>(readList);
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const readerRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const focusPanelRef = useRef(false);
-  const activeRef = useRef(active);
-  activeRef.current = active;
+  const landingRef = useRef<(() => void) | null>(null);
+  // Read the stored dossier once, before the URL takes over.
+  const [fallbackId] = useState(storedActiveId);
 
+  const revealTab = (index: number) => {
+    const strip = tabsRef.current;
+    const tab = tabRefs.current[index];
+    if (!strip || !tab || strip.scrollWidth <= strip.clientWidth + 4) return;
+    const left = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  // Scroll the active tab into the strip on the next frame, then run the gesture's own follow-up.
+  const afterTab = (index: number, follow?: () => void) => {
+    window.requestAnimationFrame(() => {
+      revealTab(index);
+      follow?.();
+    });
+  };
+
+  // Deep links: #dossier-<id> selects the matching tab on load and on hash change.
+  const link = useDeepLinkController({
+    prefix: 'dossier',
+    ids: dossierIds,
+    kind: 'section',
+    fallbackId,
+    onUrlSelect: (id, { initial, same }) => {
+      if (!initial && !same) focusPanelRef.current = true;
+      const index = dossiers.findIndex((item) => item.id === id);
+      afterTab(index, () => {
+        if (initial) {
+          landingRef.current?.();
+          landingRef.current = landOn(() => readerRef.current);
+        } else {
+          // A URL change lands at once, even if the matching dossier is already open (focus it too).
+          readerRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+          if (same) panelRef.current?.focus({ preventScroll: true });
+        }
+      });
+    },
+  });
+  const active = Math.max(0, dossiers.findIndex((item) => item.id === link.id));
   const dossier = dossiers[active] ?? dossiers[0]!;
   const locked = Boolean(dossier.spoiler) && !spoilers;
   const isRead = read.includes(dossier.id);
@@ -96,63 +127,19 @@ export function Dossiers() {
     panelRef.current?.focus({ preventScroll: true });
   }, [active, locked]);
 
-  // Deep links: #dossier-<id> opens the matching dossier on load and on hash change.
-  useEffect(() => {
-    let landing: (() => void) | null = null;
-    const applyFromHash = (initial: boolean) => {
-      const index = activeFromHash();
-      if (index < 0) return;
-      const same = activeRef.current === index;
-      if (!initial && !same) focusPanelRef.current = true;
-      setActive(index);
-      window.requestAnimationFrame(() => {
-        revealTab(index);
-        if (initial) {
-          landing?.();
-          landing = landOn(() => readerRef.current);
-        } else {
-          // A URL change lands at once, even if the matching dossier is already open (focus it too).
-          readerRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
-          if (same) panelRef.current?.focus({ preventScroll: true });
-        }
-      });
-    };
-    const onHash = () => applyFromHash(false);
-    if (activeFromHash() >= 0) applyFromHash(true);
-    window.addEventListener('hashchange', onHash);
-    return () => {
-      window.removeEventListener('hashchange', onHash);
-      landing?.();
-    };
-    // Only refs and state setters are used here; the deep link applies once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const revealTab = (index: number) => {
-    const strip = tabsRef.current;
-    const tab = tabRefs.current[index];
-    if (!strip || !tab || strip.scrollWidth <= strip.clientWidth + 4) return;
-    const left = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
-    strip.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
-  };
+  // Stop the landing re-aligns when the section unmounts.
+  useEffect(() => () => landingRef.current?.(), []);
 
   const select = (index: number, options: { focus?: boolean; turn?: boolean } = {}) => {
     const total = dossiers.length;
     const next = ((index % total) + total) % total;
     if (next === active && !options.focus) return;
-    if (options.turn) focusPanelRef.current = true;
-    setActive(next);
-    audio.click();
     const nextId = dossiers[next]?.id;
-    if (nextId) {
-      try {
-        window.history.replaceState(null, '', hashForDossier(nextId));
-      } catch {
-        /* history blocked */
-      }
-    }
-    window.requestAnimationFrame(() => {
-      revealTab(next);
+    if (!nextId) return;
+    if (options.turn) focusPanelRef.current = true;
+    link.show(nextId);
+    audio.click();
+    afterTab(next, () => {
       if (options.focus) tabRefs.current[next]?.focus();
       if (options.turn) {
         const reader = readerRef.current;
@@ -347,7 +334,7 @@ export function Dossiers() {
                   {isRead ? '✓ LU — RETIRER' : 'MARQUER COMME LU'}
                 </button>
               )}
-              <CopyLink hash={hashForDossier(dossier.id)} className="btn btn--ghost btn--sm ld-copy" />
+              <CopyLink hash={hashFor('dossier', dossier.id)} className="btn btn--ghost btn--sm ld-copy" />
             </div>
           </div>
         </div>

@@ -64,7 +64,7 @@ export function Timeline() {
             <span className="is-blood">PAR UNE GUERRE.</span>
           </>
         }
-        intro="Sept étapes, dans l'ordre. Les faits sont datés quand le jeu donne une date. Le reste est ordonné par causalité, pas par calendrier."
+        intro="Huit étapes, dans l'ordre. Les faits sont datés quand le jeu donne une date. Le reste est ordonné par causalité, pas par calendrier."
         tag="FAIT"
       />
 
@@ -88,7 +88,7 @@ export function Timeline() {
                 <h3>{step.title}</h3>
                 <p>{step.spoiler ? <Spoiler>{step.text}</Spoiler> : step.text}</p>
                 <blockquote className={step.quoteKind === 'note' ? 'is-note' : ''}>
-                  <p>{step.quote}</p>
+                  <p>{step.spoiler ? <Spoiler>{step.quote}</Spoiler> : step.quote}</p>
                   <footer>
                     <cite>{step.quoteSource}</cite>
                   </footer>
