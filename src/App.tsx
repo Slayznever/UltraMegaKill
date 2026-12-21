@@ -43,10 +43,14 @@ export default function App() {
   const [readingSize, setReadingSize] = useState<ReadingSize>(() => readInt('uk-reading-size', 0, 0, 2) as ReadingSize);
   const [tour, setTour] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [route, setRoute] = useState<Route>(() => getRoute());
   const startTour = useCallback(() => setTour(true), []);
   const endTour = useCallback(() => setTour(false), []);
-  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const openSearch = useCallback((query?: string) => {
+    setSearchQuery(typeof query === 'string' ? query : '');
+    setSearchOpen(true);
+  }, []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   useSectionReveal(route);
 
@@ -113,13 +117,18 @@ export default function App() {
 
   return (
     <UIContext.Provider
-      value={{ spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading, readingSize, setReadingSize }}
+      value={{ spoilers, setSpoilers, reduced, setReduced, sound, setSound, reading, setReading, readingSize, setReadingSize, openSearch }}
     >
       <a className="skip-link" href="#guide-main">
         Aller au contenu
       </a>
       <Header onOpenSearch={openSearch} />
-      <Search open={searchOpen} onOpen={openSearch} onClose={closeSearch} />
+      <Search
+        open={searchOpen}
+        onOpen={() => openSearch()}
+        onClose={closeSearch}
+        initialQuery={searchQuery}
+      />
       {route === 'play' ? (
         <PlayTeaser />
       ) : (

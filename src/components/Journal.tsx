@@ -1,5 +1,6 @@
 import { changelog, changelogOlder } from '../data/changelog';
 import { audio } from '../lib/audio';
+import { printGuide } from '../lib/print';
 import { SectionHead } from './ui';
 
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -23,7 +24,7 @@ export function Journal() {
             <span className="is-blood">DATE PAR DATE.</span>
           </>
         }
-        intro="Le journal du guide, généré depuis l'historique git du dépôt : chaque vague reprend ses vrais commits, avec leur date et leur message. Aucun ajout, aucune date inventée. Les commits techniques de synchronisation sont omis."
+        intro="Le journal du guide, généré depuis l'historique git du dépôt : chaque vague reprend ses vrais commits, avec leur date et leur message. Aucun ajout, aucune date inventée. Les commits techniques sans contenu sont omis."
       />
 
       <div className="journal-print">
@@ -41,7 +42,7 @@ export function Journal() {
           className="btn btn--red"
           onClick={() => {
             audio.click();
-            window.print();
+            printGuide();
           }}
         >
           IMPRIMER LE GUIDE <span aria-hidden="true">→</span>

@@ -37,8 +37,21 @@ function goToResult(to: string) {
   }, 90);
 }
 
-export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () => void; onClose: () => void }) {
+export function Search({
+  open,
+  onOpen,
+  onClose,
+  initialQuery = '',
+}: {
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  /** Requête préremplie à l'ouverture (liens « rechercher » de l'arsenal). */
+  initialQuery?: string;
+}) {
   const [query, setQuery] = useState('');
+  const initialQueryRef = useRef(initialQuery);
+  initialQueryRef.current = initialQuery;
   const [filter, setFilter] = useState<SearchFilter>('all');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -82,7 +95,7 @@ export function Search({ open, onOpen, onClose }: { open: boolean; onOpen: () =>
     const dialog = dialogRef.current;
     returnRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (dialog && !dialog.open) dialog.showModal();
-    setQuery('');
+    setQuery(initialQueryRef.current);
     setFilter('all');
     setActive(0);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 30);

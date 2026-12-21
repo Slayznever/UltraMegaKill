@@ -13,6 +13,8 @@ export interface UIState {
   setReading: (value: boolean) => void;
   readingSize: ReadingSize;
   setReadingSize: (value: ReadingSize) => void;
+  /** Ouvre la recherche globale du guide, éventuellement préremplie avec une requête. */
+  openSearch: (query?: string) => void;
 }
 
 export const UIContext = createContext<UIState>({
@@ -26,6 +28,7 @@ export const UIContext = createContext<UIState>({
   setReading: () => {},
   readingSize: 0,
   setReadingSize: () => {},
+  openSearch: () => {},
 });
 
 export const useUI = () => useContext(UIContext);

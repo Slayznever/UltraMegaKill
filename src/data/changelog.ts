@@ -27,6 +27,16 @@ export const changelog: ChangelogWave[] = [
     ],
   },
   {
+    tag: "JEU V1.8",
+    title: "Mutateurs de difficulté, trois épreuves et meilleurs temps par niveau",
+    summary: "Le module de jeu passe en v1.8 : cinq mutateurs de difficulté combinables avec leurs multiplicateurs de score, trois épreuves (Sans être touché, Contre la montre, Corps à corps) et les meilleurs temps gardés niveau par niveau. Le guide lit désormais ces règles directement dans game-src.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "4624058", date: "2026-12-21", subject: "Publish the difficulty mutators, trial challenges and per-level best times to GitHub Pages" },
+      { hash: "f782b26", date: "2026-12-21", subject: "Sync: apply v1.8 mutators, trials and chrono patch" },
+    ],
+  },
+  {
     tag: "VAGUE 14",
     title: "Bestiaire illustré, procès du lore et recherche au premier plan",
     summary: "Huit portraits peints d'ennemis ordinaires, quiz de dix questions corrigées et renvoi vers la fiche source, recherche globale ouverte par-dessus les fiches et les modales.",
@@ -171,4 +181,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 42, from: "2026-12-14", to: "2026-12-21" };
+export const changelogOlder = { count: 38, from: "2026-12-14", to: "2026-12-21" };

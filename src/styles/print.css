@@ -106,7 +106,8 @@
   .proces-bar,
   .proces-result__actions,
   .proces-spoiler__actions,
-  .proces-feedback .btn {
+  .proces-feedback .btn,
+  .garm-card__search {
     display: none !important;
   }
 
@@ -251,6 +252,10 @@
   .proces-card,
   .journal-print,
   .journal__card,
+  .garm-mode,
+  .garm-facts,
+  .garm-trial,
+  .garm-times,
   .proces-recap li,
   .sim-panel,
   .sim-state__item,
@@ -716,5 +721,101 @@
 
   .footer__bottom span {
     margin-right: 4mm !important;
+  }
+
+  /* ---------- 12. Arsenal du jeu, mutateurs et épreuves ---------- */
+
+  .garm {
+    margin-top: 6mm !important;
+    padding-top: 4mm !important;
+    border-top: 1pt solid #777 !important;
+  }
+
+  .garm__grid,
+  .garm-meta {
+    display: block !important;
+  }
+
+  .garm-card,
+  .garm-panel {
+    margin: 0 0 4mm !important;
+    padding: 3mm !important;
+    border: 0.6pt solid #999 !important;
+    border-top: 1.5pt solid #111 !important;
+  }
+
+  .garm-card__num,
+  .garm-card__count,
+  .garm-mode__cadence,
+  .garm-mode__dot,
+  .garm-trial__icon,
+  .garm-times__grid b {
+    color: #111 !important;
+  }
+
+  .garm-card__count,
+  .garm-trial__icon,
+  .garm-times__grid li {
+    border: 0.6pt solid #777 !important;
+  }
+
+  .garm-card__tagline,
+  .garm-mode,
+  .garm-effects li,
+  .garm-trial {
+    border-color: #999 !important;
+  }
+
+  .garm__keys,
+  .garm-trial .garm-trial__rule,
+  .garm-facts {
+    border-left: 1.5pt solid #111 !important;
+  }
+
+  .garm-facts {
+    border: 0.6pt solid #999 !important;
+    border-left: 1.5pt solid #111 !important;
+    padding: 1.5mm 2mm !important;
+  }
+
+  .garm-mode {
+    padding: 2mm 0 !important;
+  }
+
+  .garm-mode__facts {
+    display: block !important;
+  }
+
+  .garm-facts + .garm-facts {
+    margin-top: 1mm !important;
+  }
+
+  .garm-table-wrap {
+    overflow: visible !important;
+  }
+
+  .garm-table th,
+  .garm-table td {
+    border-top: 0.6pt solid #999 !important;
+    padding: 1.2mm 1.5mm !important;
+  }
+
+  .garm-table thead th {
+    border-bottom: 0.8pt solid #111 !important;
+  }
+
+  .garm-effects li {
+    padding: 1.2mm 0 !important;
+  }
+
+  .garm-times {
+    border: 0.6pt solid #999 !important;
+    padding: 2mm !important;
+  }
+
+  .garm-times__grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 1mm !important;
   }
 }

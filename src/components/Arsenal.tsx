@@ -3,6 +3,7 @@ import { allVariants, weaponFamilies } from '../data/weapons';
 import { audio } from '../lib/audio';
 import { SectionHead } from './ui';
 import { WeaponArt } from './WeaponArt';
+import { GameArsenal } from './GameArsenal';
 
 const statLabels: Record<string, string> = {
   damage: 'DÉGÂTS',
@@ -95,7 +96,7 @@ export function Arsenal() {
             <span className="is-blood">UNE SEULE MAIN.</span>
           </>
         }
-        intro="Six familles d'armes — cinq de trois variantes, plus le canon à arcs ARC et ses deux modes Tesla et Orage —, trois bras et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre."
+        intro="Six familles d'armes — cinq de trois variantes, plus le canon à arcs ARC et ses deux modes Tesla et Orage —, trois bras et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre. Plus bas, l'arsenal du jeu suit les 7 familles de game-src (les six familles d'armes et les bras), leurs 23 modes réels, les mutateurs et les épreuves ; c'est lui qui fait foi pour les noms et les valeurs."
         tag="FAIT"
       />
 
@@ -303,6 +304,8 @@ export function Arsenal() {
           </div>
         </div>
       </div>
+
+      <GameArsenal />
     </section>
   );
 }

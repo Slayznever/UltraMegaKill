@@ -2,6 +2,18 @@ import { bosses } from './bosses';
 import { characters } from './characters';
 import { dossiers } from './dossiers';
 import { glossary } from './glossary';
+import { arsenalFamilies } from './gameArsenal';
+
+/** Noms d'armes, modes, mutateurs et épreuves : la section ARSENAL répond à ces requêtes. */
+const arsenalExtra = [
+  ...arsenalFamilies.flatMap((family) => [
+    family.name,
+    ...family.modes.flatMap((mode) => [mode.name, mode.desc, ...mode.primary, ...mode.alt]),
+  ]),
+  'mutateurs mutateur difficulté options',
+  'épreuves épreuve défis défi sans être touché contre la montre corps à corps temps cible records',
+  'valeurs dégâts dégâts par seconde dps cadence portée recul soin',
+].join(' ');
 
 export type SearchKind = 'section' | 'perso' | 'boss' | 'dossier' | 'terme';
 export type SearchFilter = 'all' | SearchKind;
@@ -65,7 +77,8 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'arsenal',
     num: '03',
     label: 'ARSENAL',
-    sub: "Les cinq familles d'armes, leurs variantes, les bras et les statistiques du simulateur.",
+    sub: "Sept familles d'armes du jeu (revolver, shotgun, nailgun, railcannon, rocket launcher, ARC, bras), leurs 23 modes avec les valeurs réelles de game-src, les mutateurs de difficulté et les épreuves avec leurs temps cibles ; puis les variantes et statistiques du simulateur.",
+    extra: `${arsenalExtra}`,
   },
   {
     id: 'personnages',

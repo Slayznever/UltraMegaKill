@@ -24,11 +24,28 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
     return { hash, date, subject: rest.join('|') };
   });
 
-/** Technical patch-sync commits are left out of the journal (not listed, not counted). */
-const log = rawLog.filter((commit) => !/^Sync:/i.test(commit.subject));
-
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
+  {
+    tag: 'VAGUE 16',
+    title: 'Arsenal du jeu lu dans game-src, mutateurs, épreuves et journal v1.8',
+    summary:
+      "Une fiche par famille d'armes et par bras avec les noms, modes et valeurs extraits directement de game-src, les mutateurs de difficulté et les épreuves expliqués avec leurs vrais coefficients et temps cibles, l'entrée du jeu v1.8 dans le journal et un helper d'impression commun au journal et au pied de page.",
+    subjects: [
+      'Add the game-data arsenal, difficulty mutators and trials',
+      'Publish the game-data arsenal, difficulty mutators and trials to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'JEU V1.8',
+    title: 'Mutateurs de difficulté, trois épreuves et meilleurs temps par niveau',
+    summary:
+      "Le module de jeu passe en v1.8 : cinq mutateurs de difficulté combinables avec leurs multiplicateurs de score, trois épreuves (Sans être touché, Contre la montre, Corps à corps) et les meilleurs temps gardés niveau par niveau. Le guide lit désormais ces règles directement dans game-src.",
+    subjects: [
+      'Sync: apply v1.8 mutators, trials and chrono patch',
+      'Publish the difficulty mutators, trial challenges and per-level best times to GitHub Pages',
+    ],
+  },
   {
     tag: 'VAGUE 15',
     title: 'Journal des mises à jour, version imprimable et bestiaire complet',
@@ -171,6 +188,15 @@ const WAVES = [
     ],
   },
 ];
+
+/**
+ * Technical commits stay out of the journal (not listed, not counted): unclaimed `Sync:`
+ * patch commits and the temporary sync workflows. A `Sync:` commit claimed by a wave is kept.
+ */
+const claimedSubjects = new Set(WAVES.flatMap((wave) => wave.subjects));
+const isNoise = (subject) =>
+  !claimedSubjects.has(subject) && (/^Sync:/i.test(subject) || /temporary sync workflow/i.test(subject));
+const log = rawLog.filter((commit) => !isNoise(commit.subject));
 
 const bySubject = new Map(log.map((commit) => [commit.subject, commit]));
 const used = new Set();

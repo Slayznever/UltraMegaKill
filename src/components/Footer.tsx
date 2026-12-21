@@ -1,3 +1,5 @@
+import { printGuide } from '../lib/print';
+
 export function Footer() {
   return (
     <footer className="footer">
@@ -40,7 +42,7 @@ export function Footer() {
           <h4>ACCÈS</h4>
           <a href="#/play">Section jeu ↗</a>
           <a href="#top">Retour en haut ↑</a>
-          <button type="button" className="footer-print" onClick={() => window.print()}>
+          <button type="button" className="footer-print" onClick={printGuide}>
             Imprimer le guide →
           </button>
           <span>LECTURE : 11 MIN</span>

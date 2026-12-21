@@ -5730,6 +5730,622 @@ html.reading #guide-main .journal__commits li {
 }
 
 
+/* ---------- vague 16 : arsenal du jeu, mutateurs et épreuves ---------- */
+
+.garm {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding-top: clamp(22px, 3vw, 34px);
+  border-top: 1px solid var(--line);
+}
+
+.garm__head {
+  max-width: 980px;
+  margin-bottom: 22px;
+}
+
+.garm__title {
+  margin: 8px 0 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  color: var(--bone);
+}
+
+.garm__lead {
+  max-width: 82ch;
+  margin: 0 0 12px;
+  color: var(--bone-dim);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+.garm__lead code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.garm__keys {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--red);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.garm__keys b {
+  margin-right: 6px;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+}
+
+.garm__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.garm-card {
+  min-width: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--garm, var(--gold));
+  background: linear-gradient(170deg, var(--panel-2), var(--panel));
+}
+
+.garm-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.garm-card__num {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 0.9;
+  color: var(--garm, var(--gold));
+}
+
+.garm-card__titles {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.garm-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: var(--bone);
+}
+
+.garm-card__keys {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.garm-card__count {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.garm-card__tagline {
+  margin: 10px 0 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+  color: var(--bone-dim);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.garm-modes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garm-mode {
+  padding: 12px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.garm-mode:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.garm-mode__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.garm-mode__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  align-self: center;
+  transform: rotate(45deg);
+}
+
+.garm-mode__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.06rem;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: var(--bone);
+}
+
+.garm-mode__cadence {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.garm-mode__desc {
+  margin: 6px 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--bone);
+  opacity: 0.86;
+}
+
+.garm-mode__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.garm-facts {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-left: 2px solid var(--garm, var(--gold));
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.garm-facts--alt {
+  border-left-color: var(--red);
+}
+
+.garm-facts__tag {
+  flex: none;
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.garm-facts--alt .garm-facts__tag {
+  color: var(--red-bright);
+}
+
+.garm-facts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garm-facts li {
+  position: relative;
+  padding-left: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--bone);
+}
+
+.garm-facts li + li {
+  margin-top: 3px;
+}
+
+.garm-facts li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--garm, var(--gold));
+  font-size: 9px;
+  top: 0.25em;
+}
+
+.garm-facts--alt li::before {
+  color: var(--red);
+}
+
+.garm-mode__notes {
+  margin: 0;
+}
+
+.garm-mode__notes div + div {
+  margin-top: 6px;
+}
+
+.garm-mode__notes dt {
+  margin-bottom: 1px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+
+.garm-mode__notes div + div dt {
+  color: var(--red-bright);
+}
+
+.garm-mode__notes dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--bone-dim);
+}
+
+.garm-card__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  background: rgba(0, 0, 0, 0.2);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--bone-dim);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.garm-card__search span {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.garm-card__search:hover,
+.garm-card__search:focus-visible {
+  border-color: var(--red);
+  background: rgba(193, 18, 31, 0.14);
+  color: var(--bone);
+}
+
+.garm-card__search:focus-visible {
+  outline: 2px solid var(--red-bright);
+  outline-offset: 2px;
+}
+
+.garm-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+.garm-panel {
+  min-width: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--red);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+}
+
+#epreuves.garm-panel {
+  border-top-color: var(--gold);
+}
+
+.garm-panel__head {
+  margin-bottom: 12px;
+}
+
+.garm-panel__head h4 {
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--bone);
+}
+
+.garm-panel__lead {
+  margin: 0;
+  color: var(--bone-dim);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.garm-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+
+.garm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.garm-table th,
+.garm-table td {
+  padding: 8px 8px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.garm-table thead th {
+  border-top: 0;
+  border-bottom: 1px solid var(--line-strong);
+  padding-top: 0;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.garm-table tbody th {
+  min-width: 110px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 0.98rem;
+  letter-spacing: 0.03em;
+  color: var(--bone);
+}
+
+.garm-table tbody th small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.garm-table td {
+  color: var(--bone-dim);
+  line-height: 1.5;
+}
+
+.garm-table__mult {
+  font-family: var(--font-mono);
+  font-size: 11.5px !important;
+  color: var(--gold) !important;
+  white-space: nowrap;
+}
+
+.garm-effects {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.garm-effects li {
+  padding: 7px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--bone-dim);
+}
+
+.garm-effects b {
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+}
+
+.garm-trials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garm-trial {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+
+.garm-trial__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  color: var(--gold);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.garm-trial h5 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--bone);
+}
+
+.garm-trial h5 small {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.garm-trial p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--bone-dim);
+}
+
+.garm-trial .garm-trial__rule {
+  padding-left: 9px;
+  border-left: 2px solid var(--red);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.garm-times {
+  margin: 12px 0 4px;
+  padding: 11px 11px 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.garm-times__title {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.garm-times__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garm-times__grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 2px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.garm-times__grid span,
+.garm-times__grid small {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.garm-times__grid b {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--bone);
+}
+
+.garm-card__search--panel {
+  margin-top: 10px;
+}
+
+html.reading #guide-main .garm-card__keys,
+html.reading #guide-main .garm__keys {
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+html.reading #guide-main .garm-mode__desc {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+html.reading #guide-main .garm-facts li {
+  font-size: calc(var(--rs-p) - 3.5px);
+  line-height: 1.5;
+}
+
+html.reading #guide-main .garm-mode__notes dd {
+  font-size: calc(var(--rs-p) - 2.5px);
+  line-height: 1.62;
+}
+
+html.reading #guide-main .garm-trial p {
+  font-size: calc(var(--rs-p) - 3px);
+  line-height: 1.58;
+}
+
+html.reading #guide-main .garm-trial .garm-trial__rule {
+  font-size: calc(var(--rs-p) - 4px);
+}
+
+html.reading #guide-main .garm-table th,
+html.reading #guide-main .garm-table td,
+html.reading #guide-main .garm-effects li {
+  font-size: calc(var(--rs-p) - 3.5px);
+  line-height: 1.55;
+}
+
+@media (max-width: 1020px) {
+  .garm__grid,
+  .garm-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .garm-card,
+  .garm-panel {
+    padding: 14px 13px 13px;
+  }
+  .garm-mode__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .garm-mode__cadence {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .garm-table th,
+  .garm-table td {
+    padding: 7px 5px;
+  }
+  .garm-table tbody th {
+    min-width: 86px;
+  }
+  .garm-times {
+    padding: 10px 8px;
+  }
+}
+
 @media print {
   .search-modal,
   .reading-bar {
