@@ -18,6 +18,15 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 16",
+    title: "Arsenal du jeu lu dans game-src, mutateurs, épreuves et journal v1.8",
+    summary: "Une fiche par famille d'armes et par bras avec les noms, modes et valeurs extraits directement de game-src, les mutateurs de difficulté et les épreuves expliqués avec leurs vrais coefficients et temps cibles, l'entrée du jeu v1.8 dans le journal et un helper d'impression commun au journal et au pied de page.",
+    date: "2026-12-21",
+    commits: [
+      { hash: "5d0d82f", date: "2026-12-21", subject: "Add the game-data arsenal, difficulty mutators and trials" },
+    ],
+  },
+  {
     tag: "VAGUE 15",
     title: "Journal des mises à jour, version imprimable et bestiaire complet",
     summary: "Journal généré depuis l'historique git, feuille de style d'impression pour le guide et les fiches, dix-sept fiches au bestiaire ordinaire et procès du lore ouvrable sans spoilers.",

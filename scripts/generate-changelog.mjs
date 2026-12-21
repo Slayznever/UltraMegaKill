@@ -31,10 +31,7 @@ const WAVES = [
     title: 'Arsenal du jeu lu dans game-src, mutateurs, épreuves et journal v1.8',
     summary:
       "Une fiche par famille d'armes et par bras avec les noms, modes et valeurs extraits directement de game-src, les mutateurs de difficulté et les épreuves expliqués avec leurs vrais coefficients et temps cibles, l'entrée du jeu v1.8 dans le journal et un helper d'impression commun au journal et au pied de page.",
-    subjects: [
-      'Add the game-data arsenal, difficulty mutators and trials',
-      'Publish the game-data arsenal, difficulty mutators and trials to GitHub Pages',
-    ],
+    subjects: ['Add the game-data arsenal, difficulty mutators and trials'],
   },
   {
     tag: 'JEU V1.8',
