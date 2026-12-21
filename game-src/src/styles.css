@@ -821,6 +821,14 @@ canvas.world {
   border-left-color: var(--blood);
 }
 
+.wheel-current {
+  margin-top: clamp(6px, 1.1vh, 10px);
+  min-height: 1.3em;
+  font-size: clamp(10px, 1.15vw, 12px);
+  letter-spacing: 0.14em;
+  color: #fff;
+}
+
 .wheel-hint {
   margin-top: clamp(5px, 1vh, 9px);
   font-size: clamp(7px, 0.8vw, 8px);
@@ -1335,6 +1343,24 @@ canvas.world {
   font-size: clamp(30px, 5vw, 54px);
 }
 
+/* Fin du dernier niveau : l'Abîme scellé, écran violet et or. */
+.end-screen.final {
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(120, 60, 220, 0.4), transparent 70%),
+    radial-gradient(45% 45% at 85% 100%, rgba(40, 200, 180, 0.16), transparent 70%),
+    rgba(4, 3, 8, 0.97);
+}
+.end-screen.final .end-kicker {
+  color: #c79bff;
+}
+.end-screen.final .end-title {
+  color: #f1e6ff;
+  text-shadow: 0 0 26px rgba(160, 90, 255, 0.55);
+}
+.end-screen.final .end-letter {
+  text-shadow: 0 0 22px rgba(190, 130, 255, 0.7);
+}
+
 .end-grade {
   display: flex;
   align-items: center;
@@ -1412,9 +1438,16 @@ canvas.world {
   color: #fff;
 }
 
-/* ------------------------------------------- SÉLECTION DES NIVEAUX (30) */
+/* ------------------------------------------- SÉLECTION DES NIVEAUX (40) */
 .ready-menu .menu-sub {
   margin-bottom: 14px;
+}
+.ready-chapters .menu-tab {
+  flex: 1 1 180px;
+  padding: 10px 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-align: center;
 }
 .ready-chapters .tab-count {
   display: inline-block;
@@ -1482,6 +1515,40 @@ canvas.world {
 .level-boss {
   border-color: #6a1d20;
   background: linear-gradient(90deg, #2a0b0e, #120b0d);
+}
+.level-btn.cleared {
+  border-color: #3d4a3a;
+}
+.lv-rec {
+  flex: 0 0 auto;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid #3a3f46;
+  color: #d9d3c9;
+  letter-spacing: 0.04em;
+}
+.lv-rec-S {
+  color: #ffd24a;
+  border-color: #a8862a;
+  background: rgba(120, 90, 10, 0.3);
+}
+.lv-rec-A {
+  color: #ff8a4a;
+  border-color: #8a4520;
+  background: rgba(120, 50, 10, 0.3);
+}
+.lv-rec-B {
+  color: #8ad8ff;
+  border-color: #2f6680;
+}
+.lv-rec-C {
+  color: #9aa0a6;
+}
+.lv-rec-P {
+  color: #fff;
+  border-color: #ffd24a;
+  background: rgba(160, 120, 10, 0.4);
 }
 
 /* Choix du bras : bouton HUD + sélecteur pause / menu */
@@ -2247,6 +2314,13 @@ canvas.world {
     white-space: normal;
     line-height: 1.2;
   }
+  .lv-rec {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .ready-chapters .menu-tab {
+    padding: 8px 6px;
+  }
   .arm-pick-hint {
     flex-basis: 100%;
     text-align: left;
@@ -2286,10 +2360,20 @@ canvas.world {
   }
 }
 
+@media (max-width: 420px) {
+  /* Écrans très étroits : le badge BOSS cède la place au nom et à la note. */
+  .lv-tag {
+    display: none;
+  }
+}
+
 @media (max-height: 520px) {
   .level-btn {
     padding: 5px 8px;
     font-size: 9px;
+  }
+  .ready-chapters .menu-tab {
+    padding: 6px 8px;
   }
   .ready-arms,
   .arm-pick {

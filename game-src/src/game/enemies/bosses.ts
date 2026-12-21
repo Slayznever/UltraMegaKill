@@ -462,11 +462,38 @@ const WYRM_NAMES: [string, string][] = [
   ['LE SERPENT DE LAITIER', 'SCORIES ET CROCS'],
 ];
 
-// Boss d'un niveau (0..29) : archétype, nom propre au niveau et PV ajustés.
+// Chapitre de l'Abîme (niveaux 30..39) : les six archétypes reviennent, plus
+// agressifs, avec des noms propres au chapitre.
+const ABYSS_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
+  { kind: 'choir', name: 'LE CHŒUR DES NOYÉS', subtitle: 'ILS CHANTENT SOUS L’EAU' },
+  { kind: 'wyrm', name: 'LE SERPENT DES ABYSSES', subtitle: 'IL AVALE LA LUMIÈRE' },
+  { kind: 'warden', name: 'LE GARDIEN D’OS', subtitle: 'IL MONTE LA GARDE' },
+  { kind: 'hive', name: 'LA MÈRE DES PROFONDEURS', subtitle: 'ELLE POND DANS LE NOIR' },
+  { kind: 'miser', name: 'LE JOAILLIER', subtitle: 'IL PÈSE LES ÂMES' },
+  { kind: 'crucible', name: 'LE FOUR DES ABYSSES', subtitle: 'IL BRÛLE SANS FLAMME' },
+  { kind: 'choir', name: 'L’HYMNE FUNÈBRE', subtitle: 'LA VOÛTE PLEURE' },
+  { kind: 'wyrm', name: 'LA VOUIVRE NOIRE', subtitle: 'SON SOUFFLE EST UN PUITS' },
+  { kind: 'warden', name: 'LE VEILLEUR', subtitle: 'SES YEUX NE DORMENT PAS' },
+  { kind: 'crucible', name: 'LA FORGE NOIRE', subtitle: 'LE MÉTAL HURLE' },
+];
+
+// Boss d'un niveau (0..39) : archétype, nom propre au niveau et PV ajustés.
 export function bossForLevel(level: number): BossDef {
   if (level <= 0) return BOSS_DEFS.boss;
   const ch = Math.floor(level / 10);
   const slot = level % 10;
+  if (ch >= 3) {
+    const entry = ABYSS_BOSSES[slot % ABYSS_BOSSES.length]!;
+    const base = BOSS_DEFS[entry.kind];
+    const mul = 1 + slot * 0.045 + ch * 0.1;
+    return {
+      ...base,
+      kind: entry.kind,
+      name: entry.name,
+      subtitle: entry.subtitle,
+      hp: Math.round(base.hp * mul),
+    };
+  }
   let kind: BossKind;
   let table: [string, string][];
   let idx: number;

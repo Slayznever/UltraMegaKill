@@ -36,8 +36,11 @@ import {
 } from './engine/enemySprites';
 import {
   loadSettings,
+  loadProgress,
   movementKeyLabel,
+  recordProgress,
   saveSettings,
+  type ProgressMap,
   type Settings,
   resetSettings,
 } from './settings';
@@ -89,8 +92,8 @@ const WAVE_3: WaveSpawn[] = [
 
 const WAVES = [WAVE_1, WAVE_2, WAVE_3];
 
-// Ennemis des zones historiques (niveau 0 = Prélude, 10 = Le Coffre, 20 = La Fournaise).
-// Les 27 autres niveaux utilisent generatedSpawns() (déterministe par niveau).
+// Ennemis des zones historiques (niveau 0 = Prélude, 10 = Le Coffre, 20 = La Fournaise,
+// 30 = L'Abîme). Les 36 autres niveaux utilisent generatedSpawns() (déterministe par niveau).
 const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
   0: [],
   10: [
@@ -107,6 +110,15 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
     { type: 'cerberus', x: 160, y: 0, z: -16 },
     { type: 'streetcleaner', x: 150, y: 0, z: -20 },
     { type: 'streetcleaner', x: 170, y: 0, z: -20 },
+  ],
+  30: [
+    { type: 'soldier', x: 2870, y: 0, z: -11 },
+    { type: 'sentry', x: 2890, y: 0, z: -11 },
+    { type: 'drone', x: 2880, y: 3, z: -14 },
+    { type: 'cerberus', x: 2880, y: 0, z: -17.5 },
+    { type: 'streetcleaner', x: 2871, y: 0, z: -19.5 },
+    { type: 'streetcleaner', x: 2889, y: 0, z: -19.5 },
+    { type: 'malicious', x: 2874, y: 3, z: -14.5 },
   ],
 };
 
@@ -144,7 +156,7 @@ interface Cinematic {
 }
 
 function gradeIndex(letter: string): number {
-  return { S: 4, A: 3, B: 2, C: 1, D: 0 }[letter] ?? 0;
+  return { P: 5, S: 4, A: 3, B: 2, C: 1, D: 0 }[letter] ?? 0;
 }
 
 function avgLetter(avg: number): string {
@@ -220,6 +232,8 @@ export class Game {
   private travelTime = 0;
   private wheelOpen = false;
   private readyChapter = 0;
+  private progress: ProgressMap = loadProgress();
+  private pendingComplete: { level: number; time: number; deaths: number; kills: number; total: number } | null = null;
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
   private cineTmp = new THREE.Vector3();
@@ -298,7 +312,15 @@ export class Game {
     this.input.onLockChange = this.onPointerLock;
 
     this.hud = new Hud(container, this.camera, this.settings);
-    this.hud.endReplay = (): void => this.opts.onRestart();
+    this.hud.endReplay = (): void => {
+      if (this.state === 'end') this.begin(this.currentLevel);
+    };
+    this.hud.endNext = (): void => {
+      if (this.state === 'end' && this.currentLevel + 1 < LEVEL_COUNT) this.begin(this.currentLevel + 1);
+    };
+    this.hud.endMenu = (): void => {
+      if (this.state === 'end') this.returnToReady();
+    };
     this.hud.endLore = (): void => this.opts.onLore();
     this.hud.armCycle = (): void => {
       if (this.state !== 'playing') return;
@@ -388,6 +410,9 @@ export class Game {
       onRestart: () => this.opts.onRestart(),
       onSettings: (s) => this.applySettings(s),
       onToggleStats: () => this.toggleStats(),
+      onResetSave: () => {
+        this.progress = {};
+      },
     });
 
     this.readyLayer = document.createElement('div');
@@ -416,28 +441,34 @@ export class Game {
     (window as unknown as { __bfGame?: Game }).__bfGame = this;
   }
 
-  // Menu de sélection : 3 chapitres, 10 niveaux par chapitre, choix du bras de départ.
+  // Menu de sélection : 4 chapitres, 10 niveaux par chapitre, choix du bras de départ.
   private renderReady(): void {
     const ch = CHAPTERS[this.readyChapter] ?? CHAPTERS[0]!;
     const levels = LEVELS.filter((l) => l.chapter === ch.id);
     const moveKeys = movementKeyLabel(this.settings.bindings, this.settings.layout);
+    const progress = this.progress;
+    const clearedTotal = LEVELS.filter((l) => progress[String(l.index)]).length;
+    const chapterDone = (id: number): number => LEVELS.filter((l) => l.chapter === id && progress[String(l.index)]).length;
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu">
-        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · 3 CHAPITRES · ${LEVEL_COUNT} BOSS</p>
+        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS</p>
         <h2>BLOOD IS FUEL</h2>
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map(
             (c) =>
-              `<button class="menu-tab${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${LEVELS_PER_CHAPTER}</span></button>`,
+              `<button class="menu-tab${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${chapterDone(c.id)}/${LEVELS_PER_CHAPTER}</span></button>`,
           ).join('')}
         </div>
         <div class="level-grid">
           ${levels
-            .map(
-              (l) =>
-                `<button class="btn level-btn${l.boss ? ' level-boss' : ''}" data-act="start" data-level="${l.index}"><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`,
-            )
+            .map((l) => {
+              const rec = progress[String(l.index)];
+              const titleAttr = rec
+                ? ` title="Meilleur : ${rec.grade} · ${fmtTime(rec.time)} · ${rec.clears} partie${rec.clears > 1 ? 's' : ''}"`
+                : '';
+              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
+            })
             .join('')}
         </div>
         <div class="arm-pick ready-arms">
@@ -474,7 +505,7 @@ export class Game {
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
-          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> variante<br>
+          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
         </p>
       </div>
@@ -631,7 +662,7 @@ export class Game {
   }
 
   private begin(level = 0): void {
-    if (this.state !== 'ready') return;
+    if (this.state !== 'ready' && this.state !== 'end') return;
     const info = LEVELS[level] ?? LEVELS[0]!;
     this.cancelCinematic();
     this.currentLevel = level;
@@ -678,6 +709,7 @@ export class Game {
     this.deathRoll = 0;
     this.hitstop = 0;
     this.wheelOpen = false;
+    this.pendingComplete = null;
     this.hud.showWheel(false, this.weapons.family);
     this.hud.hideEnd();
     this.hud.hideDeath();
@@ -687,6 +719,8 @@ export class Game {
     // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
     this.hud.toast(`NIVEAU ${info.code} — ${info.name}`, 3);
+    // Carton d'introduction du niveau (le niveau 0 a déjà sa citation).
+    if (level !== 0) this.hud.dialogue(`${info.code} — ${info.name}`, info.subtitle, 1.8);
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -831,7 +865,95 @@ export class Game {
     this.hud.toast(`NIVEAU ${LEVELS[level]?.code ?? level + 1} TERMINÉ`, 2.5);
     this.style.add(200);
     this.points += 2000;
-    this.levelCompleteTimer = 2.2;
+    this.pendingComplete = {
+      level,
+      time: this.elapsed,
+      deaths: this.deaths,
+      kills: this.kills,
+            total: Math.max(this.totalEnemies, this.kills),
+    };
+    // Pendant le compte à rebours, le joueur est intouchable : le niveau est validé.
+    this.player.invulnerable = Math.max(this.player.invulnerable, 2.5);
+    this.levelCompleteTimer = 1.6;
+  }
+
+
+  // Note d'un niveau : temps, éliminations et morts.
+  private gradeLevel(level: number, time: number, deaths: number, kills: number, total: number): { grade: string; breakdown: string[] } {
+    const slot = level % LEVELS_PER_CHAPTER;
+    const timeGrade = time <= 110 + slot * 10 ? 'S' : time <= 190 + slot * 14 ? 'A' : time <= 300 + slot * 18 ? 'B' : 'C';
+    const ratio = total > 0 ? kills / total : 1;
+    const killGrade = ratio >= 0.85 ? 'S' : ratio >= 0.65 ? 'A' : ratio >= 0.45 ? 'B' : 'C';
+    const deathGrade = deaths === 0 ? 'S' : deaths === 1 ? 'A' : deaths === 2 ? 'B' : 'C';
+    const avg = (gradeIndex(timeGrade) + gradeIndex(killGrade) + gradeIndex(deathGrade)) / 3;
+    // Sur trois critères, un S exige la perfection : temps, éliminations et zéro mort.
+    const letter = avg >= 3.85 ? 'S' : avg >= 2.6 ? 'A' : avg >= 1.6 ? 'B' : 'C';
+    return {
+      grade: letter,
+      breakdown: [
+        `TEMPS ${fmtTime(time)} → ${timeGrade}`,
+        `KILLS ${kills}/${total} → ${killGrade}`,
+        `MORTS ${deaths} → ${deathGrade}`,
+      ],
+    };
+  }
+
+  // Écran de fin de niveau : note, record sauvegardé, niveau suivant ou menu.
+  private showLevelComplete(): void {
+    const pending = this.pendingComplete;
+    if (!pending) return;
+    this.pendingComplete = null;
+    this.levelCompleteTimer = -1;
+    const level = pending.level;
+    const info = LEVELS[level] ?? LEVELS[0]!;
+    const { grade, breakdown } = this.gradeLevel(level, pending.time, pending.deaths, pending.kills, pending.total);
+    const res = recordProgress(this.progress, level, grade, pending.time);
+    this.progress = res.map;
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    this.audio.play('pickup', { volume: 1 });
+    const nextExists = level + 1 < LEVEL_COUNT;
+    const isFinal = !nextExists;
+    const best = this.progress[String(level)];
+    const cleared = LEVELS.filter((l) => this.progress[String(l.index)]).length;
+    const allDone = cleared >= LEVEL_COUNT;
+    const topGrades = LEVELS.filter((l) => {
+      const g = this.progress[String(l.index)]?.grade;
+      return g === 'S' || g === 'P';
+    }).length;
+    const remaining = Math.max(0, LEVEL_COUNT - cleared);
+    const note = isFinal
+      ? allDone
+        ? `TOUS LES NIVEAUX SONT TERMINÉS · ${topGrades} NOTE${topGrades > 1 ? 'S' : ''} S OU P · RECOMMENCE POUR LE TABLEAU PARFAIT.`
+        : `IL RESTE ${remaining} NIVEAU${remaining > 1 ? 'X' : ''} À SCELLER — CHOISIS-LES DANS LE MENU DES NIVEAUX.`
+      : res.record
+        ? 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
+        : `MEILLEUR SUR CE NIVEAU : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
+    const data: EndData = {
+      kicker: isFinal
+        ? `L’ABÎME SCELLÉ — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
+        : `${info.code} — ${info.name} TERMINÉ${res.record ? ' · NOUVEAU RECORD' : ''}`,
+      title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE CŒUR DE L’ABÎME S’ÉTEINT.') : 'LE NIVEAU EST À TOI.',
+      final: isFinal,
+      time: pending.time,
+      kills: pending.kills,
+      killsTotal: pending.total,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: pending.deaths,
+      points: this.points,
+      grade,
+      perfect: false,
+      breakdown,
+      next: nextExists,
+      replay: true,
+      menu: true,
+      lore: false,
+      note,
+    };
+    this.hud.showEnd(data);
   }
 
   private onBarrel(pos: THREE.Vector3): void {
@@ -869,6 +991,12 @@ export class Game {
 
   private onPlayerDeath(message: string): void {
     this.deaths++;
+    // Mort pendant le compte à rebours de fin : on annule la validation, le portail reste à reprendre.
+    if (this.pendingComplete) {
+      this.pendingComplete = null;
+      this.levelCompleteTimer = -1;
+      this.level.cancelComplete(this.currentLevel);
+    }
     this.deathTimer = 0;
     this.deathRoll = 0;
     this.hud.showDeath(message);
@@ -1336,17 +1464,17 @@ export class Game {
 
   // ----------------------------------------------------------------- boucle
   private update(dt: number): void {
-    // Roue d'armes : ralenti très léger (0,15 s de latence perçue), jamais d'arrêt du temps.
+    // Roue d'armes : V maintenu affiche la roue ; la molette change d'arme
+    // directement (modèle, son et toast), sans masquer l'écran de visée.
     const wheelHeld = this.input.isDown('wheel');
     if (wheelHeld) {
       if (!this.wheelOpen) {
         this.wheelOpen = true;
-        this.hud.showWheel(true, this.weapons.family);
+        this.hud.showWheel(true, this.weapons.family, this.weapons.currentLabel());
       }
       if (this.input.wheel !== 0) {
-        const next = (this.weapons.family + (this.input.wheel > 0 ? 1 : 5)) % 6;
-        this.weapons.setFamily(next);
-        this.hud.showWheel(true, next);
+        this.weapons.cycleFamily(this.input.wheel > 0 ? 1 : -1);
+        this.hud.showWheel(true, this.weapons.family, this.weapons.currentLabel());
       }
       dt *= 0.85;
     } else if (this.wheelOpen) {
@@ -1435,7 +1563,7 @@ export class Game {
     }
     if (this.levelCompleteTimer > 0) {
       this.levelCompleteTimer -= dt;
-      if (this.levelCompleteTimer <= 0) this.returnToReady();
+      if (this.levelCompleteTimer <= 0) this.showLevelComplete();
     }
     if (this.statsTimer > 0.4) {
       this.statsTimer = 0;
@@ -1485,6 +1613,7 @@ export class Game {
   private returnToReady(): void {
     const finished = this.currentLevel;
     this.levelCompleteTimer = -1;
+    this.pendingComplete = null;
     this.cancelCinematic();
     this.readyChapter = Math.floor(finished / LEVELS_PER_CHAPTER);
     this.currentLevel = 0;
@@ -1617,7 +1746,13 @@ export class Game {
     const avg = (gradeIndex(timeGrade) + gradeIndex(killsGrade) + gradeIndex(styleGrade) + gradeIndex(deathGrade)) / 4;
     const perfect = timeGrade === 'S' && killsGrade === 'S' && styleGrade === 'S' && this.deaths === 0;
     const finalGrade = perfect ? 'P' : avgLetter(avg);
+    this.progress = recordProgress(this.progress, 0, finalGrade, this.elapsed).map;
     const data: EndData = {
+      title: perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.',
+      next: false,
+      replay: true,
+      menu: true,
+      lore: true,
       time: this.elapsed,
       kills: this.kills,
       killsTotal: totalKills,

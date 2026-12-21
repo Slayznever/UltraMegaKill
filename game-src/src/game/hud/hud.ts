@@ -9,6 +9,7 @@ import {
   keyLabel,
   movementKeyLabel,
   parseLayout,
+  resetProgress,
   resetSettings,
   resolveRemapLayout,
 } from '../settings';
@@ -74,6 +75,16 @@ export interface EndData {
   grade: string;
   breakdown: string[];
   perfect: boolean;
+  /** Textes et boutons optionnels (écran de fin de niveau classique). */
+  kicker?: string;
+  title?: string;
+  next?: boolean;
+  menu?: boolean;
+  replay?: boolean;
+  lore?: boolean;
+  note?: string;
+  /** Dernier niveau du jeu : écran de fin de l'Abîme. */
+  final?: boolean;
 }
 
 export interface PauseCallbacks {
@@ -82,6 +93,8 @@ export interface PauseCallbacks {
   onRestart: () => void;
   onSettings: (settings: Settings) => void;
   onToggleStats: () => void;
+  /** Efface aussi les records de niveau en mémoire. */
+  onResetSave?: () => void;
 }
 
 interface DamageNumber {
@@ -129,6 +142,7 @@ export class Hud {
   private menuBody!: HTMLElement;
   private endEl!: HTMLElement;
   private wheelEl!: HTMLElement;
+  private wheelCurrent!: HTMLElement;
   private speciesEl!: HTMLElement;
   private speciesImg!: HTMLImageElement;
   private speciesName!: HTMLElement;
@@ -214,7 +228,8 @@ export class Hud {
           <span data-wheel-item="4">5 · ROCKET</span>
           <span data-wheel-item="5">6 · BRAS — POING</span>
         </div>
-        <div class="wheel-hint">MOLETTE POUR TOURNER · 1-5 ARMES · 6 BRAS · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
+        <div class="wheel-current" data-wheel-current></div>
+        <div class="wheel-hint">MOLETTE : CHANGER D’ARME · RAPPUIE SUR 1-5 / 6 : MODE SUIVANT · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
       </div>
       <div class="hud-dialog" data-dialog></div>
       <div class="hud-species" data-species>
@@ -279,6 +294,7 @@ export class Hud {
     this.pauseEl = this.root.querySelector('[data-pause]') as HTMLElement;
     this.endEl = this.root.querySelector('[data-end]') as HTMLElement;
     this.wheelEl = this.root.querySelector('[data-wheel]') as HTMLElement;
+    this.wheelCurrent = this.root.querySelector('[data-wheel-current]') as HTMLElement;
     this.speciesEl = this.root.querySelector('[data-species]') as HTMLElement;
     this.speciesImg = this.root.querySelector('[data-species-img]') as HTMLImageElement;
     this.speciesName = this.root.querySelector('[data-species-name]') as HTMLElement;
@@ -323,7 +339,9 @@ export class Hud {
       ['7-9', 'BRAS DIRECT'],
       ['X', 'BRAS SUIVANT'],
       ['1-5', 'ARMES'],
-      [keyLabel(b.variant, layout), 'VARIANTE'],
+      ['MOLETTE', 'CHANGER D’ARME'],
+      ['1-5 / 6 ×2', 'MODE SUIVANT'],
+      [keyLabel(b.variant, layout), 'MODE SUIVANT'],
       [keyLabel(b.wheel, layout) + ' MAINT.', 'ROUE'],
       ['CLIC D.', 'ALT'],
     ];
@@ -413,12 +431,13 @@ export class Hud {
     }
   }
 
-  showWheel(show: boolean, family: number): void {
+  showWheel(show: boolean, family: number, label = ''): void {
     this.wheelEl.classList.toggle('show', show);
     if (!show) return;
     this.wheelEl.querySelectorAll<HTMLElement>('[data-wheel-item]').forEach((el) => {
       el.classList.toggle('active', Number(el.dataset.wheelItem) === family);
     });
+    if (label && this.wheelCurrent.textContent !== label) this.wheelCurrent.textContent = label;
   }
 
   setObjective(text: string): void {
@@ -482,7 +501,7 @@ export class Hud {
           ).join('')}
         </div>
         <p class="menu-note">ÉCHAP ou REPRENDRE pour verrouiller la souris. La pause est automatique si le pointeur est relâché.<br>
-        Choisis ton bras ici ou avec 7 / 8 / 9 en jeu (X = bras suivant). Le jeu sauvegarde uniquement tes réglages, jamais ta partie.</p>
+        Choisis ton bras ici ou avec 7 / 8 / 9 en jeu (X = bras suivant). Le jeu sauvegarde tes réglages et tes records de niveau (note + temps), jamais une partie en cours. Le bouton de réinitialisation efface les deux.</p>
       `;
     } else if (tab === 'settings') {
       const row = (label: string, id: string, value: number, min: number, max: number, step: number, suffix: string): string => `
@@ -553,8 +572,8 @@ export class Hud {
             )
             .join('')}
         </div>
-        <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = variante d’arme.<br>
-        1-5 = armes · 6 = bras (poing) · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
+        <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = changer d’arme.<br>
+        Rappuie sur 1-5 (ou 6 pour les bras) = mode suivant de l’arme tenue · R = mode suivant · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
         Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause.</p>
       `;
     } else {
@@ -600,10 +619,12 @@ export class Hud {
           this.pauseCbs?.onRestart();
         } else if (act === 'reset') {
           const fresh = resetSettings();
+          resetProgress();
+          this.pauseCbs?.onResetSave?.();
           this.settings = fresh;
           this.pauseCbs?.onSettings(fresh);
           this.renderPause();
-          this.toast('SAUVEGARDE RÉINITIALISÉE');
+          this.toast('RÉGLAGES ET RECORDS EFFACÉS');
         }
       });
     });
@@ -685,10 +706,20 @@ export class Hud {
     this.pauseEl.classList.add('hidden');
     this.root.classList.add('ended');
     this.endEl.style.display = 'flex';
+    this.endEl.classList.toggle('final', Boolean(data.final));
+    const kicker = data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`;
+    const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
+    const buttons: string[] = [];
+    if (data.next) buttons.push('<button class="btn btn-primary" data-end-act="next">NIVEAU SUIVANT →</button>');
+    if (data.replay !== false) {
+      buttons.push(`<button class="btn${data.next ? '' : ' btn-primary'}" data-end-act="replay">REJOUER</button>`);
+    }
+    if (data.menu) buttons.push('<button class="btn btn-ghost" data-end-act="menu">MENU DES NIVEAUX</button>');
+    if (data.lore) buttons.push('<button class="btn btn-ghost" data-end-act="lore">VOIR LE LORE</button>');
     this.endEl.innerHTML = `
       <div class="end-inner">
-        <p class="end-kicker">NIVEAU TERMINÉ — ${this.levelLabel}</p>
-        <h2 class="end-title">${data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.'}</h2>
+        <p class="end-kicker">${kicker}</p>
+        <h2 class="end-title">${title}</h2>
         <div class="end-grade">
           <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
@@ -700,30 +731,30 @@ export class Hud {
           <div class="end-stat"><span>TEMPS</span><b>${fmtTime(data.time)}</b></div>
           <div class="end-stat"><span>KILLS</span><b>${data.kills}<em> / ${data.killsTotal}</em></b></div>
           <div class="end-stat"><span>STYLE MAX</span><b>${data.maxRank}</b></div>
-          <div class="end-stat"><span>SECRETS</span><b>${data.secrets}<em>/ ${data.secretsTotal}</em></b></div>
+          ${data.secretsTotal > 0 ? `<div class="end-stat"><span>SECRETS</span><b>${data.secrets}<em>/ ${data.secretsTotal}</em></b></div>` : ''}
           <div class="end-stat"><span>MORTS</span><b>${data.deaths}</b></div>
           <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>
         </div>
-        <div class="menu-actions">
-          <button class="btn btn-primary" data-end-act="replay">REJOUER</button>
-          <button class="btn btn-ghost" data-end-act="lore">VOIR LE LORE</button>
-        </div>
-        <p class="menu-note">Le rang récompense la vitesse et l’enchaînement : recommence pour viser le P.</p>
+        <div class="menu-actions">${buttons.join('')}</div>
+        <p class="menu-note">${data.note ?? 'Le rang récompense la vitesse et l’enchaînement : recommence pour viser le P.'}</p>
       </div>
     `;
-    const replay = this.endEl.querySelector('[data-end-act="replay"]');
-    replay?.addEventListener('click', () => this.endReplay?.());
-    const lore = this.endEl.querySelector('[data-end-act="lore"]');
-    lore?.addEventListener('click', () => this.endLore?.());
+    this.endEl.querySelector('[data-end-act="replay"]')?.addEventListener('click', () => this.endReplay?.());
+    this.endEl.querySelector('[data-end-act="next"]')?.addEventListener('click', () => this.endNext?.());
+    this.endEl.querySelector('[data-end-act="menu"]')?.addEventListener('click', () => this.endMenu?.());
+    this.endEl.querySelector('[data-end-act="lore"]')?.addEventListener('click', () => this.endLore?.());
   }
 
   hideEnd(): void {
     this.root.classList.remove('ended');
+    this.endEl.classList.remove('final');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
 
   endReplay: (() => void) | null = null;
+  endNext: (() => void) | null = null;
+  endMenu: (() => void) | null = null;
   endLore: (() => void) | null = null;
   armCycle: (() => void) | null = null;
   armPick: ((index: number) => void) | null = null;

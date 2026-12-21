@@ -83,13 +83,13 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
             <b>5</b> FAMILLES D’ARMES
           </li>
           <li>
-            <b>6</b> TYPES D’ENNEMIS
+            <b>9</b> ENNEMIS · <b>7</b> BOSS
           </li>
           <li>
-            <b>1</b> BOSS — DEUX PHASES
+            <b>40</b> NIVEAUX · <b>4</b> CHAPITRES
           </li>
           <li>
-            <b>8–12</b> MINUTES
+            <b>2</b> PHASES PAR BOSS
           </li>
         </ul>
       </div>

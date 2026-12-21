@@ -121,6 +121,93 @@ export function normalizeSettings(raw: unknown): Settings {
   };
 }
 
+// ------------------------------------------------------ Progression des niveaux
+export interface LevelRecord {
+  grade: string;
+  time: number;
+  clears: number;
+}
+
+export type ProgressMap = Record<string, LevelRecord>;
+
+export const PROGRESS_KEY = 'bloodisfuel.progress.v1';
+
+const GRADE_RANK: Record<string, number> = { D: 0, C: 1, B: 2, A: 3, S: 4, P: 5 };
+
+export function gradeRank(grade: string): number {
+  return GRADE_RANK[grade] ?? 0;
+}
+
+// Lecture défensive : une sauvegarde absente ou corrompue ne casse jamais le menu.
+export function loadProgress(): ProgressMap {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out: ProgressMap = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!value || typeof value !== 'object') continue;
+      const rec = value as Partial<LevelRecord>;
+      if (typeof rec.grade !== 'string' || !/^[PSABCD]$/.test(rec.grade)) continue;
+      if (typeof rec.time !== 'number' || !Number.isFinite(rec.time)) continue;
+      out[key] = {
+        grade: rec.grade,
+        time: Math.max(0, rec.time),
+        clears: typeof rec.clears === 'number' && Number.isFinite(rec.clears) ? Math.max(1, Math.floor(rec.clears)) : 1,
+      };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveProgress(progress: ProgressMap): void {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // Stockage plein ou bloqué : la progression reste en mémoire.
+  }
+}
+
+// Efface les records de niveau (bouton « Réinitialiser la sauvegarde »).
+export function resetProgress(): void {
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+  } catch {
+    // Stockage bloqué : rien à effacer.
+  }
+}
+
+// Enregistre un niveau terminé : garde la meilleure note et le meilleur temps.
+export function recordProgress(
+  progress: ProgressMap,
+  level: number,
+  grade: string,
+  time: number,
+): { map: ProgressMap; record: boolean } {
+  const key = String(level);
+  const prev = progress[key];
+  const record = !prev || gradeRank(grade) > gradeRank(prev.grade) || (gradeRank(grade) === gradeRank(prev.grade) && time < prev.time);
+  let bestGrade = grade;
+  let bestTime = time;
+  if (prev) {
+    if (gradeRank(prev.grade) > gradeRank(grade)) {
+      bestGrade = prev.grade;
+      bestTime = prev.time;
+    } else if (gradeRank(prev.grade) === gradeRank(grade)) {
+      bestTime = Math.min(prev.time, time);
+    }
+  }
+  const map: ProgressMap = {
+    ...progress,
+    [key]: { grade: bestGrade, time: bestTime, clears: (prev?.clears ?? 0) + 1 },
+  };
+  saveProgress(map);
+  return { map, record };
+}
+
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -157,8 +244,8 @@ export function actionLabel(action: ActionName): string {
     slam: 'Ground slam',
     arm: 'Bras / parry',
     whiplash: 'Whiplash',
-    variant: 'Variante d’arme',
-    wheel: 'Roue d’armes (maintenir)',
+    variant: 'Mode de l’arme (ou rappuyer sur sa touche)',
+    wheel: 'Afficher la roue d’armes (maintenir)',
     pause: 'Pause',
     stats: 'Statistiques',
   };

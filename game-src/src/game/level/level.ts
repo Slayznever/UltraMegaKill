@@ -1,6 +1,6 @@
-// Les niveaux : 3 chapitres de 10 niveaux (30 au total).
+// Les niveaux : 4 chapitres de 10 niveaux (40 au total).
 // Le premier niveau de chaque chapitre est une zone historique (Prelude, Le Coffre,
-// La Fournaise) ; les 27 autres sont des zones procédurales générées dans le même monde.
+// La Fournaise, L'Abîme) ; les 36 autres sont des zones procédurales générées dans le même monde.
 // Chaque niveau a ses interrupteurs, son portail et ses ennemis.
 
 import * as THREE from 'three';
@@ -32,7 +32,7 @@ export interface Checkpoint {
   ring: THREE.Mesh;
 }
 
-type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' | 'ember' | 'tile';
+type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' | 'ember' | 'tile' | 'abyss';
 
 interface Destructible {
   box: Box;
@@ -104,6 +104,7 @@ export const CHAPTERS: ChapterInfo[] = [
   { id: 0, name: 'PRÉLUDE', subtitle: 'THE MOUTH OF HELL', color: 0xff5a3a },
   { id: 1, name: 'LE COFFRE', subtitle: 'GREED / THE VAULT', color: 0x5ac8ff },
   { id: 2, name: 'LA FOURNAISE', subtitle: 'HERESY / THE FURNACE', color: 0xff9a40 },
+  { id: 3, name: 'L’ABÎME', subtitle: 'TREACHERY / THE ABYSS', color: 0xb46cff },
 ];
 
 // [nom affiché, sous-titre] — 10 niveaux par chapitre, le premier est la zone historique.
@@ -144,16 +145,43 @@ const CHAPTER_LEVEL_NAMES: [string, string][][] = [
     ['LA CHEMINÉE', 'THE STACK'],
     ['CŒUR DU FOUR', 'HEART OF THE FURNACE'],
   ],
+  [
+    ['L’ABÎME', 'TREACHERY / THE ABYSS'],
+    ['LES FOSSES', 'THE PITS'],
+    ['LE LAC NOIR', 'BLACK LAKE'],
+    ['LES CLOCHES', 'THE BELLS'],
+    ['LE LABYRINTHE', 'THE MAZE'],
+    ['SANS FOND', 'BOTTOMLESS'],
+    ['LE SILENCE', 'THE SILENCE'],
+    ['LES NOYÉS', 'THE DROWNED'],
+    ['LA DERNIÈRE PORTE', 'THE LAST DOOR'],
+    ['LE CŒUR DE L’ABÎME', 'HEART OF THE ABYSS'],
+  ],
 ];
 
 const SEAL_COLORS: [number, number, number][] = [
   [0xff3020, 0x40a0ff, 0xffd040],
   [0x40a0ff, 0xffd040, 0xff3020],
   [0x40a0ff, 0xff3020, 0xffd040],
+  [0xb060ff, 0x40ffd0, 0xff40a0],
 ];
-const SEAL_NAMES: Record<number, string> = { 0xff3020: 'ROUGE', 0x40a0ff: 'BLEU', 0xffd040: 'JAUNE' };
-const HANDCRAFTED_X = [0, 80, 160];
-const HANDCRAFTED_Z = [14, 14, 14];
+const SEAL_NAMES: Record<number, string> = {
+  0xff3020: 'ROUGE',
+  0x40a0ff: 'BLEU',
+  0xffd040: 'JAUNE',
+  0xb060ff: 'VIOLET',
+  0x40ffd0: 'TURQUOISE',
+  0xff40a0: 'MAGENTA',
+};
+const HANDCRAFTED_X = [0, 80, 160, 2880];
+const HANDCRAFTED_Z = [14, 14, 14, 14];
+// Objectif des zones historiques (le niveau 0 et le Coffre ont un cas particulier).
+const HANDCRAFTED_OBJECTIVES: (string | null)[] = [
+  null,
+  null,
+  'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.',
+  'ACTIVE LES SCEAUX DANS L’ORDRE : MAGENTA → VIOLET → TURQUOISE.',
+];
 
 export interface ProceduralParams {
   x: number;
@@ -201,14 +229,14 @@ for (let ch = 0; ch < CHAPTERS.length; ch++) {
       objective =
         ch === 0
           ? 'TROUVE LA SORTIE. DESCENDS.'
-          : ch === 1
-            ? 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.'
-            : 'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.';
+          : HANDCRAFTED_OBJECTIVES[ch] ?? 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.';
     } else {
       const p = proceduralParams(index);
       start = new THREE.Vector3(p.x, 0, 9);
       objective = p.order
-        ? `ACTIVE LES SCEAUX DANS L’ORDRE : ${p.order.map((i) => SEAL_NAMES[p.colors[i]!] ?? '?').join(' → ')}.`
+        ? ch === 3
+          ? 'TROUVE L’ORDRE DES SCEAUX — CHAQUE ERREUR ROMPT LA SÉQUENCE.'
+          : `ACTIVE LES SCEAUX DANS L’ORDRE : ${p.order.map((i) => SEAL_NAMES[p.colors[i]!] ?? '?').join(' → ')}.`
         : 'TROUVE ET TIRE SUR LES TROIS INTERRUPTEURS.';
     }
     LEVELS.push({
@@ -261,6 +289,15 @@ export function bossArenaForLevel(level: number): BossArenaInfo {
       groundY: 0,
     };
   }
+  if (level === 30) {
+    const ax = HANDCRAFTED_X[3]!;
+    return {
+      arena: { kind: 'rect', minX: ax - 10.2, maxX: ax + 10.2, minZ: -27, maxZ: -3.6 },
+      spawn: new THREE.Vector3(ax, 0, -16),
+      center: new THREE.Vector3(ax, 0, -15),
+      groundY: 0,
+    };
+  }
   const p = proceduralParams(level);
   return {
     arena: { kind: 'rect', minX: p.x - p.w + 3.6, maxX: p.x + p.w - 3.6, minZ: -p.len + 2.6, maxZ: -3.4 },
@@ -299,6 +336,13 @@ const CHAPTER_POOLS: EnemyType[][][] = [
     ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious'],
     ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism'],
   ],
+  [
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone'],
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious'],
+    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism'],
+    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism'],
+  ],
 ];
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -310,7 +354,8 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const rng = mulberry32(p.seed + 99);
   const stage = clamp(Math.floor((n - 1) / 2), 0, 4);
   const pool = CHAPTER_POOLS[ch]?.[stage] ?? CHAPTER_POOLS[0]![0]!;
-  const count = 4 + Math.min(5, Math.floor(n * 0.65));
+  // L'Abîme ajoute deux ennemis par salle : le dernier chapitre est le plus dense.
+  const count = 4 + Math.min(5, Math.floor(n * 0.65)) + (ch === 3 ? 2 : 0);
   const list: LevelSpawn[] = [];
   for (let i = 0; i < count; i++) {
     const type = pool[Math.floor(rng() * pool.length)]!;
@@ -350,6 +395,7 @@ export class Level {
   private bloodPlanes: THREE.Mesh[] = [];
   private conveyorBelts: THREE.Mesh[] = [];
   private time = 0;
+  private spinners: { obj: THREE.Object3D; speed: number }[] = [];
   private barrierWall: Box | null = null;
   private bossGateBox: Box | null = null;
   private bossGateMesh: THREE.Mesh | null = null;
@@ -379,33 +425,34 @@ export class Level {
       hazard: this.tex.hazard,
       ember: this.tex.ember,
       tile: this.tex.tile,
+      abyss: this.tex.abyss,
+    };
+    const colors: Record<SurfaceKind, number> = {
+      rust: 0xffe9dc,
+      concrete: 0xf5f1e9,
+      steel: 0xe9f1f8,
+      grate: 0xa0a6aa,
+      blood: 0x8a0a12,
+      hazard: 0xffffff,
+      ember: 0xffffff,
+      tile: 0xf0f8ff,
+      abyss: 0xf2eaff,
+    };
+    const emissives: Record<SurfaceKind, number> = {
+      rust: 0x0f0c0a,
+      concrete: 0x0f0c0a,
+      steel: 0x0f0c0a,
+      grate: 0x0f0c0a,
+      blood: 0x240004,
+      hazard: 0x1b1202,
+      ember: 0x3a0d03,
+      tile: 0x07111b,
+      abyss: 0x0a0616,
     };
     const m = new THREE.MeshLambertMaterial({
       map: maps[kind],
-      color:
-        kind === 'blood'
-          ? 0x8a0a12
-          : kind === 'grate'
-            ? 0xa0a6aa
-            : kind === 'rust'
-              ? 0xffe9dc
-              : kind === 'concrete'
-                ? 0xf5f1e9
-                : kind === 'steel'
-                  ? 0xe9f1f8
-                  : kind === 'tile'
-                    ? 0xf0f8ff
-                    : 0xffffff,
-      emissive:
-        kind === 'blood'
-          ? 0x240004
-          : kind === 'ember'
-            ? 0x3a0d03
-            : kind === 'hazard'
-              ? 0x1b1202
-              : kind === 'tile'
-                ? 0x07111b
-                : 0x0f0c0a,
+      color: colors[kind],
+      emissive: emissives[kind],
       emissiveIntensity: kind === 'ember' ? 1.15 : 1,
       flatShading: true,
       transparent: kind === 'grate',
@@ -1117,13 +1164,14 @@ export class Level {
 
     this.buildVault();
     this.buildFurnace();
+    this.buildAbyss();
     for (const info of LEVELS) {
       if (info.index % LEVELS_PER_CHAPTER === 0) continue;
       this.buildProceduralZone(info);
     }
   }
 
-  // ------------------------------------------------- NIVEAUX PROCÉDURAUX (27)
+  // ------------------------------------------------- NIVEAUX PROCÉDURAUX (36)
   // Sas, salle à trois sceaux, chambre de portail. Aucune lumière dynamique
   // permanente : deux PointLight par zone, activées seulement pour le niveau choisi.
   private buildProceduralZone(info: LevelInfo): void {
@@ -1152,15 +1200,25 @@ export class Level {
               portal: 0x60d0ff,
               sign: 0x6ac8ff,
             }
-          : {
-              wall: 'ember' as SurfaceKind,
-              hall: 'ember' as SurfaceKind,
-              chamber: 'concrete' as SurfaceKind,
-              panel: 0xff7030,
-              panel2: 0xffd040,
-              portal: 0xffd040,
-              sign: 0xff8a50,
-            };
+          : ch === 2
+            ? {
+                wall: 'ember' as SurfaceKind,
+                hall: 'ember' as SurfaceKind,
+                chamber: 'concrete' as SurfaceKind,
+                panel: 0xff7030,
+                panel2: 0xffd040,
+                portal: 0xffd040,
+                sign: 0xff8a50,
+              }
+            : {
+                wall: 'abyss' as SurfaceKind,
+                hall: 'abyss' as SurfaceKind,
+                chamber: 'tile' as SurfaceKind,
+                panel: 0xb46cff,
+                panel2: 0x45f0d0,
+                portal: 0xc878ff,
+                sign: 0xcf9bff,
+              };
 
     // Sas d'entrée.
     this.floor(x - 4, x + 4, 0, 14, 0, 'steel');
@@ -1212,8 +1270,31 @@ export class Level {
     this.lightBar(x - w + 0.55, 0.036, -l / 2, 0.07, 0.02, l - 1, theme.panel, 0.4);
     this.lightBar(x + w - 0.55, 0.036, -l / 2, 0.07, 0.02, l - 1, theme.panel, 0.4);
     this.lightBar(x, 0.045, -l / 2, 0.08, 0.02, l - 3, theme.panel2, 0.3);
-    this.wallSign(info.name, x, h - 2.1, -l + 0.38, theme.sign, 5.6, 0, `NIVEAU ${info.code} // TROIS SCEAUX`);
+    this.wallSign(
+      info.name,
+      x,
+      h - 2.1,
+      -l + 0.38,
+      theme.sign,
+      5.6,
+      0,
+      ch === 3 ? `NIVEAU ${info.code} // ORDRE CACHÉ` : `NIVEAU ${info.code} // TROIS SCEAUX`,
+    );
     this.addGlow(x, h - 4, -l / 2, theme.panel, 9, 6, 0.18);
+
+    // L'Abîme : deux monolithes de basalte à liserés lumineux de chaque côté.
+    if (ch === 3) {
+      const mh = Math.min(h - 1, 6.8);
+      for (const side of [-1, 1]) {
+        const mx = x + side * (w - 3.4);
+        const mz = -l * 0.66;
+        this.solid(mx, 0, mz, 1.3, mh, 1.3, 'abyss');
+        this.solid(mx, mh, mz, 1.6, 0.3, 1.6, 'steel', false);
+        this.lightBar(mx, mh + 0.34, mz, 1.0, 0.07, 1.0, theme.panel2);
+        this.addGlow(mx, mh * 0.7, mz, theme.panel, 4.0, 4.0, 0.22);
+        this.floorBand(mx - 1.0, mx + 1.0, mz - 1.0, mz + 1.0, 'hazard');
+      }
+    }
 
     // Plateformes latérales surélevées (1 ou 2).
     const platN = w >= 11 ? 2 : 1;
@@ -1258,7 +1339,8 @@ export class Level {
     blood.position.set(x, 0.02, bloodZ);
     this.group.add(blood);
     this.bloodPlanes.push(blood);
-    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: 5 });
+    // À l'Abîme, le sang soigne davantage : 8 PV au lieu de 5.
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: ch === 3 ? 8 : 5 });
 
     // Deux lumières par zone, activées uniquement quand le niveau est sélectionné.
     const l1 = new THREE.PointLight(theme.panel2, 60, 36, 1.7);
@@ -1654,6 +1736,201 @@ export class Level {
     for (let i = 0; i < 6; i++) this.steamVents.push(new THREE.Vector3(x + rand(-12, 12), 0.1, rand(-28, -2)));
   }
 
+  // --------------------------------------------------------------- L'ABÎME
+  // Zone historique du 4e chapitre (niveau 30) : arène d'obsidienne, halos
+  // tournants au-dessus du sang et trois sceaux magenta / violet / turquoise.
+  private buildAbyss(): void {
+    const x = HANDCRAFTED_X[3]!;
+    const VIOLET = 0xb46cff;
+    const TEAL = 0x45f0d0;
+    const MAGENTA = 0xff40a0;
+    // Sas d'entrée.
+    this.floor(x - 4, x + 4, 0, 17, 0, 'steel');
+    this.ceiling(x - 4, x + 4, 0, 17, 4.6);
+    this.wallX(x - 4, 0, 17, 0, 4.6, 'abyss');
+    this.wallX(x + 4, 0, 17, 0, 4.6, 'abyss');
+    this.wallZ(17, x - 4, x + 4, 0, 4.6, 'abyss');
+    this.wallZ(0, x - 4, x - 2.5, 0, 4.6, 'abyss');
+    this.wallZ(0, x + 2.5, x + 4, 0, 4.6, 'abyss');
+    this.light(new THREE.Vector3(x, 3.8, 8), 0xb8a0ff, 24, 16);
+    this.decoPipe(x - 3.5, 3.6, 8, 12, 0.12, 'z');
+    this.ceilLight(x, 4.5, 13, 0xcfb0ff, 2.0, 'x', 1);
+    this.ceilLight(x, 4.5, 6.8, VIOLET, 1.9, 'x', 1);
+    this.ceilLight(x, 4.5, 3, TEAL, 1.6, 'x', 0.85);
+    this.ribsAtX(x - 3.85, 2.7, 17, 0, 4.35, 2.6, 'steel');
+    this.ribsAtX(x + 3.85, 2.7, 17, 0, 4.35, 2.6, 'steel');
+    this.solid(x - 3.8, 1.05, 9.5, 0.14, 0.22, 11.5, 'steel', false);
+    this.solid(x + 3.8, 1.05, 9.5, 0.14, 0.22, 11.5, 'steel', false);
+    this.floorBand(x - 4, x + 4, 2.2, 2.65, 'hazard');
+    this.floorBand(x - 2.9, x - 2.62, 3, 16.4, 'hazard');
+    this.floorBand(x + 2.62, x + 2.9, 3, 16.4, 'hazard');
+    this.lightBar(x, 0.036, 9.5, 0.05, 0.02, 11.5, VIOLET, 0.42);
+    this.wallSign('L’ABÎME', x + 3.86, 3.05, 9.8, 0xcf9bff, 3.0, -Math.PI / 2, 'SECTEUR 04 // ACCÈS');
+    this.addGlow(x, 2.6, 2.4, VIOLET, 3.8, 3.8, 0.26);
+
+    // Arène de l'Abîme : obsidienne, veines violettes et halos cyan.
+    this.floor(x - 15, x + 15, -30, 0, 0, 'abyss');
+    this.ceiling(x - 15, x + 15, -30, 0, 15, 'concrete');
+    this.wallX(x - 15, -30, 0, 0, 15, 'abyss');
+    this.wallX(x + 15, -30, 0, 0, 15, 'abyss');
+    this.wallZ(0, x - 15, x - 2.5, 0, 15, 'abyss');
+    this.wallZ(0, x + 2.5, x + 15, 0, 15, 'abyss');
+    this.wallZ(-30, x - 15, x - 3, 0, 15, 'abyss');
+    this.wallZ(-30, x + 3, x + 15, 0, 15, 'abyss');
+    this.light(new THREE.Vector3(x, 12, -14), VIOLET, 90, 42);
+    this.light(new THREE.Vector3(x - 10, 6, -22), TEAL, 34, 22);
+    this.light(new THREE.Vector3(x + 10, 6, -22), 0xff5ac0, 30, 22);
+    this.light(new THREE.Vector3(x, 7, -4), 0x9a8aff, 30, 22);
+    for (let z = -4; z >= -28; z -= 6) this.roofBeam(x, 14.55, z, 29.6, 'steel');
+    this.ribsAtX(x - 14.56, -30, 0, 0, 14.5, 4.5, 'steel');
+    this.ribsAtX(x + 14.56, -30, 0, 0, 14.5, 4.5, 'steel');
+    this.solid(x - 14.5, 1.15, -15, 0.14, 0.24, 28.5, 'steel', false);
+    this.solid(x + 14.5, 1.15, -15, 0.14, 0.24, 28.5, 'steel', false);
+    this.ceilLight(x, 14.72, -6, 0xc8a8ff, 3.4, 'x', 1.05);
+    this.ceilLight(x, 14.72, -15, TEAL, 4.0, 'x', 1.1);
+    this.ceilLight(x, 14.72, -25, VIOLET, 3.4, 'x', 1.05);
+    this.ceilLight(x - 9.5, 14.72, -15, VIOLET, 3.0, 'z', 0.95);
+    this.ceilLight(x + 9.5, 14.72, -15, MAGENTA, 3.0, 'z', 0.95);
+    // Sol : passage central en acier, bordures de danger et veines lumineuses.
+    this.floorBand(x - 3.3, x + 3.3, -29.4, -1.2, 'steel');
+    this.floorBand(x - 3.55, x - 3.3, -29.4, -1.2, 'hazard');
+    this.floorBand(x + 3.3, x + 3.55, -29.4, -1.2, 'hazard');
+    this.floorBand(x - 15, x - 14.55, -30, 0, 'hazard');
+    this.floorBand(x + 14.55, x + 15, -30, 0, 'hazard');
+    this.floorBand(x - 15, x - 3.4, -0.45, 0, 'hazard');
+    this.floorBand(x + 3.4, x + 15, -0.45, 0, 'hazard');
+    this.lightBar(x, 0.045, -15.4, 0.1, 0.02, 25, VIOLET, 0.5);
+    this.lightBar(x, 0.05, -15.4, 0.04, 0.02, 25, 0x8af0ff, 0.55);
+    this.lightBar(x - 7.5, 0.045, -15, 13.5, 0.02, 0.08, TEAL, 0.4);
+    this.lightBar(x + 7.5, 0.045, -15, 13.5, 0.02, 0.08, MAGENTA, 0.4);
+    // Grands cercles runiques au sol (autour de la flaque de sang).
+    for (const [r0, r1, col, op] of [[6.9, 7.06, VIOLET, 0.55], [8.3, 8.42, TEAL, 0.42], [10.6, 10.74, MAGENTA, 0.36]] as [number, number, number, number][]) {
+      const rune = new THREE.Mesh(
+        new THREE.RingGeometry(r0, r1, 56),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      rune.rotation.x = -Math.PI / 2;
+      rune.position.set(x, 0.052, -15);
+      this.group.add(rune);
+    }
+    // Halos tournants au-dessus de l'arène (l'œil de l'Abîme).
+    const halo = new THREE.Group();
+    for (const [radius, tube, col, tilt] of [[4.6, 0.11, VIOLET, 0], [3.2, 0.08, TEAL, 0.5], [2.1, 0.06, MAGENTA, -0.6]] as [number, number, number, number][]) {
+      const ringMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, tube, 8, 40),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      ringMesh.rotation.x = Math.PI / 2 + tilt;
+      halo.add(ringMesh);
+    }
+    halo.position.set(x, 11.4, -15);
+    this.group.add(halo);
+    this.spinners.push({ obj: halo, speed: 0.32 });
+    this.addGlow(x, 10.6, -15, VIOLET, 12, 8, 0.24);
+    this.wallSign('L’ABÎME', x, 8.6, -29.62, 0xcf9bff, 5.8, 0, 'MAGENTA → VIOLET → TURQUOISE');
+    this.wallSign('SECTEUR 04', x - 14.53, 6.6, -15, 0xbf9bff, 5.0, Math.PI / 2, 'ABÎME // ARÈNE');
+
+    // Monolithes (piliers) autour de l'arène.
+    for (const [px, pz] of [[-8.4, -6.6], [8.4, -6.6], [-8.4, -23.4], [8.4, -23.4]] as [number, number][]) {
+      const mx = x + px;
+      this.solid(mx, 0, pz, 1.9, 8.2, 1.9, 'abyss');
+      this.solid(mx, 0, pz, 2.2, 0.42, 2.2, 'steel', false);
+      this.solid(mx, 7.8, pz, 2.2, 0.42, 2.2, 'steel', false);
+      this.lightBar(mx, 7.68, pz, 1.3, 0.1, 1.3, px < 0 ? TEAL : MAGENTA);
+      this.lightBar(mx, 4.1, pz + 0.98, 0.14, 5.6, 0.06, px < 0 ? TEAL : MAGENTA);
+      this.addGlow(mx, 6.4, pz, px < 0 ? TEAL : VIOLET, 4.6, 4.6, 0.24);
+      this.floorBand(mx - 1.35, mx + 1.35, pz - 1.35, pz + 1.35, 'hazard');
+    }
+    // Barils explosifs et caisses.
+    for (const [bx, bz] of [[x - 12.2, -5.5], [x + 12.2, -5.5], [x - 12.2, -24.5], [x + 12.2, -24.5]] as [number, number][]) {
+      const b = this.solid(bx, 0, bz, 1.1, 1.4, 1.1, 'rust', true, 'barrel');
+      if (b.box) {
+        b.box.hp = 2;
+        b.box.maxHp = 2;
+        this.destructibles.push({ box: b.box, mesh: b.mesh, kind: 'barrel', hp: 2, maxHp: 2 });
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      const s = rand(0.8, 1.4);
+      const cx = x + (i % 2 === 0 ? -1 : 1) * rand(11, 13);
+      this.solid(cx, 0, rand(-26, -4), s, s, s, 'rust', true, 'crate');
+    }
+    // Sang au centre : soin et style.
+    const blood = new THREE.Mesh(
+      new THREE.CircleGeometry(6.4, 24),
+      new THREE.MeshBasicMaterial({ color: 0x8c050c, transparent: true, opacity: 0.6, depthWrite: false }),
+    );
+    blood.rotation.x = -Math.PI / 2;
+    blood.position.set(x, 0.02, -15);
+    this.group.add(blood);
+    this.bloodPlanes.push(blood);
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, -15), radius: 6.4, heal: 6 });
+
+    // Chambre du portail : obsidienne et lueur cyan.
+    this.floor(x - 6, x + 6, -44, -30, 0, 'abyss');
+    this.ceiling(x - 6, x + 6, -44, -30, 6);
+    this.wallX(x - 6, -44, -30, 0, 6, 'abyss');
+    this.wallX(x + 6, -44, -30, 0, 6, 'abyss');
+    this.wallZ(-44, x - 6, x + 6, 0, 6, 'abyss');
+    this.light(new THREE.Vector3(x, 4.5, -37), TEAL, 30, 18);
+    this.ceilLight(x, 5.72, -37, 0x7af0e0, 3.6, 'z', 1.05);
+    this.ribsAtX(x - 5.52, -44, -30, 0, 5.8, 2.8, 'steel');
+    this.ribsAtX(x + 5.52, -44, -30, 0, 5.8, 2.8, 'steel');
+    this.ribsAtZ(-43.52, x - 6, x + 6, 0, 5.8, 3, 'steel');
+    this.floorBand(x - 6, x - 5.55, -44, -30, 'hazard');
+    this.floorBand(x + 5.55, x + 6, -44, -30, 'hazard');
+    this.floorBand(x - 6, x + 6, -44, -43.55, 'hazard');
+    this.lightBar(x - 1.92, 0.04, -37, 0.08, 0.02, 11, TEAL, 0.55);
+    this.lightBar(x + 1.92, 0.04, -37, 0.08, 0.02, 11, TEAL, 0.55);
+    this.lightBar(x, 0.04, -43.55, 3.8, 0.02, 0.08, VIOLET, 0.55);
+    this.addGlow(x, 3.0, -42.8, VIOLET, 6.6, 5.4, 0.28);
+    const gateArch = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.07, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0x8a6ad8, transparent: true, opacity: 0.55 }),
+    );
+    gateArch.position.set(x, 2.2, -43.55);
+    this.group.add(gateArch);
+
+    const gate = this.solid(x, 0, -30, 6, 6, 0.6, 'steel', true, 'puzzle-gate');
+    const exit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6, 0.18, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xc878ff, transparent: true, opacity: 0.9 }),
+    );
+    exit.position.set(x, 2.2, -39);
+    exit.visible = false;
+    this.group.add(exit);
+    const puzzle: PuzzleState = {
+      level: 30,
+      switches: [],
+      gate: gate.mesh,
+      gateBox: gate.box!,
+      gateClosedY: gate.mesh.position.y,
+      gateOpenY: gate.mesh.position.y + 5,
+      exit,
+      exitPos: new THREE.Vector3(x, 0, -39),
+      solved: false,
+      bossFired: false,
+      bossDead: false,
+      completed: false,
+      order: [2, 0, 1],
+      next: 0,
+    };
+    this.puzzles.set(30, puzzle);
+    this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 14.6, 2.2, -8), VIOLET);
+    this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 14.6, 2.2, -8), TEAL);
+    this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -28.8), MAGENTA);
+    // Cadre de la porte scellée.
+    this.solid(x - 3.55, 0, -29.35, 0.9, 6.5, 0.6, 'abyss', false);
+    this.solid(x + 3.55, 0, -29.35, 0.9, 6.5, 0.6, 'abyss', false);
+    this.solid(x, 6.25, -29.35, 8, 0.65, 0.6, 'steel', false);
+    this.lightBar(x - 3.06, 3.15, -29.03, 0.08, 5.8, 0.08, VIOLET);
+    this.lightBar(x + 3.06, 3.15, -29.03, 0.08, 5.8, 0.08, VIOLET);
+    this.lightBar(x, 5.9, -29.03, 6.0, 0.08, 0.08, TEAL);
+    this.addGlow(x, 3.3, -29.1, VIOLET, 5.6, 4.4, 0.26);
+    for (let i = 0; i < 5; i++) this.steamVents.push(new THREE.Vector3(x + rand(-12, 12), 0.1, rand(-28, -2)));
+    this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
+  }
+
   private addPuzzleSwitch(puzzle: PuzzleState, index: number, pos: THREE.Vector3, color: number): void {
     const material = new THREE.MeshBasicMaterial({ color });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), material);
@@ -1670,7 +1947,7 @@ export class Level {
     // Une lumière par interrupteur uniquement dans les zones historiques
     // (les zones générées se contentent de leurs deux lumières de zone).
     if (puzzle.level % LEVELS_PER_CHAPTER === 0) this.light(pos.clone(), color, 8, 6);
-    this.pedestal(pos.x, pos.z, color, puzzle.level >= 20 ? 'ember' : 'tile');
+    this.pedestal(pos.x, pos.z, color, puzzle.level >= 30 ? 'abyss' : puzzle.level >= 20 ? 'ember' : 'tile');
     puzzle.switches.push({ mesh, box, index, active: false, color, material });
   }
 
@@ -1778,6 +2055,7 @@ export class Level {
     }
     if (this.gate) this.gate.position.y = clamp(this.gate.position.y, 0, 6.5);
     if (this.bossGateMesh) this.bossGateMesh.position.y += 0;
+    for (const spin of this.spinners) spin.obj.rotation.y += dt * spin.speed;
 
     // Portails d'énigme : rotation et détection de sortie.
     const activePuzzle = this.puzzles.get(this.activeLevel);
@@ -1910,6 +2188,12 @@ export class Level {
     this.fx.ring(puzzle.exitPos.clone().setY(0.4), 6);
   }
 
+  // Annule une validation en cours (mort pendant le compte à rebours) : le portail reste à reprendre.
+  cancelComplete(level: number): void {
+    const puzzle = this.puzzles.get(level);
+    if (puzzle) puzzle.completed = false;
+  }
+
   damageBox(box: Box, damage: number, hitPoint?: THREE.Vector3): boolean {
     for (const puzzle of this.puzzles.values()) {
       const sw = puzzle.switches.find((s) => s.box === box);
@@ -1997,6 +2281,7 @@ export class Level {
     this.decoMats.clear();
     this.mats.clear();
     this.destructibles.length = 0;
+    this.spinners.length = 0;
     this.checkpoints.length = 0;
     this.bloodZones.length = 0;
     this.bloodPlanes.length = 0;

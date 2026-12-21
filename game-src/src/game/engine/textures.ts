@@ -17,7 +17,8 @@ export type TexKind =
   | 'splat'
   | 'hazard'
   | 'ember'
-  | 'tile';
+  | 'tile'
+  | 'abyss';
 
 const SIZE = 256;
 
@@ -572,6 +573,78 @@ function drawTile(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   speckle(ctx, rnd, 320, ['#151f28', '#4d6478', '#6f8ca3'], 2);
 }
 
+// Obsidienne de l'Abîme : dalles noir-violet, veines lumineuses et éclats cyan.
+function drawAbyss(ctx: CanvasRenderingContext2D, rnd: () => number): void {
+  ctx.fillStyle = '#0b0814';
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      const alt = ((x + y) / 64) % 2 === 0;
+      ctx.fillStyle = alt ? '#1c1530' : '#161027';
+      ctx.fillRect(x + 2, y + 2, 60, 60);
+      // Biseau violet et ombre profonde.
+      ctx.fillStyle = 'rgba(190,150,255,0.22)';
+      ctx.fillRect(x + 2, y + 2, 60, 2);
+      ctx.fillRect(x + 2, y + 2, 2, 60);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(x + 2, y + 60, 60, 2);
+      ctx.fillRect(x + 60, y + 2, 2, 60);
+      // Panneau intérieur creusé.
+      ctx.fillStyle = alt ? '#120d20' : '#0f0b1b';
+      ctx.fillRect(x + 10, y + 10, 44, 44);
+      ctx.fillStyle = 'rgba(150,90,255,0.3)';
+      ctx.fillRect(x + 17, y + 32, 30, 1);
+      ctx.fillRect(x + 31, y + 19, 1, 26);
+      ctx.fillStyle = 'rgba(90,240,220,0.6)';
+      ctx.fillRect(x + 29, y + 30, 5, 5);
+      // Rivets runiques.
+      rivet(ctx, x + 7, y + 7, '#b79cff', '#090612');
+      rivet(ctx, x + 52, y + 7, '#b79cff', '#090612');
+      rivet(ctx, x + 7, y + 52, '#9d84ea', '#090612');
+      rivet(ctx, x + 52, y + 52, '#9d84ea', '#090612');
+    }
+  }
+  // Fissures lumineuses.
+  for (let i = 0; i < 10; i++) {
+    const x = rnd() * SIZE;
+    const y = rnd() * SIZE;
+    const steps = 3 + Math.floor(rnd() * 3);
+    let angle = rnd() * Math.PI * 2;
+    const stroke = (color: string, width: number): void => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      let px = x;
+      let py = y;
+      let a = angle;
+      for (let s = 0; s < steps; s++) {
+        a += (rnd() - 0.5) * 1.3;
+        px += Math.cos(a) * (14 + rnd() * 22);
+        py += Math.sin(a) * (14 + rnd() * 22);
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    };
+    stroke('rgba(150,90,255,0.5)', 1.6);
+    stroke('rgba(90,240,220,0.45)', 0.7);
+  }
+  // Traînées de lumière froide.
+  for (let i = 0; i < 16; i++) {
+    const x = rnd() * SIZE;
+    const y = rnd() * SIZE;
+    const h = 20 + rnd() * 80;
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, `rgba(140,80,255,${0.12 + rnd() * 0.14})`);
+    g.addColorStop(1, 'rgba(60,30,120,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, 1 + Math.floor(rnd() * 2), h);
+  }
+  stains(ctx, rnd, 8);
+  speckle(ctx, rnd, 380, ['#0a0714', '#2a1f44', '#6b55a8', '#5cf0dc'], 2);
+}
+
 export function makeTexture(kind: TexKind, seed = 7): THREE.CanvasTexture {
   const { canvas, ctx } = makeCanvas();
   const rnd = mulberry32(seed + kind.length * 97);
@@ -612,6 +685,9 @@ export function makeTexture(kind: TexKind, seed = 7): THREE.CanvasTexture {
     case 'tile':
       drawTile(ctx, rnd);
       break;
+    case 'abyss':
+      drawAbyss(ctx, rnd);
+      break;
   }
   const tex = new THREE.CanvasTexture(canvas);
   // Mipmaps + filtrage linéaire : les textures 256×256 restent nettes au loin,
@@ -639,6 +715,7 @@ export interface TextureSet {
   hazard: THREE.CanvasTexture;
   ember: THREE.CanvasTexture;
   tile: THREE.CanvasTexture;
+  abyss: THREE.CanvasTexture;
 }
 
 export function makeTextureSet(): TextureSet {
@@ -655,6 +732,7 @@ export function makeTextureSet(): TextureSet {
     hazard: makeTexture('hazard', 57),
     ember: makeTexture('ember', 71),
     tile: makeTexture('tile', 89),
+    abyss: makeTexture('abyss', 113),
   };
 }
 

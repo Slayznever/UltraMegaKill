@@ -525,7 +525,24 @@ export class Weapons {
     this.audio.play('click', { volume: 0.7, pitch: family === ARM_FAMILY ? 0.9 : 1 });
     if (family === ARM_FAMILY) {
       this.hud.toast(`BRAS ÉQUIPÉ : ${this.armName()} — CLIC G. OU F POUR FRAPPER`);
+    } else {
+      const w = this.weapon;
+      this.hud.toast(`${w.familyName} — ${w.name}`, 1.2);
     }
+  }
+
+  // Molette : passe à l'arme suivante / précédente (REVOLVER → … → BRAS).
+  cycleFamily(dir: number): void {
+    const count = ARM_FAMILY + 1;
+    const next = (((this.family + dir) % count) + count) % count;
+    if (next !== this.family) this.setFamily(next);
+  }
+
+  // Libellé court de l'arme tenue (roue d'armes, toasts).
+  currentLabel(): string {
+    if (this.family === ARM_FAMILY) return `BRAS — ${this.armName()}`;
+    const w = this.weapon;
+    return `${w.familyName} — ${w.name}`;
   }
 
   cycleVariant(dir: number): void {
@@ -540,6 +557,8 @@ export class Weapons {
     this.switchAnim = 1;
     this.buildModel(this.family);
     this.audio.play('click', { volume: 0.5, pitch: 1.2 });
+    const w = this.weapon;
+    this.hud.toast(`MODE ${next + 1}/${famWeapons.length} — ${w.name}`, 1.2);
   }
 
   setArm(arm: number): void {
@@ -732,16 +751,22 @@ export class Weapons {
     }
 
     // Entrées armes et bras.
-    if (this.input.isCodeDown('Digit1')) this.setFamily(0);
-    if (this.input.isCodeDown('Digit2')) this.setFamily(1);
-    if (this.input.isCodeDown('Digit3')) this.setFamily(2);
-    if (this.input.isCodeDown('Digit4')) this.setFamily(3);
-    if (this.input.isCodeDown('Digit5')) this.setFamily(4);
-    if (this.input.pressedCode('Digit6')) this.setFamily(ARM_FAMILY);
+    // 1-5 : arme directe ; rappuyer sur la touche de l'arme tenue = mode suivant.
+    for (let f = 0; f < 5; f++) {
+      if (!this.input.pressedCode(`Digit${f + 1}`)) continue;
+      if (this.family === f) this.cycleVariant(1);
+      else this.setFamily(f);
+    }
+    if (this.input.pressedCode('Digit6')) {
+      if (this.family === ARM_FAMILY) this.cycleVariant(1);
+      else this.setFamily(ARM_FAMILY);
+    }
     if (this.input.pressedCode('Digit7')) this.selectArm(0);
     if (this.input.pressedCode('Digit8')) this.selectArm(1);
     if (this.input.pressedCode('Digit9')) this.selectArm(2);
-    if (this.input.wheel !== 0 && !this.input.isDown('wheel')) this.cycleVariant(this.input.wheel > 0 ? 1 : -1);
+    // Molette : changer d'arme (jamais le mode). Le mode se change en
+    // rappuyant sur la touche de l'arme tenue (ou R / X en secours).
+    if (this.input.wheel !== 0 && !this.input.isDown('wheel')) this.cycleFamily(this.input.wheel > 0 ? 1 : -1);
     if (this.input.pressed('variant')) this.cycleVariant(1);
     if (this.input.pressedCode('KeyX')) this.setArm(this.arm + 1);
 
