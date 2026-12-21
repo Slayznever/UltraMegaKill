@@ -16,14 +16,14 @@ export interface AbyssLevel {
 
 /** Figures read from the simulator source (game-src), not from ULTRAKILL. */
 export const simStats: { label: string; value: string }[] = [
-  { label: 'NIVEAUX', value: '40' },
-  { label: 'CHAPITRES', value: '4' },
-  { label: 'BOSS', value: '40' },
-  { label: 'CRÂNES D’OR', value: '37' },
+  { label: 'NIVEAUX', value: '50' },
+  { label: 'CHAPITRES', value: '5' },
+  { label: 'BOSS', value: '50' },
+  { label: 'CRÂNES D’OR', value: '47' },
   { label: 'TYPES D’ENNEMIS', value: '9' },
   { label: 'DISPOSITIONS DE SALLE', value: '4' },
   { label: 'MOTIFS DE PHASE 2', value: '7' },
-  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH' },
+  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON' },
 ];
 
 /** Date of the latest home game update, taken from the game repository history. */
@@ -37,6 +37,18 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest update, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'LE PANTHÉON — CHAPITRE 5',
+    detail:
+      "Dix niveaux post-game et dix boss inédits, débloqués après les quarante niveaux : une cathédrale d'ivoire et d'or (nef sous le trône, colonnes à chapiteau doré, couronne tournante), trois sceaux à activer dans l'ordre jaune → rose → turquoise, un crâne d'or secret et son propre écran de fin, jusqu'à Gabriel, l'Ange au sommet. Le jeu compte désormais cinquante niveaux, cinq chapitres, cinquante boss et quarante-sept crânes d'or.",
+  },
+  {
+    state: 'FAIT',
+    name: 'MÉDAILLES, PALIERS ET CONFORT',
+    detail:
+      "Les médailles du Boss Rush sont aussi gagnables dans le Défi du jour (un boss vaincu = un palier, palier 6 à 5/5) et le classement local gagne un tableau par palier (les trois meilleurs runs de chaque palier, en plus du top 5 global). Côté confort : cibles tactiles agrandies, HUD mobile plus lisible et option « mouvements réduits » (secousses caméra et animations d'interface coupées, activée aussi par la préférence système).",
+  },
   {
     state: 'FAIT',
     name: 'SALLES VARIÉES',
@@ -98,7 +110,16 @@ export const simChapters: SimChapter[] = [
     codes: '4-01 → 4-10',
     color: '#b46cff',
     origin: 'THÈME EMPRUNTÉ · NIVEAUX ORIGINAUX',
-    text: "Le chapitre final du simulateur. Il imagine sa propre couche IX alors que la vraie Treachery n'est pas sortie : dix niveaux et dix boss inédits, jusqu'au Cœur de l'Abîme.",
+    text: "Le chapitre final de la campagne. Il imagine sa propre couche IX alors que la vraie Treachery n'est pas sortie : dix niveaux et dix boss inédits, jusqu'au Cœur de l'Abîme.",
+  },
+  {
+    num: '05',
+    name: 'LE PANTHÉON',
+    subtitle: 'PRIDE / THE PANTHEON',
+    codes: '5-01 → 5-10',
+    color: '#ffe08a',
+    origin: 'POST-GAME · CRÉATION ORIGINALE',
+    text: "Le chapitre post-game, débloqué après les quarante niveaux : une cathédrale d'ivoire et d'or au-dessus de l'Abîme, ses dix niveaux et dix boss, ses crânes d'or et son écran de fin. Le thème de l'Orgueil sert de cadre, tout le reste est original.",
   },
 ];
 
@@ -115,14 +136,29 @@ export const abyssLevels: AbyssLevel[] = [
   { code: '4-10', name: 'LE CŒUR DE L’ABÎME', boss: 'LA FORGE NOIRE' },
 ];
 
+export const pantheonLevels: AbyssLevel[] = [
+  { code: '5-01', name: 'LE PANTHÉON', boss: 'L’ARCHANGE DÉCHU' },
+  { code: '5-02', name: 'LES COLONNES', boss: 'LE PORTIER DU CIEL' },
+  { code: '5-03', name: 'LE CHŒUR DE MARBRE', boss: 'LE TRÉSORIER CÉLESTE' },
+  { code: '5-04', name: 'LA NEF BLANCHE', boss: 'LA REINE DES ANGES' },
+  { code: '5-05', name: 'LES GRANDES ORGUES', boss: 'LE SERPENT DE LUMIÈRE' },
+  { code: '5-06', name: 'LA COURONNE', boss: 'L’ENCENSOIR' },
+  { code: '5-07', name: 'LE TRÔNE VIDE', boss: 'LE CHŒUR DES ÉLUS' },
+  { code: '5-08', name: 'LES MARCHES D’OR', boss: 'LE GARDIEN DU TRÔNE' },
+  { code: '5-09', name: 'LE SANCTUAIRE', boss: 'L’AIGLE DE FEU BLANC' },
+  { code: '5-10', name: 'L’ŒIL DE DIEU', boss: 'GABRIEL — L’ANGE AU SOMMET' },
+];
+
 export const simAdds: string[] = [
-  'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées.',
-  'Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé.',
+  'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées, plus un chapitre 5 post-game de dix niveaux (Le Panthéon), débloqué après les quarante niveaux.',
+  'Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé — cinquante en tout, dont les dix du Panthéon jusqu’à Gabriel.',
   'Sept archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale…) : anneaux parables, ruées et téléportations qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).',
-  'Les élites : un ennemi renforcé par salle, deux dans l’Abîme.',
+  'Les élites : un ennemi renforcé par salle, deux dans l’Abîme et le Panthéon.',
   'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
   'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',
-  'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5 et un record de score noté de C à P.',
+  'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5, un record de score noté de C à P, un classement local (top 5 global et top 3 par palier) et dix médailles à gagner.',
+  'Le Défi du jour : cinq boss imposés et un modificateur par jour, avec série de jours, meilleur score du jour et les mêmes médailles à gagner (un boss vaincu = un palier, palier 6 à 5/5).',
+  'Le confort : cibles tactiles agrandies, HUD mobile plus lisible et option « mouvements réduits » (secousses et animations coupées, aussi activée par la préférence système).',
 ];
 
 export const simBorrows: string[] = [

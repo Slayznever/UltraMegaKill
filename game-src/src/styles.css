@@ -1822,7 +1822,7 @@ canvas.world {
   margin-bottom: 14px;
 }
 .ready-chapters .menu-tab {
-  flex: 1 1 180px;
+  flex: 1 1 150px;
   padding: 10px 8px;
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -2785,5 +2785,187 @@ canvas.world {
   }
   .cine-quote p {
     font-size: clamp(14px, 4vh, 26px);
+  }
+}
+
+/* ============================================================================
+   V8 — LE PANTHÉON (chapitre 5), CLASSEMENT PAR PALIER, ACCESSIBILITÉ
+   ============================================================================ */
+
+/* Chapitre 5 : onglet et badge dorés (ivoire et or). */
+.menu-tab.ch5 {
+  color: #e6cb86;
+}
+.menu-tab.ch5:hover {
+  color: #fff3d0;
+}
+.menu-tab.ch5.active {
+  color: #fff;
+  border-bottom-color: #ffd870;
+}
+.menu-tab.locked,
+.menu-tab.locked:hover {
+  color: #5a5f65;
+  cursor: not-allowed;
+  border-bottom-style: dashed;
+  border-bottom-color: #3a3f45;
+}
+.ch5-badge {
+  display: inline-block;
+  margin: 2px 0 10px;
+  padding: 5px 14px;
+  border: 1px solid #ffd870;
+  background: linear-gradient(90deg, rgba(48, 34, 6, 0.9), rgba(110, 80, 16, 0.92), rgba(48, 34, 6, 0.9));
+  color: #ffe9a8;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 10px rgba(255, 210, 110, 0.7);
+  box-shadow: 0 0 22px rgba(255, 200, 80, 0.28);
+}
+.ch5-lock {
+  margin: -12px 0 14px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  line-height: 1.7;
+  color: #b9a26a;
+}
+
+/* Écran de fin : bannière de déblocage sous le titre. */
+.end-unlock {
+  display: inline-block;
+  margin: -8px 0 18px;
+  padding: 8px 16px;
+  font-family: var(--mono);
+  font-size: clamp(10px, 1.7vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #1a1208;
+  background: linear-gradient(90deg, #ffe27a, #ffd24a, #ffe9a8);
+  border: 1px solid #fff2c0;
+  box-shadow: 0 0 26px rgba(255, 210, 90, 0.45);
+  animation: goldPulse 1.9s ease-in-out infinite alternate;
+}
+.end-unlock span {
+  opacity: 0.6;
+}
+
+/* Classement local par palier (sous le top 5 global). */
+.rush-tier-board {
+  margin-top: 8px;
+  border: 1px solid #2c2f36;
+  background: rgba(14, 12, 12, 0.72);
+  padding: 8px 10px;
+  max-width: 560px;
+}
+.rush-tier-board .rush-board-title {
+  color: #ffe08a;
+}
+.rush-tier-board .rt-first {
+  border-top: 2px solid rgba(255, 224, 138, 0.22);
+}
+.rush-tier-board .rb-rank {
+  min-width: 64px;
+}
+.rush-tier-board .rt-first .rb-rank {
+  color: #ffe08a;
+  font-weight: 700;
+}
+
+/* Accessibilité clavier : contour doré visible sur tous les contrôles. */
+.game-root button:focus-visible,
+.game-root a:focus-visible,
+.game-root input:focus-visible,
+.game-root select:focus-visible,
+.game-root [tabindex]:focus-visible {
+  outline: 2px solid #ffd24a;
+  outline-offset: 2px;
+}
+
+/* Mobile et tactile : cibles plus grandes, pas de double-tap zoom sur les boutons. */
+@media (pointer: coarse), (max-width: 640px) {
+  .btn,
+  .btn-small,
+  .menu-tab,
+  .arm-chip,
+  .arm-switch,
+  .level-btn,
+  .bind-key {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .btn-small {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+  .arm-chip {
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+  .arm-switch {
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+  .menu-tab {
+    padding: 12px 10px;
+  }
+  .ready-chapters .menu-tab {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .level-btn {
+    padding: 10px 10px;
+    font-size: 10px;
+  }
+  .menu-row input[type='checkbox'] {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .menu-row input[type='range'] {
+    min-height: 32px;
+  }
+}
+
+/* HUD lisible sur petit écran et en plein soleil : texte plus grand, ombre renforcée, retours à la ligne. */
+@media (max-width: 760px), (pointer: coarse) {
+  .hud-corner {
+    font-size: 10px;
+    line-height: 1.7;
+    text-shadow: 0 1px 2px #000, 0 0 8px #000, 0 0 2px #000;
+  }
+  .hud-tl {
+    max-width: 58vw;
+  }
+  .hud-rush,
+  .hud-ng {
+    white-space: normal;
+    line-height: 1.45;
+    font-size: 9px;
+  }
+  .hud-tutorial,
+  .hud-hint {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+}
+
+/* Mouvements réduits : réglage du joueur (classe .reduced-motion) ou préférence système.
+   Coupe les secousses caméra (côté Player) et toutes les animations / transitions d'interface. */
+.game-root.reduced-motion *,
+.game-root.reduced-motion *::before,
+.game-root.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-root *,
+  .game-root *::before,
+  .game-root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

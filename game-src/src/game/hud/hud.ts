@@ -110,8 +110,10 @@ export interface EndData {
   calcNote?: string;
   /** Fin du défi du jour : même écran orange que le Rush, sans classement. */
   daily?: boolean;
-  /** Médailles du Boss Rush : rangée sous le titre (gagnées ou verrouillées). */
+  /** Médailles du Boss Rush (et du défi du jour) : rangée sous le titre (gagnées ou verrouillées). */
   medals?: { cls: string; name: string; tier: number; earned: boolean; fresh?: boolean }[];
+  /** Bannière de déblocage sous le titre (ex. « CHAPITRE 5 DÉBLOQUÉ »). */
+  unlock?: string;
 }
 
 export interface PauseCallbacks {
@@ -602,8 +604,14 @@ export class Hud {
           <input id="showFps" type="checkbox" data-set="showFps" ${s.showFps ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
           <span class="val"></span>
         </div>
+        <div class="menu-row">
+          <label for="reducedMotion">MOUVEMENTS RÉDUITS (SECOUSSE, ANIMATIONS)</label>
+          <input id="reducedMotion" type="checkbox" data-set="reducedMotion" ${s.reducedMotion ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
+          <span class="val"></span>
+        </div>
         <p class="menu-note">WASD (QWERTY/QWERTZ) et ZQSD (AZERTY) sont à la même position physique. La disposition règle les libellés (dont Y et Z sur QWERTZ) et remet les quatre touches de déplacement.<br>
-        Toutes les touches sont remappables dans COMMANDES. Qualité basse = résolution interne réduite pour les machines modestes.</p>
+        Toutes les touches sont remappables dans COMMANDES. Qualité basse = résolution interne réduite pour les machines modestes.<br>
+        Mouvements réduits coupe les secousses caméra et les animations d’interface (il s’active aussi tout seul si ton appareil demande moins de mouvements).</p>
       `;
     } else if (tab === 'controls') {
       const actions: ActionName[] = [
@@ -726,6 +734,7 @@ export class Hud {
           this.buildTutorial();
         } else if (key === 'invertY') next.invertY = el.checked;
         else if (key === 'showFps') next.showFps = el.checked;
+        else if (key === 'reducedMotion') next.reducedMotion = el.checked;
         this.settings = next;
         const valEl = this.pauseEl.querySelector(`[data-val="${key}"]`);
         if (valEl) {
@@ -796,6 +805,7 @@ export class Hud {
         <p class="end-kicker">${kicker}</p>
         ${data.gold ? '<div class="end-gold"><span>★</span> CHASSEUR D’OR — TOUS LES CRÂNES D’OR SONT RÉUNIS <span>★</span></div>' : ''}
         <h2 class="end-title">${title}</h2>
+        ${data.unlock ? `<div class="end-unlock"><span>◆</span> ${data.unlock} <span>◆</span></div>` : ''}
         ${
           data.medals && data.medals.length > 0
             ? `<div class="rush-medals">${data.medals

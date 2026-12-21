@@ -22,6 +22,8 @@ import {
   LEVELS,
   CHAPTERS,
   LEVEL_COUNT,
+  BASE_LEVEL_COUNT,
+  PANTHEON_CHAPTER,
   LEVELS_PER_CHAPTER,
   bossArenaForLevel,
   generatedSpawns,
@@ -50,6 +52,9 @@ import {
   RUSH_MEDALS,
   pushRushRun,
   rushRunRank,
+  pushTierRun,
+  tierRunRank,
+  tierBoardKeys,
   saveProgress,
   saveRushBest,
   movementKeyLabel,
@@ -287,6 +292,9 @@ export class Game {
   private readyChapter = 0;
   private progress: ProgressMap = loadProgress();
   private ngPlus = loadNgPlus();
+  /** Préférence système « moins de mouvements » : suivie en direct (elle s'ajoute au réglage du joueur). */
+  private readonly prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly onMotionPrefChange = (): void => this.applyMotionPref();
   /** Records du Nouveau Jeu + (séparés des records normaux). */
   private ngProgress: ProgressMap = loadNgProgress();
   /** Meilleur score du Boss Rush. */
@@ -433,6 +441,10 @@ export class Game {
     });
     this.player.reset(START_POS.clone(), 0);
     this.player.setSettings(this.settings);
+    this.applyMotionPref();
+    if (this.prefersReducedMotion.addEventListener) {
+      this.prefersReducedMotion.addEventListener('change', this.onMotionPrefChange);
+    }
 
     this.enemies = new EnemyManager(this.scene, this.world, this.fx, this.audio, this.player, {
       onKill: (enemy, info) => this.onEnemyKilled(enemy, info),
@@ -499,7 +511,7 @@ export class Game {
         this.ngProgress = {};
         this.ngPlus = false;
         saveNgPlus(false);
-        this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [] };
+        this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [], tierBest: {} };
         this.daily = emptyDaily();
         this.rush.newMedals = [];
         this.enemies.setNgPlus(false);
@@ -544,10 +556,34 @@ export class Game {
     (window as unknown as { __bfGame?: Game }).__bfGame = this;
   }
 
-  // Menu de sélection : 4 chapitres, 10 niveaux par chapitre, choix du bras de départ.
+  // Classement local par palier : les 3 meilleurs runs de chaque palier atteint (du plus haut au plus bas).
+  private rushTierBoardHtml(): string {
+    const keys = tierBoardKeys(this.rushBest.tierBest);
+    if (keys.length === 0) return '';
+    return `<div class="rush-tier-board">
+          <span class="rush-board-title">CLASSEMENT PAR PALIER — MEILLEURS RUNS</span>
+          ${keys
+            .map((k) =>
+              (this.rushBest.tierBest[k] ?? [])
+                .map(
+                  (r, i) =>
+                    `<div class="rush-board-row${i === 0 ? ' rt-first' : ''}"><span class="rb-rank">${i === 0 ? `PALIER ${k}` : `#${i + 1}`}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}</span></div>`,
+                )
+                .join(''),
+            )
+            .join('')}
+        </div>`;
+  }
+
+  // Menu de sélection : 5 chapitres (le 5e, post-game, se débloque après 40 niveaux), 10 niveaux par chapitre, choix du bras de départ.
   private renderReady(): void {
-    const ch = CHAPTERS[this.readyChapter] ?? CHAPTERS[0]!;
+    // Chapitre 5 verrouillé tant que les 40 niveaux de base ne sont pas terminés : on retombe sur le Prélude.
+    const baseCleared = this.baseCleared();
+    const requested = this.readyChapter === PANTHEON_CHAPTER && !baseCleared ? 0 : this.readyChapter;
+    const ch = CHAPTERS[requested] ?? CHAPTERS[0]!;
     const levels = LEVELS.filter((l) => l.chapter === ch.id);
+    const baseDone = LEVELS.filter((l) => l.chapter < PANTHEON_CHAPTER && this.progress[String(l.index)]).length;
+    const ch5Done = LEVELS.filter((l) => l.chapter === PANTHEON_CHAPTER && this.progress[String(l.index)]).length;
     const moveKeys = movementKeyLabel(this.settings.bindings, this.settings.layout);
     // En Nouveau Jeu +, le menu affiche les records NG+ (les records normaux restent dans les infobulles).
     const ngOn = this.ngActive();
@@ -557,7 +593,7 @@ export class Game {
     const secretsFound = this.secretsFound();
     const secretTotal = this.secretLevelCount();
     const allSecrets = this.goldenHunter();
-    const ngUnlocked = clearedTotal >= LEVEL_COUNT;
+    const ngUnlocked = baseCleared;
     const ngDone = this.ngClearedCount();
     const ngMaster = ngDone >= LEVEL_COUNT;
     const ngTitle = this.ngTitleFor(ngDone);
@@ -573,15 +609,19 @@ export class Game {
         <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
         <h2>BLOOD IS FUEL</h2>
         ${allSecrets ? `<div class="gold-badge"><span>★</span> CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR TROUVÉS <span>★</span></div>` : ''}
-        ${ngOn ? `<div class="ng-badge${ngMaster ? ' master' : ''}">◆ NOUVEAU JEU + — ${ngMaster ? 'MAÎTRE DE L’ABÎME +' : ngTitle || 'TITRE À CONQUÉRIR'} · RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE</div>` : ''}
+        ${ngOn ? `<div class="ng-badge${ngMaster ? ' master' : ''}">◆ NOUVEAU JEU + — ${ngTitle || 'TITRE À CONQUÉRIR'} · RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE</div>` : ''}
         ${ngUnlocked && ngTitle && !ngOn ? `<div class="ng-badge"><span>◆</span> TITRE NOUVEAU JEU + : ${ngTitle}</div>` : ''}
+        ${baseCleared && ch5Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge"><span>◆</span> CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON · ${ch5Done}/${LEVELS_PER_CHAPTER} NIVEAUX POST-GAME</div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         <div class="menu-tabs ready-chapters">
-          ${CHAPTERS.map(
-            (c) =>
-              `<button class="menu-tab${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${chapterDone(c.id)}/${LEVELS_PER_CHAPTER}</span></button>`,
-          ).join('')}
+          ${CHAPTERS.map((c) => {
+            if (c.id === PANTHEON_CHAPTER && !baseCleared) {
+              return `<button class="menu-tab ch5 locked" disabled aria-disabled="true" title="Termine les 40 niveaux pour débloquer Le Panthéon.">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">🔒</span></button>`;
+            }
+            return `<button class="menu-tab${c.id === PANTHEON_CHAPTER ? ' ch5' : ''}${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${chapterDone(c.id)}/${LEVELS_PER_CHAPTER}</span></button>`;
+          }).join('')}
         </div>
+        ${!baseCleared ? `<p class="ch5-lock">CHAPITRE 5 — LE PANTHÉON : débloqué après les 40 niveaux (${baseDone}/${BASE_LEVEL_COUNT} terminés).</p>` : ''}
         <div class="level-grid">
           ${levels
             .map((l) => {
@@ -613,7 +653,7 @@ export class Game {
         <div class="rush-medals" aria-label="Médailles du Boss Rush">
           ${RUSH_MEDALS.map((m) => {
             const on = this.rushBest.medals.includes(m.id);
-            return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille gagnée' : `Atteins le palier ${m.tier} dans le Boss Rush`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+            return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille gagnée' : `Atteins le palier ${m.tier} dans le Boss Rush${m.tier <= DAILY_BOSS_COUNT + 1 ? ' ou le défi du jour' : ''}`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
           }).join('')}
         </div>
         ${
@@ -628,7 +668,8 @@ export class Game {
             .join('')}
         </div>`
             : ''
-        }`
+        }
+        ${this.rushTierBoardHtml()}`
             : ''
         }
         <div class="arm-pick daily-pick">
@@ -669,9 +710,10 @@ export class Game {
         <p class="menu-note" style="max-width:640px;line-height:1.9">
           Chaque niveau a son énigme : tire sur les interrupteurs pour ouvrir la porte scellée — un boss garde le portail. Tue-le pour allumer le portail, puis entre dedans.<br>
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
-          Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les 37 crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
+          Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les ${secretTotal} crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
-          Les 40 niveaux terminés débloquent le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titre de l’Abîme + et records NG+ séparés) et le <b style="color:#ffb060">BOSS RUSH</b> : un enchaînement sans fin de boss avec paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> (palier 2 à 10) et <b style="color:#ffb060">classement local</b>. Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour et série de jours consécutifs. L’arme et le bras se changent à tout moment (1-5, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
+          Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin.<br>
+          Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et les mêmes <b style="color:#ffb060">médailles</b> à gagner (un boss vaincu = un palier). L’arme et le bras se changent à tout moment (1-5, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -695,7 +737,7 @@ export class Game {
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-ng]').forEach((el) => {
       el.addEventListener('click', () => {
-        if (!this.allCleared()) return;
+        if (!this.baseCleared()) return;
         this.ngPlus = !this.ngPlus;
         saveNgPlus(this.ngPlus);
         this.enemies.setNgPlus(this.ngActive());
@@ -1003,6 +1045,14 @@ export class Game {
     this.camera.fov = next.fov;
     this.camera.updateProjectionMatrix();
     this.fovCurrent = next.fov;
+    this.applyMotionPref();
+  }
+
+  // Mouvements réduits : réglage du joueur ou préférence système (les deux se cumulent).
+  private applyMotionPref(): void {
+    const reduce = this.settings.reducedMotion || this.prefersReducedMotion.matches;
+    this.player.motionReduced = reduce;
+    this.container.classList.toggle('reduced-motion', reduce);
   }
 
   private resize(): void {
@@ -1061,7 +1111,7 @@ export class Game {
     this.audio.play('pickup', { volume: 1 });
   }
 
-  // 37/37 : tous les crânes d'or sont réunis (récompense « CHASSEUR D'OR » : toast, menu, écran de fin).
+  // Tous les crânes d'or du jeu sont réunis (récompense « CHASSEUR D'OR » : toast, menu, écran de fin).
   private goldenHunter(extra = 0): boolean {
     return this.secretsFound() + extra >= this.secretLevelCount();
   }
@@ -1132,14 +1182,14 @@ export class Game {
     this.style.add(25);
   }
 
-  // Les 40 niveaux sont terminés : le Nouveau Jeu + est débloqué.
-  private allCleared(): boolean {
-    return LEVELS.every((l) => Boolean(this.progress[String(l.index)]));
+  // Les 40 niveaux de base (chapitres 1 à 4) sont terminés : NG+, Boss Rush et chapitre 5 sont débloqués.
+  private baseCleared(): boolean {
+    return LEVELS.every((l) => l.chapter >= PANTHEON_CHAPTER || Boolean(this.progress[String(l.index)]));
   }
 
   // Nouveau Jeu + réellement actif (débloqué et coché) : ennemis et boss renforcés.
   private ngActive(): boolean {
-    return this.ngPlus && this.allCleared();
+    return this.ngPlus && this.baseCleared();
   }
 
   // Records NG+ : niveaux terminés en Nouveau Jeu + et titre associé (palier tous les 10 niveaux).
@@ -1148,7 +1198,8 @@ export class Game {
   }
 
   private ngTitleFor(done: number): string {
-    if (done >= LEVEL_COUNT) return 'MAÎTRE DE L’ABÎME +';
+    if (done >= LEVEL_COUNT) return 'EMPEREUR DE L’ABÎME +';
+    if (done >= BASE_LEVEL_COUNT) return 'MAÎTRE DE L’ABÎME +';
     if (done >= 30) return 'SEIGNEUR DE L’ENFER +';
     if (done >= 20) return 'FLÉAU DU NOUVEAU JEU +';
     if (done >= 10) return 'BRISEUR DE L’ABÎME +';
@@ -1177,9 +1228,9 @@ export class Game {
     this.points += Math.round(base * this.scoreMul());
   }
 
-  // Niveaux avec un secret : le registre du Prélude et les 36 zones procédurales (crâne d'or).
+  // Niveaux avec un secret : le registre du Prélude, la nef du Panthéon et les 45 zones procédurales (crâne d'or).
   private hasSecret(level: number): boolean {
-    return level === 0 || level % LEVELS_PER_CHAPTER !== 0;
+    return level === 0 || level === PANTHEON_CHAPTER * LEVELS_PER_CHAPTER || level % LEVELS_PER_CHAPTER !== 0;
   }
 
   private secretsTotalFor(level: number): number {
@@ -1285,16 +1336,26 @@ export class Game {
     const info = LEVELS[level] ?? LEVELS[0]!;
     const { grade, breakdown } = this.gradeLevel(level, pending.time, pending.deaths, pending.kills, pending.total);
     const secretsBefore = this.secretsFound();
+    const baseBefore = this.baseCleared();
     const ngOn = this.ngActive();
     const ngDoneBefore = this.ngClearedCount();
     // Les records du Nouveau Jeu + vont dans leur propre carte, séparés des records normaux.
     const res = recordProgress(ngOn ? this.ngProgress : this.progress, level, grade, pending.time, pending.secret, ngOn ? saveNgProgress : saveProgress);
     if (ngOn) this.ngProgress = res.map;
     else this.progress = res.map;
-    // 40e niveau terminé en Nouveau Jeu + : titre « MAÎTRE DE L'ABÎME + ».
-    const ngMasterNow = ngOn && ngDoneBefore < LEVEL_COUNT && this.ngClearedCount() >= LEVEL_COUNT;
-    if (ngMasterNow) {
-      this.hud.toast('MAÎTRE DE L’ABÎME + — NOUVEAU JEU + TERMINÉ', 4);
+    // Les 40 niveaux de base terminés (hors NG+) ouvrent le chapitre 5 — Le Panthéon.
+    const ch5JustUnlocked = !baseBefore && this.baseCleared();
+    if (ch5JustUnlocked) {
+      this.hud.toast('CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON', 4);
+      this.audio.play('goldFanfare', { volume: 1, pitch: 1.1 });
+    }
+    // 40e niveau NG+ : « MAÎTRE DE L'ABÎME + » ; 50e niveau NG+ : « EMPEREUR DE L'ABÎME + ».
+    const ngDoneAfter = this.ngClearedCount();
+    if (ngOn && ngDoneBefore < LEVEL_COUNT && ngDoneAfter >= LEVEL_COUNT) {
+      this.hud.toast('EMPEREUR DE L’ABÎME + — NOUVEAU JEU + TERMINÉ', 4);
+      this.audio.play('goldFanfare', { volume: 1, pitch: 0.85 });
+    } else if (ngOn && ngDoneBefore < BASE_LEVEL_COUNT && ngDoneAfter >= BASE_LEVEL_COUNT) {
+      this.hud.toast('MAÎTRE DE L’ABÎME + — 40 NIVEAUX NG+ TERMINÉS', 4);
       this.audio.play('goldFanfare', { volume: 1, pitch: 0.9 });
     }
     this.frenzyTimer = 0;
@@ -1321,7 +1382,7 @@ export class Game {
     const ngTitle = this.ngTitleFor(ngDone);
     const ngNote = ngOn
       ? ngDone >= LEVEL_COUNT
-        ? 'NOUVEAU JEU + TERMINÉ (40/40 — MAÎTRE DE L’ABÎME +)'
+        ? `NOUVEAU JEU + TERMINÉ (${LEVEL_COUNT}/${LEVEL_COUNT} — EMPEREUR DE L’ABÎME +)`
         : `NOUVEAU JEU + — ${ngDone}/${LEVEL_COUNT} NIVEAUX TERMINÉS${ngTitle ? ` · TITRE : ${ngTitle}` : ''}`
       : 'NOUVEAU JEU + DÉBLOQUÉ DANS LE MENU';
     const note = isFinal
@@ -1339,10 +1400,11 @@ export class Game {
           : `MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
     const data: EndData = {
       kicker: isFinal
-        ? `L’ABÎME SCELLÉ — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
+        ? `LE PANTHÉON SCELLÉ — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
         : `${info.code} — ${info.name} TERMINÉ${res.record ? ' · NOUVEAU RECORD' : res.newSecret ? ' · CRÂNE D’OR ENREGISTRÉ' : ''}`,
-      title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE CŒUR DE L’ABÎME S’ÉTEINT.') : 'LE NIVEAU EST À TOI.',
+      title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE PANTHÉON SE TAIT.') : 'LE NIVEAU EST À TOI.',
       final: isFinal,
+      unlock: ch5JustUnlocked ? 'CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON : 10 NIVEAUX POST-GAME' : undefined,
       gold: gold || (isFinal && allSecrets),
       ngPlus: ngOn,
       time: pending.time,
@@ -1732,7 +1794,7 @@ export class Game {
 
   private beginRush(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
-    if (!this.allCleared()) return;
+    if (!this.baseCleared()) return;
     this.startArenaRun('BOSS RUSH — ARÈNE DU PRÉLUDE', 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.');
     this.rush.daily = false;
     this.enemies.setNgPlus(this.ngActive());
@@ -1763,17 +1825,22 @@ export class Game {
     this.spawnRushBoss();
   }
 
-  // Boss du rang `idx` : parcourt les 40 boss du jeu (pas de 7, premier avec 40) ou, en défi du jour,
+  // Boss du rang `idx` : parcourt les 50 boss du jeu (pas de 7, premier avec 50) ou, en défi du jour,
   // les 5 boss tirés pour la date. PV = PV du boss × courbe de palier × courbe d'index × modificateur
   // (courbes partagées avec EnemyManager : linéaires jusqu'au palier 12, puis adoucies).
   private spawnRushBoss(): void {
     const idx = this.rush.index;
     const daily = this.rush.daily;
     if (daily && idx >= DAILY_BOSS_COUNT) return;
-    const tier = 1 + Math.floor(idx / 3);
+    // Palier affiché et pris en compte pour les médailles : un palier toutes les 3 victoires en Boss Rush ;
+    // en défi du jour, un palier par boss (1..5), puis palier 6 (médaille d'or) quand les 5 boss sont vaincus.
+    const tier = daily ? 1 + idx : 1 + Math.floor(idx / 3);
+    // Difficulté des boss : toujours un palier toutes les 3 victoires, défi du jour compris
+    // (les médailles du défi ne changent pas sa difficulté, ouverte à tous).
+    const diffTier = 1 + Math.floor(idx / 3);
     const prevTier = this.rush.tier;
     this.rush.tier = tier;
-    this.enemies.setRushTier(tier, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
+    this.enemies.setRushTier(diffTier, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
     const levelIdx = daily ? (this.dailyPlan.bosses[idx] ?? idx) : (idx * 7) % LEVEL_COUNT;
     const def = bossForLevel(levelIdx);
     const arenaInfo = bossArenaForLevel(0);
@@ -1783,7 +1850,7 @@ export class Game {
     this.bossArenaCenter.copy(arenaInfo.center);
     this.bossGroundY = arenaInfo.groundY;
     this.enemies.clear();
-    const hp = Math.round(def.hp * rushTierMul(tier).hp * rushIndexMul(idx) * this.rushMods.hp);
+    const hp = Math.round(def.hp * rushTierMul(diffTier).hp * rushIndexMul(idx) * this.rushMods.hp);
     const title = `${def.name} — ${def.subtitle}`;
     const enemy = this.enemies.spawn('boss', arenaInfo.spawn.clone(), true, {
       bossKind: def.kind,
@@ -1801,18 +1868,24 @@ export class Game {
     this.objective = `${daily ? 'DÉFI DU JOUR' : 'BOSS'} ${idx + 1}${count} · PALIER ${tier} — ${title} — TUE-LE`;
     this.hud.toast(`${def.name} — BOSS ${idx + 1}${count} · PALIER ${tier}`, 2.6);
     this.hud.pulseBossBar();
-    this.audio.play('bossRoar', { volume: 1, pitch: 0.8 + Math.min(tier, 12) * 0.02 });
+    this.audio.play('bossRoar', { volume: 1, pitch: 0.8 + Math.min(diffTier, 12) * 0.02 });
     if (tier > prevTier) {
-      // Nouveau palier : médaille éventuelle (hors défi du jour), annonce sonore et visuelle dédiée.
-      const medals = daily ? [] : this.grantRushMedals(false);
-      this.audio.play('rushTier', { volume: 0.95 });
-      if (medals.length > 0) this.audio.play('medal', { volume: 0.95 });
-      this.hud.toast(
-        `PALIER ${tier} — ${medals.length > 0 ? `MÉDAILLE ${medals.join(', ')} · ` : ''}${tier >= 5 ? 'ANNEAUX DOUBLE COURONNE · LES BOSS S’ACCÉLÈRENT' : 'LES BOSS S’ACCÉLÈRENT'}`,
-        3,
-      );
-      this.fx.ring(new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY + 0.3, arenaInfo.center.z), 12);
-      this.player.addShake(0.6);
+      // Nouveau palier : médaille éventuelle (Boss Rush comme défi du jour), annonce sonore et visuelle dédiée.
+      const medals = this.grantRushMedals(false, tier);
+      // Défi du jour : pas d'effet de palier de difficulté (inchangé), seulement la médaille éventuelle.
+      if (!daily || medals.length > 0) {
+        this.audio.play('rushTier', { volume: 0.95 });
+        if (medals.length > 0) this.audio.play('medal', { volume: 0.95 });
+        const medalTxt = medals.length > 0 ? `MÉDAILLE ${medals.join(', ')} · ` : '';
+        const detail = daily
+          ? `BOSS ${Math.min(tier, DAILY_BOSS_COUNT)}/${DAILY_BOSS_COUNT}`
+          : tier >= 5
+            ? 'ANNEAUX DOUBLE COURONNE · LES BOSS S’ACCÉLÈRENT'
+            : 'LES BOSS S’ACCÉLÈRENT';
+        this.hud.toast(`PALIER ${tier} — ${medalTxt}${detail}`, 3);
+        this.fx.ring(new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY + 0.3, arenaInfo.center.z), 12);
+        this.player.addShake(0.6);
+      }
     }
   }
 
@@ -1868,12 +1941,12 @@ export class Game {
     if (better) saveRushBest(this.rushBest);
   }
 
-  // Médailles du Boss Rush : décernées dès qu'un palier cap est atteint (une seule fois chacune).
-  // `announce` affiche le toast et le son quand l'appelant ne le fait pas lui-même.
-  private grantRushMedals(announce: boolean): string[] {
+  // Médailles du Boss Rush (et du défi du jour) : décernées dès qu'un palier cap est atteint (une seule fois chacune).
+  // `announce` affiche le toast et le son quand l'appelant ne le fait pas lui-même ; `tier` = palier de médaille.
+  private grantRushMedals(announce: boolean, tier = this.rush.tier): string[] {
     const gained: string[] = [];
     for (const m of RUSH_MEDALS) {
-      if (this.rush.tier >= m.tier && !this.rushBest.medals.includes(m.id)) {
+      if (tier >= m.tier && !this.rushBest.medals.includes(m.id)) {
         this.rushBest.medals.push(m.id);
         this.rush.newMedals.push(m.id);
         gained.push(m.name);
@@ -1936,13 +2009,15 @@ export class Game {
     }
     this.saveRushScore();
     const improved = score > this.rush.startBest && score > 0;
-    // Classement local : le run (s'il a vaincu au moins un boss) rejoint les 5 meilleurs.
+    // Classement local : le run (s'il a vaincu au moins un boss) rejoint le top 5 global et le top 3 de son palier.
     const run: RushRun = { score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed, ng: this.ngActive(), date: Date.now() };
     const rank = rushRunRank(this.rushBest.runs, run);
+    const tierRank = tierRunRank(this.rushBest.tierBest, run);
     const fresh = this.rush.newMedals.slice();
     this.rush.newMedals = [];
     if (this.rush.bosses > 0) {
       this.rushBest.runs = pushRushRun(this.rushBest.runs, run);
+      this.rushBest.tierBest = pushTierRun(this.rushBest.tierBest, run);
       saveRushBest(this.rushBest);
     }
     const best = this.rushBest;
@@ -1952,7 +2027,7 @@ export class Game {
       fresh.length > 0
         ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => RUSH_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}`
         : '';
-    const rankNote = this.rush.bosses > 0 ? ` · RANG LOCAL #${rank}` : '';
+    const rankNote = this.rush.bosses > 0 ? ` · RANG LOCAL #${rank} (GÉNÉRAL) · #${tierRank} (PALIER ${this.rush.tier})` : '';
     const note = improved
       ? `NOUVEAU RECORD ENREGISTRÉ : ${score} POINTS · ${this.rush.bosses} BOSS · PALIER ${this.rush.tier}${rankNote}${medalNote}${ngTag}.`
       : best.score > 0
@@ -1983,7 +2058,7 @@ export class Game {
         { label: 'PALIER ATTEINT', value: `${this.rush.tier}` },
         { label: 'TEMPS', value: fmtTime(this.elapsed) },
         { label: 'RECORD', value: `${best.score}` },
-        { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} · ${best.runs.length} RUN${best.runs.length > 1 ? 'S' : ''}` : '—' },
+        { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} GÉNÉRAL · #${tierRank} PALIER` : '—' },
       ],
       note,
       next: false,
@@ -2003,6 +2078,13 @@ export class Game {
     const today = dailyBestFor(this.daily, key);
     const improved = score > today.score && score > 0;
     const completed = this.rush.bosses >= DAILY_BOSS_COUNT;
+    // Défi du jour terminé (5/5) : palier 6 atteint, donc médaille d'or (et les paliers précédents au passage).
+    if (completed) {
+      this.rush.tier = Math.max(this.rush.tier, DAILY_BOSS_COUNT + 1);
+      this.grantRushMedals(false);
+    }
+    const fresh = this.rush.newMedals.slice();
+    this.rush.newMedals = [];
     if (this.rush.bosses > 0) {
       // Série : premier jour compté, lendemain d'un jour compté (+1), ou déjà compté aujourd'hui (inchangée).
       if (this.daily.lastDate !== key) {
@@ -2020,13 +2102,15 @@ export class Game {
     const streak = dailyStreakFor(this.daily, key);
     const streakTxt = `${streak} JOUR${streak > 1 ? 'S' : ''}`;
     this.audio.play(improved || completed ? 'goldFanfare' : 'pickup', { volume: 1 });
+    if (fresh.length > 0) this.audio.play('medal', { volume: 0.95 });
+    const streakLine = `SÉRIE ${streakTxt}${fresh.length > 0 ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => RUSH_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}` : ''}`;
     const note = improved
-      ? `NOUVEAU RECORD DU JOUR : ${score} POINTS · ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS · SÉRIE ${streakTxt} · UN AUTRE DÉFI T’ATTEND DEMAIN.`
+      ? `NOUVEAU RECORD DU JOUR : ${score} POINTS · ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS · ${streakLine} · UN AUTRE DÉFI T’ATTEND DEMAIN.`
       : this.daily.todayScore > 0
-        ? `MEILLEUR DU JOUR : ${this.daily.todayScore} POINTS · ${this.daily.todayBosses}/${DAILY_BOSS_COUNT} BOSS · SÉRIE ${streakTxt} · REJOUE POUR AMÉLIORER TON SCORE DU JOUR.`
+        ? `MEILLEUR DU JOUR : ${this.daily.todayScore} POINTS · ${this.daily.todayBosses}/${DAILY_BOSS_COUNT} BOSS · ${streakLine} · REJOUE POUR AMÉLIORER TON SCORE DU JOUR.`
         : `AUCUN SCORE ENREGISTRÉ AUJOURD’HUI — VAINCS AU MOINS UN BOSS POUR OUVRIR TON MEILLEUR DU JOUR.`;
     const data: EndData = {
-      kicker: `DÉFI DU JOUR N°${this.dailyPlan.number} — ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}`,
+      kicker: `DÉFI DU JOUR N°${this.dailyPlan.number} — ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}${this.rush.bosses > 0 ? ` · PALIER ${this.rush.tier}` : ''}`,
       title: completed ? 'DÉFI DU JOUR TERMINÉ.' : improved ? 'NOUVEAU RECORD DU JOUR.' : 'DÉFI DU JOUR.',
       daily: true,
       time: this.elapsed,
@@ -2041,9 +2125,11 @@ export class Game {
       perfect: false,
       breakdown: [],
       calcNote: RUSH_GRADE_NOTE,
+      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: this.rushBest.medals.includes(m.id), fresh: fresh.includes(m.id) })),
       stats: [
         { label: 'SCORE', value: `${score}` },
         { label: 'BOSS VAINCUS', value: `${this.rush.bosses} / ${DAILY_BOSS_COUNT}` },
+        { label: 'PALIER ATTEINT', value: `${this.rush.tier}` },
         { label: 'TEMPS', value: fmtTime(this.elapsed) },
         { label: 'MEILLEUR DU JOUR', value: this.daily.todayScore > 0 ? `${this.daily.todayScore}` : 'AUCUN' },
         { label: 'SÉRIE', value: streakTxt },
@@ -2636,6 +2722,9 @@ export class Game {
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('blur', this.onWindowBlur);
     window.removeEventListener('keydown', this.onKey);
+    if (this.prefersReducedMotion.removeEventListener) {
+      this.prefersReducedMotion.removeEventListener('change', this.onMotionPrefChange);
+    }
     this.observer?.disconnect();
     this.observer = null;
     this.input.dispose();

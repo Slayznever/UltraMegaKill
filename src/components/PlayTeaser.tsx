@@ -15,15 +15,17 @@ export function PlayTeaser() {
           <span>EST EN LIGNE.</span>
         </h1>
         <p>
-          Un FPS complet : la mine, neuf types d'ennemis dont des élites, quarante boss à deux phases avec un dernier
-          souffle enragé et un motif spécial par archétype, quarante niveaux répartis en quatre chapitres aux salles
-          variées et trente-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
-          niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double couronne,
-          score ×1,25, titre à conquérir et records NG+ séparés) et le Boss Rush : un enchaînement sans fin de boss avec
-          paliers de difficulté, score enregistré, médailles par palier et classement local. Le Défi du jour est ouvert à
-          tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour et série de
-          jours consécutifs. L'arme et le bras se changent à tout moment, Boss Rush compris. Le sang est le carburant. Le
-          module s'ouvre dans un nouvel écran du site.
+          Un FPS complet : la mine, neuf types d'ennemis dont des élites, cinquante boss à deux phases avec un dernier
+          souffle enragé et un motif spécial par archétype, cinquante niveaux répartis en cinq chapitres aux salles
+          variées et quarante-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
+          premiers niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double
+          couronne, score ×1,25, titres à conquérir et records NG+ séparés), le Boss Rush (paliers de difficulté, score
+          enregistré, médailles par palier, classement local : top 5 global et top 3 par palier) et le chapitre 5
+          post-game, Le Panthéon : dix niveaux et dix boss dans une cathédrale d'ivoire et d'or, jusqu'à Gabriel, l'Ange
+          au sommet, avec ses secrets et son écran de fin. Le Défi du jour est ouvert à tous : cinq boss imposés et un
+          modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et les mêmes
+          médailles à gagner. L'arme et le bras se changent à tout moment, Boss Rush et Défi du jour compris. Le sang est
+          le carburant. Le module s'ouvre dans un nouvel écran du site.
         </p>
         <div className="play-teaser__status" role="status">
           <span aria-hidden="true" />

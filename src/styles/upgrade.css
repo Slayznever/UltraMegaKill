@@ -2964,6 +2964,16 @@ kbd {
   background: linear-gradient(180deg, rgba(180, 108, 255, 0.08), rgba(18, 15, 13, 0.4) 42%);
 }
 
+/* Chapitre 5 — Le Panthéon (post-game) : même encart, liseré d'or. */
+.sim-abyss--gold {
+  margin-top: clamp(16px, 2vw, 24px);
+  border-color: rgba(255, 224, 138, 0.4);
+  background: linear-gradient(180deg, rgba(255, 216, 112, 0.09), rgba(18, 15, 13, 0.4) 42%);
+}
+.sim-abyss--gold .sim-abyss__code {
+  color: #ffe08a;
+}
+
 .sim-abyss__head p {
   max-width: 78ch;
   margin-bottom: 12px;

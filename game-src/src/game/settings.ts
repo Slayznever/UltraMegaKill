@@ -29,6 +29,8 @@ export interface Settings {
   invertY: boolean;
   layout: Layout;
   showFps: boolean;
+  /** Mouvements réduits : coupe les secousses caméra et les animations d'interface (suit aussi le réglage système). */
+  reducedMotion: boolean;
   bindings: Record<ActionName, string>;
 }
 
@@ -68,6 +70,7 @@ export function defaultSettings(layout: Layout = 'qwerty'): Settings {
     invertY: false,
     layout,
     showFps: false,
+    reducedMotion: false,
     bindings: { ...DEFAULT_BINDINGS },
   };
 }
@@ -117,6 +120,7 @@ export function normalizeSettings(raw: unknown): Settings {
     invertY: src.invertY === true,
     layout: legacyAzerty ? 'qwerty' : layout,
     showFps: src.showFps === true,
+    reducedMotion: src.reducedMotion === true,
     bindings,
   };
 }
@@ -169,8 +173,10 @@ export const RUSH_MEDALS: RushMedalDef[] = [
   { id: 'legend', name: 'LÉGENDE', tier: 10 },
 ];
 
-/** Nombre de runs gardés dans le classement local. */
+/** Nombre de runs gardés dans le classement local global. */
 export const RUSH_RUNS_MAX = 5;
+/** Nombre de runs gardés par palier dans le classement local par palier. */
+export const RUSH_TIER_RUNS_MAX = 3;
 
 export interface RushBest {
   score: number;
@@ -181,10 +187,16 @@ export interface RushBest {
   medals: string[];
   /** Classement local : les meilleurs runs, du meilleur au moins bon. */
   runs: RushRun[];
+  /** Classement local par palier : pour chaque palier atteint (clé = numéro), ses 3 meilleurs runs. */
+  tierBest: Record<string, RushRun[]>;
 }
 
 function emptyRush(): RushBest {
-  return { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [] };
+  return { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [], tierBest: {} };
+}
+
+function tierKey(tier: number): string {
+  return String(Math.max(1, Math.floor(tier)));
 }
 
 // Ordre du classement local : score décroissant, puis temps croissant, puis boss vaincus.
@@ -200,6 +212,25 @@ export function pushRushRun(runs: RushRun[], run: RushRun): RushRun[] {
 // Rang local (1 = premier) qu'occuperait un run dans le classement, sans le modifier.
 export function rushRunRank(runs: RushRun[], run: RushRun): number {
   return [...runs, run].sort(compareRuns).indexOf(run) + 1;
+}
+
+// Ajoute un run au classement local de son palier (3 runs maximum par palier).
+export function pushTierRun(tierBest: Record<string, RushRun[]>, run: RushRun): Record<string, RushRun[]> {
+  const key = tierKey(run.tier);
+  return { ...tierBest, [key]: [...(tierBest[key] ?? []), run].sort(compareRuns).slice(0, RUSH_TIER_RUNS_MAX) };
+}
+
+// Rang local (1 = premier) qu'occuperait un run dans le classement de son palier, sans le modifier.
+export function tierRunRank(tierBest: Record<string, RushRun[]>, run: RushRun): number {
+  const key = tierKey(run.tier);
+  return [...(tierBest[key] ?? []), run].sort(compareRuns).indexOf(run) + 1;
+}
+
+// Paliers présents dans le classement par palier, du plus haut au plus bas.
+export function tierBoardKeys(tierBest: Record<string, RushRun[]>): string[] {
+  return Object.keys(tierBest)
+    .filter((k) => (tierBest[k]?.length ?? 0) > 0)
+    .sort((a, b) => Number(b) - Number(a));
 }
 
 // Lecture défensive d'une carte de records (normale ou Nouveau Jeu +).
@@ -271,7 +302,20 @@ export function loadRushBest(): RushBest {
       }
     }
     runs.sort(compareRuns);
-    return { score: num(p.score), bosses: num(p.bosses), tier: num(p.tier), time: time(p.time), medals, runs: runs.slice(0, RUSH_RUNS_MAX) };
+    // Classement par palier : relu tel quel s'il existe, sinon reconstruit depuis les runs déjà gardés.
+    let tierBest: Record<string, RushRun[]> = {};
+    if (p.tierBest && typeof p.tierBest === 'object' && !Array.isArray(p.tierBest)) {
+      for (const [k, list] of Object.entries(p.tierBest as Record<string, unknown>)) {
+        if (!/^\d+$/.test(k) || !Array.isArray(list)) continue;
+        for (const r of list as Partial<RushRun>[]) {
+          if (!r || typeof r !== 'object') continue;
+          tierBest = pushTierRun(tierBest, { score: num(r.score), bosses: num(r.bosses), tier: Number(k), time: time(r.time), ng: r.ng === true, date: num(r.date) });
+        }
+      }
+    } else {
+      for (const r of runs) tierBest = pushTierRun(tierBest, r);
+    }
+    return { score: num(p.score), bosses: num(p.bosses), tier: num(p.tier), time: time(p.time), medals, runs: runs.slice(0, RUSH_RUNS_MAX), tierBest };
   } catch {
     return emptyRush();
   }
@@ -328,7 +372,7 @@ export function saveDaily(daily: DailyState): void {
   }
 }
 
-// Nouveau Jeu + : débloqué quand les 40 niveaux sont terminés, gardé d'une session à l'autre.
+// Nouveau Jeu + : débloqué quand les 40 niveaux de base sont terminés, gardé d'une session à l'autre.
 export function loadNgPlus(): boolean {
   try {
     return localStorage.getItem(NGPLUS_KEY) === '1';

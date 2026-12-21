@@ -194,12 +194,16 @@ export class Player {
     this.bobAmount = Math.min(1.5, this.bobAmount + 0.1);
   }
 
+  /** Mouvements réduits : aucune secousse caméra (réglage du joueur ou préférence système). */
+  motionReduced = false;
+
   addShake(amount: number): void {
+    if (this.motionReduced) return;
     this.shakeTrauma = Math.min(1, this.shakeTrauma + amount);
   }
 
   shakeOffset(out: THREE.Vector3): THREE.Vector3 {
-    const t = this.shakeTrauma * this.shakeTrauma * (this.settings.shake / 100);
+    const t = this.motionReduced ? 0 : this.shakeTrauma * this.shakeTrauma * (this.settings.shake / 100);
     const time = performance.now() / 1000;
     out.set(
       Math.sin(time * 47.3) * 0.09 * t,

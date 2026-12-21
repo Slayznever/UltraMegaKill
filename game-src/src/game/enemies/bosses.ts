@@ -477,11 +477,38 @@ const ABYSS_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
   { kind: 'crucible', name: 'LA FORGE NOIRE', subtitle: 'LE MÉTAL HURLE' },
 ];
 
-// Boss d'un niveau (0..39) : archétype, nom propre au niveau et PV ajustés.
+// Chapitre 5 — Le Panthéon (niveaux 40..49, post-game) : dix boss nommés, du chœur
+// d'archanges jusqu'à Gabriel au sommet. Le dernier niveau reprend l'archétype historique.
+const PANTHEON_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
+  { kind: 'choir', name: 'L’ARCHANGE DÉCHU', subtitle: 'IL A VU LA LUMIÈRE' },
+  { kind: 'warden', name: 'LE PORTIER DU CIEL', subtitle: 'SA CLEF EST UNE MASSUE' },
+  { kind: 'miser', name: 'LE TRÉSORIER CÉLESTE', subtitle: 'IL COMPTE LES ÉLUS' },
+  { kind: 'hive', name: 'LA REINE DES ANGES', subtitle: 'ELLE POND DES HALOS' },
+  { kind: 'wyrm', name: 'LE SERPENT DE LUMIÈRE', subtitle: 'IL RAMPE SUR L’IVOIRE' },
+  { kind: 'crucible', name: 'L’ENCENSOIR', subtitle: 'IL BRÛLE L’ENCENS ET LES OS' },
+  { kind: 'choir', name: 'LE CHŒUR DES ÉLUS', subtitle: 'ILS CHANTENT TON NOM' },
+  { kind: 'warden', name: 'LE GARDIEN DU TRÔNE', subtitle: 'IL NE PLIE JAMAIS' },
+  { kind: 'wyrm', name: 'L’AIGLE DE FEU BLANC', subtitle: 'SES AILES COUPENT LE CIEL' },
+  { kind: 'boss', name: 'GABRIEL', subtitle: 'L’ANGE AU SOMMET' },
+];
+
+// Boss d'un niveau (0..49) : archétype, nom propre au niveau et PV ajustés.
 export function bossForLevel(level: number): BossDef {
   if (level <= 0) return BOSS_DEFS.boss;
   const ch = Math.floor(level / 10);
   const slot = level % 10;
+  if (ch >= 4) {
+    const entry = PANTHEON_BOSSES[slot % PANTHEON_BOSSES.length]!;
+    const base = BOSS_DEFS[entry.kind];
+    const mul = 1.3 + slot * 0.05;
+    return {
+      ...base,
+      kind: entry.kind,
+      name: entry.name,
+      subtitle: entry.subtitle,
+      hp: Math.round(base.hp * mul),
+    };
+  }
   if (ch >= 3) {
     const entry = ABYSS_BOSSES[slot % ABYSS_BOSSES.length]!;
     const base = BOSS_DEFS[entry.kind];

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import {
   abyssLevels,
+  pantheonLevels,
   simAdds,
   simBorrows,
   simCanon,
@@ -70,8 +71,8 @@ export function SimulatorSection() {
       </ol>
 
       <h3 className="subhead">
-        <span>QUATRE CHAPITRES, QUARANTE NIVEAUX</span>
-        <span className="subhead__note">1-01 → 4-10</span>
+        <span>CINQ CHAPITRES, CINQUANTE NIVEAUX</span>
+        <span className="subhead__note">1-01 → 5-10</span>
       </h3>
       <div className="sim-chapters">
         {simChapters.map((chapter) => (
@@ -132,6 +133,28 @@ export function SimulatorSection() {
         </div>
         <ol className="sim-abyss__list">
           {abyssLevels.map((level) => (
+            <li key={level.code}>
+              <span className="sim-abyss__code">{level.code}</span>
+              <span className="sim-abyss__name">{level.name}</span>
+              <span className="sim-abyss__boss">{level.boss}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="sim-abyss sim-abyss--gold">
+        <div className="sim-abyss__head">
+          <h3 className="subhead">
+            <span>LE PANTHÉON : DIX NIVEAUX, DIX BOSS</span>
+            <span className="subhead__note">CHAPITRE 5 · POST-GAME</span>
+          </h3>
+          <p>
+            Débloqué après les quarante niveaux, le chapitre 5 emprunte à l&apos;Orgueil son titre seulement : une
+            cathédrale d&apos;ivoire et d&apos;or, ses propres niveaux, ses propres boss et son propre écran de fin.
+          </p>
+        </div>
+        <ol className="sim-abyss__list">
+          {pantheonLevels.map((level) => (
             <li key={level.code}>
               <span className="sim-abyss__code">{level.code}</span>
               <span className="sim-abyss__name">{level.name}</span>

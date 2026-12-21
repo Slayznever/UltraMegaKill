@@ -135,12 +135,18 @@ export const ARENA_CENTER = new THREE.Vector3(0, 0, -80);
 export const BOSS_CENTER = new THREE.Vector3(0, -40, -124);
 export const START_POS = new THREE.Vector3(0, 0, 14);
 export const LEVELS_PER_CHAPTER = 10;
+/** Chapitres de la campagne principale (1 à 4, niveaux 1..40) : ils débloquent NG+, Rush et le chapitre 5. */
+const BASE_CHAPTER_COUNT = 4;
+export const BASE_LEVEL_COUNT = BASE_CHAPTER_COUNT * LEVELS_PER_CHAPTER;
+/** Chapitre post-game (indice 4, niveaux 41..50), débloqué après les 40 niveaux de base. */
+export const PANTHEON_CHAPTER = 4;
 
 export const CHAPTERS: ChapterInfo[] = [
   { id: 0, name: 'PRÉLUDE', subtitle: 'THE MOUTH OF HELL', color: 0xff5a3a },
   { id: 1, name: 'LE COFFRE', subtitle: 'GREED / THE VAULT', color: 0x5ac8ff },
   { id: 2, name: 'LA FOURNAISE', subtitle: 'HERESY / THE FURNACE', color: 0xff9a40 },
   { id: 3, name: 'L’ABÎME', subtitle: 'TREACHERY / THE ABYSS', color: 0xb46cff },
+  { id: 4, name: 'LE PANTHÉON', subtitle: 'PRIDE / THE PANTHEON', color: 0xffe08a },
 ];
 
 // [nom affiché, sous-titre] — 10 niveaux par chapitre, le premier est la zone historique.
@@ -193,6 +199,18 @@ const CHAPTER_LEVEL_NAMES: [string, string][][] = [
     ['LA DERNIÈRE PORTE', 'THE LAST DOOR'],
     ['LE CŒUR DE L’ABÎME', 'HEART OF THE ABYSS'],
   ],
+  [
+    ['LE PANTHÉON', 'PRIDE / THE PANTHEON'],
+    ['LES COLONNES', 'THE COLONNADE'],
+    ['LE CHŒUR DE MARBRE', 'MARBLE CHOIR'],
+    ['LA NEF BLANCHE', 'THE WHITE NAVE'],
+    ['LES GRANDES ORGUES', 'THE GREAT ORGAN'],
+    ['LA COURONNE', 'THE CROWN'],
+    ['LE TRÔNE VIDE', 'THE EMPTY THRONE'],
+    ['LES MARCHES D’OR', 'THE GOLDEN STEPS'],
+    ['LE SANCTUAIRE', 'THE SANCTUARY'],
+    ['L’ŒIL DE DIEU', 'THE EYE OF GOD'],
+  ],
 ];
 
 const SEAL_COLORS: [number, number, number][] = [
@@ -200,6 +218,7 @@ const SEAL_COLORS: [number, number, number][] = [
   [0x40a0ff, 0xffd040, 0xff3020],
   [0x40a0ff, 0xff3020, 0xffd040],
   [0xb060ff, 0x40ffd0, 0xff40a0],
+  [0xff9ad0, 0x40ffd0, 0xffd040],
 ];
 const SEAL_NAMES: Record<number, string> = {
   0xff3020: 'ROUGE',
@@ -208,15 +227,18 @@ const SEAL_NAMES: Record<number, string> = {
   0xb060ff: 'VIOLET',
   0x40ffd0: 'TURQUOISE',
   0xff40a0: 'MAGENTA',
+  0xff9ad0: 'ROSE',
 };
-const HANDCRAFTED_X = [0, 80, 160, 2880];
-const HANDCRAFTED_Z = [14, 14, 14, 14];
+// Zones historiques : les quatre premiers chapitres, puis le Panthéon (chapitre 5, post-game).
+const HANDCRAFTED_X = [0, 80, 160, 2880, 3600];
+const HANDCRAFTED_Z = [14, 14, 14, 14, 14];
 // Objectif des zones historiques (le niveau 0 et le Coffre ont un cas particulier).
 const HANDCRAFTED_OBJECTIVES: (string | null)[] = [
   null,
   null,
   'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.',
   'ACTIVE LES SCEAUX DANS L’ORDRE : MAGENTA → VIOLET → TURQUOISE.',
+  'ACTIVE LES SCEAUX DANS L’ORDRE : JAUNE → ROSE → TURQUOISE.',
 ];
 
 export interface ProceduralParams {
@@ -248,7 +270,8 @@ export function proceduralParams(level: number): ProceduralParams {
     ];
     order = variants[Math.floor(rng() * variants.length)]!;
   }
-  const x = 240 + (chapter * (LEVELS_PER_CHAPTER - 1) + (slot - 1)) * 72;
+  // Le Panthéon (chapitre 5) commence après sa zone historique (x = 3600) : décalage dédié.
+  const x = 240 + (chapter * (LEVELS_PER_CHAPTER - 1) + (slot - 1)) * 72 + (chapter >= PANTHEON_CHAPTER ? 1056 : 0);
   return { x, w, len, h, seed, order, colors };
 }
 
@@ -437,6 +460,16 @@ export function bossArenaForLevel(level: number): BossArenaInfo {
       groundY: 0,
     };
   }
+  if (level === 40) {
+    // Arène du Panthéon : nef dorée de 30 m sur 30, sous le trône.
+    const ax = HANDCRAFTED_X[4]!;
+    return {
+      arena: { kind: 'rect', minX: ax - 15.2, maxX: ax + 15.2, minZ: -29.4, maxZ: -3.6 },
+      spawn: new THREE.Vector3(ax, 0, -16),
+      center: new THREE.Vector3(ax, 0, -15),
+      groundY: 0,
+    };
+  }
   const p = proceduralParams(level);
   return {
     arena: { kind: 'rect', minX: p.x - p.w + 3.6, maxX: p.x + p.w - 3.6, minZ: -p.len + 2.6, maxZ: -3.4 },
@@ -483,6 +516,13 @@ const CHAPTER_POOLS: EnemyType[][][] = [
     ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism'],
     ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism'],
   ],
+  [
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism'],
+  ],
 ];
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -497,8 +537,8 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const blocked = (ex: number, ez: number): boolean => inLayoutBlocks(blocks, ex, ez, 0.9);
   const stage = clamp(Math.floor((n - 1) / 2), 0, 4);
   const pool = CHAPTER_POOLS[ch]?.[stage] ?? CHAPTER_POOLS[0]![0]!;
-  // L'Abîme ajoute deux ennemis par salle : le dernier chapitre est le plus dense.
-  const count = 4 + Math.min(5, Math.floor(n * 0.65)) + (ch === 3 ? 2 : 0);
+  // L'Abîme ajoute deux ennemis par salle, le Panthéon trois : les derniers chapitres sont les plus denses.
+  const count = 4 + Math.min(5, Math.floor(n * 0.65)) + (ch === 3 ? 2 : ch === PANTHEON_CHAPTER ? 3 : 0);
   const list: LevelSpawn[] = [];
   for (let i = 0; i < count; i++) {
     const type = pool[Math.floor(rng() * pool.length)]!;
@@ -525,8 +565,8 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     }
     const first = order[0]!;
     list[first]!.elite = true;
-    if (ch === 3 && list.length > 1) {
-      // Deuxième élite de l'Abîme : la plus éloignée possible de la première, jamais les deux au même endroit.
+    if (ch >= 3 && list.length > 1) {
+      // Deuxième élite (Abîme et Panthéon) : la plus éloignée possible de la première, jamais les deux au même endroit.
       let far = -1;
       let best = -1;
       for (let i = 0; i < list.length; i++) {
@@ -1487,6 +1527,7 @@ export class Level {
     this.buildVault();
     this.buildFurnace();
     this.buildAbyss();
+    this.buildPantheon();
     for (const info of LEVELS) {
       if (info.index % LEVELS_PER_CHAPTER === 0) continue;
       this.buildProceduralZone(info);
@@ -1534,15 +1575,26 @@ export class Level {
                 portal: 0xffd040,
                 sign: 0xff8a50,
               }
-            : {
-                wall: 'abyss' as SurfaceKind,
-                hall: 'abyss' as SurfaceKind,
-                chamber: 'tile' as SurfaceKind,
-                panel: 0xb46cff,
-                panel2: 0x45f0d0,
-                portal: 0xc878ff,
-                sign: 0xcf9bff,
-              };
+            : ch === 3
+              ? {
+                  wall: 'abyss' as SurfaceKind,
+                  hall: 'abyss' as SurfaceKind,
+                  chamber: 'tile' as SurfaceKind,
+                  panel: 0xb46cff,
+                  panel2: 0x45f0d0,
+                  portal: 0xc878ff,
+                  sign: 0xcf9bff,
+                }
+              : {
+                  // Panthéon (chapitre 5) : marbre blanc, or et rose, vitraux au-dessus de la nef.
+                  wall: 'tile' as SurfaceKind,
+                  hall: 'concrete' as SurfaceKind,
+                  chamber: 'tile' as SurfaceKind,
+                  panel: 0xffd870,
+                  panel2: 0xfff2d8,
+                  portal: 0xffe08a,
+                  sign: 0xffe6a8,
+                };
 
     // Sas d'entrée.
     this.floor(x - 4, x + 4, 0, 14, 0, 'steel');
@@ -1617,6 +1669,20 @@ export class Level {
         this.lightBar(mx, mh + 0.34, mz, 1.0, 0.07, 1.0, theme.panel2);
         this.addGlow(mx, mh * 0.7, mz, theme.panel, 4.0, 4.0, 0.22);
         this.floorBand(mx - 1.0, mx + 1.0, mz - 1.0, mz + 1.0, 'hazard');
+      }
+    }
+    // Le Panthéon : deux colonnes d'ivoire à chapiteau d'or de chaque côté de la nef.
+    if (ch === PANTHEON_CHAPTER) {
+      const mh = Math.min(h - 1, 7.2);
+      for (const side of [-1, 1]) {
+        const mx = x + side * (w - 3.4);
+        const mz = -l * 0.66;
+        this.solid(mx, 0, mz, 1.4, mh, 1.4, 'tile');
+        this.solid(mx, 0, mz, 1.8, 0.35, 1.8, 'tile', false);
+        this.solid(mx, mh - 0.3, mz, 1.8, 0.35, 1.8, 'tile', false);
+        this.lightBar(mx, mh + 0.1, mz, 1.2, 0.08, 1.2, 0xffe08a);
+        this.addGlow(mx, mh * 0.62, mz, theme.panel, 4.2, 4.6, 0.24);
+        this.floorBand(mx - 1.05, mx + 1.05, mz - 1.05, mz + 1.05, 'hazard');
       }
     }
 
@@ -1738,8 +1804,8 @@ export class Level {
     blood.position.set(x, 0.02, bloodZ);
     this.group.add(blood);
     this.bloodPlanes.push(blood);
-    // À l'Abîme, le sang soigne davantage : 8 PV au lieu de 5.
-    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: ch === 3 ? 8 : 5 });
+    // À l'Abîme, le sang soigne davantage (8 PV au lieu de 5) ; au Panthéon, 9 PV.
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: ch >= PANTHEON_CHAPTER ? 9 : ch === 3 ? 8 : 5 });
 
     // Deux lumières par zone, activées uniquement quand le niveau est sélectionné.
     const l1 = new THREE.PointLight(theme.panel2, 60, 36, 1.7);
@@ -2330,6 +2396,222 @@ export class Level {
     this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
   }
 
+  // ------------------------------------------------------------ LE PANTHÉON
+  // Chapitre 5 (post-game) : cathédrale d'ivoire et d'or bâtie au-dessus de l'Abîme.
+  // Sas, nef de 30 m (arène du boss), chambre du portail, trois sceaux (jaune, rose, turquoise)
+  // et un crâne d'or sur une plateforme latérale.
+  private buildPantheon(): void {
+    const x = HANDCRAFTED_X[4]!;
+    const GOLD = 0xffd870;
+    const IVORY = 0xfff2d8;
+    const ROSE = 0xff9ad0;
+    const TEAL = 0x40ffd0;
+    // Sas d'entrée : marbre clair et liseré d'or.
+    this.floor(x - 4, x + 4, 0, 17, 0, 'tile');
+    this.ceiling(x - 4, x + 4, 0, 17, 4.6);
+    this.wallX(x - 4, 0, 17, 0, 4.6, 'tile');
+    this.wallX(x + 4, 0, 17, 0, 4.6, 'tile');
+    this.wallZ(17, x - 4, x + 4, 0, 4.6, 'tile');
+    this.wallZ(0, x - 4, x - 2.5, 0, 4.6, 'tile');
+    this.wallZ(0, x + 2.5, x + 4, 0, 4.6, 'tile');
+    this.light(new THREE.Vector3(x, 3.8, 8), IVORY, 24, 16);
+    this.ceilLight(x, 4.5, 13, 0xfff6e0, 2.0, 'x', 1);
+    this.ceilLight(x, 4.5, 6.8, GOLD, 1.9, 'x', 1);
+    this.ceilLight(x, 4.5, 3, ROSE, 1.6, 'x', 0.85);
+    this.ribsAtX(x - 3.85, 2.7, 17, 0, 4.35, 2.6, 'steel');
+    this.ribsAtX(x + 3.85, 2.7, 17, 0, 4.35, 2.6, 'steel');
+    this.solid(x - 3.8, 1.05, 9.5, 0.14, 0.22, 11.5, 'steel', false);
+    this.solid(x + 3.8, 1.05, 9.5, 0.14, 0.22, 11.5, 'steel', false);
+    this.floorBand(x - 4, x + 4, 2.2, 2.65, 'hazard');
+    this.floorBand(x - 2.9, x - 2.62, 3, 16.4, 'hazard');
+    this.floorBand(x + 2.62, x + 2.9, 3, 16.4, 'hazard');
+    this.lightBar(x, 0.036, 9.5, 0.05, 0.02, 11.5, GOLD, 0.42);
+    this.wallSign('LE PANTHÉON', x + 3.86, 3.05, 9.8, 0xffe6a8, 3.0, -Math.PI / 2, 'SECTEUR 05 // ACCÈS');
+    this.addGlow(x, 2.6, 2.4, GOLD, 3.8, 3.8, 0.26);
+
+    // Nef dorée : arène du boss, 30 m sous le trône.
+    this.floor(x - 15, x + 15, -30, 0, 0, 'tile');
+    this.ceiling(x - 15, x + 15, -30, 0, 15, 'concrete');
+    this.wallX(x - 15, -30, 0, 0, 15, 'tile');
+    this.wallX(x + 15, -30, 0, 0, 15, 'tile');
+    this.wallZ(0, x - 15, x - 2.5, 0, 15, 'tile');
+    this.wallZ(0, x + 2.5, x + 15, 0, 15, 'tile');
+    this.wallZ(-30, x - 15, x - 3, 0, 15, 'tile');
+    this.wallZ(-30, x + 3, x + 15, 0, 15, 'tile');
+    this.light(new THREE.Vector3(x, 12, -14), IVORY, 90, 42);
+    this.light(new THREE.Vector3(x - 10, 6, -22), ROSE, 34, 22);
+    this.light(new THREE.Vector3(x + 10, 6, -22), TEAL, 30, 22);
+    this.light(new THREE.Vector3(x, 7, -4), GOLD, 32, 22);
+    for (let z = -4; z >= -28; z -= 6) this.roofBeam(x, 14.55, z, 29.6, 'steel');
+    // Vitraux : hautes verrières rose, turquoise et or sur les murs de la nef.
+    for (const side of [-1, 1]) {
+      const wx = x + side * 14.86;
+      for (let i = 0; i < 5; i++) {
+        const vz = -4.6 - i * 5.3;
+        const col = i % 3 === 0 ? ROSE : i % 3 === 1 ? TEAL : GOLD;
+        this.lightBar(wx, 9.4, vz, 0.09, 5.6, 0.5, col, 0.8);
+        this.lightBar(wx - side * 0.03, 9.4, vz, 0.06, 3.0, 0.16, IVORY, 0.75);
+        this.addGlow(wx - side * 0.25, 9.4, vz, col, 3.6, 6.8, 0.2);
+      }
+    }
+    // Lumière d'appoint le long de la nef pour lire les murs et le sol.
+    this.light(new THREE.Vector3(x - 8, 8.5, -8), 0xffe0a8, 22, 18);
+    this.light(new THREE.Vector3(x + 8, 8.5, -22), 0xffe0a8, 22, 18);
+    this.ribsAtX(x - 14.56, -30, 0, 0, 14.5, 4.5, 'steel');
+    this.ribsAtX(x + 14.56, -30, 0, 0, 14.5, 4.5, 'steel');
+    this.solid(x - 14.5, 1.15, -15, 0.14, 0.24, 28.5, 'steel', false);
+    this.solid(x + 14.5, 1.15, -15, 0.14, 0.24, 28.5, 'steel', false);
+    this.ceilLight(x, 14.72, -6, 0xfff2d0, 3.4, 'x', 1.05);
+    this.ceilLight(x, 14.72, -15, GOLD, 4.0, 'x', 1.1);
+    this.ceilLight(x, 14.72, -25, 0xfff2d0, 3.4, 'x', 1.05);
+    this.ceilLight(x - 9.5, 14.72, -15, GOLD, 3.0, 'z', 0.95);
+    this.ceilLight(x + 9.5, 14.72, -15, ROSE, 3.0, 'z', 0.95);
+    // Sol : passage central clair, bordures de danger et veines dorées.
+    this.floorBand(x - 3.3, x + 3.3, -29.4, -1.2, 'steel');
+    this.floorBand(x - 3.55, x - 3.3, -29.4, -1.2, 'hazard');
+    this.floorBand(x + 3.3, x + 3.55, -29.4, -1.2, 'hazard');
+    this.floorBand(x - 15, x - 14.55, -30, 0, 'hazard');
+    this.floorBand(x + 14.55, x + 15, -30, 0, 'hazard');
+    this.floorBand(x - 15, x - 3.4, -0.45, 0, 'hazard');
+    this.floorBand(x + 3.4, x + 15, -0.45, 0, 'hazard');
+    this.lightBar(x, 0.045, -15.4, 0.1, 0.02, 25, GOLD, 0.5);
+    this.lightBar(x, 0.05, -15.4, 0.04, 0.02, 25, 0xfff6e0, 0.55);
+    this.lightBar(x - 7.5, 0.045, -15, 13.5, 0.02, 0.08, TEAL, 0.4);
+    this.lightBar(x + 7.5, 0.045, -15, 13.5, 0.02, 0.08, ROSE, 0.4);
+    // Grands cercles dorés au sol (vitrail vu d'en haut) autour de la flaque de sang.
+    for (const [r0, r1, col, op] of [[6.9, 7.06, GOLD, 0.55], [8.3, 8.42, ROSE, 0.42], [10.6, 10.74, TEAL, 0.36]] as [number, number, number, number][]) {
+      const rune = new THREE.Mesh(
+        new THREE.RingGeometry(r0, r1, 56),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      rune.rotation.x = -Math.PI / 2;
+      rune.position.set(x, 0.052, -15);
+      this.group.add(rune);
+    }
+    // Couronne tournante au-dessus de l'arène (l'œil de Dieu).
+    const crown = new THREE.Group();
+    for (const [radius, tube, col, tilt] of [[4.6, 0.11, GOLD, 0], [3.2, 0.08, IVORY, 0.5], [2.1, 0.06, ROSE, -0.6]] as [number, number, number, number][]) {
+      const ringMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, tube, 8, 40),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      ringMesh.rotation.x = Math.PI / 2 + tilt;
+      crown.add(ringMesh);
+    }
+    crown.position.set(x, 11.4, -15);
+    this.group.add(crown);
+    this.spinners.push({ obj: crown, speed: 0.26 });
+    this.addGlow(x, 10.6, -15, GOLD, 12, 8, 0.24);
+    this.wallSign('LE PANTHÉON', x, 8.6, -29.62, 0xffe6a8, 5.8, 0, 'JAUNE → ROSE → TURQUOISE');
+    this.wallSign('SECTEUR 05', x - 14.53, 6.6, -15, 0xffe0a0, 5.0, Math.PI / 2, 'PANTHÉON // NEF');
+
+    // Colonnes d'ivoire à chapiteau d'or autour de la nef.
+    for (const [px, pz] of [[-8.4, -6.6], [8.4, -6.6], [-8.4, -23.4], [8.4, -23.4]] as [number, number][]) {
+      const cx = x + px;
+      this.solid(cx, 0, pz, 1.9, 8.6, 1.9, 'tile');
+      this.solid(cx, 0, pz, 2.2, 0.42, 2.2, 'steel', false);
+      this.solid(cx, 8.2, pz, 2.2, 0.42, 2.2, 'steel', false);
+      this.lightBar(cx, 8.08, pz, 1.3, 0.1, 1.3, GOLD);
+      this.lightBar(cx, 4.3, pz + 0.98, 0.14, 6.2, 0.06, px < 0 ? TEAL : ROSE);
+      this.addGlow(cx, 6.4, pz, GOLD, 4.6, 4.6, 0.24);
+      this.floorBand(cx - 1.35, cx + 1.35, pz - 1.35, pz + 1.35, 'hazard');
+    }
+    // Barils explosifs et caisses.
+    for (const [bx, bz] of [[x - 12.2, -5.5], [x + 12.2, -5.5], [x + 12.2, -24.5]] as [number, number][]) {
+      const b = this.solid(bx, 0, bz, 1.1, 1.4, 1.1, 'rust', true, 'barrel');
+      if (b.box) {
+        b.box.hp = 2;
+        b.box.maxHp = 2;
+        this.destructibles.push({ box: b.box, mesh: b.mesh, kind: 'barrel', hp: 2, maxHp: 2 });
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const s = rand(0.8, 1.4);
+      const cx = x + (i % 2 === 0 ? -1 : 1) * rand(11, 13);
+      this.solid(cx, 0, rand(-26, -4), s, s, s, 'rust', true, 'crate');
+    }
+    // Crâne d'or du Panthéon : plateforme latérale gauche (le 47e secret du jeu).
+    this.solid(x - 11.5, 0, -21.8, 3.2, 1.25, 3.4, 'steel');
+    this.lightBar(x - 11.5, 1.55, -20.08, 2.6, 0.07, 0.12, GOLD);
+    this.addGlow(x - 11.5, 1.9, -19.9, GOLD, 3.4, 1.8, 0.22);
+    this.floorBand(x - 13.1, x - 9.9, -23.5, -23.2, 'hazard', 1.25);
+    this.addSkull(40, 'plateforme', x - 12.0, 1.25, -21.2, false);
+    // Sang au centre : soin et style.
+    const blood = new THREE.Mesh(
+      new THREE.CircleGeometry(6.4, 24),
+      new THREE.MeshBasicMaterial({ color: 0x8c050c, transparent: true, opacity: 0.6, depthWrite: false }),
+    );
+    blood.rotation.x = -Math.PI / 2;
+    blood.position.set(x, 0.02, -15);
+    this.group.add(blood);
+    this.bloodPlanes.push(blood);
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, -15), radius: 6.4, heal: 9 });
+
+    // Chambre du portail : ivoire et lueur dorée.
+    this.floor(x - 6, x + 6, -44, -30, 0, 'tile');
+    this.ceiling(x - 6, x + 6, -44, -30, 6);
+    this.wallX(x - 6, -44, -30, 0, 6, 'tile');
+    this.wallX(x + 6, -44, -30, 0, 6, 'tile');
+    this.wallZ(-44, x - 6, x + 6, 0, 6, 'tile');
+    this.light(new THREE.Vector3(x, 4.5, -37), GOLD, 30, 18);
+    this.ceilLight(x, 5.72, -37, 0xffe08a, 3.6, 'z', 1.05);
+    this.ribsAtX(x - 5.52, -44, -30, 0, 5.8, 2.8, 'steel');
+    this.ribsAtX(x + 5.52, -44, -30, 0, 5.8, 2.8, 'steel');
+    this.ribsAtZ(-43.52, x - 6, x + 6, 0, 5.8, 3, 'steel');
+    this.floorBand(x - 6, x - 5.55, -44, -30, 'hazard');
+    this.floorBand(x + 5.55, x + 6, -44, -30, 'hazard');
+    this.floorBand(x - 6, x + 6, -44, -43.55, 'hazard');
+    this.lightBar(x - 1.92, 0.04, -37, 0.08, 0.02, 11, GOLD, 0.55);
+    this.lightBar(x + 1.92, 0.04, -37, 0.08, 0.02, 11, GOLD, 0.55);
+    this.lightBar(x, 0.04, -43.55, 3.8, 0.02, 0.08, ROSE, 0.5);
+    this.addGlow(x, 3.0, -42.8, 0xffe08a, 6.6, 5.4, 0.28);
+    const gateArch = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.07, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.55 }),
+    );
+    gateArch.position.set(x, 2.2, -43.55);
+    this.group.add(gateArch);
+
+    const gate = this.solid(x, 0, -30, 6, 6, 0.6, 'steel', true, 'puzzle-gate');
+    const exit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6, 0.18, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9 }),
+    );
+    exit.position.set(x, 2.2, -39);
+    exit.visible = false;
+    this.group.add(exit);
+    const puzzle: PuzzleState = {
+      level: 40,
+      switches: [],
+      gate: gate.mesh,
+      gateBox: gate.box!,
+      gateClosedY: gate.mesh.position.y,
+      gateOpenY: gate.mesh.position.y + 5,
+      exit,
+      exitPos: new THREE.Vector3(x, 0, -39),
+      solved: false,
+      bossFired: false,
+      bossDead: false,
+      completed: false,
+      order: [0, 1, 2],
+      next: 0,
+    };
+    this.puzzles.set(40, puzzle);
+    this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 14.6, 2.2, -8), 0xffd040);
+    this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 14.6, 2.2, -8), ROSE);
+    this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -28.8), TEAL);
+    // Cadre de la porte scellée.
+    this.solid(x - 3.55, 0, -29.35, 0.9, 6.5, 0.6, 'tile', false);
+    this.solid(x + 3.55, 0, -29.35, 0.9, 6.5, 0.6, 'tile', false);
+    this.solid(x, 6.25, -29.35, 8, 0.65, 0.6, 'steel', false);
+    this.lightBar(x - 3.06, 3.15, -29.03, 0.08, 5.8, 0.08, GOLD);
+    this.lightBar(x + 3.06, 3.15, -29.03, 0.08, 5.8, 0.08, GOLD);
+    this.lightBar(x, 5.9, -29.03, 6.0, 0.08, 0.08, ROSE);
+    this.addGlow(x, 3.3, -29.1, GOLD, 5.6, 4.4, 0.26);
+    for (let i = 0; i < 5; i++) this.steamVents.push(new THREE.Vector3(x + rand(-12, 12), 0.1, rand(-28, -2)));
+    this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
+  }
+
   private addPuzzleSwitch(puzzle: PuzzleState, index: number, pos: THREE.Vector3, color: number): void {
     const material = new THREE.MeshBasicMaterial({ color });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), material);
@@ -2346,7 +2628,7 @@ export class Level {
     // Une lumière par interrupteur uniquement dans les zones historiques
     // (les zones générées se contentent de leurs deux lumières de zone).
     if (puzzle.level % LEVELS_PER_CHAPTER === 0) this.light(pos.clone(), color, 8, 6);
-    this.pedestal(pos.x, pos.z, color, puzzle.level >= 30 ? 'abyss' : puzzle.level >= 20 ? 'ember' : 'tile');
+    this.pedestal(pos.x, pos.z, color, puzzle.level >= 40 ? 'tile' : puzzle.level >= 30 ? 'abyss' : puzzle.level >= 20 ? 'ember' : 'tile');
     puzzle.switches.push({ mesh, box, index, active: false, color, material });
   }
 
