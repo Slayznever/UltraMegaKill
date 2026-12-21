@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the secrets and blood frenzy update.
+# Published for the golden hunter update.
 name: Deploy GitHub Pages
 
 on:
