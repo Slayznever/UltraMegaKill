@@ -1,4 +1,4 @@
-// Modèles voxel des neuf ennemis (1 unité = 1 mètre, y = 0 au sol, visage vers +z).
+// Modèles voxel des dix ennemis et de la cible d'entraînement (1 unité = 1 mètre, y = 0 au sol, visage vers +z).
 // Chaque modèle sert au rendu 3D en jeu ET au sprite pixel-art 128×192.
 
 import { b, dupX, type Vox } from './voxel';
@@ -12,7 +12,9 @@ export type EnemyModelType =
   | 'cerberus'
   | 'soldier'
   | 'drone'
-  | 'sentry';
+  | 'sentry'
+  | 'croise'
+  | 'target';
 
 // --------------------------------------------------------------- FILTH
 // Goules rampantes : peau brûlée, longs bras griffus, mâchoire béante.
@@ -469,6 +471,88 @@ const SENTRY: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- CROISÉ
+// Chevalier d'enfer : armure de fer, tabard pourpre, masse et grand bouclier
+// frontal à croix dorée luisante (le bouclier bloque les tirs de face).
+const CROISE: Vox[] = (() => {
+  const iron = 0x4a4f58;
+  const ironHi = 0x7c838c;
+  const ironDk = 0x2a2d33;
+  const bronze = 0xb08840;
+  const cloth = 0x5a2030;
+  const visor = 0xffd070;
+  const shieldCore = 0xffb050;
+  return [
+    // Jambes et solerets.
+    ...dupX([
+      b(0.2, 0.45, 0, 0.24, 0.9, 0.28, iron),
+      b(0.2, 0.08, 0.06, 0.28, 0.18, 0.42, ironDk),
+      b(0.2, 0.62, 0.15, 0.26, 0.16, 0.08, bronze),
+    ]),
+    // Tabard et ceinture.
+    b(0, 0.9, 0.04, 0.64, 0.34, 0.42, cloth),
+    b(0, 0.97, 0.26, 0.5, 0.1, 0.04, bronze),
+    b(0, 1.08, 0.04, 0.7, 0.1, 0.46, ironDk),
+    // Torse et plastron.
+    b(0, 1.3, 0, 0.8, 0.62, 0.5, iron),
+    b(0, 1.42, 0.26, 0.52, 0.2, 0.06, bronze),
+    b(0, 1.24, 0.27, 0.16, 0.34, 0.04, ironHi),
+    // Épaulières.
+    ...dupX([
+      b(0.52, 1.55, 0, 0.28, 0.24, 0.4, ironHi),
+      b(0.52, 1.68, 0, 0.18, 0.08, 0.28, bronze),
+    ]),
+    // Tête casquée, œil doré et panache.
+    b(0, 1.88, 0.02, 0.38, 0.36, 0.38, iron),
+    b(0, 1.88, 0.21, 0.28, 0.08, 0.04, visor, true),
+    b(0, 1.78, 0.19, 0.3, 0.06, 0.05, ironDk),
+    b(0, 2.12, -0.02, 0.09, 0.16, 0.36, cloth),
+    b(0, 1.7, -0.02, 0.44, 0.06, 0.44, bronze),
+    // Bras droit et masse.
+    b(0.52, 1.22, 0.1, 0.2, 0.5, 0.24, iron),
+    b(0.56, 1.0, 0.2, 0.16, 0.18, 0.2, ironDk),
+    b(0.56, 0.82, 0.3, 0.09, 0.5, 0.09, ironHi),
+    b(0.56, 0.58, 0.34, 0.24, 0.22, 0.24, bronze),
+    b(0.56, 0.46, 0.34, 0.12, 0.08, 0.12, ironDk),
+    // Bras gauche derrière le bouclier.
+    b(-0.52, 1.22, 0.12, 0.2, 0.48, 0.24, iron),
+    // Grand bouclier frontal (côté gauche) à croix et cœur luisants.
+    b(-0.26, 1.16, 0.44, 0.76, 1.12, 0.1, ironHi),
+    b(-0.26, 1.72, 0.46, 0.82, 0.1, 0.14, bronze),
+    b(-0.26, 0.6, 0.46, 0.82, 0.1, 0.14, bronze),
+    b(-0.64, 1.16, 0.46, 0.1, 1.12, 0.14, bronze),
+    b(0.12, 1.16, 0.46, 0.1, 1.12, 0.14, bronze),
+    b(-0.26, 1.16, 0.5, 0.1, 0.7, 0.04, bronze),
+    b(-0.26, 1.3, 0.5, 0.52, 0.1, 0.04, bronze),
+    b(-0.26, 1.3, 0.52, 0.24, 0.24, 0.04, shieldCore, true),
+  ];
+})();
+
+// --------------------------------------------------------------- CIBLE
+// Cible d'entraînement : chevalet d'acier et panneau à anneaux rouge et blanc
+// dont le cœur doré marque la zone des tirs parfaits (tête).
+const TARGET: Vox[] = (() => {
+  const base = 0x30343a;
+  const post = 0x50565e;
+  const red = 0xd83030;
+  const white = 0xe8e2d8;
+  const gold = 0xffd24a;
+  return [
+    b(0, 0.06, 0, 0.78, 0.12, 0.56, base),
+    b(0, 0.5, 0, 0.12, 0.9, 0.12, post),
+    b(0, 0.24, 0, 0.36, 0.08, 0.2, base),
+    // Panneau : cadre, anneaux et cœur.
+    b(0, 1.25, 0, 0.9, 0.9, 0.1, base),
+    b(0, 1.25, 0.06, 0.74, 0.74, 0.04, red),
+    b(0, 1.25, 0.085, 0.52, 0.52, 0.035, white),
+    b(0, 1.25, 0.105, 0.3, 0.3, 0.035, red),
+    b(0, 1.25, 0.13, 0.14, 0.14, 0.03, gold, true),
+    // Petits drapeaux latéraux.
+    b(-0.5, 1.5, 0, 0.1, 0.18, 0.05, gold),
+    b(0.5, 1.5, 0, 0.1, 0.18, 0.05, gold),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -479,6 +563,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   soldier: SOLDIER,
   drone: DRONE,
   sentry: SENTRY,
+  croise: CROISE,
+  target: TARGET,
 };
 
 // Accroches affichées sur la fiche d'espèce.
@@ -492,4 +578,6 @@ export const ENEMY_TAGS: Record<EnemyModelType, string> = {
   soldier: 'GARDE DE LA MINE — RAFALES',
   drone: 'MACHINE VOLANTE — EXPLOSE AU CONTACT',
   sentry: 'TOURELLE — TIR DE PRÉCISION',
+  croise: 'CROISÉ — BOUCLIER FRONTAL : FRAPPE PAR DERRIÈRE, AU CORPS À CORPS OU À L’EXPLOSIF',
+  target: 'CIBLE MOBILE — SALLE D’ENTRAÎNEMENT',
 };

@@ -2969,3 +2969,404 @@ canvas.world {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================================
+   V9 — MUSÉE, SALLE D'ENTRAÎNEMENT, MÉDAILLES SÉPARÉES, ARC ET CROISÉ
+   ============================================================================ */
+
+/* Médailles : Boss Rush et défi du jour séparés, total commun en dessous. */
+.medal-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid #2c2f36;
+  background: rgba(14, 12, 12, 0.72);
+  max-width: 640px;
+}
+.medal-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.medal-group .rush-medals {
+  margin: 0;
+}
+.medal-group-label {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #ffb060;
+}
+.medal-total {
+  flex: 1 1 100%;
+  margin: 2px 0 0;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #8f867d;
+}
+.medal-total b {
+  color: #ffe08a;
+  font-size: 11px;
+}
+.museum-chip {
+  border-color: #ffd870;
+  color: #ffe9a8;
+}
+.museum-chip:hover {
+  border-color: #fff2c0;
+  color: #fff;
+  background: linear-gradient(180deg, #3a2c0c, #1c1608);
+}
+.training-chip {
+  border-color: #7ae8ff;
+  color: #c8f4ff;
+}
+.training-chip:hover {
+  border-color: #c8f4ff;
+  color: #fff;
+  background: linear-gradient(180deg, #0c2a3a, #08141c);
+}
+
+/* Musée : calque au-dessus du menu des niveaux. */
+.menu-layer.museum-layer {
+  z-index: 11;
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(70, 46, 10, 0.4), transparent 70%),
+    linear-gradient(180deg, rgba(5, 5, 8, 0.97), rgba(10, 7, 5, 0.98));
+}
+.menu.museum-menu {
+  width: min(940px, 100%);
+}
+.museum-menu h2 {
+  color: #ffe9a8;
+  text-shadow: 0 0 22px rgba(255, 200, 80, 0.3);
+}
+.mus-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.mus-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid #2c2f36;
+  background: rgba(14, 12, 12, 0.72);
+}
+.mus-stat span {
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: #8f867d;
+}
+.mus-stat b {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+.mus-medals {
+  padding: 8px 10px;
+  border: 1px solid #2c2f36;
+  background: rgba(14, 12, 12, 0.72);
+  margin-bottom: 12px;
+}
+.mus-medals .medal-group {
+  margin-bottom: 6px;
+}
+.mus-chapters .menu-tab {
+  flex: 1 1 132px;
+  padding: 9px 8px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+.mus-chapters .tab-count {
+  color: #8f867d;
+  margin-left: 4px;
+}
+.mus-chapters .menu-tab.active .tab-count {
+  color: #ffd870;
+}
+.mus-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 0 0 8px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #b3aca4;
+}
+.mus-chapter-title {
+  color: #ffe08a;
+}
+.mus-skulls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #8f867d;
+}
+.mus-skulls b {
+  color: #ffd24a;
+  margin-left: 4px;
+}
+.mus-skull {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 18px;
+  color: #5f666c;
+  font-size: 12px;
+  line-height: 1;
+}
+.mus-skull.found {
+  color: #ffd24a;
+  text-shadow: 0 0 8px rgba(255, 200, 80, 0.6);
+}
+.mus-skull.none {
+  color: #2f343a;
+}
+.mus-bosses {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.mus-boss {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px 7px;
+  border: 1px solid #2c2f36;
+  background: rgba(12, 12, 15, 0.82);
+  text-align: center;
+}
+.mus-boss img {
+  width: 48px;
+  height: 72px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.mus-boss figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  color: #d9d3c9;
+  min-height: 44px;
+}
+.mus-boss figcaption b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mus-boss em {
+  font-style: normal;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  color: #6b7178;
+}
+.mus-boss-code {
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: #7f6a63;
+}
+.mus-boss.unknown {
+  border-style: dashed;
+  background: rgba(8, 8, 10, 0.6);
+}
+.mus-boss.unknown img {
+  filter: grayscale(1) brightness(0.22);
+  opacity: 0.7;
+}
+.mus-boss.unknown figcaption {
+  color: #5a5f65;
+}
+.mus-boss.seen {
+  border-color: #5a4a2a;
+}
+.mus-boss.seen em {
+  color: #7fc0ff;
+}
+.mus-boss.defeated {
+  border-color: #ffd870;
+  background: linear-gradient(180deg, rgba(54, 38, 8, 0.78), rgba(16, 12, 8, 0.88));
+  box-shadow: inset 0 0 18px rgba(255, 200, 80, 0.1);
+}
+.mus-boss.defeated em {
+  color: #ffd24a;
+}
+.mus-boss.defeated img {
+  filter: drop-shadow(0 0 6px rgba(255, 200, 80, 0.35));
+}
+.mus-records {
+  padding: 8px 10px;
+  border: 1px solid #2c2f36;
+  background: rgba(14, 12, 12, 0.72);
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.mus-table td {
+  padding: 4px 8px 4px 0;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.mus-table td:first-child {
+  white-space: normal;
+}
+.mus-code {
+  color: #ffb060;
+  font-weight: 700;
+  margin-right: 3px;
+}
+.mus-grade {
+  display: inline-block;
+  min-width: 14px;
+  text-align: center;
+  color: #fff;
+}
+.mus-grade-S,
+.mus-grade-P {
+  color: #ffd24a;
+}
+.mus-grade-A {
+  color: #ff9a50;
+}
+.mus-none {
+  color: #4a4f56;
+}
+
+/* Écran de complétion du musée. */
+.mus-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.mus-check {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 9px 12px;
+  border: 1px solid #3a2a2c;
+  background: rgba(16, 12, 12, 0.8);
+}
+.mus-check-mark {
+  grid-row: 1 / span 2;
+  font-size: 16px;
+  color: #8a3a3a;
+  text-align: center;
+}
+.mus-check-label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #d9d3c9;
+}
+.mus-check b {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #fff;
+}
+.mus-check em {
+  grid-column: 2 / span 2;
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: #7f7670;
+  line-height: 1.5;
+}
+.mus-check.ok {
+  border-color: #ffd870;
+  background: linear-gradient(90deg, rgba(54, 38, 8, 0.7), rgba(16, 12, 8, 0.85));
+}
+.mus-check.ok .mus-check-mark {
+  color: #ffd24a;
+}
+.mus-check.ok em {
+  color: #c8b070;
+}
+.mus-completion.complete h2 {
+  color: #ffd870;
+  text-shadow: 0 0 26px rgba(255, 200, 80, 0.55);
+  font-size: clamp(22px, 3.4vw, 38px);
+}
+.mus-final-line {
+  margin: 4px 0 8px;
+  padding: 9px 12px;
+  border: 1px solid #ffd870;
+  background: linear-gradient(90deg, rgba(48, 34, 6, 0.9), rgba(110, 80, 16, 0.92), rgba(48, 34, 6, 0.9));
+  color: #ffe9a8;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-align: center;
+  box-shadow: 0 0 22px rgba(255, 200, 80, 0.28);
+}
+.mus-final-line span {
+  opacity: 0.6;
+}
+.museum-menu.museum-complete h2 {
+  color: #ffd870;
+}
+
+/* HUD de la salle d'entraînement : pas de score ni de rang, bandeau dédié. */
+.hud-training {
+  display: none;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 6px 14px;
+  border: 1px solid #7ae8ff;
+  background: rgba(6, 16, 24, 0.82);
+  color: #c8f4ff;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+.hud.training .hud-training {
+  display: block;
+}
+.hud.training .hud-tl,
+.hud.training .hud-objective,
+.hud.training .rank-wrap {
+  display: none;
+}
+
+/* Mobile : musée compact sur 390 px. */
+@media (max-width: 640px), (pointer: coarse) {
+  .museum-chip,
+  .training-chip {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .mus-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mus-bosses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mus-chapters .menu-tab {
+    flex: 1 1 96px;
+  }
+  .hud-training {
+    white-space: normal;
+    width: min(320px, calc(100vw - 24px));
+    font-size: 8px;
+    line-height: 1.5;
+  }
+}

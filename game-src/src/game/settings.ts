@@ -173,6 +173,10 @@ export const RUSH_MEDALS: RushMedalDef[] = [
   { id: 'legend', name: 'LÉGENDE', tier: 10 },
 ];
 
+// Médailles du défi du jour (un palier par boss) : bronze au 2e boss (1 vaincu), argent au 4e (3 vaincus), or à 5/5 (palier 6).
+// Suivies séparément de celles du Boss Rush ; le menu affiche aussi le total commun.
+export const DAILY_MEDALS: RushMedalDef[] = RUSH_MEDALS.filter((m) => m.tier <= 6);
+
 /** Nombre de runs gardés dans le classement local global. */
 export const RUSH_RUNS_MAX = 5;
 /** Nombre de runs gardés par palier dans le classement local par palier. */
@@ -183,7 +187,7 @@ export interface RushBest {
   bosses: number;
   tier: number;
   time: number;
-  /** Ids des médailles déjà gagnées. */
+  /** Ids des médailles du Boss Rush déjà gagnées (les médailles du défi du jour sont dans DailyState). */
   medals: string[];
   /** Classement local : les meilleurs runs, du meilleur au moins bon. */
   runs: RushRun[];
@@ -329,7 +333,7 @@ export function saveRushBest(best: RushBest): void {
   }
 }
 
-/** Défi du jour : meilleur score du jour et série de jours consécutifs joués. */
+/** Défi du jour : meilleur score du jour, série de jours consécutifs joués et médailles gagnées. */
 export interface DailyState {
   /** Date (AAAA-MM-JJ, heure locale) du dernier jour compté pour la série. */
   lastDate: string;
@@ -339,10 +343,12 @@ export interface DailyState {
   todayScore: number;
   todayBosses: number;
   todayTime: number;
+  /** Ids des médailles du défi du jour déjà gagnées (séparées de celles du Boss Rush). */
+  medals: string[];
 }
 
 export function emptyDaily(): DailyState {
-  return { lastDate: '', streak: 0, todayDate: '', todayScore: 0, todayBosses: 0, todayTime: 0 };
+  return { lastDate: '', streak: 0, todayDate: '', todayScore: 0, todayBosses: 0, todayTime: 0, medals: [] };
 }
 
 export function loadDaily(): DailyState {
@@ -351,6 +357,9 @@ export function loadDaily(): DailyState {
     if (!raw) return emptyDaily();
     const p = JSON.parse(raw) as Partial<DailyState>;
     const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const medals = Array.isArray(p.medals)
+      ? Array.from(new Set(p.medals.filter((m): m is string => typeof m === 'string' && DAILY_MEDALS.some((d) => d.id === m))))
+      : [];
     return {
       lastDate: typeof p.lastDate === 'string' ? p.lastDate : '',
       streak: num(p.streak),
@@ -358,6 +367,7 @@ export function loadDaily(): DailyState {
       todayScore: num(p.todayScore),
       todayBosses: num(p.todayBosses),
       todayTime: typeof p.todayTime === 'number' && Number.isFinite(p.todayTime) ? Math.max(0, p.todayTime) : 0,
+      medals,
     };
   } catch {
     return emptyDaily();

@@ -1,4 +1,4 @@
-// Arsenal : 5 familles, variantes multiples, 3 bras.
+// Arsenal : 6 familles (dont l'ARC, canon à éclairs), variantes multiples, 3 bras.
 // Pas de rechargement : des temps de récupération. Seule la railcannon se recharge lentement.
 // Chaque arme a un modèle low-poly animé et un recul qui peut propulser le joueur.
 
@@ -66,7 +66,10 @@ interface FireZone {
 }
 
 const RAIL_CHARGE_TIME = 16;
-const ARM_FAMILY = 5;
+/** 6e famille d'armes : canon à arcs (touche 0, molette). */
+const ARC_FAMILY = 5;
+/** Famille des bras (touche 6, 7-9, X). */
+const ARM_FAMILY = 6;
 const PUNCH_TIME = 0.34;
 
 interface ArmInfo {
@@ -301,6 +304,29 @@ const WEAPONS: Weapon[] = [
     fire: (w) => w.launchRocket('firestarter'),
     alt: () => undefined,
   },
+  // -------------------------------------------------------------------- ARC
+  {
+    family: ARC_FAMILY,
+    familyName: 'ARC',
+    name: 'TESLA',
+    color: 0x7ae8ff,
+    cooldown: 0.33,
+    altCooldown: 2.4,
+    desc: 'ÉCLAIR COURT QUI SAUTE AUX ENNEMIS PROCHES. ALT : DÉCHARGE AUTOUR DE TOI.',
+    fire: (w) => w.arcPrimary(),
+    alt: (w) => w.arcNova(),
+  },
+  {
+    family: ARC_FAMILY,
+    familyName: 'ARC',
+    name: 'ORAGE',
+    color: 0xb08aff,
+    cooldown: 0.62,
+    altCooldown: 1.8,
+    desc: 'FOUDRE LONGUE PORTÉE. ALT : ORAGE RAMIFIÉ SUR UN GROUPE.',
+    fire: (w) => w.arcBolt(),
+    alt: (w) => w.arcStorm(),
+  },
 ];
 
 export class Weapons {
@@ -309,9 +335,11 @@ export class Weapons {
   onWorldHit: ((box: import('../engine/physics').Box, point: THREE.Vector3, damage: number) => void) | null = null;
   railCharge = RAIL_CHARGE_TIME;
   family = 0;
-  variant = [0, 0, 0, 0, 0];
+  variant = [0, 0, 0, 0, 0, 0];
   arm = 0;
-  familyNames = ['REVOLVER', 'SHOTGUN', 'NAILGUN', 'RAILCANNON', 'ROCKET LAUNCHER', 'BRAS'];
+  familyNames = ['REVOLVER', 'SHOTGUN', 'NAILGUN', 'RAILCANNON', 'ROCKET LAUNCHER', 'ARC', 'BRAS'];
+  /** Salle d'entraînement : arme libre (railcannon toujours prête, pas de surchauffe). */
+  freeMode = false;
 
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
@@ -712,7 +740,7 @@ export class Weapons {
   }
 
   private buildModel(family: number): void {
-    if (family < 0 || family > 4) return;
+    if (family < 0 || family > ARC_FAMILY) return;
     const variant = this.variant[family] ?? 0;
     const key = `${family}:${variant}`;
     let rig = this.models.get(key);
@@ -740,9 +768,14 @@ export class Weapons {
     this.recoilAnim = Math.max(0, this.recoilAnim - dt * 10.5);
     this.coinChainTimer = Math.max(0, this.coinChainTimer - dt);
     if (this.coinChainTimer <= 0) this.coinChain = 0;
-    if (this.family === 3) this.railCharge = Math.min(RAIL_CHARGE_TIME, this.railCharge + dt);
-    if (this.heat > 0 && !this.overheated) this.heat = Math.max(0, this.heat - dt * 26);
-    if (this.overheated) {
+    if (this.freeMode) {
+      // Arme libre (entraînement) : la railcannon reste chargée et le nailgun ne surchauffe pas.
+      this.railCharge = RAIL_CHARGE_TIME;
+      this.heat = 0;
+      this.overheated = false;
+    } else if (this.family === 3) this.railCharge = Math.min(RAIL_CHARGE_TIME, this.railCharge + dt);
+    if (!this.freeMode && this.heat > 0 && !this.overheated) this.heat = Math.max(0, this.heat - dt * 26);
+    if (!this.freeMode && this.overheated) {
       this.heat -= dt * 40;
       if (this.heat <= 0) {
         this.heat = 0;
@@ -756,6 +789,11 @@ export class Weapons {
       if (!this.input.pressedCode(`Digit${f + 1}`)) continue;
       if (this.family === f) this.cycleVariant(1);
       else this.setFamily(f);
+    }
+    // 0 : canon à arcs (6e famille) ; rappuyer sur 0 = mode suivant.
+    if (this.input.pressedCode('Digit0')) {
+      if (this.family === ARC_FAMILY) this.cycleVariant(1);
+      else this.setFamily(ARC_FAMILY);
     }
     if (this.input.pressedCode('Digit6')) {
       if (this.family === ARM_FAMILY) this.cycleVariant(1);
@@ -815,10 +853,10 @@ export class Weapons {
       }
     }
     this.fireTimer = w.cooldown;
-    const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35];
+    const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35, 1.05];
     this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
     w.fire(this);
-    const kickPower = [1, 1.15, 0.75, 1.35, 1.25][this.family] ?? 1;
+    const kickPower = [1, 1.15, 0.75, 1.35, 1.25, 1.1][this.family] ?? 1;
     this.activeRig?.fire(kickPower * (this.family === 0 && this.variant[0] === 3 ? 1.15 : 1));
   }
 
@@ -1366,6 +1404,97 @@ freezeRocket(): void {
     this.hud.toast('ROQUETTE FIGÉE');
   }
 
+  // ------------------------------------------------------------------ ARC
+  // Tesla : éclair court qui saute aux ennemis proches de la cible.
+  arcPrimary(): void {
+    this.arcZap(6, 26, 3, 9, 0.7);
+  }
+
+  // Orage : foudre longue portée, précise, qui saute une fois.
+  arcBolt(): void {
+    this.arcZap(13, 44, 1, 10, 0.6);
+  }
+
+  // Orage (alternatif) : foudre ramifiée qui traverse un groupe.
+  arcStorm(): void {
+    this.arcZap(9, 40, 6, 12, 0.8);
+  }
+
+  // Tesla (alternatif) : décharge circulaire autour du joueur.
+  arcNova(): void {
+    const pos = this.player.pos.clone().setY(this.player.pos.y + 1);
+    const radius = 8.5;
+    const ground = new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z);
+    this.fx.ring(ground, radius);
+    this.fx.sparks(pos, new THREE.Vector3(0, 1, 0), 22, 0x8ae8ff);
+    this.audio.play('railCharge', { volume: 0.8, pitch: 1.5 });
+    this.player.addShake(0.28);
+    for (const e of this.enemies.list) {
+      if (!e.alive) continue;
+      if (e.pos.distanceTo(this.player.pos) > radius + e.radius) continue;
+      this.beam(pos, e.pos.clone().setY(e.pos.y + e.height * 0.6), 0x8ae8ff, 0.28, 0.045);
+    }
+    this.enemies.damageArea(pos, radius, 12, {
+      point: pos.clone(),
+      dir: new THREE.Vector3(0, 1, 0),
+      headshot: false,
+      source: 'arc',
+    });
+  }
+
+  // Éclair principal : rayon instantané, puis chaîne vers les ennemis proches de la dernière cible.
+  private arcZap(damage: number, range: number, jumps: number, jumpRange: number, falloff: number): void {
+    const origin = this.player.eyePosition(this.tmp);
+    const dir = this.player.forward(this.tmp2);
+    // Départ des éclairs depuis le canon (même offset que aim()), pas depuis l'œil ou un ancien tir.
+    this.muzzle.copy(origin).addScaledVector(dir, 0.55);
+    this.muzzle.y -= 0.16;
+    const wall = this.world.raycast(origin, dir, range);
+    const maxDist = wall ? wall.t : range;
+    const hit = this.enemies.raycastEnemy(origin, dir, maxDist);
+    this.fx.flash(this.muzzle, 0.42);
+    this.player.addShake(0.07);
+    this.audio.play('railFire', { volume: 0.42, pitch: rand(1.45, 1.8) });
+    this.audio.play('nail', { volume: 0.35, pitch: 1.3 });
+    const end = hit ? hit.point.clone() : wall ? wall.point.clone() : origin.clone().addScaledVector(dir, range);
+    this.beam(this.muzzle, end, 0x8ae8ff, 0.22, 0.06);
+    if (!hit) {
+      if (wall) this.fx.sparks(wall.point, wall.normal, 6, 0x8ae8ff);
+      this.hud.hitmarker(false);
+      return;
+    }
+    let dmg = damage;
+    hit.enemy.takeDamage(dmg, { point: hit.point, dir: dir.clone(), headshot: hit.headshot, source: 'arc' });
+    this.damageAt(hit.point, dmg, hit.headshot, 'arc');
+    this.fx.sparks(hit.point, dir, 10, 0x8ae8ff);
+    this.fx.blood(hit.point, dir, 4, 4);
+    const chained: number[] = [hit.enemy.id];
+    let prev = hit.enemy;
+    let from = hit.point.clone();
+    for (let i = 0; i < jumps; i++) {
+      let next: import('../enemies/enemies').Enemy | null = null;
+      let nd = jumpRange;
+      for (const e of this.enemies.list) {
+        if (!e.alive || chained.includes(e.id)) continue;
+        const d = e.pos.distanceTo(prev.pos);
+        if (d < nd) {
+          nd = d;
+          next = e;
+        }
+      }
+      if (!next) break;
+      dmg *= falloff;
+      const p = next.pos.clone().setY(next.pos.y + next.height * 0.6);
+      this.beam(from, p, 0x8ae8ff, 0.18, 0.04);
+      next.takeDamage(dmg, { point: p, dir: p.clone().sub(from).normalize(), headshot: false, source: 'arc' });
+      this.hud.damageNumber(p, dmg, false);
+      this.fx.sparks(p, new THREE.Vector3(0, 1, 0), 6, 0x8ae8ff);
+      chained.push(next.id);
+      prev = next;
+      from = p;
+    }
+  }
+
   // --------------------------------------------------------------- FACTORY
   private spawnProjectile(
     kind: PProj['kind'],
@@ -1846,5 +1975,5 @@ freezeRocket(): void {
   }
 }
 
-export { WEAPONS, ARMS, ARM_FAMILY };
-export const WEAPON_FAMILY_COUNT = 6;
+export { WEAPONS, ARMS, ARM_FAMILY, ARC_FAMILY };
+export const WEAPON_FAMILY_COUNT = 7;

@@ -556,6 +556,14 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     }
     list.push({ type, x: Number(ex.toFixed(2)), y: 0, z: Number(ez.toFixed(2)) });
   }
+  // Croisé : dans les chapitres avancés, un gardien à bouclier remplace parfois un ennemi
+  // (même effectif, donc même équilibrage ; les Malicious Faces ne sont jamais remplacées).
+  const croiseFrom = ch === 2 ? 5 : ch === 3 ? 3 : ch === PANTHEON_CHAPTER ? 2 : 99;
+  if (n >= croiseFrom && rng() < 0.55) {
+    const candidates = list.map((_, i) => i).filter((i) => list[i]!.type !== 'malicious');
+    const pick = candidates[Math.floor(rng() * candidates.length)];
+    if (pick !== undefined) list[pick]!.type = 'croise';
+  }
   // Élites : un ennemi renforcé par salle, deux dans l'Abîme.
   if (list.length >= 4) {
     const order = list.map((_, i) => i);

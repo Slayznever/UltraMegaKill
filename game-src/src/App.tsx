@@ -81,16 +81,16 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
         </div>
         <ul className="landing-specs">
           <li>
-            <b>5</b> FAMILLES D’ARMES
+            <b>6</b> FAMILLES D’ARMES
           </li>
           <li>
-            <b>9</b> ENNEMIS · <b>7</b> BOSS
+            <b>10</b> ENNEMIS · <b>50</b> BOSS
           </li>
           <li>
-            <b>40</b> NIVEAUX · <b>4</b> CHAPITRES
+            <b>50</b> NIVEAUX · <b>5</b> CHAPITRES
           </li>
           <li>
-            <b>37</b> SECRETS · <b>2</b> PHASES PAR BOSS
+            <b>47</b> SECRETS · <b>2</b> PHASES PAR BOSS
           </li>
         </ul>
       </div>

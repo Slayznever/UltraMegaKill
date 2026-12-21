@@ -15,7 +15,7 @@ export function PlayTeaser() {
           <span>EST EN LIGNE.</span>
         </h1>
         <p>
-          Un FPS complet : la mine, neuf types d'ennemis dont des élites, cinquante boss à deux phases avec un dernier
+          Un FPS complet : la mine, dix types d'ennemis dont des élites, cinquante boss à deux phases avec un dernier
           souffle enragé et un motif spécial par archétype, cinquante niveaux répartis en cinq chapitres aux salles
           variées et quarante-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
           premiers niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double
@@ -23,8 +23,12 @@ export function PlayTeaser() {
           enregistré, médailles par palier, classement local : top 5 global et top 3 par palier) et le chapitre 5
           post-game, Le Panthéon : dix niveaux et dix boss dans une cathédrale d'ivoire et d'or, jusqu'à Gabriel, l'Ange
           au sommet, avec ses secrets et son écran de fin. Le Défi du jour est ouvert à tous : cinq boss imposés et un
-          modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et les mêmes
-          médailles à gagner. L'arme et le bras se changent à tout moment, Boss Rush et Défi du jour compris. Le sang est
+          modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres
+          médailles à gagner, suivies séparément de celles du Rush avec un total commun. Le musée réunit boss rencontrés
+          et vaincus, crânes, médailles, records et temps jusqu'à l'écran de complétion, et la salle d'entraînement
+          propose des cibles mobiles en arme libre sans score. Le canon à arcs ARC (touche 0) et le Croisé à bouclier
+          frontal complètent l'arsenal et le bestiaire. L'arme et le bras se changent à tout moment, Boss Rush et Défi du
+          jour compris. Le sang est
           le carburant. Le module s'ouvre dans un nouvel écran du site.
         </p>
         <div className="play-teaser__status" role="status">

@@ -27,6 +27,7 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'soldier',
   'drone',
   'sentry',
+  'croise',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -40,6 +41,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   soldier: 0x22160c,
   drone: 0x06263a,
   sentry: 0x2a0616,
+  croise: 0x3a2408,
+  target: 0x2a1a08,
 };
 
 const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {

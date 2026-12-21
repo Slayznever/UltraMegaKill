@@ -22,7 +22,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'CHAPITRES', value: '5' },
   { label: 'BOSS', value: '50' },
   { label: 'CRÂNES D’OR', value: '47' },
-  { label: 'TYPES D’ENNEMIS', value: '9' },
+  { label: 'TYPES D’ENNEMIS', value: '10' },
   { label: 'DISPOSITIONS DE SALLE', value: '4' },
   { label: 'MOTIFS DE PHASE 2', value: '7' },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON' },
@@ -57,9 +57,15 @@ export const simUpdates: SimUpdate[] = [
   },
   {
     state: 'FAIT',
+    name: 'MUSÉE, ENTRAÎNEMENT, ARC ET CROISÉ',
+    detail:
+      "Le menu s'enrichit d'un musée : boss rencontrés et vaincus, crânes trouvés par chapitre, médailles, records et temps, compteurs de carrière et écran de complétion à 100 %. La salle d'entraînement rouvre l'arène du Prélude avec trois cibles mobiles, toutes les armes en main libre et aucun score. Côté combat : le canon à arcs ARC (touche 0) et ses variantes Tesla (éclair en chaîne, décharge circulaire) et Orage (foudre longue portée, orage ramifié), plus le Croisé, un chevalier à bouclier frontal qui bloque cinq tirs avant de céder — il faut le prendre de flanc, au corps à corps, à la railcannon ou à l'explosif.",
+  },
+  {
+    state: 'FAIT',
     name: 'MÉDAILLES, PALIERS ET CONFORT',
     detail:
-      "Les médailles du Boss Rush sont aussi gagnables dans le Défi du jour (un boss vaincu = un palier, palier 6 à 5/5) et le classement local gagne un tableau par palier (les trois meilleurs runs de chaque palier, en plus du top 5 global). Côté confort : cibles tactiles agrandies, HUD mobile plus lisible et option « mouvements réduits » (secousses caméra et animations d'interface coupées, activée aussi par la préférence système).",
+      "Les médailles du Boss Rush et celles du Défi du jour sont suivies séparément (Rush : cinq médailles jusqu'au palier 10 ; Défi : bronze, argent et or aux paliers 2, 4 et 6, soit 2e, 4e puis 5e boss), avec un total commun affiché dans le menu, et le classement local gagne un tableau par palier (les trois meilleurs runs de chaque palier, en plus du top 5 global). Côté confort : cibles tactiles agrandies, HUD mobile plus lisible et option « mouvements réduits » (secousses caméra et animations d'interface coupées, activée aussi par la préférence système).",
   },
   {
     state: 'FAIT',
@@ -168,8 +174,11 @@ export const simAdds: string[] = [
   'Les élites : un ennemi renforcé par salle, deux dans l’Abîme et le Panthéon.',
   'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
   'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',
-  'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5, un record de score noté de C à P, un classement local (top 5 global et top 3 par palier) et dix médailles à gagner.',
-  'Le Défi du jour : cinq boss imposés et un modificateur par jour, avec série de jours, meilleur score du jour et les mêmes médailles à gagner (un boss vaincu = un palier, palier 6 à 5/5).',
+  'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5, un record de score noté de C à P, un classement local (top 5 global et top 3 par palier) et cinq médailles à gagner (paliers 2, 4, 6, 8 et 10).',
+  'Le Défi du jour : cinq boss imposés et un modificateur par jour, avec série de jours, meilleur score du jour et ses propres médailles à gagner (bronze, argent, or aux paliers 2, 4 et 6 : 2e, 4e puis 5e boss). Les médailles du Rush et du Défi sont suivies séparément, avec un total commun affiché.',
+  'Le musée : boss rencontrés et vaincus, crânes trouvés par chapitre, médailles, records et temps, compteurs de carrière et écran de complétion à 100 % (50 boss, 47 crânes, 50 niveaux, 8 médailles).',
+  'La salle d’entraînement : trois cibles mobiles dans l’arène du Prélude, toutes les armes et tous les bras en main libre, sans score ni risque.',
+  'Nouvelle arme — le canon à arcs ARC (touche 0) : TESLA enchaîne les éclairs sur les ennemis proches et se décharge autour de toi ; ORAGE frappe de loin et se ramifie en orage. Nouvel ennemi — le CROISÉ : son bouclier frontal bloque les tirs (cinq tirs le brisent) ; prends-le de flanc, au corps à corps, à la railcannon ou à l’explosif.',
   'Le confort : cibles tactiles agrandies, HUD mobile plus lisible et option « mouvements réduits » (secousses et animations coupées, aussi activée par la préférence système).',
 ];
 

@@ -2383,6 +2383,64 @@ function buildRocketLauncher(
   };
 }
 
+// --------------------------------------------------------------------- ARC
+// Canon à arcs : carcasse d'acier, tige conductrice, bobines lumineuses et
+// fourches qui crachent l'éclair. Orage (variante 1) : canon et bobines plus longs.
+function buildArc(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  glow: (v: number) => void,
+): BuilderImpl {
+  const storm = variant === 1;
+  const len = storm ? 0.56 : 0.4;
+  const yB = 0.035;
+  const slide = new THREE.Group();
+  root.add(slide);
+  // Carcasse.
+  ebox(slide, mats.darkSteel, 0.13, 0.15, 0.34, 0, 0.02, 0.08, 0.014);
+  ebox(slide, mats.steel, 0.09, 0.07, 0.3, 0, 0.105, 0.06, 0.012);
+  ebox(slide, mats.accentDark, 0.1, 0.1, 0.1, 0, 0.03, 0.21, 0.012);
+  // Poignée, pontet et gâchette.
+  ebox(slide, mats.polymer, 0.07, 0.17, 0.09, 0, -0.11, 0.16, 0.014, 0.22);
+  box(slide, mats.darkSteel, 0.03, 0.09, 0.02, 0, -0.07, 0.09, 0.35);
+  // Tige conductrice et bobines.
+  cyl(slide, mats.lightSteel, 0.026, 0.032, len, 10, 0, yB, -len / 2 - 0.06, 'z');
+  const coils = storm ? 5 : 4;
+  for (let i = 0; i < coils; i++) {
+    const z = -0.1 - (i * (len - 0.06)) / Math.max(1, coils - 1);
+    ring(slide, i % 2 === 0 ? mats.accentGlow : mats.accent, 0.062, 0.013, 0, yB, z, 'z', 14, 6);
+  }
+  // Fourches avant et cœur luisant.
+  const zTip = -len - 0.09;
+  box(slide, mats.lightSteel, 0.024, 0.024, 0.18, -0.055, 0.075, zTip + 0.05, 0, 0, 0.2);
+  box(slide, mats.lightSteel, 0.024, 0.024, 0.18, 0.055, 0.075, zTip + 0.05, 0, 0, -0.2);
+  ball(slide, mats.accentGlow, storm ? 0.042 : 0.034, 0, yB, zTip, 1);
+  // Condensateur arrière et câble.
+  cyl(slide, mats.accentDark, 0.052, 0.052, 0.07, 12, 0, yB + 0.02, 0.27, 'z');
+  ring(slide, mats.accent, 0.058, 0.012, 0, yB + 0.02, 0.295, 'z', 14, 6);
+  cyl(slide, mats.black, 0.02, 0.02, 0.3, 8, 0.075, -0.05, 0.08, 'z');
+  return {
+    muzzle: new THREE.Vector3(0, yB, zTip - 0.04),
+    flashScale: storm ? 1.0 : 0.8,
+    flashColor: 0x9ae8ff,
+    onFire: () => {
+      glow(2.4);
+    },
+    update: (s, age) => {
+      const kick = age < 0.4 ? Math.max(0, 1 - age / 0.3) : 0;
+      slide.position.z = kick * 0.04;
+      glow(
+        1.0 +
+          Math.sin(s.time * 9.5) * 0.14 +
+          Math.max(0, 1 - age / 0.14) * 1.3 +
+          Math.min(0.55, s.recoil * 0.45) +
+          (storm ? 0.12 + Math.sin(s.time * 21) * 0.05 : 0),
+      );
+    },
+  };
+}
+
 // ---------------------------------------------------------------- FABRIQUE
 export function createWeaponModel(family: number, variant: number, accent: number): WeaponModelRig {
   const mats = makeMats(accent);
@@ -2407,6 +2465,9 @@ export function createWeaponModel(family: number, variant: number, accent: numbe
       break;
     case 4:
       impl = buildRocketLauncher(root, mats, variant, accentGlow);
+      break;
+    case 5:
+      impl = buildArc(root, mats, variant, accentGlow);
       break;
     default:
       impl = buildRevolver(root, mats, 0, accentGlow);

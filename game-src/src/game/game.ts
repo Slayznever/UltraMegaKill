@@ -50,6 +50,7 @@ import {
   saveDaily,
   emptyDaily,
   RUSH_MEDALS,
+  DAILY_MEDALS,
   pushRushRun,
   rushRunRank,
   pushTierRun,
@@ -80,6 +81,14 @@ import {
 } from './daily';
 import { clamp, damp, fmtTime, lerp, smoothstep } from './engine/mathx';
 import type { HitInfo } from './types';
+import {
+  emptyMuseum,
+  loadMuseum,
+  markBossDefeated,
+  markBossSeen,
+  saveMuseum,
+  type MuseumState,
+} from './museum';
 
 interface GameOptions {
   onExit: () => void;
@@ -300,7 +309,14 @@ export class Game {
   /** Meilleur score du Boss Rush. */
   private rushBest: RushBest = loadRushBest();
   /** État du Boss Rush (ou du défi du jour) en cours. */
-  private rush = { active: false, index: 0, tier: 1, bosses: 0, between: -1, ending: false, startBest: 0, daily: false, newMedals: [] as string[] };
+  private rush = { active: false, index: 0, tier: 1, bosses: 0, between: -1, ending: false, startBest: 0, daily: false, newMedals: [] as string[], bossLevel: 0 };
+  /** Collection persistante du musée : boss rencontrés et vaincus, ennemis tués, morts. */
+  private museum: MuseumState = loadMuseum();
+  /** Salle d'entraînement en cours (cibles mobiles, arme libre, aucun score). */
+  private training = false;
+  private museumLayer!: HTMLElement;
+  private museumChapter = 0;
+  private museumView: 'museum' | 'completion' = 'museum';
   /** Modificateur du run en cours (défi du jour) : neutre hors défi. */
   private rushMods: DailyMod = NEUTRAL_MOD;
   /** Défi du jour : sauvegarde (meilleur score du jour, série) et plan tiré pour la date. */
@@ -477,22 +493,23 @@ export class Game {
     };
 
     this.level = new Level(this.scene, this.world, this.textures, this.fx, {
-      // En Boss Rush, l'arène du Prélude est réutilisée : aucun déclencheur de niveau ne doit s'armer.
-      onQuote: () => { if (!this.rush.active) this.onQuote(); },
-      onRoom1: () => { if (!this.rush.active) this.onRoom1(); },
-      onRoom2: () => { if (!this.rush.active) this.onRoom2(); },
-      onArena: () => { if (!this.rush.active) this.startArena(); },
-      onBoss: (level) => { if (!this.rush.active) this.startBoss(level); },
-      onCheckpoint: (index, pos, yaw) => this.onCheckpoint(index, pos, yaw),
-      onSecret: () => this.onSecret(),
-      onCollectible: (level) => this.onCollectible(level),
-      onSecretHint: (level, kind) => this.onSecretHint(level, kind),
-      onSecretSeal: (level, hits, total, kind) => this.onSecretSeal(level, hits, total, kind),
-      onSecretUnlocked: (level, kind) => this.onSecretUnlocked(level, kind),
-      onBarrel: (pos) => this.onBarrel(pos),
-      onPuzzleProgress: (level, active, total, reset) => this.onPuzzleProgress(level, active, total, reset),
-      onPuzzleSolved: (level) => this.onPuzzleSolved(level),
-      onLevelComplete: (level) => this.onLevelComplete(level),
+      // En Boss Rush et en salle d'entraînement, l'arène du Prélude est réutilisée :
+      // aucun déclencheur de niveau, de secret, d'énigme ou de boss ne doit s'armer.
+      onQuote: () => { if (!this.rush.active && !this.training) this.onQuote(); },
+      onRoom1: () => { if (!this.rush.active && !this.training) this.onRoom1(); },
+      onRoom2: () => { if (!this.rush.active && !this.training) this.onRoom2(); },
+      onArena: () => { if (!this.rush.active && !this.training) this.startArena(); },
+      onBoss: (level) => { if (!this.rush.active && !this.training) this.startBoss(level); },
+      onCheckpoint: (index, pos, yaw) => { if (!this.training) this.onCheckpoint(index, pos, yaw); },
+      onSecret: () => { if (!this.training) this.onSecret(); },
+      onCollectible: (level) => { if (!this.training) this.onCollectible(level); },
+      onSecretHint: (level, kind) => { if (!this.training) this.onSecretHint(level, kind); },
+      onSecretSeal: (level, hits, total, kind) => { if (!this.training) this.onSecretSeal(level, hits, total, kind); },
+      onSecretUnlocked: (level, kind) => { if (!this.training) this.onSecretUnlocked(level, kind); },
+      onBarrel: (pos) => { if (!this.training) this.onBarrel(pos); },
+      onPuzzleProgress: (level, active, total, reset) => { if (!this.training) this.onPuzzleProgress(level, active, total, reset); },
+      onPuzzleSolved: (level) => { if (!this.training) this.onPuzzleSolved(level); },
+      onLevelComplete: (level) => { if (!this.training) this.onLevelComplete(level); },
     });
 
     this.hud.setPauseCallbacks({
@@ -513,6 +530,8 @@ export class Game {
         saveNgPlus(false);
         this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [], tierBest: {} };
         this.daily = emptyDaily();
+        this.museum = emptyMuseum();
+        saveMuseum(this.museum);
         this.rush.newMedals = [];
         this.enemies.setNgPlus(false);
         if (wasRush) {
@@ -532,6 +551,11 @@ export class Game {
     this.readyLayer = document.createElement('div');
     this.readyLayer.className = 'menu-layer';
     container.appendChild(this.readyLayer);
+    // Musée : calque séparé au-dessus du menu des niveaux (collection, compteurs, complétion).
+    this.museumLayer = document.createElement('div');
+    this.museumLayer.className = 'menu-layer museum-layer hidden';
+    container.appendChild(this.museumLayer);
+    this.hud.trainingExit = (): void => this.returnToReady();
     this.renderReady();
 
     this.input.onKeyDown = (code, e) => {
@@ -603,7 +627,12 @@ export class Game {
     const dailyBest = dailyBestFor(this.daily);
     const dailyStreak = dailyStreakFor(this.daily);
     const dailyDone = dailyBest.score > 0;
-    const dailyHint = `DÉFI N°${this.dailyPlan.number} · ${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · MEILLEUR DU JOUR : ${dailyDone ? `${dailyBest.score} PTS` : 'AUCUN'} · SÉRIE : ${dailyStreak} JOUR${dailyStreak > 1 ? 'S' : ''}`;
+    // Médailles : Boss Rush et défi du jour sont suivis séparément, avec un total commun affiché.
+    const rushMedals = RUSH_MEDALS.filter((m) => this.rushBest.medals.includes(m.id)).length;
+    const dailyMedals = DAILY_MEDALS.filter((m) => this.daily.medals.includes(m.id)).length;
+    const medalMax = RUSH_MEDALS.length + DAILY_MEDALS.length;
+    const mstat = this.museumCounts();
+    const dailyHint = `DÉFI N°${this.dailyPlan.number} · ${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · MEILLEUR DU JOUR : ${dailyDone ? `${dailyBest.score} PTS` : 'AUCUN'} · SÉRIE : ${dailyStreak} JOUR${dailyStreak > 1 ? 'S' : ''} · MÉDAILLES DÉFI ${dailyMedals}/${DAILY_MEDALS.length}`;
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu${allSecrets ? ' gold' : ''}${ngOn ? ' ngplus' : ''}">
         <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
@@ -648,13 +677,7 @@ export class Game {
         <div class="arm-pick rush-pick">
           <span class="arm-pick-label">APRÈS LA FIN</span>
           <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
-          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · MÉDAILLES ${this.rushBest.medals.length}/${RUSH_MEDALS.length} · CHANGE D’ARME LIBRE (1-5 · MOLETTE · V)${ngOn ? ' · NG+ APPLIQUÉ' : ''}</span>
-        </div>
-        <div class="rush-medals" aria-label="Médailles du Boss Rush">
-          ${RUSH_MEDALS.map((m) => {
-            const on = this.rushBest.medals.includes(m.id);
-            return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille gagnée' : `Atteins le palier ${m.tier} dans le Boss Rush${m.tier <= DAILY_BOSS_COUNT + 1 ? ' ou le défi du jour' : ''}`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
-          }).join('')}
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)${ngOn ? ' · NG+ APPLIQUÉ' : ''}</span>
         </div>
         ${
           this.rushBest.runs.length > 0
@@ -672,10 +695,37 @@ export class Game {
         ${this.rushTierBoardHtml()}`
             : ''
         }
+        <div class="medal-groups" aria-label="Médailles gagnées">
+          <div class="medal-group">
+            <span class="medal-group-label">MÉDAILLES BOSS RUSH · ${rushMedals}/${RUSH_MEDALS.length}</span>
+            <div class="rush-medals">
+              ${RUSH_MEDALS.map((m) => {
+                const on = this.rushBest.medals.includes(m.id);
+                return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille du Boss Rush gagnée' : `Atteins le palier ${m.tier} dans le Boss Rush`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="medal-group">
+            <span class="medal-group-label">MÉDAILLES DÉFI DU JOUR · ${dailyMedals}/${DAILY_MEDALS.length}</span>
+            <div class="rush-medals">
+              ${DAILY_MEDALS.map((m) => {
+                const on = this.daily.medals.includes(m.id);
+                return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille du défi du jour gagnée' : `Atteins le palier ${m.tier} dans le défi du jour`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+              }).join('')}
+            </div>
+          </div>
+          <p class="medal-total">MÉDAILLES — TOTAL COMMUN : <b>${rushMedals + dailyMedals}/${medalMax}</b> (BOSS RUSH ${rushMedals}/${RUSH_MEDALS.length} + DÉFI DU JOUR ${dailyMedals}/${DAILY_MEDALS.length})</p>
+        </div>
         <div class="arm-pick daily-pick">
           <span class="arm-pick-label">DÉFI DU JOUR</span>
           <button class="arm-chip daily-chip" data-ready-daily>◆ ${dailyDone ? 'REFAIRE LE DÉFI' : 'DÉFI DU JOUR — JOUER'}</button>
           <span class="arm-pick-hint">${dailyHint}</span>
+        </div>
+        <div class="arm-pick museum-pick">
+          <span class="arm-pick-label">MUSÉE &amp; ENTRAÎNEMENT</span>
+          <button class="arm-chip museum-chip" data-ready-museum>◆ MUSÉE — ${mstat.pct} % COMPLET</button>
+          <button class="arm-chip training-chip" data-ready-training>◎ SALLE D’ENTRAÎNEMENT</button>
+          <span class="arm-pick-hint">BOSS VAINCUS ${mstat.defeated}/${LEVEL_COUNT} · CRÂNES ${secretsFound}/${secretTotal} · MÉDAILLES ${mstat.medals}/${mstat.medalMax} · CIBLES MOBILES SANS SCORE</span>
         </div>
         <div class="arm-pick ready-arms">
           <span class="arm-pick-label">BRAS DE DÉPART</span>
@@ -713,9 +763,10 @@ export class Game {
           Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les ${secretTotal} crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
           Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin.<br>
-          Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et les mêmes <b style="color:#ffb060">médailles</b> à gagner (un boss vaincu = un palier). L’arme et le bras se changent à tout moment (1-5, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
+          Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-5, 0, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
+          Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
-          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
+          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
         </p>
       </div>
@@ -758,6 +809,335 @@ export class Game {
         this.beginDaily();
       });
     });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-museum]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.museumChapter = Math.max(0, Math.min(CHAPTERS.length - 1, this.readyChapter));
+        this.openMuseum('museum');
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-training]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.beginTraining();
+      });
+    });
+  }
+
+  // ----------------------------------------------------------------- MUSÉE
+  // Ensemble des boss vaincus (musée + records de niveau normaux et NG+, pour les sauvegardes antérieures).
+  private museumSeenDefeated(): { seen: Set<number>; defeated: Set<number> } {
+    const seen = new Set<number>(this.museum.seen);
+    const defeated = new Set<number>(this.museum.defeated);
+    for (const l of LEVELS) {
+      if (this.progress[String(l.index)] || this.ngProgress[String(l.index)]) {
+        defeated.add(l.index);
+        seen.add(l.index);
+      }
+    }
+    return { seen, defeated };
+  }
+
+  // Compteurs du musée : boss, crânes, médailles (Rush + défi), notes, temps, carrière et complétion.
+  private museumCounts(): {
+    seen: number;
+    defeated: number;
+    skulls: number;
+    skullTotal: number;
+    rushMedals: number;
+    dailyMedals: number;
+    medals: number;
+    medalMax: number;
+    cleared: number;
+    ngCleared: number;
+    top: number;
+    perfect: number;
+    kills: number;
+    deaths: number;
+    bestTime: number;
+    pct: number;
+    complete: boolean;
+  } {
+    const { seen, defeated } = this.museumSeenDefeated();
+    let cleared = 0;
+    let ngCleared = 0;
+    let top = 0;
+    let perfect = 0;
+    let bestTime = 0;
+    for (const l of LEVELS) {
+      const rec = this.progress[String(l.index)];
+      if (rec) {
+        cleared++;
+        if (rec.grade === 'S' || rec.grade === 'P') top++;
+        if (rec.grade === 'P') perfect++;
+        if (bestTime === 0 || rec.time < bestTime) bestTime = rec.time;
+      }
+      if (this.ngProgress[String(l.index)]) ngCleared++;
+    }
+    const skullTotal = this.secretLevelCount();
+    // Plafonné au nombre de crânes existants (une sauvegarde modifiée ne peut pas dépasser 47).
+    const skulls = Math.min(this.secretsFound(), skullTotal);
+    const rushMedals = RUSH_MEDALS.filter((m) => this.rushBest.medals.includes(m.id)).length;
+    const dailyMedals = DAILY_MEDALS.filter((m) => this.daily.medals.includes(m.id)).length;
+    const medalMax = RUSH_MEDALS.length + DAILY_MEDALS.length;
+    const complete =
+      defeated.size >= LEVEL_COUNT &&
+      skulls >= skullTotal &&
+      cleared >= LEVEL_COUNT &&
+      rushMedals >= RUSH_MEDALS.length &&
+      dailyMedals >= DAILY_MEDALS.length;
+    const ratios = [
+      defeated.size / LEVEL_COUNT,
+      skulls / Math.max(1, skullTotal),
+      cleared / LEVEL_COUNT,
+      rushMedals / RUSH_MEDALS.length,
+      dailyMedals / DAILY_MEDALS.length,
+    ];
+    const raw = Math.round((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100);
+    const pct = complete ? 100 : Math.min(99, raw);
+    return {
+      seen: seen.size,
+      defeated: defeated.size,
+      skulls,
+      skullTotal,
+      rushMedals,
+      dailyMedals,
+      medals: rushMedals + dailyMedals,
+      medalMax,
+      cleared,
+      ngCleared,
+      top,
+      perfect,
+      kills: this.museum.kills,
+      deaths: this.museum.deaths,
+      bestTime,
+      pct,
+      complete,
+    };
+  }
+
+  // Enregistre la rencontre ou la victoire d'un boss (niveau, Rush ou défi du jour) et sauvegarde.
+  private museumRecord(kind: 'seen' | 'defeated', level: number): void {
+    if (this.training) return;
+    const next = kind === 'defeated' ? markBossDefeated(this.museum, level) : markBossSeen(this.museum, level);
+    if (next !== this.museum) {
+      this.museum = next;
+      saveMuseum(this.museum);
+    }
+  }
+
+  private openMuseum(view: 'museum' | 'completion' = 'museum'): void {
+    this.museumView = view;
+    this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+    this.renderMuseum();
+  }
+
+  private closeMuseum(): void {
+    this.museumLayer.classList.add('hidden');
+    this.museumLayer.innerHTML = '';
+    this.audio.play('click', { volume: 0.7, pitch: 0.9 });
+  }
+
+  // Musée : compteurs, médailles séparées Rush / défi avec total commun, boss et crânes par chapitre,
+  // records et temps, et écran de complétion (100 % = 50 boss, 47 crânes, 50 niveaux, 8 médailles).
+  private renderMuseum(): void {
+    const stats = this.museumCounts();
+    const { seen, defeated } = this.museumSeenDefeated();
+    const ch = Math.max(0, Math.min(CHAPTERS.length - 1, this.museumChapter));
+    const chInfo = CHAPTERS[ch]!;
+    const levels = LEVELS.filter((l) => l.chapter === ch);
+    const hasSkull = (index: number): boolean => Boolean(this.progress[String(index)]?.secret || this.ngProgress[String(index)]?.secret);
+    const secretDots = levels
+      .map((l) => {
+        if (!this.hasSecret(l.index)) return `<span class="mus-skull none" title="${l.code} — pas de crâne dans ce niveau">·</span>`;
+        const found = hasSkull(l.index);
+        return `<span class="mus-skull${found ? ' found' : ''}" title="${l.code} — ${found ? 'crâne d’or trouvé' : 'crâne d’or manquant'}">${found ? '★' : '☆'}</span>`;
+      })
+      .join('');
+    const recCell = (r: { grade: string; time: number } | undefined): string =>
+      r ? `<b class="mus-grade mus-grade-${r.grade}">${r.grade}</b> ${fmtTime(r.time)}` : '<span class="mus-none">—</span>';
+    const recRows = levels
+      .map((l) => {
+        const n = this.progress[String(l.index)];
+        const ng = this.ngProgress[String(l.index)];
+        return `<tr><td><span class="mus-code">${l.code}</span> ${l.name}</td><td>${recCell(n)}</td><td>${recCell(ng)}</td><td>${n ? n.clears : 0}</td></tr>`;
+      })
+      .join('');
+    const bossCards = levels
+      .map((l) => {
+        const def = bossForLevel(l.index);
+        const isSeen = seen.has(l.index);
+        const isDef = defeated.has(l.index);
+        const state = isDef ? 'defeated' : isSeen ? 'seen' : 'unknown';
+        return `<figure class="mus-boss ${state}" title="${isSeen ? `${def.name} — ${def.subtitle}` : 'Boss pas encore rencontré'}">
+          <img src="${getEnemySpriteDataURL(def.sprite)}" alt="${isSeen ? def.name : 'Boss inconnu'}" width="64" height="96" loading="lazy">
+          <figcaption><span class="mus-boss-code">${l.code}</span><b>${isSeen ? def.name : '???'}</b><em>${isDef ? 'VAINCU' : isSeen ? 'RENCONTRÉ' : 'INCONNU'}</em></figcaption>
+        </figure>`;
+      })
+      .join('');
+    const chSeen = levels.filter((l) => seen.has(l.index)).length;
+    const chDefeated = levels.filter((l) => defeated.has(l.index)).length;
+    const chSecrets = levels.filter((l) => this.hasSecret(l.index)).length;
+    const chSkulls = levels.filter((l) => this.hasSecret(l.index) && hasSkull(l.index)).length;
+    const chCleared = levels.filter((l) => Boolean(this.progress[String(l.index)])).length;
+    const checks = [
+      { ok: stats.defeated >= LEVEL_COUNT, label: 'BOSS VAINCUS', value: `${stats.defeated} / ${LEVEL_COUNT}`, hint: 'Vaincs les 50 boss (niveaux, Boss Rush ou défi du jour).' },
+      { ok: stats.skulls >= stats.skullTotal, label: 'CRÂNES D’OR', value: `${stats.skulls} / ${stats.skullTotal}`, hint: 'Ramasse les crânes cachés dans les niveaux.' },
+      { ok: stats.cleared >= LEVEL_COUNT, label: 'NIVEAUX TERMINÉS', value: `${stats.cleared} / ${LEVEL_COUNT}`, hint: 'Termine les 50 niveaux, chapitre 5 compris.' },
+      { ok: stats.rushMedals >= RUSH_MEDALS.length, label: 'MÉDAILLES BOSS RUSH', value: `${stats.rushMedals} / ${RUSH_MEDALS.length}`, hint: 'Atteins les paliers 2, 4, 6, 8 et 10 du Boss Rush.' },
+      { ok: stats.dailyMedals >= DAILY_MEDALS.length, label: 'MÉDAILLES DÉFI DU JOUR', value: `${stats.dailyMedals} / ${DAILY_MEDALS.length}`, hint: 'Vaincs 1, 3 puis 5 boss sur 5 dans le défi du jour (un palier par boss : paliers 2, 4 et 6).' },
+    ];
+    const missing = checks.filter((c) => !c.ok).length;
+    const completionHtml = `
+      <div class="mus-completion${stats.complete ? ' complete' : ''}">
+        <p class="end-kicker">${stats.complete ? 'MUSÉE DE L’ENFER — COLLECTION COMPLÈTE' : `MUSÉE DE L’ENFER — COMPLÉTION ${stats.pct} %`}</p>
+        <h2>${stats.complete ? '★ L’ENFER N’A PLUS DE SECRETS POUR TOI ★' : 'ÉCRAN DE COMPLÉTION'}</h2>
+        <p class="menu-sub">${stats.complete ? 'MUSÉE COMPLET — 100 %' : `IL RESTE ${missing} OBJECTIF${missing > 1 ? 'S' : ''} À ACCOMPLIR`}</p>
+        <div class="mus-checks">
+          ${checks
+            .map(
+              (c) =>
+                `<div class="mus-check${c.ok ? ' ok' : ''}"><span class="mus-check-mark">${c.ok ? '✓' : '✗'}</span><span class="mus-check-label">${c.label}</span><b>${c.value}</b><em>${c.ok ? 'TERMINÉ' : c.hint}</em></div>`,
+            )
+            .join('')}
+        </div>
+        ${
+          stats.complete
+            ? `<div class="mus-final-line"><span>★</span> 50 BOSS VAINCUS · ${stats.skullTotal} CRÂNES D’OR · ${stats.medals}/${stats.medalMax} MÉDAILLES · 50 NIVEAUX TERMINÉS <span>★</span></div>
+        <p class="menu-note">Collection parfaite : chaque boss, chaque crâne, chaque médaille du Boss Rush et du défi du jour, chaque niveau. Carrière : ${stats.kills} ennemis tués, ${stats.deaths} morts, ${stats.top} notes S ou P.</p>`
+            : `<p class="menu-note">Le musée se complète en explorant : chaque boss rencontré ou vaincu, chaque crâne d’or et chaque médaille comptent. Le total commun des médailles additionne le Boss Rush et le défi du jour.</p>`
+        }
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-museum-view="museum">◀ RETOUR AU MUSÉE</button>
+          <button class="btn btn-ghost" data-museum-close>RETOUR AU MENU</button>
+        </div>
+      </div>`;
+    const museumHtml = `
+      <p class="end-kicker">MUSÉE — COLLECTION DU CHASSEUR</p>
+      <h2>MUSÉE DE L’ENFER</h2>
+      <p class="menu-sub">${stats.pct} % COMPLET · BOSS ${stats.defeated}/${LEVEL_COUNT} VAINCUS · CRÂNES ${stats.skulls}/${stats.skullTotal} · MÉDAILLES ${stats.medals}/${stats.medalMax} · NIVEAUX ${stats.cleared}/${LEVEL_COUNT}</p>
+      <div class="mus-stats">
+        <div class="mus-stat"><span>BOSS RENCONTRÉS</span><b>${stats.seen}/${LEVEL_COUNT}</b></div>
+        <div class="mus-stat"><span>BOSS VAINCUS</span><b>${stats.defeated}/${LEVEL_COUNT}</b></div>
+        <div class="mus-stat"><span>CRÂNES D’OR</span><b>${stats.skulls}/${stats.skullTotal}</b></div>
+        <div class="mus-stat"><span>NIVEAUX TERMINÉS</span><b>${stats.cleared}/${LEVEL_COUNT}</b></div>
+        <div class="mus-stat"><span>NIVEAUX NG+</span><b>${stats.ngCleared}/${LEVEL_COUNT}</b></div>
+        <div class="mus-stat"><span>NOTES S OU P</span><b>${stats.top}</b></div>
+        <div class="mus-stat"><span>RANGS P PARFAITS</span><b>${stats.perfect}</b></div>
+        <div class="mus-stat"><span>MEILLEUR TEMPS</span><b>${stats.bestTime > 0 ? fmtTime(stats.bestTime) : '—'}</b></div>
+        <div class="mus-stat"><span>ENNEMIS TUÉS</span><b>${stats.kills}</b></div>
+        <div class="mus-stat"><span>MORTS</span><b>${stats.deaths}</b></div>
+      </div>
+      <div class="mus-medals">
+        <div class="medal-group">
+          <span class="medal-group-label">MÉDAILLES BOSS RUSH · ${stats.rushMedals}/${RUSH_MEDALS.length}</span>
+          <div class="rush-medals">
+            ${RUSH_MEDALS.map((m) => {
+              const on = this.rushBest.medals.includes(m.id);
+              return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="medal-group">
+          <span class="medal-group-label">MÉDAILLES DÉFI DU JOUR · ${stats.dailyMedals}/${DAILY_MEDALS.length}</span>
+          <div class="rush-medals">
+            ${DAILY_MEDALS.map((m) => {
+              const on = this.daily.medals.includes(m.id);
+              return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+            }).join('')}
+          </div>
+        </div>
+        <p class="medal-total">TOTAL COMMUN DES MÉDAILLES : <b>${stats.medals}/${stats.medalMax}</b> (BOSS RUSH ${stats.rushMedals}/${RUSH_MEDALS.length} + DÉFI DU JOUR ${stats.dailyMedals}/${DAILY_MEDALS.length})</p>
+      </div>
+      <div class="menu-tabs mus-chapters">
+        ${CHAPTERS.map(
+          (c) =>
+            `<button class="menu-tab${c.id === ch ? ' active' : ''}${c.id === PANTHEON_CHAPTER ? ' ch5' : ''}" data-museum-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${levels.filter((l) => l.chapter === c.id && this.progress[String(l.index)]).length}/${LEVELS_PER_CHAPTER}</span></button>`,
+        ).join('')}
+      </div>
+      <div class="mus-chapter-head">
+        <span class="mus-chapter-title">CHAPITRE ${ch + 1} — ${chInfo.name} · BOSS ${chSeen} RENCONTRÉ${chSeen > 1 ? 'S' : ''} · ${chDefeated}/${levels.length} VAINCU${chDefeated > 1 ? 'S' : ''} · NIVEAUX ${chCleared}/${levels.length}</span>
+        <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
+      </div>
+      <div class="mus-bosses">${bossCards}</div>
+      <div class="mus-records">
+        <span class="rush-board-title">RECORDS ET TEMPS — CHAPITRE ${ch + 1}</span>
+        <table class="stats-table mus-table">
+          <tr><td>NIVEAU</td><td>RECORD</td><td>NOUVEAU JEU +</td><td>PARTIES</td></tr>
+          ${recRows}
+        </table>
+      </div>
+      <div class="menu-actions">
+        <button class="btn${stats.complete ? ' btn-primary' : ''}" data-museum-view="completion">${stats.complete ? '★ ÉCRAN DE COMPLÉTION — 100 %' : '◆ ÉCRAN DE COMPLÉTION'}</button>
+        <button class="btn btn-ghost" data-museum-close>RETOUR AU MENU</button>
+      </div>`;
+    this.museumLayer.classList.remove('hidden');
+    this.museumLayer.innerHTML = `
+      <div class="menu museum-menu${stats.complete ? ' museum-complete' : ''}">
+        ${this.museumView === 'completion' ? completionHtml : museumHtml}
+      </div>`;
+    this.museumLayer.querySelectorAll<HTMLElement>('[data-museum-chapter]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.museumChapter = Number(el.dataset.museumChapter ?? 0);
+        this.museumView = 'museum';
+        this.renderMuseum();
+      });
+    });
+    this.museumLayer.querySelectorAll<HTMLElement>('[data-museum-view]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.museumView = el.dataset.museumView === 'completion' ? 'completion' : 'museum';
+        this.audio.play('click', { volume: 0.8, pitch: 1.15 });
+        this.renderMuseum();
+      });
+    });
+    this.museumLayer.querySelectorAll<HTMLElement>('[data-museum-close]').forEach((el) => {
+      el.addEventListener('click', () => this.closeMuseum());
+    });
+  }
+
+  // ------------------------------------------------------------ ENTRAÎNEMENT
+  // Salle d'entraînement : l'arène du Prélude sans ennemi ni score. Trois cibles mobiles
+  // orbitent devant le joueur ; toutes les armes et tous les bras sont libres (railcannon
+  // toujours prête, pas de surchauffe) et le joueur ne peut pas mourir.
+  private beginTraining(): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    const arenaInfo = bossArenaForLevel(0);
+    this.currentLevel = 0;
+    this.readyChapter = 0;
+    this.hud.setLevelLabel('SALLE D’ENTRAÎNEMENT — ARÈNE DU PRÉLUDE');
+    this.audio.init();
+    this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
+    this.audio.startMusic();
+    this.audio.setIntensity(0.25);
+    this.level.setActiveLevel(0);
+    const start = new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY, arenaInfo.center.z + 5.5);
+    this.player.reset(start, 0);
+    this.checkpointPos.copy(start);
+    this.checkpointYaw = 0;
+    this.checkpointIndex = 0;
+    this.elapsed = 0;
+    this.nextFrenzyAt = 1e9;
+    this.objective = 'SALLE D’ENTRAÎNEMENT — VISE LES CIBLES MOBILES, CHANGE D’ARME À VOLONTÉ.';
+    this.resetRunCommon();
+    // resetRunCommon coupe le mode entraînement : on le rallume après la remise à zéro commune.
+    this.rush.active = false;
+    this.training = true;
+    this.weapons.freeMode = true;
+    this.hud.setTraining(true);
+    this.enemies.setNgPlus(false);
+    this.enemies.setRushTier(1);
+    const cy = arenaInfo.groundY + 0.7;
+    const cz = arenaInfo.center.z - 1.5;
+    const targets: { x: number; y: number; z: number; r: number; s: number }[] = [
+      { x: arenaInfo.center.x, y: cy, z: cz, r: 3.6, s: 0.85 },
+      { x: arenaInfo.center.x, y: cy + 0.5, z: cz - 1, r: 6.6, s: -0.6 },
+      { x: arenaInfo.center.x, y: cy + 1.0, z: cz - 2, r: 9.2, s: 0.45 },
+    ];
+    for (const t of targets) {
+      this.enemies.spawn('target', new THREE.Vector3(t.x, t.y, t.z), false, { orbitR: t.r, orbitSpeed: t.s });
+    }
+    // Tutoriel complet : la salle sert à apprendre les commandes sans risque.
+    this.hud.showTutorial(16);
+    this.hud.toast('ENTRAÎNEMENT — AUCUN SCORE, AUCUNE MORT · ÉCHAP POUR SORTIR', 3);
   }
 
   // ------------------------------------------------------------ CINÉMATIQUES
@@ -939,12 +1319,17 @@ export class Game {
     this.rush.ending = false;
     this.rush.newMedals = [];
     this.rushMods = NEUTRAL_MOD;
+    // Hors entraînement par défaut : beginTraining rallume le mode après cet appel.
+    this.training = false;
+    this.weapons.freeMode = false;
+    this.hud.setTraining(false);
   }
 
   private begin(level = 0): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
     const info = LEVELS[level] ?? LEVELS[0]!;
-    // Un niveau normal coupe toujours le Boss Rush.
+    // Un niveau normal coupe toujours le Boss Rush et l'entraînement.
+    this.training = false;
     this.rush.active = false;
     this.rush.between = -1;
     this.rush.ending = false;
@@ -1463,6 +1848,10 @@ export class Game {
 
   private onPlayerDeath(message: string): void {
     this.deaths++;
+    if (!this.training) {
+      this.museum = { ...this.museum, deaths: this.museum.deaths + 1 };
+      saveMuseum(this.museum);
+    }
     this.frenzyTimer = 0;
     // Mort pendant le compte à rebours de fin : on annule la validation, le portail reste à reprendre.
     if (this.pendingComplete) {
@@ -1479,6 +1868,10 @@ export class Game {
   }
 
   private onEnemyKilled(enemy: Enemy, info: HitInfo): void {
+    // Salle d'entraînement : aucun score, aucun compteur de carrière.
+    if (this.training) return;
+    this.museum = { ...this.museum, kills: this.museum.kills + 1 };
+    saveMuseum(this.museum);
     const frenzy = this.frenzyTimer > 0;
     this.kills++;
     this.awardPoints(enemy.points * (frenzy ? 2 : 1));
@@ -1640,6 +2033,8 @@ export class Game {
     const level = this.currentLevel;
     const gy = this.bossGroundY;
     this.bossDefeated = true;
+    // Musée : le boss du niveau est vaincu (et donc rencontré).
+    this.museumRecord('defeated', level);
     this.endTimer = -1;
     this.style.add(300);
     this.awardPoints(5000);
@@ -1842,6 +2237,8 @@ export class Game {
     this.rush.tier = tier;
     this.enemies.setRushTier(diffTier, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
     const levelIdx = daily ? (this.dailyPlan.bosses[idx] ?? idx) : (idx * 7) % LEVEL_COUNT;
+    this.rush.bossLevel = levelIdx;
+    this.museumRecord('seen', levelIdx);
     const def = bossForLevel(levelIdx);
     const arenaInfo = bossArenaForLevel(0);
     this.bossDef = def;
@@ -1896,6 +2293,7 @@ export class Game {
     const tier = this.rush.tier;
     const daily = this.rush.daily;
     this.rush.bosses++;
+    this.museumRecord('defeated', this.rush.bossLevel);
     this.bossDefeated = true;
     this.style.add(250);
     const bonus = 1500 * tier + 500;
@@ -1941,13 +2339,17 @@ export class Game {
     if (better) saveRushBest(this.rushBest);
   }
 
-  // Médailles du Boss Rush (et du défi du jour) : décernées dès qu'un palier cap est atteint (une seule fois chacune).
+  // Médailles : Boss Rush et défi du jour sont suivis séparément (RushBest.medals / DailyState.medals),
+  // décernées dès qu'un palier cap est atteint (une seule fois chacune).
   // `announce` affiche le toast et le son quand l'appelant ne le fait pas lui-même ; `tier` = palier de médaille.
   private grantRushMedals(announce: boolean, tier = this.rush.tier): string[] {
+    const daily = this.rush.daily;
+    const defs = daily ? DAILY_MEDALS : RUSH_MEDALS;
+    const owned = daily ? this.daily.medals : this.rushBest.medals;
     const gained: string[] = [];
-    for (const m of RUSH_MEDALS) {
-      if (tier >= m.tier && !this.rushBest.medals.includes(m.id)) {
-        this.rushBest.medals.push(m.id);
+    for (const m of defs) {
+      if (tier >= m.tier && !owned.includes(m.id)) {
+        owned.push(m.id);
         this.rush.newMedals.push(m.id);
         gained.push(m.name);
         if (announce) {
@@ -1957,7 +2359,10 @@ export class Game {
         }
       }
     }
-    if (gained.length > 0) saveRushBest(this.rushBest);
+    if (gained.length > 0) {
+      if (daily) saveDaily(this.daily);
+      else saveRushBest(this.rushBest);
+    }
     return gained;
   }
 
@@ -2103,7 +2508,7 @@ export class Game {
     const streakTxt = `${streak} JOUR${streak > 1 ? 'S' : ''}`;
     this.audio.play(improved || completed ? 'goldFanfare' : 'pickup', { volume: 1 });
     if (fresh.length > 0) this.audio.play('medal', { volume: 0.95 });
-    const streakLine = `SÉRIE ${streakTxt}${fresh.length > 0 ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => RUSH_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}` : ''}`;
+    const streakLine = `SÉRIE ${streakTxt}${fresh.length > 0 ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => DAILY_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}` : ''}`;
     const note = improved
       ? `NOUVEAU RECORD DU JOUR : ${score} POINTS · ${this.rush.bosses}/${DAILY_BOSS_COUNT} BOSS · ${streakLine} · UN AUTRE DÉFI T’ATTEND DEMAIN.`
       : this.daily.todayScore > 0
@@ -2125,7 +2530,7 @@ export class Game {
       perfect: false,
       breakdown: [],
       calcNote: RUSH_GRADE_NOTE,
-      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: this.rushBest.medals.includes(m.id), fresh: fresh.includes(m.id) })),
+      medals: DAILY_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: this.daily.medals.includes(m.id), fresh: fresh.includes(m.id) })),
       stats: [
         { label: 'SCORE', value: `${score}` },
         { label: 'BOSS VAINCUS', value: `${this.rush.bosses} / ${DAILY_BOSS_COUNT}` },
@@ -2215,8 +2620,9 @@ export class Game {
   // Entrée du boss du niveau : cutscene sur rails (caméra, descente, carton-titre
   // avec portrait du boss), puis combat dans l'arène du niveau.
   private startBoss(level: number): void {
-    if (this.bossStarted) return;
+    if (this.bossStarted || this.training) return;
     this.bossStarted = true;
+    this.museumRecord('seen', level);
     const def = bossForLevel(level);
     const info = LEVELS[level] ?? LEVELS[0]!;
     const arenaInfo = bossArenaForLevel(level);
@@ -2403,6 +2809,8 @@ export class Game {
     }
 
     this.player.update(dt, this.elapsed);
+    // Salle d'entraînement : le joueur ne peut pas mourir (aucun ennemi hostile).
+    if (this.training) this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
     if (this.rush.active) this.updateRush(dt);
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
@@ -2415,7 +2823,7 @@ export class Game {
     if (this.frenzyTimer > 0) {
       this.frenzyTimer = Math.max(0, this.frenzyTimer - dt);
       if (this.frenzyTimer === 0) this.hud.toast('LA FRÉNÉSIE RETOMBE', 1.8);
-    } else if (this.elapsed >= this.nextFrenzyAt && this.enemies.getAliveCount() > 0) {
+    } else if (!this.training && this.elapsed >= this.nextFrenzyAt && this.enemies.getAliveCount() > 0) {
       this.frenzyTimer = FRENZY_DURATION;
       this.nextFrenzyAt = this.elapsed + 52 + Math.random() * 16;
       this.hud.toast('FRÉNÉSIE DE SANG — STYLE ×2 · SOIN ×1,5 · POINTS ×2', 3);
@@ -2507,6 +2915,10 @@ export class Game {
     const finished = this.currentLevel;
     const wasRush = this.rush.active;
     const wasDaily = this.rush.daily;
+    const wasTraining = this.training;
+    this.training = false;
+    this.weapons.freeMode = false;
+    this.hud.setTraining(false);
     this.rush.active = false;
     this.rush.daily = false;
     this.rush.between = -1;
@@ -2517,12 +2929,16 @@ export class Game {
     this.frenzyTimer = 0;
     this.secretThisRun = false;
     this.cancelCinematic();
+    // Le tutoriel de la salle d'entraînement ne doit pas déborder sur le niveau suivant.
+    this.hud.hideTutorial();
     this.readyChapter = Math.floor(finished / LEVELS_PER_CHAPTER);
     this.currentLevel = 0;
     this.state = 'ready';
     this.input.releaseLock();
     this.audio.stopMusic();
+    this.audio.setPaused(false);
     this.hud.setPaused(false);
+    this.museumLayer.classList.add('hidden');
     this.hud.hideEnd();
     this.hud.hideDeath();
     this.enemies.clear();
@@ -2540,7 +2956,9 @@ export class Game {
     this.renderReady();
     const info = LEVELS[finished];
     this.hud.toast(
-      wasRush
+      wasTraining
+        ? 'ENTRAÎNEMENT TERMINÉ — CHOISIS UN MODE'
+        : wasRush
         ? wasDaily
           ? 'DÉFI DU JOUR TERMINÉ — RETROUVE TON SCORE DANS LE MENU'
           : this.rushBest.score > 0
@@ -2611,7 +3029,7 @@ export class Game {
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
     // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
-    const ngShown = this.ngActive() && !(this.rush.active && this.rush.daily);
+    const ngShown = this.ngActive() && !this.training && !(this.rush.active && this.rush.daily);
     return {
       health: this.player.health,
       maxHealth: this.player.maxHealth,
@@ -2624,12 +3042,14 @@ export class Game {
       time: this.elapsed,
       kills: this.kills,
       secrets: this.secrets,
-      secretsTotal: this.rush.active ? 0 : this.secretsTotalFor(this.currentLevel),
+      secretsTotal: this.rush.active || this.training ? 0 : this.secretsTotalFor(this.currentLevel),
       frenzy: this.frenzyTimer,
       frenzyMax: FRENZY_DURATION,
       ngPlus: ngShown,
       ngLabel: ngShown ? `◆ NOUVEAU JEU + · SCORE ×${mulTxt(NG_PLUS.score)}` : undefined,
-      rush: this.rush.active
+      rush: this.training
+        ? '◆ SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE'
+        : this.rush.active
         ? this.rush.daily
           ? `◆ DÉFI DU JOUR — BOSS ${this.rush.index + 1}/${DAILY_BOSS_COUNT} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
           : `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
@@ -2741,6 +3161,7 @@ export class Game {
     this.cinematic = null;
     this.cineLayer.remove();
     this.readyLayer.remove();
+    this.museumLayer.remove();
     this.canvas.remove();
     this.scene.clear();
     if ((window as unknown as { __bfGame?: Game }).__bfGame === this) {

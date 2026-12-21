@@ -220,6 +220,7 @@ export class Hud {
         <div class="hud-ng" data-ng>◆ NOUVEAU JEU +</div>
         <div class="hud-rush" data-rush></div>
       </div>
+      <div class="hud-training" data-training>SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE</div>
       <div class="hud-objective" data-objective></div>
       <div class="hud-frenzy-vignette" data-frenzy-vignette></div>
       <div class="hud-frenzy-banner" data-frenzy-banner>
@@ -271,10 +272,11 @@ export class Hud {
           <span data-wheel-item="2">3 · NAILGUN</span>
           <span data-wheel-item="3">4 · RAILCANNON</span>
           <span data-wheel-item="4">5 · ROCKET</span>
-          <span data-wheel-item="5">6 · BRAS — POING</span>
+          <span data-wheel-item="5">0 · ARC</span>
+          <span data-wheel-item="6">6 · BRAS — POING</span>
         </div>
         <div class="wheel-current" data-wheel-current></div>
-        <div class="wheel-hint">MOLETTE : CHANGER D’ARME · RAPPUIE SUR 1-5 / 6 : MODE SUIVANT · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
+        <div class="wheel-hint">MOLETTE : CHANGER D’ARME · RAPPUIE SUR 1-5 / 0 / 6 : MODE SUIVANT · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
       </div>
       <div class="hud-dialog" data-dialog></div>
       <div class="hud-species" data-species>
@@ -389,8 +391,9 @@ export class Hud {
       ['7-9', 'BRAS DIRECT'],
       ['X', 'BRAS SUIVANT'],
       ['1-5', 'ARMES'],
+      ['0', 'ARC — CANON À ÉCLAIRS'],
       ['MOLETTE', 'CHANGER D’ARME'],
-      ['1-5 / 6 ×2', 'MODE SUIVANT'],
+      ['1-5 / 0 / 6 ×2', 'MODE SUIVANT'],
       [keyLabel(b.variant, layout), 'MODE SUIVANT'],
       [keyLabel(b.wheel, layout) + ' MAINT.', 'ROUE'],
       ['CLIC D.', 'ALT'],
@@ -547,11 +550,12 @@ export class Hud {
       body = `
         <div class="menu-actions" style="flex-direction:column;align-items:stretch;max-width:340px">
           <button class="btn btn-primary" data-act="resume">REPRENDRE</button>
+          ${this.trainingOn && this.trainingExit ? `<button class="btn" data-act="training-exit">QUITTER L’ENTRAÎNEMENT — MENU</button>` : ''}
           <button class="btn" data-act="fullscreen">${document.fullscreenElement ? 'QUITTER LE PLEIN ÉCRAN' : 'PLEIN ÉCRAN'}</button>
           <button class="btn" data-act="tab" data-tab="settings">RÉGLAGES</button>
           <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
           <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
-          <button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>
+          ${this.trainingOn ? '' : '<button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>'}
           <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
           <button class="btn" data-act="quit">QUITTER VERS LE SITE</button>
         </div>
@@ -641,7 +645,7 @@ export class Hud {
             .join('')}
         </div>
         <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = changer d’arme.<br>
-        Rappuie sur 1-5 (ou 6 pour les bras) = mode suivant de l’arme tenue · R = mode suivant · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
+        Rappuie sur 1-5, 0 (ARC) ou 6 (bras) = mode suivant de l’arme tenue · R = mode suivant · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
         Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause.</p>
       `;
     } else {
@@ -687,6 +691,8 @@ export class Hud {
         const act = el.dataset.act;
         if (act === 'resume') {
           this.pauseCbs?.onResume();
+        } else if (act === 'training-exit') {
+          this.trainingExit?.();
         } else if (act === 'fullscreen') {
           this.pauseCbs?.onFullscreen?.();
         } else if (act === 'tab') {
@@ -861,6 +867,16 @@ export class Hud {
   endLore: (() => void) | null = null;
   armCycle: (() => void) | null = null;
   armPick: ((index: number) => void) | null = null;
+  /** Salle d'entraînement : bouton « quitter l'entraînement » dans la pause. */
+  trainingExit: (() => void) | null = null;
+  private trainingOn = false;
+
+  /** Mode entraînement : masque score et rang, affiche le bandeau dédié et le bouton de sortie. */
+  setTraining(on: boolean): void {
+    this.trainingOn = on;
+    this.root.classList.toggle('training', on);
+  }
+
   private armIndex = 0;
   private levelLabel = 'PRELUDE / THE MOUTH OF HELL';
 

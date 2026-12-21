@@ -16,6 +16,7 @@ export type DamageSource =
   | 'whiplash'
   | 'saw'
   | 'fire'
+  | 'arc'
   | 'coin';
 
 export interface HitInfo {

@@ -90,12 +90,12 @@ export function Arsenal() {
         kicker="03 // L'ARSENAL"
         title={
           <>
-            21 VARIANTES.
+            23 VARIANTES.
             <br />
             <span className="is-blood">UNE SEULE MAIN.</span>
           </>
         }
-        intro="Cinq familles d'armes, trois variantes chacune, plus trois bras et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre."
+        intro="Six familles d'armes — cinq de trois variantes, plus le canon à arcs ARC et ses deux modes Tesla et Orage —, trois bras et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre."
         tag="FAIT"
       />
 

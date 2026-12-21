@@ -1,4 +1,5 @@
-// Ennemis : neuf types + les sept boss (Gabriel et six archétypes). IA lisible,
+// Ennemis : dix types (dont le Croisé à bouclier), la cible d'entraînement + les sept boss
+// (Gabriel et six archétypes). IA lisible,
 // télégraphes francs, faiblesses (tête ×2), fenêtres de parry, gibs et cadavres
 // persistants. Les corps sont des modèles voxel 3D (un InstancedMesh par type),
 // les boss des rigs voxel articulés ; les mêmes modèles génèrent les sprites.
@@ -71,6 +72,9 @@ export interface BossSpawnOpts {
   arenaGroundY?: number;
   /** Ennemi d'élite : plus résistant, violet, ×2 points et soin renforcé. */
   elite?: boolean;
+  /** Cible d'entraînement : rayon et vitesse de son orbite autour de `spawnPoint`. */
+  orbitR?: number;
+  orbitSpeed?: number;
 }
 
 export type EnemyType =
@@ -83,7 +87,12 @@ export type EnemyType =
   | 'soldier'
   | 'drone'
   | 'sentry'
+  | 'croise'
+  | 'target'
   | 'boss';
+
+/** Nombre de tirs bloqués par le bouclier du Croisé avant qu'il ne se brise. */
+const CROISE_GUARD = 5;
 
 interface EnemyCfg {
   hp: number;
@@ -227,6 +236,34 @@ const CFG: Record<EnemyType, EnemyCfg> = {
     points: 280,
     ranged: 34,
   },
+  croise: {
+    hp: 30,
+    speed: 3.6,
+    radius: 0.7,
+    height: 2.3,
+    headY: 2.0,
+    headR: 0.32,
+    name: 'CROISÉ',
+    color: 0x8a8f98,
+    corpseColor: 0x4a4f58,
+    heal: 20,
+    points: 400,
+    ranged: 0,
+  },
+  target: {
+    hp: 999999,
+    speed: 0,
+    radius: 0.55,
+    height: 1.75,
+    headY: 1.25,
+    headR: 0.34,
+    name: 'CIBLE',
+    color: 0xd8d0c0,
+    corpseColor: 0x50565e,
+    heal: 0,
+    points: 0,
+    ranged: 0,
+  },
   boss: {
     hp: 300,
     speed: 11,
@@ -253,6 +290,8 @@ const MAX_PER_TYPE: Record<EnemyType, number> = {
   soldier: 8,
   drone: 10,
   sentry: 4,
+  croise: 4,
+  target: 6,
   boss: 1,
 };
 
@@ -463,6 +502,14 @@ export class Enemy implements EnemyLike {
   spawnPoint: THREE.Vector3;
   lastSource: HitInfo['source'] = 'revolver';
   lastHeadshot = false;
+  /** Croisé : points de bouclier restants (0 = bouclier brisé). */
+  guard = 0;
+  guardMax = 0;
+  /** Croisé : délai avant qu'un nouveau tir bloqué n'entame la garde (une rafale groupée ne compte qu'une fois). */
+  guardCd = 0;
+  /** Cible d'entraînement : orbite (rayon, vitesse) autour de spawnPoint. */
+  orbitR = 0;
+  orbitSpeed = 0;
   private manager: EnemyManager;
 
   constructor(id: number, type: EnemyType, pos: THREE.Vector3, manager: EnemyManager, opts?: BossSpawnOpts) {
@@ -493,6 +540,13 @@ export class Enemy implements EnemyLike {
       this.headR *= 1.1;
     }
     this.yaw = rand(0, Math.PI * 2);
+    this.orbitR = opts?.orbitR ?? 0;
+    this.orbitSpeed = opts?.orbitSpeed ?? 0;
+    if (this.type === 'croise') {
+      this.guard = CROISE_GUARD;
+      this.guardMax = CROISE_GUARD;
+      this.guardCd = 0;
+    }
   }
 
   get headPos(): THREE.Vector3 {
@@ -518,11 +572,55 @@ export class Enemy implements EnemyLike {
   takeDamage(amount: number, info: HitInfo): void {
     if (!this.alive) return;
     if (this.boss && this.state === 'entrance') return;
+    // Cible d'entraînement : jamais détruite, elle accuse chaque touche (étincelles + son).
+    if (this.type === 'target') {
+      this.hitFlash = 0.09;
+      this.lastSource = info.source;
+      this.lastHeadshot = info.headshot;
+      this.manager.fx.sparks(info.point, info.dir.clone().negate(), info.headshot ? 10 : 5, 0xffd24a);
+      this.manager.audio.play('coinBounce', { volume: 0.4, pitch: info.headshot ? 1.6 : 1.2 });
+      return;
+    }
     let dmg = amount;
     if (info.headshot) dmg *= 2;
     // Faiblesse de la Malicious Face : uniquement sa face.
     if (this.type === 'malicious' && !info.headshot) {
       if (info.source !== 'explosion' && info.source !== 'rail') dmg *= 0.35;
+    }
+    // Croisé : le bouclier frontal encaisse les projectiles et les éclairs. Les explosions, la
+    // railcannon et le corps à corps passent outre ; au 5e tir bloqué, le bouclier se brise et
+    // le Croisé est étourdi 2,4 s : c'est la fenêtre pour le frapper de face ou de flanc.
+    if (this.type === 'croise' && this.guard > 0 && !this.stunned) {
+      const heavy =
+        info.source === 'explosion' ||
+        info.source === 'rail' ||
+        info.source === 'melee' ||
+        info.source === 'environment' ||
+        info.source === 'reflect';
+      const facing = Math.sin(this.yaw) * info.dir.x + Math.cos(this.yaw) * info.dir.z;
+      if (!heavy && facing < -0.3) {
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0xffb050);
+        // Un seul point de garde par impact groupé (chevrotine, nailgun) : le bouclier tient
+        // environ une seconde sous un feu nourri au lieu de céder en une seule rafale.
+        if (this.guardCd <= 0) {
+          this.guardCd = 0.18;
+          this.guard -= 1;
+          this.manager.audio.play('bone', { volume: 0.5, pitch: 1.9 });
+          if (this.guard <= 0) {
+            this.guard = 0;
+            this.stunned = true;
+            this.state = 'stunned';
+            this.stateTime = 0;
+            this.parryWindow = false;
+            this.guardCd = 0;
+            this.manager.audio.play('parry', { volume: 0.85, pitch: 0.65 });
+            this.manager.fx.ring(this.pos.clone().setY(this.pos.y + 1.1), 2.2);
+          }
+        }
+        return;
+      }
     }
     this.hp -= dmg;
     this.hitFlash = 0.09;
@@ -538,8 +636,8 @@ export class Enemy implements EnemyLike {
   }
 
   applyKnockback(dir: THREE.Vector3, force: number): void {
-    if (this.boss) return;
-    const resist = this.type === 'cerberus' ? 0.3 : 1;
+    if (this.boss || this.type === 'target') return;
+    const resist = this.type === 'cerberus' ? 0.3 : this.type === 'croise' ? 0.45 : 1;
     this.vel.x += dir.x * force * resist;
     this.vel.z += dir.z * force * resist;
     if (this.type !== 'malicious') this.velocityY = Math.max(this.velocityY, force * 0.25 * resist);
@@ -668,6 +766,8 @@ export class EnemyManager {
       'soldier',
       'drone',
       'sentry',
+      'croise',
+      'target',
     ];
     this.visuals = {} as Record<EnemyModelType, TypeVisuals>;
     for (const type of types) {
@@ -766,7 +866,7 @@ export class EnemyManager {
 
   getAliveCount(): number {
     let n = 0;
-    for (const e of this.list) if (e.alive) n++;
+    for (const e of this.list) if (e.alive && e.type !== 'target') n++;
     return n;
   }
 
@@ -796,7 +896,8 @@ export class EnemyManager {
     } else {
       const slot = this.visuals[type as EnemyModelType].acquire(enemy);
       enemy.slot = slot;
-      this.hooks.onSeen?.(type as EnemyModelType);
+      // La cible d'entraînement n'est pas une espèce du bestiaire : pas de fiche d'espèce.
+      if (type !== 'target') this.hooks.onSeen?.(type as EnemyModelType);
     }
     this.list.push(enemy);
     this.fx.ring(pos.clone(), 1.8);
@@ -1003,7 +1104,7 @@ export class EnemyManager {
       let nearest: Enemy | null = null;
       let nd = 26;
       for (const e of this.list) {
-        if (!e.alive || e.boss) continue;
+        if (!e.alive || e.boss || e.type === 'target') continue;
         const d = e.pos.distanceTo(this.player.pos);
         if (d < nd) {
           nd = d;
@@ -1082,6 +1183,7 @@ export class EnemyManager {
     enemy.stateTime += dt;
     enemy.anim += dt;
     enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+    enemy.guardCd = Math.max(0, enemy.guardCd - dt);
     enemy.telegraph = Math.max(0, enemy.telegraph - dt);
     enemy.attackCd -= dt;
     if (enemy.stunned) {
@@ -1089,6 +1191,8 @@ export class EnemyManager {
         enemy.stunned = false;
         enemy.state = 'chase';
         enemy.stateTime = 0;
+        // Le Croisé relève son bouclier après l'étourdissement.
+        if (enemy.type === 'croise') enemy.guard = enemy.guardMax;
       }
       this.moveGround(enemy, 0, 0, 0, dt);
       return;
@@ -1124,10 +1228,90 @@ export class EnemyManager {
       case 'sentry':
         this.aiSentry(enemy, dt, dist);
         break;
+      case 'croise':
+        this.aiCroise(enemy, dt, dist);
+        break;
+      case 'target':
+        this.aiTarget(enemy, dt);
+        break;
       case 'boss':
         this.aiBoss(enemy, dt, dist);
         break;
     }
+  }
+
+  // Croisé : avance lentement derrière son bouclier et frappe à la masse (parryable).
+  // Il se tourne lentement : le joueur peut le contourner pour frapper son flanc ou son dos.
+  private aiCroise(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.stateTime > 0.28;
+      enemy.telegraph = 0.45;
+      this.moveGround(enemy, 0, 0, 0.4, dt);
+      if (dist < 3.1 && enemy.stateTime > 0.52) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        this.damagePlayer(13, enemy);
+        // Coup de masse : repousse le joueur.
+        const fx = Math.sin(enemy.yaw);
+        const fz = Math.cos(enemy.yaw);
+        this.player.vel.x += fx * 9;
+        this.player.vel.z += fz * 9;
+        this.audio.play('slam', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.35 });
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 1.0), 2.2);
+      } else if (enemy.stateTime > 0.85) {
+        enemy.state = 'chase';
+        enemy.parryWindow = false;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.attackCd = 1.1;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+
+    this.facePlayer(enemy, dt, 1.9);
+    const sep = this.separation(enemy);
+    const nx = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const nz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    const fx = Math.sin(enemy.yaw);
+    const fz = Math.cos(enemy.yaw);
+    // Il ne marche qu'épaule contre bouclier, vers l'avant : le prendre de flanc le ralentit.
+    const adv = dist > 2.3 ? Math.max(0.25, fx * nx + fz * nz) : 0;
+    this.moveGround(enemy, fx * adv + sep.x, fz * adv + sep.z, CFG.croise.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 5)) * 0.03;
+    if (dist < 2.7 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
+  // Cible d'entraînement : orbite autour de son point d'apparition, en hauteur.
+  private aiTarget(enemy: Enemy, dt: number): void {
+    void dt;
+    const c = enemy.spawnPoint;
+    const rad = enemy.orbitR > 0 ? enemy.orbitR : 4;
+    const spd = enemy.orbitSpeed !== 0 ? enemy.orbitSpeed : 0.6;
+    const ph = enemy.anim * spd + enemy.hoverSeed;
+    enemy.pos.x = c.x + Math.cos(ph) * rad;
+    enemy.pos.z = c.z + Math.sin(ph) * rad * 0.85;
+    enemy.pos.y = c.y + Math.sin(enemy.anim * 1.8 + enemy.hoverSeed) * 0.5;
+    enemy.yaw = -ph;
+    enemy.bobY = 0;
+    enemy.vel.set(0, 0, 0);
   }
 
   private aiFilth(enemy: Enemy, dt: number, dist: number): void {
