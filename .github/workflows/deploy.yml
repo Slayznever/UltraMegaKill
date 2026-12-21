@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for Chapter 5 Le Pantheon, daily challenge medals, per-tier leaderboard and accessibility polish.
+# Published for the museum, training room, ARC weapon, Croise enemy and separate Rush/daily medals.
 name: Deploy GitHub Pages
 
 on:
