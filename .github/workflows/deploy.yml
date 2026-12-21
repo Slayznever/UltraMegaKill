@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the Abyss update.
+# Published for the secrets and blood frenzy update.
 name: Deploy GitHub Pages
 
 on:
