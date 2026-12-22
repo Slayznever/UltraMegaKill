@@ -1,0 +1,53 @@
+name: Sync v1.17 wave
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Download and apply the v1.17 source patch
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://paste.rs/0AqZ7" -o /tmp/v117.b64
+          base64 -d /tmp/v117.b64 | gunzip > /tmp/v117.patch
+          wc -c /tmp/v117.patch
+          git apply --whitespace=nowarn /tmp/v117.patch
+          test -f game-src/src/game/net/coopNet.ts
+          test -f src/components/GameCoopSection.tsx
+          git status --short | head -40
+
+      - name: Build the guide
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          test -f dist/index.html
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/sync-v117.yml
+          git add -A
+          BAD=$(git diff --cached --name-only | grep -E '^\.github/workflows/' | grep -vE '^\.github/workflows/(deploy\.yml|sync-v117\.yml)$' || true)
+          if [ -n "$BAD" ]; then echo "Unexpected workflow change: $BAD"; exit 1; fi
+          git commit -m "Add the v1.17 coop campaign and guide wave to GitHub Pages" -m "Apply the v1.17 sources, rebuild the guide bundle and ship the COOP section and journal wave 25." -m "Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
