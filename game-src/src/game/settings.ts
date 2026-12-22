@@ -196,6 +196,10 @@ export const PROGRESS_KEY = 'bloodisfuel.progress.v1';
 export const NGPLUS_KEY = 'bloodisfuel.ngplus.v1';
 /** Records du Nouveau Jeu +, séparés des records normaux. */
 export const NGPROGRESS_KEY = 'bloodisfuel.progress.ngplus.v1';
+/** Records des runs avec mutateurs de difficulté (notes, meilleurs temps, crânes), séparés des records normaux. */
+export const MUTPROGRESS_KEY = 'bloodisfuel.progress.mutators.v1';
+/** Faille (mode à graine) : meilleur score par graine et dernier code joué. */
+export const RIFT_KEY = 'bloodisfuel.rift.v1';
 /** Meilleur score du Boss Rush, médailles et classement local (mode après la fin). */
 export const RUSH_KEY = 'bloodisfuel.bossrush.v1';
 /** Défi du jour : meilleur score du jour et série de jours consécutifs. */
@@ -245,8 +249,10 @@ export interface RushBest {
   bosses: number;
   tier: number;
   time: number;
-  /** Ids des médailles du Boss Rush déjà gagnées (les médailles du défi du jour sont dans DailyState). */
+  /** Ids des médailles du Boss Rush déjà gagnées en run normal (les médailles du défi du jour sont dans DailyState). */
   medals: string[];
+  /** Ids des médailles du Boss Rush gagnées en run avec mutateurs : séparées des médailles normales. */
+  mutMedals: string[];
   /** Classement local : les meilleurs runs sans mutateurs, du meilleur au moins bon. */
   runs: RushRun[];
   /** Classement local par palier : pour chaque palier atteint (clé = numéro), ses 3 meilleurs runs sans mutateurs. */
@@ -267,6 +273,7 @@ export function emptyRushBest(): RushBest {
     tier: 0,
     time: 0,
     medals: [],
+    mutMedals: [],
     runs: [],
     tierBest: {},
     mutScore: 0,
@@ -372,6 +379,14 @@ export function saveNgProgress(progress: ProgressMap): void {
   saveMap(NGPROGRESS_KEY, progress);
 }
 
+export function loadMutProgress(): ProgressMap {
+  return loadMap(MUTPROGRESS_KEY);
+}
+
+export function saveMutProgress(progress: ProgressMap): void {
+  saveMap(MUTPROGRESS_KEY, progress);
+}
+
 // Meilleur score du Boss Rush : une sauvegarde absente, ancienne (sans médailles ni classement) ou corrompue reste lisible.
 // Les runs avec mutateurs sont rangés à part (records, top 5 et classement par palier séparés des runs normaux) ;
 // une ancienne sauvegarde qui les mêlait encore dans `runs` est répartie au chargement.
@@ -384,6 +399,10 @@ export function loadRushBest(): RushBest {
     const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
     const medals = Array.isArray(p.medals)
       ? Array.from(new Set(p.medals.filter((m): m is string => typeof m === 'string' && RUSH_MEDALS.some((d) => d.id === m))))
+      : [];
+    // Médailles des runs avec mutateurs : séparées ; une ancienne sauvegarde sans ce champ n'en a aucune.
+    const mutMedals = Array.isArray(p.mutMedals)
+      ? Array.from(new Set(p.mutMedals.filter((m): m is string => typeof m === 'string' && RUSH_MEDALS.some((d) => d.id === m))))
       : [];
     const mutOf = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v > 1 ? Math.round(v * 100) / 100 : undefined);
     const parseRun = (r: Partial<RushRun> | undefined | null, tierOverride?: number): RushRun | null => {
@@ -482,6 +501,7 @@ export function loadRushBest(): RushBest {
       tier,
       time: bestTime,
       medals,
+      mutMedals,
       runs: normalRuns.slice(0, RUSH_RUNS_MAX),
       tierBest,
       mutScore,
@@ -721,25 +741,128 @@ export function gradeRank(grade: string): number {
   return GRADE_RANK[grade] ?? 0;
 }
 
-// Efface les records de niveau (normaux et Nouveau Jeu +), le déblocage du Nouveau Jeu +, le Boss Rush et les épreuves.
+// ------------------------------------------------------ FAILLE (mode à graine)
+/** Meilleur résultat enregistré sur une graine de FAILLE (code court = clé). */
+export interface RiftRecord {
+  code: string;
+  seed: number;
+  score: number;
+  /** Secteurs nettoyés (0 à 3). */
+  sectors: number;
+  /** Boss de la graine vaincu (faille scellée). */
+  boss: boolean;
+  cleared: boolean;
+  time: number;
+  kills: number;
+  date: number;
+  /** Nombre de runs joués sur cette graine. */
+  runs: number;
+}
+
+export interface RiftSave {
+  /** Meilleur score par graine (clé = code court). */
+  best: Record<string, RiftRecord>;
+  /** Dernier code joué : proposé pour rejouer ou partager. */
+  lastCode: string;
+}
+
+export function emptyRift(): RiftSave {
+  return { best: {}, lastCode: '' };
+}
+
+// Ordre du classement FAILLE : score décroissant, faille scellée d'abord, secteurs, puis temps croissant.
+function compareRift(a: RiftRecord, b: RiftRecord): number {
+  return (
+    b.score - a.score ||
+    Number(b.cleared) - Number(a.cleared) ||
+    b.sectors - a.sectors ||
+    a.time - b.time
+  );
+}
+
+/** Graines classées : la meilleure d'abord. */
+export function riftRanked(save: RiftSave): RiftRecord[] {
+  return Object.values(save.best).sort(compareRift);
+}
+
+/** Enregistre un run de FAILLE : garde le meilleur score de la graine et compte les runs. */
+export function recordRiftRun(
+  save: RiftSave,
+  rec: RiftRecord,
+): { save: RiftSave; improved: boolean; rank: number; best: RiftRecord } {
+  const prev = save.best[rec.code];
+  const better = !prev || compareRift(rec, prev) < 0;
+  const entry: RiftRecord = better
+    ? { ...rec, runs: (prev?.runs ?? 0) + 1 }
+    : { ...prev!, runs: (prev?.runs ?? 0) + 1 };
+  const best = { ...save.best, [rec.code]: entry };
+  const next: RiftSave = { best, lastCode: rec.code };
+  const ranked = riftRanked(next);
+  const idx = ranked.findIndex((r) => r.code === rec.code);
+  return { save: next, improved: better && rec.score > 0, rank: idx >= 0 ? idx + 1 : ranked.length, best: entry };
+}
+
+export function loadRift(): RiftSave {
+  try {
+    const raw = localStorage.getItem(RIFT_KEY);
+    if (!raw) return emptyRift();
+    const parsed = JSON.parse(raw) as Partial<RiftSave>;
+    const best: Record<string, RiftRecord> = {};
+    const src = parsed.best && typeof parsed.best === 'object' && !Array.isArray(parsed.best) ? parsed.best : {};
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
+    for (const [code, value] of Object.entries(src as Record<string, unknown>)) {
+      if (!/^[0-9A-Z]{6}$/.test(code) || !value || typeof value !== 'object') continue;
+      const r = value as Partial<RiftRecord>;
+      best[code] = {
+        code,
+        seed: num(r.seed),
+        score: num(r.score),
+        sectors: Math.min(3, num(r.sectors)),
+        boss: r.boss === true,
+        cleared: r.cleared === true || r.boss === true,
+        time: time(r.time),
+        kills: num(r.kills),
+        date: num(r.date),
+        runs: Math.max(1, num(r.runs) || 1),
+      };
+    }
+    const last = typeof parsed.lastCode === 'string' && best[parsed.lastCode] ? parsed.lastCode : '';
+    return { best, lastCode: last };
+  } catch {
+    return emptyRift();
+  }
+}
+
+export function saveRift(save: RiftSave): void {
+  try {
+    localStorage.setItem(RIFT_KEY, JSON.stringify(save));
+  } catch {
+    // Stockage bloqué : le record reste en mémoire.
+  }
+}
+
+// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves et la FAILLE.
 // Les mutateurs choisis sont une préférence de difficulté : ils restent mémorisés.
 export function resetProgress(): void {
   try {
     localStorage.removeItem(PROGRESS_KEY);
     localStorage.removeItem(NGPLUS_KEY);
     localStorage.removeItem(NGPROGRESS_KEY);
+    localStorage.removeItem(MUTPROGRESS_KEY);
     localStorage.removeItem(RUSH_KEY);
     localStorage.removeItem(DAILY_KEY);
     localStorage.removeItem(TRIALS_KEY);
     localStorage.removeItem(SURVIVAL_KEY);
     localStorage.removeItem(SECRET_KEY);
+    localStorage.removeItem(RIFT_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }
 }
 
 // Enregistre un niveau terminé : garde la meilleure note et le meilleur temps.
-// `save` choisit la carte de destination : saveProgress (records normaux) ou saveNgProgress (records NG+).
+// `save` choisit la carte de destination : saveProgress (records normaux), saveNgProgress (records NG+) ou saveMutProgress (records mutateurs).
 export function recordProgress(
   progress: ProgressMap,
   level: number,

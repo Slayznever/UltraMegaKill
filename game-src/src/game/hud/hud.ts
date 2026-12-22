@@ -133,12 +133,18 @@ export interface EndData {
   survival?: boolean;
   /** Fin du boss secret : écran de fin dédié (violet), sans note ni classement. */
   secret?: boolean;
+  /** Fin d'un run de FAILLE : écran dédié (turquoise), code court et graine à partager. */
+  rift?: boolean;
+  /** Code court et graine de la faille jouée, affichés en grand pour être partagés. */
+  share?: { code: string; seed: number };
 }
 
 export interface PauseCallbacks {
   onResume: () => void;
   onQuit: () => void;
   onRestart: () => void;
+  /** Pause d'un run (Rush, défi du jour, Survie, boss secret, FAILLE) : relance le run en cours. */
+  onRestartRun?: () => void;
   onSettings: (settings: Settings) => void;
   onToggleStats: () => void;
   onFullscreen?: () => void;
@@ -578,6 +584,7 @@ export class Hud {
           <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
           <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
           ${this.trainingOn || !this.pauseRestart ? '' : '<button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>'}
+          ${this.trainingOn || !this.pauseRun ? '' : '<button class="btn" data-act="restart-run">RECOMMENCER LE RUN</button>'}
           <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
           <button class="btn" data-act="quit">QUITTER VERS LE SITE</button>
         </div>
@@ -725,6 +732,8 @@ export class Hud {
           this.pauseCbs?.onQuit();
         } else if (act === 'restart') {
           this.pauseCbs?.onRestart();
+        } else if (act === 'restart-run') {
+          this.pauseCbs?.onRestartRun?.();
         } else if (act === 'reset') {
           const fresh = resetSettings();
           resetProgress();
@@ -823,6 +832,7 @@ export class Hud {
     this.endEl.classList.toggle('trial', Boolean(data.trial));
     this.endEl.classList.toggle('survival', Boolean(data.survival));
     this.endEl.classList.toggle('secret', Boolean(data.secret));
+    this.endEl.classList.toggle('rift', Boolean(data.rift));
     const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
@@ -839,6 +849,11 @@ export class Hud {
         <h2 class="end-title">${title}</h2>
         ${data.unlock ? `<div class="end-unlock"><span>◆</span> ${data.unlock} <span>◆</span></div>` : ''}
         ${
+          data.share
+            ? `<div class="rift-share"><span>CODE COURT À PARTAGER</span><b>#${data.share.code}</b><em>GRAINE ${data.share.seed} — REJOINS LA MÊME FAILLE DEPUIS LE MENU</em></div>`
+            : ''
+        }
+        ${
           data.medals && data.medals.length > 0
             ? `<div class="rush-medals">${data.medals
                 .map(
@@ -849,7 +864,7 @@ export class Hud {
             : ''
         }
         <div class="end-grade">
-          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.secret ? '#d8a8ff' : data.survival ? '#b8ff6a' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.secret ? '#d8a8ff' : data.survival ? '#b8ff6a' : data.rift ? '#5ef0c8' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
             ${data.breakdown.map((b) => `${b}<br>`).join('')}
             ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : (data.calcNote ?? 'MOYENNE DES NOTES → RANG FINAL')}
@@ -888,7 +903,7 @@ export class Hud {
     this.frenzyShown = false;
     this.bossSpecialT = 0;
     this.bossBar.classList.remove('special');
-    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial', 'survival', 'secret');
+    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial', 'survival', 'secret', 'rift');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
@@ -903,10 +918,14 @@ export class Hud {
   trainingExit: (() => void) | null = null;
   private trainingOn = false;
   private pauseRestart = true;
+  /** Pause d'un run (Rush, défi du jour, Survie, boss secret, FAILLE) : bouton « RECOMMENCER LE RUN ». */
+  private pauseRun = false;
 
-  /** Modes sans niveau à recommencer (Boss Rush, Survie, boss secret) : masque « RECOMMENCER LE NIVEAU » dans la pause. */
-  setPauseRestart(on: boolean): void {
+  /** Modes sans niveau à recommencer (Boss Rush, Survie, boss secret, FAILLE) : masque « RECOMMENCER LE NIVEAU »
+   *  et affiche à la place « RECOMMENCER LE RUN », qui relance le run en cours. */
+  setPauseRestart(on: boolean, asRun = false): void {
     this.pauseRestart = on;
+    this.pauseRun = asRun;
   }
 
   /** Mode entraînement : masque score et rang, affiche le bandeau dédié et le bouton de sortie. */
