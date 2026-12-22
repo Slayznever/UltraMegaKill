@@ -18,6 +18,15 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 21",
+    title: "Jauge de style animée, 50 fiches de boss détaillées, sanctuaire et impression 390 px",
+    summary: "Le guide fusionne la v1.13.0 et gagne deux sections : JAUGE DE STYLE (les 8 rangs et leurs seuils réels mesurés sur le StyleSystem de game-src, la montée, la décroissance après 2,4 s sans action, le plafond de 2 200 points, les 28 appels réels à add() dans game.ts, les popups de weapons.ts signalés comme sans effet sur la jauge, et un aperçu animé qui exécute le vrai StyleSystem selon l'action choisie, avec frénésie ×2 sur les kills, pénalité de dégât ×0,72 et remise à zéro) et SANCTUAIRE (les 10 améliorations avec leurs coûts et effets lus dans sanctuary.ts, le barème des éclats par mode et par rang avec exemples calculés par shardBase() et shardGain(), et une calculatrice du coût total niveau 0 → 5 avec reste à payer selon le niveau actuel). Les 50 fiches de boss du module deviennent détaillées dans la table des 50 niveaux (nom, chapitre, niveau, PV, quatre motifs d'attaque et motif spécial de phase 2 lus par bossForLevel(), BOSS_DEFS et BOSS_SPECIALS), avec filtre par chapitre et liens depuis la table. L'impression à 390 px ne déborde plus (tableau de comparaison et titre du bestiaire), la recherche couvre les 18 sections, les noms des boss et les ligatures œ/æ, et le journal ajoute la v1.13 ainsi que le commit de publication manquant de la vague 20.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "520029c", date: "2026-12-22", subject: "Add the style gauge, detailed boss sheets, sanctuary reference and v1.13 journal" },
+    ],
+  },
+  {
     tag: "JEU V1.13",
     title: "Sanctuaire, éclats permanents et classements d’arène séparés",
     summary: "Le module de jeu passe en v1.13 : le SANCTUAIRE s'ouvre dans le menu, à côté de l'arène personnalisée. Les éclats gagnés en fin de run (barème par mode et par rang : niveau, Nouveau Jeu +, Boss Rush, défi du jour, Survie, FAILLE, arène, boss secret et épreuve, avec bonus de progression par boss, vague, palier ou secteur, et multiplicateur C ×1, B ×1,5, A ×2, S ×3, P ×4) ne s'achètent jamais avec de l'argent réel : ils paient dix améliorations permanentes plafonnées au niveau 5 — vie maximale (+10 PV par niveau), recharge de parade (−8 % par niveau), vitesse de déplacement (+4 % par niveau), gain d'éclats (+10 % par niveau) et dégâts (+6 % par niveau) pour chacune des six familles d'armes à feu — coûtant 15, 30, 50, 80 et 120 éclats par palier. Le total d'éclats gagnés et dépensés est affiché, la réinitialisation rend les éclats dépensés et les bonus actifs apparaissent en pause. La sauvegarde locale du sanctuaire est séparée. Le TOP 5 des arènes personnalisées est séparé en deux listes, sans et avec mutateurs, et le rang local de fin de run suit la même catégorie.",
