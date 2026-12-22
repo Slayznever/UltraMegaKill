@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for difficulty mutators, three trial challenges and per-level best times.
+# Published for the wave survival, the secret boss and the random forced-weapon draw.
 name: Deploy GitHub Pages
 
 on:
