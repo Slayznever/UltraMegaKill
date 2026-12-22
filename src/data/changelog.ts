@@ -18,6 +18,15 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 18",
+    title: "Calculateur de rang, table des 50 niveaux et journal v1.9",
+    summary: "Un calculateur de rang C/B/A/S/P : le score et le temps saisis, les vrais seuils et la formule lus dans game-src, les mutateurs du Boss Rush et de la Survie, le Nouveau Jeu + et le modificateur du Défi du jour, puis le score final, le rang obtenu et les points restants jusqu'au rang suivant. Une table des 50 niveaux avec numéro, nom, chapitre, boss, temps cible de l'épreuve Contre la montre et crâne d'or, filtrée par chapitre, avec un lien vers la fiche de chaque boss (celle du guide pour Gabriel, une fiche du module pour les autres). Les données pures du jeu (classement, identité des boss, niveaux, modificateurs du jour) sont sorties dans des modules partagés importés par le jeu et par le guide, et la vague v1.9 du jeu a son entrée dans le journal.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "9cc0b7d", date: "2026-12-22", subject: "Add the rank calculator, the 50-level table and the v1.9 journal entry" },
+    ],
+  },
+  {
     tag: "VAGUE 17",
     title: "Commandes interactives, galerie de captures réelles et catalogue d’armes pur",
     summary: "Toutes les commandes du jeu lues dans game-src (déplacements, armes, modes, pause, reset, accessibilité) avec filtre, catégories et mode « je teste » mémorisé ; une galerie de six captures réelles du module avec légende et agrandissement au clavier ; le catalogue des armes sorti dans un module pur importé directement par le jeu et le guide (générateur à motifs supprimé) et les libellés de l’onglet de style harmonisés avec le jeu (S.R.S. CANNONBALL, SLAB, SAWBLADE).",

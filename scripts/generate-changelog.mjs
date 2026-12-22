@@ -27,6 +27,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 18',
+    title: 'Calculateur de rang, table des 50 niveaux et journal v1.9',
+    summary:
+      "Un calculateur de rang C/B/A/S/P : le score et le temps saisis, les vrais seuils et la formule lus dans game-src, les mutateurs du Boss Rush et de la Survie, le Nouveau Jeu + et le modificateur du Défi du jour, puis le score final, le rang obtenu et les points restants jusqu'au rang suivant. Une table des 50 niveaux avec numéro, nom, chapitre, boss, temps cible de l'épreuve Contre la montre et crâne d'or, filtrée par chapitre, avec un lien vers la fiche de chaque boss (celle du guide pour Gabriel, une fiche du module pour les autres). Les données pures du jeu (classement, identité des boss, niveaux, modificateurs du jour) sont sorties dans des modules partagés importés par le jeu et par le guide, et la vague v1.9 du jeu a son entrée dans le journal.",
+    subjects: [
+      'Add the rank calculator, the 50-level table and the v1.9 journal entry',
+      'Publish the rank calculator, the 50-level table and the v1.9 journal entry to GitHub Pages',
+    ],
+  },
+  {
     tag: 'JEU V1.9',
     title: 'Survie à vagues, boss secret et arme imposée',
     summary:
