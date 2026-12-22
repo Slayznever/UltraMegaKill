@@ -31,5 +31,5 @@ jobs:
           git status --short | head -60
           if git diff --cached --name-only | grep '^\.github/workflows/' | grep -vq '^\.github/workflows/deploy\.yml$'; then echo 'workflow file staged, abort'; exit 1; fi
           git commit -m "Add the v1.16 3D overhaul, five new species and three boss archetypes" -m "Apply the v1.16 sources, rebuild the guide bundle and ship the roster, boss patterns and journal to GitHub Pages." -m "🤖 Generated with Freebuff
-          Co-Authored-By: Freebuff <noreply@freemail.com>"
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
           git push origin HEAD:main
