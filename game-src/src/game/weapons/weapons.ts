@@ -70,6 +70,13 @@ const RAIL_CHARGE_TIME = 16;
 const ARC_FAMILY = 5;
 /** Famille des bras (touche 6, 7-9, X). */
 const ARM_FAMILY = 6;
+/** Familles d'armes à feu (hors bras), dans l'ordre des touches 1-5 et 0 : sert au tirage au sort de « arme imposée ». */
+export const WEAPON_FAMILY_NAMES = ['REVOLVER', 'SHOTGUN', 'NAILGUN', 'RAILCANNON', 'ROCKET LAUNCHER', 'ARC'] as const;
+
+/** Nom lisible d'une famille d'arme (0..5), ou « ARME » si l'indice est hors liste. */
+export function weaponFamilyName(family: number): string {
+  return WEAPON_FAMILY_NAMES[family] ?? 'ARME';
+}
 const PUNCH_TIME = 0.34;
 
 interface ArmInfo {

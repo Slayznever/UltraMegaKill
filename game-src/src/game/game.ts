@@ -9,8 +9,8 @@ import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
 import { Player } from './player/player';
-import { Weapons, ARM_FAMILY } from './weapons/weapons';
-import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
+import { Weapons, ARM_FAMILY, weaponFamilyName } from './weapons/weapons';
+import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushSoft, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
 import type { EnemyModelType } from './engine/enemyModels';
 import { ENEMY_TAGS } from './engine/enemyModels';
@@ -46,9 +46,18 @@ import {
   loadNgProgress,
   saveNgProgress,
   loadRushBest,
+  emptyRushBest,
   loadDaily,
   saveDaily,
   emptyDaily,
+  loadSurvival,
+  saveSurvival,
+  emptySurvival,
+  pushSurvivalRun,
+  survivalRunRank,
+  loadSecret,
+  saveSecret,
+  emptySecret,
   RUSH_MEDALS,
   DAILY_MEDALS,
   pushRushRun,
@@ -64,6 +73,9 @@ import {
   type ProgressMap,
   type RushBest,
   type RushRun,
+  type SurvivalBest,
+  type SurvivalRun,
+  type SecretState,
   type DailyState,
   type Settings,
   resetSettings,
@@ -99,6 +111,7 @@ import {
   mutatorMultiplier,
   mutatorShortList,
   recordTrial,
+  rollForcedFamily,
   saveMutators,
   saveTrials,
   trialDef,
@@ -250,6 +263,80 @@ function rushGrade(score: number): string {
   return 'C';
 }
 
+// ------------------------------------------------------------ Survie à vagues
+/** Niveau dont la nef dorée sert d'arène au boss secret (Panthéon, chapitre 5). */
+const SECRET_LEVEL = PANTHEON_CHAPTER * LEVELS_PER_CHAPTER;
+/** Nombre de vagues par palier en Survie. */
+const SURV_PALIER_WAVES = 3;
+/** Pause entre deux vagues de la Survie (secondes). */
+const SURV_BREAK = 2.6;
+
+/** Palier de la Survie : un palier toutes les 3 vagues (vagues 1-3 : palier 1, 4-6 : palier 2, …). */
+function survivalTier(wave: number): number {
+  return 1 + Math.floor((Math.max(1, wave) - 1) / SURV_PALIER_WAVES);
+}
+
+/** Nombre d'hostiles d'une vague : +1 environ par vague, plafonné à 14. */
+function survivalWaveCount(wave: number): number {
+  return Math.min(14, 3 + Math.floor(Math.max(1, wave) * 1.15));
+}
+
+/** PV des ennemis de la vague : +16 % par vague (linéaire sur 12 vagues, puis adouci). */
+function survivalHpMul(wave: number): number {
+  const t = Math.max(0, wave - 1);
+  return 1 + 0.16 * Math.min(t, 12) + 0.06 * rushSoft(Math.max(0, t - 12));
+}
+
+/** Réservoir d'ennemis de la vague : les espèces dures n'arrivent qu'aux vagues suivantes. */
+function survivalPool(wave: number): EnemyType[] {
+  const pool: EnemyType[] = ['filth', 'filth', 'stray', 'schism'];
+  if (wave >= 3) pool.push('streetcleaner', 'soldier', 'soldier', 'drone');
+  if (wave >= 5) pool.push('drone', 'soldier', 'sentry', 'schism');
+  if (wave >= 6) pool.push('cerberus', 'malicious', 'streetcleaner');
+  if (wave >= 8) pool.push('croise', 'cerberus', 'malicious', 'sentry');
+  if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone');
+  return pool;
+}
+
+/** Limites d'espèces difficiles par vague (évite une vague de six Croisés). */
+function survivalCap(type: EnemyType, wave: number): number {
+  if (type === 'croise') return wave >= 10 ? 3 : wave >= 8 ? 2 : 0;
+  if (type === 'malicious') return wave >= 9 ? 3 : wave >= 6 ? 2 : 0;
+  if (type === 'cerberus') return wave >= 9 ? 3 : wave >= 6 ? 2 : 0;
+  if (type === 'sentry') return wave >= 5 ? 2 + Math.floor(wave / 6) : 0;
+  return 99;
+}
+
+/** Compose une vague : types tirés dans le réservoir, élites (×2 points, ×2 PV) à partir de la vague 4. */
+function rollSurvivalWave(wave: number): { type: EnemyType; elite: boolean }[] {
+  const count = survivalWaveCount(wave);
+  const pool = survivalPool(wave);
+  const out: { type: EnemyType; elite: boolean }[] = [];
+  const used: Partial<Record<EnemyType, number>> = {};
+  for (let i = 0; i < count; i++) {
+    let pick: EnemyType = pool[Math.floor(Math.random() * pool.length)] ?? 'filth';
+    if ((used[pick] ?? 0) >= survivalCap(pick, wave)) {
+      for (let tries = 0; tries < 8; tries++) {
+        const cand = pool[Math.floor(Math.random() * pool.length)] ?? 'filth';
+        if ((used[cand] ?? 0) < survivalCap(cand, wave)) {
+          pick = cand;
+          break;
+        }
+      }
+    }
+    if ((used[pick] ?? 0) >= survivalCap(pick, wave)) pick = 'filth';
+    used[pick] = (used[pick] ?? 0) + 1;
+    out.push({ type: pick, elite: false });
+  }
+  // Élites : 1 dès la vague 4, 2 dès la 7, 3 dès la 10 (jamais sur le premier hostile de la vague).
+  const elites = wave >= 4 ? Math.min(3, Math.floor((wave - 1) / 3)) : 0;
+  for (let e = 0; e < elites && out.length > 1; e++) {
+    const idx = out.length - 1 - e;
+    if (idx >= 1) out[idx]!.elite = true;
+  }
+  return out;
+}
+
 export class Game {
   private container: HTMLElement;
   private opts: GameOptions;
@@ -366,6 +453,16 @@ export class Game {
   private trialPick: TrialId | null = null;
   /** Réussites et records des 3 épreuves (sauvegarde séparée de la progression des niveaux). */
   private trials: TrialsState = loadTrials();
+  /** Survie à vagues : records et classements locaux (runs normaux et runs mutateurs séparés). */
+  private survival: SurvivalBest = loadSurvival();
+  /** État de la Survie en cours (vague en cours, vagues terminées, palier, pause entre vagues). */
+  private surv = { active: false, wave: 0, cleared: 0, tier: 1, between: -1, ending: false };
+  /** Boss secret : victoires et meilleur temps (débloqué par un musée complet à 100 %). */
+  private secret: SecretState = loadSecret();
+  /** Combat du boss secret en cours (nef du Panthéon, hors progression et hors musée). */
+  private secretFight = false;
+  /** Famille d'arme tirée au sort pour le mutateur « arme imposée » (run en cours). */
+  private forcedFamily = 0;
   private cineLayer: HTMLElement;
   private cinematic: Cinematic | null = null;
   private cineTmp = new THREE.Vector3();
@@ -446,9 +543,11 @@ export class Game {
     this.hud = new Hud(container, this.camera, this.settings);
     this.hud.endReplay = (): void => {
       if (this.state !== 'end') return;
-      // Fin d'un run de Boss Rush (ou du défi du jour) : on relance un run neuf ; sinon on rejoue le niveau
-      // (ou l'épreuve en cours).
-      if (this.rush.active) {
+      // Fin d'un run de Boss Rush, du défi du jour, de la Survie ou du boss secret : on relance un run neuf ;
+      // sinon on rejoue le niveau (ou l'épreuve en cours).
+      if (this.surv.active) this.beginSurvival();
+      else if (this.secretFight) this.beginSecretBoss();
+      else if (this.rush.active) {
         if (this.rush.daily) this.beginDaily();
         else this.beginRush();
       } else this.begin(this.currentLevel, this.trial);
@@ -536,23 +635,23 @@ export class Game {
     };
 
     this.level = new Level(this.scene, this.world, this.textures, this.fx, {
-      // En Boss Rush et en salle d'entraînement, l'arène du Prélude est réutilisée :
-      // aucun déclencheur de niveau, de secret, d'énigme ou de boss ne doit s'armer.
-      onQuote: () => { if (!this.rush.active && !this.training) this.onQuote(); },
-      onRoom1: () => { if (!this.rush.active && !this.training) this.onRoom1(); },
-      onRoom2: () => { if (!this.rush.active && !this.training) this.onRoom2(); },
-      onArena: () => { if (!this.rush.active && !this.training) this.startArena(); },
-      onBoss: (level) => { if (!this.rush.active && !this.training) this.startBoss(level); },
-      onCheckpoint: (index, pos, yaw) => { if (!this.training) this.onCheckpoint(index, pos, yaw); },
-      onSecret: () => { if (!this.training) this.onSecret(); },
-      onCollectible: (level) => { if (!this.training) this.onCollectible(level); },
-      onSecretHint: (level, kind) => { if (!this.training) this.onSecretHint(level, kind); },
-      onSecretSeal: (level, hits, total, kind) => { if (!this.training) this.onSecretSeal(level, hits, total, kind); },
-      onSecretUnlocked: (level, kind) => { if (!this.training) this.onSecretUnlocked(level, kind); },
-      onBarrel: (pos) => { if (!this.training) this.onBarrel(pos); },
-      onPuzzleProgress: (level, active, total, reset) => { if (!this.training) this.onPuzzleProgress(level, active, total, reset); },
-      onPuzzleSolved: (level) => { if (!this.training) this.onPuzzleSolved(level); },
-      onLevelComplete: (level) => { if (!this.training) this.onLevelComplete(level); },
+      // En Boss Rush, en défi du jour, en Survie, contre le boss secret et en salle d'entraînement,
+      // le décor ne doit armer aucun déclencheur de niveau, de secret, d'énigme ou de boss.
+      onQuote: () => { if (!this.classicHooksOff()) this.onQuote(); },
+      onRoom1: () => { if (!this.classicHooksOff()) this.onRoom1(); },
+      onRoom2: () => { if (!this.classicHooksOff()) this.onRoom2(); },
+      onArena: () => { if (!this.classicHooksOff()) this.startArena(); },
+      onBoss: (level) => { if (!this.classicHooksOff()) this.startBoss(level); },
+      onCheckpoint: (index, pos, yaw) => { if (!this.levelHooksOff()) this.onCheckpoint(index, pos, yaw); },
+      onSecret: () => { if (!this.levelHooksOff()) this.onSecret(); },
+      onCollectible: (level) => { if (!this.levelHooksOff()) this.onCollectible(level); },
+      onSecretHint: (level, kind) => { if (!this.levelHooksOff()) this.onSecretHint(level, kind); },
+      onSecretSeal: (level, hits, total, kind) => { if (!this.levelHooksOff()) this.onSecretSeal(level, hits, total, kind); },
+      onSecretUnlocked: (level, kind) => { if (!this.levelHooksOff()) this.onSecretUnlocked(level, kind); },
+      onBarrel: (pos) => { if (!this.levelHooksOff()) this.onBarrel(pos); },
+      onPuzzleProgress: (level, active, total, reset) => { if (!this.levelHooksOff()) this.onPuzzleProgress(level, active, total, reset); },
+      onPuzzleSolved: (level) => { if (!this.levelHooksOff()) this.onPuzzleSolved(level); },
+      onLevelComplete: (level) => { if (!this.levelHooksOff()) this.onLevelComplete(level); },
     });
 
     this.hud.setPauseCallbacks({
@@ -566,26 +665,34 @@ export class Game {
         // Un reset demandé pendant un run de Boss Rush (ou un défi du jour) abandonne le run et
         // revient au menu : sinon le joueur resterait dans l'arène avec un boss orphelin qui
         // écrirait un record.
-        const wasRush = this.rush.active;
+        const wasMode = this.rush.active || this.surv.active || this.secretFight;
         this.progress = {};
         this.ngProgress = {};
         this.ngPlus = false;
         saveNgPlus(false);
-        this.rushBest = { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [], tierBest: {} };
+        this.rushBest = emptyRushBest();
+        this.survival = emptySurvival();
+        saveSurvival(this.survival);
+        this.secret = emptySecret();
+        saveSecret(this.secret);
         this.daily = emptyDaily();
         this.museum = emptyMuseum();
         saveMuseum(this.museum);
         this.trials = emptyTrials();
         this.rush.newMedals = [];
         this.enemies.setNgPlus(false);
-        if (wasRush) {
-          // returnToReady remet l'état Rush / défi à zéro et annonce la sortie du run.
+        if (wasMode) {
+          // returnToReady remet l'état Rush / défi / Survie / boss secret à zéro et annonce la sortie du run.
           this.returnToReady();
           return;
         }
         this.rush.active = false;
         this.rush.between = -1;
         this.rush.ending = false;
+        this.surv.active = false;
+        this.surv.between = -1;
+        this.surv.ending = false;
+        this.secretFight = false;
         this.enemies.setRushTier(1);
         this.updateCareer();
         this.renderReady();
@@ -625,14 +732,17 @@ export class Game {
   }
 
   // Classement local par palier : les 3 meilleurs runs de chaque palier atteint (du plus haut au plus bas).
-  private rushTierBoardHtml(): string {
-    const keys = tierBoardKeys(this.rushBest.tierBest);
+  // `mut = true` lit le classement des runs avec mutateurs, séparé des runs normaux.
+  private rushTierBoardHtml(mut = false): string {
+    const board = mut ? this.rushBest.mutTierBest : this.rushBest.tierBest;
+    const keys = tierBoardKeys(board);
     if (keys.length === 0) return '';
-    return `<div class="rush-tier-board">
-          <span class="rush-board-title">CLASSEMENT PAR PALIER — MEILLEURS RUNS</span>
+    const title = mut ? 'CLASSEMENT MUTATEURS PAR PALIER — MEILLEURS RUNS' : 'CLASSEMENT PAR PALIER — MEILLEURS RUNS';
+    return `<div class="rush-tier-board${mut ? ' mut-board' : ''}">
+          <span class="rush-board-title">${title}</span>
           ${keys
             .map((k) =>
-              (this.rushBest.tierBest[k] ?? [])
+              (board[k] ?? [])
                 .map(
                   (r, i) =>
                     `<div class="rush-board-row${i === 0 ? ' rt-first' : ''}"><span class="rb-rank">${i === 0 ? `PALIER ${k}` : `#${i + 1}`}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}${r.mut && r.mut > 1 ? ` · MUT ×${mulTxt(r.mut)}` : ''}</span></div>`,
@@ -667,6 +777,11 @@ export class Game {
     const ngTitle = this.ngTitleFor(ngDone);
     const ngHint = `${ngTitle ? `TITRE : ${ngTitle} · ` : ''}RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · ENNEMIS ×${mulTxt(NG_PLUS.hp)} PV · DÉGÂTS ×${mulTxt(NG_PLUS.damage)} · BOSS ×${mulTxt(1 / NG_PLUS.bossRate)} CADENCE · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE`;
     const rushBestTxt = this.rushBest.score > 0 ? `${this.rushBest.score} PTS · ${this.rushBest.bosses} BOSS · PALIER ${this.rushBest.tier}` : 'AUCUN RUN';
+    const rushMutTxt = this.rushBest.mutScore > 0 ? `${this.rushBest.mutScore} PTS · ${this.rushBest.mutBosses} BOSS · PALIER ${this.rushBest.mutTier}` : 'AUCUN RUN';
+    const survBestTxt =
+      this.survival.score > 0 ? `${this.survival.score} PTS · ${this.survival.wave} VAGUE${this.survival.wave > 1 ? 'S' : ''} · PALIER ${this.survival.tier}` : 'AUCUN RUN';
+    const survMutTxt =
+      this.survival.mutScore > 0 ? `${this.survival.mutScore} PTS · ${this.survival.mutWave} VAGUE${this.survival.mutWave > 1 ? 'S' : ''} · PALIER ${this.survival.mutTier}` : 'AUCUN RUN';
     this.refreshDaily();
     const dailyBest = dailyBestFor(this.daily);
     const dailyStreak = dailyStreakFor(this.daily);
@@ -676,10 +791,13 @@ export class Game {
     const dailyMedals = DAILY_MEDALS.filter((m) => this.daily.medals.includes(m.id)).length;
     const medalMax = RUSH_MEDALS.length + DAILY_MEDALS.length;
     const mstat = this.museumCounts();
+    const secretUnlocked = mstat.complete;
+    const forcedArmed = this.mutators.includes('forced');
     const dailyHint = `DÉFI N°${this.dailyPlan.number} · ${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · MEILLEUR DU JOUR : ${dailyDone ? `${dailyBest.score} PTS` : 'AUCUN'} · SÉRIE : ${dailyStreak} JOUR${dailyStreak > 1 ? 'S' : ''} · MÉDAILLES DÉFI ${dailyMedals}/${DAILY_MEDALS.length} · MUTATEURS SANS EFFET`;
     // Mutateurs : multiplicateur de score combiné (niveau et Rush), sélection mémorisée.
     const mutMul = mutatorMultiplier(this.mutators, false);
     const mutMulRush = mutatorMultiplier(this.mutators, true);
+    const mutMulSurv = mutatorMultiplier(this.mutators, false, true);
     const mutNames = mutatorShortList(this.mutators);
     // Épreuves : 3 défis à part, réussite et écran de fin dédiés.
     const trialsDone = trialsDoneCount(this.trials);
@@ -729,7 +847,7 @@ export class Game {
         <div class="arm-pick rush-pick">
           <span class="arm-pick-label">APRÈS LA FIN</span>
           <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
-          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · ${this.mutators.includes('forced') ? 'ARME IMPOSÉE : REVOLVER VERROUILLÉ' : 'CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)}` : ''}</span>
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · RECORD MUTATEURS (SÉPARÉ) : ${rushMutTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · ${forcedArmed ? 'ARME IMPOSÉE : TIRÉE AU SORT AU DÉPART' : 'CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)} · CLASSEMENT MUTATEURS SÉPARÉ` : ''}</span>
         </div>
         ${
           this.rushBest.runs.length > 0
@@ -744,7 +862,20 @@ export class Game {
         </div>`
             : ''
         }
-        ${this.rushTierBoardHtml()}`
+        ${this.rushTierBoardHtml()}
+        ${
+          this.rushBest.mutRuns.length > 0
+            ? `<div class="rush-board mut-board">
+          <span class="rush-board-title">CLASSEMENT MUTATEURS — TOP ${this.rushBest.mutRuns.length} (SÉPARÉ DES RUNS NORMAUX)</span>
+          ${this.rushBest.mutRuns
+            .map(
+              (r, i) =>
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.bosses} BOSS · PALIER ${r.tier} · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}${r.mut && r.mut > 1 ? ` · MUT ×${mulTxt(r.mut)}` : ''}</span></div>`,
+            )
+            .join('')}
+        </div>${this.rushTierBoardHtml(true)}`
+            : ''
+        }`
             : ''
         }
         <div class="medal-groups" aria-label="Médailles gagnées">
@@ -773,6 +904,50 @@ export class Game {
           <button class="arm-chip daily-chip" data-ready-daily>◆ ${dailyDone ? 'REFAIRE LE DÉFI' : 'DÉFI DU JOUR — JOUER'}</button>
           <span class="arm-pick-hint">${dailyHint}</span>
         </div>
+        <div class="arm-pick survival-pick">
+          <span class="arm-pick-label">SURVIE À VAGUES</span>
+          <button class="arm-chip survival-chip" data-ready-survival>◆ SURVIE — LANCER</button>
+          <span class="arm-pick-hint">VAGUES SANS FIN DANS L’ARÈNE DU PRÉLUDE · PALIER TOUTES LES 3 VAGUES · MEILLEUR SCORE : ${survBestTxt} · RECORD MUTATEURS (SÉPARÉ) : ${survMutTxt}${mutMulSurv > 1 ? ` · MUTATEURS ×${mulTxt(mutMulSurv)} · CLASSEMENT MUTATEURS SÉPARÉ` : ''}${forcedArmed ? ' · ARME IMPOSÉE TIRÉE AU SORT' : ''}${ngOn ? ' · NG+ APPLIQUÉ' : ''} · BOSS ENRAGÉS ET UNE SEULE VIE SANS EFFET EN SURVIE</span>
+        </div>
+        ${
+          this.survival.runs.length > 0
+            ? `<div class="rush-board">
+          <span class="rush-board-title">CLASSEMENT SURVIE — TOP ${this.survival.runs.length}</span>
+          ${this.survival.runs
+            .map(
+              (r, i) =>
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.wave} VAGUE${r.wave > 1 ? 'S' : ''} · PALIER ${r.tier} · ${r.kills} KILLS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}</span></div>`,
+            )
+            .join('')}
+        </div>`
+            : ''
+        }
+        ${
+          this.survival.mutRuns.length > 0
+            ? `<div class="rush-board mut-board">
+          <span class="rush-board-title">CLASSEMENT SURVIE MUTATEURS — TOP ${this.survival.mutRuns.length} (SÉPARÉ DES RUNS NORMAUX)</span>
+          ${this.survival.mutRuns
+            .map(
+              (r, i) =>
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.wave} VAGUE${r.wave > 1 ? 'S' : ''} · PALIER ${r.tier} · ${r.kills} KILLS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}${r.mut && r.mut > 1 ? ` · MUT ×${mulTxt(r.mut)}` : ''}</span></div>`,
+            )
+            .join('')}
+        </div>`
+            : ''
+        }
+        <div class="arm-pick secret-pick">
+          <span class="arm-pick-label">BOSS SECRET</span>
+          ${
+            secretUnlocked
+              ? `<button class="arm-chip secret-chip" data-ready-secret>◆ ${this.secret.won ? 'REAFFRONTER' : 'AFFRONTER'} L’ÉCHO DU TRÔNE</button>`
+              : '<button class="arm-chip secret-chip locked" disabled aria-disabled="true">🔒 BOSS SECRET — VERROUILLÉ</button>'
+          }
+          <span class="arm-pick-hint">${
+            secretUnlocked
+              ? `DÉBLOQUÉ — MUSÉE 100 % · ARÈNE : NEF DU PANTHÉON · ${this.secret.won ? `VAINCU · MEILLEUR TEMPS ${fmtTime(this.secret.bestTime)} · ${this.secret.wins} VICTOIRE${this.secret.wins > 1 ? 'S' : ''}` : 'AUCUNE VICTOIRE'} · MUTATEURS ET NG+ SANS EFFET`
+              : `DÉBLOQUÉ SEULEMENT QUAND LE MUSÉE EST COMPLET À 100 % (ACTUEL : ${mstat.pct} %) · BOSS INCONNU`
+          }</span>
+        </div>
         <div class="arm-pick museum-pick">
           <span class="arm-pick-label">MUSÉE &amp; ENTRAÎNEMENT</span>
           <button class="arm-chip museum-chip" data-ready-museum>◆ MUSÉE — ${mstat.pct} % COMPLET</button>
@@ -796,7 +971,7 @@ export class Game {
             return `<button class="arm-chip mut-chip${on ? ' active' : ''}" data-ready-mutator="${m.id}" title="${m.desc}">${m.name} ×${mulTxt(m.mult)}</button>`;
           }).join('')}
           ${this.mutators.length > 0 ? '<button class="arm-chip mut-clear" data-ready-mutator-clear>EFFACER</button>' : ''}
-          <span class="arm-pick-hint" data-mut-total>MULTIPLICATEUR DE SCORE : <b>×${mulTxt(mutMul)}</b>${mutMulRush !== mutMul ? ` · RUSH ×${mulTxt(mutMulRush)}` : ''} · ${mutNames || 'AUCUN MUTATEUR'} · COMBINABLES · MÉMORISÉS${this.mutators.includes('onelife') ? ' · UNE SEULE VIE SANS EFFET EN RUSH' : ''}</span>
+          <span class="arm-pick-hint" data-mut-total>MULTIPLICATEUR DE SCORE : <b>×${mulTxt(mutMul)}</b>${mutMulRush !== mutMul ? ` · RUSH ×${mulTxt(mutMulRush)}` : ''}${mutMulSurv !== mutMul ? ` · SURVIE ×${mulTxt(mutMulSurv)}` : ''} · ${mutNames || 'AUCUN MUTATEUR'} · COMBINABLES · MÉMORISÉS${forcedArmed ? ' · ARME IMPOSÉE : TIRAGE AU SORT (6 FAMILLES) AU DÉPART, ANNONCÉ À L’ÉCRAN' : ''}${this.mutators.includes('onelife') ? ' · UNE SEULE VIE SANS EFFET EN RUSH ET EN SURVIE' : ''}${this.mutators.includes('enraged') ? ' · BOSS ENRAGÉS SANS EFFET EN SURVIE' : ''}</span>
         </div>
         <div class="arm-pick trial-pick">
           <span class="arm-pick-label">ÉPREUVE — 3 DÉFIS À PART</span>
@@ -824,7 +999,7 @@ export class Game {
           <div class="best-row">
             <span class="best-label">BOSS</span>
             <div class="best-grid boss">
-              ${BOSS_SPRITE_TYPES.map((k) => {
+              ${BOSS_SPRITE_TYPES.filter((k) => k !== 'secret' || secretUnlocked).map((k) => {
                 const d = BOSS_DEFS[k];
                 return `<figure class="best-card boss"><img src="${getEnemySpriteDataURL(k)}" alt="${d.name}" width="64" height="96"><figcaption>${d.name}</figcaption></figure>`;
               }).join('')}
@@ -838,7 +1013,8 @@ export class Game {
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
           Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin.<br>
           Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-5, 0, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
-          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau ou le Boss Rush : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
+          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie). Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
+          La <b style="color:#b8ff6a">SURVIE À VAGUES</b> est un mode sans fin dans l’arène du Prélude : des vagues d’ennemis de plus en plus nombreuses et résistantes, un palier toutes les 3 vagues, des élites, un bonus par vague nettoyée, un score et un meilleur score enregistrés, un classement local et un écran de fin à la mort. Le <b style="color:#d8a8ff">BOSS SECRET — L’ÉCHO DU TRÔNE</b> se débloque seulement quand le musée est complet à 100 % : il s’affronte dans la nef dorée du Panthéon (mutateurs et NG+ sans effet) et a son propre écran de fin, ses victoires et son meilleur temps.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
@@ -916,6 +1092,18 @@ export class Game {
       el.addEventListener('click', () => {
         this.audio.play('click', { volume: 0.8, pitch: 1.2 });
         this.beginDaily();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-survival]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.15 });
+        this.beginSurvival();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-secret]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 0.9 });
+        this.beginSecretBoss();
       });
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-museum]').forEach((el) => {
@@ -1134,8 +1322,13 @@ export class Game {
         ${
           stats.complete
             ? `<div class="mus-final-line"><span>★</span> 50 BOSS VAINCUS · ${stats.skullTotal} CRÂNES D’OR · ${stats.medals}/${stats.medalMax} MÉDAILLES · 50 NIVEAUX TERMINÉS <span>★</span></div>
-        <p class="menu-note">Collection parfaite : chaque boss, chaque crâne, chaque médaille du Boss Rush et du défi du jour, chaque niveau. Carrière : ${stats.kills} ennemis tués, ${stats.deaths} morts, ${stats.top} notes S ou P.</p>`
-            : `<p class="menu-note">Le musée se complète en explorant : chaque boss rencontré ou vaincu, chaque crâne d’or et chaque médaille comptent. Le total commun des médailles additionne le Boss Rush et le défi du jour.</p>`
+        <p class="menu-note">Collection parfaite : chaque boss, chaque crâne, chaque médaille du Boss Rush et du défi du jour, chaque niveau. Carrière : ${stats.kills} ennemis tués, ${stats.deaths} morts, ${stats.top} notes S ou P.</p>
+        <div class="mus-secret${this.secret.won ? ' won' : ''}">
+          <span class="rush-board-title">BOSS SECRET — L’ÉCHO DU TRÔNE · ${this.secret.won ? 'VAINCU' : 'DÉBLOQUÉ'}</span>
+          <p>${this.secret.won ? `Musée complet à 100 % : l’Écho du Trône est tombé dans la nef du Panthéon. Meilleur temps ${fmtTime(this.secret.bestTime)} · ${this.secret.wins} victoire${this.secret.wins > 1 ? 's' : ''}.` : 'Musée complet à 100 % : le dernier secret de l’enfer s’éveille dans la nef dorée du Panthéon. Mutateurs et NG+ sans effet.'}</p>
+          <button class="btn${this.secret.won ? '' : ' btn-primary'}" data-museum-secret>◆ ${this.secret.won ? 'REAFFRONTER L’ÉCHO DU TRÔNE' : 'AFFRONTER LE BOSS SECRET'}</button>
+        </div>`
+            : `<p class="menu-note">Le musée se complète en explorant : chaque boss rencontré ou vaincu, chaque crâne d’or et chaque médaille comptent. Le total commun des médailles additionne le Boss Rush et le défi du jour. Un boss secret se débloque quand le musée atteint 100 %.</p>`
         }
         <div class="menu-actions">
           <button class="btn btn-primary" data-museum-view="museum">◀ RETOUR AU MUSÉE</button>
@@ -1158,6 +1351,9 @@ export class Game {
         <div class="mus-stat"><span>ENNEMIS TUÉS</span><b>${stats.kills}</b></div>
         <div class="mus-stat"><span>MORTS</span><b>${stats.deaths}</b></div>
         <div class="mus-stat"><span>ÉPREUVES RÉUSSIES</span><b>${trialsDone}/${TRIALS.length}</b></div>
+        <div class="mus-stat"><span>SURVIE — MEILLEUR SCORE</span><b>${this.survival.score > 0 ? `${this.survival.score}` : '—'}</b></div>
+        <div class="mus-stat"><span>SURVIE — VAGUE MAX</span><b>${this.survival.wave > 0 ? `${this.survival.wave}` : '—'}</b></div>
+        <div class="mus-stat"><span>BOSS SECRET</span><b>${this.secret.won ? 'VAINCU' : stats.complete ? 'DÉBLOQUÉ' : 'VERROUILLÉ'}</b></div>
       </div>
       <div class="mus-medals">
         <div class="medal-group">
@@ -1224,6 +1420,12 @@ export class Game {
     });
     this.museumLayer.querySelectorAll<HTMLElement>('[data-museum-close]').forEach((el) => {
       el.addEventListener('click', () => this.closeMuseum());
+    });
+    this.museumLayer.querySelectorAll<HTMLElement>('[data-museum-secret]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.85, pitch: 0.85 });
+        this.beginSecretBoss();
+      });
     });
   }
 
@@ -1407,6 +1609,35 @@ export class Game {
     this.raf = requestAnimationFrame(loop);
   }
 
+  // Modes dans l'arène (Survie, boss secret) ou salle d'entraînement : les déclencheurs du décor
+  // (énigmes, secrets, checkpoints, portail, barils) ne doivent pas s'armer.
+  private levelHooksOff(): boolean {
+    return this.training || this.surv.active || this.secretFight;
+  }
+
+  // Boss Rush, défi du jour, Survie, boss secret et entraînement : aucun déclencheur de niveau ne s'arme.
+  private classicHooksOff(): boolean {
+    return this.rush.active || this.levelHooksOff();
+  }
+
+  // Nom de la famille d'arme tirée au sort pour « arme imposée » (null si le mutateur n'est pas actif).
+  private forcedName(): string | null {
+    return this.runMutators.includes('forced') ? weaponFamilyName(this.forcedFamily) : null;
+  }
+
+  // Noms courts des mutateurs du run, avec la famille réellement tirée pour « arme imposée ».
+  private mutNamesShort(): string {
+    return mutatorShortList(this.runMutators, ' + ', this.forcedName() ?? undefined);
+  }
+
+  // Annonce à l'écran de l'arme imposée tirée au sort (toast dédié + son) :
+  // toujours après le dernier toast du démarrage du mode, sinon le toast suivant l'écraserait.
+  private announceForcedWeapon(forced: string | null): void {
+    if (!forced) return;
+    this.hud.toast(`ARME IMPOSÉE — ${forced} VERROUILLÉ · BRAS LIBRE (F)`, 3);
+    this.audio.play('goldSeal', { volume: 0.7, pitch: 0.8 });
+  }
+
   // Remise à zéro commune à un niveau et à un run de Boss Rush : compte, style, boss, HUD, audio.
   private resetRunCommon(): void {
     this.cancelCinematic();
@@ -1464,6 +1695,12 @@ export class Game {
     this.trial = null;
     this.trialHits = 0;
     this.weapons.lockFamily(null);
+    // Survie, boss secret et tirage d'arme : chaque run repart neutre, les appelants arment leur mode.
+    this.surv.active = false;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    this.secretFight = false;
+    this.forcedFamily = 0;
   }
 
   private begin(level = 0, trial: TrialId | null = null): void {
@@ -1499,16 +1736,21 @@ export class Game {
     this.spawnList(spawnsForLevel(level));
     // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
+    const forced = trial ? null : this.forcedName();
     const modeTag = trial
       ? ` · ÉPREUVE : ${trialDef(trial).name}`
       : this.mutMult > 1
-        ? ` · MUTATEURS ×${mulTxt(this.mutMult)}`
+        ? ` · MUTATEURS ×${mulTxt(this.mutMult)}${forced ? ` · ARME IMPOSÉE : ${forced}` : ''}`
         : this.ngActive()
           ? ' · NOUVEAU JEU +'
           : '';
     this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}`, 3);
+    // « Arme imposée » : le tirage au sort est annoncé à l'écran dès le départ (en plus du carton du niveau).
+    this.announceForcedWeapon(forced);
     // Carton d'introduction du niveau (le niveau 0 a déjà sa citation), avec la disposition de la salle.
-    if (level !== 0) {
+    if (level === 0 && forced) {
+      this.hud.dialogue(`ARME IMPOSÉE — ${forced}`, 'TIRAGE AU SORT — ARME VERROUILLÉE POUR CE NIVEAU · BRAS LIBRE (F)', 2.4);
+    } else if (level !== 0) {
       if (trial) {
         const td = trialDef(trial);
         const target = trial === 'speed' ? ` · TEMPS CIBLE ${fmtTime(trialTargetTime(level))}` : '';
@@ -1517,7 +1759,7 @@ export class Game {
         const layoutName = roomLayoutLabel(level);
         this.hud.dialogue(
           `${info.code} — ${info.name}`,
-          `${info.subtitle}${layoutName ? ` · ${layoutName}` : ''}${this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)}` : ''}`,
+          `${info.subtitle}${layoutName ? ` · ${layoutName}` : ''}${this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)}` : ''}${forced ? ` · ARME IMPOSÉE : ${forced}` : ''}`,
           1.8,
         );
       }
@@ -1525,8 +1767,8 @@ export class Game {
   }
 
   // Applique les mutateurs (ou les règles de l'épreuve) au run : ennemis, soins, verrou d'arme, multiplicateur de score.
-  private applyRunModifiers(kind: 'level' | 'rush' | 'daily' | 'trial'): void {
-    const ids: MutatorId[] = kind === 'daily' || kind === 'trial' ? [] : this.mutators;
+  private applyRunModifiers(kind: 'level' | 'rush' | 'daily' | 'trial' | 'survival' | 'secret'): void {
+    const ids: MutatorId[] = kind === 'daily' || kind === 'trial' || kind === 'secret' ? [] : this.mutators;
     this.runMutators = ids.slice();
     const fast = ids.includes('fast');
     const enraged = ids.includes('enraged');
@@ -1540,14 +1782,18 @@ export class Game {
         : null,
     );
     this.player.healBlocked = ids.includes('noheal');
-    const lock =
-      kind === 'trial' && this.trial === 'melee'
-        ? ARM_FAMILY
-        : ids.includes('forced')
-          ? MUTATOR_EFFECTS.forcedFamily
-          : null;
+    // « Arme imposée » : une famille d'arme est tirée au sort au début du run (6 familles), puis verrouillée.
+    // L'épreuve « corps à corps » verrouille le bras à la place.
+    let lock: number | null = null;
+    this.forcedFamily = 0;
+    if (kind === 'trial' && this.trial === 'melee') {
+      lock = ARM_FAMILY;
+    } else if (ids.includes('forced')) {
+      this.forcedFamily = rollForcedFamily();
+      lock = this.forcedFamily;
+    }
     this.weapons.lockFamily(lock);
-    this.mutMult = mutatorMultiplier(ids, kind === 'rush');
+    this.mutMult = mutatorMultiplier(ids, kind === 'rush', kind === 'survival');
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -1580,6 +1826,8 @@ export class Game {
     if (this.state !== 'playing') return;
     this.state = 'paused';
     if (this.cinematic) this.cineLayer.classList.add('paused');
+    // Boss Rush, Survie et boss secret n'ont pas de niveau à recommencer : ce bouton relancerait tout le jeu.
+    this.hud.setPauseRestart(!(this.rush.active || this.surv.active || this.secretFight));
     this.hud.setPaused(true);
     this.audio.setPaused(true);
     this.input.releaseLock();
@@ -1784,7 +2032,8 @@ export class Game {
   private scoreMul(): number {
     // Défi du jour : multiplicateur propre au modificateur (ex. ×2) ; hors épreuve : ×1,25 en Nouveau Jeu + × mutateurs.
     if (this.rush.active && this.rush.daily) return this.rushMods.score;
-    if (this.trial) return 1;
+    // Épreuve et boss secret : hors NG+ et hors mutateurs (score ×1).
+    if (this.trial || this.secretFight) return 1;
     return (this.ngActive() ? NG_PLUS.score : 1) * this.mutMult;
   }
 
@@ -2372,12 +2621,14 @@ export class Game {
     const def = this.bossDef;
     const level = this.currentLevel;
     const gy = this.bossGroundY;
+    // Boss secret : combat hors progression et hors musée (le niveau 40 n'est pas marqué vaincu par cette victoire).
+    const secret = this.secretFight;
     this.bossDefeated = true;
     // Musée : le boss du niveau est vaincu (et donc rencontré).
-    this.museumRecord('defeated', level);
+    if (!secret) this.museumRecord('defeated', level);
     this.endTimer = -1;
     this.style.add(300);
-    this.awardPoints(5000);
+    this.awardPoints(secret ? 10000 : 5000);
     this.audio.stopMusic();
     this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
 
@@ -2477,6 +2728,11 @@ export class Game {
       keys,
       events,
       onDone: () => {
+        // Boss secret : écran de fin dédié (pas de portail, pas de niveau enregistré).
+        if (secret) {
+          this.showSecretEnd();
+          return;
+        }
         if (level === 0) {
           this.endTimer = 0.5;
           return;
@@ -2536,16 +2792,19 @@ export class Game {
     this.enemies.setRushTier(1);
     // Mutateurs choisis dans le menu : appliqués au Rush (multiplicateur de score et effets réels).
     this.applyRunModifiers('rush');
-    // Record avant le run : sert à annoncer un « NOUVEAU RECORD » à la fin, même si le score
-    // a déjà été sauvegardé à chaque boss vaincu.
-    this.rush.startBest = this.rushBest.score;
-    const rushTip = this.runMutators.includes('forced')
-      ? 'ARME IMPOSÉE : REVOLVER VERROUILLÉ · BRAS LIBRE (F)'
+    // Record avant le run (classement normal ou classement mutateurs séparé) : sert à annoncer un
+    // « NOUVEAU RECORD » à la fin, même si le score est déjà sauvegardé à chaque boss vaincu.
+    this.rush.startBest = this.mutMult > 1 ? this.rushBest.mutScore : this.rushBest.score;
+    const forced = this.forcedName();
+    const rushTip = forced
+      ? `ARME IMPOSÉE : ${forced} VERROUILLÉ · BRAS LIBRE (F)`
       : 'CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)';
     const mutHint =
-      this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${mutatorShortList(this.runMutators)})` : '';
-    this.hud.dialogue('BOSS RUSH', `PALIER TOUTES LES 3 VICTOIRES · ${rushTip}${mutHint}`, 2.6);
+      this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${this.mutNamesShort()}) · CLASSEMENT MUTATEURS SÉPARÉ` : '';
+    this.hud.dialogue('BOSS RUSH', `PALIER TOUTES LES 3 VICTOIRES · ${rushTip}${mutHint}`, 2.8);
     this.spawnRushBoss();
+    // Annonce après le toast du premier boss : sinon elle serait écrasée dans la même image.
+    this.announceForcedWeapon(forced);
   }
 
   // Défi du jour : 5 boss imposés et un modificateur, ouvert à tous sans finir le jeu.
@@ -2671,17 +2930,24 @@ export class Game {
   }
 
   // Enregistre le record du run en cours et les médailles (appelé à chaque boss vaincu : un plantage ne perd rien).
+  // Les runs avec mutateurs alimentent leur propre record (mutScore, mutBosses, mutTier) : les records normaux restent justes.
   private saveRushScore(): void {
     if (this.rush.daily) return;
     const score = Math.round(this.points);
     if (score <= 0 && this.rush.bosses <= 0) return;
+    const mutated = this.mutMult > 1;
     const best = this.rushBest;
+    const cur = mutated
+      ? { score: best.mutScore, bosses: best.mutBosses, tier: best.mutTier }
+      : { score: best.score, bosses: best.bosses, tier: best.tier };
     const better =
-      score > best.score ||
-      (score === best.score && this.rush.bosses > best.bosses) ||
-      (score === best.score && this.rush.bosses === best.bosses && this.rush.tier > best.tier);
+      score > cur.score ||
+      (score === cur.score && this.rush.bosses > cur.bosses) ||
+      (score === cur.score && this.rush.bosses === cur.bosses && this.rush.tier > cur.tier);
     if (better) {
-      this.rushBest = { ...best, score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed };
+      this.rushBest = mutated
+        ? { ...best, mutScore: score, mutBosses: this.rush.bosses, mutTier: this.rush.tier, mutTime: this.elapsed }
+        : { ...best, score, bosses: this.rush.bosses, tier: this.rush.tier, time: this.elapsed };
     }
     // Médailles : décernées dès qu'un palier cap est atteint, même si le score n'est pas un record.
     this.grantRushMedals(true);
@@ -2762,8 +3028,9 @@ export class Game {
       return;
     }
     this.saveRushScore();
+    // Runs avec mutateurs : classement, rangs et records séparés des runs normaux.
+    const mutated = this.mutMult > 1;
     const improved = score > this.rush.startBest && score > 0;
-    // Classement local : le run (s'il a vaincu au moins un boss) rejoint le top 5 global et le top 3 de son palier.
     const run: RushRun = {
       score,
       bosses: this.rush.bosses,
@@ -2771,29 +3038,38 @@ export class Game {
       time: this.elapsed,
       ng: this.ngActive(),
       date: Date.now(),
-      mut: this.mutMult > 1 ? this.mutMult : undefined,
+      mut: mutated ? this.mutMult : undefined,
     };
-    const rank = rushRunRank(this.rushBest.runs, run);
-    const tierRank = tierRunRank(this.rushBest.tierBest, run);
+    const board = mutated ? this.rushBest.mutRuns : this.rushBest.runs;
+    const tierBoard = mutated ? this.rushBest.mutTierBest : this.rushBest.tierBest;
+    const rank = rushRunRank(board, run);
+    const tierRank = tierRunRank(tierBoard, run);
     const fresh = this.rush.newMedals.slice();
     this.rush.newMedals = [];
     if (this.rush.bosses > 0) {
-      this.rushBest.runs = pushRushRun(this.rushBest.runs, run);
-      this.rushBest.tierBest = pushTierRun(this.rushBest.tierBest, run);
+      if (mutated) {
+        this.rushBest.mutRuns = pushRushRun(this.rushBest.mutRuns, run);
+        this.rushBest.mutTierBest = pushTierRun(this.rushBest.mutTierBest, run);
+      } else {
+        this.rushBest.runs = pushRushRun(this.rushBest.runs, run);
+        this.rushBest.tierBest = pushTierRun(this.rushBest.tierBest, run);
+      }
       saveRushBest(this.rushBest);
     }
-    const best = this.rushBest;
+    const bestScore = mutated ? this.rushBest.mutScore : this.rushBest.score;
+    const bestBosses = mutated ? this.rushBest.mutBosses : this.rushBest.bosses;
+    const bestTier = mutated ? this.rushBest.mutTier : this.rushBest.tier;
     this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
-    const ngTag = `${this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25, ANNEAUX DOUBLE COURONNE)' : ''}${this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${mutatorShortList(this.runMutators)})` : ''}`;
+    const ngTag = `${this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25, ANNEAUX DOUBLE COURONNE)' : ''}${mutated ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${this.mutNamesShort()}) · CLASSEMENT MUTATEURS SÉPARÉ` : ''}`;
     const medalNote =
       fresh.length > 0
         ? ` · MÉDAILLE${fresh.length > 1 ? 'S' : ''} ${fresh.map((id) => RUSH_MEDALS.find((m) => m.id === id)?.name ?? id).join(', ')} DÉBLOQUÉE${fresh.length > 1 ? 'S' : ''}`
         : '';
-    const rankNote = this.rush.bosses > 0 ? ` · RANG LOCAL #${rank} (GÉNÉRAL) · #${tierRank} (PALIER ${this.rush.tier})` : '';
+    const rankNote = this.rush.bosses > 0 ? ` · RANG LOCAL #${rank} (${mutated ? 'MUTATEURS' : 'GÉNÉRAL'}) · #${tierRank} (PALIER ${this.rush.tier})` : '';
     const note = improved
-      ? `NOUVEAU RECORD ENREGISTRÉ : ${score} POINTS · ${this.rush.bosses} BOSS · PALIER ${this.rush.tier}${rankNote}${medalNote}${ngTag}.`
-      : best.score > 0
-        ? `RECORD À BATTRE : ${best.score} POINTS · ${best.bosses} BOSS · PALIER ${best.tier}${rankNote}${medalNote}${ngTag}.`
+      ? `NOUVEAU RECORD${mutated ? ' MUTATEURS' : ''} ENREGISTRÉ : ${score} POINTS · ${this.rush.bosses} BOSS · PALIER ${this.rush.tier}${rankNote}${medalNote}${ngTag}.`
+      : bestScore > 0
+        ? `RECORD${mutated ? ' MUTATEURS' : ''} À BATTRE : ${bestScore} POINTS · ${bestBosses} BOSS · PALIER ${bestTier}${rankNote}${medalNote}${ngTag}.`
         : `AUCUN RECORD ENREGISTRÉ — VAINCS AU MOINS UN BOSS POUR OUVRIR LE TABLEAU DES RECORDS${medalNote}${ngTag}.`;
     const data: EndData = {
       kicker: `BOSS RUSH TERMINÉ — ${this.rush.bosses} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}`,
@@ -2813,15 +3089,15 @@ export class Game {
       // Pas de lignes de moyenne : le rang du Rush est un barème de score, et les cartes stats suffisent.
       breakdown: [],
       calcNote: RUSH_GRADE_NOTE,
-      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: best.medals.includes(m.id), fresh: fresh.includes(m.id) })),
+      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: this.rushBest.medals.includes(m.id), fresh: fresh.includes(m.id) })),
       stats: [
         { label: 'SCORE', value: `${score}` },
         { label: 'BOSS VAINCUS', value: `${this.rush.bosses}` },
         { label: 'PALIER ATTEINT', value: `${this.rush.tier}` },
         { label: 'TEMPS', value: fmtTime(this.elapsed) },
         { label: 'MULTIPLICATEUR', value: `×${mulTxt(this.mutMult)}` },
-        { label: 'RECORD', value: `${best.score}` },
-        { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} GÉNÉRAL · #${tierRank} PALIER` : '—' },
+        { label: mutated ? 'RECORD MUTATEURS' : 'RECORD', value: `${bestScore}` },
+        { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} ${mutated ? 'MUTATEURS' : 'GÉNÉRAL'} · #${tierRank} PALIER` : '—' },
       ],
       note,
       next: false,
@@ -2902,6 +3178,427 @@ export class Game {
       next: false,
       replay: true,
       replayLabel: 'REJOUER LE DÉFI DU JOUR',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
+  }
+
+  // ------------------------------------------------------------- SURVIE À VAGUES
+  // Mode sans fin dans l'arène du Prélude : des vagues d'ennemis de plus en plus nombreuses et
+  // résistantes, un palier toutes les 3 vagues (dégâts, vitesse et cadence via la courbe du Rush),
+  // un bonus de score par vague nettoyée, un record séparé pour les runs avec mutateurs et un
+  // écran de fin à la mort (une seule vie).
+  private beginSurvival(): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    this.startArenaRun('SURVIE — ARÈNE DU PRÉLUDE', 'SURVIE — SURVIS AUX VAGUES.');
+    // La Survie réutilise la préparation de l'arène du Rush, mais sans boss ni état Rush.
+    this.rush.active = false;
+    this.rush.daily = false;
+    this.enemies.setNgPlus(this.ngActive());
+    this.enemies.setRushTier(1);
+    // Mutateurs : appliqués à la Survie (boss enragés et une seule vie sans effet : aucun boss, déjà une vie).
+    this.applyRunModifiers('survival');
+    this.surv.active = true;
+    this.surv.wave = 0;
+    this.surv.cleared = 0;
+    this.surv.tier = 1;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    const forced = this.forcedName();
+    const mutHint = this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${this.mutNamesShort()}) · CLASSEMENT MUTATEURS SÉPARÉ` : '';
+    const armTip = forced ? `ARME IMPOSÉE : ${forced} VERROUILLÉ · BRAS LIBRE (F)` : 'CHANGE D’ARME (1-5 · MOLETTE · V)';
+    this.hud.dialogue('SURVIE À VAGUES', `VAGUES SANS FIN · PALIER TOUTES LES 3 VAGUES · ${armTip}${mutHint}`, 2.8);
+    this.spawnSurvivalWave(1);
+    // Annonce après le toast de la première vague : sinon elle serait écrasée dans la même image.
+    this.announceForcedWeapon(forced);
+  }
+
+  // Lance une vague : hostiles répartis en cercle autour du centre de l'arène, PV renforcés par la vague.
+  private spawnSurvivalWave(wave: number): void {
+    const arenaInfo = bossArenaForLevel(0);
+    const c = arenaInfo.center;
+    const gy = arenaInfo.groundY;
+    const prevTier = this.surv.tier;
+    const tier = survivalTier(wave);
+    this.surv.wave = wave;
+    this.surv.tier = tier;
+    this.surv.between = -1;
+    this.enemies.setRushTier(tier);
+    const list = rollSurvivalWave(wave);
+    const hpMul = survivalHpMul(wave);
+    const spin = wave * 0.83;
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i]!;
+      const ang = spin + (i / list.length) * Math.PI * 2;
+      const r = 10.5 + (i % 3) * 1.8;
+      const x = c.x + Math.cos(ang) * r;
+      const z = c.z + Math.sin(ang) * r;
+      const baseHp = ENEMY_CFG[item.type].hp;
+      this.enemies.spawn(item.type, new THREE.Vector3(x, gy, z), false, {
+        hp: Math.max(1, Math.round(baseHp * hpMul)),
+        elite: item.elite,
+      });
+      this.onEnemySpawned();
+    }
+    this.objective = `SURVIE — VAGUE ${wave} · PALIER ${tier} — ÉLIMINE LES ${list.length} HOSTILES`;
+    this.hud.toast(`VAGUE ${wave} — ${list.length} HOSTILES · PALIER ${tier}`, 2.2);
+    this.audio.play('bossRoar', { volume: 0.42, pitch: 1.2 + Math.min(0.55, wave * 0.02) });
+    if (tier > prevTier && wave > 1) {
+      this.audio.play('rushTier', { volume: 0.95 });
+      this.hud.toast(`PALIER ${tier} — LES ENNEMIS SE RENFORCENT`, 3);
+      this.fx.ring(new THREE.Vector3(c.x, gy + 0.3, c.z), 12);
+      this.player.addShake(0.6);
+    }
+  }
+
+  // Enregistre le record de Survie en cours (classement normal ou classement mutateurs séparé).
+  private saveSurvivalScore(): void {
+    const score = Math.round(this.points);
+    const cleared = this.surv.cleared;
+    if (cleared <= 0) return;
+    const mutated = this.mutMult > 1;
+    // Palier atteint : le plus haut palier de la vague en cours (même si elle n'est pas encore nettoyée).
+    const tier = Math.max(survivalTier(cleared), this.surv.tier);
+    const cur = this.survival;
+    if (mutated) {
+      const better = score > cur.mutScore || (score === cur.mutScore && (cleared > cur.mutWave || (cleared === cur.mutWave && tier > cur.mutTier)));
+      if (better) {
+        this.survival = { ...cur, mutScore: score, mutWave: cleared, mutTier: tier, mutTime: this.elapsed };
+        saveSurvival(this.survival);
+      }
+    } else {
+      const better = score > cur.score || (score === cur.score && (cleared > cur.wave || (cleared === cur.wave && tier > cur.tier)));
+      if (better) {
+        this.survival = { ...cur, score, wave: cleared, tier, time: this.elapsed };
+        saveSurvival(this.survival);
+      }
+    }
+  }
+
+  // Chaque image en Survie : joueur retenu dans le cercle de l'arène, pause entre vagues, vague suivante.
+  private updateSurvival(dt: number): void {
+    if (!this.surv.active) return;
+    const arenaInfo = bossArenaForLevel(0);
+    const c = arenaInfo.center;
+    const dx = this.player.pos.x - c.x;
+    const dz = this.player.pos.z - c.z;
+    const r = arenaInfo.arena.kind === 'circle' ? arenaInfo.arena.r - 1.2 : 18.3;
+    const d = Math.hypot(dx, dz);
+    if (d > r && d > 0.0001) {
+      const k = r / d;
+      this.player.pos.x = c.x + dx * k;
+      this.player.pos.z = c.z + dz * k;
+    }
+    if (this.surv.between > 0) {
+      this.surv.between -= dt;
+      if (this.surv.between <= 0) {
+        this.surv.between = -1;
+        this.spawnSurvivalWave(this.surv.wave + 1);
+      }
+      return;
+    }
+    if (this.surv.ending || this.enemies.getAliveCount() > 0) return;
+    // Vague nettoyée : bonus de score, record sauvegardé, pause courte puis vague suivante.
+    const wave = this.surv.wave;
+    this.surv.cleared = Math.max(this.surv.cleared, wave);
+    const bonus = 250 * wave + 150;
+    this.awardPoints(bonus);
+    this.style.add(80);
+    this.saveSurvivalScore();
+    this.audio.play('goldFanfare', { volume: 0.55, pitch: 0.9 + Math.min(0.5, wave * 0.02) });
+    this.hud.toast(
+      `VAGUE ${wave} TERMINÉE — +${Math.round(bonus * this.scoreMul())} PTS · VAGUE ${wave + 1} DANS ${SURV_BREAK.toFixed(1).replace('.', ',')} S`,
+      2.6,
+    );
+    this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z), 5);
+    this.surv.between = SURV_BREAK;
+    this.objective = `VAGUE ${wave} TERMINÉE — PRÉPARE-TOI…`;
+  }
+
+  // Mort en Survie : écran de fin dédié (score, vagues, palier, record séparé, rang local).
+  private showSurvivalEnd(): void {
+    if (this.surv.ending) return;
+    this.surv.ending = true;
+    this.surv.between = -1;
+    this.enemies.clearProjectiles();
+    this.hud.hideDeath();
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    const mutated = this.mutMult > 1;
+    const score = Math.round(this.points);
+    const cleared = Math.max(0, this.surv.cleared);
+    const tier = Math.max(cleared > 0 ? survivalTier(cleared) : 1, this.surv.tier);
+    this.surv.cleared = cleared;
+    // Records avant la mort : un score égal avec plus de vagues (ou un palier plus haut) est aussi un nouveau record.
+    const prevScore = mutated ? this.survival.mutScore : this.survival.score;
+    const prevWave = mutated ? this.survival.mutWave : this.survival.wave;
+    const prevTier = mutated ? this.survival.mutTier : this.survival.tier;
+    this.saveSurvivalScore();
+    // Le record est daté de la fin réelle du run (mort) et non du dernier nettoyage de vague.
+    if (mutated && cleared > 0 && score === this.survival.mutScore && cleared === this.survival.mutWave) {
+      this.survival = { ...this.survival, mutTier: Math.max(this.survival.mutTier, tier), mutTime: this.elapsed };
+      saveSurvival(this.survival);
+    } else if (!mutated && cleared > 0 && score === this.survival.score && cleared === this.survival.wave) {
+      this.survival = { ...this.survival, tier: Math.max(this.survival.tier, tier), time: this.elapsed };
+      saveSurvival(this.survival);
+    }
+    const improved =
+      score > 0 &&
+      cleared > 0 &&
+      (score > prevScore || (score === prevScore && (cleared > prevWave || (cleared === prevWave && tier > prevTier))));
+    const run: SurvivalRun = {
+      score,
+      wave: cleared,
+      tier,
+      kills: this.kills,
+      time: this.elapsed,
+      ng: this.ngActive(),
+      date: Date.now(),
+      mut: mutated ? this.mutMult : undefined,
+    };
+    const board = mutated ? this.survival.mutRuns : this.survival.runs;
+    const rank = survivalRunRank(board, run);
+    if (cleared > 0) {
+      if (mutated) this.survival.mutRuns = pushSurvivalRun(this.survival.mutRuns, run);
+      else this.survival.runs = pushSurvivalRun(this.survival.runs, run);
+      saveSurvival(this.survival);
+    }
+    const bestScore = mutated ? this.survival.mutScore : this.survival.score;
+    const bestWave = mutated ? this.survival.mutWave : this.survival.wave;
+    const gradeLetter = rushGrade(score);
+    this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
+    const ngTag = `${this.ngActive() ? ' · NOUVEAU JEU + (SCORE ×1,25)' : ''}${mutated ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${this.mutNamesShort()}) · CLASSEMENT MUTATEURS SÉPARÉ` : ''}`;
+    const rankNote = cleared > 0 ? ` · RANG LOCAL #${rank} (${mutated ? 'MUTATEURS' : 'GÉNÉRAL'})` : '';
+    const note = improved
+      ? `NOUVEAU RECORD${mutated ? ' MUTATEURS' : ''} DE SURVIE : ${score} POINTS · ${cleared} VAGUE${cleared > 1 ? 'S' : ''} TERMINÉE${cleared > 1 ? 'S' : ''} · PALIER ${tier}${rankNote}${ngTag}.`
+      : bestScore > 0
+        ? `RECORD${mutated ? ' MUTATEURS' : ''} À BATTRE : ${bestScore} POINTS · ${bestWave} VAGUE${bestWave > 1 ? 'S' : ''} · PALIER ${mutated ? this.survival.mutTier : this.survival.tier}${rankNote}${ngTag}.`
+        : `AUCUN RECORD ENREGISTRÉ — TERMINE AU MOINS UNE VAGUE POUR OUVRIR LE CLASSEMENT${ngTag}.`;
+    const data: EndData = {
+      kicker: `SURVIE TERMINÉE — ${cleared} VAGUE${cleared > 1 ? 'S' : ''} TERMINÉE${cleared > 1 ? 'S' : ''}`,
+      title: improved ? 'NOUVEAU RECORD DE SURVIE.' : 'LA HORDE T’A SUBMERGÉ.',
+      rush: true,
+      survival: true,
+      ngPlus: this.ngActive(),
+      time: this.elapsed,
+      kills: this.kills,
+      killsTotal: this.kills,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: score,
+      grade: gradeLetter,
+      perfect: false,
+      breakdown: [],
+      calcNote: RUSH_GRADE_NOTE,
+      stats: [
+        { label: 'SCORE', value: `${score}` },
+        { label: 'VAGUES TERMINÉES', value: `${cleared}` },
+        { label: 'PALIER ATTEINT', value: `${tier}` },
+        { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'KILLS', value: `${this.kills}` },
+        { label: 'MULTIPLICATEUR', value: `×${mulTxt(this.mutMult)}` },
+        { label: mutated ? 'RECORD MUTATEURS' : 'RECORD', value: `${bestScore}` },
+        { label: 'RANG LOCAL', value: cleared > 0 ? `#${rank} ${mutated ? 'MUTATEURS' : 'GÉNÉRAL'}` : '—' },
+      ],
+      note,
+      next: false,
+      replay: true,
+      replayLabel: 'REJOUER LA SURVIE',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
+  }
+
+  // ------------------------------------------------------------- BOSS SECRET
+  // Débloqué seulement par un musée complet à 100 % : l'Écho du Trône s'affronte dans la nef dorée
+  // du Panthéon (niveau 40 réutilisé comme arène), hors progression, hors musée, sans mutateurs ni NG+.
+  private beginSecretBoss(): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    if (!this.museumCounts().complete) return;
+    this.closeMuseum();
+    const level = SECRET_LEVEL;
+    const def = BOSS_DEFS.secret;
+    const arenaInfo = bossArenaForLevel(level);
+    this.training = false;
+    this.rush.active = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.currentLevel = level;
+    this.readyChapter = PANTHEON_CHAPTER;
+    this.hud.setLevelLabel('BOSS SECRET — NEF DU PANTHÉON');
+    this.audio.init();
+    this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
+    this.audio.stopMusic();
+    this.audio.setIntensity(0);
+    this.level.setActiveLevel(level);
+    const start = new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY, arenaInfo.center.z + 5.5);
+    this.player.reset(start, 0);
+    this.checkpointPos.copy(start);
+    this.checkpointYaw = 0;
+    this.checkpointIndex = 0;
+    this.elapsed = 0;
+    this.nextFrenzyAt = 20 + Math.random() * 10;
+    this.objective = `BOSS SECRET — ${def.name} — TUE-LE`;
+    this.resetRunCommon();
+    this.secretFight = true;
+    this.enemies.setNgPlus(false);
+    this.enemies.setRushTier(1);
+    this.applyRunModifiers('secret');
+    this.bossDef = def;
+    this.bossArenaCenter.copy(arenaInfo.center);
+    this.bossGroundY = arenaInfo.groundY;
+    this.bossStarted = true;
+    this.bossDefeated = false;
+    const title = `${def.name} — ${def.subtitle}`;
+    const spawnPos = arenaInfo.spawn.clone();
+    spawnPos.y += 4.5;
+    const enemy = this.enemies.spawn('boss', spawnPos, true, {
+      bossKind: 'secret',
+      name: title,
+      hp: def.hp,
+      radius: def.radius,
+      height: def.height,
+      arena: arenaInfo.arena,
+      arenaGroundY: arenaInfo.groundY,
+    });
+    enemy.spawnPoint.copy(arenaInfo.spawn);
+    this.onEnemySpawned();
+    this.player.addShake(0.5);
+    this.audio.play('bossRoar', { volume: 1.1, pitch: 0.72 });
+    // Cinématique d'intro : carton-titre « BOSS SECRET », portrait, réplique, puis phase 1.
+    const eye = this.player.eyePosition(new THREE.Vector3());
+    const startLook = eye.clone().addScaledVector(this.player.forward(new THREE.Vector3()), 6);
+    const card = this.cineLayer.querySelector<HTMLElement>('[data-cine-card]');
+    const kicker = card?.querySelector('.cine-kicker');
+    const nameEl = card?.querySelector('.cine-title');
+    const subEl = card?.querySelector('.cine-sub');
+    const portrait = card?.querySelector<HTMLElement>('[data-cine-portrait]');
+    if (kicker) kicker.textContent = 'BOSS SECRET — MUSÉE 100 %';
+    if (nameEl) nameEl.textContent = def.name;
+    if (subEl) subEl.textContent = def.subtitle;
+    if (portrait) {
+      portrait.innerHTML = '';
+      portrait.appendChild(makeEnemySpriteCanvas(def.sprite));
+    }
+    const line = this.cineLayer.querySelector<HTMLElement>('[data-cine-line]');
+    const gy = arenaInfo.groundY;
+    const events: CineEvent[] = [
+      {
+        at: 0.5,
+        fire: () => {
+          card?.classList.add('show');
+          this.audio.play('sword', { volume: 0.8, pitch: 0.6 });
+        },
+      },
+      {
+        at: 1.5,
+        fire: () => {
+          if (line) {
+            line.textContent = def.introLine;
+            line.classList.add('show');
+          }
+          this.audio.play('bossRoar', { volume: 0.9, pitch: 1.05 });
+        },
+      },
+      { at: 3.05, fire: () => line?.classList.remove('show') },
+      {
+        at: 3.25,
+        fire: () => {
+          card?.classList.remove('show');
+          const p = this.enemies.getBoss()?.pos ?? arenaInfo.spawn;
+          const ground = new THREE.Vector3(p.x, gy + 0.2, p.z);
+          this.fx.ring(ground, 13);
+          this.fx.ring(ground, 7);
+          this.fx.explosion(new THREE.Vector3(p.x, p.y + 1.2, p.z), 5);
+          this.player.addShake(0.85);
+          this.audio.play('slam', { volume: 0.95, pitch: 0.7 });
+        },
+      },
+      {
+        at: 4.1,
+        fire: () => {
+          this.audio.startMusic();
+          this.audio.setIntensity(0.75);
+        },
+      },
+    ];
+    const c = arenaInfo.center;
+    const back = Math.max(5.5, Math.abs(c.z) - 2.6);
+    const sway = 2.4;
+    const keys: CineKey[] = [
+      { t: 0, pos: eye.clone(), look: startLook, fov: this.fovCurrent },
+      { t: 0.14, pos: new THREE.Vector3(c.x - sway, gy + 2.9, c.z + back * 0.98), look: 'boss', fov: 70, arc: 1.2 },
+      { t: 0.45, pos: new THREE.Vector3(c.x - sway * 0.85, gy + 2.2, c.z + back * 0.86), look: 'boss', fov: 58, roll: 0.04 },
+      { t: 0.72, pos: new THREE.Vector3(c.x + sway * 0.5, gy + 3.3, c.z + back * 0.92), look: 'boss', fov: 52, roll: -0.06, arc: 0.7 },
+      { t: 0.86, pos: new THREE.Vector3(c.x + sway * 0.2, gy + 2.7, c.z + back * 0.82), look: 'boss', fov: 48, roll: 0.05 },
+      { t: 1, pos: new THREE.Vector3(c.x, gy + 2.1, c.z + back * 0.75), look: 'boss', fov: 58, roll: 0 },
+    ];
+    this.startCinematic({
+      kind: 'bossIntro',
+      t: 0,
+      duration: 4.5,
+      keys,
+      events,
+      onDone: () => {
+        this.hud.dialogue('BOSS SECRET — MUSÉE 100 %', `${def.name} · MUTATEURS ET NG+ SANS EFFET`, 2.6);
+        this.hud.toast(`${def.name} — PHASE 1`, 2.5);
+      },
+    });
+  }
+
+  // Victoire contre le boss secret : écran de fin dédié, victoires et meilleur temps enregistrés.
+  private showSecretEnd(): void {
+    if (this.endShown) return;
+    this.endShown = true;
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    const def = BOSS_DEFS.secret;
+    const time = this.elapsed;
+    const prevBest = this.secret.bestTime;
+    const improved = this.secret.wins === 0 || prevBest <= 0 || time < prevBest;
+    this.secret = { won: true, wins: this.secret.wins + 1, bestTime: improved ? time : prevBest };
+    saveSecret(this.secret);
+    this.frenzyTimer = 0;
+    this.updateCareer();
+    this.audio.play('goldFanfare', { volume: 1 });
+    const data: EndData = {
+      kicker: `BOSS SECRET VAINCU — ${def.name} · NEF DU PANTHÉON`,
+      title: 'L’ÉCHO SE TAIT.',
+      secret: true,
+      time,
+      kills: 1,
+      killsTotal: 1,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: Math.round(this.points),
+      grade: '★',
+      perfect: false,
+      breakdown: [],
+      calcNote: 'BOSS SECRET — RÉSERVÉ AUX MUSÉES COMPLETS À 100 % · MUTATEURS ET NG+ SANS EFFET',
+      unlock: 'L’ÉCHO DU TRÔNE VAINCU — LE MUSÉE N’A PLUS DE SECRETS',
+      stats: [
+        { label: 'TEMPS', value: fmtTime(time) },
+        { label: 'MEILLEUR TEMPS', value: fmtTime(this.secret.bestTime) },
+        { label: 'VICTOIRES', value: `${this.secret.wins}` },
+        { label: 'MORTS', value: `${this.deaths}` },
+        { label: 'POINTS', value: `${Math.round(this.points)}` },
+      ],
+      note: improved
+        ? `VICTOIRE EN ${fmtTime(time)} — NOUVEAU MEILLEUR TEMPS SUR LE BOSS SECRET · ${this.secret.wins} VICTOIRE${this.secret.wins > 1 ? 'S' : ''}.`
+        : `VICTOIRE EN ${fmtTime(time)} — MEILLEUR TEMPS : ${fmtTime(this.secret.bestTime)} · ${this.secret.wins} VICTOIRE${this.secret.wins > 1 ? 'S' : ''}.`,
+      next: false,
+      replay: true,
+      replayLabel: 'REAFFRONTER LE BOSS SECRET',
       menu: true,
       lore: false,
     };
@@ -3170,6 +3867,7 @@ export class Game {
     // Salle d'entraînement : le joueur ne peut pas mourir (aucun ennemi hostile).
     if (this.training) this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
     if (this.rush.active) this.updateRush(dt);
+    if (this.surv.active) this.updateSurvival(dt);
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
     this.weapons.hitstop = 0;
@@ -3239,12 +3937,16 @@ export class Game {
 
   private respawn(): void {
     this.deathTimer = 0;
-    // En Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    // En Survie et en Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    if (this.surv.active) {
+      this.showSurvivalEnd();
+      return;
+    }
     if (this.rush.active) {
       this.showRushEnd();
       return;
     }
-    // Mutateur « une seule vie » (hors épreuve) : la mort clôt le niveau, sans respawn.
+    // Mutateur « une seule vie » (hors épreuve et hors boss secret, qui ignore les mutateurs) : la mort clôt le niveau.
     if (this.runMutators.includes('onelife')) {
       this.showOneLifeEnd();
       return;
@@ -3252,7 +3954,9 @@ export class Game {
     // Pas de verrou : on réapparaît du bon côté des portes fermées.
     const pos = this.checkpointPos.clone();
     let yaw = this.checkpointYaw;
-    if (this.currentLevel === 0 && this.bossStarted && this.enemies.getBoss()) {
+    if (this.secretFight) {
+      // Boss secret : on revient au centre de la nef, face au boss (le combat continue).
+    } else if (this.currentLevel === 0 && this.bossStarted && this.enemies.getBoss()) {
       pos.set(0, -40, -106);
       yaw = 0;
     } else if (this.currentLevel !== 0 && this.bossStarted && this.enemies.getBoss()) {
@@ -3280,6 +3984,8 @@ export class Game {
     const wasDaily = this.rush.daily;
     const wasTraining = this.training;
     const wasTrial = this.trial;
+    const wasSurvival = this.surv.active;
+    const wasSecret = this.secretFight;
     this.training = false;
     this.weapons.freeMode = false;
     this.hud.setTraining(false);
@@ -3287,12 +3993,17 @@ export class Game {
     this.rush.daily = false;
     this.rush.between = -1;
     this.rush.ending = false;
+    this.surv.active = false;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    this.secretFight = false;
     this.enemies.setRushTier(1);
     // Retour au menu : mutateurs et épreuve en cours retombent (la sélection des mutateurs reste mémorisée).
     this.enemies.setMutators(null);
     this.player.healBlocked = false;
     this.runMutators = [];
     this.mutMult = 1;
+    this.forcedFamily = 0;
     this.trial = null;
     this.trialHits = 0;
     this.trialPick = null;
@@ -3333,6 +4044,12 @@ export class Game {
         ? 'ENTRAÎNEMENT TERMINÉ — CHOISIS UN MODE'
         : wasTrial
         ? `ÉPREUVE TERMINÉE — RÉUSSITES ${trialsDoneCount(this.trials)}/${TRIALS.length} · CHOISIS UN DÉFI`
+        : wasSecret
+        ? `BOSS SECRET TERMINÉ — ${this.secret.won ? 'ÉCHO DU TRÔNE VAINCU' : 'REVIENS QUAND TU SERAS PRÊT'}`
+        : wasSurvival
+        ? this.survival.score > 0
+          ? `SURVIE TERMINÉE — RECORD : ${this.survival.score} PTS · ${this.survival.wave} VAGUE${this.survival.wave > 1 ? 'S' : ''} · PALIER ${this.survival.tier}`
+          : 'SURVIE TERMINÉE — AUCUN RECORD'
         : wasRush
         ? wasDaily
           ? 'DÉFI DU JOUR TERMINÉ — RETROUVE TON SCORE DANS LE MENU'
@@ -3418,7 +4135,7 @@ export class Game {
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
     // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
-    const ngShown = this.ngActive() && !this.training && !this.trial && !(this.rush.active && this.rush.daily);
+    const ngShown = this.ngActive() && !this.training && !this.trial && !this.secretFight && !(this.rush.active && this.rush.daily);
     // Épreuve en cours : bandeau dédié (coups encaissés, temps cible ou arme imposée).
     const trialLine = this.trialHudLine();
     const mutShown = this.mutMult > 1 && this.runMutators.length > 0 && !this.training;
@@ -3434,7 +4151,7 @@ export class Game {
       time: this.elapsed,
       kills: this.kills,
       secrets: this.secrets,
-      secretsTotal: this.rush.active || this.training ? 0 : this.secretsTotalFor(this.currentLevel),
+      secretsTotal: this.rush.active || this.surv.active || this.secretFight || this.training ? 0 : this.secretsTotalFor(this.currentLevel),
       frenzy: this.frenzyTimer,
       frenzyMax: FRENZY_DURATION,
       ngPlus: ngShown,
@@ -3443,12 +4160,20 @@ export class Game {
         ? '◆ SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE'
         : trialLine
         ? trialLine
+        : this.surv.active
+        ? this.surv.between > 0
+          ? `◆ SURVIE — VAGUE ${this.surv.wave} TERMINÉE · VAGUE ${this.surv.wave + 1} DANS ${Math.max(0, this.surv.between).toFixed(1).replace('.', ',')} S · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
+          : `◆ SURVIE — VAGUE ${this.surv.wave} · PALIER ${this.surv.tier} · ${this.enemies.getAliveCount()} HOSTILES · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
+        : this.secretFight
+        ? `◆ BOSS SECRET — ${this.bossDef.name} · MUTATEURS SANS EFFET`
         : this.rush.active
         ? this.rush.daily
           ? `◆ DÉFI DU JOUR — BOSS ${this.rush.index + 1}/${DAILY_BOSS_COUNT} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`
           : `◆ BOSS RUSH — BOSS ${this.rush.index + 1} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
         : undefined,
-      mutLabel: mutShown ? `◆ MUTATEURS (${this.runMutators.length}) · SCORE ×${mulTxt(this.mutMult)}` : undefined,
+      mutLabel: mutShown
+        ? `◆ MUTATEURS (${this.runMutators.length}) · SCORE ×${mulTxt(this.mutMult)}${this.forcedName() ? ` · ${this.forcedName()}` : ''}`
+        : undefined,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -3544,7 +4269,7 @@ export class Game {
         best: endRes.bestTime,
         record: endRes.timeRecord,
       },
-      mut: this.mutMult > 1 ? { mult: this.mutMult, names: mutatorShortList(this.runMutators) } : undefined,
+      mut: this.mutMult > 1 ? { mult: this.mutMult, names: this.mutNamesShort() } : undefined,
     };
     this.hud.showEnd(data);
     this.hud.setPaused(false);

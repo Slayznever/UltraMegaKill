@@ -13,6 +13,8 @@ export interface MutatorDef {
   mult: number;
   /** Multiplicateur de score en Boss Rush (une seule vie n'y ajoute rien : le Rush est déjà à une vie). */
   rushMult: number;
+  /** Multiplicateur de score en Survie (déjà à une vie, et aucun boss à enrager). */
+  survivalMult: number;
 }
 
 export const MUTATORS: MutatorDef[] = [
@@ -23,6 +25,7 @@ export const MUTATORS: MutatorDef[] = [
     desc: 'Aucun soin : ni sang, ni élimination, ni checkpoint, ni boss vaincu.',
     mult: 1.25,
     rushMult: 1.25,
+    survivalMult: 1.25,
   },
   {
     id: 'fast',
@@ -31,6 +34,7 @@ export const MUTATORS: MutatorDef[] = [
     desc: 'Ennemis et boss se déplacent 25 % plus vite.',
     mult: 1.25,
     rushMult: 1.25,
+    survivalMult: 1.25,
   },
   {
     id: 'enraged',
@@ -39,22 +43,25 @@ export const MUTATORS: MutatorDef[] = [
     desc: 'Les boss s’enragent dès le début de la phase 2 et frappent plus vite.',
     mult: 1.3,
     rushMult: 1.3,
+    survivalMult: 1,
   },
   {
     id: 'forced',
     name: 'ARME IMPOSÉE',
-    short: 'REVOLVER',
-    desc: 'Revolver imposé : arme verrouillée, seul le bras (F) reste libre.',
+    short: 'ARME AU SORT',
+    desc: 'Une famille d’arme tirée au sort au départ (6 familles) est verrouillée pour la partie ; seul le bras (F) reste libre.',
     mult: 1.3,
     rushMult: 1.3,
+    survivalMult: 1.3,
   },
   {
     id: 'onelife',
     name: 'UNE SEULE VIE',
     short: '1 VIE',
-    desc: 'La mort met fin au niveau, sans respawn (sans effet en Boss Rush, déjà à une vie).',
+    desc: 'La mort met fin au niveau, sans respawn (sans effet en Boss Rush ni en Survie, déjà à une vie).',
     mult: 1.5,
     rushMult: 1,
+    survivalMult: 1,
   },
 ];
 
@@ -68,17 +75,23 @@ export const MUTATOR_EFFECTS = {
   enragedBossRate: 0.86,
   /** « Boss enragés » : fraction de PV en phase 2 où le boss s'enrage (0,2 par défaut). */
   enragedAt: 0.55,
-  /** « Arme imposée » : famille d'arme verrouillée (0 = revolver). */
-  forcedFamily: 0,
+  /** « Arme imposée » : nombre de familles d'armes dans le tirage (0 = revolver … 5 = ARC). */
+  forcedFamilyCount: 6,
 } as const;
+
+// Tirage au sort de la famille d'arme imposée (0..5) : effectué au début de chaque partie.
+export function rollForcedFamily(rng: () => number = Math.random): number {
+  return Math.min(MUTATOR_EFFECTS.forcedFamilyCount - 1, Math.max(0, Math.floor(rng() * MUTATOR_EFFECTS.forcedFamilyCount)));
+}
 
 export function mutatorDef(id: MutatorId): MutatorDef {
   return MUTATORS.find((m) => m.id === id) ?? MUTATORS[0]!;
 }
 
 // Noms courts des mutateurs actifs, pour les bandeaux du HUD et les notes de fin.
-export function mutatorShortList(ids: MutatorId[], sep = ' + '): string {
-  return ids.map((id) => mutatorDef(id).short).join(sep);
+// `forcedName` remplace « ARME AU SORT » par le nom de la famille tirée au sort.
+export function mutatorShortList(ids: MutatorId[], sep = ' + ', forcedName?: string): string {
+  return ids.map((id) => (id === 'forced' && forcedName ? forcedName : mutatorDef(id).short)).join(sep);
 }
 
 function isMutatorId(v: unknown): v is MutatorId {
@@ -115,11 +128,12 @@ export function saveMutators(ids: MutatorId[]): void {
 }
 
 // Multiplicateur de score combiné (produit des mutateurs actifs, arrondi à 2 décimales).
-export function mutatorMultiplier(ids: MutatorId[], rush = false): number {
+// `rush` et `survival` choisissent la colonne de multiplicateurs du mode (voir MutatorDef).
+export function mutatorMultiplier(ids: MutatorId[], rush = false, survival = false): number {
   let mul = 1;
   for (const id of ids) {
     const def = MUTATORS.find((m) => m.id === id);
-    if (def) mul *= rush ? def.rushMult : def.mult;
+    if (def) mul *= survival ? def.survivalMult : rush ? def.rushMult : def.mult;
   }
   return Math.round(mul * 100) / 100;
 }

@@ -3568,3 +3568,105 @@ canvas.world {
   color: #c8b070;
   line-height: 1.5;
 }
+
+/* V11 — Arme imposée tirée au sort, classements mutateurs séparés, Survie à vagues et boss secret. */
+.survival-pick,
+.secret-pick {
+  margin-top: 10px;
+}
+.survival-chip {
+  color: #d8ffb0;
+  border-color: rgba(170, 255, 100, 0.4);
+}
+.survival-chip:hover:not(:disabled) {
+  border-color: #b8ff6a;
+  box-shadow: 0 0 12px rgba(170, 255, 100, 0.3);
+}
+.secret-chip {
+  color: #ecd8ff;
+  border-color: rgba(200, 150, 255, 0.45);
+}
+.secret-chip:hover:not(:disabled) {
+  border-color: #c88aff;
+  box-shadow: 0 0 14px rgba(180, 120, 255, 0.4);
+}
+.secret-chip.locked,
+.secret-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+  color: #a89cb8;
+  border-color: rgba(160, 140, 190, 0.3);
+  box-shadow: none;
+}
+.rush-board.mut-board {
+  border-color: rgba(200, 150, 255, 0.4);
+}
+.rush-board.mut-board .rush-board-title {
+  color: #d8b8ff;
+}
+.rush-board.mut-board .rb-score {
+  color: #e6d0ff;
+}
+
+.end-screen.survival {
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(130, 230, 70, 0.2), transparent 70%),
+    rgba(6, 12, 6, 0.97);
+}
+.end-screen.survival .end-kicker {
+  color: #b8ff6a;
+}
+.end-screen.survival .end-title {
+  color: #e6ffd0;
+  text-shadow: 0 0 26px rgba(170, 255, 100, 0.45);
+}
+.end-screen.survival .end-stat b {
+  color: #d8ffb0;
+}
+.end-screen.secret {
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(150, 90, 240, 0.26), transparent 70%),
+    rgba(10, 6, 16, 0.97);
+}
+.end-screen.secret .end-kicker {
+  color: #d8a8ff;
+}
+.end-screen.secret .end-title {
+  color: #f0e0ff;
+  text-shadow: 0 0 28px rgba(190, 130, 255, 0.55);
+}
+.end-screen.secret .end-stat b {
+  color: #e6d0ff;
+}
+.end-screen.secret .end-unlock {
+  border-color: rgba(200, 150, 255, 0.55);
+  color: #ecd8ff;
+}
+.mus-secret {
+  margin: 12px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(200, 150, 255, 0.45);
+  background: linear-gradient(90deg, rgba(28, 16, 44, 0.82), rgba(14, 10, 20, 0.86));
+  text-align: center;
+}
+.mus-secret .rush-board-title {
+  color: #d8b8ff;
+}
+.mus-secret p {
+  margin: 8px 0 10px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+  color: #b8a8cc;
+}
+.mus-secret.won {
+  border-color: #c88aff;
+  box-shadow: 0 0 20px rgba(180, 120, 255, 0.22);
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .survival-chip,
+  .secret-chip {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
