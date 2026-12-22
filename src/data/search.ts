@@ -20,7 +20,7 @@ const gameBossExtra = gameBossDetails
 const styleExtra = [
   ...STYLE_TIERS.map((tier) => `${tier.name} ${tier.min} seuil rang`),
   ...STYLE_ACTIONS.map((action) => `${action.label} ${action.detail} ${action.points} points`),
-  'jauge de style style gauge points rangs combos combo décroissance retombée frénésie de sang sang au sol popups style add',
+  'jauge de style style gauge points rangs combos combo décroissance retombée frénésie de sang sang au sol popups style add module partagé styleData weapons.ts armes parry knuckleblaster ricochet',
 ].join(' ');
 
 /** Sanctuaire : améliorations, coûts, éclats et calculatrice répondent à ces requêtes. */

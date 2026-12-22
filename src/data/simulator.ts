@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'MIROIR, POPUPS DE STYLE ACTIFS ET MODULE DE STYLE PARTAGÉ',
+    detail:
+      "Le mode MIROIR équipe chaque niveau normal d'un fantôme : le jeu enregistre le parcours du meilleur temps (positions, visée, actions et arme, échantillonnés 20 fois par seconde) et le rejoue en silhouette translucide au lancement suivant, avec un indicateur d'avance ou de retard en secondes et un bouton dans le HUD, bouton dans l’écran de pause ou touche H pour masquer le fantôme. Le fantôme se met à jour quand le meilleur temps est battu, avec des records séparés par catégorie (normal, NG+, mutateurs). Les popups de style de weapons.ts (ricochet, pump charge jump, chaîne électrique, aimant, explosion multiple, parry, knuckleblaster, boule de feu) ajoutent désormais leurs points à la jauge de style. La liste des gains et les règles du StyleSystem vivent dans un module pur partagé, game-src/src/game/style/styleData.ts, importé directement par le jeu, StyleSystem, weapons.ts et le guide du site.",
+  },
+  {
+    state: 'FAIT',
     name: 'SANCTUAIRE, ÉCLATS PERMANENTS ET TOP 5 D’ARÈNE SÉPARÉS',
     detail:
       "Le SANCTUAIRE s'ouvre dans le menu, à côté de l'arène personnalisée : les éclats gagnés en fin de run (selon le mode et le rang, jamais payants) s'achètent en améliorations permanentes — vie maximale (+10 PV par niveau), recharge de parade (-8 % par niveau), vitesse de déplacement (+4 % par niveau), gain d'éclats (+10 % par niveau) et une amélioration de dégâts (+6 % par niveau) pour chacune des six familles d'armes à feu. Chaque amélioration est plafonnée au niveau 5, le total d'éclats gagnés et dépensés est affiché, un bouton de réinitialisation rend tous les éclats dépensés, et les bonus actifs s'affichent dans la pause. La sauvegarde locale est séparée. Le TOP 5 des arènes personnalisées est désormais séparé en deux listes : une sans mutateurs et une avec mutateurs, et le rang local en fin de run suit la même catégorie.",

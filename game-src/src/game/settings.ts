@@ -4,6 +4,7 @@ import { MUTATORS, TRIALS_KEY, type MutatorId } from './challenges';
 import { HUNT_KEY } from './hunt';
 import { emptyArenaDraft, parseArenaCode, sanitizeArenaMutators, sanitizeArenaSlots, type ArenaDraft } from './arena';
 import { UPGRADES, UPGRADE_CAP, emptySanctuary, type SanctuarySave } from './sanctuary';
+import { GHOST_CODE_PREFIX } from './mirror';
 
 export type Quality = 'low' | 'medium' | 'high';
 export type Layout = 'qwerty' | 'qwertz' | 'azerty';
@@ -1065,7 +1066,74 @@ export function saveSanctuary(save: SanctuarySave): void {
   }
 }
 
-// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE, l'arène personnalisée, le sanctuaire et le carnet de chasse.
+// ------------------------------------------------------ MIROIR (fantômes du meilleur temps)
+/** Fantômes encodés par catégorie de records (normal, NG+, mutateurs) et par niveau. */
+export const GHOST_KEY = 'bloodisfuel.ghost.v1';
+/** Préférence d'affichage du fantôme : masqué ou visible (mémorisée séparément des records). */
+export const MIRROR_KEY = 'bloodisfuel.mirror.v1';
+
+export interface GhostStore {
+  normal: Record<string, string>;
+  ngplus: Record<string, string>;
+  mut: Record<string, string>;
+}
+
+export function emptyGhosts(): GhostStore {
+  return { normal: {}, ngplus: {}, mut: {} };
+}
+
+function cleanGhostMap(src: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  for (const [key, value] of Object.entries(src as Record<string, unknown>)) {
+    if (!/^\d+$/.test(key) || typeof value !== 'string' || !value.startsWith(GHOST_CODE_PREFIX)) continue;
+    out[key] = value;
+  }
+  return out;
+}
+
+/** Relit les fantômes sauvegardés (défensif : seules les chaînes encodées par niveau sont gardées). */
+export function loadGhosts(): GhostStore {
+  try {
+    const raw = localStorage.getItem(GHOST_KEY);
+    if (!raw) return emptyGhosts();
+    const parsed = JSON.parse(raw) as Partial<GhostStore>;
+    return { normal: cleanGhostMap(parsed.normal), ngplus: cleanGhostMap(parsed.ngplus), mut: cleanGhostMap(parsed.mut) };
+  } catch {
+    return emptyGhosts();
+  }
+}
+
+export function saveGhosts(store: GhostStore): boolean {
+  try {
+    localStorage.setItem(GHOST_KEY, JSON.stringify(store));
+    return true;
+  } catch {
+    // Stockage plein ou bloqué : les fantômes restent en mémoire pour la session.
+    return false;
+  }
+}
+
+export function loadMirrorHidden(): boolean {
+  try {
+    const raw = localStorage.getItem(MIRROR_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { hidden?: unknown };
+    return parsed.hidden === true;
+  } catch {
+    return false;
+  }
+}
+
+export function saveMirrorHidden(hidden: boolean): void {
+  try {
+    localStorage.setItem(MIRROR_KEY, JSON.stringify({ hidden }));
+  } catch {
+    // Stockage bloqué : la préférence reste en mémoire pour la session.
+  }
+}
+
+// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE, l'arène personnalisée, le sanctuaire, les fantômes MIROIR et le carnet de chasse.
 // Les mutateurs choisis sont une préférence de difficulté : ils restent mémorisés.
 export function resetProgress(): void {
   try {
@@ -1081,6 +1149,7 @@ export function resetProgress(): void {
     localStorage.removeItem(RIFT_KEY);
     localStorage.removeItem(ARENA_KEY);
     localStorage.removeItem(SANCTUARY_KEY); // sanctuaire : éclats et améliorations permanentes
+    localStorage.removeItem(GHOST_KEY); // miroir : fantômes du meilleur temps
     localStorage.removeItem(HUNT_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.

@@ -1,20 +1,13 @@
 // Système de style : points, décroissance, rangs et note finale.
 // Le rang ne touche jamais aux dégâts : il pilote le HUD, le son et la musique.
+// Les rangs, seuils, règles et gains vivent dans styleData.ts (module pur partagé
+// avec game.ts, weapons.ts et le guide du site).
 
 import { clamp } from '../engine/mathx';
+import { STYLE_NAMES, STYLE_RULE_DATA, STYLE_THRESHOLDS } from './styleData';
 
-export const STYLE_NAMES = [
-  'DESTRUCTIVE',
-  'CHAOTIC',
-  'BRUTAL',
-  'ANARCHIC',
-  'SUPREME',
-  'SSADISTIC',
-  'SSSHITSTORM',
-  'ULTRAKILL',
-] as const;
-
-export const STYLE_THRESHOLDS = [200, 300, 400, 500, 700, 850, 1000, 1500];
+export { STYLE_NAMES, STYLE_RULE_DATA, STYLE_THRESHOLDS } from './styleData';
+export type { StyleGainDef, StyleGainGroup, StyleGroupDef } from './styleData';
 
 export class StyleSystem {
   points = 0;
@@ -25,10 +18,10 @@ export class StyleSystem {
   private comboCount = 0;
 
   add(points: number, silent = false): void {
-    this.points = Math.min(2200, this.points + points);
+    this.points = Math.min(STYLE_RULE_DATA.cap, this.points + points);
     this.maxPoints = Math.max(this.maxPoints, this.points);
     this.idle = 0;
-    this.comboTimer = 4;
+    this.comboTimer = STYLE_RULE_DATA.comboWindow;
     this.comboCount++;
     this.maxRankIndex = Math.max(this.maxRankIndex, this.rankIndex);
     void silent;
@@ -51,7 +44,7 @@ export class StyleSystem {
     const idx = this.rankIndex;
     const current = idx === 0 ? 0 : STYLE_THRESHOLDS[idx - 1]!;
     const next = STYLE_THRESHOLDS[idx] ?? STYLE_THRESHOLDS[STYLE_THRESHOLDS.length - 1]!;
-    if (this.points >= 1500) return 1;
+    if (this.points >= STYLE_THRESHOLDS[STYLE_THRESHOLDS.length - 1]!) return 1;
     return clamp((this.points - current) / Math.max(1, next - current), 0, 1);
   }
 
@@ -72,15 +65,15 @@ export class StyleSystem {
       return;
     }
     this.idle += dt;
-    if (this.idle > 2.4) {
+    if (this.idle > STYLE_RULE_DATA.decayDelay) {
       // La décroissance augmente avec le rang : camper ne paie pas.
-      const rate = 26 + this.rankIndex * 34;
+      const rate = STYLE_RULE_DATA.decayBase + this.rankIndex * STYLE_RULE_DATA.decayPerRank;
       this.points = Math.max(0, this.points - rate * dt);
     }
   }
 
   damagePenalty(): void {
-    this.points *= 0.72;
+    this.points *= STYLE_RULE_DATA.damagePenalty;
     this.comboTimer = 0;
     this.comboCount = 0;
   }

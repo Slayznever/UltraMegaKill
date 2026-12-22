@@ -19,6 +19,7 @@ import {
   sliderValue,
 } from '../settings';
 import { fmtTime } from '../engine/mathx';
+import { mirrorDeltaInfo } from '../mirror';
 
 export const RANKS = [
   'DESTRUCTIVE',
@@ -81,6 +82,8 @@ export interface HudState {
   rush?: string;
   /** Étiquette des mutateurs de difficulté actifs et de leur multiplicateur de score. */
   mutLabel?: string;
+  /** Mode MIROIR : fantôme du meilleur temps présent, avance/retard, hors trajectoire et masquage. */
+  mirror?: { delta: number; hidden: boolean; offPath: boolean };
 }
 
 export interface EndData {
@@ -195,6 +198,9 @@ export class Hud {
   private ngEl!: HTMLElement;
   private rushEl!: HTMLElement;
   private mutEl!: HTMLElement;
+  private mirrorEl!: HTMLElement;
+  private mirrorText!: HTMLElement;
+  private mirrorBtn!: HTMLButtonElement;
   private frenzyShown = false;
   private bossSpecialT = 0;
   private career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number } | null = null;
@@ -254,6 +260,10 @@ export class Hud {
         <div class="hud-ng" data-ng>◆ NOUVEAU JEU +</div>
         <div class="hud-mut" data-mut></div>
         <div class="hud-rush" data-rush></div>
+        <div class="hud-mirror" data-mirror>
+          <span data-mirror-text>◆ MIROIR</span>
+          <button type="button" class="mirror-toggle" data-mirror-toggle title="Masquer ou afficher le fantôme du meilleur temps (H)">MASQUER LE FANTÔME (H)</button>
+        </div>
       </div>
       <div class="hud-training" data-training>SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE</div>
       <div class="hud-objective" data-objective></div>
@@ -371,6 +381,13 @@ export class Hud {
     this.ngEl = this.root.querySelector('[data-ng]') as HTMLElement;
     this.rushEl = this.root.querySelector('[data-rush]') as HTMLElement;
     this.mutEl = this.root.querySelector('[data-mut]') as HTMLElement;
+    this.mirrorEl = this.root.querySelector('[data-mirror]') as HTMLElement;
+    this.mirrorText = this.root.querySelector('[data-mirror-text]') as HTMLElement;
+    this.mirrorBtn = this.root.querySelector('[data-mirror-toggle]') as HTMLButtonElement;
+    this.mirrorBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.mirrorToggle?.();
+    });
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
@@ -569,6 +586,9 @@ export class Hud {
     this.pauseCbs = cbs;
   }
 
+  /** Mode MIROIR : le bouton du HUD masque ou affiche le fantôme. */
+  mirrorToggle: (() => void) | null = null;
+
   /** Résumé des bonus actifs du sanctuaire (affiché dans la pause). */
   setSanctuarySummary(text: string): void {
     this.sanctuarySummary = text.trim() || 'AUCUN BONUS ACTIF';
@@ -605,6 +625,7 @@ export class Hud {
           <button class="btn" data-act="tab" data-tab="settings">RÉGLAGES</button>
           <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
           <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
+          ${this.lastState.mirror ? `<button class="btn" data-act="mirror-toggle">${this.lastState.mirror.hidden ? 'AFFICHER LE FANTÔME MIROIR' : 'MASQUER LE FANTÔME MIROIR'}</button>` : ''}
           ${this.trainingOn || !this.pauseRestart ? '' : '<button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>'}
           ${this.trainingOn || !this.pauseRun ? '' : '<button class="btn" data-act="restart-run">RECOMMENCER LE RUN</button>'}
           <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
@@ -699,7 +720,7 @@ export class Hud {
         </div>
         <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = changer d’arme.<br>
         Rappuie sur 1-5, 0 (ARC) ou 6 (bras) = mode suivant de l’arme tenue · R = mode suivant · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
-        Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause.</p>
+        Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause · H : masquer ou afficher le fantôme du mode MIROIR.</p>
       `;
     } else {
       const st = this.runStats;
@@ -748,6 +769,9 @@ export class Hud {
           this.trainingExit?.();
         } else if (act === 'fullscreen') {
           this.pauseCbs?.onFullscreen?.();
+        } else if (act === 'mirror-toggle') {
+          this.mirrorToggle?.();
+          this.renderPause();
         } else if (act === 'tab') {
           this.activeTab = el.dataset.tab ?? 'main';
           this.renderPause();
@@ -994,6 +1018,29 @@ export class Hud {
 
   update(state: HudState, dt: number): void {
     this.armIndex = state.armIndex;
+    // Mode MIROIR : indicateur d'avance/retard et bouton pour masquer le fantôme.
+    // Mis à jour aussi en pause pour que le bouton de pause reste synchrone (touche H, clic).
+    const mirror = state.mirror;
+    this.lastState.mirror = mirror;
+    this.mirrorEl.classList.toggle('show', Boolean(mirror));
+    if (mirror) {
+      const info = mirrorDeltaInfo(mirror.delta);
+      const cls = mirror.hidden ? 'hidden' : mirror.offPath ? 'off' : info.cls;
+      const text = mirror.hidden ? '◆ MIROIR — FANTÔME MASQUÉ' : mirror.offPath ? '◆ MIROIR — HORS TRAJECTOIRE' : `◆ MIROIR — ${info.text}`;
+      if (this.mirrorEl.dataset.cls !== cls) {
+        this.mirrorEl.dataset.cls = cls;
+        this.mirrorEl.classList.remove('ahead', 'behind', 'even', 'hidden', 'off');
+        this.mirrorEl.classList.add(cls);
+      }
+      const deltaTxt = mirror.delta.toFixed(2);
+      if (this.mirrorEl.dataset.delta !== deltaTxt) this.mirrorEl.dataset.delta = deltaTxt;
+      const hiddenTxt = mirror.hidden ? 'true' : 'false';
+      if (this.mirrorEl.dataset.hidden !== hiddenTxt) this.mirrorEl.dataset.hidden = hiddenTxt;
+      if (this.mirrorText.textContent !== text) this.mirrorText.textContent = text;
+      const label = mirror.hidden ? 'AFFICHER LE FANTÔME (H)' : 'MASQUER LE FANTÔME (H)';
+      if (this.mirrorBtn.textContent !== label) this.mirrorBtn.textContent = label;
+      this.mirrorBtn.setAttribute('aria-pressed', mirror.hidden ? 'true' : 'false');
+    }
     if (this.pauseOpen) {
       // Les menus restent interactifs : on ne rafraîchit que les chiffres flottants.
       this.drawNumbers(dt);

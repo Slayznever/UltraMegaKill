@@ -11,6 +11,7 @@ import type { AudioEngine } from '../engine/audio';
 import type { Hud } from '../hud/hud';
 import type { Input } from '../engine/input';
 import type { DamageSource } from '../types';
+import { STYLE_GAIN } from '../style/styleData';
 import { clamp, damp, rand } from '../engine/mathx';
 import { makeArmSprite } from '../engine/weaponSprites';
 import { createWeaponModel, type WeaponModelRig } from '../engine/weaponModels';
@@ -76,6 +77,10 @@ export class Weapons {
   onWorldHit: ((box: import('../engine/physics').Box, point: THREE.Vector3, damage: number) => void) | null = null;
   /** Appelé à chaque parade réussie (carnet de chasse, objectif « boss sans parade »). */
   onParry: (() => void) | null = null;
+  /** Popup de style qui compte dans la jauge : prévient le jeu (StyleSystem.add). */
+  onStyleGain: ((points: number) => void) | null = null;
+  /** Compteur de tirs et de coups de bras (actions enregistrées par le mode MIROIR). */
+  shotPulse = 0;
   railCharge = RAIL_CHARGE_TIME;
   family = 0;
   variant = [0, 0, 0, 0, 0, 0];
@@ -604,12 +609,19 @@ export class Weapons {
     void this.muzzle;
   }
 
+  /** Affiche le popup ET ajoute les points à la jauge de style (les popups comptent désormais). */
+  private awardStyle(text: string, points: number): void {
+    this.hud.stylePopup(text, points);
+    this.onStyleGain?.(points);
+  }
+
   private tryFire(isAlt: boolean): void {
     if (this.family === ARM_FAMILY) return;
     const w = this.weapon;
     if (isAlt) {
       if (this.altTimer > 0) return;
       this.altTimer = w.altCooldown;
+      this.shotPulse++;
       this.recoilAnim = Math.min(1.5, this.recoilAnim + 0.35);
       w.alt(this);
       if (this.family !== 3 || this.railCharge >= RAIL_CHARGE_TIME) this.activeRig?.fire(0.55);
@@ -624,6 +636,7 @@ export class Weapons {
       }
     }
     this.fireTimer = w.cooldown;
+    this.shotPulse++;
     const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35, 1.05];
     this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
     w.fire(this);
@@ -834,7 +847,7 @@ export class Weapons {
       this.hud.damageNumber(best.headPos, dmg * 2, true);
       this.hud.hitmarker(true);
       this.fx.blood(best.headPos, dir, 12, 6);
-      this.hud.stylePopup(`RICOCHET ×${this.coinChain}`, 20 * this.coinChain);
+      this.awardStyle(`RICOCHET ×${this.coinChain}`, STYLE_GAIN.ricochet * this.coinChain);
       this.player.addRecoil(0.02, 0, 0.02);
     }
     this.hud.toast(`PIÈCE ×${this.coinChain}`);
@@ -940,7 +953,7 @@ pumpCharge(): void {
       this.fx.explosion(this.player.pos.clone().setY(this.player.pos.y + 1), 2.4);
       this.audio.play('explosion', { volume: 0.9 });
       this.hud.toast('POMPE SURCHARGÉE — TU T’ES PROPULSÉ');
-      this.hud.stylePopup('PUMP CHARGE JUMP', 15);
+      this.awardStyle('PUMP CHARGE JUMP', STYLE_GAIN.pumpJump);
     } else {
       this.hud.toast(`POMPE ${this.pumpStage}/4`);
     }
@@ -1043,7 +1056,7 @@ jumpstartCable(): void {
       chain.push(next.id);
       prev = next;
     }
-    this.hud.stylePopup('CHAÎNE ÉLECTRIQUE', 25);
+    this.awardStyle('CHAÎNE ÉLECTRIQUE', STYLE_GAIN.arcChain);
   }
 
 magnet(): void {
@@ -1069,7 +1082,7 @@ magnet(): void {
     this.fx.ring(center, 9);
     this.fx.sparks(center, new THREE.Vector3(0, 1, 0), 20, 0x7ae8ff);
     this.audio.play('railCharge', { volume: 0.7, pitch: 1.6 });
-    this.hud.stylePopup('AIMANT', 15);
+    this.awardStyle('AIMANT', STYLE_GAIN.magnet);
   }
 
   // ------------------------------------------------------------ RAILCANNON
@@ -1514,7 +1527,7 @@ freezeRocket(): void {
       headshot: false,
       source,
     });
-    if (hits > 1) this.hud.stylePopup('EXPLOSION MULTIPLE', 30 * hits);
+    if (hits > 1) this.awardStyle('EXPLOSION MULTIPLE', STYLE_GAIN.multiExplosion * hits);
     // Recul du joueur : rocket jump.
     const toPlayer = this.player.pos.clone().setY(this.player.pos.y + 0.9).sub(pos);
     const d = toPlayer.length();
@@ -1616,6 +1629,7 @@ freezeRocket(): void {
   // -------------------------------------------------------------------- ARM
   private useArm(): void {
     if (this.armCooldown > 0) return;
+    this.shotPulse++;
     const forward = this.player.forward(this.tmp);
     const arm = ARMS[this.arm] ?? ARMS[0]!;
     const heavy = this.arm === 1;
@@ -1640,7 +1654,7 @@ freezeRocket(): void {
       this.onParry?.();
       this.hitstop = 0.06;
       this.hud.parryFlash();
-      this.hud.stylePopup(parry.kind === 'melee' ? 'PARRY' : 'PARRY + REFLECT', 45);
+      this.awardStyle(parry.kind === 'melee' ? 'PARRY' : 'PARRY + REFLECT', STYLE_GAIN.parry);
       this.player.addShake(0.2);
       this.armCooldown = (heavy ? arm.cooldown : 0.4) * this.parryCdMul;
       return;
@@ -1671,7 +1685,7 @@ freezeRocket(): void {
       this.audio.play(heavy ? 'slam' : 'bone', { volume: heavy ? 0.6 : 0.75, pitch: heavy ? 1.4 : 1.1 });
       if (!heavy) this.player.heal(4);
       this.player.addShake(heavy ? 0.22 : 0.1);
-      if (heavy) this.hud.stylePopup('KNUCKLEBLASTER', 15);
+      if (heavy) this.awardStyle('KNUCKLEBLASTER', STYLE_GAIN.knuckleblaster);
     } else if (wallFirst && wall) {
       // Impact sur le décor : ça ébrèche les caisses, barils et grilles.
       const dmg = heavy ? 2.2 : 1.1;
@@ -1698,7 +1712,7 @@ freezeRocket(): void {
       if (t > 0 && t < 4 && to.clone().addScaledVector(forward, -t).length() < 1.4) {
         this.explode(p.pos.clone(), 7, 30 * this.famDmg(p.family), 'explosion', 0);
         p.active = false;
-        this.hud.stylePopup('BOULE DE FEU', 40);
+        this.awardStyle('BOULE DE FEU', STYLE_GAIN.fireball);
         this.audio.play('explosion', { volume: 1.2, pitch: 0.7 });
       }
     }

@@ -8,6 +8,7 @@ import { PostFX } from './engine/post';
 import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
+import { MirrorGhost } from './fx/mirrorGhost';
 import { Player } from './player/player';
 import { Weapons, ARM_FAMILY, weaponFamilyName } from './weapons/weapons';
 import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushSoft, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
@@ -49,6 +50,17 @@ import {
 import { normalLevelGrade, preludeGrade } from './levelGrade';
 import { computeMuseumSummary, type MuseumSummary } from './museumProgress';
 import { StyleSystem } from './style/style';
+import { STYLE_GAIN, STYLE_RULE_DATA } from './style/styleData';
+import {
+  GhostRecorder,
+  MirrorTracker,
+  MIRROR_ACT,
+  decodeGhost,
+  encodeGhost,
+  ghostFrameAt,
+  type GhostData,
+  type MirrorCategory,
+} from './mirror';
 import {
   BOSS_SPRITE_TYPES,
   NORMAL_SPRITE_TYPES,
@@ -78,6 +90,12 @@ import {
   arenaRankedBy,
   loadSanctuary,
   saveSanctuary,
+  loadGhosts,
+  saveGhosts,
+  emptyGhosts,
+  loadMirrorHidden,
+  saveMirrorHidden,
+  type GhostStore,
   loadRushBest,
   emptyRushBest,
   loadDaily,
@@ -269,8 +287,8 @@ const WAVE_3: WaveSpawn[] = [
 ];
 
 const WAVES = [WAVE_1, WAVE_2, WAVE_3];
-// Frénésie de sang : durée du bonus (secondes).
-const FRENZY_DURATION = 12;
+// Frénésie de sang : durée du bonus (secondes), lue dans le module de style partagé.
+const FRENZY_DURATION = STYLE_RULE_DATA.frenzyDuration;
 
 // Ennemis des zones historiques (niveau 0 = Prélude, 10 = Le Coffre, 20 = La Fournaise,
 // 30 = L'Abîme). Les 36 autres niveaux utilisent generatedSpawns() (déterministe par niveau).
@@ -563,6 +581,25 @@ export class Game {
   private arenaSave: ArenaSave = loadArena();
   /** Sanctuaire : éclats gagnés en jouant et améliorations permanentes (sauvegarde locale séparée). */
   private sanctuary: SanctuarySave = loadSanctuary();
+  /** MIROIR : fantômes du meilleur temps par niveau et par catégorie de records (normal, NG+, mutateurs). */
+  private ghosts: GhostStore = loadGhosts();
+  /** Préférence d'affichage du fantôme (bouton HUD ou touche H), mémorisée. */
+  private mirrorHidden = loadMirrorHidden();
+  /** Enregistreur du parcours en cours (niveaux normaux uniquement, hors épreuve). */
+  private mirrorRecorder: GhostRecorder | null = null;
+  /** Fantôme rejoué pendant le niveau en cours. */
+  private mirrorTracker: MirrorTracker | null = null;
+  private mirrorGhostData: GhostData | null = null;
+  private mirrorGhostView: MirrorGhost | null = null;
+  private mirrorCategory: MirrorCategory = 'normal';
+  private mirrorLevel = 0;
+  /** Dernier parcours terminé, en attente de comparaison au meilleur temps pour mettre à jour le fantôme. */
+  private mirrorDraft: { category: MirrorCategory; level: number; code: string } | null = null;
+  private mirrorDelta = 0;
+  /** Le joueur est à plus de 10 m du parcours du fantôme (salle latérale, respawn lointain). */
+  private mirrorOffPath = false;
+  private mirrorShotPulse = 0;
+  private mirrorFireTimer = 0;
   /** État du run d'arène personnalisée en cours (1 à 5 boss dans l'ordre, une vie, sans NG+). */
   private arenaRun = {
     active: false,
@@ -653,6 +690,7 @@ export class Game {
 
     this.textures = makeTextureSet();
     this.fx = new Fx(this.scene, this.world, this.textures);
+    this.mirrorGhostView = new MirrorGhost(this.scene);
     this.audio = new AudioEngine();
     this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
     this.input = new Input(this.settings);
@@ -761,6 +799,11 @@ export class Game {
       if (this.bossStarted && boss?.alive) this.bossParries++;
       this.trackHunt({ parries: 1 });
     };
+    // Les popups de style de weapons.ts comptent désormais dans la jauge (mêmes points que le popup).
+    this.weapons.onStyleGain = (points): void => {
+      this.style.add(points);
+    };
+    this.hud.mirrorToggle = (): void => this.toggleMirrorGhost();
     // Bonus permanents du sanctuaire : appliqués dès le chargement, à chaque achat et après réinitialisation.
     this.applySanctuaryBonuses();
 
@@ -807,6 +850,8 @@ export class Game {
         this.arenaSave = emptyArena();
         this.sanctuary = emptySanctuary();
         this.applySanctuaryBonuses();
+        this.ghosts = emptyGhosts();
+        this.clearMirror();
         this.hunt = emptyHunt();
         this.trials = emptyTrials();
         this.ngPlus = false;
@@ -864,6 +909,11 @@ export class Game {
     this.input.onKeyDown = (code, e) => {
       if (code === SHORTCUT_CODES.fps) {
         this.applySettings({ ...this.settings, showFps: !this.settings.showFps });
+        e.preventDefault();
+      }
+      // Mode MIROIR : H masque ou affiche le fantôme pendant le niveau.
+      if (code === 'KeyH' && this.state === 'playing' && this.mirrorGhostData) {
+        this.toggleMirrorGhost();
         e.preventDefault();
       }
     };
@@ -1094,6 +1144,7 @@ export class Game {
         <div class="hunt-badge${huntTitleTxt ? ' titled' : ''}"><span>✦</span> CARNET DE CHASSE ${huntDone}/${HUNT_OBJECTIVES.length}${huntTitleTxt ? ` · TITRE ÉQUIPÉ : ${huntTitleTxt}` : ' · OBJECTIFS ET TITRES À VOIR DANS LE MUSÉE'}</div>
         ${baseCleared && ch5Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge"><span>◆</span> CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON · ${ch5Done}/${LEVELS_PER_CHAPTER} NIVEAUX POST-GAME</div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
+        <p class="mirror-hint">◆ MIROIR — CHAQUE NIVEAU GARDE LE FANTÔME DE TON MEILLEUR TEMPS (POSITIONS ET ACTIONS) : IL SE REJOUE EN TRANSLUCIDE AVEC TON AVANCE OU TON RETARD EN SECONDES, SE MET À JOUR QUAND TU BATS TON TEMPS · BOUTON DANS LE HUD OU TOUCHE H POUR LE MASQUER.</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map((c) => {
             if (c.id === PANTHEON_CHAPTER && !baseCleared) {
@@ -1115,8 +1166,10 @@ export class Game {
                   ? `${name} : ${r.grade} · ${fmtTime(r.time)} · ${r.clears} partie${r.clears > 1 ? 's' : ''}${r.secret ? ' · crâne d’or trouvé' : ''}`
                   : `${name} : jamais terminé`;
               const layoutName = roomLayoutLabel(l.index);
-              const titleAttr = ` title="${recTxt(normalRec, 'Normal')} · ${recTxt(mutRec, 'Mutateurs')} · ${recTxt(ngRec, 'NG+')}${layoutName ? ` · Salle : ${layoutName}` : ''}"`;
-              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}${ngOn && rec ? ' ng-rec' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${ngOn ? '<span class="lv-ng">NG+</span>' : ''}${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${mutRec ? `<span class="lv-mut" title="${recTxt(mutRec, 'Mutateurs')}">M ${mutRec.grade}</span>` : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
+              const ghostTxt = this.ghostSummary(l.index);
+              const ghostAvail = ghostTxt.startsWith('fantôme');
+              const titleAttr = ` title="${recTxt(normalRec, 'Normal')} · ${recTxt(mutRec, 'Mutateurs')} · ${recTxt(ngRec, 'NG+')}${layoutName ? ` · Salle : ${layoutName}` : ''} · ${ghostTxt}"`;
+              return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}${ngOn && rec ? ' ng-rec' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${ngOn ? '<span class="lv-ng">NG+</span>' : ''}${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${ghostAvail ? '<span class="lv-ghost" title="Fantôme MIROIR disponible">◈</span>' : ''}${mutRec ? `<span class="lv-mut" title="${recTxt(mutRec, 'Mutateurs')}">M ${mutRec.grade}</span>` : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
             })
             .join('')}
         </div>
@@ -2264,6 +2317,8 @@ export class Game {
     this.arenaRun.between = -1;
     this.arenaRun.endTimer = -1;
     this.forcedFamily = 0;
+    // MIROIR : chaque nouveau run repart sans enregistreur ni fantôme ; begin() arme le niveau normal.
+    this.clearMirror();
   }
 
   private begin(level = 0, trial: TrialId | null = null): void {
@@ -2296,6 +2351,8 @@ export class Game {
     this.enemies.setNgPlus(this.ngActive() && !trial);
     this.enemies.setRushTier(1);
     this.applyRunModifiers(trial ? 'trial' : 'level');
+    // MIROIR : enregistre le parcours du niveau normal et rejoue le fantôme du meilleur temps s'il existe.
+    this.setupMirror(level, trial);
     this.spawnList(spawnsForLevel(level));
     // Seul le tout premier niveau affiche le tutoriel plein écran.
     if (level === 0) this.hud.showTutorial(11);
@@ -2307,7 +2364,7 @@ export class Game {
         : this.ngActive()
           ? ' · NOUVEAU JEU +'
           : '';
-    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}`, 3);
+    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}${this.mirrorGhostData ? ' · MIROIR' : ''}`, 3);
     // « Arme imposée » : le tirage au sort est annoncé à l'écran dès le départ (en plus du carton du niveau).
     this.announceForcedWeapon(forced);
     // Carton d'introduction du niveau (le niveau 0 a déjà sa citation), avec la disposition de la salle.
@@ -2327,6 +2384,140 @@ export class Game {
         );
       }
     }
+  }
+
+  // ----------------------------------------------------------------- MIROIR
+  // Prépare le niveau normal : enregistreur du parcours (toujours) et relecture du fantôme
+  // du meilleur temps s'il existe dans la même catégorie de records (normal, NG+, mutateurs).
+  private setupMirror(level: number, trial: TrialId | null): void {
+    this.clearMirror();
+    if (trial) return; // les épreuves sont hors MIROIR (aucun fantôme enregistré ni rejoué)
+    const category: MirrorCategory = this.ngActive() ? 'ngplus' : this.mutMult > 1 ? 'mut' : 'normal';
+    this.mirrorCategory = category;
+    this.mirrorLevel = level;
+    this.mirrorRecorder = new GhostRecorder();
+    const p = this.player;
+    this.mirrorRecorder.record(0, p.pos.x, p.pos.y, p.pos.z, p.yaw, p.pitch, 0, this.weapons.family);
+    const code = this.ghosts[category][String(level)];
+    const ghost = code ? decodeGhost(code) : null;
+    if (ghost) {
+      this.mirrorGhostData = ghost;
+      this.mirrorTracker = new MirrorTracker(ghost);
+      this.mirrorDelta = 0;
+      this.mirrorOffPath = false;
+      this.mirrorGhostView?.reset();
+      this.mirrorGhostView?.update(ghostFrameAt(ghost, 0), 0);
+      this.mirrorGhostView?.setVisible(!this.mirrorHidden);
+    }
+  }
+
+  // Arrête tout ce qui touche au MIROIR (enregistreur, fantôme rejoué, brouillon en attente).
+  private clearMirror(): void {
+    this.mirrorRecorder = null;
+    this.mirrorDraft = null;
+    this.mirrorFireTimer = 0;
+    this.mirrorShotPulse = this.weapons.shotPulse;
+    this.stopMirrorPlayback();
+  }
+
+  private stopMirrorPlayback(): void {
+    this.mirrorTracker = null;
+    this.mirrorGhostData = null;
+    this.mirrorDelta = 0;
+    this.mirrorOffPath = false;
+    this.mirrorGhostView?.reset();
+    this.mirrorGhostView?.setVisible(false);
+  }
+
+  // Fin du parcours : fige l'enregistrement en brouillon ; il ne remplace le fantôme que si le temps est battu.
+  private stopMirrorRecording(time: number): void {
+    const rec = this.mirrorRecorder;
+    if (!rec) return;
+    this.mirrorRecorder = null;
+    const p = this.player;
+    const data = rec.finish(time, p.pos.x, p.pos.y, p.pos.z, p.yaw, p.pitch, this.mirrorActFlags(), this.weapons.family);
+    if (!data) return;
+    this.mirrorDraft = {
+      category: this.mirrorCategory,
+      level: this.mirrorLevel,
+      code: encodeGhost(data),
+    };
+  }
+
+  // Enregistre le brouillon comme nouveau fantôme si le temps vient d'être battu (timeRecord).
+  // En NG+ avec mutateurs, un record mutateurs séparé (mutRecord) met aussi à jour le fantôme « Mutateurs ».
+  private commitMirrorGhost(timeRecord: boolean, mutRecord = false): string | null {
+    const draft = this.mirrorDraft;
+    this.mirrorDraft = null;
+    if (!draft) return null;
+    const cats: MirrorCategory[] = [];
+    if (timeRecord) cats.push(draft.category);
+    if (draft.category === 'ngplus' && mutRecord) cats.push('mut');
+    if (cats.length === 0) return null;
+    const key = String(draft.level);
+    let had = false;
+    let next: GhostStore = { ...this.ghosts };
+    for (const cat of cats) {
+      had = had || Boolean(this.ghosts[cat][key]);
+      next = { ...next, [cat]: { ...next[cat], [key]: draft.code } };
+    }
+    this.ghosts = next;
+    if (!saveGhosts(this.ghosts)) return 'FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN)';
+    return had ? 'FANTÔME MIROIR MIS À JOUR' : 'FANTÔME MIROIR ENREGISTRÉ';
+  }
+
+  // Actions et états du joueur échantillonnés dans le fantôme.
+  private mirrorActFlags(): number {
+    const p = this.player;
+    let act = 0;
+    if (p.dashing) act |= MIRROR_ACT.DASH;
+    if (p.sliding) act |= MIRROR_ACT.SLIDE;
+    if (p.slamming) act |= MIRROR_ACT.SLAM;
+    if (!p.grounded) act |= MIRROR_ACT.AIR;
+    if (p.dead) act |= MIRROR_ACT.DEAD;
+    if (this.mirrorFireTimer > 0) act |= MIRROR_ACT.FIRE;
+    return act;
+  }
+
+  // Appelé à chaque frame de jeu : échantillonne le parcours et rejoue/compare le fantôme.
+  private updateMirror(dt: number): void {
+    if (this.weapons.shotPulse !== this.mirrorShotPulse) {
+      this.mirrorShotPulse = this.weapons.shotPulse;
+      this.mirrorFireTimer = 0.12;
+    }
+    this.mirrorFireTimer = Math.max(0, this.mirrorFireTimer - dt);
+    const p = this.player;
+    if (this.mirrorRecorder) {
+      this.mirrorRecorder.record(this.elapsed, p.pos.x, p.pos.y, p.pos.z, p.yaw, p.pitch, this.mirrorActFlags(), this.weapons.family);
+    }
+    if (this.mirrorGhostData && this.mirrorTracker) {
+      this.mirrorGhostView?.update(ghostFrameAt(this.mirrorGhostData, this.elapsed), dt);
+      this.mirrorGhostView?.setVisible(!this.mirrorHidden && (this.state === 'playing' || this.state === 'paused'));
+      const progress = this.mirrorTracker.track(this.elapsed, p.pos.x, p.pos.z);
+      this.mirrorDelta = progress.delta;
+      this.mirrorOffPath = progress.offPath;
+    }
+  }
+
+  // Bouton du HUD ou touche H : masque / affiche le fantôme (préférence mémorisée).
+  private toggleMirrorGhost(): void {
+    if (!this.mirrorGhostData) return;
+    this.mirrorHidden = !this.mirrorHidden;
+    saveMirrorHidden(this.mirrorHidden);
+    this.mirrorGhostView?.setVisible(!this.mirrorHidden);
+    this.hud.toast(this.mirrorHidden ? 'FANTÔME MIROIR MASQUÉ' : 'FANTÔME MIROIR AFFICHÉ', 1.4);
+    this.hud.update(this.buildHudState(), 0);
+  }
+
+  // Résumé des fantômes d'un niveau pour l'infobulle du menu.
+  private ghostSummary(level: number): string {
+    const parts: string[] = [];
+    for (const cat of ['normal', 'ngplus', 'mut'] as const) {
+      const code = this.ghosts[cat][String(level)];
+      const g = code ? decodeGhost(code) : null;
+      if (g) parts.push(`${cat === 'normal' ? 'Normal' : cat === 'ngplus' ? 'NG+' : 'Mutateurs'} ${fmtTime(g.duration)}`);
+    }
+    return parts.length > 0 ? `fantôme MIROIR (${parts.join(', ')})` : 'aucun fantôme MIROIR';
   }
 
   // Applique les mutateurs (ou les règles de l'épreuve) au run : ennemis, soins, verrou d'arme, multiplicateur de score.
@@ -2553,7 +2744,7 @@ export class Game {
     this.secrets++;
     this.secretThisRun = true;
     this.awardPoints(SECRET_REGISTRE_POINTS);
-    this.style.add(80);
+    this.style.add(STYLE_GAIN.secret);
     this.hud.toast('SECRET TROUVÉ — REGISTRE DE LA MINE', 3);
     this.hud.quote(['REGISTRE 09 : « ELLE BOIT, ET ELLE CHANTE. »', '', 'OBJET DE LORE RÉCUPÉRÉ'], 4);
     this.audio.play('pickup', { volume: 1 });
@@ -2571,7 +2762,7 @@ export class Game {
     this.secrets++;
     this.secretThisRun = true;
     this.awardPoints(GOLDEN_SKULL_POINTS);
-    this.style.add(90);
+    this.style.add(STYLE_GAIN.goldenSkull);
     this.hud.toast('CRÂNE D’OR — SECRET TROUVÉ (+1000)', 3);
     this.audio.play('pickup', { volume: 1, pitch: 1.2 });
     this.audio.play('goldSeal', { volume: 0.7, pitch: 1.25 });
@@ -2584,7 +2775,7 @@ export class Game {
     if (!alreadySecret && this.goldenHunter(1)) {
       this.hud.toast(`CHASSEUR D’OR — ${total}/${total} CRÂNES D’OR TROUVÉS !`, 4);
       this.audio.play('goldFanfare', { volume: 1 });
-      this.style.add(120);
+      this.style.add(STYLE_GAIN.goldenHunter);
     }
   }
 
@@ -2608,7 +2799,7 @@ export class Game {
     if (level !== this.currentLevel) return;
     this.hud.toast(`${kind === 'crate' ? 'CAISSE DORÉE' : 'SCEAU DORÉ'} ${hits}/${total}`, 1.8);
     this.audio.play('goldSeal', { volume: 0.9 });
-    this.style.add(15);
+    this.style.add(STYLE_GAIN.goldenSeal);
   }
 
   private onSecretUnlocked(level: number, kind: SecretKind): void {
@@ -2616,20 +2807,20 @@ export class Game {
     if (level !== this.currentLevel) return;
     this.hud.toast(kind === 'cage' ? 'CAGE DORÉE OUVERTE — LE CRÂNE EST À TOI' : 'CAISSE DORÉE BRISÉE — LE CRÂNE EST À TOI', 2.6);
     this.audio.play('goldFanfare', { volume: 0.5, pitch: 1.15 });
-    this.style.add(30);
+    this.style.add(STYLE_GAIN.goldenUnlock);
   }
 
   // Dernier souffle d'un boss : sa cadence s'accélère.
   private onBossEnrage(): void {
     this.hud.toast('DERNIER SOUFFLE — LE BOSS S’ENRAGE', 2.4);
-    this.style.add(40);
+    this.style.add(STYLE_GAIN.bossEnrage);
   }
 
   // Motif spécial de phase 2 du boss (propre à son archétype) : toast, pulsation de la barre et bonus de style.
   private onBossSpecial(name: string): void {
     this.hud.toast(`${this.bossDef.name} — ${name}`, 2.4);
     this.hud.pulseBossBar();
-    this.style.add(25);
+    this.style.add(STYLE_GAIN.bossSpecial);
   }
 
   // Les 40 niveaux de base (chapitres 1 à 4) sont terminés : NG+, Boss Rush et chapitre 5 sont débloqués.
@@ -2736,7 +2927,7 @@ export class Game {
     // Le portail reste scellé : un boss garde la sortie.
     this.objective = 'UN BOSS GARDE LE PORTAIL — TUE-LE.';
     this.hud.toast('ÉNIGME RÉSOLUE — UN BOSS S’ÉVEILLE', 3);
-    this.style.add(120);
+    this.style.add(STYLE_GAIN.puzzle);
     this.awardPoints(PUZZLE_SOLVED_POINTS);
     this.audio.play('pickup', { volume: 1 });
   }
@@ -2770,9 +2961,11 @@ export class Game {
   private onLevelComplete(level: number): void {
     if (this.rush.active) return;
     if (level !== this.currentLevel) return;
+    // MIROIR : le parcours est figé à l'instant exact de la validation du niveau.
+    this.stopMirrorRecording(this.elapsed);
     this.objective = 'NIVEAU TERMINÉ';
     this.hud.toast(`NIVEAU ${LEVELS[level]?.code ?? level + 1} TERMINÉ`, 2.5);
-    this.style.add(200);
+    this.style.add(STYLE_GAIN.levelComplete);
     this.awardPoints(LEVEL_COMPLETE_POINTS);
     this.pendingComplete = {
       level,
@@ -2827,11 +3020,16 @@ export class Game {
     else if (withMutators) this.mutProgress = res.map;
     else this.progress = res.map;
     let mutAlso: { record: boolean } | null = null;
+    let mutTimeRecord = false;
     if (ngOn && withMutators) {
       const mres = recordProgress(this.mutProgress, level, grade, pending.time, pending.secret, saveMutProgress);
       this.mutProgress = mres.map;
       mutAlso = { record: mres.record };
+      mutTimeRecord = mres.timeRecord;
     }
+    // MIROIR : le fantôme ne change que si le meilleur temps du niveau (ou de la catégorie) vient d'être battu.
+    const ghostNote = this.commitMirrorGhost(res.timeRecord, mutTimeRecord);
+    this.stopMirrorPlayback();
     // Les 40 niveaux de base terminés (hors NG+) ouvrent le chapitre 5 — Le Panthéon.
     const ch5JustUnlocked = !baseBefore && this.baseCleared();
     if (ch5JustUnlocked) {
@@ -2901,6 +3099,7 @@ export class Game {
         ? ' AUSSI ENREGISTRÉ DANS LA CARTE MUTATEURS — NOUVEAU RECORD MUTATEURS (SÉPARÉ).'
         : ' AUSSI ENREGISTRÉ DANS LA CARTE MUTATEURS (SÉPARÉE).';
     }
+    if (ghostNote) note += ` · ${ghostNote} (${fmtTime(pending.time)}).`;
     note += this.huntDoneNote(huntDone);
     const data: EndData = {
       kicker: isFinal
@@ -3113,7 +3312,7 @@ export class Game {
   }
 
   private onPlayerHeal(amount: number): void {
-    if (amount >= 4) this.style.add(10);
+    if (amount >= 4) this.style.add(STYLE_GAIN.heal);
   }
 
   private onPlayerDeath(message: string): void {
@@ -3132,7 +3331,7 @@ export class Game {
     this.deathTimer = 0;
     this.deathRoll = 0;
     this.hud.showDeath(message);
-    this.style.points *= 0.4;
+    this.style.points *= STYLE_RULE_DATA.deathPenalty;
     this.audio.setIntensity(0);
     this.audio.stopMusic();
   }
@@ -3149,46 +3348,46 @@ export class Game {
     this.multiKillCount = now - this.lastKillAt < 0.6 ? this.multiKillCount + 1 : 1;
     this.lastKillAt = now;
 
-    let styleGain = 30;
-    this.hud.stylePopup('KILL', 30);
+    let styleGain: number = STYLE_GAIN.kill;
+    this.hud.stylePopup('KILL', STYLE_GAIN.kill);
     if (info.headshot) {
-      styleGain += 20;
-      this.hud.stylePopup('HEADSHOT', 20);
+      styleGain += STYLE_GAIN.headshot;
+      this.hud.stylePopup('HEADSHOT', STYLE_GAIN.headshot);
     }
     if (!this.player.grounded) {
-      styleGain += 20;
-      this.hud.stylePopup('AIRSHOT', 20);
+      styleGain += STYLE_GAIN.airshot;
+      this.hud.stylePopup('AIRSHOT', STYLE_GAIN.airshot);
     }
     if (this.player.sliding) {
-      styleGain += 20;
-      this.hud.stylePopup('SLIDESHOT', 20);
+      styleGain += STYLE_GAIN.slideshot;
+      this.hud.stylePopup('SLIDESHOT', STYLE_GAIN.slideshot);
     }
     if (performance.now() / 1000 - this.player.lastDashAt < 0.9) {
-      styleGain += 20;
-      this.hud.stylePopup('DASHSHOT', 20);
+      styleGain += STYLE_GAIN.dashshot;
+      this.hud.stylePopup('DASHSHOT', STYLE_GAIN.dashshot);
     }
     if (info.source === 'reflect') {
-      styleGain += 40;
-      this.hud.stylePopup('REFLECT', 40);
+      styleGain += STYLE_GAIN.reflect;
+      this.hud.stylePopup('REFLECT', STYLE_GAIN.reflect);
     }
     if (info.source === 'environment') {
-      styleGain += 30;
-      this.hud.stylePopup('ENVIRONMENTAL', 30);
+      styleGain += STYLE_GAIN.environment;
+      this.hud.stylePopup('ENVIRONMENTAL', STYLE_GAIN.environment);
     }
     if (this.multiKillCount >= 2) {
-      styleGain += 40;
-      this.hud.stylePopup(`MULTIKILL ×${this.multiKillCount}`, 40);
+      styleGain += STYLE_GAIN.multikill;
+      this.hud.stylePopup(`MULTIKILL ×${this.multiKillCount}`, STYLE_GAIN.multikill);
     }
     if (enemy.elite) {
-      styleGain += 60;
-      this.hud.stylePopup('ÉLITE', 60);
+      styleGain += STYLE_GAIN.elite;
+      this.hud.stylePopup('ÉLITE', STYLE_GAIN.elite);
     }
     if (frenzy) {
       this.hud.stylePopup('FRÉNÉSIE', styleGain);
-      styleGain *= 2;
+      styleGain *= STYLE_RULE_DATA.frenzyMultiplier;
     }
     this.style.add(styleGain);
-    if (this.style.points > 1500) this.style.add(0);
+    if (this.style.points > STYLE_RULE_DATA.highRankRelay) this.style.add(0);
 
     // Le sang guérit : plus on est proche, plus on boit (davantage en frénésie).
     const dist = enemy.pos.distanceTo(this.player.pos);
@@ -3196,8 +3395,8 @@ export class Game {
     const heal = enemy.healValue * healScale * (frenzy ? 1.5 : 1);
     this.player.heal(heal, false);
     if (heal > 3) {
-      this.style.add(10);
-      this.hud.stylePopup('BLOOD FUEL', 10);
+      this.style.add(STYLE_GAIN.bloodFuel);
+      this.hud.stylePopup('BLOOD FUEL', STYLE_GAIN.bloodFuel);
     }
     this.fx.bloodPool(
       new THREE.Vector3(enemy.pos.x, this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.6, enemy.pos.z), enemy.pos.z),
@@ -3205,8 +3404,8 @@ export class Game {
     );
     this.player.addShake(0.05);
     if (this.player.health <= 8) {
-      this.style.add(25);
-      this.hud.stylePopup('CLUTCH', 25);
+      this.style.add(STYLE_GAIN.clutch);
+      this.hud.stylePopup('CLUTCH', STYLE_GAIN.clutch);
     }
     // Carnet de chasse : éliminations par arme, élites et tirs à la tête.
     const huntInc: Partial<HuntCounters> = { kills: 1 };
@@ -3337,7 +3536,7 @@ export class Game {
       ...(secret ? { secretWins: 1 } : {}),
     });
     this.endTimer = -1;
-    this.style.add(300);
+    this.style.add(STYLE_GAIN.bossLevel);
     this.awardPoints(secret ? SECRET_BOSS_POINTS : LEVEL_BOSS_POINTS);
     this.audio.stopMusic();
     this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
@@ -3620,7 +3819,7 @@ export class Game {
     });
     this.museumRecord('defeated', this.rush.bossLevel);
     this.bossDefeated = true;
-    this.style.add(250);
+    this.style.add(STYLE_GAIN.bossRush);
     const bonus = rushBossBonus(tier);
     this.awardPoints(bonus);
     // Mutateur « pas de soin » : le soin du boss vaincu est coupé (et annoncé « SANS SOIN »).
@@ -4031,7 +4230,7 @@ export class Game {
     this.trackHunt({ survivalWaves: 1 });
     const bonus = survivalWaveBonus(wave);
     this.awardPoints(bonus);
-    this.style.add(80);
+    this.style.add(STYLE_GAIN.survivalWave);
     this.saveSurvivalScore();
     this.audio.play('goldFanfare', { volume: 0.55, pitch: 0.9 + Math.min(0.5, wave * 0.02) });
     this.hud.toast(
@@ -4307,7 +4506,7 @@ export class Game {
     this.rift.between = -1;
     this.bossDefeated = true;
     this.museumRecord('defeated', this.rift.bossLevel);
-    this.style.add(300);
+    this.style.add(STYLE_GAIN.bossRift);
     const bonus = riftBossBonus(riftTier(this.rift.tier).bonusMul);
     this.awardPoints(bonus);
     this.enemies.clearProjectiles();
@@ -4593,7 +4792,7 @@ export class Game {
     });
     this.museumRecord('defeated', plan.bosses[run.index] ?? 0);
     this.bossDefeated = true;
-    this.style.add(250);
+    this.style.add(STYLE_GAIN.bossArena);
     const bonus = 2500 + 1500 * run.index;
     this.awardPoints(bonus);
     const heal = this.player.healBlocked ? 0 : 35;
@@ -4999,7 +5198,7 @@ export class Game {
         this.level.setArenaClosed(false);
         this.objective = 'DESCENDS VERS LE FOND.';
         this.hud.toast('ARÈNE NETTOYÉE — DESCENDS', 2.5);
-        this.style.add(60);
+        this.style.add(STYLE_GAIN.arenaCleared);
       }
     }
   }
@@ -5166,6 +5365,7 @@ export class Game {
         this.level.update(dt, this.player.pos);
         this.fx.update(dt);
         this.style.update(dt);
+        this.updateMirror(dt);
         this.audio.update();
         this.updateCamera(dt);
         this.updateHud(dt);
@@ -5178,6 +5378,7 @@ export class Game {
       // Gel bref du monde sur un parry / headshot : le rendu continue.
       this.hitstop -= dt;
       this.fx.update(dt * 0.2);
+      this.updateMirror(dt);
       this.updateCamera(dt);
       this.updateHud(dt);
       return;
@@ -5189,6 +5390,7 @@ export class Game {
       this.player.update(dt, this.elapsed);
       this.fx.update(dt);
       this.updateEnemiesFrozen(dt);
+      this.updateMirror(dt);
       this.hud.update(this.buildHudState(), dt);
       this.updateCamera(dt);
       this.updatePost(dt);
@@ -5207,6 +5409,7 @@ export class Game {
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
     this.weapons.hitstop = 0;
+    this.updateMirror(dt);
     this.enemies.update(dt);
     this.level.update(dt, this.player.pos);
     this.fx.update(dt);
@@ -5231,8 +5434,8 @@ export class Game {
       if (heal > 0) this.player.heal(heal * dt, false);
       this.bloodStyleTimer -= dt;
       if (this.bloodStyleTimer <= 0) {
-        this.bloodStyleTimer = 1.1;
-        this.style.add(6);
+        this.bloodStyleTimer = STYLE_RULE_DATA.bloodPoolInterval;
+        this.style.add(STYLE_GAIN.bloodPool);
         this.style.add(0);
       }
     }
@@ -5335,6 +5538,7 @@ export class Game {
     const wasRift = this.rift.active;
     const riftCode = this.rift.code;
     const riftTierDone = this.rift.tier;
+    this.clearMirror();
     this.training = false;
     this.weapons.freeMode = false;
     this.hud.setTraining(false);
@@ -5546,6 +5750,7 @@ export class Game {
       mutLabel: mutShown
         ? `◆ MUTATEURS (${this.runMutators.length}) · SCORE ×${mulTxt(this.mutMult)}${this.forcedName() ? ` · ${this.forcedName()}` : ''}`
         : undefined,
+      mirror: this.mirrorGhostData ? { delta: this.mirrorDelta, hidden: this.mirrorHidden, offPath: this.mirrorOffPath } : undefined,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -5589,6 +5794,8 @@ export class Game {
     }
     if (this.endShown) return;
     this.endShown = true;
+    // MIROIR : le Prélude (niveau 0) se termine par la mort du boss ; le parcours est figé au temps affiché.
+    this.stopMirrorRecording(this.elapsed);
     this.state = 'end';
     this.input.releaseLock();
     this.audio.stopMusic();
@@ -5616,11 +5823,16 @@ export class Game {
     else if (withMutEnd) this.mutProgress = endRes.map;
     else this.progress = endRes.map;
     let mutAlsoEnd = false;
+    let mutTimeEnd = false;
     if (ngOnEnd && withMutEnd) {
       const mres = recordProgress(this.mutProgress, 0, finalGrade, this.elapsed, this.secretThisRun, saveMutProgress);
       this.mutProgress = mres.map;
       mutAlsoEnd = mres.record;
+      mutTimeEnd = mres.timeRecord;
     }
+    // MIROIR : le fantôme du Prélude ne change que si le meilleur temps vient d'être battu.
+    const ghostNote = this.commitMirrorGhost(endRes.timeRecord, mutTimeEnd);
+    this.stopMirrorPlayback();
     this.frenzyTimer = 0;
     this.updateCareer();
     // Carnet de chasse : niveau terminé, sans dégât, en NG+ et/ou avec mutateurs.
@@ -5638,6 +5850,7 @@ export class Game {
     if (ngOnEnd && withMutEnd) {
       endNote = `${endNote ? `${endNote} ` : ''}Run Nouveau Jeu + avec mutateurs : aussi enregistré dans la carte MUTATEURS (séparée)${mutAlsoEnd ? ' — nouveau record mutateurs' : ''}.`;
     }
+    if (ghostNote) endNote += `${endNote ? ' ' : ''}${ghostNote} (${fmtTime(this.elapsed)}).`;
     endNote += this.huntDoneNote(huntDone);
     const data: EndData = {
       kicker: mutatedEnd
@@ -5696,6 +5909,8 @@ export class Game {
     this.enemies.dispose();
     this.level.dispose();
     this.fx.dispose();
+    this.mirrorGhostView?.dispose();
+    this.mirrorGhostView = null;
     this.post.dispose();
     this.audio.dispose();
     this.world.clear();

@@ -3,7 +3,6 @@ import {
   STYLE_ACTIONS,
   STYLE_DECAY_DELAY,
   STYLE_POINT_CAP,
-  STYLE_POPUP_ONLY,
   STYLE_RAW_THRESHOLDS,
   STYLE_RULES,
   STYLE_TIERS,
@@ -13,6 +12,7 @@ import { StyleGaugePreview } from './StyleGaugePreview';
 import { SectionHead } from './ui';
 
 export function GameStyleSection() {
+  const weaponGains = STYLE_ACTIONS.filter((action) => action.group === 'arme');
   return (
     <section id="jauge-style" className="guide-section gsy-section" aria-labelledby="jauge-style-title">
       <SectionHead
@@ -25,7 +25,7 @@ export function GameStyleSection() {
             <span className="is-blood">ELLE RETOMBE VITE.</span>
           </>
         }
-        intro="Le système de style du simulateur, lu dans game-src/src/game/style/style.ts et game-src/src/game/game.ts : les 8 rangs, les seuils réels, la décroissance, le plafond, chaque action qui ajoute des points et un aperçu animé qui fait tourner le vrai StyleSystem selon tes choix."
+        intro="Le système de style du simulateur, lu dans le module pur partagé game-src/src/game/style/styleData.ts et exécuté avec le vrai StyleSystem de game-src/src/game/style/style.ts : les 8 rangs, les seuils réels, la décroissance, le plafond, chaque gain (game.ts et popups de weapons.ts, qui comptent désormais dans la jauge) et un aperçu animé qui fait tourner le vrai StyleSystem selon tes choix."
         tag="FAIT"
       />
 
@@ -115,14 +115,18 @@ export function GameStyleSection() {
 
       <div className="gsy-actions" id="style-actions">
         <div className="gsy-actions__head">
-          <p className="kicker">CE QUE CHAQUE ACTION RAPPOINTE</p>
+          <p className="kicker">CE QUE CHAQUE ACTION RAPPORTE</p>
           <h3 className="subhead">
-            LES {STYLE_ACTIONS.length} GAINS RÉELS DE STYLE LUS DANS <code>game.ts</code>
+            LES {STYLE_ACTIONS.length} GAINS RÉELS DE STYLE, LUS DANS LE MODULE PARTAGÉ{' '}
+            <code>styleData.ts</code>
           </h3>
           <p className="gsy-note">
-            Les bonus de kill s’additionnent au kill de base dans un même <code>styleGain</code>, puis la
-            frénésie de sang double ce total ; les autres lignes sont des appels séparés à{' '}
-            <code>StyleSystem.add()</code>. Les montants ci-dessous sont ceux du code du jeu.
+            Cette liste n’est plus recopiée dans le guide : elle vient de{' '}
+            <code>game-src/src/game/style/styleData.ts</code>, le même module pur que celui importé par{' '}
+            <code>game.ts</code>, <code>weapons.ts</code> et <code>StyleSystem</code>. Les bonus de kill
+            s’additionnent au kill de base dans un même <code>styleGain</code>, puis la frénésie de sang
+            double ce total ; les autres lignes sont des appels séparés à <code>StyleSystem.add()</code>.
+            Les 8 popups de <code>weapons.ts</code> comptent désormais dans la jauge.
           </p>
         </div>
         <div className="gsy-actions__grid">
@@ -143,9 +147,12 @@ export function GameStyleSection() {
                     <li key={action.id} data-action-id={action.id} data-points={action.points}>
                       <div className="gsy-action-list__top">
                         <b>{action.label}</b>
-                        <span className="gsy-action-list__pts">+{action.points} PTS</span>
+                        <span className="gsy-action-list__pts">{action.amountText} PTS</span>
                       </div>
-                      <small>{action.detail}</small>
+                      <small>
+                        {action.detail}
+                        {action.source === 'weapons.ts' ? ' Popup weapons.ts : affiché et compté dans la jauge.' : ''}
+                      </small>
                     </li>
                   ))}
                 </ul>
@@ -156,26 +163,31 @@ export function GameStyleSection() {
       </div>
 
       <div className="gsy-popups" id="style-popups">
-        <h3 className="subhead">POPUPS DE STYLE SANS EFFET SUR LA JAUGE</h3>
+        <h3 className="subhead">POPUPS DE weapons.ts — ILS COMPTENT DÉSORMAIS DANS LA JAUGE</h3>
         <p>
-          Dans <code>game-src/src/game/weapons/weapons.ts</code>, ces actions affichent bien un montant avec{' '}
-          <code>hud.stylePopup()</code>, mais n’appellent jamais <code>StyleSystem.add()</code> dans le code
-          actuel : ces montants n’augmentent donc pas la jauge.
+          Les {weaponGains.length} popups de <code>game-src/src/game/weapons/weapons.ts</code> passent par{' '}
+          <code>awardStyle()</code> : le montant reste affiché par <code>hud.stylePopup()</code> et il est
+          ajouté à la jauge par <code>StyleSystem.add()</code> (via <code>onStyleGain</code>). Ils figurent
+          aussi dans le groupe ARMES, PARRY ET BRAS ci-dessus, avec leurs montants lus dans{' '}
+          <code>STYLE_GAIN</code>.
         </p>
         <ul className="gsy-popups__list">
-          {STYLE_POPUP_ONLY.map((item) => (
-            <li key={item.label}>
+          {weaponGains.map((item) => (
+            <li key={item.id}>
               <b>{item.label}</b>
-              <span>{item.points}</span>
+              <span>{item.amountText} PTS</span>
             </li>
           ))}
         </ul>
       </div>
 
       <p className="gsy-source">
-        Sources : <code>game-src/src/game/style/style.ts</code> (rangs, seuils, plafond 2 200, décroissance,
-        pénalités), <code>game-src/src/game/game.ts</code> (tous les appels à <code>style.add</code> et la
-        frénésie ×2) et <code>game-src/src/game/weapons/weapons.ts</code> (popups sans gain).
+        Sources : <code>game-src/src/game/style/styleData.ts</code> (module pur partagé : rangs,
+        seuils, constantes, règles et {STYLE_ACTIONS.length} gains lus directement par le jeu et par le
+        guide), <code>game-src/src/game/style/style.ts</code> (StyleSystem qui exécute ces constantes),{' '}
+        <code>game-src/src/game/game.ts</code> et{' '}
+        <code>game-src/src/game/weapons/weapons.ts</code> (appels à <code>style.add()</code> et popups
+        qui comptent).
       </p>
     </section>
   );
