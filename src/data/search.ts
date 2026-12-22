@@ -28,6 +28,30 @@ import {
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, rosterChapters } from './gameRoster';
 import { COOP_CODE, COOP_KEY, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TRANSPORT } from './gameCoop';
+import {
+  QUALITY_DETECT_RULES,
+  QUALITY_SETTING_LABEL,
+  QUALITY_STORAGE_KEY,
+  RENDER_CHAPTERS,
+  RENDER_MOOD_ROWS,
+  RENDER_PIPELINE,
+  RENDER_QUALITIES,
+} from './gameRender';
+
+/** Rendu, qualité graphique et ambiances (v1.16) : qualités, post-traitement, étalonnage et chapitres. */
+const renderExtra = [
+  ...RENDER_QUALITIES.map(
+    (q) =>
+      `${q.label} qualite qualite ${q.id} rendu interne ${q.scale} pixel ratio ${q.ratioCap} bloom ${q.bloom ? `${q.bloomPasses} passe h+v` : 'desactive'} msaa ${q.msaa} fxaa ${q.fxaa ? 'oui' : 'non'} ombres portees ${q.effects.shadows ? 'oui' : 'non'} soleil ${q.effects.sunMul} reflets pbr ${q.effects.sceneEnv} ${q.effects.levelEnv} particules ${q.effects.particles} lumieres dynamiques ${q.effects.dynamicLights ? 'oui' : 'coupees'} decors lourds ${q.effects.heavyDeco ? 'oui' : 'alleges'}`,
+  ),
+  ...RENDER_MOOD_ROWS.map((row) => `${row.label} etalonnage postmood ${row.role} defaut ${row.def}`),
+  ...RENDER_CHAPTERS.map(
+    (ch) =>
+      `${ch.title} ambiance chapitre ${ch.chapterName} ${ch.codes} brouillard ${ch.fogDensity} etoiles ${ch.domeStars} exposition ${ch.exposure} bloom ${ch.bloom} seuil ${ch.bloomThreshold} contraste ${ch.contrast} saturation ${ch.saturation} vignette ${ch.vignette} grain ${ch.grain} scanlines ${ch.scan} aberration ${ch.aberration} dome celeste pmrem`,
+  ),
+  ...RENDER_PIPELINE.map((step) => `${step.title} ${step.text}`),
+  `rendu 3d qualite graphique reglage qualite bas moyen haut qualite basse qualite moyenne qualite haute detecter detection automatique mobile tablette pointeur grossier ${QUALITY_SETTING_LABEL} ${QUALITY_STORAGE_KEY} ${QUALITY_DETECT_RULES.join(' ')} post-traitement post traitement hdr cible flottante demi-flottant bloom bright pass flou gaussien separable aces tone mapping filmique gamma contraste saturation lift grain scanlines crt vignette aberration chromatique distorsion de chaleur anticrenelage fxaa msaa 4x msaa 4 ombres portees soleil directionnel reflets pbr pmrem environnement pbr ambiances ambiance par chapitre aube de rouille heure bleue coeur de braise neant violet aurore d ivoire dome celeste oculus chapitres renderdata.ts post.ts ambience.ts applyquality applyambience setquality nouveaux boss nouveaux archetypes nouveaux mobs nouvelles especes 5 nouvelles especes 3 nouveaux boss titan oracle duelliste`,
+].join(' ');
 
 /** COOP : connexion par codes, règles, statuts, synchronisation et paramètres de test répondent à ces requêtes. */
 const coopExtra = [
@@ -183,8 +207,8 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'simulateur',
     num: '02',
     label: 'LE SIMULATEUR',
-    sub: "Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour, calculateur de rang C/B/A/S/P exact au point près (détail des gains arrondis un par un, seuils, mutateurs et points restants), détail de la note des niveaux (temps, kills, morts, style, crânes, poids réels et curseurs), carte de progression du musée lue dans les sauvegardes du jeu (niveaux, crânes, boss, rangs, médailles, chapitres) et table des 50 niveaux avec chapitre, boss, temps cible et crâne d'or.",
-    extra: `calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour faille graine code court points restants prochain rang C B A S P arrondi arrondis gain gains detail des gains arrondi unique comparer ecart au point pres exact tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon note notes detail de la note note des niveaux calcul de la note curseurs curseur sliders simulation simuler kills morts style poids poids 0 poids 1/3 poids 1/4 moyenne indices seuils rappel des seuils parfait P musee progression complet completion carte de progression sauvegardes sauvegarde compteurs reels medailles medaille defi du jour NG+ nouveau jeu plus carriere meilleur temps chapitres objectifs pv degats attaques phase 2 ${gameBossExtra}`,
+    sub: "Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour, calculateur de rang C/B/A/S/P exact au point près (détail des gains arrondis un par un, seuils, mutateurs et points restants), détail de la note des niveaux (temps, kills, morts, style, crânes, poids réels et curseurs), carte de progression du musée lue dans les sauvegardes du jeu (niveaux, crânes, boss, rangs, médailles, chapitres), table des 50 niveaux avec chapitre, boss, temps cible et crâne d'or, et rendu 3D : qualité graphique BAS / MOYEN / HAUT, post-traitement HDR, étalonnage et ambiances par chapitre.",
+    extra: `rendu 3d ${renderExtra} calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour faille graine code court points restants prochain rang C B A S P arrondi arrondis gain gains detail des gains arrondi unique comparer ecart au point pres exact tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon note notes detail de la note note des niveaux calcul de la note curseurs curseur sliders simulation simuler kills morts style poids poids 0 poids 1/3 poids 1/4 moyenne indices seuils rappel des seuils parfait P musee progression complet completion carte de progression sauvegardes sauvegarde compteurs reels medailles medaille defi du jour NG+ nouveau jeu plus carriere meilleur temps chapitres objectifs pv degats attaques phase 2 ${gameBossExtra}`,
   },
   {
     id: 'arsenal',
@@ -314,6 +338,14 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     extra: rosterExtra,
   },
   {
+    id: 'sim-rendu',
+    meta: 'SECTION 02 · RENDU & QUALITÉ',
+    title: 'QUALITÉ GRAPHIQUE, POST-TRAITEMENT ET AMBIANCES',
+    rank: 'QUALITE RENDU AMBIANCE',
+    sub: "Les trois qualités BAS / MOYEN / HAUT lues dans renderData.ts et settings.ts (rendu interne, bloom, MSAA / FXAA, ombres, reflets, particules), la chaîne de post-traitement HDR jusqu'au tone mapping filmique ACES (bloom séparable, étalonnage, FXAA), les paramètres PostMood et les cinq ambiances par chapitre.",
+    extra: renderExtra,
+  },
+  {
     id: 'mirror-duel',
     meta: 'SECTION 18 · DUEL',
     title: 'DUEL CONTRE LE FANTÔME',
@@ -357,7 +389,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 20 sections (plus les raccourcis DUEL et CHRONOS), character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 20 sections (plus les raccourcis ROSTER, RENDU, DUEL et CHRONOS), character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(

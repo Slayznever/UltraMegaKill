@@ -62,9 +62,9 @@ export function GameCoopSection() {
             QUATRE ÉTAPES, <code>coopNet.ts</code>, AUCUN SERVEUR DE SIGNALISATION
           </h3>
           <p className="gsn-note">
-            Code d’invitation <code>{COOP_CODE.offerPrefix}…</code> ({COOP_STATS.offerLength} caractères mesurés) et code de
-            réponse <code>{COOP_CODE.answerPrefix}…</code> ({COOP_STATS.answerLength} caractères) : {COOP_CODE.format}.{' '}
-            {COOP_CODE.hint}
+            Code d’invitation <code>{COOP_CODE.offerPrefix}…</code> et code de réponse <code>{COOP_CODE.answerPrefix}…</code> : environ{' '}
+            {COOP_STATS.offerLength} caractères chacun (mesurés sur un navigateur de bureau ; la taille varie avec les
+            candidats réseau), {COOP_CODE.format}. {COOP_CODE.hint}
           </p>
         </div>
         <div className="gsn-upgrades__grid">

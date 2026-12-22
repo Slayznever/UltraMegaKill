@@ -16,6 +16,7 @@ import { audio } from '../lib/audio';
 import { GameGradePanel } from './GameGradePanel';
 import { GameLevelsTable } from './GameLevelsTable';
 import { GameMuseumCard } from './GameMuseumCard';
+import { GameRenderPanel } from './GameRenderPanel';
 import { GameRosterSection } from './GameRosterSection';
 import { GameRankCalculator } from './GameRankCalculator';
 import { SectionHead, Tag } from './ui';
@@ -112,6 +113,8 @@ export function SimulatorSection() {
       <GameLevelsTable />
 
       <GameRosterSection />
+
+      <GameRenderPanel />
 
       <div className="sim-split">
         <div className="sim-panel">

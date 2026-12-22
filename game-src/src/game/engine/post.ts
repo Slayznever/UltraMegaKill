@@ -5,50 +5,16 @@
 
 import * as THREE from 'three';
 
-export type QualityLevel = 'low' | 'medium' | 'high';
+import {
+  DEFAULT_MOOD,
+  POST_QUALITY,
+  type PostMood,
+  type QualityLevel,
+} from './renderData';
 
-/** Étalonnage d'un chapitre (ou d'un mode) appliqué à la passe de composition. */
-export interface PostMood {
-  /** Multiplicateur de couleur (linéaire) appliqué avant le tone mapping. */
-  tint: [number, number, number];
-  /** Exposition globale avant tone mapping. */
-  exposure: number;
-  /** Ajout de couleur après étalonnage (lift), dans [0..1]. */
-  lift: [number, number, number];
-  /** Contraste autour du gris moyen (1 = neutre). */
-  contrast: number;
-  /** Saturation (1 = neutre, 0 = noir et blanc). */
-  saturation: number;
-  /** Force du bloom (0 = aucun). */
-  bloom: number;
-  /** Seuil de luminance du bloom (les valeurs HDR au-delà rayonnent). */
-  bloomThreshold: number;
-  /** Force de la vignette (0 à 1). */
-  vignette: number;
-  /** Grain animé. */
-  grain: number;
-  /** Scanlines CRT (0 = aucune). */
-  scan: number;
-  /** Aberration chromatique de base (fraction de l'écran). */
-  aberration: number;
-}
+export { DEFAULT_MOOD, POST_QUALITY };
+export type { PostMood, QualityLevel };
 
-export const DEFAULT_MOOD: PostMood = {
-  tint: [1, 1, 1],
-  exposure: 1.0,
-  lift: [0, 0, 0],
-  contrast: 1.06,
-  saturation: 1.04,
-  bloom: 0.48,
-  bloomThreshold: 0.86,
-  vignette: 0.62,
-  grain: 0.045,
-  scan: 0.16,
-  aberration: 0.0009,
-};
-
-const SCALE: Record<QualityLevel, number> = { low: 0.55, medium: 0.8, high: 1 };
-const RATIO_CAP: Record<QualityLevel, number> = { low: 1, medium: 1.25, high: 2 };
 /** En qualité « haut », le rendu interne ne descend pas sous « moyen » (MSAA + bloom). */
 const RENDER_FLOOR: Record<QualityLevel, QualityLevel> = { low: 'low', medium: 'medium', high: 'high' };
 
@@ -357,14 +323,15 @@ export class PostFX {
     const outW = Math.max(2, this.width);
     const outH = Math.max(2, this.height);
     const q = this.quality;
-    const ratio = Math.min(this.pixelRatio, RATIO_CAP[q]);
-    const scale = SCALE[q] * ratio;
+    const qq = POST_QUALITY[q];
+    const ratio = Math.min(this.pixelRatio, qq.ratioCap);
+    const scale = qq.scale * ratio;
     const maxTex = this.renderer.capabilities.maxTextureSize || 4096;
     // Le rendu interne peut dépasser la taille du canvas (supersampling en « haut » sur écran HiDPI).
     const cap = Math.min(scale, Math.max(1, maxTex / Math.max(outW, outH)));
     this.fxW = Math.max(2, Math.floor(outW * cap));
     this.fxH = Math.max(2, Math.floor(outH * cap));
-    const msaa = q === 'high' ? 4 : 0;
+    const msaa = qq.msaa;
     this.sceneRT = this.makeTarget(this.fxW, this.fxH, { half: true, depth: true, samples: msaa, linear: true });
     this.sceneRT.texture.name = 'bf-scene';
     this.ldrRT = this.makeTarget(this.fxW, this.fxH, { half: false, depth: false, linear: true });
@@ -376,7 +343,7 @@ export class PostFX {
       this.bloomB = this.makeTarget(bw, bh, { half: true, depth: false, linear: true });
     }
     // Nombre de passes de flou (paire H+V) : 2 en « haut » pour un halo plus large, 1 en « moyen ».
-    this.bloomScale = q === 'high' ? 2 : 1;
+    this.bloomScale = qq.bloomPasses;
   }
 
   private disposeTargets(): void {
@@ -460,7 +427,8 @@ export class PostFX {
     r.render(scene, camera);
 
     // 2) Bloom : bright pass + flou séparable (désactivé en qualité « bas »).
-    const bloomOn = this.quality !== 'low' && this.bloomA !== null && this.bloomB !== null && mood.bloom > 0.001;
+    const bloomOn =
+      POST_QUALITY[this.quality].bloom && this.bloomA !== null && this.bloomB !== null && mood.bloom > 0.001;
     if (bloomOn && this.bloomA && this.bloomB) {
       const bw = this.bloomA.width;
       const bh = this.bloomA.height;
@@ -510,7 +478,7 @@ export class PostFX {
     // 4) Présentation : FXAA (bas / moyen) ou copie directe (haut, déjà anticrénelé par MSAA).
     const f = this.fxaaMat.uniforms;
     f.tImage!.value = this.ldrRT.texture;
-    f.uOn!.value = this.quality === 'high' ? 0 : 1;
+    f.uOn!.value = POST_QUALITY[this.quality].fxaa ? 1 : 0;
     this.blit(this.fxaaMat, null);
   }
 

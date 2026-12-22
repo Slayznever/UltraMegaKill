@@ -3,7 +3,9 @@
 // game.ts (session hôte / invité, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
 // Le guide ne recopie que des faits mesurés sur ces sources.
 
-export const COOP_VERSION = '1.17.0';
+import { GAME_VERSION } from '../../game-src/src/game/version';
+
+export const COOP_VERSION = GAME_VERSION;
 export const COOP_KEY = 'bloodisfuel.coop.v1';
 
 export const COOP_STATS = {
@@ -15,7 +17,8 @@ export const COOP_STATS = {
   reviveFrac: 0.6,
   guestMaxHp: 100,
   storedRecords: 0,
-  offerLength: 669,
+  /** Ordre de grandeur mesuré sur un navigateur de bureau : la taille varie avec les candidats ICE. */
+  offerLength: 670,
   answerLength: 670,
 };
 
