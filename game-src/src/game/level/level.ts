@@ -536,6 +536,8 @@ export class Level {
   readonly checkpoints: Checkpoint[] = [];
   readonly destructibles: Destructible[] = [];
   arenaClosed = false;
+  /** COOP : porte du boss (miroir de l'hôte côté invité). */
+  private bossGateClosed = false;
   grateBroken = false;
   private scene: THREE.Scene;
   private world: World;
@@ -2998,6 +3000,7 @@ export class Level {
   }
 
   private resetPuzzle(puzzle: PuzzleState): void {
+    // (COOP invité : resetPuzzle remet la porte et le portail à l'état neuf du niveau.)
     puzzle.solved = false;
     puzzle.bossFired = false;
     puzzle.bossDead = false;
@@ -3051,6 +3054,7 @@ export class Level {
       }
     }
     this.arenaClosed = false;
+    this.bossGateClosed = false;
     for (const cp of this.checkpoints) cp.active = false;
     if (this.gate && this.gateBox) {
       this.gate.visible = false;
@@ -3270,6 +3274,7 @@ export class Level {
   }
 
   setBossGateClosed(closed: boolean): void {
+    this.bossGateClosed = closed;
     if (this.bossGateMesh && this.bossGateBox) {
       this.bossGateMesh.visible = true;
       this.bossGateBox.alive = closed;
@@ -3290,6 +3295,44 @@ export class Level {
   cancelComplete(level: number): void {
     const puzzle = this.puzzles.get(level);
     if (puzzle) puzzle.completed = false;
+  }
+
+  /** COOP : état de progression du niveau actif, envoyé par l'hôte dans chaque snapshot. */
+  netState(): { solved: boolean; bossDead: boolean; completed: boolean; arenaClosed: boolean; bossGateClosed: boolean } {
+    const pz = this.puzzles.get(this.activeLevel);
+    return {
+      solved: Boolean(pz?.solved),
+      bossDead: Boolean(pz?.bossDead),
+      completed: Boolean(pz?.completed),
+      arenaClosed: this.arenaClosed,
+      bossGateClosed: this.bossGateClosed,
+    };
+  }
+
+  /** COOP invité : applique l'état de l'hôte (porte d'énigme ouverte, portail allumé, arène fermée). */
+  applyNetState(st: { solved: boolean; bossDead: boolean; completed: boolean; arenaClosed: boolean; bossGateClosed: boolean }): void {
+    const pz = this.puzzles.get(this.activeLevel);
+    if (pz) {
+      if (st.solved && !pz.solved) {
+        pz.solved = true;
+        pz.bossFired = true;
+        for (const sw of pz.switches) {
+          sw.active = true;
+          sw.material.color.setHex(0xffffff);
+        }
+        pz.gateBox.alive = false;
+        pz.gate.position.y = pz.gateOpenY;
+        this.fx.ring(pz.gate.position.clone(), 3.5);
+      }
+      if (st.bossDead && !pz.bossDead) {
+        pz.bossDead = true;
+        pz.exit.visible = true;
+        this.fx.ring(pz.exitPos.clone().setY(0.4), 6);
+      }
+      if (!st.completed && pz.completed) pz.completed = false;
+    }
+    if (st.arenaClosed !== this.arenaClosed) this.setArenaClosed(st.arenaClosed);
+    if (st.bossGateClosed !== this.bossGateClosed) this.setBossGateClosed(st.bossGateClosed);
   }
 
   damageBox(box: Box, damage: number, hitPoint?: THREE.Vector3): boolean {

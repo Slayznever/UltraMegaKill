@@ -18,11 +18,21 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 25",
+    title: "COOP à deux en pair-à-pair direct, guide COOP et journal v1.17",
+    summary: "Le guide fusionne la v1.17.0 et gagne une section COOP (19 // COOP, après MIROIR) : deux navigateurs se connectent directement par WebRTC DataChannel avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation UMK1O… (669 caractères) et de réponse UMK1A… (670 caractères) se copient et se collent à la main ; le menu affiche les statuts HORS LIGNE, EN ATTENTE, CONNEXION…, CONNECTÉ (ping en ms), ÉCHEC et PARTENAIRE DÉCONNECTÉ, et le nom du joueur est mémorisé dans bloodisfuel.coop.v1. La section détaille les règles : l'hôte seul fait autorité (ennemis, boss, énigmes, portes, portail, PV de l'invité), pas de migration d'hôte ni de relais TURN, message clair quand la route directe échoue (22 s, ou 6 s avec ?coopfail=1), ennemis et boss ×1,5 PV, réanimation par le coéquipier resté 3 s à moins de 2,4 m avec relève à 60 %, échec ÉQUIPE À TERRE quand les deux joueurs sont au sol, aucun enregistrement (ni score, ni temps, ni musée, ni déblocage, ni carnet, ni éclats) et campagne classique seule (Survie, Rush, FAILLE, arène, épreuve, NG+ et mutateurs restent solo, pause désactivée). Elle montre aussi ce qui est synchronisé (positions et avatar voxel du coéquipier, ennemis, boss, projectiles, interrupteurs et portes, portail, PV des deux joueurs, fin de niveau), le transport (DataChannel, 3 serveurs STUN publics, collecte ICE 4,5 s, silence de 30 s avant de déclarer la perte, bandeau COÉQUIPIER INACTIF) et les deux paramètres de test ?lag=150 et ?coopfail=1. La recherche couvre la COOP, l'impression et le mobile sont pris en charge, et le journal ajoute la vague 25 et la v1.17.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "bce542b", date: "2026-12-22", subject: "Add the v1.17 coop campaign to the game" },
+    ],
+  },
+  {
     tag: "VAGUE 24",
     title: "Rendu 3D poussé, qualité bas/moyen/haut, 5 nouvelles espèces, 3 nouveaux boss et roster du module",
     summary: "Le guide fusionne la v1.16.0 et documente le chantier 3D et bestiaire : le module de jeu passe au post-traitement HDR (bloom séparable, tone mapping filmique ACES, aberration chromatique, grain, vignette, FXAA et MSAA en qualité haute), aux matériaux PBR à reflets d'environnement (PMREM régénéré par chapitre), aux ombres portées en qualité haute, aux ambiances par chapitre (lumières, brouillard, dôme céleste visible par les oculus des plafonds, étalonnage) et à un réglage QUALITÉ bas / moyen / haut mémorisé avec détection automatique sur mobile et machines modestes. Les salles gagnent arches bombées, colonnes engagées, câbles, bannières, débris et puits de lumière ; les effets gagnent lumières dynamiques, fumée, brûlures au sol et douilles de laiton. Cinq nouvelles espèces — Guêpe, Martyr, Baliste, Bélier et Tisseur — et trois nouveaux archétypes de boss — Titan (FRAPPE SISMIQUE), Oracle (DÉCRET RADIANT) et Duelliste (DANSE DES LAMES) — sont ajoutés sans toucher aux 50 boss ni à leurs fiches. Le guide gagne le bestiaire du module (15 fiches lues dans enemyRoster.ts avec filtre historiques / nouveautés), le motif d'attaque propre à chaque archétype dans les 50 fiches de boss (BOSS_PATTERNS), les libellés TITAN / ORACLE / DUELLISTE, les statistiques et l'état du module mis à jour, et la recherche couvre le roster, les cinq nouvelles espèces et les nouveaux motifs.",
     date: "2026-12-22",
     commits: [
+      { hash: "c3e8df1", date: "2026-12-22", subject: "Publish the wave 24 audit fixes and complete journal to GitHub Pages" },
       { hash: "9fd9eb5", date: "2026-12-22", subject: "Fix wave 24 audit findings and complete the journal" },
       { hash: "c284b2f", date: "2026-12-22", subject: "Publish the v1.16 wave and journal to GitHub Pages" },
       { hash: "0defd03", date: "2026-12-22", subject: "Add the v1.16 roster, boss patterns and journal to the guide" },

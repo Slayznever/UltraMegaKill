@@ -639,6 +639,13 @@ export class Enemy implements EnemyLike {
   takeDamage(amount: number, info: HitInfo): void {
     if (!this.alive) return;
     if (this.boss && this.state === 'entrance') return;
+    // COOP invité : les dégâts partent à l'hôte, qui seul décide des PV et des morts.
+    if (this.manager.netForwardHit(this, amount, info)) {
+      this.hitFlash = 0.07;
+      this.lastSource = info.source;
+      this.lastHeadshot = info.headshot;
+      return;
+    }
     // Cible d'entraînement : jamais détruite, elle accuse chaque touche (étincelles + son).
     if (this.type === 'target') {
       this.hitFlash = 0.09;
@@ -851,6 +858,15 @@ export class EnemyManager {
   private mutSpeed = 1;
   private mutBossRate = 1;
   private mutEnrageAt = 0.2;
+  /** COOP : mode invité (affichage des ennemis de l'hôte), envoi des tirs, multiplicateur de PV à deux. */
+  private netGuest = false;
+  private netSink: ((enemy: Enemy, amount: number, info: HitInfo) => void) | null = null;
+  private coopHpMul = 1;
+  /** COOP hôte : coéquipier vulnérable (projectiles, laser, contact). */
+  private partner: { alive: () => boolean; pos: THREE.Vector3; onDamage: (amount: number, fromPos: THREE.Vector3) => void } | null = null;
+  private partnerContactCd = 0;
+  private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
+  private remoteProjTargets: { x: number; y: number; z: number; active: boolean }[] = [];
 
   constructor(scene: THREE.Scene, world: World, fx: Fx, audio: AudioEngine, player: Player, hooks: EnemyHooks) {
     this.scene = scene;
@@ -946,7 +962,355 @@ export class EnemyManager {
       p.pos.set(0, -999, 0);
       this.projMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
     }
+    for (const tgt of this.remoteProjTargets) tgt.active = false;
     this.projMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ------------------------------------------------------------------ COOP
+  /** COOP hôte : les ennemis et boss ont ×mul PV (1,5 à deux). */
+  setCoopHostMode(hpMul: number): void {
+    this.netGuest = false;
+    this.netSink = null;
+    this.coopHpMul = hpMul;
+  }
+
+  /** COOP invité : les ennemis affichés viennent des snapshots ; les tirs partent à l'hôte. */
+  setCoopGuestMode(sink: (enemy: Enemy, amount: number, info: HitInfo) => void): void {
+    this.netGuest = true;
+    this.netSink = sink;
+    this.coopHpMul = 1;
+    this.partner = null;
+  }
+
+  /** Retour au solo : coupe tous les crochets COOP. */
+  setCoopSoloMode(): void {
+    this.netGuest = false;
+    this.netSink = null;
+    this.coopHpMul = 1;
+    this.partner = null;
+    this.remoteTargets.clear();
+    this.remoteProjTargets.length = 0;
+  }
+
+  netForwardHit(enemy: Enemy, amount: number, info: HitInfo): boolean {
+    if (!this.netGuest) return false;
+    this.netSink?.(enemy, amount, info);
+    return true;
+  }
+
+  setPartner(partner: { alive: () => boolean; pos: THREE.Vector3; onDamage: (amount: number, fromPos: THREE.Vector3) => void } | null): void {
+    this.partner = partner;
+    this.partnerContactCd = 0;
+  }
+
+  private partnerContact(enemy: Enemy): void {
+    const p = this.partner;
+    if (!p || !p.alive() || this.partnerContactCd > 0) return;
+    if (!enemy.alive || enemy.boss || enemy.type === 'target') return;
+    if (enemy.state === 'spawn' || enemy.state === 'entrance' || enemy.state === 'stunned' || enemy.state === 'dead') return;
+    const dx = p.pos.x - enemy.pos.x;
+    const dz = p.pos.z - enemy.pos.z;
+    if (Math.hypot(dx, dz) > enemy.radius + 0.85) return;
+    if (Math.abs(p.pos.y - enemy.pos.y) > 1.8) return;
+    this.partnerContactCd = 0.8;
+    p.onDamage(8 * this.dmgMul(), enemy.pos.clone());
+  }
+
+  private partnerLaserHit(x: number, z: number): void {
+    const p = this.partner;
+    if (!p || !p.alive()) return;
+    if (Math.hypot(p.pos.x - x, p.pos.z - z) < 1.6) {
+      p.onDamage(26 * this.dmgMul(), new THREE.Vector3(x, p.pos.y, z));
+    }
+  }
+
+  /** COOP hôte : ennemis vivants (et boss mort tant que la cinématique tourne) pour l'invité. */
+  netSnapshotEnemies(): Record<string, unknown>[] {
+    const r2 = (n: number): number => Math.round(n * 100) / 100;
+    const out: Record<string, unknown>[] = [];
+    for (const e of this.list) {
+      if (!e.alive && !e.boss) continue;
+      const o: Record<string, unknown> = {
+        i: e.id,
+        t: e.type,
+        x: r2(e.pos.x),
+        y: r2(e.pos.y),
+        z: r2(e.pos.z),
+        w: r2(e.yaw),
+        h: Math.max(0, Math.round(e.hp)),
+        m: Math.round(e.maxHp),
+        s: e.state,
+        f: (e.stunned ? 1 : 0) | (e.parryWindow ? 2 : 0) | (e.fused ? 4 : 0),
+      };
+      if (e.elite) o.e = 1;
+      if (e.boss) {
+        o.k = e.bossKind;
+        o.n = e.bossName;
+        o.p = e.phase;
+        o.b = r2(e.bobY);
+        o.d = e.alive ? 1 : 0;
+        if (e.enraged) o.g = 1;
+      }
+      out.push(o);
+    }
+    return out;
+  }
+
+  /** COOP hôte : projectiles ennemis en vol (x, y, z, échelle, sorte) pour l'invité. */
+  netSnapshotProjectiles(): number[] {
+    const out: number[] = [];
+    for (const p of this.projectiles) {
+      if (!p.active) continue;
+      out.push(
+        Math.round(p.pos.x * 100) / 100,
+        Math.round(p.pos.y * 100) / 100,
+        Math.round(p.pos.z * 100) / 100,
+        p.scale,
+        p.kind === 'sword' ? 1 : p.kind === 'rocket' ? 2 : 0,
+      );
+    }
+    return out;
+  }
+
+  /** COOP invité : crée un ennemi d'affichage à partir du snapshot de l'hôte. */
+  private netCreateEnemy(s: {
+    i: number;
+    t: EnemyType;
+    x: number;
+    y: number;
+    z: number;
+    w: number;
+    h: number;
+    m: number;
+    s: Enemy['state'];
+    e?: number;
+    k?: BossKind;
+    n?: string;
+    p?: number;
+    g?: number;
+    b?: number;
+  }): Enemy {
+    const opts: BossSpawnOpts = {};
+    if (s.t === 'boss') {
+      opts.bossKind = s.k ?? 'boss';
+      opts.name = s.n;
+      opts.hp = s.m;
+    }
+    const enemy = new Enemy(s.i, s.t, new THREE.Vector3(s.x, s.y, s.z), this, opts);
+    enemy.hp = s.h;
+    enemy.maxHp = s.m;
+    enemy.yaw = s.w;
+    enemy.state = s.s;
+    enemy.stateTime = 0;
+    if (s.e) enemy.elite = true;
+    if (s.t === 'boss') {
+      this.disposeBoss();
+      if (enemy.bossKind === 'boss') {
+        this.bossMesh = this.buildBossMesh();
+        this.scene.add(this.bossMesh);
+      } else {
+        this.customRig = buildBossRig(enemy.bossKind);
+        this.scene.add(this.customRig.group);
+      }
+      this.bossDeathT = -1;
+      enemy.phase = s.p ?? 1;
+      enemy.enraged = Boolean(s.g);
+      enemy.bobY = s.b ?? 0;
+    } else {
+      enemy.slot = this.visuals[s.t as EnemyModelType].acquire(enemy);
+    }
+    this.list.push(enemy);
+    this.remoteTargets.set(enemy.id, { pos: new THREE.Vector3(s.x, s.y, s.z), yaw: s.w });
+    return enemy;
+  }
+
+  /** COOP invité : applique la liste d'ennemis de l'hôte (création, cibles d'interpolation, retraits). */
+  netApplyEnemies(list: Record<string, unknown>[]): void {
+    if (!this.netGuest) return;
+    type Snap = {
+      i: number;
+      t: EnemyType;
+      x: number;
+      y: number;
+      z: number;
+      w: number;
+      h: number;
+      m: number;
+      s: Enemy['state'];
+      e?: number;
+      k?: BossKind;
+      n?: string;
+      p?: number;
+      g?: number;
+      b?: number;
+      f?: number;
+      d?: number;
+    };
+    const seen = new Set<number>();
+    for (const raw of list) {
+      const s = raw as unknown as Snap;
+      seen.add(s.i);
+      let e = this.list.find((x) => x.id === s.i);
+      if (!e) e = this.netCreateEnemy(s);
+      const tgt = this.remoteTargets.get(e.id);
+      if (tgt) {
+        tgt.pos.set(s.x, s.y, s.z);
+        tgt.yaw = s.w;
+      }
+      e.hp = s.h;
+      e.maxHp = s.m;
+      if (e.state !== s.s) {
+        if (e.state === 'entrance') e.stateTime = 0;
+        e.state = s.s;
+      }
+      const f = s.f ?? 0;
+      e.stunned = (f & 1) !== 0;
+      e.parryWindow = (f & 2) !== 0;
+      e.fused = (f & 4) !== 0;
+      if (e.boss) {
+        e.phase = s.p ?? 1;
+        e.enraged = Boolean(s.g);
+        e.bobY = s.b ?? 0;
+        if (s.d === 0 && e.alive) {
+          // Mort du boss : animation de disparition locale + explosion.
+          e.alive = false;
+          e.state = 'dead';
+          this.fx.explosion(e.pos.clone().setY(e.pos.y + 1.4), 6);
+          this.fx.ring(e.pos.clone().setY(e.pos.y), 12);
+          this.audio.play('explosion', { volume: 1.1, pitch: 0.7 });
+        }
+      }
+    }
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const e = this.list[i]!;
+      if (seen.has(e.id)) continue;
+      this.list.splice(i, 1);
+      this.remoteTargets.delete(e.id);
+      if (e.boss) {
+        this.disposeBoss();
+      } else if (e.slot >= 0) {
+        if (e.alive) {
+          const ground = this.world.groundAt(e.pos.x, e.pos.y + 0.5, e.pos.z);
+          this.fx.blood(e.headPos, new THREE.Vector3(0, 1, 0), 12, 6);
+          this.visuals[e.type as EnemyModelType].addCorpse(e.pos, e.yaw, ground);
+        }
+        this.visuals[e.type as EnemyModelType].release(e.slot);
+        e.slot = -1;
+      }
+    }
+  }
+
+  /** COOP invité : projectiles ennemis de l'hôte (liste plate x, y, z, échelle, sorte). */
+  netApplyProjectiles(flat: number[]): void {
+    if (!this.netGuest) return;
+    const n = Math.min(this.projectiles.length, Math.floor(flat.length / 5));
+    for (let i = 0; i < n; i++) {
+      const x = flat[i * 5]!;
+      const y = flat[i * 5 + 1]!;
+      const z = flat[i * 5 + 2]!;
+      const sc = flat[i * 5 + 3]!;
+      const kd = flat[i * 5 + 4]!;
+      const p = this.projectiles[i]!;
+      let tgt = this.remoteProjTargets[i];
+      if (!tgt) {
+        tgt = { x, y, z, active: true };
+        this.remoteProjTargets[i] = tgt;
+        p.active = false;
+      }
+      tgt.x = x;
+      tgt.y = y;
+      tgt.z = z;
+      tgt.active = true;
+      if (!p.active) {
+        p.active = true;
+        p.pos.set(x, y, z);
+        p.vel.set(0, 0, 0);
+        p.kind = kd === 1 ? 'sword' : kd === 2 ? 'rocket' : 'orb';
+        p.delay = 0;
+        p.reflected = true;
+        const col = kd === 1 ? 0x9ad8ff : kd === 2 ? 0xffb060 : 0xff5a3a;
+        this.projColors[i] = this.projColors[i] ?? new THREE.Color(0xff5a3a);
+        this.projColors[i]!.setHex(col);
+        this.projMesh.setColorAt(i, this.projColors[i]!);
+        if (this.projMesh.instanceColor) this.projMesh.instanceColor.needsUpdate = true;
+      }
+      p.scale = sc;
+      p.life = 1;
+    }
+    for (let i = n; i < this.remoteProjTargets.length; i++) this.remoteProjTargets[i]!.active = false;
+    for (let i = n; i < this.projectiles.length; i++) this.projectiles[i]!.active = false;
+  }
+
+  /** COOP invité : anime les ennemis d'affichage (interpolation, regards, projectiles, boss). */
+  updateRemote(dt: number): void {
+    const k = 1 - Math.exp(-16 * dt);
+    for (const e of this.list) {
+      const tgt = this.remoteTargets.get(e.id);
+      if (!tgt) continue;
+      const dx = tgt.pos.x - e.pos.x;
+      const dy = tgt.pos.y - e.pos.y;
+      const dz = tgt.pos.z - e.pos.z;
+      if (dx * dx + dy * dy + dz * dz > 36) {
+        e.pos.copy(tgt.pos);
+        e.vel.set(0, 0, 0);
+      } else {
+        const sx = dx * k;
+        const sy = dy * k;
+        const sz = dz * k;
+        e.pos.x += sx;
+        e.pos.y += sy;
+        e.pos.z += sz;
+        if (e.state === 'chase') e.vel.set(sx / Math.max(dt, 0.001), 0, sz / Math.max(dt, 0.001));
+        else e.vel.set(0, 0, 0);
+      }
+      let dyaw = tgt.yaw - e.yaw;
+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      e.yaw += dyaw * k;
+      e.stateTime += dt;
+      e.anim += dt;
+      e.hitFlash = Math.max(0, e.hitFlash - dt);
+    }
+    this.netUpdateProjectilesRemote(dt);
+    for (const type of Object.keys(this.visuals) as EnemyModelType[]) this.visuals[type].update();
+    this.updateBossVisual(dt);
+  }
+
+  private netUpdateProjectilesRemote(dt: number): void {
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    let dirty = false;
+    const k = 1 - Math.exp(-16 * dt);
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i]!;
+      if (!p.active) continue;
+      const tgt = this.remoteProjTargets[i];
+      if (!tgt || !tgt.active) {
+        p.active = false;
+        this.projMesh.setMatrixAt(i, m.makeScale(0, 0, 0));
+        dirty = true;
+        continue;
+      }
+      const dx = tgt.x - p.pos.x;
+      const dy = tgt.y - p.pos.y;
+      const dz = tgt.z - p.pos.z;
+      if (dx * dx + dy * dy + dz * dz > 9) p.pos.set(tgt.x, tgt.y, tgt.z);
+      else {
+        p.pos.x += dx * k;
+        p.pos.y += dy * k;
+        p.pos.z += dz * k;
+      }
+      q.setFromAxisAngle(this.tmp.set(1, 1, 1).normalize(), performance.now() * 0.004);
+      scale.setScalar(p.scale);
+      m.compose(p.pos, q, scale);
+      this.projMesh.setMatrixAt(i, m);
+      dirty = true;
+    }
+    if (dirty) {
+      this.projMesh.instanceMatrix.needsUpdate = true;
+      this.projMesh.count = this.projectiles.length;
+    }
   }
 
   healPlayer(amount: number): void {
@@ -974,6 +1338,11 @@ export class EnemyManager {
     enemy.stateTime = 0;
     if (this.ngPlus) {
       enemy.hp = Math.round(enemy.hp * NG_PLUS.hp);
+      enemy.maxHp = enemy.hp;
+    }
+    // COOP à deux : ennemis et boss à ×1,5 PV.
+    if (this.coopHpMul !== 1) {
+      enemy.hp = Math.round(enemy.hp * this.coopHpMul);
       enemy.maxHp = enemy.hp;
     }
     if (type === 'boss') {
@@ -1096,6 +1465,8 @@ export class EnemyManager {
 
   /** Parry : mêlée (ennemi télégraphié devant) ou projectile renvoyé. */
   parry(forward: THREE.Vector3): ParryResult | null {
+    // COOP invité : la parade est résolue par l'hôte ; l'invité ne touche pas aux ennemis d'affichage.
+    if (this.netGuest) return null;
     const eye = this.player.eyePosition(new THREE.Vector3());
     let bestEnemy: Enemy | null = null;
     let bestDist = 3.6;
@@ -1179,9 +1550,11 @@ export class EnemyManager {
 
   // --------------------------------------------------------------- update
   update(dt: number): void {
+    if (this.partnerContactCd > 0) this.partnerContactCd -= dt;
     for (const enemy of this.list) {
       if (!enemy.alive) continue;
       this.updateEnemy(enemy, dt);
+      if (this.partner) this.partnerContact(enemy);
     }
     // Nettoyage des morts (on garde le boss pour l'écran de fin).
     for (let i = this.list.length - 1; i >= 0; i--) {
@@ -2859,6 +3232,7 @@ export class EnemyManager {
         this.laser.mesh.scale.z = 1;
         const d = Math.hypot(this.player.pos.x - this.laser.x, this.player.pos.z - this.laser.z);
         if (d < 1.6) this.player.takeDamage(26 * this.dmgMul(), new THREE.Vector3(this.laser.x, this.player.pos.y, this.laser.z));
+        this.partnerLaserHit(this.laser.x, this.laser.z);
         this.audio.play('railFire', { volume: 0.9, pitch: 1.2 });
         this.player.addShake(0.4);
         this.fx.sparks(new THREE.Vector3(this.laser.x, this.player.pos.y, this.laser.z), new THREE.Vector3(0, 1, 0), 16, 0xff3040);
@@ -2907,6 +3281,21 @@ export class EnemyManager {
             p.active = false;
             this.projMesh.setMatrixAt(i, m.makeScale(0, 0, 0));
             continue;
+          }
+          // COOP hôte : le coéquipier peut aussi être touché par les projectiles ennemis.
+          if (this.partner && this.partner.alive()) {
+            const mpos = this.partner.pos;
+            if (
+              Math.hypot(p.pos.x - mpos.x, p.pos.z - mpos.z) < 0.75 + p.radius &&
+              p.pos.y > mpos.y - 0.3 &&
+              p.pos.y < mpos.y + 1.9
+            ) {
+              this.fx.blood(p.pos.clone(), dir.clone().negate(), 8, 4);
+              p.active = false;
+              this.projMesh.setMatrixAt(i, m.makeScale(0, 0, 0));
+              this.partner.onDamage(p.damage * this.dmgMul(), p.pos.clone());
+              continue;
+            }
           }
         } else {
           // Projectile renvoyé : il blesse les ennemis.
@@ -3400,6 +3789,8 @@ export class EnemyManager {
       if (enemy.slot >= 0 && !enemy.boss) this.visuals[enemy.type as EnemyModelType].release(enemy.slot);
     }
     this.list.length = 0;
+    this.remoteTargets.clear();
+    this.partnerContactCd = 0;
     this.clearProjectiles();
     this.disposeBoss();
     if (this.laser) {

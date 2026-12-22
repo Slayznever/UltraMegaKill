@@ -1035,8 +1035,10 @@ export class Hud {
     this.bossBar.classList.add('special');
   }
 
-  showDeath(message: string): void {
+  showDeath(message: string, sub = 'RESPAWN AU DERNIER CHECKPOINT'): void {
     this.deathMsg.textContent = message;
+    const subEl = this.deathEl.querySelector<HTMLElement>('p');
+    if (subEl) subEl.textContent = sub;
     this.deathEl.classList.add('show');
   }
 

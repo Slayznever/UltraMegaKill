@@ -27,6 +27,19 @@ import {
 } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, rosterChapters } from './gameRoster';
+import { COOP_CODE, COOP_KEY, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TRANSPORT } from './gameCoop';
+
+/** COOP : connexion par codes, règles, statuts, synchronisation et paramètres de test répondent à ces requêtes. */
+const coopExtra = [
+  'coop cooperative co-op a deux deux joueurs duo multijoueur multi-joueur pair a pair peer to peer p2p webrtc datachannel stun stun public sans serveur sans relais pas de relais turn hors classement rien enregistre aucun enregistrement pas de score pas de temps pas de musee pas de deblocage pas de carnet pas d eclats sauvegardes solo intactes',
+  'code code d invitation code de reponse umk1o umk1a copier coller copier-coller coller validier reponse creer une session hote rejoindre invite nom du joueur bloodisfuel.coop.v1',
+  `hote seul autorite hote pas de migration d hote x1,5 x1.5 1,5 pv ennemis et boss points de vie multiplier reanimation 3 s 3 secondes relever coequipier au sol 2,4 m 60 % equipe a terre echec du niveau relance relancer quitter`, 
+  `campagne classique 50 niveaux survie rush defi du jour faille arene epreuve ng+ mutateurs restent solo pause desactivee`, 
+  `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 30 s coequipier inactif en attente de son signal`, 
+  `${COOP_TRANSPORT.failureMessage} ${COOP_TRANSPORT.channel} ${COOP_TRANSPORT.stun.join(' ')} timeouts 22 s 6 s 4,5 s 1,5 s candidates ice`, 
+  `test tester ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
+  `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} coopnet.ts avatar.ts`, 
+].join(' ');
 
 /** Bestiaire du module (v1.16) : les 15 espèces, leurs rôles, comportements et contres. */
 const rosterExtra = [
@@ -277,12 +290,19 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     sub: "Le mode MIROIR du simulateur, lu dans game-src/src/game/mirrorData.ts et chrono.ts : le fantôme du meilleur temps (ce qui est enregistré, 20 échantillons par seconde, 300 s maximum), les catégories normal / NG+ / mutateurs, la touche H, le DUEL de la pause (rival visible, barre ±3 s, écarts aux portes), le tableau des 3 meilleurs temps par niveau (chronos) avec le rejeu du fantôme d’un record, ce qui se passe quand le stockage est plein et une démo animée qui compare ta course à celle du fantôme.",
     extra: mirrorExtra,
   },
+  {
+    id: 'coop',
+    num: '19',
+    label: 'COOP',
+    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, hôte seul qui fait autorité, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, rien qui ne s'enregistre, campagne classique seule, éléments synchronisés et paramètres de test ?lag=150 et ?coopfail=1.",
+    extra: coopExtra,
+  },
 ];
 
 /**
  * Raccourcis de recherche vers les sous-sections DUEL et CHRONOS de la section 18.
  * Ils pointent directement sur leur panneau (#mirror-duel, #mirror-chronos) et restent
- * hors de la liste à vide, qui montre toujours les 19 sections.
+ * hors de la liste à vide, qui montre toujours les 20 sections.
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
   {
@@ -337,7 +357,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 19 sections (plus les raccourcis DUEL et CHRONOS), character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 20 sections (plus les raccourcis DUEL et CHRONOS), character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(

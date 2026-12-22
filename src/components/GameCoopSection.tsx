@@ -1,0 +1,251 @@
+import {
+  COOP_CODE,
+  COOP_KEY,
+  COOP_RULES,
+  COOP_STATS,
+  COOP_STATUS_LABELS,
+  COOP_STEPS,
+  COOP_SYNC,
+  COOP_TESTS,
+  COOP_TRANSPORT,
+  COOP_VERSION,
+} from '../data/gameCoop';
+import { fr } from '../lib/format';
+import { SectionHead } from './ui';
+
+export function GameCoopSection() {
+  return (
+    <section id="coop" className="guide-section gsn-section gcp-section" aria-labelledby="coop-title">
+      <SectionHead
+        id="coop"
+        kicker="19 // COOP"
+        title={
+          <>
+            LA CAMPAGNE À DEUX.
+            <br />
+            <span className="is-blood">EN PAIR-À-PAIR DIRECT.</span>
+          </>
+        }
+        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Voici comment se connecter, les règles de la session, ce qui est synchronisé et les deux paramètres de test.`}
+        tag="FAIT"
+      />
+
+      <dl className="gsn__stats" aria-label="La COOP en chiffres">
+        <div>
+          <dt>JOUEURS</dt>
+          <dd>{COOP_STATS.players}</dd>
+        </div>
+        <div>
+          <dt>NIVEAUX (CAMPAGNE CLASSIQUE)</dt>
+          <dd>{COOP_STATS.levels}</dd>
+        </div>
+        <div>
+          <dt>ENNEMIS ET BOSS</dt>
+          <dd data-value={COOP_STATS.hpMul}>×{fr(COOP_STATS.hpMul)} PV</dd>
+        </div>
+        <div>
+          <dt>RÉANIMATION</dt>
+          <dd data-value={COOP_STATS.reviveSeconds}>
+            {COOP_STATS.reviveSeconds} S À CÔTÉ
+          </dd>
+        </div>
+        <div>
+          <dt>ENREGISTRÉ EN COOP</dt>
+          <dd data-value={COOP_STATS.storedRecords}>{COOP_STATS.storedRecords}</dd>
+        </div>
+      </dl>
+
+      <div className="gsn-upgrades" id="coop-connexion">
+        <div className="gsn-upgrades__head">
+          <p className="kicker">SE CONNECTER — CODES COPIÉS / COLLÉS</p>
+          <h3 className="subhead">
+            QUATRE ÉTAPES, <code>coopNet.ts</code>, AUCUN SERVEUR DE SIGNALISATION
+          </h3>
+          <p className="gsn-note">
+            Code d’invitation <code>{COOP_CODE.offerPrefix}…</code> ({COOP_STATS.offerLength} caractères mesurés) et code de
+            réponse <code>{COOP_CODE.answerPrefix}…</code> ({COOP_STATS.answerLength} caractères) : {COOP_CODE.format}.{' '}
+            {COOP_CODE.hint}
+          </p>
+        </div>
+        <div className="gsn-upgrades__grid">
+          {COOP_STEPS.map((step) => (
+            <article className="gsn-upgrade" key={step.n} data-coop-step={step.n}>
+              <header>
+                <h4>
+                  {step.n} — {step.title}
+                </h4>
+              </header>
+              <p className="gsn-upgrade__desc">{step.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="gsn-shards" id="coop-statuts">
+        <div className="gsn-shards__head">
+          <p className="kicker">STATUTS AFFICHÉS DANS LE MENU COOP</p>
+          <h3 className="subhead">DU BOUTON HORS LIGNE JUSQU’À PARTENAIRE DÉCONNECTÉ</h3>
+        </div>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table" id="coop-status-table">
+            <caption>Statuts de la section COOP du menu et leur signification</caption>
+            <thead>
+              <tr>
+                <th scope="col">STATUT</th>
+                <th scope="col">QUAND</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COOP_STATUS_LABELS.map((row) => (
+                <tr key={row.id} data-status={row.id}>
+                  <th scope="row">{row.label}</th>
+                  <td data-label="QUAND">{row.when}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="gsn-shards" id="coop-regles">
+        <div className="gsn-shards__head">
+          <p className="kicker">RÈGLES DE LA SESSION</p>
+          <h3 className="subhead">HÔTE SEUL, ×{fr(COOP_STATS.hpMul)} PV, RELÈVE EN {COOP_STATS.reviveSeconds} S, ZÉRO ENREGISTREMENT</h3>
+        </div>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table" id="coop-rules-table">
+            <caption>Règles appliquées par la v{COOP_VERSION} en coop</caption>
+            <thead>
+              <tr>
+                <th scope="col">RÈGLE</th>
+                <th scope="col">CE QUI SE PASSE</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COOP_RULES.map((rule) => (
+                <tr key={rule.title}>
+                  <th scope="row">{rule.title}</th>
+                  <td data-label="CE QUI SE PASSE">{rule.text}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="gsn-shards" id="coop-synchro">
+        <div className="gsn-shards__head">
+          <p className="kicker">CE QUI EST SYNCHRONISÉ</p>
+          <h3 className="subhead">L’HÔTE FAIT AUTORITÉ, L’INVITÉ REÇOIT DES INSTANTANÉS</h3>
+          <p className="gsn-note">
+            L’invité se déplace et tire localement, puis envoie ses dégâts ; l’hôte applique les vrais dégâts et diffuse
+            l’état du niveau à intervalle court. Chaque joueur voit les PV des deux joueurs dans le bandeau COOP en haut
+            de l’écran, avec le ping et la mention HORS CLASSEMENT.
+          </p>
+        </div>
+        <div className="gsn-shards__grid">
+          <div className="gsn-table-wrap">
+            <table className="gsn-table" id="coop-sync-table">
+              <caption>Éléments recopiés entre l’hôte et l’invité</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ÉLÉMENT</th>
+                  <th scope="col">DÉTAIL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COOP_SYNC.map((row) => (
+                  <tr key={row.what}>
+                    <th scope="row">{row.what}</th>
+                    <td data-label="DÉTAIL">{row.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="gsn-shards__side">
+            <div className="gsn-panel">
+              <h4 className="subhead">TRANSPORT</h4>
+              <dl className="gcp-kv">
+                <div>
+                  <dt>CANAL</dt>
+                  <dd>{COOP_TRANSPORT.channel}</dd>
+                </div>
+                <div>
+                  <dt>STUN</dt>
+                  <dd>{COOP_TRANSPORT.stun.length} serveurs publics</dd>
+                </div>
+                <div>
+                  <dt>RELAIS</dt>
+                  <dd>{COOP_TRANSPORT.relay}</dd>
+                </div>
+                <div>
+                  <dt>DÉLAI</dt>
+                  <dd>
+                    {COOP_TRANSPORT.connectTimeoutS} s ({COOP_TRANSPORT.failTimeoutS} s avec <code>?coopfail=1</code>)
+                  </dd>
+                </div>
+                <div>
+                  <dt>SILENCE</dt>
+                  <dd>
+                    inactif dès {COOP_TRANSPORT.staleHostS} s (hôte) / {COOP_TRANSPORT.staleGuestS} s (invité), perdu à{' '}
+                    {COOP_TRANSPORT.silenceS} s
+                  </dd>
+                </div>
+              </dl>
+              <p className="gsn-note">
+                STUN : {COOP_TRANSPORT.stun.join(', ')}. Collecte des candidats ICE : {fr(COOP_TRANSPORT.gatherTimeoutS)} s (
+                {fr(COOP_TRANSPORT.gatherFailS)} s avec <code>?coopfail=1</code>).
+              </p>
+            </div>
+            <div className="gsn-panel">
+              <h4 className="subhead">QUAND LA ROUTE DIRECTE ÉCHOUE</h4>
+              <p className="gsn-note">{COOP_TRANSPORT.failureMessage}</p>
+              <p className="gsn-formula">
+                Sans relais TURN ni migration d’hôte, la session s’arrête et le menu revient à HORS LIGNE ; il suffit de
+                recréer une session pour obtenir un nouveau code.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="gsn-shards" id="coop-tests">
+        <div className="gsn-shards__head">
+          <p className="kicker">TESTER EN DEUX ONGLETS</p>
+          <h3 className="subhead">DEUX PARAMÈTRES D’URL POUR SIMULER LA LATENCE OU L’ÉCHEC DE ROUTE</h3>
+        </div>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table" id="coop-tests-table">
+            <caption>Paramètres de test ajoutés à l’adresse du jeu</caption>
+            <thead>
+              <tr>
+                <th scope="col">PARAMÈTRE</th>
+                <th scope="col">EFFET</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COOP_TESTS.map((row) => (
+                <tr key={row.param}>
+                  <th scope="row">
+                    <code>{row.param}</code>
+                  </th>
+                  <td data-label="EFFET">{row.effect}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p className="gsn-source">
+        Sources : <code>game-src/src/game/net/coopNet.ts</code> (codes <code>packCoopCode</code> / <code>unpackCoopCode</code>,{' '}
+        <code>CoopPeer</code>, STUN public, délais), <code>game-src/src/game/net/avatar.ts</code> (avatar voxel),{' '}
+        <code>game-src/src/game/game.ts</code> (session hôte / invité, réanimation {COOP_STATS.reviveSeconds} s dans un rayon de{' '}
+        {fr(COOP_STATS.reviveRadius)} m, relève à {Math.round(COOP_STATS.reviveFrac * 100)} %, HUD et overlays),{' '}
+        <code>game-src/src/game/enemies/enemies.ts</code> et <code>level/level.ts</code> (instantanés, énigmes, portes). Nom du
+        joueur mémorisé dans <code>{COOP_KEY}</code>.
+      </p>
+    </section>
+  );
+}

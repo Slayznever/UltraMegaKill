@@ -27,6 +27,13 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 25',
+    title: 'COOP à deux en pair-à-pair direct, guide COOP et journal v1.17',
+    summary:
+      "Le guide fusionne la v1.17.0 et gagne une section COOP (19 // COOP, après MIROIR) : deux navigateurs se connectent directement par WebRTC DataChannel avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation UMK1O… (669 caractères) et de réponse UMK1A… (670 caractères) se copient et se collent à la main ; le menu affiche les statuts HORS LIGNE, EN ATTENTE, CONNEXION…, CONNECTÉ (ping en ms), ÉCHEC et PARTENAIRE DÉCONNECTÉ, et le nom du joueur est mémorisé dans bloodisfuel.coop.v1. La section détaille les règles : l'hôte seul fait autorité (ennemis, boss, énigmes, portes, portail, PV de l'invité), pas de migration d'hôte ni de relais TURN, message clair quand la route directe échoue (22 s, ou 6 s avec ?coopfail=1), ennemis et boss ×1,5 PV, réanimation par le coéquipier resté 3 s à moins de 2,4 m avec relève à 60 %, échec ÉQUIPE À TERRE quand les deux joueurs sont au sol, aucun enregistrement (ni score, ni temps, ni musée, ni déblocage, ni carnet, ni éclats) et campagne classique seule (Survie, Rush, FAILLE, arène, épreuve, NG+ et mutateurs restent solo, pause désactivée). Elle montre aussi ce qui est synchronisé (positions et avatar voxel du coéquipier, ennemis, boss, projectiles, interrupteurs et portes, portail, PV des deux joueurs, fin de niveau), le transport (DataChannel, 3 serveurs STUN publics, collecte ICE 4,5 s, silence de 30 s avant de déclarer la perte, bandeau COÉQUIPIER INACTIF) et les deux paramètres de test ?lag=150 et ?coopfail=1. La recherche couvre la COOP, l'impression et le mobile sont pris en charge, et le journal ajoute la vague 25 et la v1.17.",
+    subjects: ['Add the v1.17 coop campaign to the game', 'Publish the v1.17 coop wave to GitHub Pages'],
+  },
+  {
     tag: 'VAGUE 24',
     title: 'Rendu 3D poussé, qualité bas/moyen/haut, 5 nouvelles espèces, 3 nouveaux boss et roster du module',
     summary:

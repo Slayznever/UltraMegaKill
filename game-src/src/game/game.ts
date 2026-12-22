@@ -14,6 +14,8 @@ import { Player } from './player/player';
 import { Weapons, ARM_FAMILY, weaponFamilyName } from './weapons/weapons';
 import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushSoft, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
+import { CoopPeer, coopTestOptions, type CoopCloseReason } from './net/coopNet';
+import { CoopAvatar } from './net/avatar';
 import type { EnemyModelType } from './engine/enemyModels';
 import { ENEMY_TAGS } from './engine/enemyModels';
 import {
@@ -700,6 +702,51 @@ export class Game {
   private readonly onKey = (e: KeyboardEvent): void => this.handleGlobalKey(e);
   private observer: ResizeObserver | null = null;
 
+  // ------------------------------------------------------------------ COOP v1.17
+  private coop = {
+    role: 'none' as 'none' | 'host' | 'guest',
+    status: 'idle' as 'idle' | 'creating' | 'waiting' | 'joining' | 'connecting' | 'connected' | 'failed' | 'lost',
+    active: false,
+    level: -1,
+    name: 'PION',
+    mateName: '',
+    error: '',
+    offerCode: '',
+    answerCode: '',
+    joinCode: '',
+    replyCode: '',
+    ping: 0,
+    paused: false,
+    ended: false,
+    guestHp: 100,
+    guestMax: 100,
+    guestDowned: false,
+    hostDowned: false,
+    hostHp: 100,
+    hostMax: 100,
+    reviveT: 0,
+  };
+  private coopPeer: CoopPeer | null = null;
+  private coopGen = 0;
+  private coopMate: CoopAvatar | null = null;
+  private coopMatePos = new THREE.Vector3();
+  private coopMateYaw = 0;
+  private coopMatePitch = 0;
+  private coopMateRecvAt = 0;
+  private coopSnapTimer = 0;
+  private coopInputTimer = 0;
+  private coopPingTimer = 0;
+  private coopHudTimer = 0;
+  private coopEvents: Record<string, unknown>[] = [];
+  private coopGuestLastState = { solved: false, bossDead: false, completed: false, arenaClosed: false, bossGateClosed: false };
+  private coopGuestBossSeen = false;
+  private coopLastSnapAt = 0;
+  private coopOverlay: HTMLElement | null = null;
+  private coopHudEl: HTMLElement | null = null;
+  private coopOverlayKind = '';
+  private coopSoloTainted = false;
+  private readonly coopFar = new THREE.Vector3(0, -9999, 0);
+
   constructor(container: HTMLElement, opts: GameOptions) {
     this.container = container;
     this.opts = opts;
@@ -880,6 +927,12 @@ export class Game {
       if (this.bossStarted && boss?.alive) this.bossParries++;
       this.trackHunt({ parries: 1 });
     };
+    // COOP invité : un clic sur canvas redemande le verrouillage du pointeur (le départ vient du réseau, pas d'un clic).
+    this.canvas.addEventListener('click', () => {
+      if (this.state === 'playing' && this.coop.active && this.coop.role === 'guest' && !this.coop.paused && !this.coop.ended && !this.coop.guestDowned) {
+        if (!document.pointerLockElement) this.input.requestLock();
+      }
+    });
     // Les popups de style de weapons.ts comptent désormais dans la jauge (mêmes points que le popup).
     this.weapons.onStyleGain = (points): void => {
       this.style.add(points);
@@ -997,6 +1050,7 @@ export class Game {
     this.chronoLayer = document.createElement('div');
     this.chronoLayer.className = 'menu-layer chrono-layer hidden';
     container.appendChild(this.chronoLayer);
+    this.coopInitDom(container);
     this.hud.trainingExit = (): void => this.returnToReady();
     this.hud.duelToggle = (): void => this.toggleMirrorDuel();
     this.syncChronosFromProgress();
@@ -1240,6 +1294,7 @@ export class Game {
         <div class="hunt-badge${huntTitleTxt ? ' titled' : ''}"><span>✦</span> CARNET DE CHASSE ${huntDone}/${HUNT_OBJECTIVES.length}${huntTitleTxt ? ` · TITRE ÉQUIPÉ : ${huntTitleTxt}` : ' · OBJECTIFS ET TITRES À VOIR DANS LE MUSÉE'}</div>
         ${baseCleared && ch5Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge"><span>◆</span> CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON · ${ch5Done}/${LEVELS_PER_CHAPTER} NIVEAUX POST-GAME</div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
+        ${this.coopReadyHtml()}
         <p class="mirror-hint">◆ MIROIR — CHAQUE NIVEAU GARDE LE FANTÔME DE TON MEILLEUR TEMPS (POSITIONS ET ACTIONS) PAR CATÉGORIE (NORMAL, NG+, MUTATEURS) : IL SE REJOUE EN TRANSLUCIDE AVEC TON AVANCE OU TON RETARD EN SECONDES, SE MET À JOUR QUAND TU BATS TON TEMPS · BOUTON DANS LE HUD OU TOUCHE H POUR LE MASQUER · DUEL DANS LA PAUSE : LE FANTÔME DEVIENT UN RIVAL VISIBLE AVEC BARRE ±3 S ET ÉCARTS AUX PORTES · CHRONOS : TOP 3 DES TEMPS PAR NIVEAU ET REJEU DU FANTÔME D’UN RECORD.</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map((c) => {
@@ -1819,6 +1874,7 @@ export class Game {
         this.beginTraining();
       });
     });
+    this.coopWireReady();
   }
 
   // ----------------------------------------------------------------- MUSÉE
@@ -1851,6 +1907,8 @@ export class Game {
   // Enregistre la rencontre ou la victoire d'un boss (niveau, Rush ou défi du jour) et sauvegarde.
   private museumRecord(kind: 'seen' | 'defeated', level: number): void {
     if (this.training) return;
+    // COOP : aucun enregistrement de musée (ni hôte, ni invité, ni run coop continué en solo).
+    if (this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted) return;
     const next = kind === 'defeated' ? markBossDefeated(this.museum, level) : markBossSeen(this.museum, level);
     if (next !== this.museum) {
       this.museum = next;
@@ -2136,6 +2194,7 @@ export class Game {
   // toujours prête, pas de surchauffe) et le joueur ne peut pas mourir.
   private beginTraining(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     const arenaInfo = bossArenaForLevel(0);
     this.currentLevel = 0;
     this.readyChapter = 0;
@@ -2296,13 +2355,14 @@ export class Game {
         this.fpsFrames = 0;
         this.fpsTimer = 0;
       }
-      if (this.state === 'playing') this.update(dt);
+      if (this.state === 'playing' && !this.coop.paused) this.update(dt);
       else {
         // Même en pause/ready, les effets et la caméra restent vivants.
         this.fx.update(dt * 0.25);
         this.audio.update();
         this.updateCamera(0);
         this.updateHud(dt);
+        this.coopMenuTick(dt);
       }
       this.render();
       this.input.endFrame();
@@ -2428,6 +2488,10 @@ export class Game {
 
   private begin(level = 0, trial: TrialId | null = null): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    // COOP : l'hôte lance la campagne classique à deux ; l'invité attend que l'hôte choisisse.
+    const coopRun = this.coop.role === 'host' && this.coop.status === 'connected' && this.coopPeer?.isOpen === true;
+    if (!coopRun && this.coopLocked()) return;
+    if (coopRun) trial = null;
     const info = LEVELS[level] ?? LEVELS[0]!;
     // Un niveau normal coupe toujours le Boss Rush et l'entraînement.
     this.training = false;
@@ -2451,18 +2515,35 @@ export class Game {
     this.nextFrenzyAt = 18 + Math.random() * 10;
     this.objective = info.objective;
     this.resetRunCommon();
-    // Épreuve : défi à part, hors Nouveau Jeu + et hors mutateurs (arme imposée selon l'épreuve).
-    this.trial = trial;
-    // Rejeu de chronos : le mode de la catégorie du record (NG+, mutateurs) est appliqué en mémoire uniquement.
-    this.applyChronoMode();
-    this.enemies.setNgPlus(this.ngActive() && !trial);
-    this.enemies.setRushTier(1);
-    this.applyRunModifiers(trial ? 'trial' : 'level');
-    // MIROIR : enregistre le parcours du niveau normal et rejoue le fantôme du meilleur temps s'il existe.
-    this.setupMirror(level, trial);
+    this.coopSoloTainted = false;
+    if (coopRun) {
+      // COOP : campagne classique uniquement — ni épreuve, ni chrono, ni NG+, ni mutateurs, ni miroir.
+      this.trial = null;
+      this.clearChronoMode();
+      this.enemies.setNgPlus(false);
+      this.enemies.setRushTier(1);
+      this.enemies.setMutators(null);
+      this.runMutators = [];
+      this.mutMult = 1;
+      this.forcedFamily = 0;
+      this.weapons.lockFamily(null);
+      this.clearMirror();
+      this.coopHostStart(level);
+    } else {
+      this.enemies.setCoopSoloMode();
+      // Épreuve : défi à part, hors Nouveau Jeu + et hors mutateurs (arme imposée selon l'épreuve).
+      this.trial = trial;
+      // Rejeu de chronos : le mode de la catégorie du record (NG+, mutateurs) est appliqué en mémoire uniquement.
+      this.applyChronoMode();
+      this.enemies.setNgPlus(this.ngActive() && !trial);
+      this.enemies.setRushTier(1);
+      this.applyRunModifiers(trial ? 'trial' : 'level');
+      // MIROIR : enregistre le parcours du niveau normal et rejoue le fantôme du meilleur temps s'il existe.
+      this.setupMirror(level, trial);
+    }
     this.spawnList(spawnsForLevel(level));
-    // Seul le tout premier niveau affiche le tutoriel plein écran.
-    if (level === 0) this.hud.showTutorial(11);
+    // Seul le tout premier niveau affiche le tutoriel plein écran (pas en coop).
+    if (level === 0 && !coopRun) this.hud.showTutorial(11);
     const forced = trial ? null : this.forcedName();
     const modeTag = trial
       ? ` · ÉPREUVE : ${trialDef(trial).name}`
@@ -2471,7 +2552,7 @@ export class Game {
         : this.ngActive()
           ? ' · NOUVEAU JEU +'
           : '';
-    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}${this.mirrorGhostData ? (this.mirrorDuel ? ' · DUEL' : ' · MIROIR') : ''}`, 3);
+    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}${coopRun ? ' · COOP À DEUX (HORS CLASSEMENT)' : this.mirrorGhostData ? (this.mirrorDuel ? ' · DUEL' : ' · MIROIR') : ''}`, 3);
     // « Arme imposée » : le tirage au sort est annoncé à l'écran dès le départ (en plus du carton du niveau).
     this.announceForcedWeapon(forced);
     // Carton d'introduction du niveau (le niveau 0 a déjà sa citation), avec la disposition de la salle.
@@ -2482,6 +2563,8 @@ export class Game {
         const td = trialDef(trial);
         const target = trial === 'speed' ? ` · TEMPS CIBLE ${fmtTime(trialTargetTime(level))}` : '';
         this.hud.dialogue(`ÉPREUVE — ${td.name}`, `${td.desc}${target} · ${info.code} — ${info.name}`, 2.4);
+      } else if (coopRun) {
+        // Dialogue COOP déjà affiché par coopHostStart.
       } else {
         const layoutName = roomLayoutLabel(level);
         this.hud.dialogue(
@@ -3026,6 +3109,11 @@ export class Game {
 
   pause(): void {
     if (this.state !== 'playing') return;
+    // COOP : pas de pause solo (le monde de l'hôte ne s'arrête pas) ; les overlays coop gèrent la pause.
+    if (this.coop.active) {
+      this.hud.toast('PAUSE INDISPONIBLE EN COOP', 1.6);
+      return;
+    }
     this.state = 'paused';
     if (this.cinematic) this.cineLayer.classList.add('paused');
     // Boss Rush, défi du jour, Survie, boss secret et FAILLE : « RECOMMENCER LE RUN » relance le run en cours
@@ -3419,6 +3507,8 @@ export class Game {
   // Carnet de chasse : ajoute les compteurs, valide les objectifs atteints, sauvegarde et annonce la récompense.
   private trackHunt(inc: Partial<HuntCounters>): HuntCompletion[] {
     if (this.training) return [];
+    // COOP : le carnet de chasse n'enregistre rien.
+    if (this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted) return [];
     const { save, completed } = recordHunt(this.hunt, inc);
     if (save === this.hunt) return completed;
     this.hunt = save;
@@ -3445,6 +3535,20 @@ export class Game {
   private onLevelComplete(level: number): void {
     if (this.rush.active) return;
     if (level !== this.currentLevel) return;
+    // COOP : fin de niveau coopérative sur les deux écrans, sans aucun enregistrement.
+    if (this.coop.active && this.coop.role === 'host') {
+      this.coopHostComplete(level);
+      return;
+    }
+    if (this.coop.active || this.coop.role !== 'none') return;
+    if (this.coopSoloTainted) {
+      this.objective = 'NIVEAU TERMINÉ';
+      this.audio.stopMusic();
+      this.audio.play('goldFanfare', { volume: 0.85 });
+      this.player.invulnerable = 999;
+      this.coopShowOverlay('tainted-complete');
+      return;
+    }
     // MIROIR : le parcours est figé à l'instant exact de la validation du niveau.
     this.stopMirrorRecording(this.elapsed);
     this.objective = 'NIVEAU TERMINÉ';
@@ -3477,6 +3581,12 @@ export class Game {
   private showLevelComplete(): void {
     const pending = this.pendingComplete;
     if (!pending) return;
+    // COOP : aucun écran de fin solo, aucun enregistrement.
+    if (this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted) {
+      this.pendingComplete = null;
+      this.levelCompleteTimer = -1;
+      return;
+    }
         this.pendingComplete = null;
     this.levelCompleteTimer = -1;
     const level = pending.level;
@@ -3818,8 +3928,31 @@ export class Game {
   }
 
   private onPlayerDeath(message: string): void {
+    // COOP hôte : l'hôte tombe au sol ; le coéquipier peut le relever (3 s à côté).
+    if (this.coop.active && this.coop.role === 'host') {
+      this.frenzyTimer = 0;
+      this.coop.hostDowned = true;
+      this.coop.hostHp = 0;
+      if (this.pendingComplete) {
+        this.pendingComplete = null;
+        this.levelCompleteTimer = -1;
+        this.level.cancelComplete(this.currentLevel);
+      }
+      this.deathTimer = 0;
+      this.deathRoll = 0;
+      this.coop.reviveT = 0;
+      this.hud.showDeath('AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER (3 S À CÔTÉ DE VOUS)', 'RÉANIMATION : LE COÉQUIPIER RESTE 3 S À CÔTÉ DE VOUS');
+      this.style.points *= STYLE_RULE_DATA.deathPenalty;
+      this.audio.setIntensity(0);
+      this.audio.stopMusic();
+      this.coopQueueEvent({ e: 'down', who: 'host' });
+      this.coopSendSnapshot(true);
+      if (this.coop.guestDowned) this.coopFailRun();
+      return;
+    }
+    if (this.coop.role === 'guest') return;
     this.deaths++;
-    if (!this.training) {
+    if (!this.training && !this.coopSoloTainted && !this.coop.active) {
       this.museum = { ...this.museum, deaths: this.museum.deaths + 1 };
       saveMuseum(this.museum);
     }
@@ -3841,6 +3974,19 @@ export class Game {
   private onEnemyKilled(enemy: Enemy, info: HitInfo): void {
     // Salle d'entraînement : aucun score, aucun compteur de carrière.
     if (this.training) return;
+    // COOP (hôte, ou run coop continué en solo) : aucun enregistrement (musée, carnet, éclats, déblocages).
+    if (this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted) {
+      this.kills++;
+      this.lastKillAt = this.elapsed;
+      this.awardPoints(enemy.points);
+      this.style.add(STYLE_GAIN.kill);
+      this.hud.stylePopup('KILL', STYLE_GAIN.kill);
+      if (info.headshot) {
+        this.style.add(STYLE_GAIN.headshot);
+        this.hud.stylePopup('HEADSHOT', STYLE_GAIN.headshot);
+      }
+      return;
+    }
     this.museum = { ...this.museum, kills: this.museum.kills + 1 };
     saveMuseum(this.museum);
     const frenzy = this.frenzyTimer > 0;
@@ -4026,6 +4172,97 @@ export class Game {
     const def = this.bossDef;
     const level = this.currentLevel;
     const gy = this.bossGroundY;
+    // COOP hôte : boss vaincu — cinématique locale, portail, aucun enregistrement.
+    if (this.coop.active && this.coop.role === 'host') {
+      this.bossDefeated = true;
+      this.endTimer = -1;
+      this.style.add(STYLE_GAIN.bossLevel);
+      this.awardPoints(LEVEL_BOSS_POINTS);
+      this.audio.stopMusic();
+      this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
+      const deadBoss = this.enemies.list.find((e) => e.boss);
+      const center = deadBoss
+        ? new THREE.Vector3(deadBoss.pos.x, deadBoss.pos.y, deadBoss.pos.z)
+        : new THREE.Vector3(this.bossArenaCenter.x, gy, this.bossArenaCenter.z);
+      const wide = level === 0;
+      const eye = this.player.eyePosition(new THREE.Vector3());
+      const startLook = eye.clone().addScaledVector(this.player.forward(new THREE.Vector3()), 6);
+      this.startCinematic({
+        kind: 'bossDeath',
+        t: 0,
+        duration: 3.2,
+        keys: [
+          { t: 0, pos: eye.clone(), look: startLook, fov: this.fovCurrent },
+          {
+            t: 0.25,
+            pos: this.cineRig(center, wide ? 9.0 : 10.8, -4.2, 2.4),
+            look: new THREE.Vector3(center.x, gy + 2.2, center.z),
+            fov: wide ? 70 : 72,
+            roll: 0.06,
+            arc: 1.4,
+          },
+          {
+            t: 1,
+            pos: this.cineRig(center, wide ? 6.6 : 8.0, 2.2, 0.9),
+            look: new THREE.Vector3(center.x, gy + 0.4, center.z),
+            fov: wide ? 44 : 52,
+            roll: 0,
+          },
+        ],
+        events: [
+          {
+            at: 0.2,
+            fire: () => {
+              this.fx.explosion(center.clone().setY(center.y + 1.6), 6);
+              this.fx.ring(new THREE.Vector3(center.x, gy + 0.2, center.z), 14);
+              this.audio.play('explosion', { volume: 1.1, pitch: 0.7 });
+              this.player.addShake(0.9);
+            },
+          },
+          {
+            at: 1.1,
+            fire: () => {
+              this.fx.explosion(center.clone().add(new THREE.Vector3(0.8, 2.0, 0.4)), 4);
+              this.fx.gib(center.clone().setY(center.y + 1.8), new THREE.Vector3(0, 1, 0), 16, 8);
+              this.audio.play('slam', { volume: 0.9, pitch: 0.6 });
+            },
+          },
+        ],
+        onDone: () => {
+          if (level === 0) {
+            this.endTimer = 0.5;
+            return;
+          }
+          this.level.openExit(level);
+          this.objective = 'PORTAIL OUVERT — SORS.';
+          const code = LEVELS[level]?.code ?? String(level + 1);
+          this.hud.toast(`PORTAIL OUVERT — SORS DU NIVEAU ${code}`, 3);
+          this.audio.startMusic();
+          this.audio.setIntensity(0.3);
+        },
+      });
+      return;
+    }
+    if (this.coop.role === 'guest') return;
+    // COOP continuée en solo : hors classement, aucun enregistrement.
+    if (this.coopSoloTainted) {
+      this.bossDefeated = true;
+      this.endTimer = -1;
+      this.audio.stopMusic();
+      this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
+      const deadB = this.enemies.list.find((e) => e.boss);
+      const ctr = deadB ? new THREE.Vector3(deadB.pos.x, deadB.pos.y, deadB.pos.z) : new THREE.Vector3(this.bossArenaCenter.x, gy, this.bossArenaCenter.z);
+      this.fx.explosion(ctr.clone().setY(ctr.y + 1.4), 6);
+      if (level === 0) {
+        this.endTimer = 0.6;
+      } else {
+        this.level.openExit(level);
+        this.objective = 'PORTAIL OUVERT — SORS.';
+        this.hud.toast('PORTAIL OUVERT — SORS (HORS CLASSEMENT)', 3);
+        this.audio.startMusic();
+      }
+      return;
+    }
     // Boss secret : combat hors progression et hors musée (le niveau 40 n'est pas marqué vaincu par cette victoire).
     const secret = this.secretFight;
     this.bossDefeated = true;
@@ -4196,6 +4433,7 @@ export class Game {
 
   private beginRush(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     if (!this.baseCleared()) return;
     this.startArenaRun('BOSS RUSH — ARÈNE DU PRÉLUDE', 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.');
     this.rush.daily = false;
@@ -4221,6 +4459,7 @@ export class Game {
   // Défi du jour : 5 boss imposés et un modificateur, ouvert à tous sans finir le jeu.
   private beginDaily(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     this.refreshDaily();
     this.startArenaRun(
       `DÉFI DU JOUR N°${this.dailyPlan.number} — ARÈNE DU PRÉLUDE`,
@@ -4618,6 +4857,7 @@ export class Game {
   // écran de fin à la mort (une seule vie).
   private beginSurvival(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     this.startArenaRun('SURVIE — ARÈNE DU PRÉLUDE', 'SURVIE — SURVIS AUX VAGUES.');
     // La Survie réutilise la préparation de l'arène du Rush, mais sans boss ni état Rush.
     this.rush.active = false;
@@ -4850,6 +5090,7 @@ export class Game {
   // sans mutateurs ni NG+. Même code court = même faille ; meilleur score enregistré par graine.
   private beginRift(rawCode?: string, tier?: number): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     let seed: number;
     if (rawCode !== undefined) {
       const parsed = parseRiftCode(rawCode);
@@ -5183,6 +5424,7 @@ export class Game {
   // même code = même arène (et même tirage des emplacements aléatoires). Une seule vie, sans NG+.
   private beginArena(rawCode?: string): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     let draft: ArenaDraft;
     if (rawCode !== undefined) {
       const parsed = parseArenaCode(rawCode);
@@ -5452,6 +5694,7 @@ export class Game {
   // du Panthéon (niveau 40 réutilisé comme arène), hors progression, hors musée, sans mutateurs ni NG+.
   private beginSecretBoss(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
+    if (this.coopLocked()) return;
     if (!this.museumCounts().complete) return;
     this.closeMuseum();
     const level = SECRET_LEVEL;
@@ -5857,6 +6100,12 @@ export class Game {
     this.travelTime += dt;
     this.statsTimer += dt;
 
+    // COOP invité : le monde est simulé par l'hôte ; ici on bouge, on tire et on affiche.
+    if (this.coop.active && this.coop.role === 'guest') {
+      this.coopGuestTick(dt);
+      return;
+    }
+
     // Cinématique en cours : le joueur et l'IA sont gelés, la caméra et les effets vivent.
     if (this.cinematic) {
       this.updateCinematic(dt);
@@ -5872,6 +6121,8 @@ export class Game {
         this.updateCamera(dt);
         this.updateHud(dt);
         this.updatePost(dt);
+        // COOP hôte : les snapshots et la réanimation continuent pendant la cinématique.
+        if (this.coop.active && this.coop.role === 'host') this.coopHostTick(dt);
         return;
       }
     }
@@ -5887,6 +6138,22 @@ export class Game {
     }
 
     if (this.player.dead) {
+      // COOP hôte au sol : le monde ralentit mais continue, le coéquipier peut relever l'hôte.
+      if (this.coop.active && this.coop.role === 'host') {
+        this.deathTimer += dt;
+        this.deathRoll += dt * 8;
+        this.player.update(dt, this.elapsed);
+        this.fx.update(dt);
+        this.enemies.update(dt * 0.45);
+        this.level.update(dt, this.coopFar);
+        this.style.update(dt);
+        this.audio.update();
+        this.updateCamera(dt);
+        this.hud.update(this.buildHudState(), dt);
+        this.updatePost(dt);
+        this.coopHostTick(dt);
+        return;
+      }
       this.deathTimer += dt;
       this.deathRoll += dt * 8;
       this.player.update(dt, this.elapsed);
@@ -5949,10 +6216,16 @@ export class Game {
     this.updateCamera(dt);
     this.updateHud(dt);
     this.updatePost(dt);
+    // COOP hôte : réanimation, événements et snapshots vers l'invité.
+    if (this.coop.active && this.coop.role === 'host') this.coopHostTick(dt);
 
     if (this.endTimer > 0) {
       this.endTimer -= dt;
-      if (this.endTimer <= 0) this.showEnd();
+      if (this.endTimer <= 0) {
+        if (this.coop.active && this.coop.role === 'host') this.coopHostComplete(this.currentLevel);
+        else if (this.coopSoloTainted) this.coopShowOverlay('tainted-complete');
+        else if (this.coop.role === 'none') this.showEnd();
+      }
     }
     if (this.levelCompleteTimer > 0) {
       this.levelCompleteTimer -= dt;
@@ -6028,6 +6301,13 @@ export class Game {
   }
 
   private returnToReady(): void {
+    // COOP : retour au menu = fin de la session (l'autre joueur est prévenu) et remise en mode solo.
+    const wasCoop = this.coop.role !== 'none' || this.coop.active;
+    if (wasCoop) this.coopLeave();
+    this.enemies.setCoopSoloMode();
+    this.enemies.setPartner(null);
+    this.player.remote = false;
+    this.coopSoloTainted = false;
     const finished = this.currentLevel;
     const wasRush = this.rush.active;
     const wasDaily = this.rush.daily;
@@ -6111,7 +6391,9 @@ export class Game {
     this.renderReady();
     const info = LEVELS[finished];
     this.hud.toast(
-      wasTraining
+      wasCoop
+        ? 'COOP TERMINÉE — SESSION FERMÉE · CHOISIS UN NIVEAU OU UN MODE'
+        : wasTraining
         ? 'ENTRAÎNEMENT TERMINÉ — CHOISIS UN MODE'
         : wasTrial
         ? `ÉPREUVE TERMINÉE — RÉUSSITES ${trialsDoneCount(this.trials)}/${TRIALS.length} · CHOISIS UN DÉFI`
@@ -6136,6 +6418,1233 @@ export class Game {
           : 'NIVEAU TERMINÉ — CHOISIS UN NIVEAU',
       3,
     );
+  }
+
+  // ================================================================== COOP v1.17
+  private coopEsc(s: string): string {
+    return s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
+  }
+
+  private coopLoadName(): string {
+    try {
+      const raw = localStorage.getItem('bloodisfuel.coop.v1');
+      if (raw) {
+        const o = JSON.parse(raw) as { name?: string };
+        if (o.name) return String(o.name).slice(0, 14);
+      }
+    } catch {
+      // ignore
+    }
+    return '';
+  }
+
+  private coopSaveName(name: string): void {
+    try {
+      localStorage.setItem('bloodisfuel.coop.v1', JSON.stringify({ name }));
+    } catch {
+      // ignore
+    }
+  }
+
+  private coopInitDom(container: HTMLElement): void {
+    const hud = document.createElement('div');
+    hud.className = 'coop-hud hidden';
+    container.appendChild(hud);
+    this.coopHudEl = hud;
+    const ov = document.createElement('div');
+    ov.className = 'coop-overlay hidden';
+    container.appendChild(ov);
+    this.coopOverlay = ov;
+    ov.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest<HTMLElement>('[data-coop-ov]');
+      if (!btn) return;
+      const act = btn.dataset.coopOv;
+      this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+      if (act === 'replay') this.coopQuickRestart();
+      else if (act === 'solo') this.coopContinueSolo();
+      else if (act === 'quit') {
+        const inRun = this.coop.active || this.state === 'playing' || this.state === 'paused';
+        this.coopLeave();
+        if (inRun) this.returnToReady();
+        else this.renderReady();
+      }
+    });
+    const name = this.coopLoadName();
+    if (name) this.coop.name = name;
+  }
+
+  private coopClearAvatar(): void {
+    if (this.coopMate) {
+      this.coopMate.dispose(this.scene);
+      this.coopMate = null;
+    }
+  }
+
+  /** Une session COOP (en attente, connectée ou perdue) bloque les modes solo. */
+  private coopLocked(): boolean {
+    if (this.coop.role === 'none') return false;
+    if (this.coop.status === 'connected' || this.coop.status === 'lost') {
+      this.hud.toast(
+        this.coop.role === 'guest'
+          ? 'COOP — EN ATTENTE DE L’HÔTE : IL CHOISIT LE NIVEAU'
+          : 'COOP CONNECTÉE — CHOISIS UN NIVEAU DE LA CAMPAGNE POUR LANCER LA COOP',
+        2,
+      );
+    } else {
+      this.hud.toast('SESSION COOP EN COURS — TERMINEZ-LA OU QUITTEZ-LA D’ABORD', 2);
+    }
+    return true;
+  }
+
+  private coopNewPeer(): CoopPeer {
+    const gen = ++this.coopGen;
+    const opts = coopTestOptions();
+    const peer = new CoopPeer(
+      {
+        onOpen: () => {
+          if (gen === this.coopGen) this.coopOnOpen();
+        },
+        onMessage: (msg) => {
+          if (gen === this.coopGen) this.coopOnMessage(msg);
+        },
+        onClose: (reason) => {
+          if (gen === this.coopGen) this.coopOnClose(reason);
+        },
+      },
+      { lagMs: opts.lagMs, failSim: opts.failSim },
+    );
+    this.coopPeer = peer;
+    return peer;
+  }
+
+  /** Ferme la session et remet l'état COOP à zéro (sans changer l'état de jeu : l'appelant décide). */
+  private coopLeave(): void {
+    const peer = this.coopPeer;
+    this.coopPeer = null;
+    this.coopGen++;
+    if (peer) {
+      try {
+        peer.send(JSON.stringify({ t: 'bye' }));
+      } catch {
+        // ignore
+      }
+      try {
+        peer.close();
+      } catch {
+        // ignore
+      }
+    }
+    this.coop.role = 'none';
+    this.coop.status = 'idle';
+    this.coop.error = '';
+    this.coop.offerCode = '';
+    this.coop.answerCode = '';
+    this.coop.joinCode = '';
+    this.coop.replyCode = '';
+    this.coop.ping = 0;
+    this.coop.active = false;
+    this.coop.paused = false;
+    this.coop.ended = false;
+    this.coop.level = -1;
+    this.coop.guestDowned = false;
+    this.coop.hostDowned = false;
+    this.coop.reviveT = 0;
+    this.coopEvents.length = 0;
+    this.enemies.setPartner(null);
+    this.coopClearAvatar();
+    this.coopHideOverlay();
+    this.coopHudEl?.classList.add('hidden');
+    this.player.remote = false;
+    this.hud.setPaused(false);
+    this.audio.setPaused(false);
+  }
+
+  private coopQuitToMenu(): void {
+    this.audio.play('click', { volume: 0.8, pitch: 0.9 });
+    this.coopLeave();
+    this.enemies.setCoopSoloMode();
+    if (this.state === 'ready') this.renderReady();
+  }
+
+  /** Section COOP du menu prêt (création / invitation / réponses / états). */
+  private coopReadyHtml(): string {
+    const c = this.coop;
+    const esc = (s: string): string => this.coopEsc(s);
+    const chip = (label: string, cls: string): string => `<span class="coop-status ${cls}">${label}</span>`;
+    let body = '';
+    if (c.role === 'none' && (c.status === 'idle' || c.status === 'failed')) {
+      body = `
+        ${chip('HORS LIGNE', 'offline')}
+        <div class="coop-row">
+          <label class="coop-label" for="coop-name">VOTRE NOM</label>
+          <input class="coop-input" id="coop-name" data-coop-name type="text" maxlength="14" value="${esc(c.name)}" placeholder="PION" autocomplete="off" spellcheck="false">
+          <button class="arm-chip coop-chip" data-coop-create>◆ CRÉER UNE SESSION — HÔTE</button>
+        </div>
+        ${c.status === 'failed' && c.error ? `<p class="coop-error" role="alert">${esc(c.error)}</p>` : ''}
+        <div class="coop-row">
+          <span class="coop-label">REJOINDRE — CODE D’INVITATION DE L’HÔTE</span>
+          <textarea class="coop-code" data-coop-join rows="2" placeholder="COLLEZ ICI LE CODE UMK1O… REÇU DE L’HÔTE" aria-label="Code d’invitation de l’hôte" autocomplete="off" spellcheck="false">${esc(c.joinCode)}</textarea>
+          <button class="arm-chip coop-chip" data-coop-join-btn>▶ REJOINDRE — INVITÉ</button>
+        </div>`;
+    } else if (c.role === 'host' && (c.status === 'creating' || c.status === 'waiting')) {
+      body = `
+        ${chip(c.status === 'creating' ? 'CRÉATION DE LA SESSION…' : 'EN ATTENTE — PARTAGEZ CE CODE À VOTRE COÉQUIPIER', 'waiting')}
+        ${
+          c.offerCode
+            ? `<div class="coop-row">
+          <span class="coop-label">1 · VOTRE CODE D’INVITATION (À COPIER)</span>
+          <textarea class="coop-code" data-coop-offer readonly rows="3" aria-label="Code d’invitation à envoyer">${esc(c.offerCode)}</textarea>
+          <button class="arm-chip coop-chip" data-coop-copy="offer">⧉ COPIER LE CODE</button>
+        </div>
+        <div class="coop-row">
+          <span class="coop-label">2 · CODE DE RÉPONSE DU COÉQUIPIER (À COLLER)</span>
+          <textarea class="coop-code" data-coop-answer rows="3" placeholder="COLLEZ ICI LE CODE UMK1A… REÇU EN RETOUR" aria-label="Code de réponse du coéquipier" autocomplete="off" spellcheck="false">${esc(c.answerCode)}</textarea>
+          <button class="arm-chip coop-chip" data-coop-accept>VALIDER LA RÉPONSE</button>
+        </div>`
+            : ''
+        }
+        ${c.error ? `<p class="coop-error" role="alert">${esc(c.error)}</p>` : ''}
+        <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
+    } else if (c.role === 'guest' && (c.status === 'joining' || c.status === 'connecting')) {
+      body = `
+        ${chip(c.status === 'joining' ? 'PRÉPARATION DE LA RÉPONSE…' : 'CONNEXION EN COURS…', 'waiting')}
+        ${
+          c.replyCode
+            ? `<div class="coop-row">
+          <span class="coop-label">VOTRE CODE DE RÉPONSE (À RENVOYER À L’HÔTE)</span>
+          <textarea class="coop-code" data-coop-reply readonly rows="3" aria-label="Code de réponse à renvoyer">${esc(c.replyCode)}</textarea>
+          <button class="arm-chip coop-chip" data-coop-copy="reply">⧉ COPIER LE CODE</button>
+        </div>
+        <p class="coop-hint">RENVOYEZ CE CODE À L’HÔTE. LA CONNEXION SE FAIT DÈS QU’IL L’A VALIDÉ.</p>`
+            : ''
+        }
+        ${c.error ? `<p class="coop-error" role="alert">${esc(c.error)}</p>` : ''}
+        <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
+    } else if (c.status === 'connected' || c.status === 'lost') {
+      const online = c.status === 'connected';
+      const other = esc(c.mateName || (c.role === 'host' ? 'COÉQUIPIER' : 'HÔTE'));
+      const label = online
+        ? c.role === 'host'
+          ? `CONNECTÉ · ${other} · PING ${c.ping} ms`
+          : `CONNECTÉ · HÔTE : ${other} · PING ${c.ping} ms`
+        : c.role === 'host'
+          ? 'PARTENAIRE DÉCONNECTÉ'
+          : 'HÔTE DÉCONNECTÉ';
+      body = `
+        ${chip(label, online ? 'online' : 'failed')}
+        <p class="coop-hint">${
+          online
+            ? c.role === 'host'
+              ? 'SESSION DIRECTE PAIR-À-PAIR (WEBRTC + STUN PUBLIC, SANS SERVEUR NI RELAIS). CHOISIS UN NIVEAU DE LA CAMPAGNE CLASSIQUE CI-DESSOUS POUR LANCER LA COOP À DEUX. ENNEMIS ET BOSS ×1,5 PV · RIEN NE S’ENREGISTRE.'
+              : 'EN ATTENTE — L’HÔTE CHOISIT LE NIVEAU ET LANCE LA COOP. LA PARTIE DÉMARRERA SUR VOTRE ÉCRAN AUTOMATIQUEMENT.'
+            : 'LA SESSION EST TERMINÉE. QUITTEZ LA COOP POUR RECRÉER OU REJOINDRE UNE SESSION.'
+        }</p>
+        <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
+    }
+    return `
+      <div class="arm-pick coop-pick">
+        <span class="arm-pick-label">COOP — CAMPAGNE CLASSIQUE À DEUX (PAIR-À-PAIR DIRECT)</span>
+        ${body}
+        <span class="arm-pick-hint">DEUX NAVIGATEURS SE RELIENT DIRECTEMENT (WEBRTC + STUN PUBLIC, CODES À S’ÉCHANGER, AUCUN SERVEUR NI BASE DE DONNÉES) · HÔTE SEUL FAIT AUTORITÉ · CAMPAGNE CLASSIQUE (50 NIVEAUX) UNIQUEMENT · ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION : 3 S À CÔTÉ DU JOUEUR AU SOL · RIEN NE S’ENREGISTRE EN COOP (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOQUAGE, NI CARNET, NI ÉCLATS) · LE CODE CONTIENT VOS ADRESSES RÉSEAU LOCAL/PUBLIQUE · IL EXPIRE VITE : RECOMMENCEZ SI BESOIN · L’INVITÉ NE PEUT PAS HÉBERGER.</span>
+      </div>
+    `;
+  }
+
+  private coopWireReady(): void {
+    const root = this.readyLayer;
+    root.querySelectorAll<HTMLElement>('[data-coop-create]').forEach((el) => el.addEventListener('click', () => this.coopCreate()));
+    root.querySelectorAll<HTMLElement>('[data-coop-join-btn]').forEach((el) => el.addEventListener('click', () => this.coopJoin()));
+    root.querySelectorAll<HTMLElement>('[data-coop-accept]').forEach((el) => el.addEventListener('click', () => this.coopSubmitAnswer()));
+    root.querySelectorAll<HTMLElement>('[data-coop-leave]').forEach((el) => el.addEventListener('click', () => this.coopQuitToMenu()));
+    root.querySelectorAll<HTMLElement>('[data-coop-copy]').forEach((el) =>
+      el.addEventListener('click', () => {
+        const which = el.dataset.coopCopy === 'offer' ? '[data-coop-offer]' : '[data-coop-reply]';
+        const ta = root.querySelector<HTMLTextAreaElement>(which);
+        const text = ta?.value ?? '';
+        if (!text) return;
+        const done = (): void => {
+          this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+          el.textContent = '✓ CODE COPIÉ';
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            ta?.select();
+            el.textContent = 'SÉLECTIONNEZ ET COPIEZ (CTRL+C)';
+          });
+        } else {
+          ta?.select();
+          el.textContent = 'SÉLECTIONNEZ ET COPIEZ (CTRL+C)';
+        }
+      }),
+    );
+    const nameEl = root.querySelector<HTMLInputElement>('[data-coop-name]');
+    nameEl?.addEventListener('change', () => {
+      const v = (nameEl.value.trim().slice(0, 14) || 'PION').toUpperCase();
+      this.coop.name = v;
+      this.coopSaveName(v);
+      nameEl.value = v;
+    });
+    root.querySelectorAll<HTMLTextAreaElement>('[data-coop-answer]').forEach((el) => el.addEventListener('input', () => (this.coop.answerCode = el.value)));
+    root.querySelectorAll<HTMLTextAreaElement>('[data-coop-join]').forEach((el) => el.addEventListener('input', () => (this.coop.joinCode = el.value)));
+  }
+
+  private coopMenuTick(dt: number): void {
+    if (this.state !== 'ready') return;
+    const c = this.coop;
+    if (c.role === 'none' || (c.status !== 'connected' && c.status !== 'lost')) return;
+    this.coopPingTimer -= dt;
+    if (this.coopPingTimer <= 0 && this.coopPeer?.isOpen) {
+      this.coopPingTimer = 1.5;
+      if (c.role === 'host') this.coopPeer.sendPing();
+    }
+    this.coopHudTimer -= dt;
+    if (this.coopHudTimer > 0) return;
+    this.coopHudTimer = 0.7;
+    const chip = this.readyLayer.querySelector<HTMLElement>('.coop-pick .coop-status.online');
+    if (chip) {
+      const other = c.mateName || (c.role === 'host' ? 'COÉQUIPIER' : 'HÔTE');
+      chip.textContent = c.role === 'host' ? `CONNECTÉ · ${other} · PING ${c.ping} ms` : `CONNECTÉ · HÔTE : ${other} · PING ${c.ping} ms`;
+    }
+  }
+
+  private coopCreate(): void {
+    if (this.coop.role !== 'none') return;
+    this.audio.init();
+    this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+    const nameEl = this.readyLayer.querySelector<HTMLInputElement>('[data-coop-name]');
+    if (nameEl) this.coop.name = nameEl.value.trim().slice(0, 14).toUpperCase() || this.coop.name || 'PION';
+    if (this.coop.name) this.coopSaveName(this.coop.name);
+    this.coop.role = 'host';
+    this.coop.status = 'creating';
+    this.coop.error = '';
+    this.coop.offerCode = '';
+    this.coop.answerCode = '';
+    this.renderReady();
+    const peer = this.coopNewPeer();
+    peer
+      .createOffer()
+      .then((code) => {
+        if (this.coopPeer !== peer) return;
+        this.coop.offerCode = code;
+        this.coop.status = 'waiting';
+        if (this.state === 'ready') this.renderReady();
+      })
+      .catch(() => {
+        if (this.coopPeer !== peer) return;
+        this.coopFail('IMPOSSIBLE DE CRÉER LA SESSION — VÉRIFIEZ QUE WEBRTC EST DISPONIBLE ET RÉESSAYEZ.');
+      });
+  }
+
+  private coopJoin(): void {
+    if (this.coop.role !== 'none') return;
+    const ta = this.readyLayer.querySelector<HTMLTextAreaElement>('[data-coop-join]');
+    const code = (ta?.value ?? this.coop.joinCode).trim();
+    this.coop.joinCode = code;
+    const nameEl = this.readyLayer.querySelector<HTMLInputElement>('[data-coop-name]');
+    if (nameEl) this.coop.name = nameEl.value.trim().slice(0, 14).toUpperCase() || this.coop.name || 'PION';
+    if (this.coop.name) this.coopSaveName(this.coop.name);
+    if (!code) {
+      this.coop.error = 'COLLEZ LE CODE D’INVITATION DE L’HÔTE (UMK1O…).';
+      this.renderReady();
+      return;
+    }
+    this.audio.init();
+    this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+    this.coop.role = 'guest';
+    this.coop.status = 'joining';
+    this.coop.error = '';
+    this.coop.replyCode = '';
+    this.renderReady();
+    const peer = this.coopNewPeer();
+    peer
+      .join(code)
+      .then((reply) => {
+        if (this.coopPeer !== peer) return;
+        this.coop.replyCode = reply;
+        this.coop.status = 'connecting';
+        if (this.state === 'ready') this.renderReady();
+      })
+      .catch(() => {
+        if (this.coopPeer !== peer) return;
+        this.coopFail('CODE D’INVITATION ILLISIBLE — VÉRIFIEZ LE COLLAGE DU CODE UMK1O… REÇU DE L’HÔTE.');
+      });
+  }
+
+  private coopSubmitAnswer(): void {
+    const peer = this.coopPeer;
+    const ta = this.readyLayer.querySelector<HTMLTextAreaElement>('[data-coop-answer]');
+    const code = (ta?.value ?? this.coop.answerCode).trim();
+    this.coop.answerCode = code;
+    if (!peer || !code) {
+      this.coop.error = 'COLLEZ LE CODE DE RÉPONSE DE VOTRE COÉQUIPIER (UMK1A…).';
+      this.renderReady();
+      return;
+    }
+    this.coop.status = 'connecting';
+    this.coop.error = '';
+    this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+    this.renderReady();
+    peer.acceptAnswer(code).catch(() => {
+      if (this.coopPeer !== peer) return;
+      this.coop.status = 'waiting';
+      this.coop.error = 'CODE DE RÉPONSE ILLISIBLE — VÉRIFIEZ LE COLLAGE DU CODE UMK1A…';
+      if (this.state === 'ready') this.renderReady();
+    });
+  }
+
+  private coopFail(message: string): void {
+    // Une manche coop est en cours (ou terminée à l'écran) : un échec de transport est une déconnexion, jamais un retour au menu.
+    if (this.coop.active) {
+      this.coopOtherLeft('lost');
+      return;
+    }
+    const peer = this.coopPeer;
+    this.coopPeer = null;
+    this.coopGen++;
+    if (peer) {
+      try {
+        peer.close();
+      } catch {
+        // ignore
+      }
+    }
+    this.coop.role = 'none';
+    this.coop.status = 'failed';
+    this.coop.error = message;
+    this.coop.offerCode = '';
+    this.coop.replyCode = '';
+    if (this.state === 'ready') this.renderReady();
+  }
+
+  private coopOnOpen(): void {
+    if (this.coop.role === 'none') return;
+    this.coop.status = 'connected';
+    this.coop.error = '';
+    this.coop.ping = 0;
+    this.coopPingTimer = 0;
+    this.coopHudTimer = 0;
+    this.audio.play('pickup', { volume: 0.8, pitch: 1.3 });
+    if (this.coop.role === 'guest') {
+      this.coopPeer?.send(JSON.stringify({ t: 'join', name: this.coop.name }));
+    }
+    if (this.state === 'ready') this.renderReady();
+  }
+
+  private coopOnMessage(raw: string): void {
+    if (raw.length > 400000) return;
+    let msg: Record<string, unknown>;
+    try {
+      msg = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      return;
+    }
+    const t = msg.t;
+    if (t === 'pg') {
+      if (this.coop.role === 'guest') this.coopPeer?.send(JSON.stringify({ t: 'pong', ts: msg.ts }));
+      return;
+    }
+    if (t === 'pong') {
+      if (this.coop.role === 'host') {
+        const ts = Number(msg.ts);
+        if (Number.isFinite(ts)) {
+          this.coop.ping = Math.max(0, Math.round(performance.now() - ts));
+          this.coopPeer?.send(JSON.stringify({ t: 'pgv', ms: this.coop.ping }));
+        }
+      }
+      return;
+    }
+    if (t === 'pgv') {
+      if (this.coop.role === 'guest') this.coop.ping = Math.max(0, Math.round(Number(msg.ms) || 0));
+      return;
+    }
+    if (t === 'bye') {
+      this.coopOtherLeft('left');
+      return;
+    }
+    if (this.coop.role === 'host') {
+      if (t === 'join') {
+        const n = String(msg.name ?? '').trim().slice(0, 14).toUpperCase();
+        this.coop.mateName = n || 'COÉQUIPIER';
+        if (this.coopMate) this.coopMate.reset(this.coopMatePos, this.coopMateYaw, this.coop.mateName);
+        if (this.state === 'ready') this.renderReady();
+        return;
+      }
+      if (t === 'in') {
+        const x = Number(msg.x);
+        const y = Number(msg.y);
+        const z = Number(msg.z);
+        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+          this.coopMatePos.set(x, y, z);
+          this.coopMateYaw = Number(msg.w) || 0;
+          this.coopMatePitch = Number(msg.p) || 0;
+          this.coopMateRecvAt = performance.now();
+          this.coopMate?.setPose(x, y, z, this.coopMateYaw, this.coopMatePitch);
+        }
+        return;
+      }
+      if (t === 'hit') {
+        this.coopHandleRemoteHit(msg);
+        return;
+      }
+      return;
+    }
+    if (this.coop.role === 'guest') {
+      if (t === 'start') {
+        this.coopGuestStart(Number(msg.lv) || 0, String(msg.name ?? 'HÔTE'), String(msg.mn ?? ''));
+        return;
+      }
+      if (t === 's') {
+        this.coopGuestSnapshot(msg);
+        return;
+      }
+    }
+  }
+
+  private coopOnClose(reason: CoopCloseReason): void {
+    if (reason === 'left' || reason === 'closed') return;
+    if (reason === 'timeout' || reason === 'failed') {
+      this.coopFail(
+        'ÉCHEC — ROUTE DIRECTE IMPOSSIBLE ENTRE LES DEUX NAVIGATEURS (STUN PUBLIC SEUL, AUCUN RELAIS). VÉRIFIEZ VOTRE RÉSEAU (VPN, PARE-FEU) OU ESSAYEZ UN AUTRE RÉSEAU / PARTAGE DE CONNEXION.',
+      );
+      return;
+    }
+    // 'lost' : la liaison établie est tombée.
+    this.coopOtherLeft('lost');
+  }
+
+  /** L'autre joueur est parti (fermeture d'onglet, « bye », réseau coupé) : message clair et choix. */
+  private coopOtherLeft(reason: 'left' | 'lost'): void {
+    void reason;
+    this.coopGen++;
+    const p = this.coopPeer;
+    this.coopPeer = null;
+    if (p) {
+      try {
+        p.close();
+      } catch {
+        // ignore
+      }
+    }
+    this.coop.ping = 0;
+    if (!this.coop.active) {
+      const wasRole = this.coop.role;
+      this.coop.role = 'none';
+      this.coop.status = 'failed';
+      this.coop.offerCode = '';
+      this.coop.replyCode = '';
+      this.coop.error = wasRole === 'host' ? 'PARTENAIRE DÉCONNECTÉ — SESSION TERMINÉE.' : 'HÔTE DÉCONNECTÉ — SESSION TERMINÉE.';
+      if (this.state === 'ready') this.renderReady();
+      return;
+    }
+    this.coop.status = 'lost';
+    this.coop.paused = true;
+    this.coop.reviveT = 0;
+    this.coop.mateName = this.coop.mateName || (this.coop.role === 'host' ? 'VOTRE COÉQUIPIER' : 'L’HÔTE');
+    if (this.coop.role === 'host') {
+      this.coop.guestDowned = false;
+      this.coopShowOverlay('mate-gone');
+    } else {
+      this.coop.hostDowned = false;
+      this.coop.guestDowned = false;
+      this.player.dead = false;
+      this.hud.hideDeath();
+      this.audio.stopMusic();
+      this.coopShowOverlay('host-gone');
+    }
+  }
+
+  /** COOP hôte : un tir de l'invité arrive — l'hôte applique les dégâts (seule autorité). */
+  private coopHandleRemoteHit(msg: Record<string, unknown>): void {
+    if (!this.coop.active || this.coop.role !== 'host' || this.coop.ended || this.coop.guestDowned) return;
+    const id = Number(msg.id);
+    const e = this.enemies.list.find((x) => x.id === id);
+    if (!e || !e.alive) return;
+    const amount = Math.max(0, Math.min(600, Number(msg.d) || 0));
+    if (amount <= 0) return;
+    const point = e.pos.clone().setY(e.pos.y + e.height * 0.6);
+    const dir = new THREE.Vector3(Number(msg.dx) || 0, 0.2, Number(msg.dz) || 0);
+    if (dir.lengthSq() < 0.01) dir.set(0, 0.2, 0.01);
+    dir.normalize();
+    const src = String(msg.src ?? 'revolver') as HitInfo['source'];
+    e.takeDamage(amount, { point, dir, headshot: Boolean(msg.h), source: src });
+    if (msg.kb) e.applyKnockback(dir, Math.min(18, Number(msg.kb) || 0));
+  }
+
+  /** COOP hôte : le coéquipier encaisse des dégâts (projectile, laser, contact). */
+  private coopHostPartnerDamage(amount: number, fromPos: THREE.Vector3): void {
+    if (!this.coop.active || this.coop.role !== 'host' || this.coop.ended || this.coop.guestDowned) return;
+    if (performance.now() - this.coopMateRecvAt > 6000) return;
+    const dmg = Math.max(1, Math.round(amount));
+    this.coop.guestHp = Math.max(0, this.coop.guestHp - dmg);
+    this.audio.play('hurt', { volume: 0.5, pitch: 1.1 });
+    const dir = fromPos.clone().sub(this.coopMatePos);
+    dir.y = 0.2;
+    if (dir.lengthSq() < 0.01) dir.set(0, 0.2, 1);
+    dir.normalize();
+    this.fx.blood(this.coopMatePos.clone().setY(this.coopMatePos.y + 1), dir, 6, 4);
+    if (this.coop.guestHp <= 0) {
+      this.coop.guestDowned = true;
+      this.coop.reviveT = 0;
+      this.coopQueueEvent({ e: 'down', who: 'guest' });
+      this.hud.toast('VOTRE COÉQUIPIER EST AU SOL — RESTEZ À CÔTÉ DE LUI 3 S POUR LE RELEVER', 3.5);
+      this.audio.play('enemyDie', { volume: 0.9, pitch: 0.6 });
+      if (this.player.dead) this.coopFailRun();
+    }
+  }
+
+  /** COOP hôte : prépare le niveau à deux (avant spawnList, pour que les ennemis aient ×1,5 PV). */
+  private coopHostStart(level: number): void {
+    this.coop.active = true;
+    this.coop.ended = false;
+    this.coop.paused = false;
+    this.coop.level = level;
+    this.coop.hostDowned = false;
+    this.coop.guestDowned = false;
+    this.coop.guestMax = 100;
+    this.coop.guestHp = 100;
+    this.coop.hostMax = Math.round(this.player.maxHealth);
+    this.coop.hostHp = Math.round(this.player.health);
+    this.coop.reviveT = 0;
+    this.coopSnapTimer = 0;
+    this.coopPingTimer = 0;
+    this.coopEvents.length = 0;
+    // Ennemis et boss à ×1,5 PV à deux.
+    this.enemies.setCoopHostMode(1.5);
+    // Avatar du coéquipier + vulnérabilité aux attaques ennemies.
+    this.coopClearAvatar();
+    const start = LEVELS[level]?.start ?? START_POS;
+    this.coopMatePos.set(start.x + 1.3, start.y, start.z + 0.8);
+    this.coopMateYaw = this.player.yaw;
+    this.coopMatePitch = 0;
+    this.coopMateRecvAt = performance.now();
+    this.coopMate = new CoopAvatar(0xffb060);
+    this.coopMate.reset(this.coopMatePos, this.coopMateYaw, this.coop.mateName || 'COÉQUIPIER');
+    this.scene.add(this.coopMate.group);
+    this.enemies.setPartner({
+      alive: () => this.coop.active && !this.coop.ended && !this.coop.guestDowned && performance.now() - this.coopMateRecvAt < 6000,
+      pos: this.coopMatePos,
+      onDamage: (amount, fromPos) => this.coopHostPartnerDamage(amount, fromPos),
+    });
+    this.coopPeer?.send(JSON.stringify({ t: 'start', lv: level, name: this.coop.name, mn: this.coop.mateName }));
+    const info = LEVELS[level];
+    if (info) {
+      this.hud.dialogue(
+        `COOP — ${info.code} — ${info.name}`,
+        `À DEUX AVEC ${this.coop.mateName || 'VOTRE COÉQUIPIER'} · ENNEMIS ET BOSS ×1,5 PV · AUCUN ENREGISTREMENT`,
+        2.2,
+      );
+    }
+    this.coopShowHudDom();
+  }
+
+  private coopQueueEvent(ev: Record<string, unknown>): void {
+    this.coopEvents.push(ev);
+    if (this.coopEvents.length > 40) this.coopEvents.shift();
+  }
+
+  private coopSendSnapshot(force = false): void {
+    const peer = this.coopPeer;
+    if (!peer || !peer.isOpen || this.coop.role !== 'host' || !this.coop.active) return;
+    if (!force && this.coop.ended) return;
+    const r2 = (n: number): number => Math.round(n * 100) / 100;
+    const snap = {
+      t: 's',
+      hp: this.coop.guestHp,
+      gd: this.coop.guestDowned ? 1 : 0,
+      hx: r2(this.player.pos.x),
+      hy: r2(this.player.pos.y),
+      hz: r2(this.player.pos.z),
+      hw: Math.round(this.player.yaw * 1000) / 1000,
+      hpitch: Math.round(this.player.pitch * 1000) / 1000,
+      hh: Math.round(this.player.health),
+      hm: Math.round(this.player.maxHealth),
+      hd: this.player.dead ? 1 : 0,
+      rv: r2(this.coop.reviveT),
+      pg: this.coop.ping,
+      mn: this.coop.name,
+      kl: this.kills,
+      pt: Math.round(this.points),
+      ls: this.level.netState(),
+      en: this.enemies.netSnapshotEnemies(),
+      pr: this.enemies.netSnapshotProjectiles(),
+      ev: this.coopEvents.splice(0, this.coopEvents.length),
+    };
+    peer.send(JSON.stringify(snap));
+  }
+
+  /** COOP hôte : réanimation (3 s à côté), événements, snapshots à ~12 Hz. */
+  private coopHostTick(dt: number): void {
+    if (!this.coop.active || this.coop.role !== 'host') return;
+    const peer = this.coopPeer;
+    // Silence prolongé (onglet en arrière-plan, réseau coupé) : 30 s avant de déclarer la perte.
+    if (peer && peer.isOpen && performance.now() - peer.lastRecvAt > 30000) {
+      this.coopOtherLeft('lost');
+      return;
+    }
+    this.coop.hostHp = Math.max(0, Math.round(this.player.health));
+    this.coop.hostMax = Math.max(1, Math.round(this.player.maxHealth));
+    this.coopPingTimer -= dt;
+    if (this.coopPingTimer <= 0 && peer?.isOpen) {
+      this.coopPingTimer = 1.5;
+      peer.sendPing();
+    }
+    if (this.coopMate) this.coopMate.update(dt);
+    if (this.coop.ended) {
+      this.coopUpdateHudDom(dt);
+      return;
+    }
+    const now = performance.now();
+    const mateFresh = now - this.coopMateRecvAt < 5000;
+    // Réanimation : rester 3 s à côté du joueur au sol.
+    if (this.coop.guestDowned && !this.player.dead) {
+      if (mateFresh && this.coopMate && this.player.pos.distanceTo(this.coopMatePos) < 2.4) {
+        this.coop.reviveT += dt;
+        if (this.coop.reviveT >= 3) {
+          this.coop.reviveT = 0;
+          this.coop.guestDowned = false;
+          this.coop.guestHp = Math.round(this.coop.guestMax * 0.6);
+          this.coopQueueEvent({ e: 'revived' });
+          this.hud.toast('COÉQUIPIER RELEVÉ', 2.2);
+          this.audio.play('pickup', { volume: 0.9, pitch: 1.2 });
+        }
+      } else if (this.coop.reviveT > 0) {
+        this.coop.reviveT = Math.max(0, this.coop.reviveT - dt * 2);
+      }
+    } else if (this.coop.hostDowned && !this.coop.guestDowned) {
+      if (mateFresh && this.coopMate && this.player.pos.distanceTo(this.coopMatePos) < 2.4) {
+        this.coop.reviveT += dt;
+        if (this.coop.reviveT >= 3) this.coopReviveHost();
+      } else if (this.coop.reviveT > 0) {
+        this.coop.reviveT = Math.max(0, this.coop.reviveT - dt * 2);
+      }
+    } else if (this.coop.hostDowned && this.coop.guestDowned) {
+      this.coopFailRun();
+      return;
+    }
+    this.coopSnapTimer -= dt;
+    if (this.coopSnapTimer <= 0 && peer?.isOpen) {
+      this.coopSnapTimer = 1 / 12;
+      this.coopSendSnapshot();
+    }
+    this.coopUpdateHudDom(dt);
+  }
+
+  private coopReviveHost(): void {
+    this.coop.reviveT = 0;
+    this.coop.hostDowned = false;
+    this.player.dead = false;
+    this.player.revive(0.6);
+    this.deathTimer = 0;
+    this.deathRoll = 0;
+    this.hud.hideDeath();
+    this.audio.startMusic();
+    this.hud.toast('RELEVÉ PAR VOTRE COÉQUIPIER', 2.2);
+    this.coopQueueEvent({ e: 'hostup' });
+  }
+
+  /** Les deux joueurs au sol : niveau échoué (écran de fin coop sur les deux écrans). */
+  private coopFailRun(): void {
+    if (this.coop.ended) return;
+    this.coop.ended = true;
+    this.coop.paused = true;
+    this.coop.reviveT = 0;
+    this.audio.stopMusic();
+    this.audio.play('enemyDie', { volume: 1, pitch: 0.5 });
+    if (this.coop.role === 'host') {
+      this.coopQueueEvent({ e: 'fail' });
+      this.coopSendSnapshot(true);
+    }
+    this.coopShowOverlay('fail');
+  }
+
+  /** COOP hôte : niveau terminé (portail ou boss du Prélude) — écran de fin coop, aucun enregistrement. */
+  private coopHostComplete(level: number): void {
+    if (this.coop.ended) return;
+    this.coop.ended = true;
+    this.coop.paused = true;
+    this.coop.reviveT = 0;
+    this.coop.level = level;
+    this.objective = 'NIVEAU TERMINÉ';
+    this.style.add(STYLE_GAIN.levelComplete);
+    this.audio.stopMusic();
+    this.audio.play('goldFanfare', { volume: 0.9 });
+    this.player.invulnerable = 999;
+    this.cancelCinematic();
+    this.coop.hostDowned = false;
+    this.coopQueueEvent({ e: 'complete', t: Math.round(this.elapsed * 10) / 10, k: this.kills });
+    this.coopSendSnapshot(true);
+    this.coopShowOverlay('complete', { time: this.elapsed, kills: this.kills });
+  }
+
+  /** COOP invité : démarre le niveau choisi par l'hôte (le monde sera affiché depuis ses snapshots). */
+  private coopGuestStart(level: number, hostName: string, myName: string): void {
+    if (this.coop.role !== 'guest' || !this.coopPeer) return;
+    const info = LEVELS[level] ?? LEVELS[0]!;
+    this.cancelCinematic();
+    this.clearChronoMode();
+    this.clearMirror();
+    this.coop.active = true;
+    this.coop.ended = false;
+    this.coop.paused = false;
+    this.coop.level = level;
+    this.coop.guestMax = 100;
+    this.coop.guestHp = 100;
+    this.coop.hostHp = 100;
+    this.coop.hostMax = 100;
+    this.coop.guestDowned = false;
+    this.coop.hostDowned = false;
+    this.coop.reviveT = 0;
+    this.coop.mateName = hostName || 'HÔTE';
+    this.training = false;
+    this.weapons.freeMode = false;
+    this.hud.setTraining(false);
+    this.rush.active = false;
+    this.rush.daily = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.surv.active = false;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    this.secretFight = false;
+    this.rift.active = false;
+    this.rift.ending = false;
+    this.rift.between = -1;
+    this.rift.endTimer = -1;
+    this.rift.plan = null;
+    this.arenaRun.active = false;
+    this.arenaRun.ending = false;
+    this.arenaRun.between = -1;
+    this.arenaRun.endTimer = -1;
+    this.arenaRun.plan = null;
+    this.trial = null;
+    this.runMutators = [];
+    this.mutMult = 1;
+    this.forcedFamily = 0;
+    this.trialPick = null;
+    this.levelCompleteTimer = -1;
+    this.pendingComplete = null;
+    this.endTimer = -1;
+    this.frenzyTimer = 0;
+    this.coopEvents.length = 0;
+    this.elapsed = 0;
+    this.travelTime = 0;
+    this.statsTimer = 0;
+    this.deaths = 0;
+    this.kills = 0;
+    this.totalEnemies = 0;
+    this.secrets = 0;
+    this.points = 0;
+    this.bossDefeated = false;
+    this.bossStarted = false;
+    this.style.reset();
+    this.enemies.setNgPlus(false);
+    this.enemies.setRushTier(1);
+    this.enemies.setMutators(null);
+    this.weapons.lockFamily(null);
+    this.audio.init();
+    this.audio.setVolumes(this.settings.volume, this.settings.musicVolume);
+    this.audio.setPaused(false);
+    this.audio.startMusic();
+    this.audio.setIntensity(0);
+    this.hud.setPaused(false);
+    this.hud.hideEnd();
+    this.hud.hideDeath();
+    this.hud.hideTutorial();
+    this.museumLayer.classList.add('hidden');
+    this.chronoLayer.classList.add('hidden');
+    this.chronoOpen = false;
+    this.readyLayer.style.display = 'none';
+    this.state = 'playing';
+    this.currentLevel = level;
+    this.readyChapter = info.chapter;
+    this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
+    this.level.setActiveLevel(level);
+    this.enemies.clear();
+    this.player.reset(info.start.clone(), info.yaw);
+    this.player.remote = true;
+    this.player.maxHealth = 100;
+    this.player.health = 100;
+    this.checkpointPos.copy(info.start);
+    this.checkpointYaw = info.yaw;
+    this.checkpointIndex = 0;
+    this.objective = `COOP — ${info.objective}`;
+    this.weapons.reset();
+    this.enemies.setCoopGuestMode((enemy, amount, infoHit) => {
+      if (!this.coop.active || this.coop.role !== 'guest' || this.coop.paused || this.coop.ended || this.coop.guestDowned) return;
+      this.coopPeer?.send(
+        JSON.stringify({
+          t: 'hit',
+          id: enemy.id,
+          d: Math.round(amount * 10) / 10,
+          h: infoHit.headshot ? 1 : 0,
+          src: infoHit.source,
+          dx: Math.round(infoHit.dir.x * 100) / 100,
+          dz: Math.round(infoHit.dir.z * 100) / 100,
+        }),
+      );
+    });
+    this.coopClearAvatar();
+    this.coopMatePos.copy(info.start);
+    this.coopMate = new CoopAvatar(0x5ef0c8);
+    this.coopMate.reset(this.coopMatePos, info.yaw, this.coop.mateName);
+    this.scene.add(this.coopMate.group);
+    this.coopSnapTimer = 0;
+    this.coopInputTimer = 0;
+    this.coopHudTimer = 0;
+    this.coopGuestLastState = { solved: false, bossDead: false, completed: false, arenaClosed: false, bossGateClosed: false };
+    this.coopGuestBossSeen = false;
+    this.coopLastSnapAt = performance.now();
+    this.deathTimer = 0;
+    this.deathRoll = 0;
+    void myName;
+    this.coopHideOverlay();
+    this.coopShowHudDom();
+    this.hud.toast(`COOP — ${info.code} — ${info.name} · AVEC ${this.coop.mateName} · HORS CLASSEMENT`, 3);
+    this.hud.dialogue(`COOP — ${info.code} — ${info.name}`, `À DEUX AVEC ${this.coop.mateName} · ENNEMIS ET BOSS ×1,5 PV · AUCUN ENREGISTREMENT · CLIQUEZ SUR L’ÉCRAN POUR VISER`, 2.4);
+  }
+
+  /** COOP invité : boucle locale (déplacement + tirs), affichage des snapshots de l'hôte. */
+  private coopGuestTick(dt: number): void {
+    // Silence radio prolongé de l'hôte : session perdue (au-delà de 30 s).
+    if (this.coopPeer && this.coopPeer.isOpen && performance.now() - this.coopLastSnapAt > 30000) {
+      this.coopOtherLeft('lost');
+    }
+    if (this.coop.paused || this.coop.ended) {
+      this.fx.update(dt * 0.2);
+      this.enemies.updateRemote(dt * 0.2);
+      this.hud.update(this.buildHudState(), dt);
+      this.updateCamera(dt);
+      this.updatePost(dt);
+      this.coopUpdateHudDom(dt);
+      return;
+    }
+    const downed = this.coop.guestDowned;
+    if (!downed) {
+      this.player.update(dt, this.elapsed);
+      this.weapons.update(dt);
+      this.weapons.hitstop = 0;
+    } else {
+      // Au sol : plus de contrôle ni de tirs, la caméra tombe.
+      this.player.dead = true;
+      this.deathTimer += dt;
+      this.deathRoll += dt * 8;
+      this.player.update(dt, this.elapsed);
+    }
+    this.enemies.updateRemote(dt);
+    this.level.update(dt, this.coopFar);
+    this.fx.update(dt);
+    this.style.update(dt);
+    this.audio.setIntensity(downed ? 0 : this.style.intensity());
+    this.audio.update();
+    if (this.coopMate) this.coopMate.update(dt);
+    this.updateCamera(dt);
+    this.updateHud(dt);
+    this.updatePost(dt);
+    // Position envoyée à l'hôte (~14 Hz).
+    this.coopInputTimer -= dt;
+    if (this.coopInputTimer <= 0 && this.coopPeer?.isOpen) {
+      this.coopInputTimer = 1 / 14;
+      const p = this.player;
+      this.coopPeer.send(
+        JSON.stringify({
+          t: 'in',
+          x: Math.round(p.pos.x * 100) / 100,
+          y: Math.round(p.pos.y * 100) / 100,
+          z: Math.round(p.pos.z * 100) / 100,
+          w: Math.round(p.yaw * 1000) / 1000,
+          p: Math.round(p.pitch * 1000) / 1000,
+        }),
+      );
+    }
+    this.coopUpdateHudDom(dt);
+  }
+
+  /** COOP invité : snapshot de l'hôte (PV, avatar hôte, ennemis, projectiles, état du niveau, événements). */
+  private coopGuestSnapshot(msg: Record<string, unknown>): void {
+    if (!this.coop.active || this.coop.role !== 'guest') return;
+    this.coopLastSnapAt = performance.now();
+    if (this.coop.ended) return;
+    const c = this.coop;
+    c.mateName = String(msg.mn ?? c.mateName) || c.mateName;
+    c.hostHp = Math.max(0, Math.round(Number(msg.hh) || 0));
+    c.hostMax = Math.max(1, Math.round(Number(msg.hm) || 100));
+    c.hostDowned = msg.hd === 1;
+    c.guestHp = Math.max(0, Math.round(Number(msg.hp) || 0));
+    c.reviveT = Number(msg.rv) || 0;
+    c.ping = Math.max(0, Math.round(Number(msg.pg) || 0));
+    this.kills = Math.max(0, Math.round(Number(msg.kl) || 0));
+    this.points = Math.max(0, Number(msg.pt) || 0);
+    const nowDowned = msg.gd === 1;
+    const wasDowned = c.guestDowned;
+    c.guestDowned = nowDowned;
+    if (nowDowned && !wasDowned) {
+      this.player.health = 0;
+      this.player.dead = true;
+      this.deathTimer = 0;
+      this.deathRoll = 0;
+      this.hud.showDeath('AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER (3 S À CÔTÉ DE VOUS)', 'RÉANIMATION : VOTRE COÉQUIPIER RESTE 3 S À CÔTÉ DE VOUS');
+      this.audio.setIntensity(0);
+      this.audio.stopMusic();
+      this.audio.play('enemyDie', { volume: 0.9, pitch: 0.6 });
+      this.input.releaseLock();
+    } else if (!nowDowned && wasDowned) {
+      this.player.dead = false;
+      this.player.deadTime = 0;
+      this.player.health = Math.max(1, Math.min(this.player.maxHealth, c.guestHp || Math.round(this.player.maxHealth * 0.6)));
+      this.player.revive(0.6);
+      this.player.health = Math.max(1, Math.min(this.player.maxHealth, c.guestHp || this.player.health));
+      this.deathTimer = 0;
+      this.deathRoll = 0;
+      this.hud.hideDeath();
+      this.audio.startMusic();
+      this.hud.toast('RELEVÉ PAR VOTRE COÉQUIPIER', 2.2);
+      this.audio.play('pickup', { volume: 0.9, pitch: 1.2 });
+    } else if (!nowDowned) {
+      this.player.health = Math.max(1, Math.min(this.player.maxHealth, c.guestHp));
+    }
+    const hx = Number(msg.hx);
+    const hy = Number(msg.hy);
+    const hz = Number(msg.hz);
+    if (Number.isFinite(hx) && Number.isFinite(hy) && Number.isFinite(hz) && this.coopMate) {
+      this.coopMate.setPose(hx, hy, hz, Number(msg.hw) || 0, Number(msg.hpitch) || 0);
+    }
+    if (Array.isArray(msg.en)) this.enemies.netApplyEnemies(msg.en as Record<string, unknown>[]);
+    if (Array.isArray(msg.pr)) this.enemies.netApplyProjectiles(msg.pr as number[]);
+    const boss = this.enemies.getBoss();
+    if (boss && boss.state !== 'entrance' && !this.coopGuestBossSeen) {
+      this.coopGuestBossSeen = true;
+      this.hud.toast(`BOSS — ${boss.name}`, 2.6);
+      this.audio.play('bossRoar', { volume: 1.1, pitch: 0.8 });
+      if (!c.hostDowned) this.audio.startMusic();
+    } else if (!boss) {
+      this.coopGuestBossSeen = false;
+    }
+    const ls = msg.ls as { solved?: boolean; bossDead?: boolean; completed?: boolean; arenaClosed?: boolean; bossGateClosed?: boolean } | undefined;
+    if (ls) {
+      const prev = this.coopGuestLastState;
+      if (ls.solved && !prev.solved) {
+        this.objective = 'UN BOSS GARDE LE PORTAIL — TUE-LE.';
+        this.hud.toast('ÉNIGME RÉSOLUE — UN BOSS S’ÉVEILLE', 3);
+        this.audio.play('pickup', { volume: 1 });
+      }
+      if (ls.bossDead && !prev.bossDead) {
+        this.objective = 'PORTAIL OUVERT — SORS.';
+        const code = LEVELS[c.level]?.code ?? '';
+        this.hud.toast(`PORTAIL OUVERT — SORS DU NIVEAU ${code}`, 3);
+        this.hud.dialogue('LE PORTAL S’ALLUME DERRIÈRE LA PORTE.', '', 2.5);
+        if (!c.hostDowned) this.audio.startMusic();
+      }
+      if (ls.arenaClosed && !prev.arenaClosed) this.hud.toast('ARÈNE FERMÉE — TOUS LES HOSTILES', 2.4);
+      this.coopGuestLastState = {
+        solved: Boolean(ls.solved),
+        bossDead: Boolean(ls.bossDead),
+        completed: Boolean(ls.completed),
+        arenaClosed: Boolean(ls.arenaClosed),
+        bossGateClosed: Boolean(ls.bossGateClosed),
+      };
+      this.level.applyNetState(this.coopGuestLastState);
+    }
+    const ev = msg.ev as { e?: string; t?: number; k?: number; who?: string }[] | undefined;
+    if (Array.isArray(ev)) {
+      for (const e of ev) {
+        if (e.e === 'complete') this.coopGuestComplete(Number(e.t) || this.elapsed, Number(e.k) || 0);
+        else if (e.e === 'fail') this.coopGuestFail();
+        else if (e.e === 'hostup') this.hud.toast('VOTRE COÉQUIPIER EST RELEVÉ', 2);
+        else if (e.e === 'down' && e.who === 'guest') this.hud.toast('VOUS ÊTES AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER', 3);
+        else if (e.e === 'down' && e.who === 'host') this.hud.toast('VOTRE COÉQUIPIER EST AU SOL — RESTEZ À CÔTÉ DE LUI 3 S', 3);
+      }
+    }
+  }
+
+  private coopGuestComplete(t: number, k: number): void {
+    if (this.coop.ended) return;
+    this.coop.ended = true;
+    this.coop.paused = true;
+    this.coop.reviveT = 0;
+    this.objective = 'NIVEAU TERMINÉ';
+    this.player.invulnerable = 999;
+    this.hud.hideDeath();
+    this.audio.stopMusic();
+    this.audio.play('goldFanfare', { volume: 0.9 });
+    this.coopShowOverlay('complete', { time: t, kills: k });
+  }
+
+  private coopGuestFail(): void {
+    if (this.coop.ended) return;
+    this.coop.ended = true;
+    this.coop.paused = true;
+    this.coop.reviveT = 0;
+    this.hud.hideDeath();
+    this.audio.stopMusic();
+    this.audio.play('enemyDie', { volume: 1, pitch: 0.5 });
+    this.coopShowOverlay('fail');
+  }
+
+  /** Overlay COOP en jeu : fin de niveau, échec, coéquipier/hôte déconnecté. */
+  private coopShowOverlay(kind: 'complete' | 'fail' | 'mate-gone' | 'host-gone' | 'tainted-complete', extra?: { time?: number; kills?: number }): void {
+    const ov = this.coopOverlay;
+    if (!ov) return;
+    this.coopOverlayKind = kind;
+    const c = this.coop;
+    const esc = (s: string): string => this.coopEsc(s);
+    const other = esc(c.mateName || (c.role === 'host' ? 'VOTRE COÉQUIPIER' : 'L’HÔTE'));
+    const info = LEVELS[c.level] ?? LEVELS[0]!;
+    let html = '';
+    const hostBtns = (replayLabel: string): string =>
+      `<div class="coop-ov-btns">${c.role === 'host' ? `<button class="menu-btn primary" data-coop-ov="replay">${replayLabel}</button>` : ''}<button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
+    if (kind === 'complete') {
+      const t = extra?.time ?? this.elapsed;
+      const k = extra?.kills ?? this.kills;
+      html = `
+        <p class="end-kicker">COOP — CAMPAGNE CLASSIQUE · HORS CLASSEMENT</p>
+        <h2>NIVEAU TERMINÉ</h2>
+        <p class="coop-ov-sub">${esc(info.code)} — ${esc(info.name)}</p>
+        <p class="coop-ov-line">TEMPS ${esc(fmtTime(t))} · ${k} ÉLIMINATION${k > 1 ? 'S' : ''} · À DEUX AVEC ${other}</p>
+        <p class="coop-ov-note">AUCUN ENREGISTREMENT EN COOP : NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOCAGE DE NIVEAU, NI CARNET DE CHASSE, NI ÉCLATS. VOS SAUVEGARDES SOLO RESTENT INTACTES.</p>
+        ${hostBtns('▶ REJOUER CE NIVEAU — COOP')}`;
+    } else if (kind === 'fail') {
+      html = `
+        <p class="end-kicker">COOP — CAMPAGNE CLASSIQUE · HORS CLASSEMENT</p>
+        <h2>ÉQUIPE À TERRE</h2>
+        <p class="coop-ov-sub">${esc(info.code)} — ${esc(info.name)}</p>
+        <p class="coop-ov-line">LES DEUX JOUEURS SONT AU SOL — NIVEAU ÉCHOUÉ.</p>
+        <p class="coop-ov-note">PERSONNE NE S’EST RELEVÉ À TEMPS : RESTEZ 3 S À CÔTÉ D’UN COÉQUIPIER AU SOL POUR LE RELEVER.</p>
+        ${hostBtns('↻ RECOMMENCER LE NIVEAU — COOP')}`;
+    } else if (kind === 'mate-gone') {
+      html = `
+        <p class="end-kicker">COOP — CONNEXION PERDUE</p>
+        <h2>PARTENAIRE DÉCONNECTÉ</h2>
+        <p class="coop-ov-line">${other} A QUITTÉ LA SESSION (ONGLET FERMÉ, RÉSEAU COUPÉ OU DÉCONNEXION).</p>
+        <p class="coop-ov-note">SANS RELAIS NI BASCULE D’HÔTE, LA COOP S’ARRÊTE ICI. EN SOLO, CE RUN RESTE HORS CLASSEMENT : AUCUN ENREGISTREMENT.</p>
+        <div class="coop-ov-btns"><button class="menu-btn primary" data-coop-ov="solo">CONTINUER EN SOLO (HORS CLASSEMENT)</button><button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
+    } else if (kind === 'host-gone') {
+      html = `
+        <p class="end-kicker">COOP — CONNEXION PERDUE</p>
+        <h2>HÔTE DÉCONNECTÉ</h2>
+        <p class="coop-ov-line">${other} A FERMÉ LA SESSION OU SON ONGLET. LA PARTIE COOP EST TERMINÉE.</p>
+        <p class="coop-ov-note">LA SESSION EST HÉBERGÉE PAR L’HÔTE SEUL : ELLE NE SURVIT PAS À SA FERMETURE. RETROUVEZ LE MENU POUR RECRÉER UNE SESSION.</p>
+        <div class="coop-ov-btns"><button class="menu-btn primary" data-coop-ov="quit">RETOUR AU MENU</button></div>`;
+    } else {
+      html = `
+        <p class="end-kicker">COOP CONTINUÉE EN SOLO · HORS CLASSEMENT</p>
+        <h2>NIVEAU TERMINÉ</h2>
+        <p class="coop-ov-sub">${esc(info.code)} — ${esc(info.name)}</p>
+        <p class="coop-ov-line">TEMPS ${esc(fmtTime(this.elapsed))} · ${this.kills} ÉLIMINATION${this.kills > 1 ? 'S' : ''}</p>
+        <p class="coop-ov-note">CE NIVEAU A ÉTÉ COMMENCÉ EN COOP : AUCUN ENREGISTREMENT (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOCAGE, NI CARNET, NI ÉCLAIRS).</p>
+        <div class="coop-ov-btns"><button class="menu-btn primary" data-coop-ov="quit">RETOUR AU MENU</button></div>`;
+      this.coop.paused = true;
+    }
+    ov.innerHTML = `<div class="menu coop-ov">${html}</div>`;
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'COOP');
+    ov.classList.remove('hidden');
+    this.input.releaseLock();
+    const firstBtn = ov.querySelector<HTMLElement>('button');
+    if (firstBtn) firstBtn.focus({ preventScroll: true });
+  }
+
+  private coopHideOverlay(): void {
+    this.coopOverlayKind = '';
+    if (this.coopOverlay) {
+      this.coopOverlay.classList.add('hidden');
+      this.coopOverlay.innerHTML = '';
+    }
+  }
+
+  private coopShowHudDom(): void {
+    if (!this.coopHudEl) return;
+    this.coopHudEl.classList.remove('hidden');
+    this.coopHudTimer = 0;
+    this.coopUpdateHudDom(0.2, true);
+  }
+
+  /** Bandeau COOP en jeu : noms, PV des deux joueurs, à terre, réanimation, ping. */
+  private coopUpdateHudDom(dt: number, force = false): void {
+    const el = this.coopHudEl;
+    if (!el || el.classList.contains('hidden')) return;
+    this.coopHudTimer -= dt;
+    if (!force && this.coopHudTimer > 0) return;
+    this.coopHudTimer = 0.12;
+    const c = this.coop;
+    const isHost = c.role === 'host';
+    if (c.role === 'none') return;
+    const esc = (s: string): string => this.coopEsc(s);
+    const me = c.name || 'PION';
+    const other = c.mateName || (isHost ? 'COÉQUIPIER' : 'HÔTE');
+    const hostName = isHost ? me : other;
+    const guestName = isHost ? other : me;
+    const hostMax = Math.max(1, c.hostMax);
+    const guestMax = Math.max(1, c.guestMax);
+    const pct = (v: number, m: number): number => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
+    let statusLine = '';
+    const rv = Math.min(3, Math.max(0, c.reviveT));
+    if (c.status === 'lost') statusLine = isHost ? 'PARTENAIRE DÉCONNECTÉ' : 'HÔTE DÉCONNECTÉ';
+    else if (c.ended) statusLine = this.coopOverlayKind === 'fail' ? 'ÉQUIPE À TERRE — NIVEAU ÉCHOUÉ' : 'NIVEAU TERMINÉ — HORS CLASSEMENT';
+    else if (rv > 0.05) statusLine = `RÉANIMATION ${rv.toFixed(1).replace('.', ',')} / 3 S — RESTEZ À CÔTÉ`;
+    else if (c.guestDowned) statusLine = isHost ? 'RELEVEZ VOTRE COÉQUIPIER — 3 S À CÔTÉ DE LUI' : 'AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER';
+    else if (c.hostDowned) statusLine = isHost ? 'AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER' : 'RELEVEZ L’HÔTE — 3 S À CÔTÉ DE LUI';
+    else if (isHost ? performance.now() - this.coopMateRecvAt > 5000 : performance.now() - this.coopLastSnapAt > 4000) {
+      statusLine = isHost ? 'COÉQUIPIER INACTIF — EN ATTENTE DE SON SIGNAL…' : 'HÔTE INACTIF — EN ATTENTE DE SON SIGNAL…';
+    }
+    el.innerHTML = `
+      <div class="coop-hud-top">
+        <span class="coop-hud-tag">COOP</span>
+        <span class="coop-hud-ping">${isHost ? 'HÔTE' : 'INVITÉ'} · PING ${c.ping} ms · HORS CLASSEMENT</span>
+      </div>
+      <div class="coop-hud-row${c.hostDowned ? ' down' : ''}">
+        <span class="coop-hud-role host">HÔTE</span><b class="coop-hud-name">${esc(hostName)}</b>
+        <span class="coop-hud-bar"><i style="width:${pct(c.hostHp, hostMax)}%"></i></span>
+        <span class="coop-hud-hp">${Math.round(c.hostHp)} PV${c.hostDowned ? ' · À TERRE' : ''}</span>
+      </div>
+      <div class="coop-hud-row${c.guestDowned ? ' down' : ''}">
+        <span class="coop-hud-role guest">INVITÉ</span><b class="coop-hud-name">${esc(guestName)}</b>
+        <span class="coop-hud-bar"><i style="width:${pct(c.guestHp, guestMax)}%"></i></span>
+        <span class="coop-hud-hp">${Math.round(c.guestHp)} PV${c.guestDowned ? ' · À TERRE' : ''}</span>
+      </div>
+      ${statusLine ? `<div class="coop-hud-status">${statusLine}</div>` : ''}
+    `;
+  }
+
+  /** Hôte : le coéquipier est parti — continuer le niveau en solo, hors classement (aucun enregistrement). */
+  private coopContinueSolo(): void {
+    if (this.coop.role !== 'host' || !this.coop.active) return;
+    this.coopHideOverlay();
+    this.coopLeave();
+    this.enemies.setCoopSoloMode();
+    this.enemies.setPartner(null);
+    this.coopSoloTainted = true;
+    // L'hôte était au sol : on le relève pour la suite en solo, sans texte de mort coop.
+    if (this.player.dead) {
+      this.player.revive(1);
+      this.deathTimer = 0;
+      this.deathRoll = 0;
+    }
+    this.coop.hostDowned = false;
+    this.hud.hideDeath();
+    this.hud.setPaused(false);
+    this.audio.setPaused(false);
+    if (this.state === 'playing') {
+      this.input.requestLock();
+      this.hud.toast('COOP TERMINÉE — CONTINUE EN SOLO (HORS CLASSEMENT, AUCUN ENREGISTREMENT)', 3);
+    }
+  }
+
+  /** Hôte : relance le même niveau en coop depuis l'écran de fin (l'invité reçoit un nouveau départ). */
+  private coopQuickRestart(): void {
+    if (this.coop.role !== 'host' || !this.coopPeer?.isOpen) return;
+    this.coopHideOverlay();
+    this.coop.ended = false;
+    this.coop.paused = false;
+    this.hud.hideEnd();
+    this.hud.hideDeath();
+    this.hud.setPaused(false);
+    this.audio.setPaused(false);
+    this.cancelCinematic();
+    this.input.releaseLock();
+    this.state = 'ready';
+    this.begin(this.coop.level);
   }
 
   private updateCamera(dt: number): void {
@@ -6463,6 +7972,9 @@ export class Game {
     for (const tex of Object.values(this.textures)) tex.dispose();
     this.renderer.dispose();
     this.cinematic = null;
+    this.coopLeave();
+    this.coopOverlay?.remove();
+    this.coopHudEl?.remove();
     this.cineLayer.remove();
     this.readyLayer.remove();
     this.museumLayer.remove();

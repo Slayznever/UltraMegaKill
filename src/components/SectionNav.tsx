@@ -20,6 +20,7 @@ const sections = [
   { id: 'jauge-style', label: 'STYLE JEU', num: '16' },
   { id: 'sanctuaire', label: 'SANCTUAIRE', num: '17' },
   { id: 'miroir', label: 'MIROIR', num: '18' },
+  { id: 'coop', label: 'COOP', num: '19' },
 ];
 
 export function SectionNav() {

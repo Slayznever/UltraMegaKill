@@ -51,6 +51,8 @@ export class Player {
   dashing = false;
   slamming = false;
   dead = false;
+  /** COOP invité : les PV et la mort sont décidés par l'hôte ; les dégâts locaux sont ignorés. */
+  remote = false;
   invulnerable = 0;
   deadTime = 0;
   jumpsUsed = 0;
@@ -249,7 +251,7 @@ export class Player {
   }
 
   takeDamage(amount: number, from: THREE.Vector3 | null): void {
-    if (this.dead || amount <= 0) return;
+    if (this.dead || amount <= 0 || this.remote) return;
     if (this.isInvulnerable()) {
       if (this.dashing) {
         // Le dash traverse les projectiles : petit feedback de récompense.
@@ -292,6 +294,16 @@ export class Player {
 
   respawn(pos: THREE.Vector3, yaw = 0): void {
     this.reset(pos, yaw);
+  }
+
+  /** COOP : relève le joueur sur place (réanimation par le coéquipier, sans retour au checkpoint). */
+  revive(frac = 0.6): void {
+    this.dead = false;
+    this.deadTime = 0;
+    this.vel.set(0, 0, 0);
+    this.health = Math.max(1, Math.round(this.maxHealth * frac));
+    this.invulnerable = 1.6;
+    this.damageFlash = 0;
   }
 
   private updateLook(dt: number): void {

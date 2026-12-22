@@ -8631,3 +8631,11 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
 .gro-card__chapters span { border: 1px solid rgba(160, 172, 184, 0.3); padding: 0.1rem 0.35rem; color: #c8d0da; }
 @media (max-width: 480px) { .gro-card__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .gro-card { break-inside: avoid; } }
+
+/* ---------- VAGUE 25 : COOP (section 19) ---------- */
+.gcp-kv { display: grid; gap: 6px; margin: 10px 0 0; }
+.gcp-kv > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; padding: 7px 9px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); }
+.gcp-kv dt { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; color: var(--gold); }
+.gcp-kv dd { margin: 0; font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; color: var(--bone); overflow-wrap: anywhere; }
+.gcp-section .gsn-upgrade header { flex-wrap: wrap; gap: 6px; }
+@media print { .gcp-kv > div { break-inside: avoid; } .gcp-kv dt, .gcp-kv dd { color: #111 !important; } }

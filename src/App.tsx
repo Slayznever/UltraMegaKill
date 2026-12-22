@@ -21,6 +21,7 @@ import { GameArenaReference } from './components/GameArenaReference';
 import { GameStyleSection } from './components/GameStyleSection';
 import { GameSanctuary } from './components/GameSanctuary';
 import { GameMirrorSection } from './components/GameMirrorSection';
+import { GameCoopSection } from './components/GameCoopSection';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
@@ -161,6 +162,7 @@ export default function App() {
               <GameStyleSection />
               <GameSanctuary />
               <GameMirrorSection />
+              <GameCoopSection />
             </main>
           </div>
           <Footer />
