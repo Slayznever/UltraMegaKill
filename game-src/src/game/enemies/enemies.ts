@@ -317,6 +317,8 @@ const MAX_PER_TYPE = {
   tisseur: 3,
   bombardier: 4,
   lameur: 5,
+  mineur: 6,
+  bobine: 4,
   target: 6,
   boss: 1,
 } as Record<EnemyType, number>;
@@ -867,6 +869,11 @@ export class EnemyManager {
   /** COOP hôte : coéquipier vulnérable (projectiles, laser, contact). */
   private partner: { alive: () => boolean; pos: THREE.Vector3; onDamage: (amount: number, fromPos: THREE.Vector3) => void } | null = null;
   private partnerContactCd = 0;
+  /** Mines du Mineur (v1.21) : posées au sol, s'arment puis explosent au contact (joueur, coéquipier, ennemis). */
+  private mines: { active: boolean; x: number; y: number; z: number; arm: number; ttl: number; mesh: THREE.Mesh }[] = [];
+  private mineGeo: THREE.SphereGeometry | null = null;
+  private mineMatOff: THREE.MeshLambertMaterial | null = null;
+  private mineMatOn: THREE.MeshBasicMaterial | null = null;
   private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
   private remoteProjTargets: { x: number; y: number; z: number; active: boolean }[] = [];
 
@@ -1568,6 +1575,7 @@ export class EnemyManager {
     }
     this.updateProjectiles(dt);
     this.updateLaser(dt);
+    this.updateMines(dt);
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
     }
@@ -1731,6 +1739,12 @@ export class EnemyManager {
         break;
       case 'lameur':
         this.aiLameur(enemy, dt, dist);
+        break;
+      case 'mineur':
+        this.aiMineur(enemy, dt, dist);
+        break;
+      case 'bobine':
+        this.aiBobine(enemy, dt, dist);
         break;
       case 'target':
         this.aiTarget(enemy, dt);
@@ -2759,6 +2773,251 @@ export class EnemyManager {
     this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.0), new THREE.Vector3(0, 1, 0), 12, 0xb48aff);
     this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.7 });
     return true;
+  }
+
+  // Mineur (v1.21) : poseur de mines. Il approche, s'arrête pour lâcher une mine de cuivre au sol
+  // (elle s'arme en 0,85 s puis explose au contact ou au bout de 18 s), puis se replie.
+  private aiMineur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.4;
+      enemy.parryWindow = false;
+      enemy.bobY = Math.sin(enemy.stateTime * 24) * 0.05;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.bobY = 0;
+        enemy.attackCd = rand(2.6, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.25) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 7.5) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 4.2) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      // À portée de pose : il tourne autour du joueur.
+      dx = -uz * enemy.orbitDir * 0.7;
+      dz = ux * enemy.orbitDir * 0.7;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.7, dz + sep.z * 0.7, CFG.mineur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 8) * 0.025;
+    if (enemy.attackCd <= 0 && dist < 13) {
+      // Pose la mine juste devant lui, entre lui et le joueur, si le sol est libre.
+      const mx = enemy.pos.x + ux * 0.9;
+      const mz = enemy.pos.z + uz * 0.9;
+      const my = this.world.groundAt(mx, enemy.pos.y + 0.5, mz);
+      if (Math.abs(my - enemy.pos.y) < 1.2 && !this.world.pointSolid(mx, my + 0.3, mz, 0.25)) {
+        this.dropMine(mx, my, mz);
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        this.audio.play('click', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 0.6 });
+      } else {
+        enemy.attackCd = 0.5;
+      }
+    }
+  }
+
+  // BOBINE (v1.21) : télégraphie puis accroche un arc électrique continu sur le joueur. L'arc brûle
+  // par à-coups de 5 dégâts toutes les 0,3 s tant que la ligne de vue tient et que la portée (16 m)
+  // est respectée ; un pilier ou un dash suffit à s'en sortir.
+  private aiBobine(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 6);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      enemy.telegraph = 0.55;
+      enemy.bobY = Math.sin(enemy.stateTime * 30) * 0.04;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (this.canSee(enemy)) this.drawArcBeam(enemy, 0.07, 0.35);
+      if (enemy.stateTime > 0.65) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        this.audio.play('charge', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.6 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      // Arc accroché : rompu si le joueur sort de portée ou passe derrière un mur.
+      if (dist > 16.5 || !this.canSee(enemy)) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.6, 2.4);
+        this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.8 });
+        this.moveGround(enemy, 0, 0, 0, dt);
+        return;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 12) * 0.03;
+      this.drawArcBeam(enemy, 0.16, 0.9);
+      if (enemy.stateTime >= 0.3) {
+        enemy.stateTime = 0;
+        this.audio.play('beam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: rand(1.3, 1.6) });
+        this.fx.sparks(this.player.pos.clone().setY(this.player.pos.y + 1.1), new THREE.Vector3(0, 1, 0), 6, 0x5af0e0);
+        this.damagePlayer(5, enemy);
+        const p = this.partner;
+        if (p && p.alive() && Math.hypot(p.pos.x - this.player.pos.x, p.pos.z - this.player.pos.z) < 2.6) {
+          p.onDamage(5 * this.dmgMul(), enemy.pos.clone());
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.bobine.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 4) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 16 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.4 });
+    }
+  }
+
+  // Trait d'arc électrique entre la Bobine et le joueur (turquoise + cœur clair).
+  private drawArcBeam(enemy: Enemy, width: number, life: number): void {
+    const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.35, enemy.pos.z);
+    const to = new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.1, this.player.pos.z);
+    this.fx.tracer(from, to, 0x5af0e0, life, width);
+    this.fx.tracer(from, to, 0xd8fff8, life * 0.5, width * 0.5);
+  }
+
+  // Mine du Mineur : petite sphère de cuivre posée au sol (pool de 12, matériau partagé).
+  private dropMine(x: number, y: number, z: number): void {
+    if (!this.mineGeo) {
+      this.mineGeo = new THREE.SphereGeometry(0.24, 8, 6);
+      this.mineMatOff = new THREE.MeshLambertMaterial({ color: 0x6a4a30 });
+      this.mineMatOn = new THREE.MeshBasicMaterial({ color: 0xffb050 });
+    }
+    let mine = this.mines.find((m) => !m.active);
+    if (!mine) {
+      if (this.mines.length >= 12) return;
+      const mesh = new THREE.Mesh(this.mineGeo, this.mineMatOff!);
+      mesh.visible = false;
+      this.scene.add(mesh);
+      mine = { active: false, x: 0, y: 0, z: 0, arm: 0, ttl: 0, mesh };
+      this.mines.push(mine);
+    }
+    mine.active = true;
+    mine.x = x;
+    mine.y = y;
+    mine.z = z;
+    mine.arm = 0.85;
+    mine.ttl = 18;
+    mine.mesh.material = this.mineMatOff!;
+    mine.mesh.position.set(x, y + 0.24, z);
+    mine.mesh.scale.setScalar(0.7);
+    mine.mesh.visible = true;
+  }
+
+  private clearMines(): void {
+    for (const mine of this.mines) {
+      mine.active = false;
+      mine.mesh.visible = false;
+    }
+  }
+
+  // Mines actives : armement (0,85 s), pulsation, déclenchement au contact du joueur ou du coéquipier.
+  private updateMines(dt: number): void {
+    if (this.netGuest) return;
+    for (const mine of this.mines) {
+      if (!mine.active) continue;
+      if (mine.arm > 0) {
+        mine.arm -= dt;
+        mine.mesh.scale.setScalar(0.7 + (1 - Math.max(0, mine.arm) / 0.85) * 0.3);
+        if (mine.arm <= 0) {
+          mine.mesh.material = this.mineMatOn!;
+          this.fx.ring(new THREE.Vector3(mine.x, mine.y + 0.15, mine.z), 1.2);
+        }
+        continue;
+      }
+      mine.ttl -= dt;
+      mine.mesh.scale.setScalar(1 + Math.sin(this.growlTimer * 9 + mine.x) * 0.08);
+      const pd = Math.hypot(this.player.pos.x - mine.x, this.player.pos.z - mine.z);
+      const nearPlayer = pd < 1.55 && Math.abs(this.player.pos.y - mine.y) < 2.2;
+      const p = this.partner;
+      const nearMate =
+        p !== null && p.alive() && Math.hypot(p.pos.x - mine.x, p.pos.z - mine.z) < 1.7 && Math.abs(p.pos.y - mine.y) < 2.2;
+      if (nearPlayer || nearMate || mine.ttl <= 0) this.mineBoom(mine);
+    }
+  }
+
+  // Explosion d'une mine : dégâts de zone au joueur, au coéquipier et aux ennemis proches (alliés compris).
+  private mineBoom(mine: { active: boolean; x: number; y: number; z: number; arm: number; ttl: number; mesh: THREE.Mesh }): void {
+    mine.active = false;
+    mine.mesh.visible = false;
+    const pos = new THREE.Vector3(mine.x, mine.y + 0.5, mine.z);
+    this.fx.explosion(pos, 2.6);
+    this.fx.ring(new THREE.Vector3(mine.x, mine.y + 0.15, mine.z), 3.2);
+    this.fx.flash(pos, 3.4);
+    this.audio.play('explosion', { volume: 0.75, pan: this.panFor(pos) });
+    const pd = Math.hypot(this.player.pos.x - mine.x, this.player.pos.z - mine.z);
+    if (pd < 2.4) this.player.addShake(0.3 * clamp(1 - pd / 8, 0, 1));
+    this.damageAreaPlayer(pos, 2.6, 18);
+    const p = this.partner;
+    if (p && p.alive()) {
+      const md = Math.hypot(p.pos.x - mine.x, p.pos.z - mine.z);
+      if (md <= 2.8) p.onDamage(18 * this.dmgMul() * clamp(1 - md / 3.6, 0.25, 1), pos.clone());
+    }
+    for (const other of this.list) {
+      if (!other.alive || other.boss) continue;
+      const dd = Math.hypot(other.pos.x - mine.x, other.pos.z - mine.z);
+      if (dd > 2.9 + other.radius) continue;
+      const dir = new THREE.Vector3(other.pos.x - mine.x, 0.4, other.pos.z - mine.z).normalize();
+      other.takeDamage(26, { point: other.pos.clone().setY(other.pos.y + other.height * 0.5), dir, headshot: false, source: 'explosion' });
+      other.applyKnockback(dir, 7);
+    }
   }
 
   private summonedAlive(enemy: Enemy): number {
@@ -4197,6 +4456,7 @@ export class EnemyManager {
     this.remoteTargets.clear();
     this.partnerContactCd = 0;
     this.clearProjectiles();
+    this.clearMines();
     this.disposeBoss();
     if (this.laser) {
       this.scene.remove(this.laser.mesh);

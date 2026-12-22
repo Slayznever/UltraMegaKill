@@ -28,7 +28,7 @@ export function GameCoopSection() {
             <span className="is-blood">EN PAIR-À-PAIR DIRECT.</span>
           </>
         }
-        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir entre la campagne classique (${COOP_STATS.levels} niveaux), la Survie à vagues sans fin et le Boss Rush. Voici comment se connecter, les trois modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
+        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir parmi ${COOP_STATS.modes} modes : campagne classique (${COOP_STATS.levels} niveaux), Survie à vagues sans fin, Boss Rush, Faille, Défi du jour et Arène personnalisée. Si l'hôte part en cours de partie, le coéquipier voit l'écran HÔTE PARTI avec le score courant. Voici comment se connecter, les six modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
         tag="FAIT"
       />
 
@@ -89,8 +89,8 @@ export function GameCoopSection() {
 
       <div className="gsn-shards" id="coop-modes">
         <div className="gsn-shards__head">
-          <p className="kicker">TROIS MODES COOP · MÊMES RÈGLES</p>
-          <h3 className="subhead">CAMPAGNE CLASSIQUE, SURVIE À VAGUES ET BOSS RUSH</h3>
+          <p className="kicker">SIX MODES COOP · MÊMES RÈGLES</p>
+          <h3 className="subhead">CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR ET ARÈNE</h3>
         </div>
         <div className="gsn-table-wrap">
           <table className="gsn-table" id="coop-modes-table">
@@ -237,7 +237,9 @@ export function GameCoopSection() {
               <p className="gsn-note">{COOP_TRANSPORT.failureMessage}</p>
               <p className="gsn-formula">
                 Sans relais TURN ni migration d’hôte, la session s’arrête et le menu revient à HORS LIGNE ; il suffit de
-                recréer une session pour obtenir un nouveau code.
+                recréer une session pour obtenir un nouveau code. Si l’hôte décroche en cours de partie, le coéquipier voit
+                l’écran HÔTE PARTI (mode, graine ou code, score courant, éliminations, temps) et le bouton RETOUR AU MENU —
+                RELANCER UNE SESSION ; aucune reprise d’hôte n’est tentée.
               </p>
             </div>
           </div>

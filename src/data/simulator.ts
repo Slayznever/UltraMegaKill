@@ -43,7 +43,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
   { label: 'NOUVEAUX TYPES v1.16–v1.18', value: String(ENEMY_ROSTER_STATS.newcomers) },
-  { label: 'DISPOSITIONS DE SALLE', value: '4' },
+  { label: 'DISPOSITIONS DE SALLE', value: '10' },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE' },
 ];
@@ -69,6 +69,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'v1.21 : COOP À 6 MODES, HÔTE PARTI, SALLES ET DÉCORS DES CHAPITRES 1 À 5, MINEUR ET BOBINE',
+    detail:
+      "Le module de jeu passe en v1.21.0. La COOP couvre six modes : CAMPAGNE, SURVIE À VAGUES, BOSS RUSH, FAILLE (l’hôte impose la graine et le code court — mêmes 3 secteurs, mêmes ennemis et même boss pour les deux), DÉFI DU JOUR (mêmes 5 boss et même modificateur imposés par l’hôte) et ARÈNE PERSONNALISÉE (même code d’arène, mêmes boss dans le même ordre et mêmes modificateurs, appliqués à la simulation de l’hôte). Hôte autoritaire, ennemis et boss ×1,5 PV, réanimation 3 s, bandeau et overlays de fin avec le mode et la graine ou le code ; rien ne s’enregistre en coop (classements, musée, chronos, médaille et meilleur code d’arène restent solo). Bascule d’hôte : sans relais TURN ni état partagé, pas de reprise de session — si l’hôte décroche en cours de partie, le coéquipier voit HÔTE PARTI avec le mode, la graine ou le code, le score courant, les éliminations et le temps, et un bouton pour revenir au menu relancer une session ; côté hôte, PARTENAIRE DÉCONNECTÉ propose de continuer en solo hors classement. Côté 3D, les chapitres 1 à 5 reçoivent chacun une nouvelle disposition de salle (CHICANE DES CÂBLES en 1-03, SALLE DES COFFRES en 2-10, LIGNE DES FORGES en 3-09, ÎLOTS SÉPARÉS en 4-07, COLONNADE CENTRALE en 5-10) et un habillage propre à leur ambiance avec buses de vapeur, lampes à arc et rouages ; le mode BAS masque le décor lourd et garde les lampes, le chapitre 6 ne change pas. Deux nouvelles espèces portent le bestiaire à 19 : le MINEUR (Coffre, 2-08 ; Survie vague 5) sème des mines de cuivre au sol qui s’arment puis explosent au contact du joueur, du coéquipier ou des ennemis proches, et la BOBINE (Machine-Monde, 6-07 ; Survie vague 9) télégraphie puis accroche un arc électrique continu tant que le joueur reste à portée et en ligne de vue. Le guide et le journal suivent (coop 6 modes, hôte parti, nouvelles salles, 19 espèces).",
+  },
   {
     state: 'FAIT',
     name: 'v1.20 : LE CHAPITRE 6 PARTOUT, CARNET À 35 OBJECTIFS, MACHINERIE, VAPEUR ET LAMPES À ARC',
@@ -163,7 +169,7 @@ export const simUpdates: SimUpdate[] = [
     state: 'FAIT',
     name: 'SALLES VARIÉES',
     detail:
-      "Chaque zone générée prend l'une de quatre dispositions — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets ; le chapitre 6 LA MACHINE-MONDE ajoute une cinquième disposition, la MACHINERIE CENTRALE (bâti central et quatre socles de rouage). Le nom de la salle s'affiche sur le carton d'entrée.",
+      "Chaque zone générée prend l'une des dispositions de base — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets ; la v1.20 a ajouté la MACHINERIE CENTRALE pour le chapitre 6 (bâti central et quatre socles de rouage) et la v1.21 une disposition propre à chacun des chapitres 1 à 5 : CHICANE DES CÂBLES (Prélude, 1-03), SALLE DES COFFRES (Coffre, 2-10), LIGNE DES FORGES (Fournaise, 3-09), ÎLOTS SÉPARÉS (Abîme, 4-07) et COLONNADE CENTRALE (Panthéon, 5-10), chacune avec son décor (buses de vapeur, lampes à arc, rouages) adapté à son ambiance. Le nom de la salle s'affiche sur le carton d'entrée.",
   },
   {
     state: 'FAIT',

@@ -27,6 +27,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'JEU V1.21',
+    title: 'Coop à 6 modes, hôte parti, salles et décors des chapitres 1 à 5, Mineur et Bobine',
+    summary:
+      "Le module de jeu passe en v1.21.0. La COOP couvre désormais six modes : CAMPAGNE, SURVIE À VAGUES, BOSS RUSH, FAILLE (l'hôte impose la graine et le code court, mêmes secteurs et même boss pour les deux), DÉFI DU JOUR (mêmes 5 boss et même modificateur imposés par l'hôte) et ARÈNE PERSONNALISÉE (même code d'arène, mêmes boss et mêmes modificateurs) ; hôte autoritaire, ennemis et boss ×1,5 PV, réanimation 3 s, bandeau et overlays de fin avec mode, graine ou code, et toujours aucun enregistrement (classements, musée, chronos et meilleur code d'arène restent solo). Bascule d'hôte : sans relais TURN ni état partagé, la partie se termine proprement des deux côtés sur « HÔTE PARTI » avec le score courant et le retour au menu pour relancer une session. Les chapitres 1 à 5 reçoivent chacun une nouvelle disposition de salle (CHICANE DES CÂBLES en 1-03, SALLE DES COFFRES en 2-10, LIGNE DES FORGES en 3-09, ÎLOTS SÉPARÉS en 4-07, COLONNADE CENTRALE en 5-10) et un habillage propre à leur ambiance avec buses de vapeur, lampes à arc et rouages ; le mode BAS masque le décor lourd. Deux nouvelles espèces rejoignent le bestiaire (19 espèces) : le MINEUR (dès le Coffre, 2-08) qui sème des mines de cuivre au sol qui explosent au contact du joueur, du coéquipier ou des ennemis, et la BOBINE (Machine-Monde, 6-07) qui accroche un arc électrique continu tant que le joueur reste dans sa ligne de vue. Le guide et le journal suivent (coop 6 modes, hôte parti, nouvelles salles, 19 espèces, recherche et journal).",
+    subjects: [
+      'Complete the v1.21 coop and decor wave',
+      'Publish the v1.21 wave to GitHub Pages',
+    ],
+  },
+  {
     tag: 'JEU V1.20',
     title: 'Machine-Monde partout : NG+, Boss Rush, arène, défi du jour, chronos, carnet à 35 objectifs, machinerie, vapeur et lampes à arc',
     summary:

@@ -1,7 +1,7 @@
 // Roster des espèces du module de jeu : module pur (sans three.js) partagé par le jeu
 // (stats, IA, fiche d'espèce, musée) et par le guide du site (roster, bestiaire du module).
-// Les 10 espèces historiques + 5 nouvelles espèces de la v1.16 + 2 nouvelles espèces de la v1.18,
-// chacune avec un rôle distinct.
+// Les 10 espèces historiques + 5 nouvelles espèces de la v1.16 + 2 nouvelles espèces de la v1.18
+// + 2 nouvelles espèces de la v1.21 (MINEUR et BOBINE), chacune avec un rôle distinct.
 
 export type EnemyType =
   | 'filth'
@@ -21,6 +21,8 @@ export type EnemyType =
   | 'tisseur'
   | 'bombardier'
   | 'lameur'
+  | 'mineur'
+  | 'bobine'
   | 'target'
   | 'boss';
 
@@ -59,7 +61,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -294,6 +296,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x7a5aa8, corpseColor: 0x38284e, heal: 18, points: 380, ranged: 0,
     newcomer: true, wave: 'v1.18',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.21)
+  {
+    type: 'mineur',
+    name: 'MINEUR',
+    role: 'Poseur de mines',
+    tag: 'MINEUR — IL SÈME DES MINES DE CUIVRE AU SOL',
+    behavior: 'Marche vers toi, s’arrête pour poser une mine de cuivre au sol (elle s’arme après un court délai, puis explose quand tu t’en approches) et se replie. Ses mines blessent aussi les autres ennemis.',
+    counter: 'Tire dessus à distance ou dash avant qu’une mine ne s’arme ; une mine qui explose nettoie aussi ses alliés.',
+    survivalWave: 5,
+    fromChapter: 1,
+    since: '2-08',
+    hp: 16, speed: 4.4, radius: 0.52, height: 1.9, headY: 1.62, headR: 0.3,
+    color: 0xb07a4a, corpseColor: 0x5a3a20, heal: 14, points: 340, ranged: 0,
+    newcomer: true, wave: 'v1.21',
+  },
+  {
+    type: 'bobine',
+    name: 'BOBINE',
+    role: 'Arc électrique continu',
+    tag: 'BOBINE — NE RESTE PAS DANS SON ARC',
+    behavior: 'Télégraphie puis accroche un arc électrique continu sur le joueur : tant que la ligne de vue tient et que tu restes à portée, l’arc te brûle par à-coups. Brise la ligne de vue, éloigne-toi ou abats-la.',
+    counter: 'Cache-toi derrière un pilier ou sors de sa portée (16 m) pour rompre l’arc ; un dash traverse ses décharges.',
+    survivalWave: 9,
+    fromChapter: 5,
+    since: '6-07',
+    hp: 24, speed: 3.6, radius: 0.58, height: 2.05, headY: 1.8, headR: 0.34,
+    color: 0x3ab8b0, corpseColor: 0x1c4644, heal: 20, points: 430, ranged: 16,
+    newcomer: true, wave: 'v1.21',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -304,11 +335,14 @@ export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = 
   {} as Record<RegularEnemyType, EnemyRosterEntry>,
 );
 
-/** Les 7 espèces ajoutées par les vagues v1.16 et v1.18 (marquées `newcomer`). */
+/** Les 9 espèces ajoutées par les vagues v1.16, v1.18 et v1.21 (marquées `newcomer`). */
 export const NEW_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.newcomer).map((e) => e.type);
 
 /** Les 2 espèces ajoutées par la vague v1.18. */
 export const V118_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').map((e) => e.type);
+
+/** Les 2 espèces ajoutées par la vague v1.21 (MINEUR et BOBINE). */
+export const V121_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.21').map((e) => e.type);
 
 /** Libellés courts des chapitres pour le roster (0..5) : les six chapitres, Machine-Monde comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE'] as const;
@@ -328,4 +362,5 @@ export const ENEMY_ROSTER_STATS = {
   classic: ENEMY_ROSTER.filter((e) => !e.newcomer).length,
   newcomers: ENEMY_ROSTER.filter((e) => e.newcomer).length,
   v118: ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').length,
+  v121: ENEMY_ROSTER.filter((e) => e.wave === 'v1.21').length,
 };

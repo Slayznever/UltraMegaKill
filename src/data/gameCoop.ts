@@ -1,7 +1,7 @@
-// Données de la COOP v1.17 / v1.18, vérifiées dans le module de jeu :
+// Données de la COOP v1.17 / v1.18 / v1.21, vérifiées dans le module de jeu :
 // game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
-// net/avatar.ts (avatar voxel), game.ts (session hôte / invité, modes campagne / Survie / Boss Rush,
-// réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
+// net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
+// Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
 // Le guide ne recopie que des faits mesurés sur ces sources.
 
 import { GAME_VERSION } from '../../game-src/src/game/version';
@@ -12,7 +12,8 @@ export const COOP_KEY = 'bloodisfuel.coop.v1';
 export const COOP_STATS = {
   players: 2,
   levels: 60,
-  modes: 3,
+  modes: 6,
+  hostLeave: 'HÔTE PARTI',
   hpMul: 1.5,
   reviveSeconds: 3,
   reviveRadius: 2.4,
@@ -56,7 +57,7 @@ export const COOP_STATUS_LABELS: { id: string; label: string; when: string }[] =
   { id: 'offline', label: 'HORS LIGNE', when: 'aucune session ; les boutons CRÉER UNE SESSION — HÔTE et REJOINDRE — INVITÉ sont disponibles.' },
   { id: 'waiting', label: 'EN ATTENTE', when: 'l’hôte a créé la session : le code UMK1O… est prêt à copier, puis le code de réponse UMK1A… de l’invité se colle et se valide.' },
   { id: 'connecting', label: 'CONNEXION…', when: 'les deux codes sont échangés, les navigateurs cherchent une route directe (STUN public).' },
-  { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors le mode coop (CAMPAGNE, SURVIE À VAGUES ou BOSS RUSH) et lance la manche.' },
+  { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors l’un des 6 modes coop (CAMPAGNE, SURVIE À VAGUES, BOSS RUSH, FAILLE, DÉFI DU JOUR ou ARÈNE PERSONNALISÉE) et lance la manche.' },
   { id: 'failed', label: 'ÉCHEC', when: 'aucune route directe trouvée dans le délai (22 s, ou 6 s avec ?test=1&coopfail=1) : message clair, retour HORS LIGNE.' },
   { id: 'lost', label: 'PARTENAIRE DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 30 s : la session s’arrête, en pleine manche comme au menu.' },
 ];
@@ -80,6 +81,24 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
     rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 7 des 60, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
     ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — boss vaincus, palier atteint, score à deux et éliminations. Aucune médaille, aucun record, aucun classement.',
   },
+  {
+    id: 'rift',
+    name: 'FAILLE',
+    rule: 'L’hôte choisit FAILLE, saisit un code court de 6 caractères (ex. K7M2QX ; vide = nouvelle graine) et un palier I, II ou III, puis lance. L’hôte impose la graine et le code court : l’invité joue exactement la même Faille (mêmes 3 secteurs, mêmes ennemis tirés par la graine, même boss). Une vie, sans mutateurs, ennemis ×1,5 PV.',
+    ending: 'Boss de la graine vaincu : overlay RUN TERMINÉ (FAILLE #code, palier, secteurs, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun record de graine, aucune faille enregistrée, aucun éclat.',
+  },
+  {
+    id: 'daily',
+    name: 'DÉFI DU JOUR',
+    rule: 'L’hôte clique sur LANCER LE DÉFI DU JOUR — COOP. Le tirage du jour est imposé aux deux joueurs : mêmes 5 boss parmi les 60 et même modificateur (vitesse, PV, etc.) que le défi solo du jour, PV des boss ×1,5 à deux.',
+    ending: '5e boss vaincu : overlay RUN TERMINÉ (DÉFI DU JOUR N°…, modificateur, boss vaincus, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun meilleur du jour, aucune série, aucune médaille, aucun éclat.',
+  },
+  {
+    id: 'arena',
+    name: 'ARÈNE PERSONNALISÉE',
+    rule: 'L’hôte choisit ARÈNE PERSONNALISÉE, colle un code d’arène (ex. code à 14 caractères) ou laisse vide pour utiliser son arène en cours de préparation dans le générateur, puis lance. Le code d’arène impose aux deux joueurs les mêmes 1 à 5 boss dans le même ordre et les mêmes modificateurs ; les mutateurs s’appliquent à la simulation de l’hôte.',
+    ending: 'Dernier boss vaincu : overlay RUN TERMINÉ (ARÈNE #code, boss vaincus, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun record d’arène, aucun meilleur code d’arène, aucun éclat.',
+  },
 ];
 
 export const COOP_STEPS: { n: string; title: string; text: string }[] = [
@@ -101,18 +120,22 @@ export const COOP_STEPS: { n: string; title: string; text: string }[] = [
   {
     n: '04',
     title: 'CHOISIR UN MODE ET LANCER',
-    text: 'L’hôte choisit le mode dans le panneau COOP : CAMPAGNE — 60 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES ou BOSS RUSH (bouton ▶ LANCER). L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
+    text: 'L’hôte choisit parmi les 6 modes dans le panneau COOP : CAMPAGNE — 60 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES, BOSS RUSH, FAILLE (code court + palier), DÉFI DU JOUR ou ARÈNE PERSONNALISÉE (code d’arène), puis bouton ▶ LANCER. L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
   },
 ];
 
 export const COOP_RULES: { title: string; text: string }[] = [
   {
     title: 'HÔTE SEUL FAIT AUTORITÉ',
-    text: 'L’hôte calcule les ennemis, le boss, les vagues, les énigmes, les portes, le portail et les PV de l’invité. L’invité se déplace et tire localement, puis envoie ses dégâts ; l’hôte applique les vrais dégâts et renvoie l’état (vague, palier, boss, score). Pas de migration d’hôte.',
+    text: 'L’hôte calcule les ennemis, le boss, les vagues, les énigmes, les portes, le portail, les PV de l’invité, la graine de la Faille, le modificateur du Défi du jour et l’ordre des boss de l’Arène. L’invité se déplace et tire localement, puis envoie ses dégâts ; l’hôte applique les vrais dégâts et renvoie l’état (mode, graine ou code, secteur, vague, palier, boss, score). L’hôte impose la graine/code et les modificateurs aux deux joueurs. Pas de migration d’hôte.',
   },
   {
-    title: 'TROIS MODES : CAMPAGNE, SURVIE, BOSS RUSH',
-    text: 'Le menu COOP laisse choisir entre les 60 niveaux de la campagne classique, la Survie à vagues sans fin et le Boss Rush. Les trois partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, rien d’enregistré.',
+    title: 'SIX MODES : CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR, ARÈNE',
+    text: 'Le menu COOP laisse choisir parmi 6 modes : les 60 niveaux de la campagne classique, la Survie à vagues sans fin, le Boss Rush, la FAILLE (même graine et même code court imposés par l’hôte), le DÉFI DU JOUR (mêmes 5 boss et même modificateur du jour) et l’ARÈNE PERSONNALISÉE (même code d’arène, mêmes boss et mêmes modificateurs). Les six partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, bandeau et overlays de fin avec le mode et la graine ou le code, rien d’enregistré.',
+  },
+  {
+    title: 'HÔTE PARTI : FIN DE PARTIE PROPRE, SANS BASCULE',
+    text: 'Choix retenu : pas de reprise d’hôte côté coéquipier (WebRTC direct sans relais TURN ni état partagé ne permet pas de faire survivre la session à la fermeture de l’hôte). Si l’hôte décroche en cours de partie (onglet fermé, réseau coupé, silence de 30 s), le coéquipier ne reste pas bloqué : l’écran affiche HÔTE PARTI avec le mode, la graine ou le code, le score courant, les éliminations et le temps, puis le bouton RETOUR AU MENU — RELANCER UNE SESSION. Côté hôte, si c’est le coéquipier qui part, l’écran PARTENAIRE DÉCONNECTÉ affiche le même bilan et propose CONTINUER EN SOLO (hors classement) ou QUITTER LA COOP.',
   },
   {
     title: 'ENNEMIS ET BOSS ×1,5 PV',
@@ -124,19 +147,19 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'LES DEUX AU SOL = FIN DU RUN',
-    text: 'Si les deux joueurs sont au sol en même temps, la manche s’arrête : ÉQUIPE À TERRE sur les deux écrans. En campagne, l’hôte peut relancer le niveau ; en Survie et en Boss Rush, l’overlay affiche la vague terminée ou les boss vaincus, le palier atteint, le score à deux et les éliminations, puis l’hôte relance le mode. La déconnexion en pleine manche affiche le même bilan.',
+    text: 'Si les deux joueurs sont au sol en même temps, la manche s’arrête : ÉQUIPE À TERRE sur les deux écrans. En campagne, l’hôte peut relancer le niveau ; dans les cinq autres modes, l’overlay affiche le mode, la graine ou le code, la progression (vagues, boss vaincus, secteurs), le score à deux et les éliminations, puis l’hôte relance le mode. Le départ de l’hôte affiche HÔTE PARTI avec le même bilan (voir la règle HÔTE PARTI).',
   },
   {
     title: 'RELANCER OU CHANGER DE MODE SANS QUITTER LA SESSION',
-    text: 'L’overlay de fin propose à l’hôte deux boutons en plus de QUITTER LA COOP : relancer la même manche (▶ REJOUER CE NIVEAU — COOP, ↻ RECOMMENCER LE NIVEAU — COOP, ↻ RELANCER LA SURVIE — COOP ou ↻ RELANCER LE BOSS RUSH — COOP) ou revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE. Le retour au menu garde la session ouverte et prévient l’invité : l’hôte choisit un autre mode ou un autre niveau sans refaire les codes. L’invité ne voit que QUITTER LA COOP.',
+    text: 'L’overlay de fin propose à l’hôte deux boutons en plus de QUITTER LA COOP : relancer la même manche (▶ REJOUER CE NIVEAU — COOP, ↻ RECOMMENCER LE NIVEAU — COOP, ↻ RELANCER LA SURVIE — COOP, ↻ RELANCER LE BOSS RUSH — COOP, ↻ RELANCER LA FAILLE — COOP, ↻ RELANCER LE DÉFI DU JOUR — COOP ou ↻ RELANCER L’ARÈNE — COOP, avec le même code de Faille, le même défi du jour ou le même code d’arène) ou revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE. Le retour au menu garde la session ouverte et prévient l’invité : l’hôte choisit parmi les 6 modes ou un autre niveau sans refaire les codes. L’invité ne voit que QUITTER LA COOP.',
   },
   {
     title: 'RIEN NE S’ENREGISTRE, HORS CLASSEMENT',
-    text: 'Ni score, ni temps, ni musée, ni déblocage de niveau, ni carnet, ni éclats, ni classement de Survie, ni record ni médaille de Boss Rush : la coop est marquée HORS CLASSEMENT et les sauvegardes personnelles restent celles du solo. Si l’hôte continue seul après le départ de l’invité, la manche reste hors classement (écran dédié, aucun enregistrement).',
+    text: 'Ni score, ni temps, ni musée, ni déblocage de niveau, ni carnet, ni éclats, ni classement de Survie, ni record ni médaille de Boss Rush, ni record de graine de FAILLE, ni meilleur du jour et série du DÉFI DU JOUR, ni record ni meilleur code d’arène : la coop est marquée HORS CLASSEMENT et les sauvegardes personnelles restent celles du solo — les chronos et le meilleur code d’arène restent solo. Si l’hôte continue seul après le départ de l’invité, la manche reste hors classement (écran dédié, aucun enregistrement).',
   },
   {
     title: 'LE RESTE RESTE SOLO',
-    text: 'Défi du jour, FAILLE, arène personnalisée, épreuve, Nouveau Jeu + et mutateurs restent solo, et la coop ne les applique pas (ni NG+, ni mutateurs, ni épreuve en mode COOP). La pause est désactivée pendant une manche coop.',
+    text: 'Épreuve, Nouveau Jeu +, chronos, musée, médailles, records et meilleur code d’arène restent solo ; la coop n’applique ni NG+ ni épreuve. En ARÈNE PERSONNALISÉE coop, les mutateurs du code d’arène sont appliqués à la simulation de l’hôte (mêmes règles pour les deux joueurs) ; en DÉFI DU JOUR coop, le modificateur du jour s’applique de la même façon. La pause est désactivée pendant une manche coop.',
   },
 ];
 
@@ -145,7 +168,7 @@ export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte.' },
   { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
-  { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations.' },
+  { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },
   { what: 'JOUEURS (PV)', detail: 'PV de l’hôte et de l’invité, état AU SOL, réanimation, événements de fin de manche (niveau terminé, échec avec vague / palier / score, relance).' },
 ];
 

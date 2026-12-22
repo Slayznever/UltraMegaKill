@@ -235,7 +235,17 @@ export function proceduralParams(level: number): ProceduralParams {
 }
 
 // Disposition de la salle d'une zone procédurale : change le combat, pas seulement la déco.
-export type RoomLayout = 'standard' | 'piliers' | 'couloir' | 'galerie' | 'machinerie';
+export type RoomLayout =
+  | 'standard'
+  | 'piliers'
+  | 'couloir'
+  | 'galerie'
+  | 'machinerie'
+  | 'cables'
+  | 'coffres'
+  | 'forges'
+  | 'ilots'
+  | 'colonnade';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -243,6 +253,11 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   couloir: 'COULOIR CENTRAL',
   galerie: 'GALERIES SURÉLEVÉES',
   machinerie: 'MACHINERIE CENTRALE',
+  cables: 'CHICANE DES CÂBLES',
+  coffres: 'SALLE DES COFFRES',
+  forges: 'LIGNE DES FORGES',
+  ilots: 'ÎLOTS SÉPARÉS',
+  colonnade: 'COLONNADE CENTRALE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -273,12 +288,29 @@ const MACHINE_LAYOUT_BAG: RoomLayout[] = [
   'machinerie',
 ];
 
+// Salle propre à chaque chapitre 1 à 5 (v1.21) : une entrée du sac de base (une salle ouverte)
+// est remplacée par la disposition du chapitre. Les autres salles restent la base du sac.
+const CHAPTER_EXTRA_LAYOUT: Record<number, RoomLayout> = {
+  0: 'cables',
+  1: 'coffres',
+  2: 'forges',
+  3: 'ilots',
+  4: 'colonnade',
+};
+
 export function roomLayoutFor(level: number): RoomLayout {
   const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
   const slot = level % LEVELS_PER_CHAPTER;
   if (slot === 0) return 'standard';
   const rng = mulberry32((chapter + 23) * 7919 + 3);
-  const bag = (chapter === MACHINE_CHAPTER ? MACHINE_LAYOUT_BAG : LAYOUT_BAG).slice();
+  let base = LAYOUT_BAG;
+  if (chapter === MACHINE_CHAPTER) base = MACHINE_LAYOUT_BAG;
+  else if (CHAPTER_EXTRA_LAYOUT[chapter]) {
+    // Même sac de 9 entrées pour tous les chapitres : une salle ouverte devient la salle du chapitre.
+    base = LAYOUT_BAG.slice();
+    base[0] = CHAPTER_EXTRA_LAYOUT[chapter]!;
+  }
+  const bag = base.slice();
   for (let i = bag.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [bag[i], bag[j]] = [bag[j]!, bag[i]!];
@@ -323,6 +355,32 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * (w - 2.3), z: -l * 0.3 - 2.2, sx: 1.5, sy: 0.95, sz: 1.5 });
       blocks.push({ x: x + side * (w - 2.3), z: -l * 0.3 + 2.2, sx: 1.5, sy: 0.95, sz: 1.5 });
+    }
+  } else if (layout === 'cables') {
+    // Chicane des câbles (Prélude) : deux barrières basses décalées que le joueur contourne en S.
+    blocks.push({ x: x - 1.8, z: -l * 0.28, sx: 3.4, sy: 1.0, sz: 0.7 });
+    blocks.push({ x: x + 1.8, z: -l * 0.52, sx: 3.4, sy: 1.0, sz: 0.7 });
+  } else if (layout === 'coffres') {
+    // Salle des coffres (Coffre) : quatre coffres-forts bas (1,4 m) en deux paires, passage central libre.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 3.2, z: -l * 0.26, sx: 1.4, sy: 1.3, sz: 1.4 });
+      blocks.push({ x: x + side * 3.2, z: -l * 0.58, sx: 1.4, sy: 1.3, sz: 1.4 });
+    }
+  } else if (layout === 'forges') {
+    // Ligne des forges (Fournaise) : trois enclumes basses alignées au centre, couloirs latéraux larges.
+    for (const f of [0.25, 0.47, 0.69]) {
+      blocks.push({ x, z: -l * f, sx: 1.7, sy: 1.1, sz: 1.7 });
+    }
+  } else if (layout === 'ilots') {
+    // Îlots séparés (Abîme) : quatre petits îlots bas dispersés, sans axe de passage imposé.
+    blocks.push({ x: x - 3.4, z: -l * 0.36, sx: 1.8, sy: 0.8, sz: 1.8 });
+    blocks.push({ x: x + 2.8, z: -l * 0.3, sx: 1.8, sy: 0.8, sz: 1.8 });
+    blocks.push({ x: x - 1.4, z: -l * 0.6, sx: 1.8, sy: 0.8, sz: 1.8 });
+    blocks.push({ x: x + 3.6, z: -l * 0.64, sx: 1.8, sy: 0.8, sz: 1.8 });
+  } else if (layout === 'colonnade') {
+    // Colonnade centrale (Panthéon) : trois colonnes basses alignées sur l'axe, nefs latérales libres.
+    for (const f of [0.22, 0.42, 0.62]) {
+      blocks.push({ x, z: -l * f, sx: 1.3, sy: 1.55, sz: 1.3 });
     }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
@@ -449,6 +507,7 @@ export interface LevelSpawn {
 // Pools par chapitre et par palier (0..4) : les cinq nouveaux types (v1.16) entrent
 // progressivement — Guêpe et Martyr dès le Prélude, Baliste et Bélier au Coffre, Tisseur à la Fournaise.
 // Les deux espèces v1.18 : Bombardier au Coffre (2-08), Lameur à la Fournaise (3-05).
+// Les deux espèces v1.21 : Mineur au Coffre (2-08), Bobine à la Machine-Monde (6-07).
 const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'filth', 'stray', 'schism'],
@@ -461,8 +520,8 @@ const CHAPTER_POOLS: EnemyType[][][] = [
     ['filth', 'stray', 'schism', 'soldier', 'guepe', 'martyr'],
     ['stray', 'schism', 'streetcleaner', 'drone', 'sentry', 'guepe', 'ballista'],
     ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier', 'bombardier'],
-    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier'],
-    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe'],
+    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier', 'mineur'],
+    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe', 'mineur'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'guepe', 'tisseur'],
@@ -481,9 +540,9 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr'],
     ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bobine'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'bobine'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'bobine'],
   ],
   [
     ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur'],
@@ -2365,6 +2424,52 @@ export class Level {
       this.steamStack(info.index, x - 2.75, 0, -l * 0.45 + 1.35, 0xb86a30, 0x5af0e0);
       this.steamStack(info.index, x + 2.75, 0, -l * 0.45 + 1.35, 0xb86a30, 0x5af0e0);
       this.pulseLamp(info.index, x, 3.8, -l * 0.45, 0x5af0e0, 46, 26, 1.8);
+    }
+    // Salles propres aux chapitres 1 à 5 (v1.21) : mêmes briques que la Machine-Monde (buses de
+    // vapeur, lampes à arc, rouages) avec l'identité de chaque ambiance. Le décor lourd passe par
+    // trackHeavy (masqué en qualité BAS) ; seules les lampes à arc restent allumées.
+    if (layout === 'cables') {
+      // Prélude : vapeur de rouille et lampes orange sur la chicane de câbles.
+      this.steamStack(info.index, x - 4.1, 0, -l * 0.28, 0xa85830, 0xff8a5a);
+      this.steamStack(info.index, x + 4.1, 0, -l * 0.52, 0xa85830, 0xff8a5a);
+      this.pulseLamp(info.index, x, 3.4, -l * 0.4, 0xff5a3a, 42, 24, 1.5);
+      this.gearWheel(x - 1.0, 0.55, -l * 0.28 + 0.38, 0.42, 0xd88040, 'z', 1.2);
+      this.gearWheel(x + 1.0, 0.55, -l * 0.52 - 0.38, 0.42, 0xd88040, 'z', -1.2);
+    } else if (layout === 'coffres') {
+      // Coffre : rouages de cuivre posés sur les coffres-forts, vapeur froide et lampes bleues.
+      for (const side of [-1, 1]) {
+        this.gearWheel(x + side * 3.2, 1.34, -l * 0.26, 0.5, 0xd8a850, 'y', side * 0.9);
+        this.gearWheel(x + side * 3.2, 1.34, -l * 0.58, 0.5, 0xd8a850, 'y', -side * 0.9);
+        this.steamStack(info.index, x + side * (w - 4.6), 0, -l * 0.42, 0x4a90c0, 0x6ac8ff);
+      }
+      this.pulseLamp(info.index, x, 3.6, -l * 0.42, 0x6ac8ff, 44, 26, 1.4);
+      this.pulseLamp(info.index, x, 3.2, -l * 0.64, 0xffc040, 34, 22, 1.9);
+    } else if (layout === 'forges') {
+      // Fournaise : buses de vapeur embrasées de part et d'autre des enclumes et lampes orange.
+      for (const f of [0.25, 0.69]) {
+        this.steamStack(info.index, x - 1.25, 0, -l * f, 0xb04520, 0xff7030);
+        this.steamStack(info.index, x + 1.25, 0, -l * f, 0xb04520, 0xffd040);
+      }
+      this.pulseLamp(info.index, x, 3.8, -l * 0.25, 0xff7030, 48, 26, 1.6);
+      this.pulseLamp(info.index, x, 3.8, -l * 0.69, 0xffb040, 44, 26, 2.0);
+      this.gearWheel(x, 1.14, -l * 0.47, 0.48, 0xff9a50, 'y', 0.8);
+    } else if (layout === 'ilots') {
+      // Abîme : lampes violettes, rouages turquoise et vapeur sombre posés sur les îlots.
+      this.steamStack(info.index, x - 3.4, 0.8, -l * 0.36, 0x2a5a70, 0x45f0d0);
+      this.steamStack(info.index, x + 3.6, 0.8, -l * 0.64, 0x2a5a70, 0xb46cff);
+      this.gearWheel(x + 2.8, 0.84, -l * 0.3, 0.46, 0x45f0d0, 'y', 0.9);
+      this.gearWheel(x - 1.4, 0.84, -l * 0.6, 0.46, 0x45f0d0, 'y', -0.9);
+      this.pulseLamp(info.index, x - 1.5, 3.6, -l * 0.34, 0xb46cff, 44, 26, 1.3);
+      this.pulseLamp(info.index, x + 2.2, 3.4, -l * 0.62, 0x45f0d0, 36, 22, 1.8);
+    } else if (layout === 'colonnade') {
+      // Panthéon : grands rouages dorés aux parois, vapeur d'encens et lampes dorées/ivoire.
+      for (const side of [-1, 1]) {
+        this.gearWheel(x + side * (w - 0.55), Math.min(h - 3.4, 4.8), -l * 0.42, 1.5, 0xe8c060, 'x', side * 0.8);
+        this.steamStack(info.index, x + side * (w - 3.2), 0, -l * 0.22, 0xd8b070, 0xffe6a8);
+      }
+      this.pulseLamp(info.index, x, 3.8, -l * 0.22, 0xffe08a, 40, 24, 1.2);
+      this.pulseLamp(info.index, x, 3.8, -l * 0.62, 0xfff2d8, 44, 26, 1.7);
+      this.gearWheel(x, 1.59, -l * 0.42, 0.5, 0xe8c060, 'y', 0.6);
     }
     const inLayout = (bx: number, bz: number, r: number): boolean => inLayoutBlocks(blocks, bx, bz, r);
 

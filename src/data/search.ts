@@ -27,7 +27,7 @@ import {
   mirrorHudText,
 } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
-import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, rosterChapters } from './gameRoster';
+import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { COOP_CODE, COOP_KEY, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import {
   QUALITY_DETECT_RULES,
@@ -59,7 +59,7 @@ const coopExtra = [
   'coop cooperative co-op a deux deux joueurs duo multijoueur multi-joueur pair a pair peer to peer p2p webrtc datachannel stun stun public sans serveur sans relais pas de relais turn hors classement rien enregistre aucun enregistrement pas de score pas de temps pas de musee pas de deblocage pas de carnet pas d eclats sauvegardes solo intactes',
   'code code d invitation code de reponse umk1o umk1a copier coller copier-coller coller validier reponse creer une session hote rejoindre invite nom du joueur bloodisfuel.coop.v1',
   `hote seul autorite hote pas de migration d hote x1,5 x1.5 1,5 pv ennemis et boss points de vie multiplier reanimation 3 s 3 secondes relever coequipier au sol 2,4 m 60 % equipe a terre echec du niveau relance relancer quitter`, 
-  `campagne classique 60 niveaux survie a vagues sans fin boss rush trois modes mode coop choisir le mode lancer survie en coop boss rush en coop vague terminee vague terminee palier atteint score a deux eliminations boss vaincus fin du run overlays de fin ecran de fin relancer la manche rejouer relancer changer de mode sans quitter la session menu coop changer de mode defi du jour faille arene epreuve ng+ mutateurs restent solo pause desactivee ${COOP_MODES.map((m) => `${m.name} ${m.rule} ${m.ending}`).join(' ')}`, 
+  `campagne classique 60 niveaux survie a vagues sans fin boss rush six modes mode coop choisir le mode lancer survie en coop boss rush en coop faille en coop faille co-op meme graine meme code court code court hote impose la graine palier sector boss de la graine defi du jour en coop meme modificateur modificateur impose arene personnalisee en coop meme code d arene meme code arene memes boss memes modificateurs vague terminee palier atteint score a deux eliminations boss vaincus fin du run overlays de fin ecran de fin relancer la manche rejouer relancer changer de mode sans quitter la session menu coop changer de mode hote parti hote parti hotegone bascule d hote pas de migration ni de bascule retour au menu relancer une session score courant epreuve ng+ chronos musee medailles meilleur code d arene restent solo pause desactivee ${COOP_MODES.map((m) => `${m.name} ${m.rule} ${m.ending}`).join(' ')}`, 
   `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 30 s coequipier inactif en attente de son signal`, 
   `${COOP_TRANSPORT.failureMessage} ${COOP_TRANSPORT.channel} ${COOP_TRANSPORT.stun.join(' ')} timeouts 22 s 6 s 4,5 s 1,5 s candidates ice`, 
   `test tester ?test=1 ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec parametres ignores sans test=1 invisibles usage normal ${COOP_TESTS_NOTE} ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
@@ -81,7 +81,7 @@ const rosterExtra = [
     ...rosterChapters(entry).map((name) => `chapitre ${name}`),
   ]),
   'roster bestiaire du module especes ennemis du module types d ennemis nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur bombardier lameur mortier orbes tombent du plafond assassin teleportation frappe dans ton dos volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths archetypes de boss horloger coeur de la machine-monde aiguilles du temps surcharge ' +
-    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.classic} historiques ${ENEMY_ROSTER_STATS.newcomers} nouvelles ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
+    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.classic} historiques ${ENEMY_ROSTER_STATS.newcomers} nouvelles ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${ENEMY_ROSTER_STATS.v121} nouveautes v1.21 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${V121_ENEMY_TYPES.join(' ')} mineur mines de cuivre poseur de mines bobine arc electrique continu ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
 ].join(' ');
 
 /** Les 60 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
@@ -319,7 +319,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'coop',
     num: '19',
     label: 'COOP',
-    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, trois modes (campagne classique, Survie à vagues sans fin, Boss Rush), hôte seul qui fait autorité, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, rien qui ne s'enregistre, éléments synchronisés et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
+    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
     extra: coopExtra,
   },
 ];

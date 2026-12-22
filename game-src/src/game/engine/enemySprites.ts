@@ -27,6 +27,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'tisseur',
   'bombardier',
   'lameur',
+  'mineur',
+  'bobine',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -48,6 +50,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   tisseur: 0x0a2440,
   bombardier: 0x3a1e06,
   lameur: 0x22103c,
+  mineur: 0x3a2410,
+  bobine: 0x0a3a36,
   target: 0x2a1a08,
 };
 

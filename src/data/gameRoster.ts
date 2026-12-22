@@ -8,6 +8,7 @@ import {
   ENEMY_ROSTER_STATS,
   NEW_ENEMY_TYPES,
   V118_ENEMY_TYPES,
+  V121_ENEMY_TYPES,
   ROSTER_CHAPTER_NAMES,
   chaptersForEnemy,
   type EnemyRosterEntry,
@@ -20,6 +21,7 @@ export {
   ENEMY_ROSTER_STATS,
   NEW_ENEMY_TYPES,
   V118_ENEMY_TYPES,
+  V121_ENEMY_TYPES,
   ROSTER_CHAPTER_NAMES,
   chaptersForEnemy,
 };
@@ -38,7 +40,7 @@ export function rosterSurvivalLabel(entry: EnemyRosterEntry): string {
   return entry.survivalWave > 0 ? `vague ${entry.survivalWave}` : 'vague 1';
 }
 
-/** Chapitres (0..4) où l'espèce peut apparaître, sous forme de noms lisibles. */
+/** Chapitres (0..5) où l'espèce peut apparaître, sous forme de noms lisibles. */
 export function rosterChapters(entry: EnemyRosterEntry): string[] {
   return chaptersForEnemy(entry.type).map((ch) => ROSTER_CHAPTER_NAMES[ch] ?? '');
 }

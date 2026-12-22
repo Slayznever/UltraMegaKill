@@ -922,6 +922,104 @@ const LAMEUR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- MINEUR (v1.21)
+// Poseur de mines du Coffre : petit ouvrier voûté, casque à lanterne cuivrée, sac de mines
+// dans le dos et pelle-bâton ; cuivre et brun, lueur ambre.
+const MINEUR: Vox[] = (() => {
+  const brass = 0xb07a4a;
+  const brassDk = 0x5a3a20;
+  const brassHi = 0xe0b070;
+  const iron = 0x4a4038;
+  const ironDk = 0x2a2420;
+  const glow = 0xffb050;
+  const glowHi = 0xffe6a8;
+  const eye = 0xffd27a;
+  return [
+    // Bottes et jambes trapues.
+    ...dupX([
+      b(0.22, 0.09, 0.05, 0.3, 0.18, 0.42, ironDk),
+      b(0.22, 0.3, 0, 0.24, 0.3, 0.28, brassDk),
+      b(0.22, 0.48, 0.08, 0.28, 0.14, 0.32, iron),
+    ]),
+    // Bassin ceinturé de sacoches.
+    b(0, 0.64, 0, 0.7, 0.22, 0.44, brassDk),
+    b(-0.26, 0.66, 0.22, 0.18, 0.2, 0.1, brass),
+    b(0.26, 0.66, 0.22, 0.18, 0.2, 0.1, brass),
+    // Torse voûté et plastron de cuivre.
+    b(0, 0.94, 0.05, 0.76, 0.44, 0.5, brass),
+    b(0, 0.98, 0.28, 0.5, 0.3, 0.1, brassHi),
+    b(0, 1.02, 0.34, 0.24, 0.1, 0.04, glow, true),
+    // Sac de mines dans le dos et mèches qui dépassent.
+    b(0, 1.1, -0.36, 0.5, 0.56, 0.28, ironDk),
+    b(-0.12, 1.42, -0.36, 0.14, 0.14, 0.14, glow, true),
+    b(0.12, 1.44, -0.36, 0.14, 0.16, 0.14, glow, true),
+    b(0, 1.5, -0.36, 0.1, 0.12, 0.1, glowHi, true),
+    // Bras gauche qui tient la mine prête.
+    b(-0.5, 1.08, 0.06, 0.24, 0.26, 0.36, iron),
+    b(-0.54, 0.86, 0.26, 0.2, 0.3, 0.22, brass),
+    b(-0.54, 0.76, 0.44, 0.26, 0.24, 0.26, ironDk),
+    b(-0.54, 0.76, 0.56, 0.14, 0.14, 0.08, glow, true),
+    // Bras droit avec la pelle.
+    b(0.5, 1.08, 0.06, 0.24, 0.26, 0.36, iron),
+    b(0.54, 0.88, 0.24, 0.2, 0.3, 0.22, brass),
+    b(0.56, 0.8, 0.42, 0.08, 0.9, 0.08, brassDk),
+    b(0.56, 0.3, 0.42, 0.26, 0.22, 0.1, brassHi),
+    // Casque à lanterne, visière et yeux.
+    b(0, 1.36, 0.08, 0.44, 0.3, 0.42, iron),
+    b(0, 1.42, 0.3, 0.36, 0.16, 0.1, brassHi),
+    b(0, 1.38, 0.36, 0.26, 0.06, 0.04, eye, true),
+    b(0, 1.56, 0.08, 0.26, 0.1, 0.3, brass),
+    b(0, 1.66, 0.18, 0.16, 0.12, 0.16, glow, true),
+    b(0, 1.72, 0.18, 0.08, 0.06, 0.08, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- BOBINE (v1.21)
+// Bobine haute tension de la Machine-Monde : pylône à entrefer cuivré, double anneau
+// d'isolateurs turquoise, noyau lumineux et deux bras-électrodes tendus vers le joueur.
+const BOBINE: Vox[] = (() => {
+  const copper = 0xb8703a;
+  const copperDk = 0x5a3418;
+  const copperHi = 0xf0b070;
+  const steel = 0x4a5058;
+  const steelDk = 0x262a30;
+  const glow = 0x5af0e0;
+  const glowHi = 0xd8fff8;
+  return [
+    // Socle tripode et pieds.
+    ...dupX([
+      b(0.3, 0.08, 0.06, 0.26, 0.16, 0.46, steelDk),
+      b(0.3, 0.3, 0, 0.16, 0.34, 0.2, steel),
+    ]),
+    b(0, 0.08, -0.28, 0.3, 0.16, 0.3, steelDk),
+    b(0, 0.52, 0, 0.5, 0.28, 0.44, steelDk),
+    // Colonne de cuivre à spires.
+    b(0, 0.86, 0, 0.34, 0.42, 0.34, copper),
+    b(0, 0.78, 0, 0.44, 0.08, 0.42, copperDk),
+    b(0, 1.0, 0, 0.44, 0.08, 0.42, copperDk),
+    b(0, 1.22, 0, 0.34, 0.4, 0.34, copper),
+    b(0, 1.3, 0, 0.44, 0.08, 0.42, copperHi),
+    // Double anneau d'isolateurs turquoise.
+    b(0, 1.5, 0, 0.9, 0.12, 0.9, steel),
+    b(0, 1.5, 0.42, 0.26, 0.16, 0.12, glow, true),
+    b(0, 1.5, -0.42, 0.26, 0.16, 0.12, glow, true),
+    b(-0.44, 1.5, 0, 0.12, 0.16, 0.26, glow, true),
+    b(0.44, 1.5, 0, 0.12, 0.16, 0.26, glow, true),
+    // Noyau : entrefer clair entre deux mâchoires de cuivre.
+    b(0, 1.66, 0, 0.5, 0.2, 0.5, copperDk),
+    b(0, 1.82, 0, 0.34, 0.2, 0.34, glow, true),
+    b(0, 1.82, 0, 0.2, 0.24, 0.2, glowHi, true),
+    b(0, 2.0, 0, 0.5, 0.18, 0.5, copper),
+    b(0, 2.12, 0, 0.3, 0.08, 0.3, copperHi),
+    // Bras-électrodes tendus vers l'avant.
+    ...dupX([
+      b(0.52, 1.24, 0.2, 0.16, 0.42, 0.16, steelDk),
+      b(0.62, 1.1, 0.42, 0.14, 0.14, 0.34, copper),
+      b(0.64, 1.1, 0.62, 0.16, 0.16, 0.12, glow, true),
+    ]),
+  ];
+})();
+
 // --------------------------------------------------------------- CIBLE
 // Cible d'entraînement : chevalet d'acier et panneau à anneaux rouge et blanc
 // dont le cœur doré marque la zone des tirs parfaits (tête).
@@ -965,6 +1063,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   tisseur: TISSEUR,
   bombardier: BOMBARDIER,
   lameur: LAMEUR,
+  mineur: MINEUR,
+  bobine: BOBINE,
   target: TARGET,
 };
 

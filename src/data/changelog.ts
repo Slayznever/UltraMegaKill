@@ -23,7 +23,7 @@ export const changelog: ChangelogWave[] = [
     summary: "Le module de jeu passe en v1.20.0 et fait entrer le chapitre 6 LA MACHINE-MONDE partout où les anciens chapitres étaient pris en compte : ROSTER_CHAPTER_NAMES couvre les six chapitres (LA MACHINE-MONDE en plus), avec notes S/A/B/C et chronos du chapitre 6 (top 3 par catégorie, normal / NG+ / mutateurs), Nouveau Jeu + du chapitre 6 (records NG+ séparés, titres et toast des 60 niveaux NG+), Boss Rush (60 boss en boucle, L’Horloger et le Cœur de la Machine-Monde compris), défi du jour (5 boss tirés parmi 60), arène personnalisée (code en base 61, 60 boss sélectionnables, L’Horloger et le Cœur de la Machine-Monde testés), médailles Rush et défi, musée à 60 boss et 52 crânes, et carnet de chasse à 35 objectifs et 35 titres avec cinq objectifs du chapitre 6 : MÉCANICIEN, MAÎTRE DES ROUAGES, ROUAGE DOUBLE (Machine-Monde en NG+) et BRISE-TEMPS (L’Horloger) et SILENCE DE CUIVRE (le Cœur de la Machine-Monde). Côté 3D, la Machine-Monde gagne deux décors réutilisables — la buse de vapeur à jet périodique et la lampe à arc locale qui pulse — et une nouvelle disposition de salle, la MACHINERIE CENTRALE (bâti central à grand rouage, quatre socles à rouages, deux buses de vapeur et une lampe à arc), dans la halle 6-01 et les salles du chapitre 6 ; le mode BAS masque le décor lourd et garde les lumières. Le guide et le journal suivent (carnet à 35 objectifs, machinerie, vapeur, lampes à arc, recherche et journal).",
     date: "2026-12-22",
     commits: [
-      { hash: "10ac5cb", date: "2026-12-22", subject: "Publish the v1.20 wave to GitHub Pages" },
+      { hash: "df01b31", date: "2026-12-22", subject: "Publish the v1.20 wave to GitHub Pages" },
       { hash: "763a0e8", date: "2026-12-22", subject: "Complete the v1.20 Machine-Monde wave" },
     ],
   },
@@ -33,7 +33,7 @@ export const changelog: ChangelogWave[] = [
     summary: "Le guide documente la v1.20.0 : le carnet de chasse passe à 35 objectifs et 35 titres, avec un groupe MACHINE-MONDE pour les cinq nouveaux objectifs du chapitre 6 (MÉCANICIEN, MAÎTRE DES ROUAGES, ROUAGE DOUBLE, BRISE-TEMPS, SILENCE DE CUIVRE) et leurs compteurs lus dans la sauvegarde locale ; les compteurs du carnets sont mis à jour dans la recherche, le simulateur et la carte du carnet. Le simulateur ajoute la v1.20 à ses mises à jour et signale la cinquième disposition de salle, la MACHINERIE CENTRALE, réservée au chapitre 6 à côté de salle ouverte, piliers, couloir central et galeries surélevées. Le journal ajoute la vague 29 et l’entrée JEU V1.20.",
     date: "2026-12-22",
     commits: [
-      { hash: "10ac5cb", date: "2026-12-22", subject: "Publish the v1.20 wave to GitHub Pages" },
+      { hash: "df01b31", date: "2026-12-22", subject: "Publish the v1.20 wave to GitHub Pages" },
       { hash: "763a0e8", date: "2026-12-22", subject: "Complete the v1.20 Machine-Monde wave" },
     ],
   },
@@ -447,4 +447,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 46, from: "2026-12-14", to: "2026-12-22" };
+export const changelogOlder = { count: 44, from: "2026-12-14", to: "2026-12-22" };
