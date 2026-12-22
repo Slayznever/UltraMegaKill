@@ -4,6 +4,7 @@ import { MUTATORS, TRIALS_KEY, type MutatorId } from './challenges';
 import { HUNT_KEY } from './hunt';
 import { emptyArenaDraft, parseArenaCode, sanitizeArenaMutators, sanitizeArenaSlots, type ArenaDraft } from './arena';
 import { UPGRADES, UPGRADE_CAP, emptySanctuary, type SanctuarySave } from './sanctuary';
+import { CHRONO_KEY, emptyChronos, parseChronoStore, type ChronoStore } from './chrono';
 import { GHOST_CODE_PREFIX } from './mirror';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -1069,8 +1070,9 @@ export function saveSanctuary(save: SanctuarySave): void {
 // ------------------------------------------------------ MIROIR (fantômes du meilleur temps)
 /** Fantômes encodés par catégorie de records (normal, NG+, mutateurs) et par niveau. */
 export const GHOST_KEY = 'bloodisfuel.ghost.v1';
-/** Préférence d'affichage du fantôme : masqué ou visible (mémorisée séparément des records). */
+/** Préférences MIROIR : fantôme masqué (H) et duel contre le fantôme (pause), mémorisées séparément des records. */
 export const MIRROR_KEY = 'bloodisfuel.mirror.v1';
+export { CHRONO_KEY } from './chrono';
 
 export interface GhostStore {
   normal: Record<string, string>;
@@ -1114,22 +1116,52 @@ export function saveGhosts(store: GhostStore): boolean {
   }
 }
 
-export function loadMirrorHidden(): boolean {
+export interface MirrorPrefs {
+  /** Fantôme masqué (bouton du HUD ou touche H). */
+  hidden: boolean;
+  /** Duel contre le fantôme (option de la pause) : le fantôme devient un rival visible. */
+  duel: boolean;
+}
+
+/** Relit les préférences MIROIR ; les sauvegardes v1.14 sans `duel` restent valides. */
+export function loadMirrorPrefs(): MirrorPrefs {
   try {
     const raw = localStorage.getItem(MIRROR_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as { hidden?: unknown };
-    return parsed.hidden === true;
+    if (!raw) return { hidden: false, duel: false };
+    const parsed = JSON.parse(raw) as { hidden?: unknown; duel?: unknown };
+    return { hidden: parsed.hidden === true, duel: parsed.duel === true };
   } catch {
-    return false;
+    return { hidden: false, duel: false };
   }
 }
 
-export function saveMirrorHidden(hidden: boolean): void {
+export function saveMirrorPrefs(prefs: MirrorPrefs): void {
   try {
-    localStorage.setItem(MIRROR_KEY, JSON.stringify({ hidden }));
+    localStorage.setItem(MIRROR_KEY, JSON.stringify({ hidden: prefs.hidden === true, duel: prefs.duel === true }));
   } catch {
     // Stockage bloqué : la préférence reste en mémoire pour la session.
+  }
+}
+
+// ------------------------------------------------------ CHRONOS (top 3 des temps par niveau)
+/** Relit le tableau des records personnels (3 meilleurs temps par niveau et par catégorie). */
+export function loadChronos(): ChronoStore {
+  try {
+    const raw = localStorage.getItem(CHRONO_KEY);
+    if (!raw) return emptyChronos();
+    return parseChronoStore(JSON.parse(raw) as unknown);
+  } catch {
+    return emptyChronos();
+  }
+}
+
+export function saveChronos(store: ChronoStore): boolean {
+  try {
+    localStorage.setItem(CHRONO_KEY, JSON.stringify(store));
+    return true;
+  } catch {
+    // Stockage plein ou bloqué : le tableau reste en mémoire pour la session.
+    return false;
   }
 }
 
@@ -1150,6 +1182,7 @@ export function resetProgress(): void {
     localStorage.removeItem(ARENA_KEY);
     localStorage.removeItem(SANCTUARY_KEY); // sanctuaire : éclats et améliorations permanentes
     localStorage.removeItem(GHOST_KEY); // miroir : fantômes du meilleur temps
+    localStorage.removeItem(CHRONO_KEY); // chronos : top 3 des temps par niveau et par catégorie
     localStorage.removeItem(HUNT_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.

@@ -1,13 +1,25 @@
 // MIROIR : enregistrement compact et relecture du fantôme du meilleur temps.
 // Module pur (aucune dépendance Three.js ni DOM) : échantillonnage régulier,
 // encodage base64 compact pour localStorage, interpolation, avance/retard.
+// L'en-tête, la taille d'échantillon, les libellés et les couleurs viennent de mirrorData.ts.
 
-export const MIRROR_RATE = 20; // échantillons par seconde
+import {
+  MIRROR_FORMAT,
+  MIRROR_OFF_PATH_METERS,
+  mirrorDeltaInfo,
+  type MirrorCategory,
+  type MirrorDeltaInfo,
+} from './mirrorData';
+
+export { mirrorDeltaInfo, MIRROR_FORMAT, MIRROR_OFF_PATH_METERS };
+export type { MirrorCategory, MirrorDeltaInfo };
+
+export const MIRROR_RATE = MIRROR_FORMAT.rate; // échantillons par seconde
 export const MIRROR_INTERVAL = 1 / MIRROR_RATE;
 /** Durée maximale enregistrée pour un fantôme (secondes) : borne la sauvegarde locale. */
-export const MIRROR_MAX_SECONDS = 300;
+export const MIRROR_MAX_SECONDS = MIRROR_FORMAT.maxSeconds;
 /** Version du format binaire encodé. */
-export const MIRROR_FORMAT_VERSION = 2;
+export const MIRROR_FORMAT_VERSION = MIRROR_FORMAT.version;
 
 /** Actions et états échantillonnés avec la position (bits de `act`). */
 export const MIRROR_ACT = {
@@ -18,9 +30,6 @@ export const MIRROR_ACT = {
   AIR: 16,
   DEAD: 32,
 } as const;
-
-/** Catégories de records (mêmes cartes séparées que les temps : normal, NG+, mutateurs). */
-export type MirrorCategory = 'normal' | 'ngplus' | 'mut';
 
 export interface GhostSample {
   /** Instant depuis le départ du niveau (secondes). */
@@ -107,12 +116,12 @@ export class GhostRecorder {
 }
 
 /** Préfixe base64 de l'en-tête « BFG2 » (version 2 incluse) : filtre rapide des codes au format courant. */
-export const GHOST_CODE_PREFIX = 'QkZHMg';
+export const GHOST_CODE_PREFIX = MIRROR_FORMAT.codePrefix;
 
-const MAGIC = [0x42, 0x46, 0x47, 0x32]; // "BFG2"
-const HEADER = 6;
-const SAMPLE_BYTES = 20;
-const MAX_SAMPLES = MIRROR_MAX_SECONDS * MIRROR_RATE + 1;
+const MAGIC = Array.from(MIRROR_FORMAT.magic, (c) => c.charCodeAt(0)); // "BFG2"
+const HEADER = MIRROR_FORMAT.headerBytes;
+const SAMPLE_BYTES = MIRROR_FORMAT.sampleBytes;
+const MAX_SAMPLES = MIRROR_FORMAT.maxSamples;
 
 // Positions en centimètres sur int32 : les salles sont décalées de plusieurs kilomètres
 // dans le monde (x jusqu'à ~4 500 m), un int16 tronquerait le fantôme dès 327,67 m.
@@ -318,22 +327,37 @@ export class MirrorTracker {
     const dist = Math.sqrt(bestD);
     return {
       delta: s[best]!.t - t,
-      offPath: dist > 10,
+      offPath: dist > MIRROR_OFF_PATH_METERS,
       index: best,
       distance: dist,
     };
   }
 }
 
-export interface MirrorDeltaInfo {
-  text: string;
-  cls: 'ahead' | 'behind' | 'even';
-}
-
-/** Libellé d'avance/retard en secondes (0,1 s près). */
-export function mirrorDeltaInfo(delta: number): MirrorDeltaInfo {
-  if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) return { text: 'ÉGAL', cls: 'even' };
-  const abs = Math.min(999, Math.abs(delta));
-  const txt = abs.toFixed(1).replace('.', ',');
-  return delta > 0 ? { text: `AVANCE +${txt} S`, cls: 'ahead' } : { text: `RETARD −${txt} S`, cls: 'behind' };
+/**
+ * Instant (secondes) où le fantôme franchit une porte du niveau vers l'avant (z descendant),
+ * interpolé entre deux échantillons à l'endroit où sa trajectoire croise le plan z = door.z.
+ * Renvoie null si le fantôme ne passe jamais dans l'embrasure (trajectoire incomplète ou hors porte).
+ */
+export function ghostDoorCrossTime(
+  ghost: GhostData,
+  door: { x: number; z: number; halfWidth: number },
+  margin = 2.5,
+): number | null {
+  const s = ghost.samples;
+  const n = s.length;
+  if (n === 0) return null;
+  const reach = door.halfWidth + margin;
+  if (s[0]!.z <= door.z) return Math.abs(s[0]!.x - door.x) <= reach ? s[0]!.t : null;
+  for (let i = 1; i < n; i++) {
+    const a = s[i - 1]!;
+    const b = s[i]!;
+    if (a.z > door.z && b.z <= door.z) {
+      const span = a.z - b.z;
+      const k = span > 1e-6 ? (a.z - door.z) / span : 0;
+      const x = a.x + (b.x - a.x) * k;
+      if (Math.abs(x - door.x) <= reach) return a.t + (b.t - a.t) * k;
+    }
+  }
+  return null;
 }

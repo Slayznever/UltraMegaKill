@@ -6,7 +6,25 @@ import { arsenalFamilies } from './gameArsenal';
 import { gameBossDetails } from './gameBosses';
 import { SANCTUARY_UPGRADES, SHARD_MODES } from './gameSanctuary';
 import { STYLE_ACTIONS, STYLE_TIERS } from './gameStyle';
-import { MIRROR_ACTIONS, MIRROR_CATEGORIES, MIRROR_RECORD_FIELDS, MIRROR_STORAGE } from './gameMirror';
+import {
+  CHRONO_CATEGORIES,
+  CHRONO_DEMO,
+  CHRONO_KEY,
+  CHRONO_LABELS,
+  MIRROR_ACTIONS,
+  MIRROR_CATEGORIES,
+  MIRROR_DEMO_DOORS,
+  MIRROR_DOOR_TYPES,
+  MIRROR_DUEL,
+  MIRROR_RECORD_FIELDS,
+  MIRROR_STATE_COLORS,
+  MIRROR_STATE_LABELS,
+  MIRROR_STATES,
+  MIRROR_STORAGE,
+  mirrorDoorText,
+  mirrorDuelOptionLabel,
+  mirrorHudText,
+} from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 
 /** Les 50 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
@@ -30,7 +48,13 @@ const mirrorExtra = [
   ...MIRROR_ACTIONS.map((action) => `${action.label} ${action.id} ${action.detail}`),
   ...MIRROR_RECORD_FIELDS.map((field) => `${field.name} ${field.code} ${field.detail}`),
   ...MIRROR_STORAGE.map((entry) => `${entry.role} ${entry.key} ${entry.detail}`),
-  'miroir mode miroir fantome fantomes ghost ghosts meilleur temps record fantome du meilleur temps avance retard en avance en retard egal hors trajectoire touche h touche H masquer afficher masquer le fantome afficher le fantome stockage plein stockage local sauvegarde non sauvegarde localstorage bloodisfuel.ghost.v1 bloodisfuel.mirror.v1 normal ng+ nouveau jeu plus mutateurs categories 20 echantillons par seconde 20 ech/s 300 secondes 50 ms bfg2 qkzhmg base64 enregistre enregistrement relecture rejoue replay demo fantome translucide anneau au sol couleur arme dash glissade ground slam tir en l air mort reinitialiser progression',
+  ...MIRROR_STATES.map((state) => `${state.label} ${state.id} ${state.color} ${state.sample}`),
+  ...MIRROR_DOOR_TYPES.map((door) => `${door.label} ${door.id} ${door.where}`),
+  ...MIRROR_DEMO_DOORS.map((door) => `${door.label} porte de demo ${door.time}`),
+  ...CHRONO_CATEGORIES.map((category) => `${CHRONO_LABELS[category]} ${category} ${CHRONO_DEMO.totals[category]} temps chronos top 3 record personnel`),
+  'miroir mode miroir fantome fantomes ghost ghosts meilleur temps record fantome du meilleur temps avance retard en avance en retard egal hors trajectoire touche h touche H masquer afficher masquer le fantome afficher le fantome stockage plein stockage local sauvegarde non sauvegarde localstorage bloodisfuel.ghost.v1 bloodisfuel.mirror.v1 bloodisfuel.chronos.v1 normal ng+ nouveau jeu plus mutateurs categories 20 echantillons par seconde 20 ech/s 300 secondes 50 ms bfg2 qkzhmg base64 enregistre enregistrement relecture rejoue replay demo fantome translucide anneau au sol couleur arme dash glissade ground slam tir en l air mort reinitialiser progression',
+  `duel contre le fantome duel rival rival visible barre d avance barre de retard barre du duel barre ±3 s bareme 3 secondes rival orange palette orange ${MIRROR_DUEL.toastOn} ${MIRROR_DUEL.toastOff} option duel pause bouton duel ecart aux portes ecarts aux portes porte du sas porte de l arene porte du boss porte scellee franchissement de porte ${mirrorDoorText('PORTE DU SAS', 0.8, true).text}`,
+  `chronos ecran chronos tableau des records records personnels par niveau top 3 meilleurs temps 3 meilleurs temps rang obtenu note rejouer le fantome rejouer le fantome d un record rejeu depuis les chronos fantome indisponible ${CHRONO_KEY} mirrordata.ts mirrorData.ts module partage source partagee libelles couleurs en tete taille d echantillon format de fantome ${Object.values(MIRROR_STATE_LABELS).join(' ')} ${Object.values(MIRROR_STATE_COLORS).join(' ')} ${mirrorDuelOptionLabel(true, 'normal')} ${mirrorHudText(0.8, { duel: true }).text} rejeu meme categorie sans ecriture sauvegardes des autres modes reset chronos`,
 ].join(' ');
 
 /** Sanctuaire : améliorations, coûts, éclats et calculatrice répondent à ces requêtes. */
@@ -229,7 +253,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'miroir',
     num: '18',
     label: 'MIROIR',
-    sub: "Le mode MIROIR du simulateur, lu dans game-src : le fantôme du meilleur temps (ce qui est enregistré, 20 échantillons par seconde, 300 s maximum), les catégories normal / NG+ / mutateurs, la touche H, ce qui se passe quand le stockage est plein et une démo animée qui compare ta course à celle du fantôme.",
+    sub: "Le mode MIROIR du simulateur, lu dans game-src/src/game/mirrorData.ts et chrono.ts : le fantôme du meilleur temps (ce qui est enregistré, 20 échantillons par seconde, 300 s maximum), les catégories normal / NG+ / mutateurs, la touche H, le DUEL de la pause (rival visible, barre ±3 s, écarts aux portes), le tableau des 3 meilleurs temps par niveau (chronos) avec le rejeu du fantôme d’un record, ce qui se passe quand le stockage est plein et une démo animée qui compare ta course à celle du fantôme.",
     extra: mirrorExtra,
   },
 ];

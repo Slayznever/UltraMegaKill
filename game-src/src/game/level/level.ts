@@ -9,6 +9,7 @@ import type { TextureSet } from '../engine/textures';
 import type { Fx } from '../fx/fx';
 import type { BossArena, EnemyType } from '../enemies/enemies';
 import { clamp, damp, mulberry32, rand } from '../engine/mathx';
+import { MIRROR_DOOR_LABELS, type MirrorDoorDef } from '../mirrorData';
 import {
   CHAPTERS,
   LEVELS_PER_CHAPTER,
@@ -527,6 +528,8 @@ export class Level {
   private activeLevel = 0;
   private puzzles = new Map<number, PuzzleState>();
   private procLights = new Map<number, THREE.PointLight[]>();
+  /** Portes de chaque niveau (sas, arène, boss ou porte scellée), dans l'ordre de progression : écarts du MIROIR. */
+  private levelDoors = new Map<number, MirrorDoorDef[]>();
 
   constructor(scene: THREE.Scene, world: World, tex: TextureSet, fx: Fx, hooks: LevelHooks) {
     this.scene = scene;
@@ -1425,6 +1428,11 @@ export class Level {
     this.addCheckpoint(new THREE.Vector3(0, 0, -3), Math.PI, 0);
     this.addCheckpoint(new THREE.Vector3(0, 0, -63), Math.PI, 1);
     this.addCheckpoint(new THREE.Vector3(0, -40, -99), Math.PI, 2);
+    this.levelDoors.set(0, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: 0, z: 2, halfWidth: 2.8 },
+      { id: 'arene', label: MIRROR_DOOR_LABELS.arene, x: 0, z: -66, halfWidth: 3.0 },
+      { id: 'boss', label: MIRROR_DOOR_LABELS.boss, x: 0, z: -100, halfWidth: 3.6 },
+    ]);
 
     // Détails supplémentaires dans Prelude : tuyaux et caisses près du sas.
     this.decoPipe(2.8, 2.4, 8, 10, 0.1, 'z');
@@ -1435,6 +1443,23 @@ export class Level {
     this.buildFurnace();
     this.buildAbyss();
     this.buildPantheon();
+    // Le Coffre (niveau 10), La Fournaise (20), L'Abîme (30), Le Panthéon (40) : sas puis porte scellée.
+    this.levelDoors.set(10, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: 80, z: 0, halfWidth: 2.8 },
+      { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: 80, z: -26, halfWidth: 3.4 },
+    ]);
+    this.levelDoors.set(20, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: 160, z: 0, halfWidth: 2.8 },
+      { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: 160, z: -30, halfWidth: 3.4 },
+    ]);
+    this.levelDoors.set(30, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: HANDCRAFTED_X[3]!, z: 0, halfWidth: 2.8 },
+      { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: HANDCRAFTED_X[3]!, z: -30, halfWidth: 3.4 },
+    ]);
+    this.levelDoors.set(40, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: HANDCRAFTED_X[4]!, z: 0, halfWidth: 2.8 },
+      { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: HANDCRAFTED_X[4]!, z: -30, halfWidth: 3.4 },
+    ]);
     for (const info of LEVELS) {
       if (info.index % LEVELS_PER_CHAPTER === 0) continue;
       this.buildProceduralZone(info);
@@ -1787,6 +1812,10 @@ export class Level {
     this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -l + 1.7), colors[2]);
 
     this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
+    this.levelDoors.set(info.index, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x, z: 0, halfWidth: 2.8 },
+      { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x, z: -l, halfWidth: 3.4 },
+    ]);
   }
 
   // ------------------------------------------------------------- LE COFFRE
@@ -2553,6 +2582,11 @@ export class Level {
     puzzle.gate.position.y = puzzle.gateClosedY;
     puzzle.gate.visible = true;
     puzzle.exit.visible = false;
+  }
+
+  /** Portes franchies dans l'ordre de progression (du sas vers la sortie) : sert aux écarts du MIROIR. */
+  doorsFor(level: number): MirrorDoorDef[] {
+    return this.levelDoors.get(level) ?? [];
   }
 
   setActiveLevel(level: number): void {

@@ -19,7 +19,17 @@ import {
   sliderValue,
 } from '../settings';
 import { fmtTime } from '../engine/mathx';
-import { mirrorDeltaInfo } from '../mirror';
+import {
+  MIRROR_DUEL,
+  MIRROR_HUD,
+  MIRROR_STATE_COLORS,
+  mirrorDeltaInfo,
+  mirrorDuelBarLabel,
+  mirrorDuelOptionLabel,
+  mirrorDoorText,
+  mirrorHudText,
+  type MirrorCategory,
+} from '../mirrorData';
 
 export const RANKS = [
   'DESTRUCTIVE',
@@ -82,8 +92,10 @@ export interface HudState {
   rush?: string;
   /** Étiquette des mutateurs de difficulté actifs et de leur multiplicateur de score. */
   mutLabel?: string;
-  /** Mode MIROIR : fantôme du meilleur temps présent, avance/retard, hors trajectoire et masquage. */
-  mirror?: { delta: number; hidden: boolean; offPath: boolean };
+  /** Mode MIROIR / DUEL : fantôme du meilleur temps présent, avance/retard, hors trajectoire, masquage, duel et catégorie. */
+  mirror?: { delta: number; hidden: boolean; offPath: boolean; duel: boolean; category: MirrorCategory };
+  /** Écart au dernier franchissement de porte : libellé de la porte et secondes d'avance/retard sur le fantôme. */
+  doorGap?: { label: string; delta: number; duel: boolean };
 }
 
 export interface EndData {
@@ -201,6 +213,10 @@ export class Hud {
   private mirrorEl!: HTMLElement;
   private mirrorText!: HTMLElement;
   private mirrorBtn!: HTMLButtonElement;
+  private duelEl!: HTMLElement;
+  private duelFill!: HTMLElement;
+  private doorEl!: HTMLElement;
+  private doorText!: HTMLElement;
   private frenzyShown = false;
   private bossSpecialT = 0;
   private career: { done: number; total: number; top: number; best: number; secrets: number; secretTotal: number } | null = null;
@@ -262,8 +278,13 @@ export class Hud {
         <div class="hud-rush" data-rush></div>
         <div class="hud-mirror" data-mirror>
           <span data-mirror-text>◆ MIROIR</span>
-          <button type="button" class="mirror-toggle" data-mirror-toggle title="Masquer ou afficher le fantôme du meilleur temps (H)">MASQUER LE FANTÔME (H)</button>
+          <button type="button" class="mirror-toggle" data-mirror-toggle title="Masquer ou afficher le fantôme du meilleur temps (H)">${MIRROR_HUD.hideLabel}</button>
+          <div class="hud-duel" data-duel role="img" aria-label="Barre du duel">
+            <div class="duel-track"><i class="duel-fill" data-duel-fill></i><span class="duel-mid"></span></div>
+            <div class="duel-legend"><span>${MIRROR_DUEL.barLeft}</span><span class="duel-center">${MIRROR_DUEL.barCenter}</span><span>${MIRROR_DUEL.barRight}</span></div>
+          </div>
         </div>
+        <div class="hud-door" data-door><span data-door-text>${MIRROR_HUD.doorPrefix}PORTE</span></div>
       </div>
       <div class="hud-training" data-training>SALLE D’ENTRAÎNEMENT — CIBLE MOBILE · ARME LIBRE · AUCUN SCORE</div>
       <div class="hud-objective" data-objective></div>
@@ -388,6 +409,10 @@ export class Hud {
       e.stopPropagation();
       this.mirrorToggle?.();
     });
+    this.duelEl = this.root.querySelector('.hud-duel') as HTMLElement;
+    this.duelFill = this.root.querySelector('[data-duel-fill]') as HTMLElement;
+    this.doorEl = this.root.querySelector('[data-door]') as HTMLElement;
+    this.doorText = this.root.querySelector('[data-door-text]') as HTMLElement;
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
@@ -588,6 +613,8 @@ export class Hud {
 
   /** Mode MIROIR : le bouton du HUD masque ou affiche le fantôme. */
   mirrorToggle: (() => void) | null = null;
+  /** DUEL : le bouton de la pause active ou désactive le duel contre le fantôme. */
+  duelToggle: (() => void) | null = null;
 
   /** Résumé des bonus actifs du sanctuaire (affiché dans la pause). */
   setSanctuarySummary(text: string): void {
@@ -625,7 +652,8 @@ export class Hud {
           <button class="btn" data-act="tab" data-tab="settings">RÉGLAGES</button>
           <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
           <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
-          ${this.lastState.mirror ? `<button class="btn" data-act="mirror-toggle">${this.lastState.mirror.hidden ? 'AFFICHER LE FANTÔME MIROIR' : 'MASQUER LE FANTÔME MIROIR'}</button>` : ''}
+          ${this.lastState.mirror ? `<button class="btn" data-act="mirror-toggle">${this.lastState.mirror.hidden ? 'AFFICHER LE FANTÔME MIROIR' : 'MASQUER LE FANTÔME MIROIR'}</button>
+          <button class="btn${this.lastState.mirror.duel ? ' btn-duel-on' : ''}" data-act="duel-toggle" aria-pressed="${this.lastState.mirror.duel ? 'true' : 'false'}">${mirrorDuelOptionLabel(this.lastState.mirror.duel, this.lastState.mirror.category)}</button>` : ''}
           ${this.trainingOn || !this.pauseRestart ? '' : '<button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>'}
           ${this.trainingOn || !this.pauseRun ? '' : '<button class="btn" data-act="restart-run">RECOMMENCER LE RUN</button>'}
           <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
@@ -640,7 +668,8 @@ export class Hud {
         </div>
         <p class="menu-note pause-sanctuary"><b>SANCTUAIRE</b> — ${this.sanctuarySummary}</p>
         <p class="menu-note">ÉCHAP ou REPRENDRE pour verrouiller la souris. La pause est automatique si le pointeur est relâché.<br>
-        Choisis ton bras ici ou avec 7 / 8 / 9 en jeu (X = bras suivant). Le jeu sauvegarde tes réglages et tes records de niveau (note + temps), jamais une partie en cours. Le bouton de réinitialisation efface les deux.</p>
+        Choisis ton bras ici ou avec 7 / 8 / 9 en jeu (X = bras suivant). Le jeu sauvegarde tes réglages et tes records de niveau (note + temps), jamais une partie en cours. Le bouton de réinitialisation efface les deux.<br>
+        Mode MIROIR : le fantôme de ton meilleur temps (même catégorie de records : normal, NG+ ou mutateurs) se rejoue en translucide avec ton avance ou ton retard. Le DUEL en fait un rival visible, avec une barre ±3 s et l’écart affiché à chaque porte franchie.</p>
       `;
     } else if (tab === 'settings') {
       const row = (label: string, id: string, value: number, min: number, max: number, step: number, suffix: string): string => `
@@ -771,6 +800,9 @@ export class Hud {
           this.pauseCbs?.onFullscreen?.();
         } else if (act === 'mirror-toggle') {
           this.mirrorToggle?.();
+          this.renderPause();
+        } else if (act === 'duel-toggle') {
+          this.duelToggle?.();
           this.renderPause();
         } else if (act === 'tab') {
           this.activeTab = el.dataset.tab ?? 'main';
@@ -1018,28 +1050,74 @@ export class Hud {
 
   update(state: HudState, dt: number): void {
     this.armIndex = state.armIndex;
-    // Mode MIROIR : indicateur d'avance/retard et bouton pour masquer le fantôme.
-    // Mis à jour aussi en pause pour que le bouton de pause reste synchrone (touche H, clic).
+    // Mode MIROIR / DUEL : indicateur d'avance/retard, barre du rival et bouton pour masquer le fantôme.
+    // Mis à jour aussi en pause pour que le bouton de pause reste synchrone (touche H, clic, duel).
     const mirror = state.mirror;
     this.lastState.mirror = mirror;
     this.mirrorEl.classList.toggle('show', Boolean(mirror));
+    this.mirrorEl.classList.toggle('duel', Boolean(mirror?.duel));
+    this.root.classList.toggle('mirror-on', Boolean(mirror));
+    this.root.classList.toggle('duel-on', Boolean(mirror?.duel));
     if (mirror) {
-      const info = mirrorDeltaInfo(mirror.delta);
-      const cls = mirror.hidden ? 'hidden' : mirror.offPath ? 'off' : info.cls;
-      const text = mirror.hidden ? '◆ MIROIR — FANTÔME MASQUÉ' : mirror.offPath ? '◆ MIROIR — HORS TRAJECTOIRE' : `◆ MIROIR — ${info.text}`;
-      if (this.mirrorEl.dataset.cls !== cls) {
-        this.mirrorEl.dataset.cls = cls;
+      const line = mirrorHudText(mirror.delta, { hidden: mirror.hidden, offPath: mirror.offPath, duel: mirror.duel });
+      if (this.mirrorEl.dataset.cls !== line.cls) {
+        this.mirrorEl.dataset.cls = line.cls;
         this.mirrorEl.classList.remove('ahead', 'behind', 'even', 'hidden', 'off');
-        this.mirrorEl.classList.add(cls);
+        this.mirrorEl.classList.add(line.cls);
       }
       const deltaTxt = mirror.delta.toFixed(2);
       if (this.mirrorEl.dataset.delta !== deltaTxt) this.mirrorEl.dataset.delta = deltaTxt;
       const hiddenTxt = mirror.hidden ? 'true' : 'false';
       if (this.mirrorEl.dataset.hidden !== hiddenTxt) this.mirrorEl.dataset.hidden = hiddenTxt;
-      if (this.mirrorText.textContent !== text) this.mirrorText.textContent = text;
-      const label = mirror.hidden ? 'AFFICHER LE FANTÔME (H)' : 'MASQUER LE FANTÔME (H)';
+      const modeTxt = mirror.duel ? 'duel' : 'mirror';
+      if (this.mirrorEl.dataset.mode !== modeTxt) this.mirrorEl.dataset.mode = modeTxt;
+      if (this.mirrorText.textContent !== line.text) this.mirrorText.textContent = line.text;
+      this.mirrorText.style.color = line.color;
+      const label = mirror.hidden ? MIRROR_HUD.showLabel : MIRROR_HUD.hideLabel;
       if (this.mirrorBtn.textContent !== label) this.mirrorBtn.textContent = label;
       this.mirrorBtn.setAttribute('aria-pressed', mirror.hidden ? 'true' : 'false');
+      // Barre du DUEL : écart relatif au rival, ±3 s de pleine échelle ; demi-barre à gauche (retard) ou à droite (avance).
+      // Le masquage H ne retire que le rival : la barre reste affichée.
+      if (mirror.duel) {
+        const info = mirrorDeltaInfo(mirror.delta);
+        const barCls: 'ahead' | 'behind' | 'even' | 'off' = mirror.offPath ? 'off' : info.cls;
+        const ratio = Math.max(-1, Math.min(1, mirror.delta / MIRROR_DUEL.scaleSeconds));
+        const half = mirror.offPath ? 0 : Math.abs(ratio) * 50;
+        const left = ratio >= 0 ? 50 : 50 - half;
+        const leftTxt = `${left.toFixed(2)}%`;
+        const widthTxt = `${half.toFixed(2)}%`;
+        if (this.duelFill.style.left !== leftTxt) this.duelFill.style.left = leftTxt;
+        if (this.duelFill.style.width !== widthTxt) this.duelFill.style.width = widthTxt;
+        this.duelFill.style.background = MIRROR_STATE_COLORS[barCls];
+        if (this.duelEl.dataset.cls !== barCls) {
+          this.duelEl.dataset.cls = barCls;
+          this.duelEl.classList.remove('ahead', 'behind', 'even', 'off');
+          this.duelEl.classList.add(barCls);
+        }
+        if (this.duelEl.dataset.cat !== mirror.category) this.duelEl.dataset.cat = mirror.category;
+        const barLabel = mirrorDuelBarLabel(mirror.delta, mirror.hidden, mirror.offPath);
+        if (this.duelEl.getAttribute('aria-label') !== barLabel) this.duelEl.setAttribute('aria-label', barLabel);
+      }
+    }
+    // Écart aux portes : bandeau affiché quelques secondes au franchissement.
+    const gap = state.doorGap;
+    this.lastState.doorGap = gap;
+    this.doorEl.classList.toggle('show', Boolean(gap));
+    this.root.classList.toggle('door-on', Boolean(gap));
+    if (gap) {
+      const d = mirrorDoorText(gap.label, gap.delta, gap.duel);
+      if (this.doorEl.dataset.cls !== d.cls) {
+        this.doorEl.dataset.cls = d.cls;
+        this.doorEl.classList.remove('ahead', 'behind', 'even');
+        this.doorEl.classList.add(d.cls);
+      }
+      const gapTxt = gap.delta.toFixed(2);
+      if (this.doorEl.dataset.delta !== gapTxt) this.doorEl.dataset.delta = gapTxt;
+      if (this.doorEl.dataset.label !== gap.label) this.doorEl.dataset.label = gap.label;
+      const duelTxt = gap.duel ? 'true' : 'false';
+      if (this.doorEl.dataset.duel !== duelTxt) this.doorEl.dataset.duel = duelTxt;
+      if (this.doorText.textContent !== d.text) this.doorText.textContent = d.text;
+      this.doorText.style.color = d.color;
     }
     if (this.pauseOpen) {
       // Les menus restent interactifs : on ne rafraîchit que les chiffres flottants.

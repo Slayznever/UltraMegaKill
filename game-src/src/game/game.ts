@@ -57,10 +57,32 @@ import {
   MIRROR_ACT,
   decodeGhost,
   encodeGhost,
+  ghostDoorCrossTime,
   ghostFrameAt,
   type GhostData,
   type MirrorCategory,
 } from './mirror';
+import {
+  MIRROR_CATEGORIES,
+  MIRROR_DUEL,
+  MIRROR_MESSAGES,
+  mirrorDeltaInfo,
+  type MirrorDoorDef,
+} from './mirrorData';
+import {
+  CHRONO_CATEGORIES,
+  CHRONO_KEY,
+  CHRONO_LABELS,
+  CHRONO_LIMIT,
+  chronoEntryGhost,
+  countChronoRecords,
+  emptyChronos,
+  recordChronoRun,
+  stripChronoGhosts,
+  type ChronoCategory,
+  type ChronoEntry,
+  type ChronoStore,
+} from './chrono';
 import {
   BOSS_SPRITE_TYPES,
   NORMAL_SPRITE_TYPES,
@@ -93,8 +115,10 @@ import {
   loadGhosts,
   saveGhosts,
   emptyGhosts,
-  loadMirrorHidden,
-  saveMirrorHidden,
+  loadMirrorPrefs,
+  saveMirrorPrefs,
+  loadChronos,
+  saveChronos,
   type GhostStore,
   loadRushBest,
   emptyRushBest,
@@ -583,8 +607,10 @@ export class Game {
   private sanctuary: SanctuarySave = loadSanctuary();
   /** MIROIR : fantômes du meilleur temps par niveau et par catégorie de records (normal, NG+, mutateurs). */
   private ghosts: GhostStore = loadGhosts();
-  /** Préférence d'affichage du fantôme (bouton HUD ou touche H), mémorisée. */
-  private mirrorHidden = loadMirrorHidden();
+  /** Préférences MIROIR : fantôme masqué (bouton HUD ou touche H) et duel contre le fantôme (pause). */
+  private mirrorPrefs = loadMirrorPrefs();
+  private mirrorHidden = this.mirrorPrefs.hidden;
+  private mirrorDuel = this.mirrorPrefs.duel;
   /** Enregistreur du parcours en cours (niveaux normaux uniquement, hors épreuve). */
   private mirrorRecorder: GhostRecorder | null = null;
   /** Fantôme rejoué pendant le niveau en cours. */
@@ -600,6 +626,28 @@ export class Game {
   private mirrorOffPath = false;
   private mirrorShotPulse = 0;
   private mirrorFireTimer = 0;
+  /** Portes du niveau en cours (liste ordonnée) et instants de passage du fantôme à chacune. */
+  private mirrorDoors: MirrorDoorDef[] = [];
+  private mirrorDoorGhostTimes: (number | null)[] = [];
+  private mirrorDoorIndex = 0;
+  private mirrorPrevZ = 0;
+  /** Écart affiché au dernier franchissement de porte (libellé, secondes d'avance/retard) et minuterie. */
+  private mirrorDoorGap: { label: string; delta: number } | null = null;
+  private mirrorDoorTimer = 0;
+  /** Écarts cumulés aux portes du niveau en cours, pour la note de fin. */
+  private mirrorDoorSplits: { label: string; delta: number }[] = [];
+  /** CHRONOS : les 3 meilleurs temps par niveau et par catégorie, avec le fantôme de chaque record. */
+  private chronos: ChronoStore = loadChronos();
+  /** Onglet, chapitre et état de l'écran CHRONOS (calque au-dessus du menu des niveaux). */
+  private chronoCat: ChronoCategory = 'normal';
+  private chronoChapter = 0;
+  private chronoOpen = false;
+  /** Rejeu depuis les chronos : mode forcé EN MÉMOIRE uniquement (aucune sauvegarde d'un autre mode n'est écrite). */
+  private chronoMode: { ngPlus: boolean; mutators: MutatorId[] } | null = null;
+  private modeBeforeChrono: { ngPlus: boolean; mutators: MutatorId[] } | null = null;
+  /** Fantôme exact du record choisi dans l'écran CHRONOS (rang #1, #2 ou #3), relu par setupMirror(). */
+  private chronoReplayGhost: string | null = null;
+  private chronoLayer!: HTMLElement;
   /** État du run d'arène personnalisée en cours (1 à 5 boss dans l'ordre, une vie, sans NG+). */
   private arenaRun = {
     active: false,
@@ -840,7 +888,9 @@ export class Game {
         // revient au menu : sinon le joueur resterait dans l'arène avec un boss orphelin qui
         // écrirait un record.
         const wasMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active || this.arenaRun.active;
-        // Efface aussi les sauvegardes locales (records, NG+, mutateurs, Rush, défi, épreuves, survie, boss secret, FAILLE, carnet).
+        // Un rejeu de chronos en cours retombe : ses préférences et son mode forcé ne survivent pas au reset.
+        this.clearChronoMode();
+        // Efface aussi les sauvegardes locales (records, NG+, mutateurs, Rush, défi, épreuves, survie, boss secret, FAILLE, carnet, chronos).
         resetProgress();
         this.progress = {};
         this.ngProgress = {};
@@ -851,6 +901,9 @@ export class Game {
         this.sanctuary = emptySanctuary();
         this.applySanctuaryBonuses();
         this.ghosts = emptyGhosts();
+        this.chronos = emptyChronos();
+        this.chronoOpen = false;
+        this.chronoLayer.classList.add('hidden');
         this.clearMirror();
         this.hunt = emptyHunt();
         this.trials = emptyTrials();
@@ -903,7 +956,13 @@ export class Game {
     this.museumLayer = document.createElement('div');
     this.museumLayer.className = 'menu-layer museum-layer hidden';
     container.appendChild(this.museumLayer);
+    // Chronos : calque des records personnels par niveau (top 3 par catégorie et rejeu des fantômes).
+    this.chronoLayer = document.createElement('div');
+    this.chronoLayer.className = 'menu-layer chrono-layer hidden';
+    container.appendChild(this.chronoLayer);
     this.hud.trainingExit = (): void => this.returnToReady();
+    this.hud.duelToggle = (): void => this.toggleMirrorDuel();
+    this.syncChronosFromProgress();
     this.renderReady();
 
     this.input.onKeyDown = (code, e) => {
@@ -1144,7 +1203,7 @@ export class Game {
         <div class="hunt-badge${huntTitleTxt ? ' titled' : ''}"><span>✦</span> CARNET DE CHASSE ${huntDone}/${HUNT_OBJECTIVES.length}${huntTitleTxt ? ` · TITRE ÉQUIPÉ : ${huntTitleTxt}` : ' · OBJECTIFS ET TITRES À VOIR DANS LE MUSÉE'}</div>
         ${baseCleared && ch5Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge"><span>◆</span> CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON · ${ch5Done}/${LEVELS_PER_CHAPTER} NIVEAUX POST-GAME</div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
-        <p class="mirror-hint">◆ MIROIR — CHAQUE NIVEAU GARDE LE FANTÔME DE TON MEILLEUR TEMPS (POSITIONS ET ACTIONS) : IL SE REJOUE EN TRANSLUCIDE AVEC TON AVANCE OU TON RETARD EN SECONDES, SE MET À JOUR QUAND TU BATS TON TEMPS · BOUTON DANS LE HUD OU TOUCHE H POUR LE MASQUER.</p>
+        <p class="mirror-hint">◆ MIROIR — CHAQUE NIVEAU GARDE LE FANTÔME DE TON MEILLEUR TEMPS (POSITIONS ET ACTIONS) PAR CATÉGORIE (NORMAL, NG+, MUTATEURS) : IL SE REJOUE EN TRANSLUCIDE AVEC TON AVANCE OU TON RETARD EN SECONDES, SE MET À JOUR QUAND TU BATS TON TEMPS · BOUTON DANS LE HUD OU TOUCHE H POUR LE MASQUER · DUEL DANS LA PAUSE : LE FANTÔME DEVIENT UN RIVAL VISIBLE AVEC BARRE ±3 S ET ÉCARTS AUX PORTES · CHRONOS : TOP 3 DES TEMPS PAR NIVEAU ET REJEU DU FANTÔME D’UN RECORD.</p>
         <div class="menu-tabs ready-chapters">
           ${CHAPTERS.map((c) => {
             if (c.id === PANTHEON_CHAPTER && !baseCleared) {
@@ -1314,6 +1373,7 @@ export class Game {
         <div class="arm-pick museum-pick">
           <span class="arm-pick-label">MUSÉE, CARNET DE CHASSE &amp; ENTRAÎNEMENT</span>
           <button class="arm-chip museum-chip" data-ready-museum>◆ MUSÉE — ${mstat.pct} % COMPLET</button>
+          <button class="arm-chip chrono-chip" data-ready-chrono>◈ CHRONOS — TOP 3 DES TEMPS</button>
           <button class="arm-chip hunt-chip" data-ready-hunt>✦ CARNET DE CHASSE — ${huntDone}/${HUNT_OBJECTIVES.length}</button>
           <button class="arm-chip training-chip" data-ready-training>◎ SALLE D’ENTRAÎNEMENT</button>
           <span class="arm-pick-hint">CARNET DE CHASSE ${huntDone}/${HUNT_OBJECTIVES.length} OBJECTIFS${huntTitleTxt ? ` · TITRE ÉQUIPÉ : ${huntTitleTxt}` : ' · TITRES À CHOISIR DANS LE MUSÉE'} · BOSS VAINCUS ${mstat.defeated}/${LEVEL_COUNT} · CRÂNES ${secretsFound}/${secretTotal} · MÉDAILLES ${mstat.medals}/${mstat.medalMax} · CIBLES MOBILES SANS SCORE · MUTATEURS IGNORÉS</span>
@@ -1403,6 +1463,7 @@ export class Game {
       el.addEventListener('click', () => {
         const id = el.dataset.readyMutator as MutatorId;
         if (!MUTATORS.some((m) => m.id === id)) return;
+        this.clearChronoMode();
         this.mutators = this.mutators.includes(id) ? this.mutators.filter((x) => x !== id) : [...this.mutators, id];
         saveMutators(this.mutators);
         this.audio.play('click', { volume: 0.8, pitch: 1.2 });
@@ -1411,6 +1472,7 @@ export class Game {
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-mutator-clear]').forEach((el) => {
       el.addEventListener('click', () => {
+        this.clearChronoMode();
         this.mutators = [];
         saveMutators(this.mutators);
         this.audio.play('click', { volume: 0.8, pitch: 0.8 });
@@ -1442,6 +1504,7 @@ export class Game {
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-ng]').forEach((el) => {
       el.addEventListener('click', () => {
         if (!this.baseCleared()) return;
+        this.clearChronoMode();
         this.ngPlus = !this.ngPlus;
         saveNgPlus(this.ngPlus);
         this.enemies.setNgPlus(this.ngActive());
@@ -1699,6 +1762,9 @@ export class Game {
         this.museumChapter = Math.max(0, Math.min(CHAPTERS.length - 1, this.readyChapter));
         this.openMuseum('museum');
       });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-chrono]').forEach((el) => {
+      el.addEventListener('click', () => this.openChronos());
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-hunt]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -2240,6 +2306,8 @@ export class Game {
   private resetRunCommon(): void {
     this.cancelCinematic();
     this.readyLayer.style.display = 'none';
+    this.chronoLayer.classList.add('hidden');
+    this.chronoOpen = false;
     this.state = 'playing';
     this.input.requestLock();
     this.enemies.clear();
@@ -2348,6 +2416,8 @@ export class Game {
     this.resetRunCommon();
     // Épreuve : défi à part, hors Nouveau Jeu + et hors mutateurs (arme imposée selon l'épreuve).
     this.trial = trial;
+    // Rejeu de chronos : le mode de la catégorie du record (NG+, mutateurs) est appliqué en mémoire uniquement.
+    this.applyChronoMode();
     this.enemies.setNgPlus(this.ngActive() && !trial);
     this.enemies.setRushTier(1);
     this.applyRunModifiers(trial ? 'trial' : 'level');
@@ -2364,7 +2434,7 @@ export class Game {
         : this.ngActive()
           ? ' · NOUVEAU JEU +'
           : '';
-    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}${this.mirrorGhostData ? ' · MIROIR' : ''}`, 3);
+    this.hud.toast(`NIVEAU ${info.code} — ${info.name}${modeTag}${this.mirrorGhostData ? (this.mirrorDuel ? ' · DUEL' : ' · MIROIR') : ''}`, 3);
     // « Arme imposée » : le tirage au sort est annoncé à l'écran dès le départ (en plus du carton du niveau).
     this.announceForcedWeapon(forced);
     // Carton d'introduction du niveau (le niveau 0 a déjà sa citation), avec la disposition de la salle.
@@ -2398,25 +2468,39 @@ export class Game {
     this.mirrorRecorder = new GhostRecorder();
     const p = this.player;
     this.mirrorRecorder.record(0, p.pos.x, p.pos.y, p.pos.z, p.yaw, p.pitch, 0, this.weapons.family);
-    const code = this.ghosts[category][String(level)];
+    // Portes du niveau (sas, arène, boss ou porte scellée) : instants de passage du fantôme pour les écarts.
+    this.mirrorDoors = this.level.doorsFor(level);
+    this.mirrorDoorGhostTimes = this.mirrorDoors.map(() => null);
+    this.mirrorDoorIndex = 0;
+    this.mirrorPrevZ = p.pos.z;
+    // Rejeu CHRONOS : le fantôme du record choisi (rang #1 dans GHOST_KEY, rangs #2/#3 embarqués) est prioritaire.
+    const code = this.chronoReplayGhost ?? this.ghosts[category][String(level)];
     const ghost = code ? decodeGhost(code) : null;
     if (ghost) {
       this.mirrorGhostData = ghost;
       this.mirrorTracker = new MirrorTracker(ghost);
+      this.mirrorDoorGhostTimes = this.mirrorDoors.map((d) => ghostDoorCrossTime(ghost, d, MIRROR_DUEL.doorMargin));
       this.mirrorDelta = 0;
       this.mirrorOffPath = false;
       this.mirrorGhostView?.reset();
+      this.mirrorGhostView?.setRival(this.mirrorDuel);
       this.mirrorGhostView?.update(ghostFrameAt(ghost, 0), 0);
       this.mirrorGhostView?.setVisible(!this.mirrorHidden);
     }
   }
 
-  // Arrête tout ce qui touche au MIROIR (enregistreur, fantôme rejoué, brouillon en attente).
+  // Arrête tout ce qui touche au MIROIR (enregistreur, fantôme rejoué, brouillon en attente, portes).
   private clearMirror(): void {
     this.mirrorRecorder = null;
     this.mirrorDraft = null;
     this.mirrorFireTimer = 0;
     this.mirrorShotPulse = this.weapons.shotPulse;
+    this.mirrorDoors = [];
+    this.mirrorDoorGhostTimes = [];
+    this.mirrorDoorIndex = 0;
+    this.mirrorDoorGap = null;
+    this.mirrorDoorTimer = 0;
+    this.mirrorDoorSplits = [];
     this.stopMirrorPlayback();
   }
 
@@ -2425,7 +2509,10 @@ export class Game {
     this.mirrorGhostData = null;
     this.mirrorDelta = 0;
     this.mirrorOffPath = false;
+    this.mirrorDoorGap = null;
+    this.mirrorDoorTimer = 0;
     this.mirrorGhostView?.reset();
+    this.mirrorGhostView?.setRival(false);
     this.mirrorGhostView?.setVisible(false);
   }
 
@@ -2446,14 +2533,15 @@ export class Game {
 
   // Enregistre le brouillon comme nouveau fantôme si le temps vient d'être battu (timeRecord).
   // En NG+ avec mutateurs, un record mutateurs séparé (mutRecord) met aussi à jour le fantôme « Mutateurs ».
-  private commitMirrorGhost(timeRecord: boolean, mutRecord = false): string | null {
+  // Renvoie la note de fin et les catégories dont le fantôme (GHOST_KEY) a été remplacé.
+  private commitMirrorGhost(timeRecord: boolean, mutRecord = false): { note: string | null; replaced: MirrorCategory[] } {
     const draft = this.mirrorDraft;
     this.mirrorDraft = null;
-    if (!draft) return null;
+    if (!draft) return { note: null, replaced: [] };
     const cats: MirrorCategory[] = [];
     if (timeRecord) cats.push(draft.category);
     if (draft.category === 'ngplus' && mutRecord) cats.push('mut');
-    if (cats.length === 0) return null;
+    if (cats.length === 0) return { note: null, replaced: [] };
     const key = String(draft.level);
     let had = false;
     let next: GhostStore = { ...this.ghosts };
@@ -2462,8 +2550,8 @@ export class Game {
       next = { ...next, [cat]: { ...next[cat], [key]: draft.code } };
     }
     this.ghosts = next;
-    if (!saveGhosts(this.ghosts)) return 'FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN)';
-    return had ? 'FANTÔME MIROIR MIS À JOUR' : 'FANTÔME MIROIR ENREGISTRÉ';
+    if (!saveGhosts(this.ghosts)) return { note: MIRROR_MESSAGES.ghostNotSaved, replaced: cats };
+    return { note: had ? MIRROR_MESSAGES.ghostUpdated : MIRROR_MESSAGES.ghostSaved, replaced: cats };
   }
 
   // Actions et états du joueur échantillonnés dans le fantôme.
@@ -2486,6 +2574,11 @@ export class Game {
       this.mirrorFireTimer = 0.12;
     }
     this.mirrorFireTimer = Math.max(0, this.mirrorFireTimer - dt);
+    // Bandeau d'écart aux portes : s'efface après quelques secondes.
+    if (this.mirrorDoorTimer > 0) {
+      this.mirrorDoorTimer = Math.max(0, this.mirrorDoorTimer - dt);
+      if (this.mirrorDoorTimer === 0) this.mirrorDoorGap = null;
+    }
     const p = this.player;
     if (this.mirrorRecorder) {
       this.mirrorRecorder.record(this.elapsed, p.pos.x, p.pos.y, p.pos.z, p.yaw, p.pitch, this.mirrorActFlags(), this.weapons.family);
@@ -2497,16 +2590,65 @@ export class Game {
       this.mirrorDelta = progress.delta;
       this.mirrorOffPath = progress.offPath;
     }
+    // Écarts aux portes : même sans fantôme (ou avec un fantôme incomplet), on avance dans la liste.
+    this.checkMirrorDoors(p.pos.x, p.pos.z);
+    this.mirrorPrevZ = p.pos.z;
+  }
+
+  // Franchissement de porte (z descendant, dans l'embrasure) : compare l'instant du joueur à celui
+  // où le fantôme est passé par la même porte (instant interpolé ghostDoorCrossTime).
+  private checkMirrorDoors(x: number, z: number): void {
+    const doors = this.mirrorDoors;
+    while (this.mirrorDoorIndex < doors.length) {
+      const door = doors[this.mirrorDoorIndex]!;
+      if (z > door.z) break;
+      const prevZ = this.mirrorPrevZ;
+      const crossed = prevZ > door.z && Math.abs(x - door.x) <= door.halfWidth + MIRROR_DUEL.doorMargin;
+      if (crossed && this.mirrorGhostData) {
+        const ghostT = this.mirrorDoorGhostTimes[this.mirrorDoorIndex];
+        if (ghostT !== null && ghostT !== undefined) {
+          const delta = ghostT - this.elapsed;
+          this.mirrorDoorGap = { label: door.label, delta };
+          this.mirrorDoorTimer = MIRROR_DUEL.doorDuration;
+          if (this.mirrorDoorSplits.length < 8) this.mirrorDoorSplits.push({ label: door.label, delta });
+        }
+      }
+      this.mirrorDoorIndex++;
+    }
+  }
+
+  // Note de fin : « ÉCARTS AUX PORTES : PORTE DU SAS AVANCE +0,8 S · PORTE SCELLÉE RETARD −0,4 S ».
+  private mirrorDoorSplitNote(): string {
+    if (this.mirrorDoorSplits.length === 0) return '';
+    const parts = this.mirrorDoorSplits.map((s) => `${s.label} ${mirrorDeltaInfo(s.delta).text}`);
+    return `${MIRROR_MESSAGES.doorNotePrefix} : ${parts.join(' · ')}`;
   }
 
   // Bouton du HUD ou touche H : masque / affiche le fantôme (préférence mémorisée).
   private toggleMirrorGhost(): void {
     if (!this.mirrorGhostData) return;
     this.mirrorHidden = !this.mirrorHidden;
-    saveMirrorHidden(this.mirrorHidden);
+    this.saveMirrorPrefs();
     this.mirrorGhostView?.setVisible(!this.mirrorHidden);
-    this.hud.toast(this.mirrorHidden ? 'FANTÔME MIROIR MASQUÉ' : 'FANTÔME MIROIR AFFICHÉ', 1.4);
+    this.hud.toast(this.mirrorHidden ? MIRROR_MESSAGES.hidden : MIRROR_MESSAGES.shown, 1.4);
     this.hud.update(this.buildHudState(), 0);
+  }
+
+  // DUEL : la pause transforme le fantôme en rival visible (même catégorie de records que le fantôme rejoué).
+  // Les préférences tiennent dans MIRROR_KEY ({ hidden, duel }) : aucune autre sauvegarde n'est touchée.
+  private toggleMirrorDuel(): void {
+    if (!this.mirrorGhostData) return;
+    this.mirrorDuel = !this.mirrorDuel;
+    if (this.mirrorDuel && this.mirrorHidden) this.mirrorHidden = false; // le rival du duel est visible : on le réaffiche
+    this.saveMirrorPrefs();
+    this.mirrorGhostView?.setRival(this.mirrorDuel);
+    this.mirrorGhostView?.setVisible(!this.mirrorHidden && (this.state === 'playing' || this.state === 'paused'));
+    this.hud.toast(this.mirrorDuel ? MIRROR_DUEL.toastOn : MIRROR_DUEL.toastOff, 2);
+    this.hud.update(this.buildHudState(), 0);
+  }
+
+  private saveMirrorPrefs(): void {
+    saveMirrorPrefs({ hidden: this.mirrorHidden, duel: this.mirrorDuel });
   }
 
   // Résumé des fantômes d'un niveau pour l'infobulle du menu.
@@ -2515,9 +2657,267 @@ export class Game {
     for (const cat of ['normal', 'ngplus', 'mut'] as const) {
       const code = this.ghosts[cat][String(level)];
       const g = code ? decodeGhost(code) : null;
-      if (g) parts.push(`${cat === 'normal' ? 'Normal' : cat === 'ngplus' ? 'NG+' : 'Mutateurs'} ${fmtTime(g.duration)}`);
+      if (g) parts.push(`${CHRONO_LABELS[cat] === 'MUTATEURS' ? 'Mutateurs' : CHRONO_LABELS[cat] === 'NG+' ? 'NG+' : 'Normal'} ${fmtTime(g.duration)}`);
     }
     return parts.length > 0 ? `fantôme MIROIR (${parts.join(', ')})` : 'aucun fantôme MIROIR';
+  }
+
+  // ----------------------------------------------------------------- CHRONOS
+  // Reprend les meilleurs temps des sauvegardes existantes (progressions normale, NG+ et mutateurs)
+  // comme premier record du chronos quand la catégorie n'a encore aucun temps : aucune donnée perdue.
+  private syncChronosFromProgress(): void {
+    let store = this.chronos;
+    const sources: [ChronoCategory, ProgressMap][] = [
+      ['normal', this.progress],
+      ['ngplus', this.ngProgress],
+      ['mut', this.mutProgress],
+    ];
+    for (const [cat, map] of sources) {
+      for (const [key, rec] of Object.entries(map)) {
+        if (!/^\d+$/.test(key)) continue;
+        const existing = store[cat][key];
+        if (existing && existing.length > 0) continue;
+        const time = rec.bestTime && rec.bestTime > 0 ? Math.min(rec.time, rec.bestTime) : rec.time;
+        if (!(time > 0)) continue;
+        const grade = /^[PSABCD]$/.test(rec.grade) ? rec.grade : 'D';
+        const entry: ChronoEntry = { time, grade, date: 0 };
+        store = { ...store, [cat]: { ...store[cat], [key]: [entry] } };
+      }
+    }
+    if (store !== this.chronos) {
+      this.chronos = store;
+      this.persistChronos();
+    }
+  }
+
+  private persistChronos(): void {
+    if (saveChronos(this.chronos)) return;
+    // Stockage plein : on garde le tableau des temps et on retire les fantômes #2 / #3 pour qu'il soit sauvé.
+    saveChronos(stripChronoGhosts(this.chronos));
+  }
+
+  // Enregistre un run terminé dans le top 3 de sa catégorie (mêmes catégories que le fantôme : normal, NG+, mutateurs).
+  private recordChrono(
+    category: ChronoCategory,
+    level: number,
+    time: number,
+    grade: string,
+    runGhost: string | null,
+    newBestGhost: boolean,
+    prevGhost: string | null,
+    extra: { mutators?: MutatorId[]; ng?: boolean } = {},
+  ): void {
+    const res = recordChronoRun(this.chronos, category, level, {
+      time,
+      grade,
+      date: Date.now(),
+      ghost: runGhost,
+      newBestGhost,
+      prevGhost,
+      mutators: extra.mutators,
+      ng: extra.ng,
+    });
+    if (!res.changed) return;
+    this.chronos = res.store;
+    this.persistChronos();
+  }
+
+  // Enregistre un run terminé dans le chronos de sa ou ses catégories (mêmes règles que les records :
+  // normal, NG+, mutateurs ; un run NG+ avec mutateurs s'enregistre dans NG+ et dans MUTATEURS).
+  private recordChronosForRun(
+    level: number,
+    time: number,
+    grade: string,
+    opts: { ngOn: boolean; withMutators: boolean; replaced: MirrorCategory[]; runGhost: string | null; prevGhosts: Record<MirrorCategory, string | null> },
+  ): void {
+    const { ngOn, withMutators, replaced, runGhost, prevGhosts } = opts;
+    if (!ngOn && !withMutators) {
+      this.recordChrono('normal', level, time, grade, runGhost, replaced.includes('normal'), prevGhosts.normal);
+      return;
+    }
+    if (ngOn) {
+      this.recordChrono(
+        'ngplus',
+        level,
+        time,
+        grade,
+        runGhost,
+        replaced.includes('ngplus'),
+        prevGhosts.ngplus,
+        withMutators ? { mutators: this.runMutators.slice(), ng: true } : {},
+      );
+    }
+    if (withMutators) {
+      this.recordChrono('mut', level, time, grade, runGhost, replaced.includes('mut'), prevGhosts.mut, {
+        mutators: this.runMutators.slice(),
+        ng: ngOn ? true : undefined,
+      });
+    }
+  }
+
+  // Rejeu de chronos : le mode forcé (NG+, mutateurs) vit EN MÉMOIRE uniquement ; il est rendu au menu.
+  private applyChronoMode(): void {
+    if (!this.chronoMode) return;
+    if (!this.modeBeforeChrono) this.modeBeforeChrono = { ngPlus: this.ngPlus, mutators: this.mutators.slice() };
+    this.ngPlus = this.chronoMode.ngPlus;
+    this.mutators = this.chronoMode.mutators.slice();
+  }
+
+  private clearChronoMode(): void {
+    if (this.modeBeforeChrono) {
+      this.ngPlus = this.modeBeforeChrono.ngPlus;
+      this.mutators = this.modeBeforeChrono.mutators.slice();
+    }
+    this.chronoMode = null;
+    this.modeBeforeChrono = null;
+    this.chronoReplayGhost = null;
+  }
+
+  private openChronos(): void {
+    if (this.state !== 'ready') return;
+    this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+    this.chronoOpen = true;
+    this.chronoChapter = Math.max(0, Math.min(CHAPTERS.length - 1, this.readyChapter));
+    this.renderChronos();
+  }
+
+  private closeChronos(): void {
+    this.chronoOpen = false;
+    this.chronoLayer.classList.add('hidden');
+    this.chronoLayer.innerHTML = '';
+    this.audio.play('click', { volume: 0.7, pitch: 0.9 });
+    if (this.state === 'ready') this.renderReady();
+  }
+
+  // Écran CHRONOS : les 3 meilleurs temps de chaque niveau par catégorie (normal, NG+, mutateurs),
+  // avec le rang obtenu et un bouton pour rejouer le fantôme de chaque record.
+  private renderChronos(): void {
+    if (!this.chronoOpen || this.state !== 'ready') return;
+    const cat = this.chronoCat;
+    const chapter = Math.max(0, Math.min(CHAPTERS.length - 1, this.chronoChapter));
+    const catLabel = CHRONO_LABELS[cat];
+    const levels = LEVELS.filter((l) => l.chapter === chapter);
+    const totals: Record<ChronoCategory, number> = { normal: 0, ngplus: 0, mut: 0 };
+    for (const c of CHRONO_CATEGORIES) totals[c] = countChronoRecords(this.chronos, c);
+    const rows = levels
+      .map((l) => {
+        const entries = this.chronos[cat][String(l.index)] ?? [];
+        const best = this.ghosts[cat][String(l.index)];
+        const ghostBadge = best && decodeGhost(best) ? '<span class="chrono-badge" title="Fantôme MIROIR disponible pour le rang #1 de cette catégorie">◈ FANTÔME</span>' : '';
+        const lines = Array.from({ length: CHRONO_LIMIT }, (_, i) => {
+          const rank = i + 1;
+          const e = entries[i];
+          if (!e) {
+            return `<div class="chrono-row is-empty" data-chrono-rank="${rank}"><span class="chrono-rank">#${rank}</span><span class="chrono-time">—</span><span class="chrono-grade">—</span><span class="chrono-meta">AUCUN TEMPS</span></div>`;
+          }
+          const code = chronoEntryGhost(e, rank, best);
+          const playable = Boolean(code && decodeGhost(code));
+          const mutTxt = e.mutators && e.mutators.length > 0
+            ? `MUTATEURS : ${e.mutators.map((id) => MUTATORS.find((m) => m.id === id)?.name ?? id.toUpperCase()).join(' + ')}`
+            : '';
+          const metaParts = [mutTxt, e.ng ? 'NOUVEAU JEU +' : '', e.date > 0 ? '' : 'ANCIEN RECORD'].filter(Boolean);
+          const replay = playable
+            ? `<button type="button" class="btn chrono-replay" data-chrono-replay="${rank}" title="Rejouer le niveau ${l.code} en ${catLabel} contre le fantôme de ce record (duel activé, catégorie respectée)">▶ ${MIRROR_MESSAGES.chronoReplay}</button>`
+            : `<span class="chrono-noghost" title="Le fantôme de ce record n'est pas disponible.">${MIRROR_MESSAGES.chronoNoGhost}</span>`;
+          return `<div class="chrono-row${playable ? ' has-ghost' : ''}" data-chrono-rank="${rank}" data-chrono-time="${e.time.toFixed(2)}" data-chrono-grade="${e.grade}" data-chrono-ghost="${playable ? 'ok' : 'none'}">
+            <span class="chrono-rank">#${rank}</span>
+            <b class="chrono-time">${fmtTime(e.time)}</b>
+            <span class="chrono-grade grade-${e.grade}" title="Rang obtenu à ce record">${e.grade}</span>
+            <span class="chrono-meta">${metaParts.join(' · ')}</span>
+            ${replay}
+          </div>`;
+        }).join('');
+        return `<div class="chrono-level${entries.length > 0 ? ' has-records' : ''}" data-chrono-level="${l.index}" data-chrono-count="${entries.length}">
+          <div class="chrono-level-head"><span class="chrono-code">${l.code}</span><b class="chrono-name">${l.name}</b><span class="chrono-sub">${l.subtitle}</span>${ghostBadge}</div>
+          <div class="chrono-rows">${lines}</div>
+        </div>`;
+      })
+      .join('');
+    const catTabs = MIRROR_CATEGORIES.map(
+      (c) => `<button type="button" class="menu-tab chrono-tab${c.id === cat ? ' active' : ''}" data-chrono-tab="${c.id}">${c.label} <span class="tab-count">${totals[c.id]}</span></button>`,
+    ).join('');
+    const chTabs = CHAPTERS.map(
+      (c) => `<button type="button" class="menu-tab chrono-tab${c.id === chapter ? ' active' : ''}${c.id === PANTHEON_CHAPTER ? ' ch5' : ''}" data-chrono-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name}</button>`,
+    ).join('');
+    this.chronoLayer.innerHTML = `
+      <div class="menu chrono-menu">
+        <p class="end-kicker">SECTION 02 — RECORDS PERSONNELS PAR NIVEAU · TOP ${CHRONO_LIMIT} PAR CATÉGORIE · REJOUER LE FANTÔME D’UN RECORD</p>
+        <h2>CHRONOS</h2>
+        <p class="chrono-lead">Les <b>${CHRONO_LIMIT} meilleurs temps</b> de chaque niveau, catégorie par catégorie : <b>NORMAL</b>, <b>NG+</b> et <b>MUTATEURS</b> (les mêmes catégories que le fantôme MIROIR et le DUEL). Chaque ligne donne le temps, le rang obtenu et le fantôme du record ; <b>▶ ${MIRROR_MESSAGES.chronoReplay}</b> relance le niveau dans cette catégorie, en DUEL, sans écrire dans les sauvegardes des autres modes.</p>
+        <div class="menu-tabs chrono-cats" data-chrono-tabs>${catTabs}</div>
+        <div class="menu-tabs chrono-chapters">${chTabs}</div>
+        <div class="chrono-list" data-chrono-list data-chrono-category="${cat}">${rows}</div>
+        <p class="chrono-foot">Stockage : <code>${CHRONO_KEY}</code> (temps, notes, dates et fantômes #2/#3 ; le fantôme #1 reste dans <code>bloodisfuel.ghost.v1</code>) · ${totals.normal} TEMPS NORMAL · ${totals.ngplus} TEMPS NG+ · ${totals.mut} TEMPS MUTATEURS · EFFACÉS PAR RÉINITIALISER LA SAUVEGARDE.</p>
+        <div class="menu-actions">
+          <button type="button" class="btn btn-ghost" data-chrono-close>RETOUR AU MENU</button>
+        </div>
+      </div>`;
+    this.chronoLayer.classList.remove('hidden');
+    this.chronoLayer.querySelectorAll<HTMLElement>('[data-chrono-tab]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.chronoTab as ChronoCategory;
+        if (!CHRONO_CATEGORIES.includes(id)) return;
+        this.chronoCat = id;
+        this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+        this.renderChronos();
+      });
+    });
+    this.chronoLayer.querySelectorAll<HTMLElement>('[data-chrono-chapter]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.chronoChapter = Number(el.dataset.chronoChapter ?? 0);
+        this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+        this.renderChronos();
+      });
+    });
+    this.chronoLayer.querySelectorAll<HTMLElement>('[data-chrono-close]').forEach((el) => {
+      el.addEventListener('click', () => this.closeChronos());
+    });
+    this.chronoLayer.querySelectorAll<HTMLElement>('[data-chrono-replay]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const card = el.closest<HTMLElement>('[data-chrono-level]');
+        if (!card) return;
+        this.replayChrono(this.chronoCat, Number(card.dataset.chronoLevel ?? 0), Number(el.dataset.chronoReplay ?? 0));
+      });
+    });
+  }
+
+  // Rejeu d'un fantôme de record depuis l'écran CHRONOS : la catégorie du record fixe le mode du run
+  // (normal, NG+ ou mutateurs) EN MÉMOIRE seulement ; le duel est activé (préférence MIROIR uniquement).
+  private replayChrono(category: ChronoCategory, level: number, rank: number): void {
+    if (this.state !== 'ready') return;
+    const entry = this.chronos[category][String(level)]?.[rank - 1];
+    const info = LEVELS[level];
+    if (!entry || !info) return;
+    const code = chronoEntryGhost(entry, rank, this.ghosts[category][String(level)]);
+    const ghost = code ? decodeGhost(code) : null;
+    if (!ghost) {
+      this.hud.toast(MIRROR_MESSAGES.chronoNoGhost, 2.4);
+      return;
+    }
+    const known = Array.isArray(entry.mutators) ? entry.mutators.filter((id): id is MutatorId => MUTATORS.some((m) => m.id === id)) : [];
+    // Un record MUTATEURS accompli en NG+ + mutateurs garde le NG+ (entry.ng) : mêmes conditions que le record.
+    const ngPlus = category === 'ngplus' || (category === 'mut' && entry.ng === true);
+    let mutators: MutatorId[] = [];
+    if (category === 'mut' || known.length > 0) {
+      mutators = known.length > 0 ? known : category === 'mut' ? (this.mutators.length > 0 ? this.mutators.slice() : ['fast']) : [];
+    }
+    this.chronoMode = { ngPlus, mutators };
+    this.modeBeforeChrono = null;
+    // Le fantôme rejoué est exactement celui du record choisi (rang #1, #2 ou #3), pas seulement le #1.
+    this.chronoReplayGhost = code ?? null;
+    // Le duel fait partie du rejeu : rival visible, fantôme de la même catégorie que le record.
+    this.mirrorDuel = true;
+    this.mirrorHidden = false;
+    this.saveMirrorPrefs();
+    this.chronoOpen = false;
+    this.chronoLayer.classList.add('hidden');
+    this.chronoLayer.innerHTML = '';
+    const mutTxt = mutators.length > 0 ? ` · MUTATEURS (${mutatorShortList(mutators)})` : '';
+    const catTxt = category === 'ngplus' ? 'NG+ (NOUVEAU JEU +)' : category === 'mut' ? `MUTATEURS${ngPlus ? ' · NOUVEAU JEU +' : ''}` : 'NORMAL';
+    this.audio.play('click', { volume: 0.85, pitch: 1.15 });
+    this.begin(level, null);
+    // Toast du rejeu affiché APRÈS begin() : il reste visible (sinon le toast du niveau l'écrase dans la même frame).
+    this.hud.toast(`◆ CHRONOS — REJOUER LE FANTÔME #${rank} · ${info.code} ${fmtTime(entry.time)} · ${catTxt}${mutTxt} · DUEL ACTIVÉ`, 3.2);
   }
 
   // Applique les mutateurs (ou les règles de l'épreuve) au run : ennemis, soins, verrou d'arme, multiplicateur de score.
@@ -3027,9 +3427,24 @@ export class Game {
       mutAlso = { record: mres.record };
       mutTimeRecord = mres.timeRecord;
     }
-    // MIROIR : le fantôme ne change que si le meilleur temps du niveau (ou de la catégorie) vient d'être battu.
-    const ghostNote = this.commitMirrorGhost(res.timeRecord, mutTimeRecord);
+    // MIROIR + CHRONOS : le fantôme et le top 3 ne changent que si le meilleur temps (ou la catégorie) vient d'être battu.
+    const chronoDraftCode = this.mirrorDraft?.code ?? null;
+    const prevGhosts: Record<MirrorCategory, string | null> = {
+      normal: this.ghosts.normal[String(level)] ?? null,
+      ngplus: this.ghosts.ngplus[String(level)] ?? null,
+      mut: this.ghosts.mut[String(level)] ?? null,
+    };
+    const ghostRes = this.commitMirrorGhost(res.timeRecord, mutTimeRecord);
+    const ghostNote = ghostRes.note;
+    const gateNote = this.mirrorDoorSplitNote();
     this.stopMirrorPlayback();
+    this.recordChronosForRun(level, pending.time, grade, {
+      ngOn,
+      withMutators,
+      replaced: ghostRes.replaced,
+      runGhost: chronoDraftCode,
+      prevGhosts,
+    });
     // Les 40 niveaux de base terminés (hors NG+) ouvrent le chapitre 5 — Le Panthéon.
     const ch5JustUnlocked = !baseBefore && this.baseCleared();
     if (ch5JustUnlocked) {
@@ -3100,6 +3515,7 @@ export class Game {
         : ' AUSSI ENREGISTRÉ DANS LA CARTE MUTATEURS (SÉPARÉE).';
     }
     if (ghostNote) note += ` · ${ghostNote} (${fmtTime(pending.time)}).`;
+    if (gateNote) note += ` · ${gateNote}.`;
     note += this.huntDoneNote(huntDone);
     const data: EndData = {
       kicker: isFinal
@@ -3135,6 +3551,8 @@ export class Game {
       note,
     };
     this.hud.showEnd(data);
+    // Le rejeu CHRONOS s'arrête avec le niveau : le mode forcé ne fuit ni vers « NIVEAU SUIVANT » ni vers « REJOUER ».
+    this.clearChronoMode();
   }
 
   // Écran de fin d'une épreuve (défi à part) : réussite ou échec, temps, temps cible, coups encaissés,
@@ -5538,6 +5956,8 @@ export class Game {
     const wasRift = this.rift.active;
     const riftCode = this.rift.code;
     const riftTierDone = this.rift.tier;
+    // Rejeu de chronos terminé : le mode d'origine (NG+, mutateurs choisis) revient, sans écriture supplémentaire.
+    this.clearChronoMode();
     this.clearMirror();
     this.training = false;
     this.weapons.freeMode = false;
@@ -5588,6 +6008,8 @@ export class Game {
     this.audio.setPaused(false);
     this.hud.setPaused(false);
     this.museumLayer.classList.add('hidden');
+    this.chronoLayer.classList.add('hidden');
+    this.chronoOpen = false;
     this.hud.hideEnd();
     this.hud.hideDeath();
     this.enemies.clear();
@@ -5750,7 +6172,10 @@ export class Game {
       mutLabel: mutShown
         ? `◆ MUTATEURS (${this.runMutators.length}) · SCORE ×${mulTxt(this.mutMult)}${this.forcedName() ? ` · ${this.forcedName()}` : ''}`
         : undefined,
-      mirror: this.mirrorGhostData ? { delta: this.mirrorDelta, hidden: this.mirrorHidden, offPath: this.mirrorOffPath } : undefined,
+      mirror: this.mirrorGhostData
+        ? { delta: this.mirrorDelta, hidden: this.mirrorHidden, offPath: this.mirrorOffPath, duel: this.mirrorDuel, category: this.mirrorCategory }
+        : undefined,
+      doorGap: this.mirrorDoorGap && this.mirrorDoorTimer > 0 ? { label: this.mirrorDoorGap.label, delta: this.mirrorDoorGap.delta, duel: this.mirrorDuel } : undefined,
       deaths: this.deaths,
       weapon: this.weapons.hudInfo(),
       armName: this.weapons.armName(),
@@ -5830,9 +6255,24 @@ export class Game {
       mutAlsoEnd = mres.record;
       mutTimeEnd = mres.timeRecord;
     }
-    // MIROIR : le fantôme du Prélude ne change que si le meilleur temps vient d'être battu.
-    const ghostNote = this.commitMirrorGhost(endRes.timeRecord, mutTimeEnd);
+    // MIROIR + CHRONOS : le fantôme du Prélude et le top 3 ne changent que si le meilleur temps vient d'être battu.
+    const chronoDraftCode = this.mirrorDraft?.code ?? null;
+    const prevGhosts: Record<MirrorCategory, string | null> = {
+      normal: this.ghosts.normal['0'] ?? null,
+      ngplus: this.ghosts.ngplus['0'] ?? null,
+      mut: this.ghosts.mut['0'] ?? null,
+    };
+    const ghostRes = this.commitMirrorGhost(endRes.timeRecord, mutTimeEnd);
+    const ghostNote = ghostRes.note;
+    const gateNote = this.mirrorDoorSplitNote();
     this.stopMirrorPlayback();
+    this.recordChronosForRun(0, this.elapsed, finalGrade, {
+      ngOn: ngOnEnd,
+      withMutators: withMutEnd,
+      replaced: ghostRes.replaced,
+      runGhost: chronoDraftCode,
+      prevGhosts,
+    });
     this.frenzyTimer = 0;
     this.updateCareer();
     // Carnet de chasse : niveau terminé, sans dégât, en NG+ et/ou avec mutateurs.
@@ -5851,6 +6291,7 @@ export class Game {
       endNote = `${endNote ? `${endNote} ` : ''}Run Nouveau Jeu + avec mutateurs : aussi enregistré dans la carte MUTATEURS (séparée)${mutAlsoEnd ? ' — nouveau record mutateurs' : ''}.`;
     }
     if (ghostNote) endNote += `${endNote ? ' ' : ''}${ghostNote} (${fmtTime(this.elapsed)}).`;
+    if (gateNote) endNote += `${endNote ? ' ' : ''}${gateNote}.`;
     endNote += this.huntDoneNote(huntDone);
     const data: EndData = {
       kicker: mutatedEnd
@@ -5886,6 +6327,8 @@ export class Game {
       note: endNote || undefined,
     };
     this.hud.showEnd(data);
+    // Le rejeu CHRONOS s'arrête avec le niveau : le mode forcé ne fuit pas vers « REJOUER ».
+    this.clearChronoMode();
     this.hud.setPaused(false);
     this.audio.play('pickup', { volume: 1 });
     void this.bossDefeated;
@@ -5920,6 +6363,7 @@ export class Game {
     this.cineLayer.remove();
     this.readyLayer.remove();
     this.museumLayer.remove();
+    this.chronoLayer.remove();
     this.canvas.remove();
     this.scene.clear();
     if ((window as unknown as { __bfGame?: Game }).__bfGame === this) {

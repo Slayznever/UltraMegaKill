@@ -8540,3 +8540,39 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
   .gmi-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gmi-demo button { min-height: 38px; }
 }
+
+/* MIROIR v1.15 — DUEL, PORTES, SOURCE PARTAGÉE ET CHRONOS */
+.gmi-demo.is-duel { border-top-color: #ff9a4a; }
+.gmi-demo__hud.is-duel { border-left-color: #ff9a4a; background: rgba(32, 16, 10, 0.55); }
+.gmi-demo button.is-duel { border-color: #ff9a4a; background: rgba(255, 122, 82, 0.16); color: #ffd2b8; }
+.gmi-duel { display: grid; gap: 3px; margin-top: 3px; }
+.gmi-duel__track { position: relative; height: 8px; border: 1px solid rgba(255, 154, 74, 0.55); background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+.gmi-duel__fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; }
+.gmi-duel__mid { position: absolute; top: -1px; bottom: -1px; left: 50%; width: 1px; background: rgba(255, 255, 255, 0.7); }
+.gmi-duel__legend { display: flex; justify-content: space-between; gap: 6px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.08em; color: #ffb070; }
+.gmi-duel__center { color: #ffd2b8; }
+.gmi-demo__door { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.07em; color: var(--muted); overflow-wrap: anywhere; }
+.gmi-demo__door.is-on { color: #ffd24a; }
+.gmi-swatch { display: inline-block; width: 9px; height: 9px; margin: 0 2px; border: 1px solid var(--line-strong); vertical-align: baseline; }
+.gmi-states > div dd code { color: var(--bone-dim); font-size: 8.5px; }
+.gmi-states > div dt b { font-size: 9px; letter-spacing: 0.09em; }
+.gmi-chrono__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.gmi-chrono__cat { min-width: 0; padding: 9px 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); }
+.gmi-chrono__cat .gmi-subhead { margin-top: 0; display: flex; justify-content: space-between; gap: 6px; }
+.gmi-chrono__count { color: var(--muted); font-size: 8px; }
+.gmi-chrono__level { margin-top: 7px; border: 1px solid #1c2831; background: rgba(0, 0, 0, 0.25); }
+.gmi-chrono__level-head { display: flex; justify-content: space-between; gap: 6px; padding: 4px 6px; border-bottom: 1px solid #1c2831; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.07em; }
+.gmi-chrono__level-head b { color: var(--gold); }
+.gmi-chrono__level-head span { color: var(--muted); }
+.gmi-chrono__row { display: grid; grid-template-columns: 24px minmax(50px, 66px) 20px minmax(0, 1fr); align-items: center; gap: 4px 6px; padding: 3px 6px; border-top: 1px solid rgba(28, 40, 49, 0.7); font-family: var(--font-mono); font-size: 8.5px; }
+.gmi-chrono__row.is-empty { opacity: 0.5; }
+.gmi-chrono__rank { color: var(--muted); }
+.gmi-chrono__time { color: #d8f6ff; font-size: 9.5px; letter-spacing: 0.05em; }
+.gmi-chrono__grade { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1px solid #3f9fc4; font-weight: 700; font-size: 9px; color: #d8f6ff; }
+.gmi-chrono__meta { min-width: 0; font-size: 7.5px; letter-spacing: 0.04em; color: #8d979f; overflow-wrap: anywhere; }
+@media (max-width: 1000px) {
+  .gmi-chrono__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .gmi-chrono__cat { padding: 8px; }
+}

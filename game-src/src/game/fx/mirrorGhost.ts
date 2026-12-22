@@ -3,10 +3,12 @@
 
 import * as THREE from 'three';
 import { MIRROR_ACT, clampMirror, type GhostFrame } from '../mirror';
+import { MIRROR_FAMILY_COLORS, MIRROR_GHOST_COLORS, MIRROR_RIVAL_COLORS, type MirrorGhostPalette } from '../mirrorData';
 
-const GHOST_COLOR = 0x8fe4ff;
-const HEAD_COLOR = 0xd8f6ff;
-const FAMILY_COLORS = [0xff6a5a, 0xffb050, 0xffe070, 0x7ad8ff, 0xff8a3a, 0xb08cff, 0xffc8b0];
+/** Couleur hexadécimale du module partagé (« #8fe4ff ») → entier Three.js. */
+function hexColor(hex: string): number {
+  return parseInt(hex.replace('#', ''), 16);
+}
 
 export class MirrorGhost {
   readonly group = new THREE.Group();
@@ -26,6 +28,8 @@ export class MirrorGhost {
   private slideCur = 1;
   private dashCur = 1;
   private deadCur = 0;
+  /** Rival du DUEL : même silhouette, palette orange chaude (MIRROR_RIVAL_COLORS). */
+  private rival = false;
 
   constructor(scene: THREE.Scene) {
     const basic = (color: number, opacity: number): THREE.MeshBasicMaterial =>
@@ -36,12 +40,13 @@ export class MirrorGhost {
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       });
-    this.matBody = basic(GHOST_COLOR, 0.3);
-    this.matHead = basic(HEAD_COLOR, 0.44);
-    this.matVisor = basic(0xffffff, 0.85);
-    this.matGun = basic(FAMILY_COLORS[0]!, 0.78);
+    const ghost = MIRROR_GHOST_COLORS;
+    this.matBody = basic(hexColor(ghost.body), 0.3);
+    this.matHead = basic(hexColor(ghost.head), 0.44);
+    this.matVisor = basic(hexColor(ghost.visor), 0.85);
+    this.matGun = basic(hexColor(MIRROR_FAMILY_COLORS[0]!), 0.78);
     this.matFlash = basic(0xffe8a0, 0.95);
-    this.matRing = basic(GHOST_COLOR, 0.42);
+    this.matRing = basic(hexColor(ghost.ring), 0.42);
 
     const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = this.body): THREE.Mesh => {
       this.geoList.push(geo);
@@ -82,6 +87,21 @@ export class MirrorGhost {
     this.group.visible = visible;
   }
 
+  /** DUEL : le fantôme devient un rival visible (palette orange) ; désactivé, il reprend le bleu glacé. */
+  setRival(rival: boolean): void {
+    this.rival = rival;
+    const palette: MirrorGhostPalette = rival ? MIRROR_RIVAL_COLORS : MIRROR_GHOST_COLORS;
+    this.matBody.color.setHex(hexColor(palette.body));
+    this.matHead.color.setHex(hexColor(palette.head));
+    this.matVisor.color.setHex(hexColor(palette.visor));
+    this.matRing.color.setHex(hexColor(palette.ring));
+  }
+
+  /** Vrai si le fantôme est affiché en rival de DUEL. */
+  isRival(): boolean {
+    return this.rival;
+  }
+
   /** Remet la pose à zéro entre deux niveaux (glissade, dash, mort, éclair de tir). */
   reset(): void {
     this.time = 0;
@@ -113,7 +133,7 @@ export class MirrorGhost {
     this.body.position.y = this.deadCur * 0.25;
     this.head.rotation.x = clampMirror(frame.pitch * 0.6, -0.75, 0.75);
 
-    const famColor = FAMILY_COLORS[frame.fam] ?? FAMILY_COLORS[6]!;
+    const famColor = hexColor(MIRROR_FAMILY_COLORS[frame.fam] ?? MIRROR_FAMILY_COLORS[6]!);
     this.matGun.color.setHex(famColor);
 
     if ((frame.act & MIRROR_ACT.FIRE) !== 0) this.flashTimer = 0.12;

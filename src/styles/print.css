@@ -1376,3 +1376,28 @@
 @media print and (max-width: 560px) {
   .gmi__stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+/* ---------- 18. MIROIR v1.15 : DUEL, PORTES, SOURCE PARTAGÉE, CHRONOS ---------- */
+@media print {
+  .gmi-chrono__grid { display: block !important; margin-top: 2mm !important; }
+  .gmi-chrono__cat {
+    margin-bottom: 2mm !important; padding: 2mm !important; border: 0.6pt solid #999 !important;
+    background: none !important; break-inside: avoid;
+  }
+  .gmi-chrono__cat .gmi-subhead { margin: 0 0 1mm !important; color: #111 !important; font-size: 6.5pt !important; }
+  .gmi-chrono__count { color: #444 !important; font-size: 6pt !important; }
+  .gmi-chrono__level { margin-top: 1mm !important; border: 0.5pt solid #999 !important; background: none !important; break-inside: avoid; }
+  .gmi-chrono__level-head { padding: 0.8mm 1.2mm !important; border-bottom: 0.5pt solid #999 !important; font-size: 7pt !important; }
+  .gmi-chrono__level-head b, .gmi-chrono__time { color: #111 !important; font-size: 7pt !important; }
+  .gmi-chrono__level-head span, .gmi-chrono__rank, .gmi-chrono__meta, .gmi-chrono__count { color: #333 !important; font-size: 6.2pt !important; }
+  .gmi-chrono__row { padding: 0.6mm 1.2mm !important; border-top: 0.4pt solid #bbb !important; font-size: 6.5pt !important; }
+  .gmi-chrono__grade { width: auto !important; height: auto !important; padding: 0 0.8mm !important; border: 0.5pt solid #555 !important; color: #111 !important; font-size: 6.5pt !important; }
+  .gmi-duel { margin-top: 1mm !important; }
+  .gmi-duel__track { height: 5pt !important; border: 0.6pt solid #555 !important; background: none !important; }
+  .gmi-duel__fill { background: #555 !important; }
+  .gmi-duel__mid { background: #111 !important; }
+  .gmi-duel__legend, .gmi-demo__door { font-size: 6.2pt !important; color: #222 !important; }
+  .gmi-demo button.is-duel { border-color: #111 !important; background: none !important; color: #111 !important; }
+  .gmi-swatch { border: 0.5pt solid #333 !important; }
+  .gmi-states > div dt b, .gmi-states > div dd code { color: #111 !important; }
+}

@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'DUEL CONTRE LE FANTÔME, ÉCARTS AUX PORTES ET CHRONOS (TOP 3 PAR NIVEAU)',
+    detail:
+      "Le mode MIROIR gagne un DUEL dans l'écran de pause : le fantôme devient un rival visible (palette orange) avec une barre d'avance ou de retard ±3 s, et l'écart s'affiche aussi à chaque franchissement de porte du niveau (sas, arène, boss, porte scellée), puis en note de fin. L'écran CHRONOS du menu des niveaux montre les 3 meilleurs temps de chaque niveau pour chaque catégorie (normal, NG+, mutateurs), avec la note obtenue et un bouton pour rejouer le fantôme de ce record : le rejeu force la même catégorie de mode en mémoire, active le duel et n'écrit dans aucune sauvegarde des autres modes. Les libellés d'état (AVANCE, RETARD, ÉGAL, HORS TRAJECTOIRE), les couleurs, l'en-tête et la taille d'échantillon du format de fantôme vivent dans un module pur partagé, game-src/src/game/mirrorData.ts, lu par le jeu et par le guide du site ; les chronos tiennent dans une seule nouvelle clé locale, bloodisfuel.chronos.v1, les préférences MIROIR et DUEL restant dans bloodisfuel.mirror.v1.",
+  },
+  {
+    state: 'FAIT',
     name: 'MIROIR, POPUPS DE STYLE ACTIFS ET MODULE DE STYLE PARTAGÉ',
     detail:
       "Le mode MIROIR équipe chaque niveau normal d'un fantôme : le jeu enregistre le parcours du meilleur temps (positions, visée, actions et arme, échantillonnés 20 fois par seconde) et le rejoue en silhouette translucide au lancement suivant, avec un indicateur d'avance ou de retard en secondes et un bouton dans le HUD, bouton dans l’écran de pause ou touche H pour masquer le fantôme. Le fantôme se met à jour quand le meilleur temps est battu, avec des records séparés par catégorie (normal, NG+, mutateurs). Les popups de style de weapons.ts (ricochet, pump charge jump, chaîne électrique, aimant, explosion multiple, parry, knuckleblaster, boule de feu) ajoutent désormais leurs points à la jauge de style. La liste des gains et les règles du StyleSystem vivent dans un module pur partagé, game-src/src/game/style/styleData.ts, importé directement par le jeu, StyleSystem, weapons.ts et le guide du site.",
