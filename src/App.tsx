@@ -16,6 +16,8 @@ import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
 import { Proces } from './components/Proces';
 import { Journal } from './components/Journal';
+import { GameHuntBook } from './components/GameHuntBook';
+import { GameArenaReference } from './components/GameArenaReference';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
@@ -151,6 +153,8 @@ export default function App() {
               <Secrets />
               <Proces />
               <Journal />
+              <GameHuntBook />
+              <GameArenaReference />
             </main>
           </div>
           <Footer />

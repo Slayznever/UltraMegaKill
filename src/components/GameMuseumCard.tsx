@@ -14,6 +14,7 @@ import {
   loadRushBest,
 } from '../../game-src/src/game/settings';
 import { audio } from '../lib/audio';
+import { nb } from '../lib/format';
 
 function readMuseumSummary(): MuseumSummary {
   return computeMuseumSummary({
@@ -26,7 +27,6 @@ function readMuseumSummary(): MuseumSummary {
   });
 }
 
-const nb = (value: number): string => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const ratioPct = (value: number, total: number): number =>
   total > 0 ? Math.max(0, Math.min(100, Math.round((value / total) * 100))) : 0;
 
@@ -159,56 +159,60 @@ export function GameMuseumCard() {
             <dd id="museum-stat-cleared">
               {summary.cleared}<small>/{LEVEL_COUNT}</small>
             </dd>
-            <p>{ratioPct(summary.cleared, LEVEL_COUNT)} % des niveaux</p>
+            <dd className="gms__sub">{ratioPct(summary.cleared, LEVEL_COUNT)} % des niveaux</dd>
           </div>
           <div className="gms__stat">
             <dt>BOSS VAINCUS</dt>
             <dd id="museum-stat-defeated">
               {summary.defeated}<small>/{LEVEL_COUNT}</small>
             </dd>
-            <p>{summary.seen}/{LEVEL_COUNT} rencontrés</p>
+            <dd className="gms__sub">
+              {summary.seen}/{LEVEL_COUNT} rencontrés
+            </dd>
           </div>
           <div className="gms__stat">
             <dt>CRÂNES / SECRETS</dt>
             <dd id="museum-stat-skulls">
               {summary.skulls}<small>/{summary.skullTotal}</small>
             </dd>
-            <p>47 niveaux à secret</p>
+            <dd className="gms__sub">47 niveaux à secret</dd>
           </div>
           <div className="gms__stat">
             <dt>MÉDAILLES</dt>
             <dd id="museum-stat-medals">
               {summary.medals}<small>/{summary.medalMax}</small>
             </dd>
-            <p>
+            <dd className="gms__sub">
               Rush {summary.rushMedals}/{RUSH_MEDALS.length} · Défi {summary.dailyMedals}/{DAILY_MEDALS.length}
-            </p>
+            </dd>
           </div>
           <div className="gms__stat">
             <dt>RANGS S / P</dt>
             <dd id="museum-stat-top">
               {summary.top}<small>/{LEVEL_COUNT}</small>
             </dd>
-            <p id="museum-stat-perfect">dont {summary.perfect} P parfaits</p>
+            <dd className="gms__sub" id="museum-stat-perfect">
+              dont {summary.perfect} P parfaits
+            </dd>
           </div>
           <div className="gms__stat">
             <dt>NOUVEAU JEU +</dt>
             <dd id="museum-stat-ng">
               {summary.ngCleared}<small>/{LEVEL_COUNT}</small>
             </dd>
-            <p>niveaux terminés en NG+</p>
+            <dd className="gms__sub">niveaux terminés en NG+</dd>
           </div>
           <div className="gms__stat">
             <dt>CARRIÈRE</dt>
             <dd id="museum-stat-career">{nb(summary.kills)}<small> kills</small></dd>
-            <p>{nb(summary.deaths)} morts · musée</p>
+            <dd className="gms__sub">{nb(summary.deaths)} morts · musée</dd>
           </div>
           <div className="gms__stat">
             <dt>MEILLEUR TEMPS</dt>
             <dd id="museum-stat-besttime">
               {summary.bestTime > 0 ? fmtTime(summary.bestTime) : '—'}
             </dd>
-            <p>record normal, tous niveaux</p>
+            <dd className="gms__sub">record normal, tous niveaux</dd>
           </div>
         </dl>
       </div>

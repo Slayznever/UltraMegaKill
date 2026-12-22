@@ -1061,7 +1061,7 @@
   }
   .gms__status,
   .gms__empty,
-  .gms__stat p,
+  .gms__stat dd.gms__sub,
   .gms__chapter p,
   .gms__chapter-head span,
   .gms__check-item small {
@@ -1078,4 +1078,59 @@
   .gms__chapter-bars { display: block !important; }
   .gms__chapter-line { margin-bottom: 1mm !important; font-size: 7.5pt !important; }
   .gms__chapter-bar { height: 2mm !important; }
+}
+
+/* ---------- 15. Carnet de chasse et arènes personnalisées (vague 20) ---------- */
+@media print {
+  .hunt-section .gch__summary,
+  .arena-section .gar__grid,
+  .arena-section .gar__split {
+    display: block !important;
+  }
+  .hunt-section .gch__titles-panel,
+  .hunt-section .gch__gauge,
+  .arena-section .gar__panel,
+  .arena-section .gar__rules,
+  .gch__obj,
+  .gch__title,
+  .arena-section .gar__stats > div,
+  .gar__muts li,
+  .gar__chapter li,
+  .gar__result {
+    padding: 2mm 2.5mm !important; border: 0.6pt solid #999 !important; background: none !important;
+    break-inside: avoid;
+  }
+  .hunt-section .gch__gauge,
+  .hunt-section .gch__titles-panel,
+  .gch__group,
+  .arena-section .gar__panel,
+  .arena-section .gar__rules,
+  .arena-section .gar__stats {
+    margin-bottom: 2mm !important;
+  }
+  .gms__refresh, .gch__hint, .gar__decode {
+    display: none !important;
+  }
+  .gch__count { font-size: 24pt !important; color: #111 !important; text-shadow: none !important; }
+  .gch__count small, .gch__equipped, .gch__status, .gch__empty, .gch__obj-desc,
+  .gch__obj-title, .gch__group-head > small, .gar__lead, .gar__code-parts span,
+  .gar__rules-list li, .gar__muts p, .gar__result-mults, .gar__invalid {
+    font-size: 7.5pt !important; line-height: 1.4 !important; color: #222 !important;
+  }
+  .gch__bar, .gch__obj-bar { height: 2mm !important; border: 0.6pt solid #666 !important; }
+  .gch__titles, .gch__list, .gar__stats, .gar__chapter ul, .gar__rules-list, .gar__result-meta {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1.5mm !important;
+  }
+  .gch__title b, .gch__obj h4, .gch__group-head span, .gch__panel-head h3,
+  .gar__muts b, .gar__chapter li b, .gar__result-bosses b {
+    font-size: 8pt !important; color: #111 !important;
+  }
+  .gch__title small, .gch__obj-group, .gch__obj-state, .gch__obj-progress span,
+  .gch__obj-title b, .gar__chapter li span, .gar__chapter h4, .gar__code-parts b,
+  .gar__result-meta dt, .gar__result-meta dd, .gar__example, .gar__example code {
+    font-size: 7pt !important; color: #333 !important;
+  }
+  .gar__result-bosses li { padding: 1mm 1.5mm !important; border: 0.6pt solid #bbb !important; }
+  .gar__stats > div, .gar__result-meta > div { break-inside: avoid; }
+  .gar__stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }

@@ -3,6 +3,7 @@ import { characters } from './characters';
 import { dossiers } from './dossiers';
 import { glossary } from './glossary';
 import { arsenalFamilies } from './gameArsenal';
+import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 
 /** Noms d'armes, modes, mutateurs et épreuves : la section ARSENAL répond à ces requêtes. */
 const arsenalExtra = [
@@ -13,6 +14,23 @@ const arsenalExtra = [
   'mutateurs mutateur difficulté options',
   'épreuves épreuve défis défi sans être touché contre la montre corps à corps temps cible records',
   'valeurs dégâts dégâts par seconde dps cadence portée recul soin',
+].join(' ');
+
+/** Carnet de chasse : les 30 objectifs, les 30 titres et leurs groupes répondent à ces requêtes. */
+const huntExtra = [
+  ...huntObjectives.flatMap((objective) => [
+    objective.id,
+    objective.name,
+    objective.desc,
+    objective.title,
+    objective.counter,
+    objective.group,
+    `objectif ${objective.name}`,
+    `titre ${objective.title}`,
+  ]),
+  ...HUNT_GROUPS.map((group) => `${group.label} ${group.note}`),
+  ...huntTitles.map((title) => title.title),
+  'carnet de chasse carnet chasse objectifs titres titre sauvegarde progression 30 objectifs 30 titres recompense debloquer equiper equipe',
 ].join(' ');
 
 export type SearchKind = 'section' | 'perso' | 'boss' | 'dossier' | 'terme';
@@ -144,6 +162,20 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     sub: "Le journal du site généré depuis l'historique git : dates et messages des commits récents, une entrée lisible par vague, et accès à la version imprimable.",
     extra: 'changelog historique commits versions mises à jour imprimer pdf',
   },
+  {
+    id: 'carnet-chasse',
+    num: '14',
+    label: 'CARNET DE CHASSE',
+    sub: "Les 30 objectifs et les 30 titres du carnet de chasse du simulateur, lus dans game-src : groupe de chaque objectif, façon de le remplir et progression lue dans la sauvegarde locale.",
+    extra: huntExtra,
+  },
+  {
+    id: 'arenes-personnalisees',
+    num: '15',
+    label: 'ARÈNES PERSONNALISÉES',
+    sub: "La page de référence des arènes personnalisées du jeu : code court de 14 caractères, 1 à 5 boss parmi les 50 dans l'ordre choisi, mutateurs, règles et barème de rang.",
+    extra: 'arene arenes personnalisee personnalisees personnalisée personnalisées code court decoder code graine boss mutateurs mutateurs 1 a 5 50 boss arena arenas generateur partager meilleur score classement',
+  },
 ];
 
 /** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */
@@ -167,7 +199,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 14 sections, character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 16 sections, character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(

@@ -15,6 +15,8 @@ const sections = [
   { id: 'secrets', label: 'SECRETS', num: '11' },
   { id: 'proces', label: 'PROCÈS', num: '12' },
   { id: 'journal', label: 'JOURNAL', num: '13' },
+  { id: 'carnet-chasse', label: 'CARNET', num: '14' },
+  { id: 'arenes-personnalisees', label: 'ARÈNES', num: '15' },
 ];
 
 export function SectionNav() {

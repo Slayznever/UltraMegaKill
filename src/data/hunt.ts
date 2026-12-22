@@ -1,0 +1,91 @@
+import { HUNT_OBJECTIVES, type HuntObjective } from '../../game-src/src/game/hunt';
+
+/** Groupes d'affichage du carnet : le jeu ne range pas les objectifs, le guide les regroupe par thème. */
+export type HuntGroupId = 'armes' | 'combat' | 'eliminations' | 'boss' | 'niveaux' | 'faille' | 'modes' | 'secrets';
+
+export interface HuntGroup {
+  id: HuntGroupId;
+  label: string;
+  note: string;
+}
+
+export const HUNT_GROUPS: HuntGroup[] = [
+  { id: 'armes', label: 'ARMES', note: 'Tuer avec chaque famille d’arme et au corps à corps.' },
+  { id: 'combat', label: 'COMBAT', note: 'Renvois, explosions, élites, tirs à la tête et parades.' },
+  { id: 'eliminations', label: 'ÉLIMINATIONS', note: 'Le compteur total d’ennemis éliminés.' },
+  { id: 'boss', label: 'BOSS', note: 'Vaincre des boss, avec ou sans parade.' },
+  { id: 'niveaux', label: 'NIVEAUX', note: 'Terminer des niveaux, sans dégât, en NG+ ou avec mutateurs.' },
+  { id: 'faille', label: 'FAILLE', note: 'Secteurs et boss de la FAILLE, paliers compris.' },
+  { id: 'modes', label: 'MODES', note: 'Boss Rush, Survie et Défi du jour.' },
+  { id: 'secrets', label: 'SECRETS & ÉPREUVES', note: 'Boss secret et épreuves.' },
+];
+
+/** Rattachement des 30 identifiants du jeu à leur groupe d'affichage. */
+const GROUP_OF: Record<string, HuntGroupId> = {
+  rev50: 'armes',
+  shot30: 'armes',
+  nail40: 'armes',
+  rail15: 'armes',
+  arc20: 'armes',
+  melee15: 'armes',
+  reflect5: 'combat',
+  explosion20: 'combat',
+  elites10: 'combat',
+  headshot30: 'combat',
+  parry50: 'combat',
+  kills250: 'eliminations',
+  kills1000: 'eliminations',
+  bossNoParry1: 'boss',
+  bossNoParry10: 'boss',
+  boss25: 'boss',
+  flawless1: 'niveaux',
+  flawless10: 'niveaux',
+  levels25: 'niveaux',
+  ng1: 'niveaux',
+  mut1: 'niveaux',
+  riftSector1: 'faille',
+  riftSector25: 'faille',
+  riftTier3: 'faille',
+  riftSeal1: 'faille',
+  rush10: 'modes',
+  survival10: 'modes',
+  daily1: 'modes',
+  secret1: 'secrets',
+  trial1: 'secrets',
+};
+
+export interface HuntObjectiveView extends HuntObjective {
+  group: HuntGroupId;
+}
+
+/** Les 30 objectifs du carnet, lus dans game-src/src/game/hunt.ts et enrichis de leur groupe. */
+export const huntObjectives: HuntObjectiveView[] = HUNT_OBJECTIVES.map((objective) => {
+  const group = GROUP_OF[objective.id];
+  if (!group) throw new Error(`Groupe manquant pour l’objectif du carnet : ${objective.id}`);
+  return { ...objective, group };
+});
+
+export interface HuntTitleView {
+  index: number;
+  id: string;
+  title: string;
+  objective: string;
+  group: HuntGroupId;
+}
+
+/** Les 30 titres débloqués par les objectifs, dans l'ordre du carnet du jeu. */
+export const huntTitles: HuntTitleView[] = huntObjectives.map((objective, index) => ({
+  index: index + 1,
+  id: objective.id,
+  title: objective.title,
+  objective: objective.name,
+  group: objective.group,
+}));
+
+/** Objectifs regroupés pour l'affichage de la section. */
+export function huntObjectivesByGroup(): { group: HuntGroup; items: HuntObjectiveView[] }[] {
+  return HUNT_GROUPS.map((group) => ({
+    group,
+    items: huntObjectives.filter((objective) => objective.group === group.id),
+  }));
+}
