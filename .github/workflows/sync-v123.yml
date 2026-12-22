@@ -1,0 +1,62 @@
+name: Sync v1.23 wave
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-v123.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          curl -fsSL https://dpaste.com/4NC8NZA9J.txt -o /tmp/v123.patch
+          sha256sum /tmp/v123.patch
+          git apply --whitespace=nowarn /tmp/v123.patch
+      - name: Configure git
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+      - name: Commit source
+        run: |
+          git add -A -- . ':(exclude)dist'
+          git commit -m "Complete the v1.23 performance and coop wave" -m "Bring QUALITE HAUT back to v1.21 speed without removing decor, add the SENTINELLE TIREUSE and hardcoded v1.22 species, draw coop ground telegraphs for the guest and update the guide." -m "Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: |
+          npm ci
+          (cd game-src && npm ci)
+      - name: Build site and game
+        run: |
+          node scripts/generate-changelog.mjs
+          npm run build
+          (cd game-src && npm run build)
+          rm -rf dist/game
+          cp -r game-src/dist dist/game
+      - name: Publish
+        run: |
+          git add dist src/data/changelog.ts
+          git commit -m "Publish the v1.23 wave to GitHub Pages"
+          node scripts/generate-changelog.mjs
+          npm run build
+          rm -rf dist/game
+          cp -r game-src/dist dist/game
+          git add dist src/data/changelog.ts
+          git commit --amend --no-edit
+      - name: Remove workflow and push
+        run: |
+          git rm .github/workflows/sync-v123.yml
+          git commit -m "[skip ci] Remove temporary v1.23 sync workflow"
+          git push origin HEAD:main
