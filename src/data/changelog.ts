@@ -18,11 +18,31 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 20",
+    title: "Carnet de chasse, arènes personnalisées et calculateur découpé",
+    summary: "Le guide gagne une section Carnet de chasse : les 30 objectifs et les 30 titres lus dans game-src/src/game/hunt.ts, regroupés par thème, avec la façon de remplir chaque objectif, la progression lue dans la sauvegarde locale bloodisfuel.hunt.v1, le titre équipé et un bouton d'actualisation. Une page de référence des arènes personnalisées publiées par le jeu en v1.12 détaille le code court de 14 caractères (graine, nombre de boss, mutateurs, séquence), un décodeur local, les 50 boss sélectionnables, les 5 mutateurs, les règles et le barème de rang de l'arène. La recherche couvre le carnet, ses objectifs et ses titres ainsi que les arènes. Le calculateur de rang est découpé en modules plus petits (modèle pur, formulaire, résultat, référence) à comportement identique vérifié sur les mêmes cas, les formateurs nb, fr et fm sont centralisés, la carte du musée n'a plus de balise p dans son dl et l'impression des deux nouvelles sections est prise en charge.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "10222c0", date: "2026-12-22", subject: "Add the hunt book, arena reference, calculator modules and audit fixes" },
+    ],
+  },
+  {
+    tag: "JEU V1.12",
+    title: "Arène personnalisée à code court et seuils de FAILLE relevés",
+    summary: "Le module de jeu passe en v1.12 : l'arène personnalisée laisse composer un enchaînement de 1 à 5 boss parmi les 50, dans l'ordre choisi, avec des emplacements de boss aléatoires et des mutateurs ; une seule vie, sans Nouveau Jeu + et 10 % de PV en plus par boss suivant. Un code court de 14 caractères (base 32 de Crockford, groupé XXXX-XXXX-XXXX-XX) encode la graine, la séquence et les mutateurs : même code, même arène, même tirage des boss aléatoires, et chaque code garde son meilleur score dans un classement local. Les seuils de rang de la FAILLE sont relevés aux paliers II (20 000 / 50 000 / 105 000 / 235 000 points) et III (28 000 / 70 000 / 145 000 / 320 000 points). Le guide lit arena.ts et les nouveaux seuils dans game-src, publie la page de référence des arènes et met à jour son calculateur.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "43dbc49", date: "2026-12-22", subject: "Publish the v1.12 custom arena and raised FAILLE thresholds to GitHub Pages" },
+      { hash: "7482d0f", date: "2026-12-22", subject: "Sync: apply v1.12 custom arena and FAILLE thresholds patch" },
+    ],
+  },
+  {
     tag: "VAGUE 19",
     title: "Calculateur exact au point près, panneau de note et carte du musée",
     summary: "Le calculateur de rang saisit désormais le détail des gains de la run : chaque gain est arrondi séparément comme dans awardPoints() (roundScoreGain(base, multiplicateur)), puis additionné ; huit préréglages du jeu, ajout et retrait de gains, comparaison avec l'arrondi unique du total, mode « score final » conservé, et en FAILLE choix du palier I à III avec son bonus ×1/×2/×3 et ses seuils de rang propres. Le panneau de détail de la note d'un niveau simule temps, kills, morts, style et crâne (hors note) avec les vrais seuils et poids lus dans game-src, curseurs et rappel des seuils. La carte de progression du musée lit les sauvegardes réelles du navigateur (50 niveaux, 47 secrets, 8 médailles, boss et chapitres) avec la même formule que museumCounts(), et les feuilles de style des nouveaux blocs et de l'impression ont été allégées à rendu identique, vérifié sur les 14 sections à l'écran, en mode lecture et à l'impression.",
     date: "2026-12-22",
     commits: [
+      { hash: "ccfc0d7", date: "2026-12-22", subject: "Publish the audit fixes and the complete wave 19 journal to GitHub Pages" },
       { hash: "7608867", date: "2026-12-22", subject: "Fix the daily score hint, FAILLE rank helpers and grade threshold sources" },
       { hash: "6ddffff", date: "2026-12-22", subject: "Publish the exact score calculator, grade panel, museum card and v1.11 journal entry to GitHub Pages" },
       { hash: "2a62305", date: "2026-12-22", subject: "Add the exact score calculator, level grade panel and museum progress card" },

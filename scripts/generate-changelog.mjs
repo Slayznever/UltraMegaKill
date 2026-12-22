@@ -27,6 +27,26 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 20',
+    title: 'Carnet de chasse, arènes personnalisées et calculateur découpé',
+    summary:
+      "Le guide gagne une section Carnet de chasse : les 30 objectifs et les 30 titres lus dans game-src/src/game/hunt.ts, regroupés par thème, avec la façon de remplir chaque objectif, la progression lue dans la sauvegarde locale bloodisfuel.hunt.v1, le titre équipé et un bouton d'actualisation. Une page de référence des arènes personnalisées publiées par le jeu en v1.12 détaille le code court de 14 caractères (graine, nombre de boss, mutateurs, séquence), un décodeur local, les 50 boss sélectionnables, les 5 mutateurs, les règles et le barème de rang de l'arène. La recherche couvre le carnet, ses objectifs et ses titres ainsi que les arènes. Le calculateur de rang est découpé en modules plus petits (modèle pur, formulaire, résultat, référence) à comportement identique vérifié sur les mêmes cas, les formateurs nb, fr et fm sont centralisés, la carte du musée n'a plus de balise p dans son dl et l'impression des deux nouvelles sections est prise en charge.",
+    subjects: [
+      'Add the hunt book, arena reference, calculator modules and audit fixes',
+      'Publish the wave 20 content and the v1.12 journal to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'JEU V1.12',
+    title: 'Arène personnalisée à code court et seuils de FAILLE relevés',
+    summary:
+      "Le module de jeu passe en v1.12 : l'arène personnalisée laisse composer un enchaînement de 1 à 5 boss parmi les 50, dans l'ordre choisi, avec des emplacements de boss aléatoires et des mutateurs ; une seule vie, sans Nouveau Jeu + et 10 % de PV en plus par boss suivant. Un code court de 14 caractères (base 32 de Crockford, groupé XXXX-XXXX-XXXX-XX) encode la graine, la séquence et les mutateurs : même code, même arène, même tirage des boss aléatoires, et chaque code garde son meilleur score dans un classement local. Les seuils de rang de la FAILLE sont relevés aux paliers II (20 000 / 50 000 / 105 000 / 235 000 points) et III (28 000 / 70 000 / 145 000 / 320 000 points). Le guide lit arena.ts et les nouveaux seuils dans game-src, publie la page de référence des arènes et met à jour son calculateur.",
+    subjects: [
+      'Sync: apply v1.12 custom arena and FAILLE thresholds patch',
+      'Publish the v1.12 custom arena and raised FAILLE thresholds to GitHub Pages',
+    ],
+  },
+  {
     tag: 'VAGUE 19',
     title: 'Calculateur exact au point près, panneau de note et carte du musée',
     summary:
