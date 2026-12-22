@@ -17,6 +17,8 @@ const sections = [
   { id: 'journal', label: 'JOURNAL', num: '13' },
   { id: 'carnet-chasse', label: 'CARNET', num: '14' },
   { id: 'arenes-personnalisees', label: 'ARÈNES', num: '15' },
+  { id: 'jauge-style', label: 'STYLE JEU', num: '16' },
+  { id: 'sanctuaire', label: 'SANCTUAIRE', num: '17' },
 ];
 
 export function SectionNav() {

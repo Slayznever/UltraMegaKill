@@ -3,7 +3,32 @@ import { characters } from './characters';
 import { dossiers } from './dossiers';
 import { glossary } from './glossary';
 import { arsenalFamilies } from './gameArsenal';
+import { gameBossDetails } from './gameBosses';
+import { SANCTUARY_UPGRADES, SHARD_MODES } from './gameSanctuary';
+import { STYLE_ACTIONS, STYLE_TIERS } from './gameStyle';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
+
+/** Les 50 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
+const gameBossExtra = gameBossDetails
+  .map(
+    (boss) =>
+      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''}`,
+  )
+  .join(' ');
+
+/** Jauge de style : rangs, seuils et actions répondent à ces requêtes. */
+const styleExtra = [
+  ...STYLE_TIERS.map((tier) => `${tier.name} ${tier.min} seuil rang`),
+  ...STYLE_ACTIONS.map((action) => `${action.label} ${action.detail} ${action.points} points`),
+  'jauge de style style gauge points rangs combos combo décroissance retombée frénésie de sang sang au sol popups style add',
+].join(' ');
+
+/** Sanctuaire : améliorations, coûts, éclats et calculatrice répondent à ces requêtes. */
+const sanctuaryExtra = [
+  ...SANCTUARY_UPGRADES.map((upgrade) => `${upgrade.name} ${upgrade.desc} ${upgrade.maxValue} ${upgrade.maxCost} éclats`),
+  ...SHARD_MODES.map((mode) => `${mode.label} ${mode.base} ${mode.rule}`),
+  'sanctuaire ameliorations amélioration éclats eclats coûts couts calculatrice niveau 5 niveau cinq vie maximale recharge de parade vitesse de déplacement gain d éclats dégâts armes',
+].join(' ');
 
 /** Noms d'armes, modes, mutateurs et épreuves : la section ARSENAL répond à ces requêtes. */
 const arsenalExtra = [
@@ -91,7 +116,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     num: '02',
     label: 'LE SIMULATEUR',
     sub: "Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour, calculateur de rang C/B/A/S/P exact au point près (détail des gains arrondis un par un, seuils, mutateurs et points restants), détail de la note des niveaux (temps, kills, morts, style, crânes, poids réels et curseurs), carte de progression du musée lue dans les sauvegardes du jeu (niveaux, crânes, boss, rangs, médailles, chapitres) et table des 50 niveaux avec chapitre, boss, temps cible et crâne d'or.",
-    extra: 'calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour faille graine code court points restants prochain rang C B A S P arrondi arrondis gain gains detail des gains arrondi unique comparer ecart au point pres exact tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon note notes detail de la note note des niveaux calcul de la note curseurs curseur sliders simulation simuler kills morts style poids poids 0 poids 1/3 poids 1/4 moyenne indices seuils rappel des seuils parfait P musee progression complet completion carte de progression sauvegardes sauvegarde compteurs reels medailles medaille defi du jour NG+ nouveau jeu plus carriere meilleur temps chapitres objectifs',
+    extra: `calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour faille graine code court points restants prochain rang C B A S P arrondi arrondis gain gains detail des gains arrondi unique comparer ecart au point pres exact tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon note notes detail de la note note des niveaux calcul de la note curseurs curseur sliders simulation simuler kills morts style poids poids 0 poids 1/3 poids 1/4 moyenne indices seuils rappel des seuils parfait P musee progression complet completion carte de progression sauvegardes sauvegarde compteurs reels medailles medaille defi du jour NG+ nouveau jeu plus carriere meilleur temps chapitres objectifs pv degats attaques phase 2 ${gameBossExtra}`,
   },
   {
     id: 'arsenal',
@@ -176,6 +201,20 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     sub: "La page de référence des arènes personnalisées du jeu : code court de 14 caractères, 1 à 5 boss parmi les 50 dans l'ordre choisi, mutateurs, règles et barème de rang.",
     extra: 'arene arenes personnalisee personnalisees personnalisée personnalisées code court decoder code graine boss mutateurs mutateurs 1 a 5 50 boss arena arenas generateur partager meilleur score classement',
   },
+  {
+    id: 'jauge-style',
+    num: '16',
+    label: 'JAUGE DE STYLE',
+    sub: "La jauge de style du simulateur, lue dans game-src : les 8 rangs et leurs seuils réels, la montée et la retombée, ce que chaque action rapporte, et un aperçu animé qui exécute le vrai StyleSystem.",
+    extra: styleExtra,
+  },
+  {
+    id: 'sanctuaire',
+    num: '17',
+    label: 'SANCTUAIRE',
+    sub: "Les 10 améliorations permanentes du sanctuaire avec leurs coûts et effets lus dans game-src, le barème des éclats par mode et par rang, et la calculatrice du coût total jusqu'au niveau 5.",
+    extra: sanctuaryExtra,
+  },
 ];
 
 /** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */
@@ -184,6 +223,8 @@ export function normalizeSearch(value: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
@@ -199,7 +240,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 16 sections, character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 18 sections, character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(

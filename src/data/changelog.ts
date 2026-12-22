@@ -18,11 +18,22 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.13",
+    title: "Sanctuaire, éclats permanents et classements d’arène séparés",
+    summary: "Le module de jeu passe en v1.13 : le SANCTUAIRE s'ouvre dans le menu, à côté de l'arène personnalisée. Les éclats gagnés en fin de run (barème par mode et par rang : niveau, Nouveau Jeu +, Boss Rush, défi du jour, Survie, FAILLE, arène, boss secret et épreuve, avec bonus de progression par boss, vague, palier ou secteur, et multiplicateur C ×1, B ×1,5, A ×2, S ×3, P ×4) ne s'achètent jamais avec de l'argent réel : ils paient dix améliorations permanentes plafonnées au niveau 5 — vie maximale (+10 PV par niveau), recharge de parade (−8 % par niveau), vitesse de déplacement (+4 % par niveau), gain d'éclats (+10 % par niveau) et dégâts (+6 % par niveau) pour chacune des six familles d'armes à feu — coûtant 15, 30, 50, 80 et 120 éclats par palier. Le total d'éclats gagnés et dépensés est affiché, la réinitialisation rend les éclats dépensés et les bonus actifs apparaissent en pause. La sauvegarde locale du sanctuaire est séparée. Le TOP 5 des arènes personnalisées est séparé en deux listes, sans et avec mutateurs, et le rang local de fin de run suit la même catégorie.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "84534f8", date: "2026-12-22", subject: "Publish the v1.13 sanctuary and separated arena boards to GitHub Pages" },
+      { hash: "a5e62c5", date: "2026-12-22", subject: "Sync: apply v1.13 sanctuary and separated arena boards patch" },
+    ],
+  },
+  {
     tag: "VAGUE 20",
     title: "Carnet de chasse, arènes personnalisées et calculateur découpé",
     summary: "Le guide gagne une section Carnet de chasse : les 30 objectifs et les 30 titres lus dans game-src/src/game/hunt.ts, regroupés par thème, avec la façon de remplir chaque objectif, la progression lue dans la sauvegarde locale bloodisfuel.hunt.v1, le titre équipé et un bouton d'actualisation. Une page de référence des arènes personnalisées publiées par le jeu en v1.12 détaille le code court de 14 caractères (graine, nombre de boss, mutateurs, séquence), un décodeur local, les 50 boss sélectionnables, les 5 mutateurs, les règles et le barème de rang de l'arène. La recherche couvre le carnet, ses objectifs et ses titres ainsi que les arènes. Le calculateur de rang est découpé en modules plus petits (modèle pur, formulaire, résultat, référence) à comportement identique vérifié sur les mêmes cas, les formateurs nb, fr et fm sont centralisés, la carte du musée n'a plus de balise p dans son dl et l'impression des deux nouvelles sections est prise en charge.",
     date: "2026-12-22",
     commits: [
+      { hash: "7cacd64", date: "2026-12-22", subject: "Publish the wave 20 audit fixes and complete journal to GitHub Pages" },
       { hash: "88903af", date: "2026-12-22", subject: "Fix the empty hunt save message and clean wave 20 modules" },
       { hash: "de0c135", date: "2026-12-22", subject: "Publish the wave 20 content and the v1.12 journal to GitHub Pages" },
       { hash: "10222c0", date: "2026-12-22", subject: "Add the hunt book, arena reference, calculator modules and audit fixes" },

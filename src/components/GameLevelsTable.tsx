@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { CHAPTERS } from '../../game-src/src/game/levels';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
-import { gameBosses, gameLevels, gameLevelStats, type GameBossSheet } from '../data/gameLevels';
+import { gameBossDetails, gameBossChapters, gameBossStats, type GameBossDetail } from '../data/gameBosses';
+import { gameLevels, gameLevelStats } from '../data/gameLevels';
 import { audio } from '../lib/audio';
+import { fr } from '../lib/format';
 
 type ChapterFilter = 'all' | number;
 
 const chapterCount = (chapterId: number): number => gameLevels.filter((row) => row.chapterId === chapterId).length;
+const projLabel = (kind: 'orb' | 'sword', count: number): string =>
+  kind === 'orb' ? `${count} orbe${count > 1 ? 's' : ''}` : `${count} lame${count > 1 ? 's' : ''}`;
 
 export function GameLevelsTable() {
   const [chapter, setChapter] = useState<ChapterFilter>('all');
   const [openBoss, setOpenBoss] = useState<string | null>(null);
   const [bossListOpen, setBossListOpen] = useState(false);
+  const [bossChapter, setBossChapter] = useState<ChapterFilter>('all');
   const fichesRef = useRef<HTMLDetailsElement | null>(null);
 
   const rows = useMemo(
@@ -20,10 +25,16 @@ export function GameLevelsTable() {
   );
   const shownSkulls = rows.filter((row) => row.secret.has).length;
   const chapterLabel = chapter === 'all' ? null : CHAPTERS.find((item) => item.id === chapter)?.name;
+  const shownBosses = useMemo(
+    () => gameBossDetails.filter((boss) => bossChapter === 'all' || boss.chapterId === bossChapter),
+    [bossChapter],
+  );
+  const bossChapterLabel = bossChapter === 'all' ? null : gameBossChapters.find((item) => item.id === bossChapter)?.name;
 
   const openSheet = (slug: string, scroll = true): void => {
     setOpenBoss(slug);
     setBossListOpen(true);
+    setBossChapter('all');
     if (fichesRef.current) fichesRef.current.open = true;
     if (!scroll) return;
     window.setTimeout(() => {
@@ -38,7 +49,7 @@ export function GameLevelsTable() {
       const match = window.location.hash.match(/^#sim-boss-(.+)$/);
       if (!match) return;
       const slug = decodeURIComponent(match[1] ?? '');
-      if (!gameBosses.some((boss) => boss.slug === slug)) return;
+      if (!gameBossDetails.some((boss) => boss.slug === slug)) return;
       openSheet(slug);
     };
     applyHash();
@@ -55,7 +66,7 @@ export function GameLevelsTable() {
     else window.location.hash = href;
   };
 
-  const sheetLink = (boss: GameBossSheet): string =>
+  const sheetLink = (boss: GameBossDetail): string =>
     boss.guideBossId ? `#boss-${boss.guideBossId}` : `#sim-boss-${boss.slug}`;
 
   return (
@@ -72,7 +83,8 @@ export function GameLevelsTable() {
           est construite depuis <code>game-src/src/game/levels.ts</code> (chapitres et noms),{' '}
           <code>bossRoster.ts</code> (identité des 50 boss), <code>challenges.ts</code> (
           <code>trialTargetTime</code>) et <code>levelHasSecret</code> / <code>secretVariantFor</code> pour
-          les secrets. Filtre par chapitre et ouvre la fiche d’un boss.
+          les secrets, <code>bosses.ts</code> pour les fiches détaillées des 50 boss (PV, attaques, phase 2).
+          Filtre par chapitre et ouvre la fiche détaillée d’un boss.
         </p>
       </div>
 
@@ -192,61 +204,214 @@ export function GameLevelsTable() {
       >
         <summary>
           <span>
-            FICHES DES {gameBosses.length} BOSS DU MODULE <small>HORS CANON · CLIQUER POUR OUVRIR</small>
+            FICHES DÉTAILLÉES DES {gameBossStats.total} BOSS DU MODULE{' '}
+            <small>HORS CANON · NOM, CHAPITRE, NIVEAU, PV, ATTAQUES, PHASE 2 · CLIQUER POUR OUVRIR</small>
           </span>
         </summary>
-        <div className="glv-boss-grid">
-          {gameBosses.map((boss) => (
-            <details
-              key={boss.slug}
-              className="glv-boss-sheet"
-              id={`sim-boss-${boss.slug}`}
-              open={openBoss === boss.slug}
-              onToggle={(event) => {
-                const isOpen = event.currentTarget.open;
-                if (isOpen) {
-                  setOpenBoss(boss.slug);
-                } else {
-                  setOpenBoss((current) => (current === boss.slug ? null : current));
-                }
+        <div className="glv-boss-tools">
+          <div className="filters filters--small" role="group" aria-label="Filtrer les fiches de boss par chapitre">
+            <button
+              type="button"
+              data-boss-chapter="all"
+              aria-pressed={bossChapter === 'all'}
+              className={bossChapter === 'all' ? 'is-active' : ''}
+              onClick={() => {
+                setBossChapter('all');
+                audio.click();
               }}
             >
-              <summary>
-                <b>{boss.name}</b>
-                <small>{boss.levels.map((level) => level.code).join(' · ')}</small>
-              </summary>
-              <div className="glv-boss-sheet__body">
-                <p className="glv-boss-sheet__sub">{boss.subtitle}</p>
-                <dl>
-                  <div>
-                    <dt>ARCHÉTYPE</dt>
-                    <dd>{boss.archetype}</dd>
+              TOUS <span>{gameBossStats.total}</span>
+            </button>
+            {gameBossChapters.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-boss-chapter={item.id}
+                aria-pressed={bossChapter === item.id}
+                className={bossChapter === item.id ? 'is-active' : ''}
+                style={{ '--ch': item.color } as CSSProperties}
+                onClick={() => {
+                  setBossChapter(item.id);
+                  audio.click();
+                }}
+              >
+                {item.name} <span>{item.count}</span>
+              </button>
+            ))}
+          </div>
+          <p className="result-count" id="glv-boss-count" aria-live="polite">
+            {shownBosses.length} BOSS AFFICHÉ{shownBosses.length > 1 ? 'S' : ''} ·{' '}
+            {bossChapterLabel ?? 'TOUS CHAPITRES'} · {gameBossStats.withPhase2} PHASE 2
+          </p>
+        </div>
+        <div className="glv-boss-grid">
+          {shownBosses.map((boss) => {
+            const special = boss.phase2?.special;
+            return (
+              <details
+                key={boss.slug}
+                className="glv-boss-sheet"
+                id={`sim-boss-${boss.slug}`}
+                data-slug={boss.slug}
+                data-hp={boss.hp}
+                data-level-index={boss.levelIndex}
+                data-chapter-id={boss.chapterId}
+                data-kind={boss.kind}
+                open={openBoss === boss.slug}
+                onToggle={(event) => {
+                  const isOpen = event.currentTarget.open;
+                  if (isOpen) {
+                    setOpenBoss(boss.slug);
+                  } else {
+                    setOpenBoss((current) => (current === boss.slug ? null : current));
+                  }
+                }}
+              >
+                <summary>
+                  <b>{boss.name}</b>
+                  <small>
+                    {boss.levelCode} · {boss.hp} PV
+                  </small>
+                </summary>
+                <div className="glv-boss-sheet__body">
+                  <p className="glv-boss-sheet__sub">{boss.subtitle}</p>
+                  <dl className="glv-boss-detail__meta">
+                    <div>
+                      <dt>PV</dt>
+                      <dd className="glv-boss-detail__hp">{boss.hp} PV</dd>
+                    </div>
+                    <div>
+                      <dt>ARCHÉTYPE</dt>
+                      <dd>{boss.archetype}</dd>
+                    </div>
+                    <div>
+                      <dt>CHAPITRE</dt>
+                      <dd>
+                        <span className="glv-chapter" style={{ '--ch': boss.chapterColor } as CSSProperties}>
+                          {boss.chapterName}
+                        </span>{' '}
+                        <small>{boss.chapterSubtitle}</small>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>NIVEAU</dt>
+                      <dd>
+                        {boss.levelCode} — {boss.levelName} <small>{boss.levelSubtitle}</small>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="glv-boss-detail__attacks">
+                    <h5>MOTIFS D’ATTAQUE</h5>
+                    <ul>
+                      <li data-attack="rush">
+                        <b>RUÉE</b>
+                        <span>
+                          {boss.attacks.rush.damage} DGT · vitesse {boss.attacks.rush.dashSpeed} · armement{' '}
+                          {fr(boss.attacks.rush.windup)} s (parade {fr(boss.attacks.rush.parryWindow)} s) · recharge{' '}
+                          {fr(boss.attacks.rush.cooldown1)} → {fr(boss.attacks.rush.cooldown2)} s
+                        </span>
+                      </li>
+                      <li data-attack="volley">
+                        <b>VOLÉE</b>
+                        <span>
+                          {projLabel(boss.attacks.volley.kind, boss.attacks.volley.count)} ·{' '}
+                          {boss.attacks.volley.damage} DGT · vitesse {boss.attacks.volley.speed} · écart{' '}
+                          {fr(boss.attacks.volley.spread)} · recharge {fr(boss.attacks.volley.cooldown1)} →{' '}
+                          {fr(boss.attacks.volley.cooldown2)} s
+                        </span>
+                      </li>
+                      <li data-attack="rain">
+                        <b>PLUIE (PHASE 2)</b>
+                        <span>
+                          {projLabel(boss.attacks.rain.kind, boss.attacks.rain.count)} · {boss.attacks.rain.damage}{' '}
+                          DGT · rayon {boss.attacks.rain.radius} · toutes les {fr(boss.attacks.rain.interval[0])} à{' '}
+                          {fr(boss.attacks.rain.interval[1])} s
+                        </span>
+                      </li>
+                      <li data-attack="teleport">
+                        <b>TÉLÉPORTATION</b>
+                        <span>
+                          rayon {boss.attacks.teleport.radius} · recharge {fr(boss.attacks.teleport.cooldown1)} →{' '}
+                          {fr(boss.attacks.teleport.cooldown2)} s
+                        </span>
+                      </li>
+                    </ul>
                   </div>
-                  <div>
-                    <dt>CHAPITRE{boss.chapters.length > 1 ? 'S' : ''}</dt>
-                    <dd>{boss.chapters.join(' · ')}</dd>
-                  </div>
-                  <div>
-                    <dt>NIVEAU{boss.levels.length > 1 ? 'X' : ''}</dt>
-                    <dd>
-                      {boss.levels
-                        .map((level) => `${level.code} — ${level.name}`)
-                        .join(' · ')}
-                    </dd>
-                  </div>
-                </dl>
-                {boss.guideBossId ? (
-                  <a className="glv-boss-sheet__link" href={sheetLink(boss)} onClick={() => audio.click()}>
-                    OUVRIR LA FICHE COMPLÈTE DU GUIDE : {boss.name} <span aria-hidden="true">↗</span>
-                  </a>
-                ) : (
-                  <span className="glv-boss-sheet__note">
-                    Boss du module de jeu, hors canon ULTRAKILL : sa fiche est celle-ci.
-                  </span>
-                )}
-              </div>
-            </details>
-          ))}
+
+                  {boss.phase2 && special ? (
+                    <div
+                      className="glv-boss-detail__phase"
+                      data-special={special.name}
+                      data-ring={special.ring}
+                      data-waves={special.waves}
+                      data-special-damage={special.damage}
+                    >
+                      <h5>PHASE 2 — À 50 % DES PV</h5>
+                      <p className="glv-boss-detail__phase-title">{boss.phase2.title}</p>
+                      <p className="glv-boss-detail__quote">« {boss.phase2.line} »</p>
+                      <p className="glv-boss-detail__special">
+                        <b>MOTIF : {special.name}</b>
+                      </p>
+                      <ul>
+                        <li>
+                          <b>ANNEAUX</b>
+                          <span>
+                            {special.waves} × {projLabel(special.kind, special.ring)}
+                            {special.waveDelay > 0 ? ` · toutes les ${fr(special.waveDelay)} s` : ''}
+                            {special.spin !== 0 ? ` · rotation ${fr(special.spin)} rad` : ''}
+                          </span>
+                        </li>
+                        <li>
+                          <b>PROJECTILES</b>
+                          <span>
+                            {special.damage} DGT · vitesse {special.speed}
+                          </span>
+                        </li>
+                        {special.dash > 0 || special.hops > 0 ? (
+                          <li>
+                            <b>SUITE</b>
+                            <span>
+                              {[
+                                special.dash > 0
+                                  ? `${special.dash} ruée${special.dash > 1 ? 's' : ''} enchaînée${special.dash > 1 ? 's' : ''}`
+                                  : '',
+                                special.hops > 0
+                                  ? `${special.hops} téléportation${special.hops > 1 ? 's' : ''} intercalée${special.hops > 1 ? 's' : ''}`
+                                  : '',
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                          </li>
+                        ) : null}
+                        <li>
+                          <b>RECHARGE</b>
+                          <span>
+                            {fr(special.cooldown)} s ({fr(special.enragedCooldown)} s enragé)
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="glv-boss-sheet__note">Aucune phase 2 dans les données du jeu.</p>
+                  )}
+
+                  {boss.guideBossId ? (
+                    <a className="glv-boss-sheet__link" href={sheetLink(boss)} onClick={() => audio.click()}>
+                      OUVRIR LA FICHE COMPLÈTE DU GUIDE : {boss.name} <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <span className="glv-boss-sheet__note">
+                      Boss du module de jeu, hors canon ULTRAKILL : sa fiche est celle-ci. Données lues dans{' '}
+                      <code>bosses.ts</code> (<code>BOSS_DEFS</code>, <code>BOSS_SPECIALS</code>,{' '}
+                      <code>bossForLevel()</code>) et <code>levels.ts</code>.
+                    </span>
+                  )}
+                </div>
+              </details>
+            );
+          })}
         </div>
       </details>
     </div>

@@ -18,6 +18,8 @@ import { Proces } from './components/Proces';
 import { Journal } from './components/Journal';
 import { GameHuntBook } from './components/GameHuntBook';
 import { GameArenaReference } from './components/GameArenaReference';
+import { GameStyleSection } from './components/GameStyleSection';
+import { GameSanctuary } from './components/GameSanctuary';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
@@ -155,6 +157,8 @@ export default function App() {
               <Journal />
               <GameHuntBook />
               <GameArenaReference />
+              <GameStyleSection />
+              <GameSanctuary />
             </main>
           </div>
           <Footer />
