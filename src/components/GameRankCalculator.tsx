@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   MUTATORS,
   mutatorMultiplier,
@@ -8,10 +8,17 @@ import {
 import { DAILY_MODS } from '../../game-src/src/game/dailyMods';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
 import { NG_PLUS, RUSH_GRADES, nextRushRank, rushGrade } from '../../game-src/src/game/ranking';
+import { SCORE_PRESETS, roundScoreGain, scoreGains, type ScorePreset } from '../../game-src/src/game/scoreRules';
 import { audio } from '../lib/audio';
 
 type Mode = 'rush' | 'survival' | 'daily' | 'rift';
 type ScoreKind = 'base' | 'final';
+
+interface GainRow {
+  id: number;
+  label: string;
+  baseText: string;
+}
 
 const MODES: { id: Mode; label: string; note: string }[] = [
   { id: 'rush', label: 'BOSS RUSH', note: 'Mutateurs colonne Boss Rush · Nouveau Jeu + ×1,25.' },
@@ -29,8 +36,17 @@ const SCALE: { rank: string; min: number }[] = [
 const B_THRESHOLD = RUSH_GRADES.find(([rank]) => rank === 'B')?.[1] ?? 0;
 const P_THRESHOLD = RUSH_GRADES.find(([rank]) => rank === 'P')?.[1] ?? 0;
 
+const DEFAULT_GAINS: Omit<GainRow, 'id'>[] = [
+  { label: 'BOSS DE NIVEAU', baseText: '5000' },
+  { label: 'BOSS DE NIVEAU', baseText: '5000' },
+  { label: 'NIVEAU TERMINÉ', baseText: '2000' },
+  { label: 'CRÂNE D’OR', baseText: '1000' },
+];
+
 const nb = (value: number): string => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const fr = (value: number): string => String(Math.round(value * 100) / 100).replace('.', ',');
+// Multiplicateur appliqué affiché avec toute sa précision (produit NG+ × mutateurs : jusqu'à 4 décimales).
+const fm = (value: number): string => String(Math.round(value * 10000) / 10000).replace('.', ',');
 
 function parseScore(raw: string): number | null {
   const cleaned = raw.trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
@@ -62,14 +78,16 @@ function thresholdFor(rank: string): number {
 export function GameRankCalculator() {
   const [mode, setMode] = useState<Mode>('rush');
   const [scoreKind, setScoreKind] = useState<ScoreKind>('base');
-  const [scoreText, setScoreText] = useState('30000');
+  const [finalText, setFinalText] = useState('30000');
   const [timeText, setTimeText] = useState('08:00');
   const [selected, setSelected] = useState<Set<MutatorId>>(() => new Set());
   const [ngPlus, setNgPlus] = useState(false);
   const [dailyModId, setDailyModId] = useState(DAILY_MODS[0]!.id);
+  const [gains, setGains] = useState<GainRow[]>(() => DEFAULT_GAINS.map((gain, index) => ({ id: index + 1, ...gain })));
+  const [gainDraft, setGainDraft] = useState('');
+  const nextGainId = useRef(DEFAULT_GAINS.length + 1);
 
   const modeInfo = MODES.find((item) => item.id === mode) ?? MODES[0]!;
-  const parsedScore = parseScore(scoreText);
   const timeSeconds = parseTime(timeText);
   const timeDisplay = timeText.trim() === '' ? '—' : timeSeconds === null ? 'INVALIDE' : fmtTime(timeSeconds);
 
@@ -91,17 +109,28 @@ export function GameRankCalculator() {
   const configuredMult = mode === 'daily' ? dailyMod.score : mode === 'rift' ? 1 : ngMult * mutMult;
   const appliedMult = scoreKind === 'final' ? 1 : configuredMult;
 
-  const finalScore = parsedScore === null ? 0 : Math.round(parsedScore * appliedMult);
-  const rank = parsedScore === null ? null : rushGrade(finalScore);
-  const next = parsedScore === null ? null : nextRushRank(finalScore);
+  const parsedFinal = scoreKind === 'final' ? parseScore(finalText) : null;
+  const parsedGains = gains.map((gain) => ({ ...gain, base: parseScore(gain.baseText) }));
+  const validGains = parsedGains.filter((gain): gain is GainRow & { base: number } => gain.base !== null);
+  const invalidGains = parsedGains.length - validGains.length;
+  const gainsScore = useMemo(
+    () => scoreGains(validGains.map((gain) => gain.base), appliedMult),
+    [gains, appliedMult], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const ready = scoreKind === 'final' ? parsedFinal !== null : validGains.length > 0;
+  const finalScore = scoreKind === 'final' ? (parsedFinal ?? 0) : gainsScore.total;
+  const singleRound = scoreKind === 'final' ? (parsedFinal ?? 0) : gainsScore.singleRound;
+  const roundDiff = finalScore - singleRound;
+  const rank = ready ? rushGrade(finalScore) : null;
+  const next = ready ? nextRushRank(finalScore) : null;
 
   const lower = rank === null || rank === 'C' ? 0 : thresholdFor(rank);
-  const ratio =
-    parsedScore === null
-      ? 0
-      : next === null
-        ? 1
-        : Math.max(0, Math.min(1, (finalScore - lower) / Math.max(1, next.min - lower)));
+  const ratio = !ready
+    ? 0
+    : next === null
+      ? 1
+      : Math.max(0, Math.min(1, (finalScore - lower) / Math.max(1, next.min - lower)));
 
   const activeDetails: string[] = [];
   if (mode === 'daily') {
@@ -125,10 +154,37 @@ export function GameRankCalculator() {
     mode === 'rift'
       ? 'Aucun multiplicateur en FAILLE : score ×1, sans mutateurs ni Nouveau Jeu +.'
       : scoreKind === 'final'
-        ? `Score final saisi : ×1 appliqué (multiplicateurs configurés : ×${fr(configuredMult)}).`
+        ? `Score final saisi : ×1 appliqué (multiplicateurs configurés : ×${fm(configuredMult)}).`
         : activeDetails.length
-          ? `Multiplicateur ×${fr(configuredMult)} = ${activeDetails.join(' × ')}.`
-          : 'Aucun multiplicateur actif : ×1.';
+          ? `Multiplicateur ×${fm(configuredMult)} appliqué à chaque gain = ${activeDetails.join(' × ')}.`
+          : 'Aucun multiplicateur actif : ×1 appliqué à chaque gain.';
+
+  const addGain = (label: string, baseText: string): void => {
+    const id = nextGainId.current++;
+    setGains((previous) => [...previous, { id, label, baseText }]);
+  };
+
+  const addPreset = (preset: ScorePreset): void => {
+    audio.click();
+    addGain(preset.label, String(preset.base));
+  };
+
+  const addCustomGain = (): void => {
+    const parsed = parseScore(gainDraft);
+    if (parsed === null) return;
+    audio.click();
+    addGain('GAIN PERSONNALISÉ', gainDraft.trim());
+    setGainDraft('');
+  };
+
+  const removeGain = (id: number): void => {
+    audio.click();
+    setGains((previous) => previous.filter((gain) => gain.id !== id));
+  };
+
+  const updateGain = (id: number, baseText: string): void => {
+    setGains((previous) => previous.map((gain) => (gain.id === id ? { ...gain, baseText } : gain)));
+  };
 
   const toggleMutator = (id: MutatorId): void => {
     audio.click();
@@ -144,11 +200,13 @@ export function GameRankCalculator() {
     audio.click();
     setMode('rush');
     setScoreKind('base');
-    setScoreText('30000');
+    setFinalText('30000');
     setTimeText('08:00');
     setSelected(new Set());
     setNgPlus(false);
     setDailyModId(DAILY_MODS[0]!.id);
+    setGainDraft('');
+    setGains(DEFAULT_GAINS.map((gain) => ({ id: nextGainId.current++, ...gain })));
   };
 
   return (
@@ -161,11 +219,13 @@ export function GameRankCalculator() {
           <span className="is-blood">TON RANG RÉEL.</span>
         </h3>
         <p className="grk__lead">
-          Entre ton score et ton temps de run. Le site calcule le rang obtenu (C, B, A, S ou P) et les points
-          qu’il reste à faire pour le rang suivant avec les vrais seuils de{' '}
-          <code>game-src/src/game/ranking.ts</code> (<code>RUSH_GRADES</code> et <code>rushGrade</code>), et
-          les multiplicateurs réels des mutateurs (<code>challenges.ts</code>), du Nouveau Jeu + (
-          <code>NG_PLUS.score</code>) et du Défi du jour (<code>dailyMods.ts</code>).
+          Entre le détail des gains de ta run (boss, niveau, crâne, énigme…) : chaque gain est arrondi séparément
+          comme dans <code>awardPoints()</code> (<code>roundScoreGain(base, multiplicateur)</code>), puis les
+          points sont additionnés. Le rang obtenu (C, B, A, S ou P) et les points restants pour le rang suivant
+          utilisent les vrais seuils de <code>game-src/src/game/ranking.ts</code> (<code>RUSH_GRADES</code> et{' '}
+          <code>rushGrade</code>), et les multiplicateurs réels des mutateurs (<code>challenges.ts</code>), du
+          Nouveau Jeu + (<code>NG_PLUS.score</code>) et du Défi du jour (<code>dailyMods.ts</code>). Le mode «
+          score final » reste disponible si tu connais déjà le score affiché à la fin du run.
         </p>
       </div>
 
@@ -173,7 +233,10 @@ export function GameRankCalculator() {
         <form
           className="grk-form"
           aria-label="Paramètres du calculateur de rang"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (scoreKind === 'base') addCustomGain();
+          }}
         >
           <fieldset className="grk-fieldset">
             <legend>MODE DE JEU</legend>
@@ -196,46 +259,6 @@ export function GameRankCalculator() {
             <p className="grk-hint">{modeInfo.note}</p>
           </fieldset>
 
-          <div className="grk-inputs">
-            <label className="grk-field" htmlFor="rank-score">
-              <span>SCORE (POINTS)</span>
-              <input
-                id="rank-score"
-                name="rank-score"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="30 000"
-                value={scoreText}
-                onChange={(event) => setScoreText(event.target.value)}
-                aria-describedby="rank-score-hint"
-              />
-            </label>
-            <label className="grk-field" htmlFor="rank-time">
-              <span>TEMPS DU RUN (MM:SS)</span>
-              <input
-                id="rank-time"
-                name="rank-time"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="08:00"
-                value={timeText}
-                onChange={(event) => setTimeText(event.target.value)}
-                aria-describedby="rank-time-hint"
-              />
-            </label>
-          </div>
-          <p className="grk-hint" id="rank-score-hint">
-            Points gagnés avant multiplicateurs, ou score affiché en fin de run si tu choisis « score final ».
-            Le jeu arrondit chaque gain séparément ; ici le total est arrondi une fois (écart possible de
-            quelques points).
-          </p>
-          <p className="grk-hint" id="rank-time-hint">
-            MM:SS ou secondes. Le temps est affiché dans le récapitulatif et n’entre pas dans le rang ; il
-            sert aux départages des classements locaux (voir la note).
-          </p>
-
           <fieldset className="grk-fieldset">
             <legend>SCORE SAISI</legend>
             <div className="grk-chips" role="group" aria-label="Type de score saisi">
@@ -248,7 +271,7 @@ export function GameRankCalculator() {
                   audio.click();
                 }}
               >
-                POINTS DE BASE
+                DÉTAIL DES GAINS
               </button>
               <button
                 type="button"
@@ -264,8 +287,8 @@ export function GameRankCalculator() {
             </div>
             <p className="grk-hint">
               {mode === 'daily' || mode === 'rift'
-                ? 'Dans ce mode, « points de base » et « score final » donnent le même résultat (×1) : saisis le score affiché à la fin du run.'
-                : '« Points de base » applique les multiplicateurs cochés ci-dessous. « Score final » prend le score tel qu’affiché à la fin du run, sans le multiplier.'}
+                ? 'Dans ce mode, les gains de base et le score final donnent le même résultat (×1) : saisis le score affiché à la fin du run.'
+                : '« Détail des gains » applique les multiplicateurs à chaque gain de base, arrondi par arrondi. « Score final » prend le score tel qu’affiché à la fin du run, sans le multiplier.'}
             </p>
           </fieldset>
 
@@ -293,12 +316,155 @@ export function GameRankCalculator() {
                 score (×2 pour Ruée d’or).
               </p>
             </div>
-          ) : mode === 'rift' ? (
-            <p className="grk-hint">
-              La FAILLE joue sans mutateurs ni Nouveau Jeu + : le score saisi est déjà le score final (×1).
-              Le classement local garde le meilleur score par graine.
+          ) : null}
+
+          <div className="grk-inputs">
+            <label className="grk-field" htmlFor="rank-time">
+              <span>TEMPS DU RUN (MM:SS)</span>
+              <input
+                id="rank-time"
+                name="rank-time"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="08:00"
+                value={timeText}
+                onChange={(event) => setTimeText(event.target.value)}
+                aria-describedby="rank-time-hint"
+              />
+            </label>
+            {scoreKind === 'final' ? (
+              <label className="grk-field" htmlFor="rank-score">
+                <span>SCORE FINAL (POINTS)</span>
+                <input
+                  id="rank-score"
+                  name="rank-score"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="30 000"
+                  value={finalText}
+                  onChange={(event) => setFinalText(event.target.value)}
+                  aria-describedby="rank-score-hint"
+                />
+              </label>
+            ) : null}
+          </div>
+          <p className="grk-hint" id="rank-time-hint">
+            MM:SS ou secondes. Le temps est affiché dans le récapitulatif et n’entre pas dans le rang ; il sert aux
+            départages des classements locaux (voir la note).
+          </p>
+          {scoreKind === 'final' ? (
+            <p className="grk-hint" id="rank-score-hint">
+              Score affiché à la fin du run : aucun multiplicateur n’est réappliqué. Repasse en « détail des gains
+              » pour simuler les gains arrondis un par un.
             </p>
-          ) : (
+          ) : null}
+
+          {scoreKind === 'base' ? (
+            <fieldset className="grk-fieldset grk-gains">
+              <legend>GAINS DE BASE DE LA RUN (ARRONDIS UN PAR UN)</legend>
+              {gains.length > 0 ? (
+                <ul className="grk-gain-list" id="rank-gain-list">
+                  {parsedGains.map((row, index) => {
+                    const points = row.base === null ? null : roundScoreGain(row.base, appliedMult);
+                    return (
+                      <li
+                        key={row.id}
+                        className={`grk-gain${row.base === null ? ' is-invalid' : ''}`}
+                        data-gain-id={row.id}
+                      >
+                        <span className="grk-gain__label">{row.label}</span>
+                        <input
+                          className="grk-gain__base"
+                          type="text"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={row.baseText}
+                          aria-label={`Gain de base ${index + 1} : ${row.label}`}
+                          onChange={(event) => updateGain(row.id, event.target.value)}
+                        />
+                        <span className="grk-gain__arrow" aria-hidden="true">
+                          →
+                        </span>
+                        <span className="grk-gain__pts" data-pts={points ?? ''}>
+                          {points === null ? '—' : `${nb(points)} PTS`}
+                        </span>
+                        <button
+                          type="button"
+                          className="grk-gain__remove"
+                          aria-label={`Retirer le gain ${index + 1} (${row.label})`}
+                          onClick={() => removeGain(row.id)}
+                        >
+                          ×
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="grk-empty" id="rank-gain-empty">
+                  Aucun gain dans la liste : clique un préréglage du jeu ou ajoute un gain personnalisé.
+                </p>
+              )}
+              {invalidGains > 0 ? (
+                <p className="grk-warn" id="rank-gain-warn" role="status">
+                  {invalidGains} gain{invalidGains > 1 ? 's' : ''} ignoré{invalidGains > 1 ? 's' : ''} : saisis un
+                  nombre positif dans chaque ligne.
+                </p>
+              ) : null}
+
+              <div className="grk-presets">
+                <span className="grk-presets__label">AJOUTER UN GAIN DU JEU</span>
+                <div className="grk-presets__list" role="group" aria-label="Préréglages de gains du jeu">
+                  {SCORE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="grk-preset"
+                      data-preset={preset.id}
+                      data-base={preset.base}
+                      onClick={() => addPreset(preset)}
+                    >
+                      <b>{preset.label}</b>
+                      <span>+{nb(preset.base)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grk-gain-add">
+                <label className="grk-field" htmlFor="rank-gain-add">
+                  <span>GAIN PERSONNALISÉ (POINTS)</span>
+                  <input
+                    id="rank-gain-add"
+                    name="rank-gain-add"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="Ex. 2500"
+                    value={gainDraft}
+                    onChange={(event) => setGainDraft(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="grk-add"
+                  id="rank-gain-add-btn"
+                  disabled={parseScore(gainDraft) === null}
+                  onClick={addCustomGain}
+                >
+                  AJOUTER
+                </button>
+              </div>
+              <p className="grk-hint">
+                Chaque ligne est un gain de base arrondi séparément : <code>Math.round(base × multiplicateur)</code>,
+                puis le jeu additionne les points arrondis. Aucun arrondi n’est refait sur le total.
+              </p>
+            </fieldset>
+          ) : null}
+
+          {mode !== 'daily' && mode !== 'rift' ? (
             <fieldset className="grk-fieldset">
               <legend>MUTATEURS ET NOUVEAU JEU +</legend>
               <ul className="grk-muts">
@@ -342,12 +508,17 @@ export function GameRankCalculator() {
                 </span>
               </label>
             </fieldset>
-          )}
+          ) : mode === 'rift' ? (
+            <p className="grk-hint">
+              La FAILLE joue sans mutateurs ni Nouveau Jeu + : le score saisi est déjà le score final (×1). Le
+              classement local garde le meilleur score par graine.
+            </p>
+          ) : null}
 
           {scoreKind === 'final' ? (
             <p className="grk-hint grk-hint--strong">
-              Score final saisi : aucun multiplicateur n’est réappliqué. Repasse en « points de base » pour
-              simuler les mutateurs et le Nouveau Jeu +.
+              Score final saisi : aucun multiplicateur n’est réappliqué. Repasse en « détail des gains » pour
+              simuler les gains de base un par un.
             </p>
           ) : null}
           {ignoredInMode && scoreKind === 'base' ? (
@@ -366,13 +537,14 @@ export function GameRankCalculator() {
           aria-label="Résultat du calculateur de rang"
           aria-live="polite"
         >
-          {parsedScore !== null && rank ? (
+          {ready && rank ? (
             <>
               <div className="grk-result__top">
                 <div>
                   <span className="grk-result__kicker">RANG OBTENU · {modeInfo.label}</span>
                   <p className="grk-result__line">
-                    SCORE FINAL <b id="rank-final-score">{nb(finalScore)} PTS</b>
+                    {scoreKind === 'base' ? 'SCORE FINAL (SOMME DES GAINS ARRONDIS)' : 'SCORE FINAL'}{' '}
+                    <b id="rank-final-score">{nb(finalScore)} PTS</b>
                   </p>
                 </div>
                 <b
@@ -391,8 +563,7 @@ export function GameRankCalculator() {
                 {next ? (
                   <>
                     IL TE RESTE <b>{next.points === 1 ? '1 PT' : `${nb(next.points)} PTS`}</b> POUR LE RANG{' '}
-                    <b>{next.rank}</b> {' '}
-                    <small>(SEUIL {nb(next.min)} PTS)</small>.
+                    <b>{next.rank}</b> <small>(SEUIL {nb(next.min)} PTS)</small>.
                   </>
                 ) : (
                   <>RANG MAXIMAL ATTEINT — AUCUN RANG AU-DESSUS DE {nb(P_THRESHOLD)} PTS.</>
@@ -405,13 +576,54 @@ export function GameRankCalculator() {
                 </div>
                 <div>
                   <dt>MULTIPLICATEUR APPLIQUÉ</dt>
-                  <dd id="rank-mult">×{fr(appliedMult)}</dd>
+                  <dd id="rank-mult">×{fm(appliedMult)}</dd>
                 </div>
                 <div>
                   <dt>SEUIL DU RANG {rank}</dt>
                   <dd>{rank === 'C' ? `MOINS DE ${nb(B_THRESHOLD)} PTS` : `≥ ${nb(thresholdFor(rank))} PTS`}</dd>
                 </div>
+                {scoreKind === 'base' ? (
+                  <div>
+                    <dt>SOMME DES GAINS DE BASE</dt>
+                    <dd id="rank-base-total">{nb(gainsScore.baseTotal)} PTS</dd>
+                  </div>
+                ) : null}
               </dl>
+
+              {scoreKind === 'base' ? (
+                <>
+                  <div className="grk-round" id="rank-round-compare">
+                    <p>
+                      <b>ARRONDI UNIQUE DU TOTAL</b> (comparaison) : <span>{nb(singleRound)} PTS</span> · écart{' '}
+                      <b id="rank-round-diff">
+                        {roundDiff > 0 ? '+' : ''}
+                        {nb(roundDiff)} PT{Math.abs(roundDiff) > 1 ? 'S' : ''}
+                      </b>
+                      .
+                    </p>
+                    <p>
+                      Le jeu arrondit chaque gain séparément : <b id="rank-exact-total">{nb(finalScore)} PTS</b> au
+                      total, sans réarrondir.
+                    </p>
+                  </div>
+                  <ol className="grk-gains-detail" id="rank-gains-detail" aria-label="Détail des gains arrondis">
+                    {validGains.map((gain, index) => {
+                      const points = roundScoreGain(gain.base, appliedMult);
+                      return (
+                        <li key={gain.id} data-detail-id={gain.id}>
+                          <span className="grk-gains-detail__label">
+                            {index + 1}. {gain.label}
+                          </span>
+                          <span className="grk-gains-detail__calc">
+                            {nb(gain.base)} × {fm(appliedMult)} → <b>{nb(points)} pts</b>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </>
+              ) : null}
+
               <p className="grk-detail" id="rank-mult-detail">
                 {multDetail}
               </p>
@@ -424,7 +636,9 @@ export function GameRankCalculator() {
           ) : (
             <>
               <p className="grk-empty" id="rank-empty">
-                Entre un score positif pour obtenir ton rang et les points restants jusqu’au rang suivant.
+                {scoreKind === 'final'
+                  ? 'Entre un score positif pour obtenir ton rang et les points restants jusqu’au rang suivant.'
+                  : 'Ajoute au moins un gain de base valide pour obtenir ton rang et les points restants jusqu’au rang suivant.'}
               </p>
               {timeText.trim() !== '' && timeSeconds === null ? (
                 <p className="grk-warn" role="status">
@@ -450,29 +664,35 @@ export function GameRankCalculator() {
         </div>
         <div className="grk-notes">
           <p>
-            <b>FORMULE DU JEU</b> score final = round(score × multiplicateur), puis rang = rushGrade(score) :
-            C &lt; {nb(B_THRESHOLD)} · B ≥ {nb(B_THRESHOLD)} · A ≥ {nb(thresholdFor('A'))} · S ≥{' '}
+            <b>FORMULE DU JEU</b> chaque gain = <code>round(gain de base × multiplicateur)</code>, score final =
+            somme de ces gains arrondis, puis rang = <code>rushGrade(score)</code> : C &lt;{' '}
+            {nb(B_THRESHOLD)} · B ≥ {nb(B_THRESHOLD)} · A ≥ {nb(thresholdFor('A'))} · S ≥{' '}
             {nb(thresholdFor('S'))} · P ≥ {nb(P_THRESHOLD)} points.
           </p>
           <p>
-            <b>LE TEMPS</b> n’entre pas dans le rang du Boss Rush, de la Survie, du Défi du jour ni de la
-            FAILLE. Il ne sert qu’aux départages des classements locaux : au Boss Rush, score puis temps ; en
-            Survie, score, vagues puis temps ; en FAILLE, meilleur score par graine avec faille scellée,
-            secteurs puis temps. Le Défi du jour n’a pas de classement de runs, seulement le meilleur score du
-            jour. La note des niveaux de la campagne est une autre formule (temps, kills, morts, et style au
-            Prélude).
+            <b>ARRONDI PAR GAIN</b> le jeu arrondit chaque gain séparément dans <code>awardPoints()</code> et
+            additionne les points déjà arrondis. Le bloc « arrondi unique du total » n’est qu’une comparaison :
+            il peut différer de quelques points, le score réel est toujours la somme des gains arrondis.
           </p>
           <p>
-            <b>MUTATEURS</b> le multiplicateur est le produit des coefficients actifs, arrondi à deux
-            décimales (<code>challenges.ts</code>) : « Une seule vie » ne compte pas en Boss Rush ni en Survie,
-            « Boss enragés » ne compte pas en Survie ; le Défi du jour et la FAILLE ignorent mutateurs et
-            Nouveau Jeu + (score ×1).
+            <b>LE TEMPS</b> n’entre pas dans le rang du Boss Rush, de la Survie, du Défi du jour ni de la FAILLE.
+            Il ne sert qu’aux départages des classements locaux : au Boss Rush, score puis temps ; en Survie,
+            score, vagues puis temps ; en FAILLE, meilleur score par graine avec faille scellée, secteurs puis
+            temps. Le Défi du jour n’a pas de classement de runs, seulement le meilleur score du jour. La note des
+            niveaux est une autre formule (temps, kills, morts, et style au Prélude), détaillée dans le panneau
+            suivant.
+          </p>
+          <p>
+            <b>MUTATEURS</b> le multiplicateur est le produit des coefficients actifs, arrondi à deux décimales
+            (<code>challenges.ts</code>) : « Une seule vie » ne compte pas en Boss Rush ni en Survie, « Boss
+            enragés » ne compte pas en Survie ; le Défi du jour et la FAILLE ignorent mutateurs et Nouveau Jeu +
+            (score ×1).
           </p>
           <p className="grk-source">
-            Valeurs lues dans game-src : <code>ranking.ts</code> (RUSH_GRADES, rushGrade, nextRushRank,
-            NG_PLUS.score), <code>challenges.ts</code> (MUTATORS, mutatorMultiplier), <code>dailyMods.ts</code>{' '}
-            (DAILY_MODS). Le jeu arrondit chaque gain séparément ; le calculateur arrondit le score final une
-            fois.
+            Valeurs lues dans game-src : <code>scoreRules.ts</code> (constantes des gains, bonus de palier, vague
+            et secteur, <code>roundScoreGain</code>), <code>ranking.ts</code> (RUSH_GRADES, rushGrade,
+            nextRushRank, NG_PLUS.score), <code>challenges.ts</code> (MUTATORS, mutatorMultiplier),{' '}
+            <code>dailyMods.ts</code> (DAILY_MODS). Le jeu et le guide partagent le même module d’arrondi.
           </p>
         </div>
       </div>

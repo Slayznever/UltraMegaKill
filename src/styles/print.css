@@ -948,199 +948,134 @@
   }
 
   /* ---------- 13. Calculateur de rang et table des 50 niveaux (vague 18) ---------- */
-
-  .grk,
-  .glv {
-    margin-top: 6mm !important;
-    padding-top: 4mm !important;
-    border-top: 1pt solid #777 !important;
+  .grk, .glv, .ggr, .gms {
+    margin-top: 6mm !important; padding-top: 4mm !important; border-top: 1pt solid #777 !important;
   }
-
-  .grk__title,
-  .glv__title {
-    color: #111 !important;
+  .grk__lead, .glv__lead, .glv-foot, .grk-notes p {
+    font-size: 8.5pt !important; line-height: 1.45 !important;
   }
-
-  .grk__lead,
-  .glv__lead,
-  .glv-foot,
-  .grk-notes p {
-    color: #222 !important;
-    font-size: 8.5pt !important;
-    line-height: 1.45 !important;
+  .grk__grid, .grk-ref, .ggr__grid, .gms__grid, .gms__checklist, .gms__chapter-list {
+    display: block !important; margin-top: 2mm !important;
   }
-
-  .grk__grid,
-  .grk-ref {
-    display: block !important;
-    margin-top: 2mm !important;
-  }
-
-  .grk-form,
-  .grk-result,
-  .glv-tools,
-  .glv-bosses {
+  .grk-form, .grk-result, .ggr-form, .gms__refresh, .gms__hint, .glv-tools, .glv-bosses {
     display: none !important;
   }
-
-  .grk-ref h4 {
-    margin: 0 0 1.5mm !important;
-    font-size: 11pt !important;
-    color: #111 !important;
-  }
-
-  .grk-scale {
-    display: block !important;
-    margin: 0 0 3mm !important;
-  }
-
+  .grk-ref h4 { margin: 0 0 1.5mm !important; font-size: 11pt !important; }
+  .grk-scale { display: block !important; margin: 0 0 3mm !important; }
   .grk-scale li {
-    display: flex !important;
-    justify-content: space-between !important;
-    gap: 3mm !important;
-    margin-bottom: 0.8mm !important;
-    padding: 1.2mm 2mm !important;
-    border: 0.6pt solid #999 !important;
-    background: #fff !important;
-    break-inside: avoid;
+    display: flex !important; justify-content: space-between !important; gap: 3mm !important;
+    margin-bottom: 0.8mm !important; padding: 1.2mm 2mm !important;
+    border: 0.6pt solid #999 !important; break-inside: avoid;
   }
-
-  .grk-scale li b {
-    color: #111 !important;
-    font-size: 14pt !important;
-  }
-
-  .grk-scale li span {
-    color: #222 !important;
-    font-size: 8pt !important;
-  }
-
-  .grk-notes p > b {
-    color: #111 !important;
-  }
-
-  .grk-source {
-    color: #333 !important;
-    font-size: 7.5pt !important;
-  }
-
+  .grk-scale li b { font-size: 14pt !important; }
+  .grk-scale li span { font-size: 8pt !important; }
+  .grk-source { font-size: 7.5pt !important; }
   .glv-table-wrap {
-    margin: 0 !important;
-    border: 0.6pt solid #999 !important;
-    background: #fff !important;
-    overflow: visible !important;
+    margin: 0 !important; border: 0.6pt solid #999 !important; overflow: visible !important;
   }
-
   .glv-table {
-    display: table !important;
-    width: 100% !important;
-    table-layout: fixed !important;
-    border-collapse: collapse !important;
-    font-size: 7.5pt !important;
-    color: #111 !important;
+    display: table !important; width: 100% !important; table-layout: fixed !important;
+    border-collapse: collapse !important; font-size: 7.5pt !important;
   }
-
-  .glv-table th:nth-child(1),
-  .glv-table td:nth-child(1) {
-    width: 7% !important;
-  }
-  .glv-table th:nth-child(2),
-  .glv-table td:nth-child(2) {
-    width: 20% !important;
-  }
-  .glv-table th:nth-child(3),
-  .glv-table td:nth-child(3) {
-    width: 14% !important;
-  }
-  .glv-table th:nth-child(4),
-  .glv-table td:nth-child(4) {
-    width: 21% !important;
-  }
-  .glv-table th:nth-child(5),
-  .glv-table td:nth-child(5) {
-    width: 13% !important;
-  }
-  .glv-table th:nth-child(6),
-  .glv-table td:nth-child(6) {
-    width: 25% !important;
-  }
-
+  .glv-table th:nth-child(1), .glv-table td:nth-child(1) { width: 7% !important; }
+  .glv-table th:nth-child(2), .glv-table td:nth-child(2) { width: 20% !important; }
+  .glv-table th:nth-child(3), .glv-table td:nth-child(3) { width: 14% !important; }
+  .glv-table th:nth-child(4), .glv-table td:nth-child(4) { width: 21% !important; }
+  .glv-table th:nth-child(5), .glv-table td:nth-child(5) { width: 13% !important; }
+  .glv-table th:nth-child(6), .glv-table td:nth-child(6) { width: 25% !important; }
   .glv-table thead {
-    display: table-header-group !important;
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
-    overflow: visible !important;
-    clip: auto !important;
+    display: table-header-group !important; position: static !important; width: auto !important;
+    height: auto !important; overflow: visible !important; clip: auto !important;
     white-space: normal !important;
   }
-
-  .glv-table tbody {
-    display: table-row-group !important;
-  }
-
+  .glv-table tbody { display: table-row-group !important; }
   .glv-table tr {
-    display: table-row !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    display: table-row !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+    break-inside: avoid; page-break-inside: avoid;
   }
-
-  .glv-table th,
-  .glv-table td {
-    display: table-cell !important;
-    width: auto !important;
-    padding: 0.9mm 1.2mm !important;
-    border: 0 !important;
-    border-top: 0.5pt solid #bbb !important;
-    background: transparent !important;
-    font-size: 7pt !important;
-    line-height: 1.3 !important;
-    vertical-align: top !important;
-    color: #111 !important;
-    overflow-wrap: anywhere !important;
+  .glv-table th, .glv-table td {
+    display: table-cell !important; width: auto !important; padding: 0.9mm 1.2mm !important;
+    border: 0 !important; border-top: 0.5pt solid #bbb !important; font-size: 7pt !important;
+    line-height: 1.3 !important; vertical-align: top !important; overflow-wrap: anywhere !important;
   }
-
-  .glv-table td::before,
-  .glv-table tbody th::before {
-    content: none !important;
-    display: none !important;
+  .glv-table td::before, .glv-table tbody th::before {
+    content: none !important; display: none !important;
   }
-
-  .glv-table tbody tr > * + * {
-    border-top: 0.5pt solid #bbb !important;
-  }
-
-  .glv-table thead th {
-    border-bottom: 0.8pt solid #111 !important;
-    font-size: 7pt !important;
-  }
-
+  .glv-table thead th { border-bottom: 0.8pt solid #111 !important; font-size: 7pt !important; }
   #guide-main .glv-table .glv-time,
   #guide-main .glv-table .glv-skull,
   #guide-main .glv-table .glv-boss,
   #guide-main .glv-table .glv-chapter {
-    display: inline !important;
-    padding: 0 !important;
-    border: 0 !important;
-    color: #111 !important;
-    font-size: 7pt !important;
-    white-space: normal !important;
-    text-decoration: none !important;
+    display: inline !important; padding: 0 !important; border: 0 !important; color: #111 !important;
+    font-size: 7pt !important; white-space: normal !important; text-decoration: none !important;
   }
-
-  #guide-main .glv-boss::after {
-    content: none !important;
-  }
-
+  #guide-main .glv-boss::after { content: none !important; }
   .glv-table small {
-    display: block !important;
-    margin-top: 0.3mm !important;
-    color: #444 !important;
-    font-size: 6.2pt !important;
+    display: block !important; margin-top: 0.3mm !important; font-size: 6.2pt !important;
     line-height: 1.25 !important;
   }
+
+  /* ---------- 14. Détail de la note des niveaux et carte du musée (vague 19) ---------- */
+  .ggr-result { gap: 2mm !important; padding: 0 !important; border: 0 !important; }
+  .ggr-result__top { align-items: baseline !important; padding-right: 1mm !important; }
+  .ggr-letter, .grk-letter { font-size: 22pt !important; line-height: 1 !important; }
+  .ggr-summary { font-size: 8pt !important; line-height: 1.4 !important; }
+  .ggr-rows { gap: 1mm !important; margin: 2mm 0 !important; }
+  .ggr-row {
+    display: flex !important; flex-wrap: wrap !important; gap: 1mm 3mm !important;
+    padding: 1.2mm 2mm !important; border: 0.6pt solid #999 !important; break-inside: avoid;
+  }
+  .ggr-row__title {
+    flex-direction: row !important; align-items: baseline !important; gap: 2mm !important;
+  }
+  .ggr-row__grade {
+    min-height: 0 !important; padding: 0.4mm 1.4mm !important; border: 0.6pt solid #999 !important;
+    font-size: 10pt !important;
+  }
+  .ggr-row__detail {
+    flex-basis: 100% !important; font-size: 7.5pt !important; line-height: 1.4 !important;
+  }
+  .ggr-thresholds,
+  .gms__check,
+  .gms__chapters,
+  .gms__gauge,
+  .gms__stat,
+  .gms__check-item,
+  .gms__chapter {
+    padding: 2mm 2.5mm !important; border: 0.6pt solid #999 !important; break-inside: avoid;
+  }
+  .ggr-thresholds { margin-top: 3mm !important; }
+  .ggr-thresholds h4, .gms__check h4, .gms__chapters h4 {
+    margin: 0 0 1.5mm !important; font-size: 9pt !important;
+  }
+  .ggr-thresholds ul { display: block !important; margin: 0 0 2mm !important; }
+  .ggr-thresholds li {
+    margin-bottom: 1mm !important; font-size: 8pt !important; line-height: 1.4 !important;
+  }
+  .gms__gauge, .gms__check, .gms__chapters {
+    margin-top: 2mm !important; margin-bottom: 2mm !important;
+  }
+  .gms__pct { font-size: 26pt !important; }
+  .gms__bar, .gms__check-bar, .gms__chapter-bar {
+    height: 3mm !important; border: 0.6pt solid #666 !important;
+  }
+  .gms__status,
+  .gms__empty,
+  .gms__stat p,
+  .gms__chapter p,
+  .gms__chapter-head span,
+  .gms__check-item small {
+    font-size: 7.5pt !important;
+  }
+  .gms__stats {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2mm !important; margin: 0 0 2mm !important;
+  }
+  .gms__stat dd { margin: 1mm 0 0.5mm !important; font-size: 13pt !important; }
+  .gms__stat dd small { font-size: 8pt !important; }
+  .gms__check-item, .gms__chapter { margin-bottom: 1.5mm !important; }
+  .gms__check-bar { margin: 1mm 0 !important; }
+  .gms__chapter-bars { display: block !important; }
+  .gms__chapter-line { margin-bottom: 1mm !important; font-size: 7.5pt !important; }
+  .gms__chapter-bar { height: 2mm !important; }
 }

@@ -2,7 +2,7 @@
 // Les crânes, notes, temps et médailles sont dérivés des autres sauvegardes (progression, Rush, défi).
 // Module sans état : lecture et écriture défensives de localStorage, fonctions pures.
 
-import { LEVEL_COUNT } from './level/level';
+import { LEVEL_COUNT } from './levels';
 
 export const MUSEUM_KEY = 'bloodisfuel.museum.v1';
 

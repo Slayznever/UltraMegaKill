@@ -13,7 +13,9 @@ import {
   simUpdates,
 } from '../data/simulator';
 import { audio } from '../lib/audio';
+import { GameGradePanel } from './GameGradePanel';
 import { GameLevelsTable } from './GameLevelsTable';
+import { GameMuseumCard } from './GameMuseumCard';
 import { GameRankCalculator } from './GameRankCalculator';
 import { SectionHead, Tag } from './ui';
 
@@ -101,6 +103,10 @@ export function SimulatorSection() {
       </div>
 
       <GameRankCalculator />
+
+      <GameGradePanel />
+
+      <GameMuseumCard />
 
       <GameLevelsTable />
 

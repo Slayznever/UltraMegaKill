@@ -32,7 +32,22 @@ import {
   type SecretKind,
 } from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
-import { RUSH_GRADE_NOTE, avgLetter, gradeIndex, rushGrade } from './ranking';
+import { RUSH_GRADE_NOTE, rushGrade } from './ranking';
+import {
+  GOLDEN_SKULL_POINTS,
+  LEVEL_BOSS_POINTS,
+  LEVEL_COMPLETE_POINTS,
+  PUZZLE_SOLVED_POINTS,
+  RIFT_BOSS_POINTS,
+  SECRET_BOSS_POINTS,
+  SECRET_REGISTRE_POINTS,
+  riftSectorBonus,
+  roundScoreGain,
+  rushBossBonus,
+  survivalWaveBonus,
+} from './scoreRules';
+import { normalLevelGrade, preludeGrade } from './levelGrade';
+import { computeMuseumSummary, type MuseumSummary } from './museumProgress';
 import { StyleSystem } from './style/style';
 import {
   BOSS_SPRITE_TYPES,
@@ -1221,82 +1236,16 @@ export class Game {
   }
 
   // Compteurs du musée : boss, crânes, médailles (Rush + défi), notes, temps, carrière et complétion.
-  private museumCounts(): {
-    seen: number;
-    defeated: number;
-    skulls: number;
-    skullTotal: number;
-    rushMedals: number;
-    dailyMedals: number;
-    medals: number;
-    medalMax: number;
-    cleared: number;
-    ngCleared: number;
-    top: number;
-    perfect: number;
-    kills: number;
-    deaths: number;
-    bestTime: number;
-    pct: number;
-    complete: boolean;
-  } {
-    const { seen, defeated } = this.museumSeenDefeated();
-    let cleared = 0;
-    let ngCleared = 0;
-    let top = 0;
-    let perfect = 0;
-    let bestTime = 0;
-    for (const l of LEVELS) {
-      const rec = this.progress[String(l.index)];
-      if (rec) {
-        cleared++;
-        if (rec.grade === 'S' || rec.grade === 'P') top++;
-        if (rec.grade === 'P') perfect++;
-        const chrono = rec.bestTime && rec.bestTime > 0 ? Math.min(rec.time, rec.bestTime) : rec.time;
-        if (bestTime === 0 || chrono < bestTime) bestTime = chrono;
-      }
-      if (this.ngProgress[String(l.index)]) ngCleared++;
-    }
-    const skullTotal = this.secretLevelCount();
-    // Plafonné au nombre de crânes existants (une sauvegarde modifiée ne peut pas dépasser 47).
-    const skulls = Math.min(this.secretsFound(), skullTotal);
-    const rushMedals = RUSH_MEDALS.filter((m) => this.rushBest.medals.includes(m.id)).length;
-    const dailyMedals = DAILY_MEDALS.filter((m) => this.daily.medals.includes(m.id)).length;
-    const medalMax = RUSH_MEDALS.length + DAILY_MEDALS.length;
-    const complete =
-      defeated.size >= LEVEL_COUNT &&
-      skulls >= skullTotal &&
-      cleared >= LEVEL_COUNT &&
-      rushMedals >= RUSH_MEDALS.length &&
-      dailyMedals >= DAILY_MEDALS.length;
-    const ratios = [
-      defeated.size / LEVEL_COUNT,
-      skulls / Math.max(1, skullTotal),
-      cleared / LEVEL_COUNT,
-      rushMedals / RUSH_MEDALS.length,
-      dailyMedals / DAILY_MEDALS.length,
-    ];
-    const raw = Math.round((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100);
-    const pct = complete ? 100 : Math.min(99, raw);
-    return {
-      seen: seen.size,
-      defeated: defeated.size,
-      skulls,
-      skullTotal,
-      rushMedals,
-      dailyMedals,
-      medals: rushMedals + dailyMedals,
-      medalMax,
-      cleared,
-      ngCleared,
-      top,
-      perfect,
-      kills: this.museum.kills,
-      deaths: this.museum.deaths,
-      bestTime,
-      pct,
-      complete,
-    };
+  private museumCounts(): MuseumSummary {
+    // Mêmes compteurs que l'écran de complétion du musée, partagés avec la carte du guide.
+    return computeMuseumSummary({
+      progress: this.progress,
+      ngProgress: this.ngProgress,
+      mutProgress: this.mutProgress,
+      museum: this.museum,
+      rushBest: this.rushBest,
+      daily: this.daily,
+    });
   }
 
   // Enregistre la rencontre ou la victoire d'un boss (niveau, Rush ou défi du jour) et sauvegarde.
@@ -2080,7 +2029,7 @@ export class Game {
     if (this.rush.active) return;
     this.secrets++;
     this.secretThisRun = true;
-    this.awardPoints(500);
+    this.awardPoints(SECRET_REGISTRE_POINTS);
     this.style.add(80);
     this.hud.toast('SECRET TROUVÉ — REGISTRE DE LA MINE', 3);
     this.hud.quote(['REGISTRE 09 : « ELLE BOIT, ET ELLE CHANTE. »', '', 'OBJET DE LORE RÉCUPÉRÉ'], 4);
@@ -2098,7 +2047,7 @@ export class Game {
     if (level !== this.currentLevel) return;
     this.secrets++;
     this.secretThisRun = true;
-    this.awardPoints(1000);
+    this.awardPoints(GOLDEN_SKULL_POINTS);
     this.style.add(90);
     this.hud.toast('CRÂNE D’OR — SECRET TROUVÉ (+1000)', 3);
     this.audio.play('pickup', { volume: 1, pitch: 1.2 });
@@ -2205,7 +2154,7 @@ export class Game {
 
 
   private awardPoints(base: number): void {
-    this.points += Math.round(base * this.scoreMul());
+    this.points += roundScoreGain(base, this.scoreMul());
   }
 
   // Niveaux avec un secret : le registre du Prélude, la nef du Panthéon et les 45 zones procédurales (crâne d'or).
@@ -2263,7 +2212,7 @@ export class Game {
     this.objective = 'UN BOSS GARDE LE PORTAIL — TUE-LE.';
     this.hud.toast('ÉNIGME RÉSOLUE — UN BOSS S’ÉVEILLE', 3);
     this.style.add(120);
-    this.awardPoints(1000);
+    this.awardPoints(PUZZLE_SOLVED_POINTS);
     this.audio.play('pickup', { volume: 1 });
   }
 
@@ -2273,7 +2222,7 @@ export class Game {
     this.objective = 'NIVEAU TERMINÉ';
     this.hud.toast(`NIVEAU ${LEVELS[level]?.code ?? level + 1} TERMINÉ`, 2.5);
     this.style.add(200);
-    this.awardPoints(2000);
+    this.awardPoints(LEVEL_COMPLETE_POINTS);
     this.pendingComplete = {
       level,
       time: this.elapsed,
@@ -2292,23 +2241,8 @@ export class Game {
 
   // Note d'un niveau : temps, éliminations et morts.
   private gradeLevel(level: number, time: number, deaths: number, kills: number, total: number): { grade: string; breakdown: string[] } {
-    const slot = level % LEVELS_PER_CHAPTER;
-    // Seuil du S = temps cible de l'épreuve « contre la montre » (même formule partagée).
-    const timeGrade = time <= trialTargetTime(level) ? 'S' : time <= 190 + slot * 14 ? 'A' : time <= 300 + slot * 18 ? 'B' : 'C';
-    const ratio = total > 0 ? kills / total : 1;
-    const killGrade = ratio >= 0.85 ? 'S' : ratio >= 0.65 ? 'A' : ratio >= 0.45 ? 'B' : 'C';
-    const deathGrade = deaths === 0 ? 'S' : deaths === 1 ? 'A' : deaths === 2 ? 'B' : 'C';
-    const avg = (gradeIndex(timeGrade) + gradeIndex(killGrade) + gradeIndex(deathGrade)) / 3;
-    // Sur trois critères, un S exige la perfection : temps, éliminations et zéro mort.
-    const letter = avg >= 3.85 ? 'S' : avg >= 2.6 ? 'A' : avg >= 1.6 ? 'B' : 'C';
-    return {
-      grade: letter,
-      breakdown: [
-        `TEMPS ${fmtTime(time)} → ${timeGrade}`,
-        `KILLS ${kills}/${total} → ${killGrade}`,
-        `MORTS ${deaths} → ${deathGrade}`,
-      ],
-    };
+    const result = normalLevelGrade(level, { time, kills, total, deaths });
+    return { grade: result.grade, breakdown: result.breakdown };
   }
 
   // Écran de fin de niveau : note, record sauvegardé, niveau suivant ou menu.
@@ -2800,7 +2734,7 @@ export class Game {
     if (!secret) this.museumRecord('defeated', level);
     this.endTimer = -1;
     this.style.add(300);
-    this.awardPoints(secret ? 10000 : 5000);
+    this.awardPoints(secret ? SECRET_BOSS_POINTS : LEVEL_BOSS_POINTS);
     this.audio.stopMusic();
     this.audio.play('bossRoar', { volume: 1, pitch: 0.55 });
 
@@ -3075,7 +3009,7 @@ export class Game {
     this.museumRecord('defeated', this.rush.bossLevel);
     this.bossDefeated = true;
     this.style.add(250);
-    const bonus = 1500 * tier + 500;
+    const bonus = rushBossBonus(tier);
     this.awardPoints(bonus);
     // Mutateur « pas de soin » : le soin du boss vaincu est coupé (et annoncé « SANS SOIN »).
     const heal = this.player.healBlocked ? 0 : Math.round(40 * this.rushMods.heal);
@@ -3478,7 +3412,7 @@ export class Game {
     // Vague nettoyée : bonus de score, record sauvegardé, pause courte puis vague suivante.
     const wave = this.surv.wave;
     this.surv.cleared = Math.max(this.surv.cleared, wave);
-    const bonus = 250 * wave + 150;
+    const bonus = survivalWaveBonus(wave);
     this.awardPoints(bonus);
     this.style.add(80);
     this.saveSurvivalScore();
@@ -3677,7 +3611,7 @@ export class Game {
     if (!this.rift.active || this.rift.ending || this.rift.phase !== 'sectors') return;
     const sec = this.rift.sector;
     this.rift.sectorsCleared = sec + 1;
-    const bonus = 600 + 400 * (sec + 1);
+    const bonus = riftSectorBonus(sec);
     this.awardPoints(bonus);
     const arenaInfo = bossArenaForLevel(0);
     this.fx.ring(new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY + 0.3, arenaInfo.center.z), 12);
@@ -3742,7 +3676,7 @@ export class Game {
     this.bossDefeated = true;
     this.museumRecord('defeated', this.rift.bossLevel);
     this.style.add(300);
-    this.awardPoints(8000);
+    this.awardPoints(RIFT_BOSS_POINTS);
     this.enemies.clearProjectiles();
     const boss = this.enemies.list.find((e) => e.boss);
     const at = boss ? boss.pos.clone() : this.bossArenaCenter.clone().setY(this.bossGroundY + 1);
@@ -4698,15 +4632,15 @@ export class Game {
     this.input.releaseLock();
     this.audio.stopMusic();
     const totalKills = Math.max(this.totalEnemies, this.kills);
-    const killRatio = totalKills > 0 ? this.kills / totalKills : 1;
-    const timeGrade = this.elapsed < 360 ? 'S' : this.elapsed < 480 ? 'A' : this.elapsed < 600 ? 'B' : this.elapsed < 720 ? 'C' : 'D';
-    const killsGrade = killRatio >= 0.999 ? 'S' : killRatio >= 0.9 ? 'A' : killRatio >= 0.75 ? 'B' : killRatio >= 0.5 ? 'C' : 'D';
-    const styleGrade =
-      this.style.maxRankIndex >= 7 ? 'S' : this.style.maxRankIndex >= 6 ? 'A' : this.style.maxRankIndex >= 5 ? 'B' : this.style.maxRankIndex >= 2 ? 'C' : 'D';
-    const deathGrade = this.deaths === 0 ? 'S' : this.deaths <= 1 ? 'A' : this.deaths <= 2 ? 'B' : this.deaths <= 4 ? 'C' : 'D';
-    const avg = (gradeIndex(timeGrade) + gradeIndex(killsGrade) + gradeIndex(styleGrade) + gradeIndex(deathGrade)) / 4;
-    const perfect = timeGrade === 'S' && killsGrade === 'S' && styleGrade === 'S' && this.deaths === 0;
-    const finalGrade = perfect ? 'P' : avgLetter(avg);
+    const preludeResult = preludeGrade({
+      time: this.elapsed,
+      kills: this.kills,
+      total: totalKills,
+      styleMaxRankIndex: this.style.maxRankIndex,
+      deaths: this.deaths,
+    });
+    const perfect = preludeResult.perfect;
+    const finalGrade = preludeResult.grade;
     const secretsBefore = this.secretsFound();
     const ngOnEnd = this.ngActive();
     // En Nouveau Jeu +, le Prélude enregistre son record dans la carte NG+ (record normal intact) ;
@@ -4741,12 +4675,7 @@ export class Game {
       points: this.points,
       grade: finalGrade,
       perfect,
-      breakdown: [
-        `TEMPS ${fmtTime(this.elapsed)} → ${timeGrade}`,
-        `KILLS ${this.kills}/${totalKills} → ${killsGrade}`,
-        `STYLE ${RANKS[this.style.maxRankIndex]} → ${styleGrade}`,
-        `MORTS ${this.deaths} → ${deathGrade}`,
-      ],
+      breakdown: preludeResult.breakdown,
       chrono: {
         label: ngOnEnd ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : mutatedEnd ? 'MEILLEUR TEMPS — MUTATEURS (SÉPARÉ)' : 'MEILLEUR TEMPS SUR CE NIVEAU',
         best: endRes.bestTime,
