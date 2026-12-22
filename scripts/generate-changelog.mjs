@@ -27,6 +27,26 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 19',
+    title: 'Calculateur exact au point près, panneau de note et carte du musée',
+    summary:
+      "Le calculateur de rang saisit désormais le détail des gains de la run : chaque gain est arrondi séparément comme dans awardPoints() (roundScoreGain(base, multiplicateur)), puis additionné ; huit préréglages du jeu, ajout et retrait de gains, comparaison avec l'arrondi unique du total, mode « score final » conservé, et en FAILLE choix du palier I à III avec son bonus ×1/×2/×3 et ses seuils de rang propres. Le panneau de détail de la note d'un niveau simule temps, kills, morts, style et crâne (hors note) avec les vrais seuils et poids lus dans game-src, curseurs et rappel des seuils. La carte de progression du musée lit les sauvegardes réelles du navigateur (50 niveaux, 47 secrets, 8 médailles, boss et chapitres) avec la même formule que museumCounts(), et les feuilles de style des nouveaux blocs et de l'impression ont été allégées à rendu identique, vérifié sur les 14 sections à l'écran, en mode lecture et à l'impression.",
+    subjects: [
+      'Add the exact score calculator, level grade panel and museum progress card',
+      'Publish the exact score calculator, grade panel, museum card and v1.11 journal entry to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'JEU V1.11',
+    title: 'Carnet de chasse, paliers de FAILLE et records mutateurs',
+    summary:
+      "Le module de jeu passe en v1.11 : un carnet de chasse de 30 objectifs validés automatiquement en jeu, chacun débloquant un titre à équiper et à afficher dans le menu, avec sauvegarde locale séparée et suivi dans le musée ; la FAILLE propose trois paliers de difficulté (PALIER I, II et III) avec hostiles plus nombreux et plus résistants, boss renforcé, bonus de secteur et de boss ×1, ×2 ou ×3 et seuils de rang propres à chaque palier ; un run Nouveau Jeu + avec mutateurs s'enregistre aussi dans les records mutateurs, en plus du record Nouveau Jeu +, et le record mutateur d'un niveau s'affiche sur sa carte. Le guide lit les paliers de FAILLE dans le nouveau module pur riftRules.ts partagé avec le jeu, et le calculateur de rang applique leurs bonus et leurs seuils.",
+    subjects: [
+      'Sync: apply v1.11 hunt book, FAILLE tiers and mutator records patch',
+      'Publish the v1.11 hunt book, FAILLE tiers and mutator records to GitHub Pages',
+    ],
+  },
+  {
     tag: 'VAGUE 18',
     title: 'Calculateur de rang, table des 50 niveaux et journal v1.9',
     summary:
