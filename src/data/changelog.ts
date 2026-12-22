@@ -18,6 +18,15 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 17",
+    title: "Commandes interactives, galerie de captures réelles et catalogue d’armes pur",
+    summary: "Toutes les commandes du jeu lues dans game-src (déplacements, armes, modes, pause, reset, accessibilité) avec filtre, catégories et mode « je teste » mémorisé ; une galerie de six captures réelles du module avec légende et agrandissement au clavier ; le catalogue des armes sorti dans un module pur importé directement par le jeu et le guide (générateur à motifs supprimé) et les libellés de l’onglet de style harmonisés avec le jeu (S.R.S. CANNONBALL, SLAB, SAWBLADE).",
+    date: "2026-12-22",
+    commits: [
+      { hash: "f54910b", date: "2026-12-22", subject: "Add the interactive game controls, real game gallery and pure weapon catalog" },
+    ],
+  },
+  {
     tag: "VAGUE 16",
     title: "Arsenal du jeu lu dans game-src, mutateurs, épreuves et journal v1.8",
     summary: "Une fiche par famille d'armes et par bras avec les noms, modes et valeurs extraits directement de game-src, les mutateurs de difficulté et les épreuves expliqués avec leurs vrais coefficients et temps cibles, l'entrée du jeu v1.8 dans le journal et un helper d'impression commun au journal et au pied de page.",
@@ -190,4 +199,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 38, from: "2026-12-14", to: "2026-12-21" };
+export const changelogOlder = { count: 39, from: "2026-12-14", to: "2026-12-21" };
