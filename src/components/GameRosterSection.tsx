@@ -17,7 +17,7 @@ type RosterFilter = 'all' | 'classic' | 'new';
 const NEW_NAMES = NEW_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V118_NAMES = V118_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 
-/** Bestiaire du module de jeu (v1.16 et v1.18) : les 16 espèces lues dans enemyRoster.ts, avec filtre. */
+/** Bestiaire du module de jeu (v1.16 et v1.18) : les 17 espèces lues dans enemyRoster.ts, avec filtre. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(

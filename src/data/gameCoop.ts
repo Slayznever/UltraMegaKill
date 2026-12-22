@@ -66,19 +66,19 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
     id: 'campaign',
     name: 'CAMPAGNE CLASSIQUE',
     rule: 'L’hôte choisit un des 50 niveaux de la campagne classique dans la grille du menu. L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
-    ending: 'Portail ou boss franchi : écran NIVEAU TERMINÉ sur les deux écrans (temps, éliminations) ; les deux au sol : ÉQUIPE À TERRE.',
+    ending: 'Portail ou boss franchi : écran NIVEAU TERMINÉ sur les deux écrans (temps, éliminations, nom du coéquipier) ; les deux au sol : ÉQUIPE À TERRE.',
   },
   {
     id: 'survival',
     name: 'SURVIE À VAGUES',
     rule: 'L’hôte clique sur LANCER LA SURVIE À VAGUES — COOP. Les vagues sans fin de la Survie arrivent dans l’arène du Prélude, avec les mêmes PV par vague qu’en solo, puis ×1,5 à deux ; un palier toutes les 3 vagues.',
-    ending: 'Les deux au sol : l’overlay indique la vague terminée, le palier atteint et le score à deux. Aucun classement, aucun record, aucun éclat.',
+    ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — vague terminée, palier atteint, score à deux et éliminations. Aucun classement, aucun record, aucun éclat.',
   },
   {
     id: 'rush',
     name: 'BOSS RUSH',
     rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 7 des 50, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
-    ending: 'Les deux au sol : l’overlay indique le nombre de boss vaincus, le palier atteint et le score à deux. Aucune médaille, aucun record, aucun classement.',
+    ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — boss vaincus, palier atteint, score à deux et éliminations. Aucune médaille, aucun record, aucun classement.',
   },
 ];
 
@@ -101,7 +101,7 @@ export const COOP_STEPS: { n: string; title: string; text: string }[] = [
   {
     n: '04',
     title: 'CHOISIR UN MODE ET LANCER',
-    text: 'L’hôte choisit le mode dans le panneau COOP : CAMPAGNE — 50 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES ou BOSS RUSH (bouton ▶ LANCER). L’invité reçoit le départ et la manche démarre sur son écran.',
+    text: 'L’hôte choisit le mode dans le panneau COOP : CAMPAGNE — 50 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES ou BOSS RUSH (bouton ▶ LANCER). L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
   },
 ];
 
@@ -124,7 +124,11 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'LES DEUX AU SOL = FIN DU RUN',
-    text: 'Si les deux joueurs sont au sol en même temps, la manche s’arrête : ÉQUIPE À TERRE sur les deux écrans. En campagne, l’hôte peut relancer le niveau ; en Survie et en Boss Rush, l’overlay affiche la vague terminée ou les boss vaincus, le palier atteint et le score à deux, puis l’hôte relance le mode.',
+    text: 'Si les deux joueurs sont au sol en même temps, la manche s’arrête : ÉQUIPE À TERRE sur les deux écrans. En campagne, l’hôte peut relancer le niveau ; en Survie et en Boss Rush, l’overlay affiche la vague terminée ou les boss vaincus, le palier atteint, le score à deux et les éliminations, puis l’hôte relance le mode. La déconnexion en pleine manche affiche le même bilan.',
+  },
+  {
+    title: 'RELANCER OU CHANGER DE MODE SANS QUITTER LA SESSION',
+    text: 'L’overlay de fin propose à l’hôte deux boutons en plus de QUITTER LA COOP : relancer la même manche (▶ REJOUER CE NIVEAU — COOP, ↻ RECOMMENCER LE NIVEAU — COOP, ↻ RELANCER LA SURVIE — COOP ou ↻ RELANCER LE BOSS RUSH — COOP) ou revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE. Le retour au menu garde la session ouverte et prévient l’invité : l’hôte choisit un autre mode ou un autre niveau sans refaire les codes. L’invité ne voit que QUITTER LA COOP.',
   },
   {
     title: 'RIEN NE S’ENREGISTRE, HORS CLASSEMENT',

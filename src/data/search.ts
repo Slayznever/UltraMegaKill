@@ -58,14 +58,14 @@ const coopExtra = [
   'coop cooperative co-op a deux deux joueurs duo multijoueur multi-joueur pair a pair peer to peer p2p webrtc datachannel stun stun public sans serveur sans relais pas de relais turn hors classement rien enregistre aucun enregistrement pas de score pas de temps pas de musee pas de deblocage pas de carnet pas d eclats sauvegardes solo intactes',
   'code code d invitation code de reponse umk1o umk1a copier coller copier-coller coller validier reponse creer une session hote rejoindre invite nom du joueur bloodisfuel.coop.v1',
   `hote seul autorite hote pas de migration d hote x1,5 x1.5 1,5 pv ennemis et boss points de vie multiplier reanimation 3 s 3 secondes relever coequipier au sol 2,4 m 60 % equipe a terre echec du niveau relance relancer quitter`, 
-  `campagne classique 50 niveaux survie a vagues sans fin boss rush trois modes mode coop choisir le mode lancer survie coope boss rush coope vague terminee palier atteint score a deux boss vaincus fin du run defi du jour faille arene epreuve ng+ mutateurs restent solo pause desactivee ${COOP_MODES.map((m) => `${m.name} ${m.rule} ${m.ending}`).join(' ')}`, 
+  `campagne classique 50 niveaux survie a vagues sans fin boss rush trois modes mode coop choisir le mode lancer survie en coop boss rush en coop vague terminee vague terminee palier atteint score a deux eliminations boss vaincus fin du run overlays de fin ecran de fin relancer la manche rejouer relancer changer de mode sans quitter la session menu coop changer de mode defi du jour faille arene epreuve ng+ mutateurs restent solo pause desactivee ${COOP_MODES.map((m) => `${m.name} ${m.rule} ${m.ending}`).join(' ')}`, 
   `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 30 s coequipier inactif en attente de son signal`, 
   `${COOP_TRANSPORT.failureMessage} ${COOP_TRANSPORT.channel} ${COOP_TRANSPORT.stun.join(' ')} timeouts 22 s 6 s 4,5 s 1,5 s candidates ice`, 
   `test tester ?test=1 ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec parametres ignores sans test=1 invisibles usage normal ${COOP_TESTS_NOTE} ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
   `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} coopnet.ts avatar.ts`, 
 ].join(' ');
 
-/** Bestiaire du module (v1.16) : les 15 espèces, leurs rôles, comportements et contres. */
+/** Bestiaire du module (v1.16 et v1.18) : les 17 espèces, leurs rôles, comportements et contres. */
 const rosterExtra = [
   ...ENEMY_ROSTER.flatMap((entry) => [
     entry.name,
@@ -79,7 +79,7 @@ const rosterExtra = [
     `survie vague ${entry.survivalWave}`,
     ...rosterChapters(entry).map((name) => `chapitre ${name}`),
   ]),
-  'roster bestiaire du module especes ennemis du module types d ennemis 16 especes 10 historiques 7 nouvelles nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur bombardier lameur mortier orbes tombent du plafond assassin teleportation frappe dans ton dos volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths ' +
+  'roster bestiaire du module especes ennemis du module types d ennemis 17 especes 10 historiques 7 nouvelles nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur bombardier lameur mortier orbes tombent du plafond assassin teleportation frappe dans ton dos volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths ' +
     `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
 ].join(' ');
 
@@ -208,7 +208,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     num: '02',
     label: 'LE SIMULATEUR',
     sub: "Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour, calculateur de rang C/B/A/S/P exact au point près (détail des gains arrondis un par un, seuils, mutateurs et points restants), détail de la note des niveaux (temps, kills, morts, style, crânes, poids réels et curseurs), carte de progression du musée lue dans les sauvegardes du jeu (niveaux, crânes, boss, rangs, médailles, chapitres), table des 50 niveaux avec chapitre, boss, temps cible et crâne d'or, et rendu 3D : qualité graphique BAS / MOYEN / HAUT, post-traitement HDR, étalonnage et ambiances par chapitre.",
-    extra: `rendu 3d ${renderExtra} calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour faille graine code court points restants prochain rang C B A S P arrondi arrondis gain gains detail des gains arrondi unique comparer ecart au point pres exact tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon note notes detail de la note note des niveaux calcul de la note curseurs curseur sliders simulation simuler kills morts style poids poids 0 poids 1/3 poids 1/4 moyenne indices seuils rappel des seuils parfait P musee progression complet completion carte de progression sauvegardes sauvegarde compteurs reels medailles medaille defi du jour NG+ nouveau jeu plus carriere meilleur temps chapitres objectifs pv degats attaques phase 2 ${gameBossExtra}`,
+    extra: `rendu 3d ${renderExtra} calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour faille graine code court points restants prochain rang C B A S P arrondi arrondis gain gains detail des gains arrondi unique comparer ecart au point pres exact tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon note notes detail de la note note des niveaux calcul de la note curseurs curseur sliders simulation simuler kills morts style poids poids 0 poids 1/3 poids 1/4 moyenne indices seuils rappel des seuils parfait P musee progression complet completion carte de progression sauvegardes sauvegarde compteurs reels medailles medaille defi du jour NG+ nouveau jeu plus carriere meilleur temps chapitres objectifs pv degats attaques phase 2 inquisiteur l inquisiteur sentence de feu verdict de feu anneaux de feu 2 motifs phase 2 a 50 % 50 % des pv ${gameBossExtra}`,
   },
   {
     id: 'arsenal',
@@ -332,9 +332,9 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
   {
     id: 'sim-roster',
     meta: 'SECTION 02 · BESTIAIRE DU MODULE',
-    title: 'ROSTER — LES 16 ESPÈCES DU MODULE',
+    title: 'ROSTER — LES 17 ESPÈCES DU MODULE',
     rank: 'ROSTER ESPECES',
-    sub: "Les 16 espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les 5 nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur) et les 2 de la v1.18 (Bombardier, Lameur).",
+    sub: "Les 17 espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les 5 nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur) et les 2 de la v1.18 (Bombardier, Lameur).",
     extra: rosterExtra,
   },
   {
