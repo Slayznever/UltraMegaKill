@@ -47,6 +47,13 @@ import {
   saveNgPlus,
   loadNgProgress,
   saveNgProgress,
+  loadMutProgress,
+  saveMutProgress,
+  loadRift,
+  saveRift,
+  emptyRift,
+  recordRiftRun,
+  riftRanked,
   loadRushBest,
   emptyRushBest,
   loadDaily,
@@ -74,6 +81,8 @@ import {
   recordProgress,
   saveSettings,
   type ProgressMap,
+  type RiftRecord,
+  type RiftSave,
   type RushBest,
   type RushRun,
   type SurvivalBest,
@@ -83,6 +92,7 @@ import {
   type Settings,
   resetSettings,
 } from './settings';
+import { RIFT_SECTORS, generateRift, randomRiftSeed, parseRiftCode, type RiftPlan } from './rift';
 import {
   DAILY_BOSS_COUNT,
   NEUTRAL_MOD,
@@ -382,6 +392,8 @@ export class Game {
   private wheelOpen = false;
   private readyChapter = 0;
   private progress: ProgressMap = loadProgress();
+  /** Records des runs avec mutateurs (hors NG+) : notes, meilleurs temps et crânes séparés des records normaux. */
+  private mutProgress: ProgressMap = loadMutProgress();
   private ngPlus = loadNgPlus();
   /** Préférence système « moins de mouvements » : suivie en direct (elle s'ajoute au réglage du joueur). */
   private readonly prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -433,6 +445,25 @@ export class Game {
   private survival: SurvivalBest = loadSurvival();
   /** État de la Survie en cours (vague en cours, vagues terminées, palier, pause entre vagues). */
   private surv = { active: false, wave: 0, cleared: 0, tier: 1, between: -1, ending: false };
+  /** FAILLE : meilleur score par graine et dernier code joué (sauvegarde séparée). */
+  private riftSave: RiftSave = loadRift();
+  /** État du run de FAILLE en cours (3 secteurs générés par la graine, puis le boss tiré). */
+  private rift = {
+    active: false,
+    ending: false,
+    shown: false,
+    code: '',
+    seed: 0,
+    sector: 0,
+    phase: 'sectors' as 'sectors' | 'between' | 'boss' | 'ending',
+    between: -1,
+    endTimer: -1,
+    bossLevel: 0,
+    bossName: '',
+    sectorsCleared: 0,
+    boss: false,
+    plan: null as RiftPlan | null,
+  };
   /** Boss secret : victoires et meilleur temps (débloqué par un musée complet à 100 %). */
   private secret: SecretState = loadSecret();
   /** Combat du boss secret en cours (nef du Panthéon, hors progression et hors musée). */
@@ -519,9 +550,10 @@ export class Game {
     this.hud = new Hud(container, this.camera, this.settings);
     this.hud.endReplay = (): void => {
       if (this.state !== 'end') return;
-      // Fin d'un run de Boss Rush, du défi du jour, de la Survie ou du boss secret : on relance un run neuf ;
+      // Fin d'un run de FAILLE, de Boss Rush, du défi du jour, de la Survie ou du boss secret : on relance un run neuf ;
       // sinon on rejoue le niveau (ou l'épreuve en cours).
-      if (this.surv.active) this.beginSurvival();
+      if (this.rift.active) this.beginRift(this.rift.code);
+      else if (this.surv.active) this.beginSurvival();
       else if (this.secretFight) this.beginSecretBoss();
       else if (this.rush.active) {
         if (this.rush.daily) this.beginDaily();
@@ -634,6 +666,7 @@ export class Game {
       onResume: () => this.resume(),
       onQuit: () => this.opts.onExit(),
       onRestart: () => this.opts.onRestart(),
+      onRestartRun: () => this.restartRun(),
       onSettings: (s) => this.applySettings(s),
       onToggleStats: () => this.toggleStats(),
       onFullscreen: () => this.toggleFullscreen(),
@@ -641,9 +674,11 @@ export class Game {
         // Un reset demandé pendant un run de Boss Rush (ou un défi du jour) abandonne le run et
         // revient au menu : sinon le joueur resterait dans l'arène avec un boss orphelin qui
         // écrirait un record.
-        const wasMode = this.rush.active || this.surv.active || this.secretFight;
+        const wasMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active;
         this.progress = {};
         this.ngProgress = {};
+        this.mutProgress = {};
+        this.riftSave = emptyRift();
         this.ngPlus = false;
         saveNgPlus(false);
         this.rushBest = emptyRushBest();
@@ -669,6 +704,12 @@ export class Game {
         this.surv.between = -1;
         this.surv.ending = false;
         this.secretFight = false;
+        this.rift.active = false;
+        this.rift.ending = false;
+        this.rift.shown = false;
+        this.rift.between = -1;
+        this.rift.endTimer = -1;
+        this.rift.plan = null;
         this.enemies.setRushTier(1);
         this.updateCareer();
         this.renderReady();
@@ -764,8 +805,11 @@ export class Game {
     const dailyDone = dailyBest.score > 0;
     // Médailles : Boss Rush et défi du jour sont suivis séparément, avec un total commun affiché.
     const rushMedals = RUSH_MEDALS.filter((m) => this.rushBest.medals.includes(m.id)).length;
+    const rushMutMedals = RUSH_MEDALS.filter((m) => this.rushBest.mutMedals.includes(m.id)).length;
     const dailyMedals = DAILY_MEDALS.filter((m) => this.daily.medals.includes(m.id)).length;
     const medalMax = RUSH_MEDALS.length + DAILY_MEDALS.length;
+    const riftBoard = riftRanked(this.riftSave).slice(0, 5);
+    const lastRift = this.riftSave.lastCode;
     const mstat = this.museumCounts();
     const secretUnlocked = mstat.complete;
     const forcedArmed = this.mutators.includes('forced');
@@ -803,12 +847,13 @@ export class Game {
               const rec = progress[String(l.index)];
               const normalRec = this.progress[String(l.index)];
               const ngRec = this.ngProgress[String(l.index)];
+              const mutRec = this.mutProgress[String(l.index)];
               const recTxt = (r: typeof rec, name: string): string =>
                 r
                   ? `${name} : ${r.grade} · ${fmtTime(r.time)} · ${r.clears} partie${r.clears > 1 ? 's' : ''}${r.secret ? ' · crâne d’or trouvé' : ''}`
                   : `${name} : jamais terminé`;
               const layoutName = roomLayoutLabel(l.index);
-              const titleAttr = ` title="${recTxt(normalRec, 'Normal')} · ${recTxt(ngRec, 'NG+')}${layoutName ? ` · Salle : ${layoutName}` : ''}"`;
+              const titleAttr = ` title="${recTxt(normalRec, 'Normal')} · ${recTxt(mutRec, 'Mutateurs')} · ${recTxt(ngRec, 'NG+')}${layoutName ? ` · Salle : ${layoutName}` : ''}"`;
               return `<button class="btn level-btn${l.boss ? ' level-boss' : ''}${rec ? ' cleared' : ''}${ngOn && rec ? ' ng-rec' : ''}" data-act="start" data-level="${l.index}"${titleAttr}><span class="lv-code">${l.code}</span><span class="lv-name">${l.name}</span>${ngOn ? '<span class="lv-ng">NG+</span>' : ''}${rec?.secret ? '<span class="lv-star" title="Crâne d’or trouvé">★</span>' : ''}${rec ? `<span class="lv-rec lv-rec-${rec.grade}">${rec.grade}</span>` : ''}${l.boss ? '<span class="lv-tag">BOSS</span>' : ''}</button>`;
             })
             .join('')}
@@ -823,7 +868,7 @@ export class Game {
         <div class="arm-pick rush-pick">
           <span class="arm-pick-label">APRÈS LA FIN</span>
           <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
-          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · RECORD MUTATEURS (SÉPARÉ) : ${rushMutTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · ${forcedArmed ? 'ARME IMPOSÉE : TIRÉE AU SORT AU DÉPART' : 'CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)} · CLASSEMENT MUTATEURS SÉPARÉ` : ''}</span>
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · RECORD MUTATEURS (SÉPARÉ) : ${rushMutTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · MÉDAILLES RUSH MUTATEURS ${rushMutMedals}/${RUSH_MEDALS.length} (SÉPARÉES) · ${forcedArmed ? 'ARME IMPOSÉE : TIRÉE AU SORT AU DÉPART' : 'CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)} · CLASSEMENT MUTATEURS SÉPARÉ` : ''}</span>
         </div>
         ${
           this.rushBest.runs.length > 0
@@ -864,6 +909,15 @@ export class Game {
               }).join('')}
             </div>
           </div>
+          <div class="medal-group mut-medal-group">
+            <span class="medal-group-label">MÉDAILLES BOSS RUSH — MUTATEURS · ${rushMutMedals}/${RUSH_MEDALS.length} (SÉPARÉES)</span>
+            <div class="rush-medals">
+              ${RUSH_MEDALS.map((m) => {
+                const on = this.rushBest.mutMedals.includes(m.id);
+                return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}" title="${on ? 'Médaille du Boss Rush gagnée avec mutateurs' : `Atteins le palier ${m.tier} dans le Boss Rush avec mutateurs`}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+              }).join('')}
+            </div>
+          </div>
           <div class="medal-group">
             <span class="medal-group-label">MÉDAILLES DÉFI DU JOUR · ${dailyMedals}/${DAILY_MEDALS.length}</span>
             <div class="rush-medals">
@@ -873,7 +927,7 @@ export class Game {
               }).join('')}
             </div>
           </div>
-          <p class="medal-total">MÉDAILLES — TOTAL COMMUN : <b>${rushMedals + dailyMedals}/${medalMax}</b> (BOSS RUSH ${rushMedals}/${RUSH_MEDALS.length} + DÉFI DU JOUR ${dailyMedals}/${DAILY_MEDALS.length})</p>
+          <p class="medal-total">MÉDAILLES — TOTAL COMMUN : <b>${rushMedals + dailyMedals}/${medalMax}</b> (BOSS RUSH ${rushMedals}/${RUSH_MEDALS.length} + DÉFI DU JOUR ${dailyMedals}/${DAILY_MEDALS.length}) · MUTATEURS ${rushMutMedals}/${RUSH_MEDALS.length} (SÉPARÉES, HORS TOTAL COMMUN)</p>
         </div>
         <div class="arm-pick daily-pick">
           <span class="arm-pick-label">DÉFI DU JOUR</span>
@@ -906,6 +960,27 @@ export class Game {
             .map(
               (r, i) =>
                 `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">${r.wave} VAGUE${r.wave > 1 ? 'S' : ''} · PALIER ${r.tier} · ${r.kills} KILLS · ${fmtTime(r.time)}${r.ng ? ' · NG+' : ''}${r.mut && r.mut > 1 ? ` · MUT ×${mulTxt(r.mut)}` : ''}</span></div>`,
+            )
+            .join('')}
+        </div>`
+            : ''
+        }
+        <div class="arm-pick rift-pick">
+          <span class="arm-pick-label">FAILLE — MODE À GRAINE</span>
+          <button class="arm-chip rift-chip" data-ready-rift>◆ NOUVELLE FAILLE</button>
+          <input class="rift-code-input" data-rift-code type="text" maxlength="8" placeholder="CODE COURT" aria-label="Code court d’une faille à rejoindre" autocomplete="off" spellcheck="false">
+          <button class="arm-chip rift-join" data-rift-join>▶ REJOINDRE</button>
+          ${lastRift ? `<button class="arm-chip rift-last" data-ready-rift-last>REJOUER #${lastRift}</button>` : ''}
+          <span class="arm-pick-hint">3 SECTEURS GÉNÉRÉS PAR GRAINE · ENNEMIS DE TOUS LES CHAPITRES · BOSS TIRÉ PAR LA GRAINE · UNE VIE · SANS MUTATEURS NI NG+ · CODE COURT À PARTAGER EN FIN DE RUN · MEILLEUR SCORE PAR GRAINE ENREGISTRÉ${lastRift ? ` · DERNIÈRE FAILLE : #${lastRift}` : ''}</span>
+        </div>
+        ${
+          riftBoard.length > 0
+            ? `<div class="rush-board rift-board">
+          <span class="rush-board-title">FAILLE — MEILLEURS SCORES PAR GRAINE · TOP ${riftBoard.length}</span>
+          ${riftBoard
+            .map(
+              (r, i) =>
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">FAILLE #${r.code} · GRAINE ${r.seed} · ${r.sectors}/3 SECTEURS${r.boss ? ' · BOSS VAINCU' : ''} · ${fmtTime(r.time)}${r.cleared ? ' · SCELLÉE' : ''}${r.runs > 1 ? ` · ${r.runs} RUNS` : ''}</span></div>`,
             )
             .join('')}
         </div>`
@@ -989,9 +1064,10 @@ export class Game {
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
           Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin.<br>
           Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-5, 0, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
-          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie). Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
+          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie), et leurs <b style="color:#ffd870">notes S, meilleurs temps de niveau et médailles du Boss Rush</b> sont aussi enregistrés à part, sans compter dans la complétion du musée. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
           La <b style="color:#b8ff6a">SURVIE À VAGUES</b> est un mode sans fin dans l’arène du Prélude : des vagues d’ennemis de plus en plus nombreuses et résistantes, un palier toutes les 3 vagues, des élites, un bonus par vague nettoyée, un score et un meilleur score enregistrés, un classement local et un écran de fin à la mort. Le <b style="color:#d8a8ff">BOSS SECRET — L’ÉCHO DU TRÔNE</b> se débloque seulement quand le musée est complet à 100 % : il s’affronte dans la nef dorée du Panthéon (mutateurs et NG+ sans effet) et a son propre écran de fin, ses victoires et son meilleur temps.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
+          La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+ ; la graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -1076,6 +1152,40 @@ export class Game {
         this.beginSurvival();
       });
     });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-rift]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.beginRift();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-rift-last]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.beginRift(this.riftSave.lastCode);
+      });
+    });
+    const joinRift = (): void => {
+      const input = this.readyLayer.querySelector<HTMLInputElement>('[data-rift-code]');
+      const raw = input?.value ?? '';
+      if (!raw.trim()) {
+        this.hud.toast('ENTRE UN CODE COURT DE FAILLE — EXEMPLE : K7M2QX', 2.6);
+        input?.focus();
+        return;
+      }
+      this.audio.play('click', { volume: 0.8, pitch: 1.15 });
+      this.beginRift(raw);
+    };
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-rift-join]').forEach((el) => {
+      el.addEventListener('click', joinRift);
+    });
+    this.readyLayer.querySelectorAll<HTMLInputElement>('[data-rift-code]').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          joinRift();
+        }
+      });
+    });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-secret]').forEach((el) => {
       el.addEventListener('click', () => {
         this.audio.play('click', { volume: 0.8, pitch: 0.9 });
@@ -1102,7 +1212,7 @@ export class Game {
     const seen = new Set<number>(this.museum.seen);
     const defeated = new Set<number>(this.museum.defeated);
     for (const l of LEVELS) {
-      if (this.progress[String(l.index)] || this.ngProgress[String(l.index)]) {
+      if (this.progress[String(l.index)] || this.ngProgress[String(l.index)] || this.mutProgress[String(l.index)]) {
         defeated.add(l.index);
         seen.add(l.index);
       }
@@ -1219,7 +1329,8 @@ export class Game {
     const ch = Math.max(0, Math.min(CHAPTERS.length - 1, this.museumChapter));
     const chInfo = CHAPTERS[ch]!;
     const levels = LEVELS.filter((l) => l.chapter === ch);
-    const hasSkull = (index: number): boolean => Boolean(this.progress[String(index)]?.secret || this.ngProgress[String(index)]?.secret);
+    const hasSkull = (index: number): boolean =>
+      Boolean(this.progress[String(index)]?.secret || this.ngProgress[String(index)]?.secret || this.mutProgress[String(index)]?.secret);
     const secretDots = levels
       .map((l) => {
         if (!this.hasSecret(l.index)) return `<span class="mus-skull none" title="${l.code} — pas de crâne dans ce niveau">·</span>`;
@@ -1238,7 +1349,8 @@ export class Game {
       .map((l) => {
         const n = this.progress[String(l.index)];
         const ng = this.ngProgress[String(l.index)];
-        return `<tr><td><span class="mus-code">${l.code}</span> ${l.name}</td><td>${chronoCell(n)}</td><td>${recCell(n)}</td><td>${recCell(ng)}</td><td>${n ? n.clears : 0}</td></tr>`;
+        const mut = this.mutProgress[String(l.index)];
+        return `<tr><td><span class="mus-code">${l.code}</span> ${l.name}</td><td>${chronoCell(n)}</td><td>${recCell(n)}</td><td>${recCell(mut)}</td><td>${recCell(ng)}</td><td>${n ? n.clears : 0}</td></tr>`;
       })
       .join('');
     // Épreuves : 3 défis à part, affichés hors critères de complétion du musée.
@@ -1350,7 +1462,21 @@ export class Game {
             }).join('')}
           </div>
         </div>
-        <p class="medal-total">TOTAL COMMUN DES MÉDAILLES : <b>${stats.medals}/${stats.medalMax}</b> (BOSS RUSH ${stats.rushMedals}/${RUSH_MEDALS.length} + DÉFI DU JOUR ${stats.dailyMedals}/${DAILY_MEDALS.length})</p>
+        ${(() => {
+          const mutMedals = RUSH_MEDALS.filter((m) => this.rushBest.mutMedals.includes(m.id)).length;
+          return mutMedals > 0
+            ? `<div class="medal-group mut-medal-group">
+          <span class="medal-group-label">MÉDAILLES BOSS RUSH — MUTATEURS · ${mutMedals}/${RUSH_MEDALS.length} (SÉPARÉES)</span>
+          <div class="rush-medals">
+            ${RUSH_MEDALS.map((m) => {
+              const on = this.rushBest.mutMedals.includes(m.id);
+              return `<span class="rush-medal ${m.id} ${on ? 'earned' : 'locked'}">${m.name}${on ? '' : ` · PALIER ${m.tier}`}</span>`;
+            }).join('')}
+          </div>
+        </div>`
+            : '';
+        })()}
+        <p class="medal-total">TOTAL COMMUN DES MÉDAILLES : <b>${stats.medals}/${stats.medalMax}</b> (BOSS RUSH ${stats.rushMedals}/${RUSH_MEDALS.length} + DÉFI DU JOUR ${stats.dailyMedals}/${DAILY_MEDALS.length}) · MÉDAILLES MUTATEURS SÉPARÉES, HORS COMPLÉTION</p>
       </div>
       <div class="menu-tabs mus-chapters">
         ${CHAPTERS.map(
@@ -1366,9 +1492,10 @@ export class Game {
       <div class="mus-records">
         <span class="rush-board-title">RECORDS ET TEMPS — CHAPITRE ${ch + 1}</span>
         <table class="stats-table mus-table">
-          <tr><td>NIVEAU</td><td>MEILLEUR TEMPS</td><td>RECORD</td><td>NOUVEAU JEU +</td><td>PARTIES</td></tr>
+          <tr><td>NIVEAU</td><td>MEILLEUR TEMPS</td><td>RECORD</td><td>MUTATEURS</td><td>NOUVEAU JEU +</td><td>PARTIES</td></tr>
           ${recRows}
         </table>
+        <p class="menu-note mus-mut-note">Records normaux, records mutateurs et records Nouveau Jeu + sont séparés : la colonne MUTATEURS (note, temps et crâne en run avec mutateurs) n’entre pas dans la complétion du musée.</p>
       </div>
       ${trialsHtml}
       <div class="menu-actions">
@@ -1588,12 +1715,12 @@ export class Game {
   // Modes dans l'arène (Survie, boss secret) ou salle d'entraînement : les déclencheurs du décor
   // (énigmes, secrets, checkpoints, portail, barils) ne doivent pas s'armer.
   private levelHooksOff(): boolean {
-    return this.training || this.surv.active || this.secretFight;
+    return this.training || this.surv.active || this.secretFight || this.rift.active;
   }
 
   // Boss Rush, défi du jour, Survie, boss secret et entraînement : aucun déclencheur de niveau ne s'arme.
   private classicHooksOff(): boolean {
-    return this.rush.active || this.levelHooksOff();
+    return this.rush.active || this.rift.active || this.levelHooksOff();
   }
 
   // Nom de la famille d'arme tirée au sort pour « arme imposée » (null si le mutateur n'est pas actif).
@@ -1671,11 +1798,17 @@ export class Game {
     this.trial = null;
     this.trialHits = 0;
     this.weapons.lockFamily(null);
-    // Survie, boss secret et tirage d'arme : chaque run repart neutre, les appelants arment leur mode.
+    // Survie, boss secret, FAILLE et tirage d'arme : chaque run repart neutre, les appelants arment leur mode.
     this.surv.active = false;
     this.surv.between = -1;
     this.surv.ending = false;
     this.secretFight = false;
+    this.rift.active = false;
+    this.rift.ending = false;
+    this.rift.shown = false;
+    this.rift.between = -1;
+    this.rift.endTimer = -1;
+    this.rift.plan = null;
     this.forcedFamily = 0;
   }
 
@@ -1743,8 +1876,8 @@ export class Game {
   }
 
   // Applique les mutateurs (ou les règles de l'épreuve) au run : ennemis, soins, verrou d'arme, multiplicateur de score.
-  private applyRunModifiers(kind: 'level' | 'rush' | 'daily' | 'trial' | 'survival' | 'secret'): void {
-    const ids: MutatorId[] = kind === 'daily' || kind === 'trial' || kind === 'secret' ? [] : this.mutators;
+  private applyRunModifiers(kind: 'level' | 'rush' | 'daily' | 'trial' | 'survival' | 'secret' | 'rift'): void {
+    const ids: MutatorId[] = kind === 'daily' || kind === 'trial' || kind === 'secret' || kind === 'rift' ? [] : this.mutators;
     this.runMutators = ids.slice();
     const fast = ids.includes('fast');
     const enraged = ids.includes('enraged');
@@ -1779,6 +1912,9 @@ export class Game {
       return;
     }
     if (e.code === 'Tab') {
+      // Champ de saisie du menu (code de FAILLE) : Tab garde son rôle de navigation clavier.
+      const ae = document.activeElement;
+      if (ae instanceof HTMLInputElement || ae instanceof HTMLTextAreaElement || ae instanceof HTMLSelectElement) return;
       e.preventDefault();
       if (this.state === 'playing') this.toggleStats();
       else if (this.state === 'paused') this.resume();
@@ -1802,11 +1938,54 @@ export class Game {
     if (this.state !== 'playing') return;
     this.state = 'paused';
     if (this.cinematic) this.cineLayer.classList.add('paused');
-    // Boss Rush, Survie et boss secret n'ont pas de niveau à recommencer : ce bouton relancerait tout le jeu.
-    this.hud.setPauseRestart(!(this.rush.active || this.surv.active || this.secretFight));
+    // Boss Rush, défi du jour, Survie, boss secret et FAILLE : « RECOMMENCER LE RUN » relance le run en cours
+    // (le bouton « RECOMMENCER LE NIVEAU » n'a pas de sens dans ces modes).
+    const runMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active;
+    this.hud.setPauseRestart(!runMode, runMode);
     this.hud.setPaused(true);
     this.audio.setPaused(true);
     this.input.releaseLock();
+  }
+
+  // Pause d'un run (Boss Rush, défi du jour, Survie, boss secret, FAILLE) : « RECOMMENCER LE RUN » relance
+  // le run en cours depuis le début (même graine pour la FAILLE), sans quitter vers le site.
+  private restartRun(): void {
+    if (this.state !== 'paused') return;
+    const lateLevel = Boolean(this.rush.active || this.surv.active || this.secretFight || this.rift.active);
+    if (!lateLevel) {
+      this.opts.onRestart();
+      return;
+    }
+    if (this.secretFight && !this.museumCounts().complete) {
+      this.returnToReady();
+      return;
+    }
+    const wasRift = this.rift.active;
+    const riftCode = this.rift.code;
+    const wasSurv = this.surv.active;
+    const wasSecret = this.secretFight;
+    const wasDaily = this.rush.active && this.rush.daily;
+    const wasRush = this.rush.active && !this.rush.daily;
+    // Retour à l'état « prêt » : les begin… relancent proprement le même mode.
+    this.state = 'ready';
+    this.cineLayer.classList.remove('paused');
+    this.hud.setPaused(false);
+    this.audio.setPaused(false);
+    this.hud.hideEnd();
+    this.rush.active = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.surv.active = false;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    this.secretFight = false;
+    this.rift.active = false;
+    this.training = false;
+    if (wasRift) this.beginRift(riftCode);
+    else if (wasSurv) this.beginSurvival();
+    else if (wasSecret) this.beginSecretBoss();
+    else if (wasDaily) this.beginDaily();
+    else if (wasRush) this.beginRush();
   }
 
   private pauseKeepTab(tab: 'main' | 'settings' | 'controls' | 'stats'): void {
@@ -1927,7 +2106,9 @@ export class Game {
     this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z), 3.2);
     // 37e crâne : la chasse est complète (confirmation aussi à l’écran de fin et au menu).
     const total = this.secretLevelCount();
-    const alreadySecret = Boolean(this.progress[String(level)]?.secret || this.ngProgress[String(level)]?.secret);
+    const alreadySecret = Boolean(
+      this.progress[String(level)]?.secret || this.ngProgress[String(level)]?.secret || this.mutProgress[String(level)]?.secret,
+    );
     if (!alreadySecret && this.goldenHunter(1)) {
       this.hud.toast(`CHASSEUR D’OR — ${total}/${total} CRÂNES D’OR TROUVÉS !`, 4);
       this.audio.play('goldFanfare', { volume: 1 });
@@ -2008,8 +2189,8 @@ export class Game {
   private scoreMul(): number {
     // Défi du jour : multiplicateur propre au modificateur (ex. ×2) ; hors épreuve : ×1,25 en Nouveau Jeu + × mutateurs.
     if (this.rush.active && this.rush.daily) return this.rushMods.score;
-    // Épreuve et boss secret : hors NG+ et hors mutateurs (score ×1).
-    if (this.trial || this.secretFight) return 1;
+    // FAILLE, épreuve et boss secret : hors NG+ et hors mutateurs (score ×1).
+    if (this.rift.active || this.trial || this.secretFight) return 1;
     return (this.ngActive() ? NG_PLUS.score : 1) * this.mutMult;
   }
 
@@ -2040,9 +2221,11 @@ export class Game {
     return LEVELS.filter((l) => this.hasSecret(l.index)).length;
   }
 
-  // Crânes trouvés : union des records normaux et des records Nouveau Jeu +.
+  // Crânes trouvés : union des records normaux, mutateurs et Nouveau Jeu +.
   private secretsFound(): number {
-    return LEVELS.filter((l) => Boolean(this.progress[String(l.index)]?.secret || this.ngProgress[String(l.index)]?.secret)).length;
+    return LEVELS.filter((l) =>
+      Boolean(this.progress[String(l.index)]?.secret || this.ngProgress[String(l.index)]?.secret || this.mutProgress[String(l.index)]?.secret),
+    ).length;
   }
 
   private updateCareer(): void {
@@ -2145,10 +2328,16 @@ export class Game {
     const secretsBefore = this.secretsFound();
     const baseBefore = this.baseCleared();
     const ngOn = this.ngActive();
+    // Runs avec mutateurs (hors Nouveau Jeu +) : notes, meilleurs temps et crânes dans leur propre carte,
+    // séparée des records normaux (la complétion du musée garde les records normaux).
+    const mutated = !ngOn && this.mutMult > 1;
     const ngDoneBefore = this.ngClearedCount();
-    // Les records du Nouveau Jeu + vont dans leur propre carte, séparés des records normaux.
-    const res = recordProgress(ngOn ? this.ngProgress : this.progress, level, grade, pending.time, pending.secret, ngOn ? saveNgProgress : saveProgress);
+    // Les records du Nouveau Jeu + et des mutateurs vont dans leur propre carte, séparés des records normaux.
+    const recordMap = ngOn ? this.ngProgress : mutated ? this.mutProgress : this.progress;
+    const recordSaver = ngOn ? saveNgProgress : mutated ? saveMutProgress : saveProgress;
+    const res = recordProgress(recordMap, level, grade, pending.time, pending.secret, recordSaver);
     if (ngOn) this.ngProgress = res.map;
+    else if (mutated) this.mutProgress = res.map;
     else this.progress = res.map;
     // Les 40 niveaux de base terminés (hors NG+) ouvrent le chapitre 5 — Le Panthéon.
     const ch5JustUnlocked = !baseBefore && this.baseCleared();
@@ -2173,7 +2362,7 @@ export class Game {
     this.audio.play('pickup', { volume: 1 });
     const nextExists = level + 1 < LEVEL_COUNT;
     const isFinal = !nextExists;
-    const best = (ngOn ? this.ngProgress : this.progress)[String(level)];
+    const best = (ngOn ? this.ngProgress : mutated ? this.mutProgress : this.progress)[String(level)];
     const ngDone = this.ngClearedCount();
     const cleared = LEVELS.filter((l) => this.progress[String(l.index)]).length;
     const allDone = cleared >= LEVEL_COUNT;
@@ -2201,14 +2390,16 @@ export class Game {
       : res.record
         ? ngOn
           ? 'NOUVEAU RECORD NOUVEAU JEU + ENREGISTRÉ — SÉPARÉ DES RECORDS NORMAUX · SCORE ×1,25.'
-          : 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
+          : mutated
+            ? 'NOUVEAU RECORD MUTATEURS ENREGISTRÉ — SÉPARÉ DES RECORDS NORMAUX (NOTE, TEMPS ET CRÂNE).'
+            : 'NOUVEAU RECORD ENREGISTRÉ — TON MEILLEUR TEMPS ET TA MEILLEURE NOTE SONT SAUVEGARDÉS.'
         : res.newSecret
-          ? `CRÂNE D’OR ENREGISTRÉ · MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`
-          : `MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
+          ? `CRÂNE D’OR ENREGISTRÉ · MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : mutated ? 'MUTATEURS' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`
+          : `MEILLEUR ${ngOn ? 'EN NOUVEAU JEU +' : mutated ? 'MUTATEURS' : 'SUR CE NIVEAU'} : ${best?.grade ?? grade} EN ${fmtTime(best?.time ?? pending.time)}.`;
     const data: EndData = {
       kicker: isFinal
         ? `LE PANTHÉON SCELLÉ — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
-        : `${info.code} — ${info.name} TERMINÉ${res.record ? ' · NOUVEAU RECORD' : res.newSecret ? ' · CRÂNE D’OR ENREGISTRÉ' : ''}`,
+        : `${info.code} — ${info.name} TERMINÉ${res.record ? (mutated ? ' · NOUVEAU RECORD MUTATEURS' : ' · NOUVEAU RECORD') : res.newSecret ? ' · CRÂNE D’OR ENREGISTRÉ' : ''}`,
       title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LE PANTHÉON SE TAIT.') : 'LE NIVEAU EST À TOI.',
       final: isFinal,
       unlock: ch5JustUnlocked ? 'CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON : 10 NIVEAUX POST-GAME' : undefined,
@@ -2226,7 +2417,7 @@ export class Game {
       perfect: false,
       breakdown,
       chrono: {
-        label: ngOn ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : 'MEILLEUR TEMPS SUR CE NIVEAU',
+        label: ngOn ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : mutated ? 'MEILLEUR TEMPS — MUTATEURS (SÉPARÉ)' : 'MEILLEUR TEMPS SUR CE NIVEAU',
         best: res.bestTime,
         record: res.timeRecord,
       },
@@ -2594,6 +2785,11 @@ export class Game {
       this.onRushBossDead();
       return;
     }
+    // En FAILLE : le boss de la graine vaincu scelle la faille et clôt le run.
+    if (this.rift.active) {
+      this.onRiftBossDead();
+      return;
+    }
     const def = this.bossDef;
     const level = this.currentLevel;
     const gy = this.bossGroundY;
@@ -2936,7 +3132,9 @@ export class Game {
   private grantRushMedals(announce: boolean, tier = this.rush.tier): string[] {
     const daily = this.rush.daily;
     const defs = daily ? DAILY_MEDALS : RUSH_MEDALS;
-    const owned = daily ? this.daily.medals : this.rushBest.medals;
+    // Runs avec mutateurs : leurs propres médailles (mutMedals), séparées des médailles normales.
+    const mutated = !daily && this.mutMult > 1;
+    const owned = daily ? this.daily.medals : mutated ? this.rushBest.mutMedals : this.rushBest.medals;
     const gained: string[] = [];
     for (const m of defs) {
       if (tier >= m.tier && !owned.includes(m.id)) {
@@ -3047,6 +3245,7 @@ export class Game {
       : bestScore > 0
         ? `RECORD${mutated ? ' MUTATEURS' : ''} À BATTRE : ${bestScore} POINTS · ${bestBosses} BOSS · PALIER ${bestTier}${rankNote}${medalNote}${ngTag}.`
         : `AUCUN RECORD ENREGISTRÉ — VAINCS AU MOINS UN BOSS POUR OUVRIR LE TABLEAU DES RECORDS${medalNote}${ngTag}.`;
+    const earnedMedals = mutated ? this.rushBest.mutMedals : this.rushBest.medals;
     const data: EndData = {
       kicker: `BOSS RUSH TERMINÉ — ${this.rush.bosses} BOSS VAINCU${this.rush.bosses > 1 ? 'S' : ''}`,
       title: improved ? 'NOUVEAU RECORD DU BOSS RUSH.' : 'LE BOSS RUSH T’ATTEND.',
@@ -3065,7 +3264,7 @@ export class Game {
       // Pas de lignes de moyenne : le rang du Rush est un barème de score, et les cartes stats suffisent.
       breakdown: [],
       calcNote: RUSH_GRADE_NOTE,
-      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: this.rushBest.medals.includes(m.id), fresh: fresh.includes(m.id) })),
+      medals: RUSH_MEDALS.map((m) => ({ cls: m.id, name: m.name, tier: m.tier, earned: earnedMedals.includes(m.id), fresh: fresh.includes(m.id) })),
       stats: [
         { label: 'SCORE', value: `${score}` },
         { label: 'BOSS VAINCUS', value: `${this.rush.bosses}` },
@@ -3385,6 +3584,288 @@ export class Game {
       next: false,
       replay: true,
       replayLabel: 'REJOUER LA SURVIE',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
+  }
+
+  // ------------------------------------------------------------------ FAILLE
+  // Mode à graine : 3 secteurs (tous les chapitres) puis un boss tiré par la graine, une seule vie,
+  // sans mutateurs ni NG+. Même code court = même faille ; meilleur score enregistré par graine.
+  private beginRift(rawCode?: string): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    let seed: number;
+    if (rawCode !== undefined) {
+      const parsed = parseRiftCode(rawCode);
+      if (!parsed) {
+        this.hud.toast('CODE DE FAILLE INVALIDE — 6 CARACTÈRES, EXEMPLE : K7M2QX', 2.8);
+        return;
+      }
+      seed = parsed.seed;
+    } else {
+      seed = randomRiftSeed();
+    }
+    const plan = generateRift(seed);
+    this.museumLayer.classList.add('hidden');
+    this.startArenaRun(
+      `◆ FAILLE #${plan.code} — SECTEUR 1/${RIFT_SECTORS}`,
+      `FAILLE #${plan.code} — SECTEUR 1/${RIFT_SECTORS} : ÉLIMINE LA VAGUE.`,
+    );
+    // La FAILLE réutilise la préparation de l'arène sans état Rush : sans mutateurs ni NG+.
+    this.rush.active = false;
+    this.rush.daily = false;
+    this.rift = {
+      active: true,
+      ending: false,
+      shown: false,
+      code: plan.code,
+      seed: plan.seed,
+      sector: 0,
+      phase: 'sectors',
+      between: -1,
+      endTimer: -1,
+      bossLevel: plan.bossLevel,
+      bossName: plan.bossName,
+      sectorsCleared: 0,
+      boss: false,
+      plan,
+    };
+    this.enemies.setNgPlus(false);
+    this.enemies.setRushTier(1);
+    this.applyRunModifiers('rift');
+    this.objective = `FAILLE #${plan.code} — SECTEUR 1/${RIFT_SECTORS} (« ${plan.sectors[0]?.name ?? 'SECTEUR'} ») : ÉLIMINE LA VAGUE.`;
+    this.hud.dialogue(
+      `FAILLE #${plan.code}`,
+      `GRAINE ${plan.seed} · ${RIFT_SECTORS} SECTEURS · ENNEMIS DE TOUS LES CHAPITRES · BOSS TIRÉ PAR LA GRAINE · UNE VIE · SANS MUTATEURS`,
+      3.0,
+    );
+    this.spawnRiftSector();
+  }
+
+  // Ouvre un secteur de la faille : hostiles générés par la graine, répartis en cercle dans l'arène du Prélude.
+  private spawnRiftSector(): void {
+    const plan = this.rift.plan;
+    if (!plan) return;
+    const sec = this.rift.sector;
+    const data = plan.sectors[sec];
+    if (!data) return;
+    const arenaInfo = bossArenaForLevel(0);
+    const c = arenaInfo.center;
+    const gy = arenaInfo.groundY;
+    this.hud.setLevelLabel(`◆ FAILLE #${plan.code} — SECTEUR ${sec + 1}/${RIFT_SECTORS}`);
+    this.rift.phase = 'sectors';
+    this.rift.between = -1;
+    for (const item of data.enemies) {
+      const x = c.x + Math.cos(item.ang) * item.rad;
+      const z = c.z + Math.sin(item.ang) * item.rad;
+      const baseHp = ENEMY_CFG[item.type].hp;
+      this.enemies.spawn(item.type, new THREE.Vector3(x, gy, z), false, {
+        hp: Math.max(1, Math.round(baseHp * item.hpMul)),
+        elite: item.elite,
+      });
+      this.onEnemySpawned();
+    }
+    this.objective = `FAILLE #${plan.code} — SECTEUR ${sec + 1}/${RIFT_SECTORS} (« ${data.name} ») : ÉLIMINE LES ${data.enemies.length} HOSTILES.`;
+    this.hud.toast(`SECTEUR ${sec + 1}/${RIFT_SECTORS} — ${data.name} · ${data.enemies.length} HOSTILES`, 2.4);
+    this.audio.play('bossRoar', { volume: 0.38, pitch: 1.3 + sec * 0.1 });
+  }
+
+  // Secteur nettoyé : bonus de points, puis secteur suivant (2,2 s) ou arrivée du boss de la graine (1,8 s).
+  private clearRiftSector(): void {
+    if (!this.rift.active || this.rift.ending || this.rift.phase !== 'sectors') return;
+    const sec = this.rift.sector;
+    this.rift.sectorsCleared = sec + 1;
+    const bonus = 600 + 400 * (sec + 1);
+    this.awardPoints(bonus);
+    const arenaInfo = bossArenaForLevel(0);
+    this.fx.ring(new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY + 0.3, arenaInfo.center.z), 12);
+    this.rift.phase = 'between';
+    if (sec + 1 < RIFT_SECTORS) {
+      this.rift.between = 2.2;
+      this.objective = `FAILLE #${this.rift.code} — SECTEUR ${sec + 1}/${RIFT_SECTORS} NETTOYÉ — LE SUIVANT S’OUVRE…`;
+      this.hud.toast(`SECTEUR ${sec + 1}/${RIFT_SECTORS} NETTOYÉ — +${Math.round(bonus)} PTS`, 2.6);
+      this.audio.play('pickup', { volume: 0.9, pitch: 0.9 });
+    } else {
+      this.rift.between = 1.8;
+      this.objective = `FAILLE #${this.rift.code} — LE BOSS DE LA GRAINE S’ÉVEILLE…`;
+      this.hud.toast(`SECTEUR 3/3 NETTOYÉ — +${Math.round(bonus)} PTS · LE BOSS DE LA GRAINE ARRIVE`, 2.8);
+      this.audio.play('rushTier', { volume: 0.95 });
+    }
+  }
+
+  // Boss de la graine : un des 50 boss, tiré par la graine, dans l'arène du Prélude.
+  private spawnRiftBoss(): void {
+    const plan = this.rift.plan;
+    if (!plan) return;
+    const def = bossForLevel(plan.bossLevel);
+    const arenaInfo = bossArenaForLevel(0);
+    this.rift.phase = 'boss';
+    this.rift.bossName = def.name;
+    this.bossDef = def;
+    this.bossStarted = true;
+    this.bossDefeated = false;
+    this.bossArenaCenter.copy(arenaInfo.center);
+    this.bossGroundY = arenaInfo.groundY;
+    this.enemies.setRushTier(1);
+    this.enemies.clear();
+    this.museumRecord('seen', plan.bossLevel);
+    const hp = Math.max(1, Math.round(def.hp * plan.bossHpMul));
+    const title = `${def.name} — ${def.subtitle}`;
+    const enemy = this.enemies.spawn('boss', arenaInfo.spawn.clone(), true, {
+      bossKind: plan.bossKind,
+      name: title,
+      hp,
+      radius: def.radius,
+      height: def.height,
+      arena: arenaInfo.arena,
+      arenaGroundY: arenaInfo.groundY,
+    });
+    enemy.spawnPoint.copy(arenaInfo.spawn);
+    this.onEnemySpawned();
+    this.player.addShake(0.45);
+    this.hud.setLevelLabel(`◆ FAILLE #${plan.code} — BOSS : ${def.name}`);
+    this.objective = `FAILLE #${plan.code} — BOSS DE LA GRAINE : ${title} — TUE-LE`;
+    this.hud.toast(`BOSS DE LA FAILLE — ${def.name}`, 2.8);
+    this.hud.pulseBossBar();
+    this.audio.play('bossRoar', { volume: 1, pitch: 0.85 });
+  }
+
+  // Boss de la graine vaincu : la faille est scellée, le run se clôt sur l'écran de fin dédié.
+  private onRiftBossDead(): void {
+    if (!this.rift.active || this.rift.ending) return;
+    this.rift.boss = true;
+    this.rift.ending = true;
+    this.rift.phase = 'ending';
+    this.rift.between = -1;
+    this.bossDefeated = true;
+    this.museumRecord('defeated', this.rift.bossLevel);
+    this.style.add(300);
+    this.awardPoints(8000);
+    this.enemies.clearProjectiles();
+    const boss = this.enemies.list.find((e) => e.boss);
+    const at = boss ? boss.pos.clone() : this.bossArenaCenter.clone().setY(this.bossGroundY + 1);
+    this.fx.explosion(at, 6);
+    this.fx.ring(at.clone().setY(this.bossGroundY + 0.2), 12);
+    this.audio.play('goldFanfare', { volume: 0.95, pitch: 0.85 });
+    this.player.addShake(0.7);
+    this.hud.toast('BOSS DE LA FAILLE VAINCU — +8000 PTS · FAILLE SCELLÉE', 3);
+    this.objective = 'FAILLE SCELLÉE — CALCUL DU SCORE…';
+    this.rift.endTimer = 1.6;
+  }
+
+  // Chaque image en FAILLE : joueur retenu dans l'arène, compte à rebours entre secteurs, détection du secteur nettoyé.
+  private updateRift(dt: number): void {
+    if (!this.rift.active) return;
+    const arenaInfo = bossArenaForLevel(0);
+    const c = arenaInfo.center;
+    const dx = this.player.pos.x - c.x;
+    const dz = this.player.pos.z - c.z;
+    const r = arenaInfo.arena.kind === 'circle' ? arenaInfo.arena.r - 1.2 : 18.3;
+    const d = Math.hypot(dx, dz);
+    if (d > r && d > 0.0001) {
+      const k = r / d;
+      this.player.pos.x = c.x + dx * k;
+      this.player.pos.z = c.z + dz * k;
+    }
+    if (this.rift.endTimer > 0) {
+      this.rift.endTimer -= dt;
+      if (this.rift.endTimer <= 0) {
+        this.rift.endTimer = -1;
+        this.showRiftEnd();
+      }
+      return;
+    }
+    if (this.rift.phase === 'between' && this.rift.between > 0) {
+      this.rift.between -= dt;
+      if (this.rift.between <= 0) {
+        this.rift.between = -1;
+        if (this.rift.sector + 1 < RIFT_SECTORS) {
+          this.rift.sector++;
+          this.spawnRiftSector();
+        } else {
+          this.spawnRiftBoss();
+        }
+      }
+      return;
+    }
+    if (this.rift.phase === 'sectors' && !this.rift.ending && this.enemies.getAliveCount() === 0) {
+      this.clearRiftSector();
+    }
+  }
+
+  // Fin d'un run de FAILLE (mort ou boss vaincu) : score, graine et code court à partager, meilleur score de la graine.
+  private showRiftEnd(): void {
+    if (!this.rift.active || this.rift.shown) return;
+    this.rift.shown = true;
+    this.rift.ending = true;
+    this.rift.phase = 'ending';
+    this.rift.between = -1;
+    this.rift.endTimer = -1;
+    this.enemies.clearProjectiles();
+    this.hud.hideDeath();
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    const code = this.rift.code;
+    const seed = this.rift.seed;
+    const score = Math.round(this.points);
+    const cleared = this.rift.boss;
+    const sectors = this.rift.sectorsCleared;
+    const rec: RiftRecord = {
+      code,
+      seed,
+      score,
+      sectors,
+      boss: cleared,
+      cleared,
+      time: this.elapsed,
+      kills: this.kills,
+      date: Date.now(),
+      runs: 1,
+    };
+    const res = recordRiftRun(this.riftSave, rec);
+    this.riftSave = res.save;
+    saveRift(this.riftSave);
+    const improved = res.improved;
+    const best = res.best;
+    this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
+    const gradeLetter = rushGrade(score);
+    const graineCount = Object.keys(this.riftSave.best).length;
+    const data: EndData = {
+      kicker: `FAILLE #${code} · GRAINE ${seed} — ${cleared ? 'FAILLE SCELLÉE' : 'RUN TERMINÉ'}`,
+      title: cleared ? 'FAILLE SCELLÉE.' : 'LA FAILLE SE REFERME.',
+      rift: true,
+      share: { code, seed },
+      time: this.elapsed,
+      kills: this.kills,
+      killsTotal: this.kills,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: score,
+      grade: gradeLetter,
+      perfect: false,
+      breakdown: [],
+      calcNote: RUSH_GRADE_NOTE,
+      stats: [
+        { label: 'SCORE', value: `${score}` },
+        { label: 'SECTEURS', value: `${sectors}/${RIFT_SECTORS}` },
+        { label: 'BOSS DE LA GRAINE', value: cleared ? `VAINCU — ${this.rift.bossName}` : 'NON VAINCU' },
+        { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'KILLS', value: `${this.kills}` },
+        { label: 'GRAINE', value: `#${code} · ${seed}` },
+        { label: 'MEILLEUR SCORE GRAINE', value: `${best.score}` },
+        { label: 'RANG LOCAL', value: `#${res.rank} (${graineCount} GRAINE${graineCount > 1 ? 'S' : ''})` },
+      ],
+      note: improved
+        ? `NOUVEAU RECORD SUR CETTE GRAINE : ${score} POINTS · CODE COURT À PARTAGER : #${code} (GRAINE ${seed}) — REJOUE LA MÊME FAILLE DEPUIS LE MENU.`
+        : `MEILLEUR SCORE SUR CETTE GRAINE : ${best.score} POINTS · CODE COURT À PARTAGER : #${code} (GRAINE ${seed}) — REJOUE LA MÊME FAILLE DEPUIS LE MENU.`,
+      next: false,
+      replay: true,
+      replayLabel: 'REJOUER CETTE FAILLE',
       menu: true,
       lore: false,
     };
@@ -3844,6 +4325,7 @@ export class Game {
     if (this.training) this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
     if (this.rush.active) this.updateRush(dt);
     if (this.surv.active) this.updateSurvival(dt);
+    if (this.rift.active) this.updateRift(dt);
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
     this.weapons.hitstop = 0;
@@ -3913,7 +4395,11 @@ export class Game {
 
   private respawn(): void {
     this.deathTimer = 0;
-    // En Survie et en Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    // En FAILLE, en Survie et en Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    if (this.rift.active) {
+      this.showRiftEnd();
+      return;
+    }
     if (this.surv.active) {
       this.showSurvivalEnd();
       return;
@@ -3962,6 +4448,8 @@ export class Game {
     const wasTrial = this.trial;
     const wasSurvival = this.surv.active;
     const wasSecret = this.secretFight;
+    const wasRift = this.rift.active;
+    const riftCode = this.rift.code;
     this.training = false;
     this.weapons.freeMode = false;
     this.hud.setTraining(false);
@@ -3973,6 +4461,12 @@ export class Game {
     this.surv.between = -1;
     this.surv.ending = false;
     this.secretFight = false;
+    this.rift.active = false;
+    this.rift.ending = false;
+    this.rift.shown = false;
+    this.rift.between = -1;
+    this.rift.endTimer = -1;
+    this.rift.plan = null;
     this.enemies.setRushTier(1);
     // Retour au menu : mutateurs et épreuve en cours retombent (la sélection des mutateurs reste mémorisée).
     this.enemies.setMutators(null);
@@ -4022,6 +4516,8 @@ export class Game {
         ? `ÉPREUVE TERMINÉE — RÉUSSITES ${trialsDoneCount(this.trials)}/${TRIALS.length} · CHOISIS UN DÉFI`
         : wasSecret
         ? `BOSS SECRET TERMINÉ — ${this.secret.won ? 'ÉCHO DU TRÔNE VAINCU' : 'REVIENS QUAND TU SERAS PRÊT'}`
+        : wasRift
+        ? `FAILLE #${riftCode} TERMINÉE — MEILLEUR SCORE : ${this.riftSave.best[riftCode]?.score ?? 0} PTS · CHOISIS UN MODE`
         : wasSurvival
         ? this.survival.score > 0
           ? `SURVIE TERMINÉE — RECORD : ${this.survival.score} PTS · ${this.survival.wave} VAGUE${this.survival.wave > 1 ? 'S' : ''} · PALIER ${this.survival.tier}`
@@ -4111,7 +4607,8 @@ export class Game {
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
     // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
-    const ngShown = this.ngActive() && !this.training && !this.trial && !this.secretFight && !(this.rush.active && this.rush.daily);
+    const ngShown =
+      this.ngActive() && !this.training && !this.trial && !this.secretFight && !this.rift.active && !(this.rush.active && this.rush.daily);
     // Épreuve en cours : bandeau dédié (coups encaissés, temps cible ou arme imposée).
     const trialLine = this.trialHudLine();
     const mutShown = this.mutMult > 1 && this.runMutators.length > 0 && !this.training;
@@ -4127,7 +4624,7 @@ export class Game {
       time: this.elapsed,
       kills: this.kills,
       secrets: this.secrets,
-      secretsTotal: this.rush.active || this.surv.active || this.secretFight || this.training ? 0 : this.secretsTotalFor(this.currentLevel),
+      secretsTotal: this.rush.active || this.surv.active || this.secretFight || this.rift.active || this.training ? 0 : this.secretsTotalFor(this.currentLevel),
       frenzy: this.frenzyTimer,
       frenzyMax: FRENZY_DURATION,
       ngPlus: ngShown,
@@ -4140,6 +4637,10 @@ export class Game {
         ? this.surv.between > 0
           ? `◆ SURVIE — VAGUE ${this.surv.wave} TERMINÉE · VAGUE ${this.surv.wave + 1} DANS ${Math.max(0, this.surv.between).toFixed(1).replace('.', ',')} S · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
           : `◆ SURVIE — VAGUE ${this.surv.wave} · PALIER ${this.surv.tier} · ${this.enemies.getAliveCount()} HOSTILES · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
+        : this.rift.active
+        ? this.rift.phase === 'boss' || this.rift.phase === 'ending'
+          ? `◆ FAILLE #${this.rift.code} — BOSS : ${this.rift.bossName} · SCORE ${Math.round(this.points)} · SANS MUTATEURS`
+          : `◆ FAILLE #${this.rift.code} — SECTEUR ${Math.min(RIFT_SECTORS, this.rift.sector + 1)}/${RIFT_SECTORS} · SCORE ${Math.round(this.points)} · SANS MUTATEURS`
         : this.secretFight
         ? `◆ BOSS SECRET — ${this.bossDef.name} · MUTATEURS SANS EFFET`
         : this.rush.active
@@ -4208,15 +4709,21 @@ export class Game {
     const finalGrade = perfect ? 'P' : avgLetter(avg);
     const secretsBefore = this.secretsFound();
     const ngOnEnd = this.ngActive();
-    // En Nouveau Jeu +, le Prélude enregistre son record dans la carte NG+ (record normal intact).
-    const endRes = recordProgress(ngOnEnd ? this.ngProgress : this.progress, 0, finalGrade, this.elapsed, this.secretThisRun, ngOnEnd ? saveNgProgress : saveProgress);
+    // En Nouveau Jeu +, le Prélude enregistre son record dans la carte NG+ (record normal intact) ;
+    // avec mutateurs (hors NG+), dans la carte des records mutateurs (séparée).
+    const mutatedEnd = !ngOnEnd && this.mutMult > 1;
+    const endMap = ngOnEnd ? this.ngProgress : mutatedEnd ? this.mutProgress : this.progress;
+    const endSaver = ngOnEnd ? saveNgProgress : mutatedEnd ? saveMutProgress : saveProgress;
+    const endRes = recordProgress(endMap, 0, finalGrade, this.elapsed, this.secretThisRun, endSaver);
     if (ngOnEnd) this.ngProgress = endRes.map;
+    else if (mutatedEnd) this.mutProgress = endRes.map;
     else this.progress = endRes.map;
     this.frenzyTimer = 0;
     this.updateCareer();
     const secretTotal = this.secretLevelCount();
     const gold0 = this.goldenHunter() && secretsBefore < secretTotal;
     const data: EndData = {
+      kicker: mutatedEnd ? 'PRÉLUDE TERMINÉ — RECORD MUTATEURS SÉPARÉ' : undefined,
       title: perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.',
       gold: gold0,
       ngPlus: this.ngActive(),
@@ -4241,11 +4748,14 @@ export class Game {
         `MORTS ${this.deaths} → ${deathGrade}`,
       ],
       chrono: {
-        label: ngOnEnd ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : 'MEILLEUR TEMPS SUR CE NIVEAU',
+        label: ngOnEnd ? 'MEILLEUR TEMPS — NOUVEAU JEU +' : mutatedEnd ? 'MEILLEUR TEMPS — MUTATEURS (SÉPARÉ)' : 'MEILLEUR TEMPS SUR CE NIVEAU',
         best: endRes.bestTime,
         record: endRes.timeRecord,
       },
       mut: this.mutMult > 1 ? { mult: this.mutMult, names: this.mutNamesShort() } : undefined,
+      note: mutatedEnd
+        ? 'Run avec mutateurs : note, meilleur temps et crâne enregistrés dans la carte MUTATEURS, séparée des records normaux.'
+        : undefined,
     };
     this.hud.showEnd(data);
     this.hud.setPaused(false);

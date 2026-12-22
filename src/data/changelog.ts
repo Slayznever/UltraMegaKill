@@ -23,7 +23,18 @@ export const changelog: ChangelogWave[] = [
     summary: "Un calculateur de rang C/B/A/S/P : le score et le temps saisis, les vrais seuils et la formule lus dans game-src, les mutateurs du Boss Rush et de la Survie, le Nouveau Jeu + et le modificateur du Défi du jour, puis le score final, le rang obtenu et les points restants jusqu'au rang suivant. Une table des 50 niveaux avec numéro, nom, chapitre, boss, temps cible de l'épreuve Contre la montre et crâne d'or, filtrée par chapitre, avec un lien vers la fiche de chaque boss (celle du guide pour Gabriel, une fiche du module pour les autres). Les données pures du jeu (classement, identité des boss, niveaux, modificateurs du jour) sont sorties dans des modules partagés importés par le jeu et par le guide, et la vague v1.9 du jeu a son entrée dans le journal.",
     date: "2026-12-22",
     commits: [
+      { hash: "bdf7dff", date: "2026-12-22", subject: "Publish the rank calculator, the 50-level table and the v1.9 journal entry to GitHub Pages" },
       { hash: "9cc0b7d", date: "2026-12-22", subject: "Add the rank calculator, the 50-level table and the v1.9 journal entry" },
+    ],
+  },
+  {
+    tag: "JEU V1.10",
+    title: "FAILLE, relance du run et records séparés",
+    summary: "Le module de jeu passe en v1.10 : le mode FAILLE génère trois secteurs puis un boss à partir d'une graine de 30 bits (les 10 espèces d'ennemis de tous les chapitres, élites et PV croissants, un des 50 boss tiré par la graine ; une seule vie, sans mutateurs ni Nouveau Jeu +), avec un code court de 6 caractères pour rejouer ou partager la même faille, la graine affichée en fin de run et le meilleur score enregistré par graine. En pause du Boss Rush, du défi du jour, de la Survie, du boss secret et de la FAILLE, « RECOMMENCER LE RUN » relance le run en cours au lieu de quitter vers le site. Les notes S, meilleurs temps de niveau, crânes et médailles du Boss Rush sont désormais séparés entre runs normaux et runs avec mutateurs, sans toucher à la complétion du musée.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "97cd086", date: "2026-12-22", subject: "Publish the v1.10 FAILLE, pause restart run and separated mutator records to GitHub Pages" },
+      { hash: "f5009d6", date: "2026-12-22", subject: "Sync: apply v1.10 FAILLE, restart run and separated records patch" },
     ],
   },
   {
@@ -218,4 +229,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 40, from: "2026-12-14", to: "2026-12-22" };
+export const changelogOlder = { count: 41, from: "2026-12-14", to: "2026-12-22" };

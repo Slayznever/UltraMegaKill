@@ -37,6 +37,16 @@ const WAVES = [
     ],
   },
   {
+    tag: 'JEU V1.10',
+    title: 'FAILLE, relance du run et records séparés',
+    summary:
+      "Le module de jeu passe en v1.10 : le mode FAILLE génère trois secteurs puis un boss à partir d'une graine de 30 bits (les 10 espèces d'ennemis de tous les chapitres, élites et PV croissants, un des 50 boss tiré par la graine ; une seule vie, sans mutateurs ni Nouveau Jeu +), avec un code court de 6 caractères pour rejouer ou partager la même faille, la graine affichée en fin de run et le meilleur score enregistré par graine. En pause du Boss Rush, du défi du jour, de la Survie, du boss secret et de la FAILLE, « RECOMMENCER LE RUN » relance le run en cours au lieu de quitter vers le site. Les notes S, meilleurs temps de niveau, crânes et médailles du Boss Rush sont désormais séparés entre runs normaux et runs avec mutateurs, sans toucher à la complétion du musée.",
+    subjects: [
+      'Sync: apply v1.10 FAILLE, restart run and separated records patch',
+      'Publish the v1.10 FAILLE, pause restart run and separated mutator records to GitHub Pages',
+    ],
+  },
+  {
     tag: 'JEU V1.9',
     title: 'Survie à vagues, boss secret et arme imposée',
     summary:

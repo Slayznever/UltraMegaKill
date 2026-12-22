@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'FAILLE, RECOMMENCER LE RUN ET RECORDS SÉPARÉS',
+    detail:
+      "Le mode FAILLE génère trois secteurs puis un boss à partir d'une graine : les 10 espèces d'ennemis de tous les chapitres se répartissent sur les trois secteurs, avec élites et PV croissants, puis un des 50 boss est tiré par la graine. La graine est affichée en fin de run, un code court de 6 caractères (ex. K7M2QX) permet de rejouer exactement la même faille, et le meilleur score est enregistré par graine avec un classement local. Une seule vie, sans mutateurs ni Nouveau Jeu +. Les notes S, meilleurs temps de niveau, crânes et médailles du Boss Rush sont désormais séparés entre runs normaux et runs avec mutateurs, sans toucher à la complétion du musée. En pause du Boss Rush, du défi du jour, de la Survie, du boss secret et de la FAILLE, « RECOMMENCER LE RUN » relance le run en cours au lieu de quitter vers le site.",
+  },
+  {
+    state: 'FAIT',
     name: 'SURVIE, BOSS SECRET ET TIRAGE AU SORT',
     detail:
       "La Survie à vagues est un mode sans fin dans l'arène du Prélude : des vagues d'ennemis de plus en plus nombreuses et résistantes (élites et espèces dures dès les vagues 4 à 10), un palier toutes les trois vagues qui renforce dégâts, vitesse et cadence, un bonus de score par vague nettoyée, un meilleur score enregistré, un classement local et un écran de fin à la mort. Le boss secret — l'Écho du Trône — se débloque seulement quand le musée est complet à 100 % : il s'affronte dans la nef dorée du Panthéon, avec son propre modèle voxel, son motif spécial, son écran de fin dédié, ses victoires et son meilleur temps. « Arme imposée » tire désormais au sort une famille d'arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l'écran. Enfin, les runs joués avec mutateurs ont leur propre classement local, séparé des runs normaux (Boss Rush et Survie), pour que les records restent justes.",
