@@ -72,7 +72,8 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'simulateur',
     num: '02',
     label: 'LE SIMULATEUR',
-    sub: 'Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour et état du module.',
+    sub: "Le FPS maison : 50 niveaux, 5 chapitres, 50 boss, Le Panthéon, Nouveau Jeu +, Boss Rush, défi du jour, calculateur de rang C/B/A/S/P (seuils, mutateurs et points restants) et table des 50 niveaux avec chapitre, boss, temps cible et crâne d'or.",
+    extra: 'calculateur rang rangs seuils bareme score temps multiplicateur multiplicateurs mutateurs boss rush survie defi du jour points restants prochain rang C B A S P tableau table 50 cinquante niveaux chapitre filtre boss fiche fiches sim-boss temps cible contre la montre chrono record S crane crane d or cranes d or doré dorés tresor secrets prelude coffre fournaise abime abyme pantheon',
   },
   {
     id: 'arsenal',

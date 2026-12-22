@@ -24,10 +24,10 @@ import {
   type BossRig,
   type BossSpecial,
 } from './bosses';
+import { NG_PLUS } from '../ranking';
 
-// Nouveau Jeu + : ennemis et boss plus durs (PV, dégâts, vitesse, cadence des boss)
-// et score multiplié. Les anneaux de phase 2 passent en double couronne.
-export const NG_PLUS = { hp: 1.6, damage: 1.3, speed: 1.12, bossRate: 0.88, score: 1.25 };
+// Nouveau Jeu + : configuration pure partagée (ranking.ts), ré-exportée pour les appelants historiques.
+export { NG_PLUS };
 
 // Taille du pool de projectiles ennemis (double couronne NG+ comprise).
 const PROJECTILE_POOL = 96;

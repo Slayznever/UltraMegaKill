@@ -6,8 +6,9 @@
 
 import * as THREE from 'three';
 import { b, dupX, makeVoxMats, shift, voxMesh, type Vox, type VoxMats } from '../engine/voxel';
+import { BASE_BOSS_IDENTITY, bossIdentityForLevel, type BossKind } from '../bossRoster';
 
-export type BossKind = 'boss' | 'warden' | 'hive' | 'choir' | 'miser' | 'crucible' | 'wyrm' | 'secret';
+export type { BossKind } from '../bossRoster';
 
 export type BossSpriteKey = BossKind;
 
@@ -102,8 +103,8 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'boss',
     sprite: 'boss',
-    name: 'GABRIEL-LIKE',
-    subtitle: 'L’ANGE DE LA MINE',
+    name: BASE_BOSS_IDENTITY.name,
+    subtitle: BASE_BOSS_IDENTITY.subtitle,
     introLine: 'TOI. LA CHOSE QUI SAIGNE ENCORE.',
     phase2Title: 'PHASE 2 — L’ANGE SE SOUVIENT',
     phase2Line: 'ASSEZ. JE VAIS TE RENDRE CE QUE TU M’AS DONNÉ.',
@@ -469,155 +470,18 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
   },
 };
 
-// ------------------------------------------------------ noms par niveau
-
-const WARDEN_NAMES: [string, string][] = [
-  ['LE GARDIEN', 'MARTEAU DU SEUIL'],
-  ['LE MARTEAU', 'IL FRAPPE SANS COMPTER'],
-  ['LE GEÔLIER', 'PERSONNE NE SORT'],
-  ['LE BOURREAU', 'LA DETTE SE PAIE'],
-  ['LE SEUIL', 'DERNIER REMPART'],
-];
-const HIVE_NAMES: [string, string][] = [
-  ['LA MÈRE DES LARVES', 'LE NID RAMPE'],
-  ['LE NID', 'ELLE POND DANS LES MURS'],
-  ['L’ESSAIM', 'LA CHAIR APPELLE'],
-  ['LA REINE CREUSE', 'SOUS TA PEAU'],
-  ['MILLE-BOUCHES', 'ELLE TE GOÛTE'],
-];
-const CHOIR_NAMES: [string, string][] = [
-  ['LE CHŒUR DORÉ', 'CHANTEUR DES VOÛTES'],
-  ['LE CANTIQUE', 'PRIÈRE DE FER'],
-  ['L’OFFICE', 'LES YEUX OUVERTS'],
-  ['LE PONTIFE', 'SA VOIX COUPE'],
-  ['LA LITANIE', 'TOUS ENSEMBLE'],
-];
-const MISER_NAMES: [string, string][] = [
-  ['L’AVARE', 'IL COMPTE CHAQUE GOUTTE'],
-  ['LE COLLECTEUR', 'TOUT SE PAIE'],
-  ['LE PESEUR D’OR', 'LE POIDS DE TES PÉCHÉS'],
-  ['LE THÉSAURIER', 'SA COFFRE EST UNE GUEULE'],
-  ['LE BANQUIER', 'INTÉRÊTS DE SANG'],
-];
-const CRUCIBLE_NAMES: [string, string][] = [
-  ['LE CREUSET', 'CŒUR DE FONTE'],
-  ['LE HAUT-FOURNEAU', 'IL AVALE LA BRAISE'],
-  ['LA GUEULE DE FONTE', 'LE MÉTAL SE SOUVIENT'],
-  ['LE MOLOCH', 'OFFRANDE DE CHAIR'],
-  ['L’ENCLUME ROUGE', 'CHAQUE COUP EST UNE FONTE'],
-];
-const WYRM_NAMES: [string, string][] = [
-  ['LE WYRM DE BRAISE', 'SERPENT DES CHEMINÉES'],
-  ['LE DRAGON DE MÂCHEFER', 'SES AILES BRÛLENT'],
-  ['LA VOUIVRE', 'FEU DANS LES OS'],
-  ['L’AILE DE FEU', 'LE CIEL EST À LUI'],
-  ['LE SERPENT DE LAITIER', 'SCORIES ET CROCS'],
-];
-
-// Chapitre de l'Abîme (niveaux 30..39) : les six archétypes reviennent, plus
-// agressifs, avec des noms propres au chapitre.
-const ABYSS_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
-  { kind: 'choir', name: 'LE CHŒUR DES NOYÉS', subtitle: 'ILS CHANTENT SOUS L’EAU' },
-  { kind: 'wyrm', name: 'LE SERPENT DES ABYSSES', subtitle: 'IL AVALE LA LUMIÈRE' },
-  { kind: 'warden', name: 'LE GARDIEN D’OS', subtitle: 'IL MONTE LA GARDE' },
-  { kind: 'hive', name: 'LA MÈRE DES PROFONDEURS', subtitle: 'ELLE POND DANS LE NOIR' },
-  { kind: 'miser', name: 'LE JOAILLIER', subtitle: 'IL PÈSE LES ÂMES' },
-  { kind: 'crucible', name: 'LE FOUR DES ABYSSES', subtitle: 'IL BRÛLE SANS FLAMME' },
-  { kind: 'choir', name: 'L’HYMNE FUNÈBRE', subtitle: 'LA VOÛTE PLEURE' },
-  { kind: 'wyrm', name: 'LA VOUIVRE NOIRE', subtitle: 'SON SOUFFLE EST UN PUITS' },
-  { kind: 'warden', name: 'LE VEILLEUR', subtitle: 'SES YEUX NE DORMENT PAS' },
-  { kind: 'crucible', name: 'LA FORGE NOIRE', subtitle: 'LE MÉTAL HURLE' },
-];
-
-// Chapitre 5 — Le Panthéon (niveaux 40..49, post-game) : dix boss nommés, du chœur
-// d'archanges jusqu'à Gabriel au sommet. Le dernier niveau reprend l'archétype historique.
-const PANTHEON_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
-  { kind: 'choir', name: 'L’ARCHANGE DÉCHU', subtitle: 'IL A VU LA LUMIÈRE' },
-  { kind: 'warden', name: 'LE PORTIER DU CIEL', subtitle: 'SA CLEF EST UNE MASSUE' },
-  { kind: 'miser', name: 'LE TRÉSORIER CÉLESTE', subtitle: 'IL COMPTE LES ÉLUS' },
-  { kind: 'hive', name: 'LA REINE DES ANGES', subtitle: 'ELLE POND DES HALOS' },
-  { kind: 'wyrm', name: 'LE SERPENT DE LUMIÈRE', subtitle: 'IL RAMPE SUR L’IVOIRE' },
-  { kind: 'crucible', name: 'L’ENCENSOIR', subtitle: 'IL BRÛLE L’ENCENS ET LES OS' },
-  { kind: 'choir', name: 'LE CHŒUR DES ÉLUS', subtitle: 'ILS CHANTENT TON NOM' },
-  { kind: 'warden', name: 'LE GARDIEN DU TRÔNE', subtitle: 'IL NE PLIE JAMAIS' },
-  { kind: 'wyrm', name: 'L’AIGLE DE FEU BLANC', subtitle: 'SES AILES COUPENT LE CIEL' },
-  { kind: 'boss', name: 'GABRIEL', subtitle: 'L’ANGE AU SOMMET' },
-];
-
-// Boss d'un niveau (0..49) : archétype, nom propre au niveau et PV ajustés.
+// Boss d'un niveau (0..49) : identité lue dans bossRoster.ts (nom propre au niveau),
+// PV de l'archétype multipliés par le facteur du niveau.
 export function bossForLevel(level: number): BossDef {
   if (level <= 0) return BOSS_DEFS.boss;
-  const ch = Math.floor(level / 10);
-  const slot = level % 10;
-  if (ch >= 4) {
-    const entry = PANTHEON_BOSSES[slot % PANTHEON_BOSSES.length]!;
-    const base = BOSS_DEFS[entry.kind];
-    const mul = 1.3 + slot * 0.05;
-    return {
-      ...base,
-      kind: entry.kind,
-      name: entry.name,
-      subtitle: entry.subtitle,
-      hp: Math.round(base.hp * mul),
-    };
-  }
-  if (ch >= 3) {
-    const entry = ABYSS_BOSSES[slot % ABYSS_BOSSES.length]!;
-    const base = BOSS_DEFS[entry.kind];
-    const mul = 1 + slot * 0.045 + ch * 0.1;
-    return {
-      ...base,
-      kind: entry.kind,
-      name: entry.name,
-      subtitle: entry.subtitle,
-      hp: Math.round(base.hp * mul),
-    };
-  }
-  let kind: BossKind;
-  let table: [string, string][];
-  let idx: number;
-  if (ch === 0) {
-    if (slot % 2 === 1) {
-      kind = 'warden';
-      table = WARDEN_NAMES;
-      idx = (slot - 1) / 2;
-    } else {
-      kind = 'hive';
-      table = HIVE_NAMES;
-      idx = slot / 2 - 1;
-    }
-  } else if (ch === 1) {
-    // Chapitre du Coffre : l'Avare ouvre le chapitre (niveau 10, Le Coffre),
-    // le Chœur doré alterne sur les niveaux impairs.
-    if (slot % 2 === 0) {
-      kind = 'miser';
-      table = MISER_NAMES;
-      idx = slot / 2;
-    } else {
-      kind = 'choir';
-      table = CHOIR_NAMES;
-      idx = (slot - 1) / 2;
-    }
-  } else {
-    if (slot % 2 === 1) {
-      kind = 'wyrm';
-      table = WYRM_NAMES;
-      idx = (slot - 1) / 2;
-    } else {
-      kind = 'crucible';
-      table = CRUCIBLE_NAMES;
-      idx = slot / 2;
-    }
-  }
-  const base = BOSS_DEFS[kind];
-  const nm = table[idx % table.length] ?? [base.name, base.subtitle];
-  const mul = 1 + slot * 0.045 + ch * 0.1;
+  const identity = bossIdentityForLevel(level);
+  const base = BOSS_DEFS[identity.kind];
   return {
     ...base,
-    kind,
-    name: nm[0],
-    subtitle: nm[1],
-    hp: Math.round(base.hp * mul),
+    kind: identity.kind,
+    name: identity.name,
+    subtitle: identity.subtitle,
+    hp: Math.round(base.hp * identity.mul),
   };
 }
 

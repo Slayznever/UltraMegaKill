@@ -1,0 +1,163 @@
+// Identité des boss du module de jeu : archétype, nom propre au niveau, sous-titre et
+// multiplicateur de PV. Module pur (sans three.js) partagé par enemies/bosses.ts et le guide.
+
+import { LEVELS_PER_CHAPTER } from './levels';
+
+export type BossKind = 'boss' | 'warden' | 'hive' | 'choir' | 'miser' | 'crucible' | 'wyrm' | 'secret';
+
+export interface BossIdentity {
+  kind: BossKind;
+  name: string;
+  subtitle: string;
+  /** Multiplicateur de PV appliqué aux PV de base de l'archétype. */
+  mul: number;
+}
+
+// Niveau 0 (Prélude) : l'archétype historique, repris par BOSS_DEFS.boss.
+export const BASE_BOSS_IDENTITY = { kind: 'boss' as BossKind, name: 'GABRIEL-LIKE', subtitle: 'L’ANGE DE LA MINE' };
+
+const WARDEN_NAMES: [string, string][] = [
+  ['LE GARDIEN', 'MARTEAU DU SEUIL'],
+  ['LE MARTEAU', 'IL FRAPPE SANS COMPTER'],
+  ['LE GEÔLIER', 'PERSONNE NE SORT'],
+  ['LE BOURREAU', 'LA DETTE SE PAIE'],
+  ['LE SEUIL', 'DERNIER REMPART'],
+];
+const HIVE_NAMES: [string, string][] = [
+  ['LA MÈRE DES LARVES', 'LE NID RAMPE'],
+  ['LE NID', 'ELLE POND DANS LES MURS'],
+  ['L’ESSAIM', 'LA CHAIR APPELLE'],
+  ['LA REINE CREUSE', 'SOUS TA PEAU'],
+  ['MILLE-BOUCHES', 'ELLE TE GOÛTE'],
+];
+const CHOIR_NAMES: [string, string][] = [
+  ['LE CHŒUR DORÉ', 'CHANTEUR DES VOÛTES'],
+  ['LE CANTIQUE', 'PRIÈRE DE FER'],
+  ['L’OFFICE', 'LES YEUX OUVERTS'],
+  ['LE PONTIFE', 'SA VOIX COUPE'],
+  ['LA LITANIE', 'TOUS ENSEMBLE'],
+];
+const MISER_NAMES: [string, string][] = [
+  ['L’AVARE', 'IL COMPTE CHAQUE GOUTTE'],
+  ['LE COLLECTEUR', 'TOUT SE PAIE'],
+  ['LE PESEUR D’OR', 'LE POIDS DE TES PÉCHÉS'],
+  ['LE THÉSAURIER', 'SA COFFRE EST UNE GUEULE'],
+  ['LE BANQUIER', 'INTÉRÊTS DE SANG'],
+];
+const CRUCIBLE_NAMES: [string, string][] = [
+  ['LE CREUSET', 'CŒUR DE FONTE'],
+  ['LE HAUT-FOURNEAU', 'IL AVALE LA BRAISE'],
+  ['LA GUEULE DE FONTE', 'LE MÉTAL SE SOUVIENT'],
+  ['LE MOLOCH', 'OFFRANDE DE CHAIR'],
+  ['L’ENCLUME ROUGE', 'CHAQUE COUP EST UNE FONTE'],
+];
+const WYRM_NAMES: [string, string][] = [
+  ['LE WYRM DE BRAISE', 'SERPENT DES CHEMINÉES'],
+  ['LE DRAGON DE MÂCHEFER', 'SES AILES BRÛLENT'],
+  ['LA VOUIVRE', 'FEU DANS LES OS'],
+  ['L’AILE DE FEU', 'LE CIEL EST À LUI'],
+  ['LE SERPENT DE LAITIER', 'SCORIES ET CROCS'],
+];
+
+// Chapitre de l'Abîme (niveaux 30..39) : les six archétypes reviennent, plus
+// agressifs, avec des noms propres au chapitre.
+const ABYSS_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
+  { kind: 'choir', name: 'LE CHŒUR DES NOYÉS', subtitle: 'ILS CHANTENT SOUS L’EAU' },
+  { kind: 'wyrm', name: 'LE SERPENT DES ABYSSES', subtitle: 'IL AVALE LA LUMIÈRE' },
+  { kind: 'warden', name: 'LE GARDIEN D’OS', subtitle: 'IL MONTE LA GARDE' },
+  { kind: 'hive', name: 'LA MÈRE DES PROFONDEURS', subtitle: 'ELLE POND DANS LE NOIR' },
+  { kind: 'miser', name: 'LE JOAILLIER', subtitle: 'IL PÈSE LES ÂMES' },
+  { kind: 'crucible', name: 'LE FOUR DES ABYSSES', subtitle: 'IL BRÛLE SANS FLAMME' },
+  { kind: 'choir', name: 'L’HYMNE FUNÈBRE', subtitle: 'LA VOÛTE PLEURE' },
+  { kind: 'wyrm', name: 'LA VOUIVRE NOIRE', subtitle: 'SON SOUFFLE EST UN PUITS' },
+  { kind: 'warden', name: 'LE VEILLEUR', subtitle: 'SES YEUX NE DORMENT PAS' },
+  { kind: 'crucible', name: 'LA FORGE NOIRE', subtitle: 'LE MÉTAL HURLE' },
+];
+
+// Chapitre 5 — Le Panthéon (niveaux 40..49, post-game) : dix boss nommés, du chœur
+// d'archanges jusqu'à Gabriel au sommet. Le dernier niveau reprend l'archétype historique.
+const PANTHEON_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
+  { kind: 'choir', name: 'L’ARCHANGE DÉCHU', subtitle: 'IL A VU LA LUMIÈRE' },
+  { kind: 'warden', name: 'LE PORTIER DU CIEL', subtitle: 'SA CLEF EST UNE MASSUE' },
+  { kind: 'miser', name: 'LE TRÉSORIER CÉLESTE', subtitle: 'IL COMPTE LES ÉLUS' },
+  { kind: 'hive', name: 'LA REINE DES ANGES', subtitle: 'ELLE POND DES HALOS' },
+  { kind: 'wyrm', name: 'LE SERPENT DE LUMIÈRE', subtitle: 'IL RAMPE SUR L’IVOIRE' },
+  { kind: 'crucible', name: 'L’ENCENSOIR', subtitle: 'IL BRÛLE L’ENCENS ET LES OS' },
+  { kind: 'choir', name: 'LE CHŒUR DES ÉLUS', subtitle: 'ILS CHANTENT TON NOM' },
+  { kind: 'warden', name: 'LE GARDIEN DU TRÔNE', subtitle: 'IL NE PLIE JAMAIS' },
+  { kind: 'wyrm', name: 'L’AIGLE DE FEU BLANC', subtitle: 'SES AILES COUPENT LE CIEL' },
+  { kind: 'boss', name: 'GABRIEL', subtitle: 'L’ANGE AU SOMMET' },
+];
+
+// Identité du boss d'un niveau (0..49) : archétype, nom propre au niveau, sous-titre et multiplicateur de PV.
+export function bossIdentityForLevel(level: number): BossIdentity {
+  if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
+  const ch = Math.floor(level / LEVELS_PER_CHAPTER);
+  const slot = level % LEVELS_PER_CHAPTER;
+  if (ch >= 4) {
+    const entry = PANTHEON_BOSSES[slot % PANTHEON_BOSSES.length]!;
+    return { kind: entry.kind, name: entry.name, subtitle: entry.subtitle, mul: 1.3 + slot * 0.05 };
+  }
+  if (ch >= 3) {
+    const entry = ABYSS_BOSSES[slot % ABYSS_BOSSES.length]!;
+    return {
+      kind: entry.kind,
+      name: entry.name,
+      subtitle: entry.subtitle,
+      mul: 1 + slot * 0.045 + ch * 0.1,
+    };
+  }
+  let kind: BossKind;
+  let table: [string, string][];
+  let idx: number;
+  if (ch === 0) {
+    if (slot % 2 === 1) {
+      kind = 'warden';
+      table = WARDEN_NAMES;
+      idx = (slot - 1) / 2;
+    } else {
+      kind = 'hive';
+      table = HIVE_NAMES;
+      idx = slot / 2 - 1;
+    }
+  } else if (ch === 1) {
+    // Chapitre du Coffre : l'Avare ouvre le chapitre (niveau 10, Le Coffre),
+    // le Chœur doré alterne sur les niveaux impairs.
+    if (slot % 2 === 0) {
+      kind = 'miser';
+      table = MISER_NAMES;
+      idx = slot / 2;
+    } else {
+      kind = 'choir';
+      table = CHOIR_NAMES;
+      idx = (slot - 1) / 2;
+    }
+  } else {
+    if (slot % 2 === 1) {
+      kind = 'wyrm';
+      table = WYRM_NAMES;
+      idx = (slot - 1) / 2;
+    } else {
+      kind = 'crucible';
+      table = CRUCIBLE_NAMES;
+      idx = slot / 2;
+    }
+  }
+  const fallback: Record<BossKind, [string, string]> = {
+    boss: [BASE_BOSS_IDENTITY.name, BASE_BOSS_IDENTITY.subtitle],
+    warden: ['LE GARDIEN', 'MARTEAU DU SEUIL'],
+    hive: ['LA MÈRE DES LARVES', 'LE NID RAMPE'],
+    choir: ['LE CHŒUR DORÉ', 'CHANTEUR DES VOÛTES'],
+    miser: ['L’AVARE', 'IL COMPTE CHAQUE GOUTTE'],
+    crucible: ['LE CREUSET', 'CŒUR DE FONTE'],
+    wyrm: ['LE WYRM DE BRAISE', 'SERPENT DES CHEMINÉES'],
+    secret: ['L’ÉCHO DU TRÔNE', 'LE GARDE DE LA NEF'],
+  };
+  const nm = table[idx % table.length] ?? fallback[kind];
+  return {
+    kind,
+    name: nm[0],
+    subtitle: nm[1],
+    mul: 1 + slot * 0.045 + ch * 0.1,
+  };
+}

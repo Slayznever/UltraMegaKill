@@ -25,12 +25,14 @@ import {
   BASE_LEVEL_COUNT,
   PANTHEON_CHAPTER,
   LEVELS_PER_CHAPTER,
+  levelHasSecret,
   bossArenaForLevel,
   generatedSpawns,
   roomLayoutLabel,
   type SecretKind,
 } from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
+import { RUSH_GRADE_NOTE, avgLetter, gradeIndex, rushGrade } from './ranking';
 import { StyleSystem } from './style/style';
 import {
   BOSS_SPRITE_TYPES,
@@ -235,33 +237,6 @@ interface Cinematic {
   keys: CineKey[];
   events: CineEvent[];
   onDone: () => void;
-}
-
-function gradeIndex(letter: string): number {
-  return { P: 5, S: 4, A: 3, B: 2, C: 1, D: 0 }[letter] ?? 0;
-}
-
-function avgLetter(avg: number): string {
-  if (avg >= 3.6) return 'S';
-  if (avg >= 2.6) return 'A';
-  if (avg >= 1.6) return 'B';
-  if (avg >= 0.8) return 'C';
-  return 'D';
-}
-
-// Rangs du Boss Rush : barème par paliers de score (pas une moyenne de notes).
-// Barème resserré : B dès 3 boss vaincus, A dès 6, S dès 11, P dès 19 (run sans NG+, hors bonus).
-const RUSH_GRADES: [string, number][] = [
-  ['P', 150000],
-  ['S', 65000],
-  ['A', 30000],
-  ['B', 12000],
-];
-const RUSH_GRADE_NOTE = 'RANG DU RUN — C &lt; 12 000 · B ≥ 12 000 · A ≥ 30 000 · S ≥ 65 000 · P ≥ 150 000 PTS';
-
-function rushGrade(score: number): string {
-  for (const [letter, min] of RUSH_GRADES) if (score >= min) return letter;
-  return 'C';
 }
 
 // ------------------------------------------------------------ Survie à vagues
@@ -2054,7 +2029,7 @@ export class Game {
 
   // Niveaux avec un secret : le registre du Prélude, la nef du Panthéon et les 45 zones procédurales (crâne d'or).
   private hasSecret(level: number): boolean {
-    return level === 0 || level === PANTHEON_CHAPTER * LEVELS_PER_CHAPTER || level % LEVELS_PER_CHAPTER !== 0;
+    return levelHasSecret(level);
   }
 
   private secretsTotalFor(level: number): number {

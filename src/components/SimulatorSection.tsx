@@ -13,6 +13,8 @@ import {
   simUpdates,
 } from '../data/simulator';
 import { audio } from '../lib/audio';
+import { GameLevelsTable } from './GameLevelsTable';
+import { GameRankCalculator } from './GameRankCalculator';
 import { SectionHead, Tag } from './ui';
 
 export function SimulatorSection() {
@@ -97,6 +99,10 @@ export function SimulatorSection() {
           </article>
         ))}
       </div>
+
+      <GameRankCalculator />
+
+      <GameLevelsTable />
 
       <div className="sim-split">
         <div className="sim-panel">

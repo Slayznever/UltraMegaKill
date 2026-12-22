@@ -27,6 +27,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'JEU V1.9',
+    title: 'Survie à vagues, boss secret et arme imposée',
+    summary:
+      "Le module de jeu passe en v1.9 : la Survie à vagues sans fin dans l'arène du Prélude (vagues de plus en plus nombreuses et résistantes, palier toutes les trois vagues, bonus de score par vague, record et classement local), le boss secret l'Écho du Trône débloqué par un musée complet à 100 % (modèle voxel, motif spécial, écran de fin dédié, victoires et meilleur temps) et le mutateur « Arme imposée » qui tire désormais au sort une famille d'armes verrouillée pour la partie. Les runs joués avec mutateurs ont leur propre classement local, séparé des runs normaux (Boss Rush et Survie).",
+    subjects: [
+      'Sync: apply v1.9 survival, secret boss and forced weapon patch',
+      'Publish the wave survival, the secret boss and the random forced-weapon draw to GitHub Pages',
+    ],
+  },
+  {
     tag: 'VAGUE 17',
     title: 'Commandes interactives, galerie de captures réelles et catalogue d’armes pur',
     summary:
@@ -199,7 +209,7 @@ const WAVES = [
  */
 const claimedSubjects = new Set(WAVES.flatMap((wave) => wave.subjects));
 const isNoise = (subject) =>
-  !claimedSubjects.has(subject) && (/^Sync:/i.test(subject) || /temporary sync workflow/i.test(subject));
+  !claimedSubjects.has(subject) && (/^Sync:/i.test(subject) || /sync workflow/i.test(subject));
 const log = rawLog.filter((commit) => !isNoise(commit.subject));
 
 const bySubject = new Map(log.map((commit) => [commit.subject, commit]));

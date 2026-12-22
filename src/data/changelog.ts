@@ -27,6 +27,16 @@ export const changelog: ChangelogWave[] = [
     ],
   },
   {
+    tag: "JEU V1.9",
+    title: "Survie à vagues, boss secret et arme imposée",
+    summary: "Le module de jeu passe en v1.9 : la Survie à vagues sans fin dans l'arène du Prélude (vagues de plus en plus nombreuses et résistantes, palier toutes les trois vagues, bonus de score par vague, record et classement local), le boss secret l'Écho du Trône débloqué par un musée complet à 100 % (modèle voxel, motif spécial, écran de fin dédié, victoires et meilleur temps) et le mutateur « Arme imposée » qui tire désormais au sort une famille d'armes verrouillée pour la partie. Les runs joués avec mutateurs ont leur propre classement local, séparé des runs normaux (Boss Rush et Survie).",
+    date: "2026-12-22",
+    commits: [
+      { hash: "916b4a0", date: "2026-12-22", subject: "Publish the wave survival, the secret boss and the random forced-weapon draw to GitHub Pages" },
+      { hash: "7fde124", date: "2026-12-22", subject: "Sync: apply v1.9 survival, secret boss and forced weapon patch" },
+    ],
+  },
+  {
     tag: "VAGUE 16",
     title: "Arsenal du jeu lu dans game-src, mutateurs, épreuves et journal v1.8",
     summary: "Une fiche par famille d'armes et par bras avec les noms, modes et valeurs extraits directement de game-src, les mutateurs de difficulté et les épreuves expliqués avec leurs vrais coefficients et temps cibles, l'entrée du jeu v1.8 dans le journal et un helper d'impression commun au journal et au pied de page.",
