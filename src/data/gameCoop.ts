@@ -1,4 +1,4 @@
-// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22, vérifiées dans le module de jeu :
+// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23, vérifiées dans le module de jeu :
 // game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
 // net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
 // Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
@@ -163,21 +163,21 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
 ];
 
-/** Limites connues de la COOP v1.22, mesurées dans game.ts et enemies.ts. */
+/** Limites connues de la COOP v1.23, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
-    title: 'TÉLÉGRAPHES AU SOL — DESSINÉS CÔTÉ HÔTE SEULEMENT',
-    text: 'Les anneaux de choc et les cercles d’alerte de la SENTINELLE, du CARILLON, du FOUISSEUR et de l’AIMANT sont simulés et dessinés côté hôte. L’invité voit l’ennemi, ses PV et ses attaques (orbes de la SALVE EN ÉVENTAIL comprises), mais pas les anneaux au sol : l’hôte reste seul juge des dégâts.',
+    title: 'DANGERS DE SALLE — DÉGÂTS CALCULÉS PAR L’HÔTE',
+    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur) sont visibles et télégraphiées des deux côtés, mais c’est l’hôte qui calcule les dégâts et les applique au joueur comme au coéquipier. Elles sont éteintes en QUALITÉ BAS chez chacun.',
   },
   {
-    title: 'DANGERS DE SALLE — DÉGÂTS CALCULÉS PAR L’HÔTE',
-    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur) sont dessinées et calculées par l’hôte, qui applique les dégâts au joueur comme au coéquipier. Elles sont éteintes en QUALITÉ BAS chez chacun.',
+    title: 'TÉLÉGRAPHES AU SOL — DESSINÉS CHEZ L’INVITÉ, DÉGÂTS CÔTÉ HÔTE',
+    text: 'Depuis la v1.23, l’invité dessine aussi les cercles d’alerte et anneaux de choc de la SENTINELLE (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT, envoyés par l’hôte et affichés par un pool de 28 anneaux masqué en QUALITÉ BAS. La simulation et les dégâts restent ceux de l’hôte.',
   },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
-  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22).' },
+  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22) ; les télégraphes au sol des sentinelles (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (v1.23, masqués en QUALITÉ BAS).' },
   { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
   { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },

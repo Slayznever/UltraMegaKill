@@ -68,6 +68,8 @@ export type BossArena =
 
 export interface BossSpawnOpts {
   bossKind?: BossKind;
+  /** v1.23 — Sentinelle : variante de comportement — 'brute' (mêlée, défaut) ou 'tireuse' (distance). */
+  variant?: SentinelleVariant;
   name?: string;
   hp?: number;
   radius?: number;
@@ -83,6 +85,10 @@ export interface BossSpawnOpts {
 }
 
 // Les espèces, leurs stats et leurs fiches vivent dans enemyRoster.ts (source unique).
+/** v1.23 — Deux sentinelles (mini-boss de salle, hors bestiaire) : la brute de mêlée et la tireuse à distance. */
+export type SentinelleVariant = 'brute' | 'tireuse';
+/** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
+export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** Nombre de tirs bloqués par le bouclier du Croisé avant qu'il ne se brise. */
 const CROISE_GUARD = 5;
 
@@ -361,6 +367,8 @@ class TypeVisuals {
   private flash = new THREE.Color(2.6, 2.6, 2.6);
   private eliteBody = new THREE.Color(0.7, 0.38, 1.85);
   private eliteGlow = new THREE.Color(1.6, 0.8, 2.8);
+  private tireuseBody = new THREE.Color(1.65, 0.86, 0.42);
+  private tireuseGlow = new THREE.Color(1.9, 1.1, 0.5);
 
   constructor(type: EnemyModelType) {
     const cap = MAX_PER_TYPE[type];
@@ -473,8 +481,12 @@ class TypeVisuals {
       this.body.setMatrixAt(slot, m);
       this.glow.setMatrixAt(slot, m);
       const hit = enemy.hitFlash > 0;
-      this.body.setColorAt(slot, hit ? this.flash : enemy.elite ? this.eliteBody : this.white);
-      this.glow.setColorAt(slot, hit ? this.flash : enemy.elite ? this.eliteGlow : this.white);
+      // v1.23 : la Sentinelle tireuse porte une teinte cuivre/orange, la brute reste acier.
+      const tireuse = enemy.type === 'sentinelle' && enemy.variant === 'tireuse' && !enemy.elite;
+      const bodyCol = hit ? this.flash : enemy.elite ? this.eliteBody : tireuse ? this.tireuseBody : this.white;
+      const glowCol = hit ? this.flash : enemy.elite ? this.eliteGlow : tireuse ? this.tireuseGlow : this.white;
+      this.body.setColorAt(slot, bodyCol);
+      this.glow.setColorAt(slot, glowCol);
       colorDirty = true;
     }
     this.body.instanceMatrix.needsUpdate = true;
@@ -596,6 +608,12 @@ export class Enemy implements EnemyLike {
   gen = 0;
   /** v1.22 — Sentinelle : prochaine attaque (0 = frappe sismique, 1 = salve en éventail). */
   nextAtk = 0;
+  /** v1.23 — Sentinelle : variante (brute de mêlée ou tireuse à distance). */
+  variant: SentinelleVariant = 'brute';
+  /** v1.23 — Sentinelle tireuse : points d'impact verrouillés de la PLUIE DE BOULETS (x1, z1, x2, z2, x3, z3). */
+  volley: number[] = [];
+  /** v1.23 — COOP invité : anneaux au sol copiés du snapshot de l'hôte ([x, y, z, rayon, couleur]). */
+  tg: number[][] = [];
   /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
   arcTarget: THREE.Vector3 | null = null;
   private manager: EnemyManager;
@@ -609,7 +627,10 @@ export class Enemy implements EnemyLike {
     this.spawnPoint = pos.clone();
     const def = this.boss ? BOSS_DEFS[opts?.bossKind ?? 'boss'] : null;
     this.bossKind = opts?.bossKind ?? 'boss';
-    this.bossName = opts?.name ?? (def ? `${def.name} — ${def.subtitle}` : CFG[type].name);
+    this.variant = opts?.variant ?? 'brute';
+    this.bossName =
+      opts?.name ??
+      (type === 'sentinelle' && this.variant === 'tireuse' ? SENTINELLE_TIREUSE_NAME : def ? `${def.name} — ${def.subtitle}` : CFG[type].name);
     this.arena = opts?.arena ?? null;
     this.arenaGroundY = opts?.arenaGroundY ?? 0;
     this.hp = opts?.hp ?? def?.hp ?? CFG[type].hp;
@@ -655,6 +676,7 @@ export class Enemy implements EnemyLike {
   }
 
   get name(): string {
+    if (this.type === 'sentinelle') return this.bossName;
     return this.boss ? this.bossName : CFG[this.type].name;
   }
 
@@ -1052,6 +1074,7 @@ export class EnemyManager {
     this.partner = null;
     this.remoteTargets.clear();
     this.remoteProjTargets.length = 0;
+    this.clearGuestRings();
   }
 
   netForwardHit(enemy: Enemy, amount: number, info: HitInfo): boolean {
@@ -1090,6 +1113,31 @@ export class EnemyManager {
   netSnapshotEnemies(): Record<string, unknown>[] {
     const r2 = (n: number): number => Math.round(n * 100) / 100;
     const out: Record<string, unknown>[] = [];
+    // v1.23 — COOP : les ondes de choc actives (Sentinelle, Carillon) sont rattachées à la sentinelle ou
+    // au carillon vivant le plus proche, pour que l'invité les dessine au sol comme l'hôte.
+    const waveRings = new Map<number, number[][]>();
+    if (!this.netGuest) {
+      const owners = this.list.filter((e) => e.alive && (e.type === 'sentinelle' || e.type === 'carillon'));
+      for (const w of this.waves) {
+        if (!w.active || owners.length === 0) continue;
+        let best = owners[0]!;
+        let bestD = Infinity;
+        for (const o of owners) {
+          const d = (o.pos.x - w.x) * (o.pos.x - w.x) + (o.pos.z - w.z) * (o.pos.z - w.z);
+          if (d < bestD) {
+            bestD = d;
+            best = o;
+          }
+        }
+        const col = (w.mesh.material as THREE.MeshBasicMaterial).color.getHex();
+        let arr = waveRings.get(best.id);
+        if (!arr) {
+          arr = [];
+          waveRings.set(best.id, arr);
+        }
+        if (arr.length < 3) arr.push([r2(w.x), r2(w.y + 0.12), r2(w.z), r2(w.r), col]);
+      }
+    }
     for (const e of this.list) {
       if (!e.alive && !e.boss) continue;
       const o: Record<string, unknown> = {
@@ -1105,6 +1153,13 @@ export class EnemyManager {
         f: (e.stunned ? 1 : 0) | (e.parryWindow ? 2 : 0) | (e.fused ? 4 : 0),
       };
       if (e.elite) o.e = 1;
+      // v1.23 — Sentinelle tireuse : la variante est recopiée pour le nom et la teinte côté invité.
+      if (e.type === 'sentinelle' && e.variant === 'tireuse') o.v = 1;
+      // v1.23 — COOP : anneaux de télégraphe et ondes au sol en cours (0 à 3 par ennemi).
+      const tg = this.groundRings(e);
+      const wr = waveRings.get(e.id);
+      if (wr) tg.push(...wr);
+      if (tg.length > 0) o.tg = tg;
       // COOP invité : la Bobine en train de tenir son arc indique la cible de l'arc (joueur de l'hôte).
       if (e.type === 'bobine' && e.state === 'attack') {
         o.arc = [r2(this.player.pos.x), r2(this.player.pos.y + 1.1), r2(this.player.pos.z)];
@@ -1251,6 +1306,8 @@ export class EnemyManager {
       f?: number;
       d?: number;
       arc?: number[];
+      v?: number;
+      tg?: number[][];
     };
     const seen = new Set<number>();
     for (const raw of list) {
@@ -1279,6 +1336,17 @@ export class EnemyManager {
         e.arcTarget.set(s.arc[0]!, s.arc[1]!, s.arc[2]!);
       } else if (e.arcTarget) {
         e.arcTarget = null;
+      }
+      // v1.23 — Sentinelle tireuse → nom et teinte cuivre côté invité.
+      if (e.type === 'sentinelle' && s.v === 1 && e.variant !== 'tireuse') {
+        e.variant = 'tireuse';
+        e.bossName = SENTINELLE_TIREUSE_NAME;
+      }
+      // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
+      if (Array.isArray(s.tg)) {
+        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 4).map((r) => r.slice(0, 5));
+      } else if (e.tg.length > 0) {
+        e.tg = [];
       }
       if (e.boss) {
         e.phase = s.p ?? 1;
@@ -1392,8 +1460,50 @@ export class EnemyManager {
       this.fx.tracer(from, e.arcTarget, 0xd8fff8, 0.045, 0.065);
     }
     this.netUpdateProjectilesRemote(dt);
+    this.updateRemoteRings();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) this.visuals[type].update();
     this.updateBossVisual(dt);
+  }
+
+  // v1.23 — COOP invité : dessine au sol les anneaux de télégraphe et ondes de choc envoyés par l'hôte
+  // (Sentinelle brute et tireuse, Carillon, Fouisseur, Aimant). Pool borné de 28 anneaux réutilisés ;
+  // masqués en QUALITÉ BAS. Purement visuel : les dégâts restent calculés par l'hôte.
+  private guestRings: THREE.Mesh[] = [];
+  private guestRingGeo: THREE.RingGeometry | null = null;
+  private updateRemoteRings(): void {
+    if (!this.netGuest) return;
+    const low = (this.fx as unknown as { quality?: string }).quality === 'low';
+    let n = 0;
+    if (!low) {
+      for (const e of this.list) {
+        if (e.state === 'dead' || e.tg.length === 0) continue;
+        for (const r of e.tg) {
+          if (n >= 28) break;
+          let mesh = this.guestRings[n];
+          if (!mesh) {
+            if (!this.guestRingGeo) this.guestRingGeo = new THREE.RingGeometry(0.82, 1, 36);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xffb050, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false });
+            mesh = new THREE.Mesh(this.guestRingGeo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.frustumCulled = false;
+            mesh.renderOrder = 2;
+            this.scene.add(mesh);
+            this.guestRings.push(mesh);
+          }
+          (mesh.material as THREE.MeshBasicMaterial).color.setHex(Math.floor(r[4] ?? 0xffb050));
+          mesh.position.set(r[0]!, r[1]!, r[2]!);
+          mesh.scale.set(r[3]!, r[3]!, 1);
+          mesh.visible = true;
+          n++;
+        }
+      }
+    }
+    for (let i = n; i < this.guestRings.length; i++) this.guestRings[i]!.visible = false;
+  }
+
+  private clearGuestRings(): void {
+    for (const m of this.guestRings) m.visible = false;
+    for (const e of this.list) e.tg = [];
   }
 
   private netUpdateProjectilesRemote(dt: number): void {
@@ -1872,7 +1982,8 @@ export class EnemyManager {
         this.aiCarillon(enemy, dt, dist);
         break;
       case 'sentinelle':
-        this.aiSentinelle(enemy, dt, dist);
+        if (enemy.variant === 'tireuse') this.aiSentinelleTireuse(enemy, dt, dist);
+        else this.aiSentinelle(enemy, dt, dist);
         break;
       case 'target':
         this.aiTarget(enemy, dt);
@@ -3469,6 +3580,173 @@ export class EnemyManager {
       enemy.patternCount = 0;
       this.audio.play('charge', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: enemy.nextAtk === 0 ? 0.55 : 1.0 });
     }
+  }
+
+  // SENTINELLE TIREUSE (v1.23, mini-boss de salle, variante à distance) : garde ses distances (recule sous
+  // 9 m, avance au-delà de 14 m, tourne entre les deux) et alterne deux attaques télégraphiées :
+  // VISÉE PERFORANTE (télégraphe 0,9 s au point verrouillé + trait, puis un projectile rapide parable,
+  // 12 dégâts) et PLUIE DE BOULETS (télégraphe 0,8 s, trois cercles au sol autour du joueur, puis trois
+  // orbes parables qui tombent du plafond à 0,22 s d'écart, 8 dégâts chacune). Mêmes PV et mêmes
+  // règles que la brute ; les dégâts au coéquipier passent par les projectiles et les ondes existants.
+  private aiSentinelleTireuse(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.4);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      const windup = enemy.nextAtk === 0 ? 0.9 : 0.8;
+      enemy.telegraph = windup;
+      enemy.bobY = Math.sin(enemy.stateTime * 30) * 0.035;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (Math.floor(enemy.stateTime * 10) !== Math.floor((enemy.stateTime - dt) * 10)) {
+        if (enemy.nextAtk === 0) {
+          // Visée perforante : trait et anneau qui se resserrent sur le point verrouillé.
+          const muzzle = new THREE.Vector3(
+            enemy.pos.x + Math.sin(enemy.yaw) * 0.9,
+            enemy.pos.y + 1.3,
+            enemy.pos.z + Math.cos(enemy.yaw) * 0.9,
+          );
+          this.fx.ring(new THREE.Vector3(enemy.lockX, enemy.pos.y + 0.1, enemy.lockZ), 1.6 - (enemy.stateTime / 0.9) * 0.7);
+          this.fx.tracer(muzzle, new THREE.Vector3(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ), 0xff8a4a, 0.14, 0.05);
+          this.audio.play('click', { volume: 0.3, pan: this.panFor(enemy.pos), pitch: 1.3 });
+        } else {
+          for (let i = 0; i < 3; i++) {
+            this.fx.ring(new THREE.Vector3(enemy.volley[i * 2] ?? enemy.pos.x, enemy.pos.y + 0.1, enemy.volley[i * 2 + 1] ?? enemy.pos.z), 1.4 + (enemy.stateTime / 0.8) * 0.5);
+          }
+          this.audio.play('click', { volume: 0.3, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+      }
+      if (enemy.stateTime > windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.patternCount = 0;
+        enemy.patternT = 0;
+        enemy.bobY = 0;
+        if (enemy.nextAtk === 0) {
+          const muzzle = new THREE.Vector3(
+            enemy.pos.x + Math.sin(enemy.yaw) * 0.9,
+            enemy.pos.y + 1.3,
+            enemy.pos.z + Math.cos(enemy.yaw) * 0.9,
+          );
+          const dir = new THREE.Vector3(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ).sub(muzzle).normalize();
+          this.spawnProjectile(muzzle, dir, 12, 38, true, 'orb', 0, 0xff8a4a, 0.9);
+          this.audio.play('railFire', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.35 });
+        } else {
+          this.audio.play('charge', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.nextAtk === 0) {
+        if (enemy.stateTime > 0.28) {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(1.6, 2.3);
+          enemy.nextAtk = 1;
+        }
+      } else {
+        // Pluie de boulets : trois orbes parables tombent du plafond sur les points verrouillés.
+        while (enemy.patternCount < 3 && enemy.stateTime >= enemy.patternCount * 0.22) {
+          const i = enemy.patternCount;
+          const tx = enemy.volley[i * 2] ?? enemy.pos.x;
+          const tz = enemy.volley[i * 2 + 1] ?? enemy.pos.z;
+          this.spawnProjectile(new THREE.Vector3(tx, enemy.pos.y + 16, tz), new THREE.Vector3(0, -1, 0), 8, 13, true, 'orb', 0, 0xffb050, 1.0);
+          enemy.patternCount++;
+        }
+        if (enemy.stateTime > 0.95) {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(1.7, 2.4);
+          enemy.nextAtk = 0;
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 1.15) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.8, dz + sep.z * 0.8, CFG.sentinelle.speed * (dist < 9 ? 1.15 : 1), dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 3.2)) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 18 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      enemy.patternCount = 0;
+      if (enemy.nextAtk === 0) {
+        enemy.lockX = this.player.pos.x;
+        enemy.lockZ = this.player.pos.z;
+      } else {
+        const px = this.player.pos.x + this.player.vel.x * 0.2;
+        const pz = this.player.pos.z + this.player.vel.z * 0.2;
+        const a0 = Math.random() * Math.PI * 2;
+        enemy.volley = [];
+        for (let i = 0; i < 3; i++) {
+          const a = a0 + (i / 3) * Math.PI * 2;
+          enemy.volley.push(px + Math.cos(a) * 1.8, pz + Math.sin(a) * 1.8);
+        }
+      }
+      this.audio.play('charge', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: enemy.nextAtk === 0 ? 1.3 : 0.9 });
+    }
+  }
+
+  // v1.23 — COOP : anneaux au sol à dessiner chez l'invité pour un ennemi ([x, y, z, rayon, couleur]).
+  // Cercles de télégraphe en cours (Fouisseur, Aimant, Carillon, Sentinelle brute et tireuse).
+  private groundRings(e: Enemy): number[][] {
+    const out: number[][] = [];
+    const r2 = (n: number): number => Math.round(n * 100) / 100;
+    if (e.state !== 'windup') return out;
+    if (e.type === 'fouisseur') {
+      out.push([r2(e.lockX), r2(e.pos.y + 0.1), r2(e.lockZ), 2.6, 0xffb050]);
+    } else if (e.type === 'aimant') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.6 + Math.min(1, e.stateTime / 0.8) * 1.6), 0xffe070]);
+    } else if (e.type === 'carillon') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.0 + Math.min(1, e.stateTime / 0.65) * 1.6), 0x5af0e0]);
+    } else if (e.type === 'sentinelle' && e.variant === 'brute') {
+      const windup = e.nextAtk === 0 ? 0.9 : 0.8;
+      out.push([
+        r2(e.pos.x),
+        r2(e.pos.y + 0.1),
+        r2(e.pos.z),
+        r2(1.4 + Math.min(1, e.stateTime / windup) * 1.8),
+        e.nextAtk === 0 ? 0xffb050 : 0xffe6a8,
+      ]);
+    } else if (e.type === 'sentinelle' && e.variant === 'tireuse') {
+      if (e.nextAtk === 0) {
+        out.push([r2(e.lockX), r2(e.pos.y + 0.1), r2(e.lockZ), 1.4, 0xff8a4a]);
+      } else {
+        for (let i = 0; i < 3; i++) {
+          out.push([r2(e.volley[i * 2] ?? 0), r2(e.pos.y + 0.1), r2(e.volley[i * 2 + 1] ?? 0), 1.9, 0xffb050]);
+        }
+      }
+    }
+    return out;
   }
 
   // Trait d'arc électrique entre la Bobine et le joueur (turquoise + cœur clair).
@@ -5117,6 +5395,13 @@ export class EnemyManager {
 
   dispose(): void {
     this.clear();
+    for (const m of this.guestRings) {
+      this.scene.remove(m);
+      (m.material as THREE.Material).dispose();
+    }
+    this.guestRings.length = 0;
+    this.guestRingGeo?.dispose();
+    this.guestRingGeo = null;
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].dispose(this.scene);
     }

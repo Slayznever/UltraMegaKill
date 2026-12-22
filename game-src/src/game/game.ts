@@ -33,6 +33,7 @@ import {
   levelHasSecret,
   bossArenaForLevel,
   generatedSpawns,
+  proceduralParams,
   roomLayoutLabel,
   type SecretKind,
 } from './level/level';
@@ -295,8 +296,37 @@ interface CoopFailInfo {
   cleared?: boolean;
 }
 
-/** Niveaux avec une SENTINELLE (mini-boss de salle, v1.22) : chapitres 3 à 6, une ou deux salles par chapitre. */
-const SENTINEL_LEVELS = new Set([22, 26, 33, 37, 43, 47, 53, 57]);
+/** Niveaux avec une SENTINELLE (mini-boss de salle) : la brute de mêlée (v1.22) et la tireuse (v1.23), chapitres 3 à 6.
+ *  Codes : brute 3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; tireuse 3-06, 4-06, 5-06, 6-05. */
+const SENTINEL_LEVELS: Record<number, 'brute' | 'tireuse'> = {
+  22: 'brute',
+  26: 'brute',
+  33: 'brute',
+  37: 'brute',
+  43: 'brute',
+  47: 'brute',
+  53: 'brute',
+  57: 'brute',
+  25: 'tireuse',
+  35: 'tireuse',
+  45: 'tireuse',
+  54: 'tireuse',
+};
+/** Présences en dur (v1.23) : les quatre espèces v1.22 dans au moins un niveau de leur famille de chapitres,
+ *  en plus des pools. dx = décalage depuis le centre de la salle, fz = fraction de la longueur (0 = entrée). */
+const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number; elite?: boolean }[]> = {
+  15: [
+    { type: 'fouisseur', dx: -3, fz: 0.3 },
+    { type: 'fouisseur', dx: 3.5, fz: 0.48 },
+  ],
+  26: [
+    { type: 'sosie', dx: -3, fz: 0.34 },
+    { type: 'sosie', dx: 3.5, fz: 0.5 },
+  ],
+  36: [{ type: 'sosie', dx: 2.5, fz: 0.4 }],
+  45: [{ type: 'aimant', dx: 0, fz: 0.42 }],
+  57: [{ type: 'carillon', dx: 0, fz: 0.42 }],
+};
 /** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
 const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
 
@@ -378,7 +408,19 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
 function spawnsForLevel(level: number): WaveSpawn[] {
   const handcrafted = HANDCRAFTED_SPAWNS[level];
   if (handcrafted) return handcrafted;
-  return generatedSpawns(level);
+  const base: WaveSpawn[] = generatedSpawns(level).map((s) => ({
+    type: s.type,
+    x: s.x,
+    y: s.y,
+    z: s.z,
+    ...(s.elite ? { elite: true } : {}),
+  }));
+  const extras = HARDCODED_EXTRAS[level];
+  if (extras) {
+    const p = proceduralParams(level);
+    for (const e of extras) base.push({ type: e.type, x: p.x + e.dx, y: 0, z: -p.len * e.fz, ...(e.elite ? { elite: true } : {}) });
+  }
+  return base;
 }
 
 // Cinématiques de boss : caméra sur rails, carton-titre, letterbox.
@@ -2611,14 +2653,15 @@ export class Game {
     }
     const levelSpawns = spawnsForLevel(level);
     this.spawnList(levelSpawns);
-    // MINI-BOSS (v1.22) : une SENTINELLE garde certaines salles des chapitres 3 à 6 (hors épreuve).
-    if (!trial && SENTINEL_LEVELS.has(level)) {
+    // MINI-BOSS (v1.22/v1.23) : une SENTINELLE (brute de mêlée ou tireuse) garde certaines salles des chapitres 3 à 6 (hors épreuve).
+    const sentinelVariant = trial ? undefined : SENTINEL_LEVELS[level];
+    if (sentinelVariant) {
       const pick = levelSpawns.length > 0 ? levelSpawns[Math.floor(levelSpawns.length / 2)] : null;
       const startPos = LEVELS[level]?.start;
       const sx = pick ? pick.x + 2.2 : (startPos?.x ?? 0) + 2;
       const sy = pick ? pick.y : (startPos?.y ?? 0);
       const sz = pick ? pick.z - 1.5 : (startPos?.z ?? 0) - 8;
-      this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false);
+      this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false, { variant: sentinelVariant });
       this.onEnemySpawned();
     }
     // Seul le tout premier niveau affiche le tutoriel plein écran (pas en coop).
@@ -4219,7 +4262,7 @@ export class Game {
       this.onCollectible(this.currentLevel);
     } else {
       this.player.heal(40, false);
-      this.hud.toast('SENTINELLE PILLÉE — MUNITIONS ET SANG', 2.2);
+      this.hud.toast('SENTINELLE PILLÉE — SOIN ET SANG (+40 PV)', 2.2);
     }
     this.style.add(STYLE_GAIN.elite);
     this.audio.play('goldFanfare', { volume: 0.7, pitch: 1.1 });

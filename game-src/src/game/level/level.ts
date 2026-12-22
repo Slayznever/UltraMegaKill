@@ -4,6 +4,10 @@
 // Chaque niveau a ses interrupteurs, son portail et ses ennemis.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+/** Axe Z unitaire partagé (rotation propre des rouages instanciés, v1.23). */
+const Z_AXIS_V123 = new THREE.Vector3(0, 0, 1);
 import type { World, Box } from '../engine/physics';
 import type { TextureSet } from '../engine/textures';
 import type { Fx } from '../fx/fx';
@@ -700,6 +704,34 @@ export class Level {
   private decoMats: Map<string, THREE.Material> = new Map();
   private solidMeshes: { mesh: THREE.Mesh; kind: SurfaceKind; cast: boolean }[] = [];
   private heavyDeco: THREE.Object3D[] = [];
+  /** Niveau en cours de construction (v1.23) : étiquette chaque objet, lampe et halo par niveau. */
+  private buildLevel = 0;
+  /** Lampes statiques par niveau (this.light) : seules celles du niveau actif éclairent (3 plus proches en HAUT). */
+  private staticLights = new Map<number, THREE.PointLight[]>();
+  /** Halos additifs (addGlow) étiquetés par niveau : niveau actif, coupés par distance et plafonnés (v1.23). */
+  private glows: { sp: THREE.Sprite; lvl: number }[] = [];
+  private glowPick: { sp: THREE.Sprite; d: number }[] = [];
+  /** Rouages (v1.23) : spécifications instanciées par niveau et par couleur (une InstancedMesh chacune). */
+  private gearSpecs: { level: number; x: number; y: number; z: number; radius: number; color: number; axis: 'x' | 'y' | 'z'; speed: number; phase: number }[] = [];
+  private gearBatches: {
+    level: number;
+    mesh: THREE.InstancedMesh;
+    specs: { x: number; y: number; z: number; radius: number; axis: 'x' | 'y' | 'z'; speed: number; phase: number }[];
+  }[] = [];
+  private gearGeoCache: { deco: THREE.BufferGeometry | null; hub: THREE.BufferGeometry | null } = { deco: null, hub: null };
+  /** Buses de vapeur (v1.23) : parties instanciées par niveau (fût acier, collerette, anneau). */
+  private steamSpecs: { level: number; x: number; y: number; z: number; color: number; glow: number }[] = [];
+  private tmpM = new THREE.Matrix4();
+  private tmpQ = new THREE.Quaternion();
+  private tmpQ2 = new THREE.Quaternion();
+  private tmpP = new THREE.Vector3();
+  private tmpS = new THREE.Vector3();
+  private gearAxisQ = {
+    x: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2),
+    y: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
+    z: new THREE.Quaternion(),
+  };
+  private lightCands: THREE.PointLight[] = [];
   private quality: QualityLevel = 'medium';
   private signTextures: THREE.CanvasTexture[] = [];
   private gate: THREE.Mesh | null = null;
@@ -858,6 +890,12 @@ export class Level {
       s.mesh.receiveShadow = hi;
     }
     for (const m of this.stdMats.values()) m.envMapIntensity = hi ? 1 : 0.6;
+    // v1.23 : lampes statiques et halos du seul niveau actif (le plafond de 3 lampes en HAUT est appliqué par update).
+    for (const [lvl, lights] of this.staticLights) {
+      const on = lvl === this.activeLevel;
+      for (const l of lights) l.visible = on;
+    }
+    for (const g of this.glows) g.sp.visible = g.lvl === this.activeLevel;
     // Les décors unis suivent la qualité (Standard avec reflets, ou Lambert allégé).
     this.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
@@ -869,7 +907,7 @@ export class Level {
       }
     });
     for (const o of this.heavyDeco) {
-      o.visible = std;
+      o.visible = std && Number(o.userData.lvl ?? 0) === this.activeLevel;
       if (!std) continue;
       o.traverse((c) => {
         if (c instanceof THREE.Mesh) {
@@ -991,6 +1029,12 @@ export class Level {
   private light(pos: THREE.Vector3, color: number, intensity: number, distance: number): void {
     const l = new THREE.PointLight(color, intensity, distance, 1.8);
     l.position.copy(pos);
+    // v1.23 : lumière rattachée au niveau en construction ; seules les lampes du niveau actif éclairent.
+    l.visible = false;
+    const lvl = this.buildLevel;
+    const list = this.staticLights.get(lvl) ?? [];
+    list.push(l);
+    this.staticLights.set(lvl, list);
     this.group.add(l);
   }
 
@@ -1009,6 +1053,8 @@ export class Level {
     sp.position.set(x, y, z);
     sp.scale.set(sx, sy, 1);
     this.group.add(sp);
+    // v1.23 : halo étiqueté par niveau (coupé hors niveau actif, par distance et plafonné dans update).
+    this.glows.push({ sp, lvl: this.buildLevel });
     return sp;
   }
 
@@ -1234,8 +1280,10 @@ export class Level {
 
   // ------------------------------------------------- HABILLAGE DES SALLES (v1.16)
   private trackHeavy<T extends THREE.Object3D>(o: T): T {
+    o.userData.lvl = this.buildLevel;
     if (this.quality === 'low') o.visible = false;
-    else if (this.quality === 'high') {
+    else o.visible = this.buildLevel === this.activeLevel;
+    if (this.quality === 'high') {
       o.traverse((c) => {
         if (c instanceof THREE.Mesh) {
           if (c.userData.noShadow !== true) c.castShadow = true;
@@ -1250,39 +1298,251 @@ export class Level {
   // Rouage décoratif (v1.19) : jante, dents et moyeu qui tournent lentement autour de leur axe
   // ("x" ou "z" pour un rouage mural, "y" pour un plateau posé au sol). Réutilisé dans la halle
   // de la Machine-Monde et dans ses salles procédurales. Aucune collision.
+  // Rouage décoratif (v1.19, réécrit v1.23) : jante, dents, rayons et moyeu. Les pièces sont fusionnées
+  // en une géométrie unique de rayon 1, puis TOUS les rouages d'un niveau sont dessinés par instancing
+  // (une InstancedMesh par niveau et par couleur de décor, plus une pour les moyeux acier) : 1 à 2 draw
+  // calls par niveau au lieu d'environ 18 par rouage. La rotation est mise à jour par updateGears().
   private gearWheel(x: number, y: number, z: number, radius: number, color: number, axis: 'x' | 'y' | 'z', speed: number): void {
-    const gear = new THREE.Group();
-    const mat = this.decoMat(color);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.78, radius * 0.1, 6, 20), mat);
-    gear.add(rim);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.32, radius * 0.32, 0.34, 10), this.surfaceMat('steel'));
-    hub.rotation.x = Math.PI / 2;
-    gear.add(hub);
-    const teeth = 12;
-    for (let i = 0; i < teeth; i++) {
-      const a = (i / teeth) * Math.PI * 2;
-      const tooth = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.24, radius * 0.2, 0.3), mat);
-      tooth.position.set(Math.cos(a) * radius * 0.94, Math.sin(a) * radius * 0.94, 0);
-      tooth.rotation.z = a;
-      gear.add(tooth);
-      if (i % 3 === 0) {
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.62, 0.12, 0.14), mat);
-        spoke.position.set(Math.cos(a) * radius * 0.44, Math.sin(a) * radius * 0.44, 0);
-        spoke.rotation.z = a;
-        gear.add(spoke);
+    this.gearSpecs.push({
+      level: this.buildLevel,
+      x,
+      y,
+      z,
+      radius,
+      color,
+      axis,
+      speed,
+      phase: (x * 0.31 + z * 0.17) % (Math.PI * 2),
+    });
+  }
+
+  /** Fusionne des pièces géométriques (transformation locale appliquée) en une seule BufferGeometry non indexée. */
+  private mergeParts(parts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[]): THREE.BufferGeometry | null {
+    const geos: THREE.BufferGeometry[] = [];
+    for (const p of parts) {
+      const g0 = p.geo.index ? p.geo.toNonIndexed() : p.geo.clone();
+      if (p.matrix) g0.applyMatrix4(p.matrix);
+      for (const name of Object.keys(g0.attributes)) {
+        if (name !== 'position' && name !== 'normal' && name !== 'uv') g0.deleteAttribute(name);
       }
+      if (!g0.attributes.normal) g0.computeVertexNormals();
+      if (!g0.attributes.uv) {
+        const count = g0.attributes.position.count;
+        g0.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+      }
+      geos.push(g0);
     }
-    // Le rouage tourne autour de son axe local Z : un pivot dont l'axe Y est aligné sur l'axe voulu
-    // permet de le faire tourner avec les autres objets animés (spinners, rotation.y).
-    gear.rotation.x = -Math.PI / 2;
-    const spin = new THREE.Group();
-    spin.add(gear);
-    spin.position.set(x, y, z);
-    if (axis === 'x') spin.rotation.z = Math.PI / 2;
-    else if (axis === 'z') spin.rotation.x = Math.PI / 2;
-    this.group.add(spin);
-    this.trackHeavy(spin);
-    this.spinners.push({ obj: spin, speed });
+    if (geos.length === 0) return null;
+    const merged = mergeGeometries(geos, false);
+    for (const gg of geos) gg.dispose();
+    if (merged) merged.computeBoundingSphere();
+    return merged;
+  }
+
+  /** Géométries unitaires d'un rouage (rayon 1, plan XY, axe Z) : décor fusionné et moyeu. */
+  private gearUnitGeos(): { deco: THREE.BufferGeometry; hub: THREE.BufferGeometry } {
+    if (this.gearGeoCache.deco && this.gearGeoCache.hub) {
+      return { deco: this.gearGeoCache.deco, hub: this.gearGeoCache.hub };
+    }
+    const parts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
+    const put = (geo: THREE.BufferGeometry, px: number, py: number, pz: number, rz = 0): void => {
+      this.tmpQ.setFromAxisAngle(new THREE.Vector3(0, 0, 1), rz);
+      this.tmpP.set(px, py, pz);
+      this.tmpS.set(1, 1, 1);
+      parts.push({ geo, matrix: new THREE.Matrix4().compose(this.tmpP, this.tmpQ, this.tmpS) });
+    };
+    put(new THREE.TorusGeometry(0.78, 0.1, 6, 20), 0, 0, 0);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      put(new THREE.BoxGeometry(0.24, 0.2, 0.3), Math.cos(a) * 0.94, Math.sin(a) * 0.94, 0, a);
+      if (i % 3 === 0) put(new THREE.BoxGeometry(0.62, 0.12, 0.14), Math.cos(a) * 0.44, Math.sin(a) * 0.44, 0, a);
+    }
+    const deco = this.mergeParts(parts)!;
+    const hubSrc = new THREE.CylinderGeometry(0.32, 0.32, 0.34, 10).rotateX(Math.PI / 2);
+    const hub = hubSrc.index ? hubSrc.toNonIndexed() : hubSrc;
+    hubSrc.dispose();
+    hub.computeBoundingSphere();
+    this.gearGeoCache = { deco, hub };
+    return { deco, hub };
+  }
+
+  /** v1.23 : construit les lots instanciés (rouages, buses de vapeur) à la fin de la construction du monde. */
+  private finalizeInstancing(): void {
+    const hi = this.quality === 'high';
+    const std = this.quality !== 'low';
+    // ---- Rouages : InstancedMesh par niveau et par couleur (décor) + moyeux acier par niveau.
+    const gg = this.gearUnitGeos();
+    const byLevel = new Map<number, typeof this.gearSpecs>();
+    for (const s of this.gearSpecs) {
+      const arr = byLevel.get(s.level) ?? [];
+      arr.push(s);
+      byLevel.set(s.level, arr);
+    }
+    for (const [level, specs] of byLevel) {
+      const byColor = new Map<number, typeof specs>();
+      for (const s of specs) {
+        const arr = byColor.get(s.color) ?? [];
+        arr.push(s);
+        byColor.set(s.color, arr);
+      }
+      for (const [color, arr] of byColor) {
+        const im = new THREE.InstancedMesh(gg.deco, this.decoMat(color), arr.length);
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.frustumCulled = true;
+        im.userData.lvl = level;
+        im.castShadow = hi;
+        im.receiveShadow = hi;
+        this.group.add(im);
+        this.heavyDeco.push(im);
+        this.gearBatches.push({ level, mesh: im, specs: arr });
+        im.visible = std && level === this.activeLevel;
+        this.updateGearBatch(this.gearBatches[this.gearBatches.length - 1]!, 0);
+      }
+      const hubs = new THREE.InstancedMesh(gg.hub, this.surfaceMat('steel'), specs.length);
+      hubs.userData.lvl = level;
+      hubs.frustumCulled = true;
+      hubs.castShadow = hi;
+      hubs.receiveShadow = hi;
+      specs.forEach((s, i) => {
+        this.tmpP.set(s.x, s.y, s.z);
+        this.tmpS.set(s.radius, s.radius, 1);
+        this.tmpM.compose(this.tmpP, this.gearAxisQ[s.axis], this.tmpS);
+        hubs.setMatrixAt(i, this.tmpM);
+      });
+      hubs.instanceMatrix.needsUpdate = true;
+      this.group.add(hubs);
+      this.heavyDeco.push(hubs);
+      hubs.visible = std && level === this.activeLevel;
+    }
+
+    // ---- Buses de vapeur : fût acier par niveau, collerettes par couleur, anneaux lumineux par teinte.
+    const pipeGeo = new THREE.CylinderGeometry(0.2, 0.3, 1.5, 8);
+    const collarGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.16, 8);
+    const ringGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.07, 8, 1, true);
+    const stacksByLevel = new Map<number, typeof this.steamSpecs>();
+    for (const s of this.steamSpecs) {
+      const arr = stacksByLevel.get(s.level) ?? [];
+      arr.push(s);
+      stacksByLevel.set(s.level, arr);
+    }
+    const makeStackBatch = (geo: THREE.BufferGeometry, mat: THREE.Material, arr: typeof this.steamSpecs, yOff: number, level: number, cast: boolean): void => {
+      if (arr.length === 0) return;
+      const im = new THREE.InstancedMesh(geo, mat, arr.length);
+      arr.forEach((s, i) => {
+        this.tmpM.makeTranslation(s.x, s.y + yOff, s.z);
+        im.setMatrixAt(i, this.tmpM);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      im.frustumCulled = true;
+      im.userData.lvl = level;
+      if (!cast) im.userData.noShadow = true;
+      im.castShadow = hi && cast;
+      im.receiveShadow = hi;
+      this.group.add(im);
+      this.heavyDeco.push(im);
+      im.visible = std && level === this.activeLevel;
+    };
+    for (const [level, arr] of stacksByLevel) {
+      makeStackBatch(pipeGeo, this.surfaceMat('steel'), arr, 0.75, level, true);
+      const byColor = new Map<number, typeof arr>();
+      const byGlow = new Map<number, typeof arr>();
+      for (const s of arr) {
+        const a1 = byColor.get(s.color) ?? [];
+        a1.push(s);
+        byColor.set(s.color, a1);
+        const a2 = byGlow.get(s.glow) ?? [];
+        a2.push(s);
+        byGlow.set(s.glow, a2);
+      }
+      for (const [color, list] of byColor) makeStackBatch(collarGeo, this.decoMat(color), list, 1.46, level, true);
+      for (const [glow, list] of byGlow) makeStackBatch(ringGeo, this.decoMat(glow, true), list, 1.58, level, false);
+    }
+  }
+
+  /** Met à jour les matrices d'instance d'un lot de rouages (rotation autour de l'axe propre, puis alignement). */
+  private updateGearBatch(batch: { level: number; mesh: THREE.InstancedMesh; specs: { x: number; y: number; z: number; radius: number; axis: 'x' | 'y' | 'z'; speed: number; phase: number }[] }, time: number): void {
+    const zAxis = Z_AXIS_V123;
+    batch.specs.forEach((s, i) => {
+      this.tmpQ.setFromAxisAngle(Z_AXIS_V123, time * s.speed + s.phase);
+      this.tmpQ2.copy(this.gearAxisQ[s.axis]).multiply(this.tmpQ);
+      this.tmpP.set(s.x, s.y, s.z);
+      this.tmpS.set(s.radius, s.radius, s.radius);
+      this.tmpM.compose(this.tmpP, this.tmpQ2, this.tmpS);
+      batch.mesh.setMatrixAt(i, this.tmpM);
+    });
+    batch.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  private updateGears(time: number): void {
+    if (this.quality === 'low') return;
+    for (const b of this.gearBatches) {
+      if (b.level !== this.activeLevel || !b.mesh.visible) continue;
+      this.updateGearBatch(b, time);
+    }
+  }
+
+  /** v1.23 : lampes limitées au niveau actif (3 plus proches en HAUT), halos coupés par distance et plafonnés. */
+  private updateLightAndGlowBudget(playerPos: THREE.Vector3): void {
+    const proc = this.procLights.get(this.activeLevel);
+    const stat = this.staticLights.get(this.activeLevel);
+    const cands = this.lightCands;
+    cands.length = 0;
+    if (proc) for (const l of proc) cands.push(l);
+    if (stat) for (const l of stat) cands.push(l);
+    if (this.quality === 'high') {
+      // Trois lampes les plus proches du joueur (les autres sont éteintes, sans changer le nombre de lampes construites).
+      const best: THREE.PointLight[] = [];
+      const bestD: number[] = [];
+      for (const l of cands) {
+        const dx = l.position.x - playerPos.x;
+        const dy = l.position.y - playerPos.y;
+        const dz = l.position.z - playerPos.z;
+        const d = dx * dx + dy * dy + dz * dz;
+        if (best.length < 3) {
+          best.push(l);
+          bestD.push(d);
+        } else {
+          let w = 0;
+          if (bestD[1]! > bestD[w]!) w = 1;
+          if (bestD[2]! > bestD[w]!) w = 2;
+          if (d < bestD[w]!) {
+            best[w] = l;
+            bestD[w] = d;
+          }
+        }
+      }
+      for (const l of cands) {
+        const on = best.indexOf(l) >= 0;
+        if (l.visible !== on) l.visible = on;
+      }
+    } else {
+      for (const l of cands) if (!l.visible) l.visible = true;
+    }
+    // Halos additifs : niveau actif seulement, coupés par distance et plafonnés (18 en HAUT, 24 sinon).
+    const hi = this.quality === 'high';
+    const maxD = hi ? 30 : 36;
+    const maxD2 = maxD * maxD;
+    const cap = hi ? 18 : 24;
+    const pick = this.glowPick;
+    pick.length = 0;
+    for (const g of this.glows) {
+      if (g.lvl !== this.activeLevel) {
+        if (g.sp.visible) g.sp.visible = false;
+        continue;
+      }
+      const dx = g.sp.position.x - playerPos.x;
+      const dy = g.sp.position.y - playerPos.y;
+      const dz = g.sp.position.z - playerPos.z;
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d <= maxD2) pick.push({ sp: g.sp, d });
+      else if (g.sp.visible) g.sp.visible = false;
+    }
+    pick.sort((a, b) => a.d - b.d);
+    for (let i = 0; i < pick.length; i++) {
+      const on = i < cap;
+      const sp = pick[i]!.sp;
+      if (sp.visible !== on) sp.visible = on;
+    }
   }
 
   // Chaudière de cuivre (v1.19) : cuve cylindrique à cerclages d'acier, jauge luminescente, chapeau
@@ -1292,13 +1552,18 @@ export class Level {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 3.4, 12), this.decoMat(color));
     body.position.y = 1.7;
     g.add(body);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 1.05, 0.5, 12), this.surfaceMat('steel'));
-    cap.position.y = 3.62;
-    g.add(cap);
-    for (const by of [0.5, 1.7, 2.9]) {
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(1.17, 1.17, 0.18, 12), this.surfaceMat('steel'));
-      band.position.y = by;
-      g.add(band);
+    // v1.23 : chapeau et cerclages acier fusionnés en une seule géométrie (au lieu de 4 meshes).
+    const parts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
+    const put = (geo: THREE.BufferGeometry, y: number): void => {
+      parts.push({ geo, matrix: new THREE.Matrix4().makeTranslation(0, y, 0) });
+    };
+    put(new THREE.CylinderGeometry(0.72, 1.05, 0.5, 12), 3.62);
+    for (const by of [0.5, 1.7, 2.9]) put(new THREE.CylinderGeometry(1.17, 1.17, 0.18, 12), by);
+    const shell = this.mergeParts(parts);
+    if (shell) {
+      const shellMesh = new THREE.Mesh(shell, this.surfaceMat('steel'));
+      shellMesh.matrixAutoUpdate = false;
+      g.add(shellMesh);
     }
     const gauge = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.3, 12, 1, true), this.decoMat(glow, true));
     gauge.position.y = 2.3;
@@ -1312,19 +1577,11 @@ export class Level {
 
   // Buse de vapeur (v1.20) : fût d'acier à collerette de cuivre, anneau turquoise et jet de vapeur
   // périodique. Réutilisée dans la halle, la machinerie et les salles de la Machine-Monde. Aucune collision.
+  // Buse de vapeur (v1.20, instanciée v1.23) : la géométrie (fût, collerette, anneau) est enregistrée ici et
+  // toutes les buses d'un niveau sont dessinées par InstancedMesh dans finalizeInstancing(). Le jet de
+  // vapeur et le halo restent créés ici.
   private steamStack(level: number, x: number, y: number, z: number, color: number, glow: number): void {
-    const g = new THREE.Group();
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.5, 8), this.surfaceMat('steel'));
-    pipe.position.y = 0.75;
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 8), this.decoMat(color));
-    collar.position.y = 1.46;
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.07, 8, 1, true), this.decoMat(glow, true));
-    ring.position.y = 1.58;
-    ring.userData.noShadow = true;
-    g.add(pipe, collar, ring);
-    g.position.set(x, y, z);
-    this.group.add(g);
-    this.trackHeavy(g);
+    this.steamSpecs.push({ level, x, y, z, color, glow });
     this.addGlow(x, y + 1.66, z, glow, 2.2, 2.2, 0.24);
     this.steamJets.push({ level, x, y: y + 1.7, z, timer: (this.steamJets.length % 5) * 0.4, period: 2.4 });
   }
@@ -1478,28 +1735,49 @@ export class Level {
       { main: 0xffd870, glow: 0xfff2d8, fog: 0xffe6a8, pipe: 0xd8b070, metal: 0xc8a860 },
     ][clamp(ch, 0, 4)]!;
     const g = new THREE.Group();
-    // 1) Tuyauteries murales (deux niveaux) et deux tuyaux de plafond.
+    // v1.23 : le décor statique de la salle est fusionné par matériau (tuyaux, caisses/fûts, bandes,
+    // halos, couronne) : quelques meshes par salle au lieu d'une trentaine, sans retirer un seul prop.
+    const M = (px: number, py: number, pz: number, rx = 0, ry = 0, rz = 0): THREE.Matrix4 => {
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz));
+      return new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), q, new THREE.Vector3(1, 1, 1));
+    };
+    const addMerged = (parts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[], mat: THREE.Material): void => {
+      if (parts.length === 0) return;
+      const geo = this.mergeParts(parts);
+      if (!geo) return;
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.matrixAutoUpdate = false;
+      mesh.updateMatrix();
+      // Petit décor statique : pas de projection d'ombre (le rendu HAUT reste identique côté lumière).
+      mesh.userData.noShadow = true;
+      g.add(mesh);
+    };
+    // 1) Tuyauteries murales (deux niveaux) et deux tuyaux de plafond : un seul mesh.
     const pipeMat = this.decoMat(pal.pipe);
+    const pipeParts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
     for (const side of [-1, 1]) {
       for (const [py, pr] of [
         [2.05, 0.16],
         [2.5, 0.1],
       ] as const) {
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr, l * 0.72, 6), pipeMat);
-        pipe.rotation.x = Math.PI / 2;
-        pipe.position.set(x + side * (w - 0.42), py + (side > 0 ? 0.12 : 0), -l * 0.46);
-        g.add(pipe);
+        pipeParts.push({
+          geo: new THREE.CylinderGeometry(pr, pr, l * 0.72, 6),
+          matrix: M(x + side * (w - 0.42), py + (side > 0 ? 0.12 : 0), -l * 0.46, Math.PI / 2, 0, 0),
+        });
       }
     }
     for (let i = 0; i < 2; i++) {
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, w * 1.7, 6), pipeMat);
-      pipe.rotation.z = Math.PI / 2;
-      pipe.position.set(x, h - 1.05 - i * 0.3, -l * (0.24 + i * 0.34));
-      g.add(pipe);
+      pipeParts.push({
+        geo: new THREE.CylinderGeometry(0.13, 0.13, w * 1.7, 6),
+        matrix: M(x, h - 1.05 - i * 0.3, -l * (0.24 + i * 0.34), 0, 0, Math.PI / 2),
+      });
     }
-    // 2) Caisses et fûts décoratifs le long des murs (aucune collision, aucun danger).
+    addMerged(pipeParts, pipeMat);
+    // 2) Caisses et fûts décoratifs le long des murs (aucune collision, aucun danger) : un mesh par matériau.
     const crateMat = this.decoMat(pal.metal);
     const glowMat = this.decoMat(pal.glow, true);
+    const crateParts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
+    const stripParts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
     for (let i = 0; i < 4; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const pz = -l * (0.22 + rng() * 0.52);
@@ -1507,45 +1785,40 @@ export class Level {
       if (inLayoutBlocks(blocks, px, pz, 0.55)) continue;
       if (i < 2) {
         const s = 0.62 + rng() * 0.3;
-        const box = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), crateMat);
-        box.position.set(px, s / 2, pz);
-        box.rotation.y = rng() * 0.6;
-        g.add(box);
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(s * 0.8, 0.06, 0.05), glowMat);
-        strip.position.set(px, s * 0.78, pz + s / 2 + 0.01);
-        g.add(strip);
+        crateParts.push({ geo: new THREE.BoxGeometry(s, s, s), matrix: M(px, s / 2, pz, 0, rng() * 0.6, 0) });
+        stripParts.push({ geo: new THREE.BoxGeometry(s * 0.8, 0.06, 0.05), matrix: M(px, s * 0.78, pz + s / 2 + 0.01) });
       } else {
-        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 1.15, 8), crateMat);
-        tank.position.set(px, 0.58, pz);
-        g.add(tank);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 8, 1, true), glowMat);
-        band.position.set(px, 0.82, pz);
-        g.add(band);
+        crateParts.push({ geo: new THREE.CylinderGeometry(0.34, 0.36, 1.15, 8), matrix: M(px, 0.58, pz) });
+        stripParts.push({ geo: new THREE.CylinderGeometry(0.37, 0.37, 0.1, 8, 1, true), matrix: M(px, 0.82, pz) });
       }
     }
-    // 3) Effets de sol : deux halos additifs du chapitre.
+    addMerged(crateParts, crateMat);
+    addMerged(stripParts, glowMat);
+    // 3) Effets de sol : deux halos additifs du chapitre, fusionnés en un seul mesh.
+    const haloParts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
     for (const [fz, sc] of [
       [-l * 0.3, 1],
       [-l * 0.68, 0.85],
     ] as const) {
-      const halo = new THREE.Mesh(
-        new THREE.CircleGeometry(4.2 * sc, 20),
-        new THREE.MeshBasicMaterial({ color: pal.main, transparent: true, opacity: 0.075, depthWrite: false, blending: THREE.AdditiveBlending }),
-      );
-      halo.rotation.x = -Math.PI / 2;
-      halo.position.set(x, 0.035, fz);
-      g.add(halo);
+      haloParts.push({ geo: new THREE.CircleGeometry(4.2 * sc, 20), matrix: M(x, 0.035, fz, -Math.PI / 2, 0, 0) });
     }
-    // 4) Couronne animée suspendue au-dessus du centre de la salle.
+    addMerged(
+      haloParts,
+      new THREE.MeshBasicMaterial({ color: pal.main, transparent: true, opacity: 0.075, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    // 4) Couronne animée suspendue au-dessus du centre de la salle : anneau et gemme fusionnés en un mesh.
     if (!inLayoutBlocks(blocks, x, -l * 0.5, 1.5)) {
       const haloGrp = new THREE.Group();
       const haloMat = this.decoMat(pal.glow, true);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.09, 5, 18), haloMat);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.42;
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), haloMat);
-      gem.position.y = 0.42;
-      haloGrp.add(ring, gem);
+      const crown = this.mergeParts([
+        { geo: new THREE.TorusGeometry(1.15, 0.09, 5, 18), matrix: M(0, 0.42, 0, Math.PI / 2, 0, 0) },
+        { geo: new THREE.OctahedronGeometry(0.42, 0), matrix: M(0, 0.42, 0) },
+      ]);
+      if (crown) {
+        const cm = new THREE.Mesh(crown, haloMat);
+        cm.userData.noShadow = true;
+        haloGrp.add(cm);
+      }
       haloGrp.position.set(x, h - 2.2, -l * 0.5);
       g.add(haloGrp);
       this.spinners.push({ obj: haloGrp, speed: 0.45 });
@@ -1911,6 +2184,7 @@ export class Level {
   }
 
   private build(): void {
+    this.buildLevel = 0;
     // ---------------------------------------------------------- SAS D’ENTRÉE
     this.floor(-3.2, 3.2, 0, 17, 0, 'steel');
     this.ceiling(-3.2, 3.2, 0, 17, 4.6);
@@ -2370,10 +2644,15 @@ export class Level {
     this.solid(-2.2, 0, 6, 1.1, 1.1, 1.1, 'rust', true, 'crate');
     this.solid(2.4, 0, 11, 0.9, 0.9, 0.9, 'rust', true, 'crate');
 
+    this.buildLevel = 10;
     this.buildVault();
+    this.buildLevel = 20;
     this.buildFurnace();
+    this.buildLevel = 30;
     this.buildAbyss();
+    this.buildLevel = 40;
     this.buildPantheon();
+    this.buildLevel = 50;
     this.buildMachineMonde();
     // Le Coffre (niveau 10), La Fournaise (20), L'Abîme (30), Le Panthéon (40), La Machine-Monde (50) : sas puis porte scellée.
     this.levelDoors.set(10, [
@@ -2398,8 +2677,12 @@ export class Level {
     ]);
     for (const info of LEVELS) {
       if (info.index % LEVELS_PER_CHAPTER === 0) continue;
+      this.buildLevel = info.index;
       this.buildProceduralZone(info);
     }
+    // v1.23 : lots instanciés (rouages, buses de vapeur) construits une fois tout le monde bâti.
+    this.finalizeInstancing();
+    this.buildLevel = 0;
   }
 
   // ------------------------------------------------- NIVEAUX PROCÉDURAUX (36)
@@ -4022,6 +4305,14 @@ export class Level {
       const on = lvl === level;
       for (const li of lights) li.visible = on;
     }
+    // v1.23 : lampes statiques, halos et décor lourd du seul niveau actif (les autres niveaux sont coupés).
+    for (const [lvl, lights] of this.staticLights) {
+      const on = lvl === level;
+      for (const li of lights) li.visible = on;
+    }
+    for (const g of this.glows) g.sp.visible = g.lvl === level;
+    const std = this.quality !== 'low';
+    for (const o of this.heavyDeco) o.visible = std && Number(o.userData.lvl ?? 0) === level;
     // Dangers de salle (v1.22) : les cycles du niveau choisi repartent de zéro.
     for (const hz of this.hazards) {
       if (hz.level === level) {
@@ -4070,6 +4361,9 @@ export class Level {
   // ---------------------------------------------------------------- update
   update(dt: number, playerPos: THREE.Vector3): void {
     this.time += dt;
+    // v1.23 : budget d'éclairage et de halos (niveau actif, 3 lampes les plus proches en HAUT) et rouages instanciés.
+    this.updateLightAndGlowBudget(playerPos);
+    this.updateGears(this.time);
     this.steamTimer -= dt;
     if (this.steamTimer <= 0) {
       this.steamTimer = 0.22;
@@ -4121,13 +4415,40 @@ export class Level {
     if (this.bossGateMesh) this.bossGateMesh.position.y += 0;
     for (const spin of this.spinners) spin.obj.rotation.y += dt * spin.speed;
     // Machine-Monde (v1.20) : jets de vapeur des buses du niveau actif et lampes à arc qui pulsent.
+    // v1.23 : en HAUT, seules les 3 buses du niveau actif les plus proches du joueur émettent (particules plafonnées).
+    const hiQ = this.quality === 'high';
+    const jetPick: { jet: { level: number; x: number; y: number; z: number; timer: number; period: number }; d: number }[] = [];
     for (const jet of this.steamJets) {
       if (jet.level !== this.activeLevel) continue;
-      jet.timer -= dt;
-      if (jet.timer <= 0) {
-        jet.timer = jet.period;
-        this.steamPos.set(jet.x, jet.y, jet.z);
-        this.fx.steam(this.steamPos, 1);
+      if (!hiQ) {
+        jet.timer -= dt;
+        if (jet.timer <= 0) {
+          jet.timer = jet.period;
+          this.steamPos.set(jet.x, jet.y, jet.z);
+          this.fx.steam(this.steamPos, 1);
+        }
+        continue;
+      }
+      const dx = jet.x - playerPos.x;
+      const dz = jet.z - playerPos.z;
+      const d = dx * dx + dz * dz;
+      if (d <= 28 * 28) jetPick.push({ jet, d });
+    }
+    if (hiQ && jetPick.length > 0) {
+      jetPick.sort((a, b) => a.d - b.d);
+      const maxJets = 3;
+      for (let i = 0; i < jetPick.length; i++) {
+        const jet = jetPick[i]!.jet;
+        if (i >= maxJets) {
+          jet.timer = Math.max(jet.timer, 0.4);
+          continue;
+        }
+        jet.timer -= dt;
+        if (jet.timer <= 0) {
+          jet.timer = jet.period;
+          this.steamPos.set(jet.x, jet.y, jet.z);
+          this.fx.steam(this.steamPos, 1);
+        }
       }
     }
     for (const lamp of this.pulseLamps) {
@@ -4169,9 +4490,23 @@ export class Level {
       }
     }
     // Fumées légères (v1.22) des salles des chapitres 1 à 5 (coupées en qualité BAS).
+    // v1.23 : plafonnées aux 2 émissions du niveau actif les plus proches du joueur (et à 30 m).
     if (this.quality !== 'low') {
+      const smokePick: { sm: { level: number; x: number; y: number; z: number; timer: number; period: number }; d: number }[] = [];
       for (const sm of this.smokeVents) {
         if (sm.level !== this.activeLevel) continue;
+        const dx = sm.x - playerPos.x;
+        const dz = sm.z - playerPos.z;
+        const d = dx * dx + dz * dz;
+        if (d <= 30 * 30) smokePick.push({ sm, d });
+      }
+      smokePick.sort((a, b) => a.d - b.d);
+      for (let i = 0; i < smokePick.length; i++) {
+        const sm = smokePick[i]!.sm;
+        if (i >= 2) {
+          sm.timer = Math.max(sm.timer, 0.35);
+          continue;
+        }
         sm.timer -= dt;
         if (sm.timer <= 0) {
           sm.timer = sm.period;
@@ -4487,6 +4822,14 @@ export class Level {
     this.stdMats.clear();
     this.solidMeshes.length = 0;
     this.heavyDeco.length = 0;
+    this.staticLights.clear();
+    this.glows.length = 0;
+    this.glowPick.length = 0;
+    this.gearSpecs.length = 0;
+    this.gearBatches.length = 0;
+    this.steamSpecs.length = 0;
+    this.gearGeoCache.deco = null;
+    this.gearGeoCache.hub = null;
     this.destructibles.length = 0;
     this.spinners.length = 0;
     this.steamJets.length = 0;

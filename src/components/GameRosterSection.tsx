@@ -27,7 +27,7 @@ const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16, v1.18, v1.21 et v1.22) : les 23 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 sont signalés vers la grille des fiches. */
+/** Bestiaire du module de jeu (v1.16, v1.18, v1.21 et v1.22, complété en v1.23) : les 23 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 sont signalés vers la grille des fiches. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -56,7 +56,7 @@ export function GameRosterSection() {
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
           ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} — et en v1.22 — {V122_NAMES} — entrent progressivement dans les
-          salles au fil des chapitres et dans les vagues de la Survie. La SENTINELLE, mini-boss de salle des chapitres 3 à 6 (barre de vie nommée, deux attaques télégraphiées, éclats de sanctuaire et chance de crâne d’or ou de munitions), n’est pas une espèce du roster : elle n’est pas comptée dans les 23. Les deux archétypes de boss de la v1.19 — {V119_ARCHETYPES} — ne sont
+          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 6, ne sont pas des espèces du roster : elles ne sont pas comptées dans les 23. Depuis la v1.23, il en existe deux types par chapitre : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL) et la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS). Toutes deux portent une barre de vie nommée, deux attaques télégraphiées, donnent des éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les deux archétypes de boss de la v1.19 — {V119_ARCHETYPES} — ne sont
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
       </div>
