@@ -2,8 +2,14 @@
 // motifs d'attaque et phase 2. Tout est lu dans game-src (bossData.ts, bossRoster.ts,
 // levels.ts) via bossForLevel(), BOSS_SPECIALS et gameBosses ; rien n'est recopié.
 
-import { bossForLevel, BOSS_SPECIALS, type BossDef, type BossSpecial } from '../../game-src/src/game/bossData';
-import type { BossKind } from '../../game-src/src/game/bossRoster';
+import {
+  bossForLevel,
+  bossPattern,
+  BOSS_SPECIALS,
+  type BossDef,
+  type BossSpecial,
+} from '../../game-src/src/game/bossData';
+import { NEW_BOSS_KINDS, type BossKind } from '../../game-src/src/game/bossRoster';
 import { gameBosses, gameLevels } from './gameLevels';
 
 export interface GameBossAttacks {
@@ -62,6 +68,15 @@ export interface GameBossDetail {
   hp: number;
   attacks: GameBossAttacks;
   phase2: GameBossPhase2 | null;
+  /** Motif d'attaque propre à l'archétype (FRAPPE SISMIQUE, DÉCRET RADIANT, DANSE DES LAMES...). */
+  pattern: {
+    id: string;
+    label: string;
+    summary: string;
+    phase2: string;
+  };
+  /** Nouvel archétype de boss introduit en v1.16 (titan, oracle, duelliste). */
+  newcomer: boolean;
   guideBossId?: string;
 }
 
@@ -110,6 +125,7 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
   const row = gameLevels.find((item) => item.index === firstLevel.index)!;
   const def = bossForLevel(firstLevel.index);
   const special = BOSS_SPECIALS[def.kind];
+  const pattern = bossPattern(def.kind);
   const phase2: GameBossPhase2 | null =
     def.phase2Title && def.phase2Line && special
       ? { title: def.phase2Title, line: def.phase2Line, special }
@@ -131,6 +147,8 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
     hp: def.hp,
     attacks: toAttacks(def),
     phase2,
+    pattern: { id: pattern.pattern, label: pattern.label, summary: pattern.summary, phase2: pattern.phase2 },
+    newcomer: NEW_BOSS_KINDS.includes(def.kind as (typeof NEW_BOSS_KINDS)[number]),
     guideBossId: sheet.guideBossId,
   };
 });
@@ -155,4 +173,5 @@ export const gameBossStats = {
   total: gameBossDetails.length,
   chapters: gameBossChapters.length,
   withPhase2: gameBossDetails.filter((boss) => boss.phase2 !== null).length,
+  newcomers: gameBossDetails.filter((boss) => boss.newcomer).length,
 };

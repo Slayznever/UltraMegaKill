@@ -3,7 +3,40 @@
 
 import { LEVELS_PER_CHAPTER } from './levels';
 
-export type BossKind = 'boss' | 'warden' | 'hive' | 'choir' | 'miser' | 'crucible' | 'wyrm' | 'secret';
+export type BossKind =
+  | 'boss'
+  | 'warden'
+  | 'hive'
+  | 'choir'
+  | 'miser'
+  | 'crucible'
+  | 'wyrm'
+  | 'secret'
+  | 'titan'
+  | 'oracle'
+  | 'duelliste';
+
+/** Les trois archétypes de boss ajoutés par la vague v1.16 (motifs d'attaque propres + phase 2). */
+export type NewBossKind = 'titan' | 'oracle' | 'duelliste';
+export const NEW_BOSS_KINDS: NewBossKind[] = ['titan', 'oracle', 'duelliste'];
+
+/**
+ * Les 50 boss des niveaux 0..49 gardent leur nom et leur sous-titre ; seuls quelques
+ * niveaux passent sur un nouvel archétype (v1.16) :
+ *  7 → duelliste (LE BOURREAU), 17 → oracle (LE PONTIFE), 28 → titan (L’ENCLUME ROUGE),
+ *  36 → oracle (L’HYMNE FUNÈBRE), 38 → duelliste (LE VEILLEUR), 47 → titan (LE GARDIEN DU TRÔNE).
+ */
+export const BOSS_KIND_OVERRIDES: Record<number, NewBossKind> = {
+  7: 'duelliste',
+  17: 'oracle',
+  28: 'titan',
+  36: 'oracle',
+  38: 'duelliste',
+  47: 'titan',
+};
+
+/** Niveaux dont le boss utilise un nouvel archétype (triés par niveau). */
+export const NEW_BOSS_LEVELS: { level: number; kind: NewBossKind; name: string; subtitle: string }[] = [];
 
 export interface BossIdentity {
   kind: BossKind;
@@ -92,6 +125,13 @@ const PANTHEON_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
 // Identité du boss d'un niveau (0..49) : archétype, nom propre au niveau, sous-titre et multiplicateur de PV.
 export function bossIdentityForLevel(level: number): BossIdentity {
   if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
+  const base = bossIdentityBase(level);
+  const override = BOSS_KIND_OVERRIDES[level];
+  return override ? { ...base, kind: override } : base;
+}
+
+function bossIdentityBase(level: number): BossIdentity {
+  if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
   const slot = level % LEVELS_PER_CHAPTER;
   if (ch >= 4) {
@@ -152,6 +192,9 @@ export function bossIdentityForLevel(level: number): BossIdentity {
     crucible: ['LE CREUSET', 'CŒUR DE FONTE'],
     wyrm: ['LE WYRM DE BRAISE', 'SERPENT DES CHEMINÉES'],
     secret: ['L’ÉCHO DU TRÔNE', 'LE GARDE DE LA NEF'],
+    titan: ['LE TITAN', 'IL PORTE LA VOÛTE'],
+    oracle: ['L’ORACLE', 'SA LUMIÈRE JUGE'],
+    duelliste: ['LE DUELLISTE', 'UNE LAME, UN SEUL COUP'],
   };
   const nm = table[idx % table.length] ?? fallback[kind];
   return {

@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { AudioEngine } from './engine/audio';
 import { Input } from './engine/input';
-import { PostFX } from './engine/post';
+import { PostFX, type QualityLevel } from './engine/post';
+import { CHAPTER_AMBIENCE, SkyDome, makeEnvironment, type ChapterAmbience } from './engine/ambience';
 import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
@@ -297,12 +298,12 @@ const WAVE_2: WaveSpawn[] = [
   { type: 'streetcleaner', x: 12, y: 0, z: -86 },
   { type: 'cerberus', x: 0, y: 0, z: -88 },
   { type: 'filth', x: -8, y: 0, z: -84 },
-  { type: 'filth', x: 8, y: 0, z: -74 },
+  { type: 'guepe', x: 8, y: 4, z: -80 },
 ];
 
 const WAVE_3: WaveSpawn[] = [
   { type: 'filth', x: -14, y: 0, z: -70 },
-  { type: 'filth', x: 14, y: 0, z: -70 },
+  { type: 'martyr', x: 14, y: 0, z: -70 },
   { type: 'schism', x: -9, y: 0, z: -89 },
   { type: 'schism', x: 9, y: 0, z: -89 },
   { type: 'streetcleaner', x: 0, y: 0, z: -70 },
@@ -322,24 +323,24 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
     { type: 'soldier', x: 74, y: 0, z: -6, elite: true },
     { type: 'drone', x: 86, y: 2, z: -10 },
     { type: 'sentry', x: 80, y: 0, z: -20 },
-    { type: 'filth', x: 72, y: 0, z: -16 },
-    { type: 'filth', x: 88, y: 0, z: -16 },
+    { type: 'guepe', x: 72, y: 4, z: -16 },
+    { type: 'ballista', x: 88, y: 0, z: -16 },
   ],
   20: [
     { type: 'drone', x: 154, y: 2, z: -8 },
-    { type: 'soldier', x: 166, y: 0, z: -10 },
+    { type: 'martyr', x: 166, y: 0, z: -10 },
     { type: 'sentry', x: 160, y: 0, z: -22 },
     { type: 'cerberus', x: 160, y: 0, z: -16, elite: true },
-    { type: 'streetcleaner', x: 150, y: 0, z: -20 },
-    { type: 'streetcleaner', x: 170, y: 0, z: -20 },
+    { type: 'belier', x: 150, y: 0, z: -20 },
+    { type: 'tisseur', x: 168, y: 0, z: -20 },
   ],
   30: [
     { type: 'soldier', x: 2870, y: 0, z: -11 },
     { type: 'sentry', x: 2890, y: 0, z: -11 },
     { type: 'drone', x: 2880, y: 3, z: -14 },
     { type: 'cerberus', x: 2880, y: 0, z: -17.5, elite: true },
-    { type: 'streetcleaner', x: 2871, y: 0, z: -19.5 },
-    { type: 'streetcleaner', x: 2889, y: 0, z: -19.5 },
+    { type: 'tisseur', x: 2871, y: 0, z: -19.5 },
+    { type: 'belier', x: 2889, y: 0, z: -19.5 },
     { type: 'malicious', x: 2874, y: 3, z: -14.5 },
   ],
 };
@@ -404,11 +405,14 @@ function survivalHpMul(wave: number): number {
 /** Réservoir d'ennemis de la vague : les espèces dures n'arrivent qu'aux vagues suivantes. */
 function survivalPool(wave: number): EnemyType[] {
   const pool: EnemyType[] = ['filth', 'filth', 'stray', 'schism'];
-  if (wave >= 3) pool.push('streetcleaner', 'soldier', 'soldier', 'drone');
+  // Nouveaux types (v1.16) : Guêpe dès la vague 2, Martyr à la 4, Baliste/Bélier à la 6, Tisseur à la 8.
+  if (wave >= 2) pool.push('guepe');
+  if (wave >= 3) pool.push('streetcleaner', 'soldier', 'soldier', 'drone', 'guepe');
+  if (wave >= 4) pool.push('martyr', 'guepe');
   if (wave >= 5) pool.push('drone', 'soldier', 'sentry', 'schism');
-  if (wave >= 6) pool.push('cerberus', 'malicious', 'streetcleaner');
-  if (wave >= 8) pool.push('croise', 'cerberus', 'malicious', 'sentry');
-  if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone');
+  if (wave >= 6) pool.push('cerberus', 'malicious', 'streetcleaner', 'ballista', 'belier');
+  if (wave >= 8) pool.push('croise', 'cerberus', 'malicious', 'sentry', 'tisseur', 'ballista', 'martyr');
+  if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone', 'belier', 'tisseur');
   return pool;
 }
 
@@ -418,6 +422,11 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'malicious') return wave >= 9 ? 3 : wave >= 6 ? 2 : 0;
   if (type === 'cerberus') return wave >= 9 ? 3 : wave >= 6 ? 2 : 0;
   if (type === 'sentry') return wave >= 5 ? 2 + Math.floor(wave / 6) : 0;
+  if (type === 'guepe') return wave >= 8 ? 3 : 2;
+  if (type === 'martyr') return wave >= 9 ? 3 : 2;
+  if (type === 'ballista') return wave >= 9 ? 2 : wave >= 6 ? 1 : 0;
+  if (type === 'belier') return wave >= 10 ? 2 : wave >= 6 ? 1 : 0;
+  if (type === 'tisseur') return wave >= 10 ? 2 : wave >= 8 ? 1 : 0;
   return 99;
 }
 
@@ -465,6 +474,14 @@ export class Game {
   private input: Input;
   private hud: Hud;
   private post: PostFX;
+  private ambient!: THREE.AmbientLight;
+  private hemi!: THREE.HemisphereLight;
+  private dirLight!: THREE.DirectionalLight;
+  private lamp!: THREE.PointLight;
+  private skyDome!: SkyDome;
+  private envRT: THREE.WebGLRenderTarget | null = null;
+  private ambience: ChapterAmbience = CHAPTER_AMBIENCE[0]!;
+  private ambienceChapter = -1;
   private player: Player;
   private enemies: EnemyManager;
   private weapons: Weapons;
@@ -712,6 +729,9 @@ export class Game {
     this.renderer.setPixelRatio(1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.autoClear = true;
+    // Ombres portées : uniquement en qualité « haut » (activées par applyQuality).
+    this.renderer.shadowMap.enabled = false;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.setSize(container.clientWidth || 960, container.clientHeight || 540, false);
 
     this.scene = new THREE.Scene();
@@ -723,19 +743,32 @@ export class Game {
     this.scene.add(this.camera);
     this.fovCurrent = this.settings.fov;
 
-    // Éclairage : assez clair pour lire la géométrie, assez sombre pour rester une mine.
-    const ambient = new THREE.AmbientLight(0x9aa8b8, 2.4);
-    this.scene.add(ambient);
-    const hemi = new THREE.HemisphereLight(0xd8e4f0, 0x4a2410, 2.1);
-    this.scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xffe0c0, 0.8);
-    dir.position.set(-10, 30, 10);
-    this.scene.add(dir);
+    // Éclairage et dôme céleste : réglés par chapitre (engine/ambience.ts), avec un tone mapping
+    // filmique dans le post-traitement. Intensités calibrées pour la sortie HDR linéaire.
+    const amb0 = CHAPTER_AMBIENCE[0]!;
+    this.ambient = new THREE.AmbientLight(amb0.ambient, amb0.ambientInt);
+    this.scene.add(this.ambient);
+    this.hemi = new THREE.HemisphereLight(amb0.hemiSky, amb0.hemiGround, amb0.hemiInt);
+    this.scene.add(this.hemi);
+    this.dirLight = new THREE.DirectionalLight(amb0.dirColor, amb0.dirInt);
+    this.dirLight.position.set(amb0.dirPos[0] * 26, amb0.dirPos[1] * 26, amb0.dirPos[2] * 26);
+    this.dirLight.shadow.mapSize.set(2048, 2048);
+    this.dirLight.shadow.camera.near = 1;
+    this.dirLight.shadow.camera.far = 90;
+    this.dirLight.shadow.camera.left = -17;
+    this.dirLight.shadow.camera.right = 17;
+    this.dirLight.shadow.camera.top = 17;
+    this.dirLight.shadow.camera.bottom = -17;
+    this.dirLight.shadow.bias = -0.0006;
+    this.dirLight.shadow.normalBias = 0.04;
+    this.scene.add(this.dirLight);
+    this.scene.add(this.dirLight.target);
     // Lampe de casque : rend le sol et les murs proches lisibles sans éclairer toute la mine.
-    const lamp = new THREE.PointLight(0xffd8b0, 26, 28, 1.5);
-    lamp.position.set(0, 0.1, 0);
-    this.camera.add(lamp);
-
+    this.lamp = new THREE.PointLight(amb0.lampColor, amb0.lampInt, 28, 1.5);
+    this.lamp.position.set(0, 0.1, 0);
+    this.camera.add(this.lamp);
+    this.skyDome = new SkyDome();
+    this.scene.add(this.skyDome.mesh);
     this.textures = makeTextureSet();
     this.fx = new Fx(this.scene, this.world, this.textures);
     this.mirrorGhostView = new MirrorGhost(this.scene);
@@ -874,6 +907,10 @@ export class Game {
       onPuzzleSolved: (level) => { if (!this.levelHooksOff()) this.onPuzzleSolved(level); },
       onLevelComplete: (level) => { if (!this.levelHooksOff()) this.onLevelComplete(level); },
     });
+    // Première application de la qualité graphique et de l'ambiance du chapitre 0.
+    this.ambienceChapter = -1;
+    this.applyQuality(this.settings.quality);
+    this.applyAmbience(0);
 
     this.hud.setPauseCallbacks({
       onResume: () => this.resume(),
@@ -3080,11 +3117,58 @@ export class Game {
     this.input.setSettings(next);
     this.player.setSettings(next);
     this.hud.setSettings(next);
-    this.post.setQuality(next.quality);
+    this.applyQuality(next.quality);
     this.camera.fov = next.fov;
     this.camera.updateProjectionMatrix();
     this.fovCurrent = next.fov;
     this.applyMotionPref();
+  }
+
+  // Qualité graphique : post-traitement, particules, matériaux du niveau, ombres et reflets.
+  private applyQuality(q: QualityLevel): void {
+    this.post.setQuality(q);
+    this.fx.setQuality(q, this.post.getRenderQuality());
+    this.level.setQuality(q);
+    const hi = q === 'high';
+    if (this.renderer.shadowMap.enabled !== hi) {
+      this.renderer.shadowMap.enabled = hi;
+      this.renderer.shadowMap.needsUpdate = true;
+      // three.js recalcule seul les programmes concernés (l'état des lumières change avec les ombres).
+    }
+    this.dirLight.castShadow = hi;
+    this.dirLight.intensity = this.ambience.dirInt * (hi ? 1.55 : 1);
+    this.scene.environmentIntensity = hi ? 1.0 : 0.72;
+  }
+
+  // Ambiance du chapitre courant : lumières, brouillard, dôme, reflets PBR et étalonnage.
+  private applyAmbience(ch: number): void {
+    const idx = Math.max(0, Math.min(CHAPTER_AMBIENCE.length - 1, ch));
+    if (idx === this.ambienceChapter) return;
+    this.ambienceChapter = idx;
+    const amb = CHAPTER_AMBIENCE[idx]!;
+    this.ambience = amb;
+    this.ambient.color.set(amb.ambient);
+    this.ambient.intensity = amb.ambientInt;
+    this.hemi.color.set(amb.hemiSky);
+    this.hemi.groundColor.set(amb.hemiGround);
+    this.hemi.intensity = amb.hemiInt;
+    this.dirLight.color.set(amb.dirColor);
+    this.dirLight.intensity = amb.dirInt * (this.settings.quality === 'high' ? 1.55 : 1);
+    this.lamp.color.set(amb.lampColor);
+    this.lamp.intensity = amb.lampInt;
+    const fog = this.scene.fog as THREE.FogExp2;
+    fog.color.set(amb.fog);
+    fog.density = amb.fogDensity;
+    this.scene.background = new THREE.Color(amb.bg);
+    this.skyDome.setAmbience(amb);
+    this.post.setMood(amb.mood);
+    // Environnement PBR (reflets des métaux) régénéré pour la palette du chapitre.
+    const nextEnv = makeEnvironment(this.renderer, amb);
+    const oldEnv = this.envRT;
+    this.envRT = nextEnv;
+    this.scene.environment = nextEnv.texture;
+    this.scene.environmentIntensity = this.settings.quality === 'high' ? 1.0 : 0.72;
+    if (oldEnv) oldEnv.dispose();
   }
 
   // Mouvements réduits : réglage du joueur ou préférence système (les deux se cumulent).
@@ -6091,6 +6175,20 @@ export class Game {
   }
 
   private updatePost(dt: number): void {
+    // Chapitre courant (0..4) : ambiance, dôme et étalonnage suivent le niveau joué.
+    this.applyAmbience(Math.floor(Math.max(0, this.currentLevel) / LEVELS_PER_CHAPTER));
+    const now = performance.now() / 1000;
+    this.skyDome.update(now);
+    this.skyDome.mesh.position.copy(this.camera.position);
+    // La lumière directionnelle suit le joueur pour garder une carte d'ombre nette.
+    const dp = this.ambience.dirPos;
+    this.dirLight.position.set(
+      this.camera.position.x + dp[0] * 26,
+      this.camera.position.y + dp[1] * 26,
+      this.camera.position.z + dp[2] * 26,
+    );
+    this.dirLight.target.position.copy(this.camera.position);
+    this.dirLight.target.updateMatrixWorld();
     const damage = this.player.getDamageFlash();
     this.post.setDamage(damage);
     const low = this.player.getLowHealthRatio();
@@ -6354,6 +6452,11 @@ export class Game {
     this.fx.dispose();
     this.mirrorGhostView?.dispose();
     this.mirrorGhostView = null;
+    this.skyDome.dispose();
+    this.scene.environment = null;
+    this.envRT?.dispose();
+    this.envRT = null;
+    this.dirLight.shadow.map?.dispose();
     this.post.dispose();
     this.audio.dispose();
     this.world.clear();

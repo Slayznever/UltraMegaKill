@@ -15,7 +15,7 @@ export function PlayTeaser() {
           <span>EST EN LIGNE.</span>
         </h1>
         <p>
-          Un FPS complet : la mine, dix types d'ennemis dont des élites, cinquante boss à deux phases avec un dernier
+          Un FPS complet : la mine, quinze types d'ennemis dont des élites, cinquante boss à deux phases avec un dernier
           souffle enragé et un motif spécial par archétype, cinquante niveaux répartis en cinq chapitres aux salles
           variées et quarante-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
           premiers niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double

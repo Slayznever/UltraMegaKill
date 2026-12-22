@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import type { World, Box } from '../engine/physics';
 import type { TextureSet } from '../engine/textures';
 import type { Fx } from '../fx/fx';
+import type { QualityLevel } from '../engine/post';
+import { ENEMY_ROSTER_BY_TYPE } from '../enemyRoster';
 import type { BossArena, EnemyType } from '../enemies/enemies';
 import { clamp, damp, mulberry32, rand } from '../engine/mathx';
 import { MIRROR_DOOR_LABELS, type MirrorDoorDef } from '../mirrorData';
@@ -60,7 +62,22 @@ export interface Checkpoint {
   ring: THREE.Mesh;
 }
 
-type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' | 'ember' | 'tile' | 'abyss';
+type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' | 'ember' | 'tile' | 'abyss' | 'brass' | 'marble';
+
+// Réglages PBR (qualité moyenne / haute) : rugosité, métallicité, relief et force des reflets.
+const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; bump: number; env: number }> = {
+  rust: { rough: 0.7, metal: 0.45, bump: 0.03, env: 0.7 },
+  concrete: { rough: 0.93, metal: 0.02, bump: 0.05, env: 0.3 },
+  steel: { rough: 0.32, metal: 0.86, bump: 0.025, env: 1.05 },
+  grate: { rough: 0.48, metal: 0.82, bump: 0.02, env: 0.8 },
+  blood: { rough: 0.22, metal: 0.12, bump: 0.0, env: 0.95 },
+  hazard: { rough: 0.58, metal: 0.28, bump: 0.02, env: 0.55 },
+  ember: { rough: 0.72, metal: 0.18, bump: 0.06, env: 0.45 },
+  tile: { rough: 0.36, metal: 0.58, bump: 0.03, env: 0.95 },
+  abyss: { rough: 0.28, metal: 0.55, bump: 0.04, env: 0.95 },
+  brass: { rough: 0.26, metal: 0.95, bump: 0.025, env: 1.25 },
+  marble: { rough: 0.34, metal: 0.08, bump: 0.02, env: 0.75 },
+};
 
 interface Destructible {
   box: Box;
@@ -387,41 +404,43 @@ export interface LevelSpawn {
   elite?: boolean;
 }
 
+// Pools par chapitre et par palier (0..4) : les cinq nouveaux types (v1.16) entrent
+// progressivement — Guêpe et Martyr dès le Prélude, Baliste et Bélier au Coffre, Tisseur à la Fournaise.
 const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'filth', 'stray', 'schism'],
-    ['filth', 'stray', 'schism', 'schism', 'drone'],
-    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone'],
-    ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'sentry', 'drone'],
-    ['filth', 'schism', 'streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'drone'],
+    ['filth', 'stray', 'schism', 'schism', 'drone', 'guepe'],
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
+    ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'sentry', 'drone', 'guepe', 'martyr'],
+    ['filth', 'schism', 'streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'ballista'],
   ],
   [
-    ['filth', 'stray', 'schism', 'soldier'],
-    ['stray', 'schism', 'streetcleaner', 'drone', 'sentry'],
-    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus'],
-    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry'],
-    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry'],
+    ['filth', 'stray', 'schism', 'soldier', 'guepe', 'martyr'],
+    ['stray', 'schism', 'streetcleaner', 'drone', 'sentry', 'guepe', 'ballista'],
+    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier'],
+    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista'],
+    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'martyr', 'guepe'],
   ],
   [
-    ['filth', 'schism', 'streetcleaner', 'soldier'],
-    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus'],
-    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious'],
-    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious'],
-    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism'],
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'guepe', 'tisseur'],
+    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus', 'martyr', 'ballista', 'tisseur'],
+    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'tisseur'],
+    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'martyr'],
+    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'guepe'],
   ],
   [
-    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone'],
-    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious'],
-    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism'],
-    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism'],
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'ballista', 'belier', 'tisseur'],
+    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'tisseur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'martyr'],
+    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'guepe'],
   ],
   [
-    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism'],
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'tisseur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'guepe'],
   ],
 ];
 
@@ -464,6 +483,27 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const pick = candidates[Math.floor(rng() * candidates.length)];
     if (pick !== undefined) list[pick]!.type = 'croise';
   }
+  // Variété v1.16 : au moins un nouveau type par salle dès le 2e niveau du Prélude, et
+  // un seul Tisseur par salle (pas d'invocation en chaîne).
+  if (list.length >= 4 && (ch >= 1 || n >= 2)) {
+    const isNew = (t: EnemyType): boolean =>
+      (ENEMY_ROSTER_BY_TYPE as Partial<Record<EnemyType, { newcomer?: boolean }>>)[t]?.newcomer === true;
+    const hasNew = list.some((s) => isNew(s.type));
+    if (!hasNew) {
+      const fresh = pool.filter((t) => isNew(t));
+      const pick = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise');
+      if (pick >= 0 && fresh.length > 0) {
+        list[pick]!.type = fresh[Math.floor(rng() * fresh.length)]!;
+      }
+    }
+    let weavers = 0;
+    for (const s of list) {
+      if (s.type === 'tisseur') {
+        weavers++;
+        if (weavers > 1) s.type = 'filth';
+      }
+    }
+  }
   // Élites : un ennemi renforcé par salle, deux dans l'Abîme.
   if (list.length >= 4) {
     const order = list.map((_, i) => i);
@@ -503,7 +543,11 @@ export class Level {
   private fx: Fx;
   private hooks: LevelHooks;
   private mats: Map<string, THREE.MeshLambertMaterial> = new Map();
+  private stdMats: Map<string, THREE.MeshStandardMaterial> = new Map();
   private decoMats: Map<string, THREE.Material> = new Map();
+  private solidMeshes: { mesh: THREE.Mesh; kind: SurfaceKind; cast: boolean }[] = [];
+  private heavyDeco: THREE.Object3D[] = [];
+  private quality: QualityLevel = 'medium';
   private signTextures: THREE.CanvasTexture[] = [];
   private gate: THREE.Mesh | null = null;
   private gateBox: Box | null = null;
@@ -541,9 +585,13 @@ export class Level {
     this.build();
   }
 
-  private mat(kind: SurfaceKind): THREE.MeshLambertMaterial {
-    const existing = this.mats.get(kind);
-    if (existing) return existing;
+  // Recette de base d'une surface : texture procédurale, teinte et émission.
+  private surfaceBase(kind: SurfaceKind): {
+    map: THREE.CanvasTexture;
+    color: number;
+    emissive: number;
+    emissiveIntensity: number;
+  } {
     const maps: Record<SurfaceKind, THREE.CanvasTexture> = {
       rust: this.tex.rust,
       concrete: this.tex.concrete,
@@ -554,6 +602,8 @@ export class Level {
       ember: this.tex.ember,
       tile: this.tex.tile,
       abyss: this.tex.abyss,
+      brass: this.tex.brass,
+      marble: this.tex.marble,
     };
     const colors: Record<SurfaceKind, number> = {
       rust: 0xffe9dc,
@@ -565,6 +615,8 @@ export class Level {
       ember: 0xffffff,
       tile: 0xf0f8ff,
       abyss: 0xf2eaff,
+      brass: 0xfff0d0,
+      marble: 0xffffff,
     };
     const emissives: Record<SurfaceKind, number> = {
       rust: 0x0f0c0a,
@@ -576,12 +628,27 @@ export class Level {
       ember: 0x3a0d03,
       tile: 0x07111b,
       abyss: 0x0a0616,
+      brass: 0x100c06,
+      marble: 0x0a0908,
     };
-    const m = new THREE.MeshLambertMaterial({
+    return {
       map: maps[kind],
       color: colors[kind],
       emissive: emissives[kind],
       emissiveIntensity: kind === 'ember' ? 1.15 : 1,
+    };
+  }
+
+  // Matériau allégé (qualité « bas ») : Lambert sans reflets.
+  private mat(kind: SurfaceKind): THREE.MeshLambertMaterial {
+    const existing = this.mats.get(kind);
+    if (existing) return existing;
+    const base = this.surfaceBase(kind);
+    const m = new THREE.MeshLambertMaterial({
+      map: base.map,
+      color: base.color,
+      emissive: base.emissive,
+      emissiveIntensity: base.emissiveIntensity,
       flatShading: true,
       transparent: kind === 'grate',
       alphaTest: kind === 'grate' ? 0.35 : 0,
@@ -591,14 +658,90 @@ export class Level {
     return m;
   }
 
+  // Matériau PBR (qualités moyenne / haute) : reflets d'environnement, métaux, rugosité, relief.
+  private surfaceMat(kind: SurfaceKind): THREE.Material {
+    if (this.quality === 'low') return this.mat(kind);
+    const existing = this.stdMats.get(kind);
+    if (existing) return existing;
+    const base = this.surfaceBase(kind);
+    const p = SURFACE_PBR[kind];
+    const m = new THREE.MeshStandardMaterial({
+      map: base.map,
+      bumpMap: base.map,
+      bumpScale: p.bump,
+      color: base.color,
+      emissive: base.emissive,
+      emissiveIntensity: base.emissiveIntensity,
+      roughness: p.rough,
+      metalness: p.metal,
+      envMapIntensity: this.quality === 'high' ? p.env : p.env * 0.65,
+      flatShading: true,
+      transparent: kind === 'grate',
+      alphaTest: kind === 'grate' ? 0.35 : 0,
+      side: THREE.DoubleSide,
+    });
+    this.stdMats.set(kind, m);
+    return m;
+  }
+
+  /** Applique la qualité graphique : PBR + ombres portées en « haut », décor dense masqué en « bas ». */
+  setQuality(q: QualityLevel): void {
+    if (this.quality === q) return;
+    this.quality = q;
+    const hi = q === 'high';
+    const std = q !== 'low';
+    for (const s of this.solidMeshes) {
+      s.mesh.material = this.surfaceMat(s.kind);
+      s.mesh.castShadow = hi && s.cast;
+      s.mesh.receiveShadow = hi;
+    }
+    for (const m of this.stdMats.values()) m.envMapIntensity = hi ? 1 : 0.6;
+    // Les décors unis suivent la qualité (Standard avec reflets, ou Lambert allégé).
+    this.group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        const mat = obj.material as THREE.Material;
+        const data = mat.userData as { deco?: boolean; decoColor?: number; decoBasic?: boolean };
+        if (data && data.deco) {
+          obj.material = this.decoMat(data.decoColor ?? 0xffffff, data.decoBasic === true);
+        }
+      }
+    });
+    for (const o of this.heavyDeco) {
+      o.visible = std;
+      if (!std) continue;
+      o.traverse((c) => {
+        if (c instanceof THREE.Mesh) {
+          c.castShadow = hi && c.userData.noShadow !== true;
+          c.receiveShadow = hi;
+        }
+      });
+    }
+  }
+
+  getQuality(): QualityLevel {
+    return this.quality;
+  }
+
   // Matériau uni mis en cache pour les objets décoratifs (évite des dizaines de matériaux).
   private decoMat(color: number, basic = false): THREE.Material {
-    const key = `${basic ? 'b' : 'l'}:${color}`;
+    const std = this.quality !== 'low';
+    const key = `${basic ? 'b' : std ? 's' : 'l'}:${color}`;
     const cached = this.decoMats.get(key);
     if (cached) return cached;
-    const mat = basic
-      ? new THREE.MeshBasicMaterial({ color })
-      : new THREE.MeshLambertMaterial({ color, emissive: 0x0b0d10, flatShading: true });
+    let mat: THREE.Material;
+    if (basic) mat = new THREE.MeshBasicMaterial({ color });
+    else if (std)
+      mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.52,
+        metalness: 0.42,
+        envMapIntensity: this.quality === 'high' ? 0.85 : 0.5,
+        flatShading: true,
+      });
+    else mat = new THREE.MeshLambertMaterial({ color, emissive: 0x0b0d10, flatShading: true });
+    mat.userData.deco = true;
+    mat.userData.decoColor = color;
+    mat.userData.decoBasic = basic;
     this.decoMats.set(key, mat);
     return mat;
   }
@@ -645,10 +788,14 @@ export class Level {
       }
     }
     uv.needsUpdate = true;
-    const mesh = new THREE.Mesh(geo, this.mat(kind));
+    const mesh = new THREE.Mesh(geo, this.surfaceMat(kind));
     mesh.position.set(cx, baseY + sy / 2, cz);
-    mesh.receiveShadow = false;
-    mesh.castShadow = false;
+    const hi = this.quality === 'high';
+    // Les grandes dalles (sols, plafonds) reçoivent les ombres mais n'en projettent pas.
+    const slab = sy <= 0.62 && (sx > 5 || sz > 5);
+    mesh.receiveShadow = hi;
+    mesh.castShadow = hi && !slab;
+    if (sy > 0.05) this.solidMeshes.push({ mesh, kind, cast: !slab });
     this.group.add(mesh);
     let box: Box | null = null;
     if (collide) {
@@ -687,7 +834,7 @@ export class Level {
 
   private decoPipe(x: number, y: number, z: number, length: number, radius: number, axis: 'x' | 'y' | 'z'): void {
     const geo = new THREE.CylinderGeometry(radius, radius, length, 6);
-    const mesh = new THREE.Mesh(geo, this.mat('steel'));
+    const mesh = new THREE.Mesh(geo, this.surfaceMat('steel'));
     if (axis === 'x') mesh.rotation.z = Math.PI / 2;
     if (axis === 'z') mesh.rotation.x = Math.PI / 2;
     mesh.position.set(x, y, z);
@@ -887,6 +1034,7 @@ export class Level {
     });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
     mesh.position.set(x, y, z);
+    mesh.userData.noShadow = true;
     this.group.add(mesh);
     return mesh;
   }
@@ -920,6 +1068,278 @@ export class Level {
     // Goussets d'extrémité.
     this.solid(x - width / 2 + 0.5, y - 0.45, z, 0.5, 0.5, 0.62, kind, false);
     this.solid(x + width / 2 - 0.5, y - 0.45, z, 0.5, 0.5, 0.62, kind, false);
+  }
+
+  // ------------------------------------------------- HABILLAGE DES SALLES (v1.16)
+  private trackHeavy<T extends THREE.Object3D>(o: T): T {
+    if (this.quality === 'low') o.visible = false;
+    else if (this.quality === 'high') {
+      o.traverse((c) => {
+        if (c instanceof THREE.Mesh) {
+          if (c.userData.noShadow !== true) c.castShadow = true;
+          c.receiveShadow = true;
+        }
+      });
+    }
+    this.heavyDeco.push(o);
+    return o;
+  }
+
+  // Colonne engagée contre un mur (base, fût octogonal, chapiteau, anneau néon).
+  private engagedPillar(x: number, z: number, h: number, kind: SurfaceKind, accent: number): void {
+    const g = new THREE.Group();
+    const mat = this.surfaceMat(kind);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.72, 0.36, 8), mat);
+    base.position.y = 0.18;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, h - 0.86, 8), mat);
+    shaft.position.y = 0.36 + (h - 0.86) / 2;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.4, 0.5, 8), mat);
+    cap.position.y = h - 0.25;
+    g.add(base, shaft, cap);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.16, 8), mat);
+    collar.position.y = h - 1.05;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 8, 1, true), this.decoMat(accent, true));
+    ring.position.y = h - 1.05;
+    ring.userData.noShadow = true;
+    g.add(collar, ring);
+    g.position.set(x, 0, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+  }
+
+  // Arche bombée sous le plafond (tube métallique + liseré néon) : traverse toute la salle.
+  private ceilingArch(cx: number, w: number, z: number, h: number, kind: SurfaceKind, accent: number, sag = 1.7): void {
+    const g = new THREE.Group();
+    const yTop = h - 0.62;
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(cx - w + 0.4, yTop, z),
+      new THREE.Vector3(cx, yTop - sag, z),
+      new THREE.Vector3(cx + w - 0.4, yTop, z),
+    );
+    const rib = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.17, 4, false), this.surfaceMat(kind));
+    g.add(rib);
+    const neonCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(cx - w + 2.2, yTop - 0.02, z + 0.2),
+      new THREE.Vector3(cx, yTop - sag - 0.02, z + 0.2),
+      new THREE.Vector3(cx + w - 2.2, yTop - 0.02, z + 0.2),
+    );
+    const neon = new THREE.Mesh(new THREE.TubeGeometry(neonCurve, 14, 0.035, 4, false), this.decoMat(accent, true));
+    neon.userData.noShadow = true;
+    g.add(neon);
+    const boss = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.6), this.surfaceMat(kind));
+    boss.position.set(cx, yTop - sag + 0.05, z);
+    g.add(boss);
+    this.group.add(g);
+    this.trackHeavy(g);
+  }
+
+  // Câble pendant (chaînette) entre deux points.
+  private cable(a: THREE.Vector3, b: THREE.Vector3, sag: number, radius = 0.045, color = 0x14171b): void {
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    mid.y -= sag;
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, radius, 4, false), this.decoMat(color));
+    this.group.add(mesh);
+    this.trackHeavy(mesh);
+  }
+
+  // Tas de débris (tôles tordues, éclats de béton) contre un mur.
+  private debrisPile(x: number, z: number, size: number, rng: () => number, kind: SurfaceKind = 'rust', accent?: number): void {
+    const g = new THREE.Group();
+    const n = 5 + Math.floor(rng() * 4);
+    for (let i = 0; i < n; i++) {
+      const sw = 0.16 + rng() * 0.5 * size;
+      const sh = 0.06 + rng() * 0.14;
+      const sd = 0.16 + rng() * 0.5 * size;
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(sw, sh, sd),
+        i % 3 === 0 ? this.decoMat(0x1c1a1a) : this.surfaceMat(kind),
+      );
+      const a = rng() * Math.PI * 2;
+      const r = rng() * 0.9 * size;
+      m.position.set(Math.cos(a) * r, sh / 2 + rng() * 0.12, Math.sin(a) * r);
+      m.rotation.set((rng() - 0.5) * 0.5, rng() * Math.PI, (rng() - 0.5) * 0.5);
+      g.add(m);
+    }
+    if (accent !== undefined) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.5 * size, 0.05, 0.07), this.decoMat(accent, true));
+      bar.position.set(0.1, 0.16, 0.12);
+      bar.rotation.y = rng() * 2;
+      bar.userData.noShadow = true;
+      g.add(bar);
+    }
+    g.position.set(x, 0, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+  }
+
+  // Bannière suspendue (étoffe sombre, hampe d'acier, liseré et emblème néon).
+  private banner(x: number, z: number, yTop: number, w: number, h: number, color: number, accent: number, rotY = 0): void {
+    const g = new THREE.Group();
+    const cloth = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, 0.05),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide }),
+    );
+    cloth.position.y = -h / 2 - 0.12;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, w + 0.5, 6), this.surfaceMat('steel'));
+    rod.rotation.z = Math.PI / 2;
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 0.08, 0.07), this.decoMat(accent, true));
+    trim.position.set(0, -h * 0.66, 0.05);
+    trim.userData.noShadow = true;
+    const emblem = new THREE.Mesh(new THREE.BoxGeometry(w * 0.34, w * 0.34, 0.07), this.decoMat(accent, true));
+    emblem.position.set(0, -h * 0.34, 0.05);
+    emblem.userData.noShadow = true;
+    g.add(rod, cloth, trim, emblem);
+    g.position.set(x, yTop, z);
+    g.rotation.y = rotY;
+    this.group.add(g);
+    this.trackHeavy(g);
+  }
+
+  // Faisceau de lumière (oculus) : cône additif du plafond jusqu'au sol.
+  private lightShaft(x: number, z: number, h: number, rTop: number, rBottom: number, color: number): void {
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.055,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h - 0.6, 14, 1, true), mat);
+    mesh.position.set(x, (h - 0.6) / 2, z);
+    mesh.userData.noShadow = true;
+    this.group.add(mesh);
+    this.trackHeavy(mesh);
+  }
+
+  // Plafond à oculus : quatre dalles autour d'une ouverture centrale cerclée d'acier, par
+  // laquelle on voit le dôme céleste du chapitre (le passage reste bloqué par un collider invisible).
+  private oculusCeiling(x0: number, x1: number, z0: number, z1: number, h: number, accent: number, kind: SurfaceKind = 'concrete'): void {
+    const xa = Math.min(x0, x1);
+    const xb = Math.max(x0, x1);
+    const za = Math.min(z0, z1);
+    const zb = Math.max(z0, z1);
+    const cx = (xa + xb) / 2;
+    const cz = (za + zb) / 2;
+    const halfW = (xb - xa) * 0.42;
+    const halfL = Math.min(4.4, (zb - za) * 0.17);
+    const ox0 = cx - halfW;
+    const ox1 = cx + halfW;
+    const oz0 = cz - halfL;
+    const oz1 = cz + halfL;
+    this.solid(cx, h, (za + oz0) / 2, xb - xa, 0.5, oz0 - za, kind);
+    this.solid(cx, h, (oz1 + zb) / 2, xb - xa, 0.5, zb - oz1, kind);
+    this.solid((xa + ox0) / 2, h, cz, ox0 - xa, 0.5, oz1 - oz0, kind);
+    this.solid((ox1 + xb) / 2, h, cz, xb - ox1, 0.5, oz1 - oz0, kind);
+    this.world.addBox(new THREE.Vector3(ox0, h - 0.2, oz0), new THREE.Vector3(ox1, h + 1.6, oz1), 'world');
+    // Cerclage d'acier, liseré néon et barreaudage décoratif au-dessus de l'ouverture.
+    const frame = this.surfaceMat('steel');
+    for (const z of [oz0, oz1]) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 + 1.2, 0.5, 0.55), frame);
+      beam.position.set(cx, h - 0.18, z);
+      this.group.add(beam);
+      this.trackHeavy(beam);
+      this.lightBar(cx, h - 0.46, z, halfW * 2 - 0.4, 0.06, 0.1, accent, 0.85);
+    }
+    for (const x of [ox0, ox1]) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, halfL * 2 + 1.2), frame);
+      beam.position.set(x, h - 0.18, cz);
+      this.group.add(beam);
+      this.trackHeavy(beam);
+    }
+    for (let z = oz0 + 2.2; z < oz1 - 0.5; z += 2.2) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 - 0.4, 0.12, 0.16), frame);
+      bar.position.set(cx, h + 0.28, z);
+      this.group.add(bar);
+      this.trackHeavy(bar);
+    }
+    this.addGlow(cx, h - 0.6, cz, accent, halfW * 1.4, 2.6, 0.16);
+  }
+
+  // Habillage complet d'une grande salle : arches, colonnes engagées, câbles, bannières,
+  // débris, puits de lumière. Déterministe (même salle = même décor) et sans collision.
+  private dressHall(
+    cx: number,
+    w: number,
+    z0: number,
+    z1: number,
+    h: number,
+    ch: number,
+    opts: { arches?: number; pillars?: boolean; cables?: boolean; banners?: boolean; debris?: boolean; shafts?: boolean; avoidZ?: number[]; seed?: number } = {},
+  ): void {
+    const pal = [
+      { main: 0xff6a3a, alt: 0xffb070, metal: 'steel' as SurfaceKind, cloth: 0x4a1a12, floorKind: 'rust' as SurfaceKind },
+      { main: 0x5ac8ff, alt: 0xffc040, metal: 'steel' as SurfaceKind, cloth: 0x122a52, floorKind: 'rust' as SurfaceKind },
+      { main: 0xff7a30, alt: 0xffd040, metal: 'steel' as SurfaceKind, cloth: 0x5a1408, floorKind: 'rust' as SurfaceKind },
+      { main: 0xb46cff, alt: 0x45f0d0, metal: 'steel' as SurfaceKind, cloth: 0x24104a, floorKind: 'abyss' as SurfaceKind },
+      { main: 0xffd870, alt: 0xffe6c8, metal: 'marble' as SurfaceKind, cloth: 0x6a4a1a, floorKind: 'marble' as SurfaceKind },
+    ][clamp(ch, 0, 4)]!;
+    const zA = Math.min(z0, z1);
+    const zB = Math.max(z0, z1);
+    const len = zB - zA;
+    const rng = mulberry32((opts.seed ?? 1) * 2654435761 + 7);
+    const avoid = opts.avoidZ ?? [];
+    const farFromAvoid = (z: number, r: number): boolean => avoid.every((az) => Math.abs(z - az) > r);
+
+    const nArch = opts.arches ?? Math.max(2, Math.min(3, Math.floor(len / 10)));
+    if (h >= 7.5) {
+      for (let i = 0; i < nArch; i++) {
+        const z = zA + ((i + 0.5) / nArch) * len;
+        this.ceilingArch(cx, w - 0.2, z, h, pal.metal, i % 2 === 0 ? pal.main : pal.alt, Math.min(1.9, h * 0.2));
+      }
+    }
+    if (opts.pillars !== false) {
+      const ph = Math.min(h - 0.9, 9.5);
+      for (const side of [-1, 1]) {
+        for (let z = zA + 4.2; z <= zB - 4.2; z += 6.8) {
+          const zz = z + (side > 0 ? 1.9 : 0);
+          if (zz < zA + 2.6 || zz > zB - 2.6) continue;
+          if (!farFromAvoid(zz, 3.4)) continue;
+          this.engagedPillar(cx + side * (w - 0.06), zz, ph, pal.metal, pal.main);
+        }
+      }
+    }
+    if (opts.cables !== false) {
+      for (let i = 0; i < nArch + 1; i++) {
+        const z = zA + ((i + 0.25) / (nArch + 1)) * len;
+        if (!farFromAvoid(z, 1.2)) continue;
+        const y = h - 0.5;
+        const x1 = cx - w + 0.5;
+        const x2 = cx + w - 0.5;
+        this.cable(new THREE.Vector3(x1, y, z), new THREE.Vector3(x2, y, z + (rng() - 0.5) * 2), 0.7 + rng() * 1.1, 0.035 + rng() * 0.02);
+        if (i % 2 === 0) {
+          this.cable(new THREE.Vector3(x1, y - 0.1, z), new THREE.Vector3(x1 + 4 + rng() * 3, y - 1.2, z + (rng() - 0.5) * 4), 0.5, 0.028, 0x26201c);
+          this.cable(new THREE.Vector3(x2, y - 0.1, z + 1.4), new THREE.Vector3(x2 - 4 - rng() * 3, y - 1.1, z + 1.4 + (rng() - 0.5) * 4), 0.5, 0.028, 0x26201c);
+        }
+      }
+    }
+    if (opts.banners !== false && h >= 8) {
+      const bh = Math.min(3.4, h * 0.3);
+      const bw = bh * 0.42;
+      const by = h - 0.95;
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.3 : 0.72) * len;
+        if (!farFromAvoid(z, 2)) continue;
+        this.banner(cx + side * (w - 2.1), z, by, bw, bh, pal.cloth, side > 0 ? pal.alt : pal.main);
+      }
+    }
+    if (opts.debris !== false) {
+      const spots: [number, number][] = [
+        [cx - (w - 1.2), zA + 2.2],
+        [cx + (w - 1.2), zB - 2.6],
+        [cx - (w - 1.4), zA + len * 0.6],
+      ];
+      for (let i = 0; i < spots.length; i++) {
+        const [dx, dz] = spots[i]!;
+        if (i === 2 && !farFromAvoid(dz, 2.6)) continue;
+        this.debrisPile(dx, dz, 0.7 + rng() * 0.6, rng, pal.floorKind, i === 0 ? pal.main : undefined);
+      }
+    }
+    if (opts.shafts !== false && h >= 10) {
+      const z = zA + len * 0.5;
+      this.lightShaft(cx, z, h, 1.1, 3.6, pal.alt);
+      this.addGlow(cx, h - 0.2, z, pal.alt, 7.5, 2.2, 0.2);
+    }
   }
 
   // Enseigne peinte au canvas (texte net, original, français).
@@ -1066,6 +1486,7 @@ export class Level {
     this.lightBar(10.9, 0.036, -12, 0.07, 0.02, 21.5, 0xd0281e, 0.4);
     this.wallSign('BROYAGE — 01', -11.53, 5.3, -12, 0xffb070, 5.2, Math.PI / 2, 'ZONE INDUSTRIELLE');
     this.wallSign('DANGER', 11.53, 4.6, -16, 0xff4a32, 3.0, -Math.PI / 2, 'LAMES ACTIVES');
+    this.dressHall(0, 11.5, -24, 0, 9, 0, { arches: 2, pillars: false, seed: 101, avoidZ: [-10] });
     // Broyeur décoratif (cylindre à dents).
     const grinder = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 4, 8), this.mat('steel'));
     grinder.rotation.z = Math.PI / 2;
@@ -1111,6 +1532,7 @@ export class Level {
     // --------------------------------------------------------------- SALLE 2
     this.floor(-13, 13, -58, -32, 0);
     this.ceiling(-13, 13, -58, -32, 22);
+    this.dressHall(0, 12.5, -58, -32, 22, 0, { arches: 3, pillars: false, shafts: false, seed: 102 });
     this.wallX(-13, -58, -45.5, 0, 22);
     this.wallX(-13, -41.5, -32, 0, 22);
     this.wallX(13, -58, -45, 0, 22);
@@ -1210,6 +1632,7 @@ export class Level {
     // ---------------------------------------------------------------- SALLE 3
     this.floor(-16, 16, -94, -66, 0);
     this.ceiling(-16, 16, -94, -66, 12);
+    this.dressHall(0, 15.5, -94, -66, 12, 0, { arches: 2, pillars: false, seed: 103 });
     this.wallX(-16, -94, -66, 0, 12);
     this.wallX(16, -94, -66, 0, 12);
     this.wallZ(-66, -16, -2.5, 0, 12);
@@ -1557,7 +1980,7 @@ export class Level {
 
     // Salle principale.
     this.floor(x - w, x + w, -l, 0, 0, theme.hall);
-    this.ceiling(x - w, x + w, -l, 0, h, 'concrete');
+    this.oculusCeiling(x - w, x + w, -l, 0, h, theme.panel2, 'concrete');
     this.wallX(x - w, -l, 0, 0, h, theme.wall);
     this.wallX(x + w, -l, 0, 0, h, theme.wall);
     this.wallZ(0, x - w, x - 2.5, 0, h, theme.wall);
@@ -1589,6 +2012,8 @@ export class Level {
       ch === 3 ? `NIVEAU ${info.code} // ORDRE CACHÉ` : `NIVEAU ${info.code} // TROIS SCEAUX`,
     );
     this.addGlow(x, h - 4, -l / 2, theme.panel, 9, 6, 0.18);
+    // Habillage v1.16 : arches, colonnes, câbles, bannières, débris et puits de lumière.
+    this.dressHall(x, w, -l, 0, h, ch, { avoidZ: [-l * 0.48, -l * 0.8], seed: info.index + 1 });
 
     // L'Abîme : deux monolithes de basalte à liserés lumineux de chaque côté.
     if (ch === 3) {
@@ -1861,6 +2286,7 @@ export class Level {
     this.light(new THREE.Vector3(x + 8, 4, -20), 0x60a0ff, 20, 14);
     this.decoPipe(x - 11.4, 4, -13, 22, 0.16, 'z');
     this.decoPipe(x + 11.4, 6, -13, 22, 0.12, 'z');
+    this.dressHall(x, 11.5, -26, 0, 10, 1, { arches: 2, pillars: false, seed: 110 });
     // Salle du coffre : tôles bleues, poutres, dallage central et lunaires.
     for (let z = -4; z >= -24; z -= 5) this.roofBeam(x, 9.55, z, 23.6, 'steel');
     this.ribsAtX(x - 11.52, -26, 0, 0, 9.5, 4, 'tile');
@@ -2010,6 +2436,7 @@ export class Level {
     this.light(new THREE.Vector3(x + 10, 6, -22), 0xffc080, 30, 20);
     this.decoPipe(x - 14.4, 5, -15, 26, 0.18, 'z');
     this.decoPipe(x + 14.4, 8, -15, 26, 0.14, 'z');
+    this.dressHall(x, 14.5, -30, 0, 14, 2, { arches: 3, pillars: false, seed: 120 });
     // Charpente et nervures.
     for (let z = -4; z >= -28; z -= 6) this.roofBeam(x, 13.55, z, 29.6, 'steel');
     this.ribsAtX(x - 14.56, -30, 0, 0, 13.5, 4.5, 'steel');
@@ -2204,6 +2631,7 @@ export class Level {
     this.lightBar(x, 0.05, -15.4, 0.04, 0.02, 25, 0x8af0ff, 0.55);
     this.lightBar(x - 7.5, 0.045, -15, 13.5, 0.02, 0.08, TEAL, 0.4);
     this.lightBar(x + 7.5, 0.045, -15, 13.5, 0.02, 0.08, MAGENTA, 0.4);
+    this.dressHall(x, 14.5, -30, 0, 15, 3, { arches: 3, pillars: false, seed: 130 });
     // Grands cercles runiques au sol (autour de la flaque de sang).
     for (const [r0, r1, col, op] of [[6.9, 7.06, VIOLET, 0.55], [8.3, 8.42, TEAL, 0.42], [10.6, 10.74, MAGENTA, 0.36]] as [number, number, number, number][]) {
       const rune = new THREE.Mesh(
@@ -2379,6 +2807,7 @@ export class Level {
     this.light(new THREE.Vector3(x + 10, 6, -22), TEAL, 30, 22);
     this.light(new THREE.Vector3(x, 7, -4), GOLD, 32, 22);
     for (let z = -4; z >= -28; z -= 6) this.roofBeam(x, 14.55, z, 29.6, 'steel');
+    this.dressHall(x, 14.5, -30, 0, 15, 4, { arches: 3, pillars: false, seed: 140 });
     // Vitraux : hautes verrières rose, turquoise et or sur les murs de la nef.
     for (const side of [-1, 1]) {
       const wx = x + side * 14.86;
@@ -2986,8 +3415,13 @@ export class Level {
     });
     for (const tex of this.signTextures) tex.dispose();
     this.signTextures.length = 0;
+    for (const m of this.stdMats.values()) m.dispose();
+    for (const m of this.mats.values()) m.dispose();
     this.decoMats.clear();
     this.mats.clear();
+    this.stdMats.clear();
+    this.solidMeshes.length = 0;
+    this.heavyDeco.length = 0;
     this.destructibles.length = 0;
     this.spinners.length = 0;
     this.collectibles.length = 0;

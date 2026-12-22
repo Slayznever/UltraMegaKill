@@ -1,0 +1,129 @@
+import { useMemo, useState } from 'react';
+import {
+  ENEMY_ROSTER,
+  ENEMY_ROSTER_STATS,
+  NEW_ENEMY_TYPES,
+  ROSTER_SOURCE,
+  rosterChapters,
+  rosterSinceLabel,
+  rosterSurvivalLabel,
+  type EnemyRosterEntry,
+} from '../data/gameRoster';
+import { audio } from '../lib/audio';
+
+type RosterFilter = 'all' | 'classic' | 'new';
+
+const NEW_NAMES = NEW_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+
+/** Bestiaire du module de jeu (v1.16) : les 15 espèces lues dans enemyRoster.ts, avec filtre. */
+export function GameRosterSection() {
+  const [filter, setFilter] = useState<RosterFilter>('all');
+  const list = useMemo(
+    () =>
+      ENEMY_ROSTER.filter((entry) =>
+        filter === 'all' ? true : filter === 'new' ? entry.newcomer === true : entry.newcomer !== true,
+      ),
+    [filter],
+  );
+
+  const pick = (next: RosterFilter): void => {
+    setFilter(next);
+    audio.click();
+  };
+
+  return (
+    <div className="gro" id="sim-roster" role="region" aria-labelledby="gro-title">
+      <div className="glv__head">
+        <p className="kicker">BESTIAIRE DU MODULE // ROSTER GAME-SRC</p>
+        <h3 className="glv__title" id="gro-title">
+          {ENEMY_ROSTER_STATS.total} ESPÈCES DANS LES SALLES.
+          <br />
+          <span className="is-blood">{ENEMY_ROSTER_STATS.newcomers} NOUVELLES EN v1.16.</span>
+        </h3>
+        <p className="glv__lead">
+          Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
+          le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les nouvelles
+          espèces — {NEW_NAMES} — entrent progressivement dans les salles au fil des chapitres et dans les vagues de
+          la Survie.
+        </p>
+      </div>
+
+      <div className="filters filters--small gro__filters" role="group" aria-label="Filtrer les espèces">
+        <button type="button" aria-pressed={filter === 'all'} className={filter === 'all' ? 'is-active' : ''} onClick={() => pick('all')}>
+          TOUTES <span>{ENEMY_ROSTER_STATS.total}</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={filter === 'classic'}
+          className={filter === 'classic' ? 'is-active' : ''}
+          onClick={() => pick('classic')}
+        >
+          HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
+        </button>
+        <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
+          NOUVEAUTÉS v1.16 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+        </button>
+      </div>
+
+      <ul className="gro__grid">
+        {list.map((entry: EnemyRosterEntry) => (
+          <li
+            key={entry.type}
+            className={`gro-card${entry.newcomer ? ' gro-card--new' : ''}`}
+            data-type={entry.type}
+            data-newcomer={entry.newcomer ? 'true' : 'false'}
+            data-hp={entry.hp}
+            data-since={entry.since}
+          >
+            <div className="gro-card__top">
+              <h4>{entry.name}</h4>
+              {entry.newcomer ? <span className="gro-card__badge">NOUVEAU · v1.16</span> : null}
+            </div>
+            <p className="gro-card__role">{entry.role}</p>
+            <p className="gro-card__tag">{entry.tag}</p>
+            <p className="gro-card__line">
+              <b>COMPORTEMENT</b>
+              <span>{entry.behavior}</span>
+            </p>
+            <p className="gro-card__line">
+              <b>CONTRE</b>
+              <span>{entry.counter}</span>
+            </p>
+            <dl className="gro-card__stats">
+              <div>
+                <dt>PV</dt>
+                <dd>{entry.hp}</dd>
+              </div>
+              <div>
+                <dt>VITESSE</dt>
+                <dd>{entry.speed}</dd>
+              </div>
+              <div>
+                <dt>SOIN</dt>
+                <dd>{entry.heal}</dd>
+              </div>
+              <div>
+                <dt>POINTS</dt>
+                <dd>{entry.points}</dd>
+              </div>
+              <div>
+                <dt>APPARITION</dt>
+                <dd>{rosterSinceLabel(entry)}</dd>
+              </div>
+              <div>
+                <dt>SURVIE</dt>
+                <dd>{rosterSurvivalLabel(entry)}</dd>
+              </div>
+            </dl>
+            <p className="gro-card__chapters">
+              <b>CHAPITRES</b>
+              {rosterChapters(entry).map((name) => (
+                <span key={name}>{name}</span>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

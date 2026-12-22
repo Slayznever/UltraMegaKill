@@ -18,7 +18,10 @@ export type TexKind =
   | 'hazard'
   | 'ember'
   | 'tile'
-  | 'abyss';
+  | 'abyss'
+  | 'scorch'
+  | 'marble'
+  | 'brass';
 
 const SIZE = 256;
 
@@ -645,6 +648,150 @@ function drawAbyss(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   speckle(ctx, rnd, 380, ['#0a0714', '#2a1f44', '#6b55a8', '#5cf0dc'], 2);
 }
 
+// Brûlure d'explosion : cœur noir charbonneux, bords irréguliers et braises éteintes (alpha).
+function drawScorch(ctx: CanvasRenderingContext2D, rnd: () => number): void {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  const c = SIZE / 2;
+  // Halo de suie diffuse.
+  const halo = ctx.createRadialGradient(c, c, 10, c, c, SIZE * 0.48);
+  halo.addColorStop(0, 'rgba(10,8,6,0.92)');
+  halo.addColorStop(0.45, 'rgba(16,12,9,0.72)');
+  halo.addColorStop(0.78, 'rgba(24,18,13,0.32)');
+  halo.addColorStop(1, 'rgba(24,18,13,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    const r = SIZE * (0.33 + 0.12 * Math.sin(a * 3 + 0.7) + 0.07 * Math.sin(a * 7 + 1.9) + (rnd() - 0.5) * 0.06);
+    const x = c + Math.cos(a) * r;
+    const y = c + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  // Cœur carbonisé.
+  const core = ctx.createRadialGradient(c, c, 2, c, c, SIZE * 0.2);
+  core.addColorStop(0, 'rgba(0,0,0,0.96)');
+  core.addColorStop(0.7, 'rgba(6,5,4,0.8)');
+  core.addColorStop(1, 'rgba(10,8,6,0)');
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  // Éclats de suie projetés.
+  for (let i = 0; i < 70; i++) {
+    const a = rnd() * Math.PI * 2;
+    const d = SIZE * (0.18 + rnd() * 0.28);
+    const s = 2 + rnd() * 9;
+    ctx.fillStyle = `rgba(12,9,7,${0.3 + rnd() * 0.5})`;
+    ctx.beginPath();
+    ctx.ellipse(c + Math.cos(a) * d, c + Math.sin(a) * d, s, s * (0.4 + rnd() * 0.5), a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Braises éteintes (orange très sombre).
+  for (let i = 0; i < 16; i++) {
+    const a = rnd() * Math.PI * 2;
+    const d = rnd() * SIZE * 0.16;
+    ctx.fillStyle = `rgba(150,58,16,${0.25 + rnd() * 0.3})`;
+    ctx.fillRect(c + Math.cos(a) * d, c + Math.sin(a) * d, 2 + rnd() * 4, 2 + rnd() * 3);
+  }
+}
+
+// Marbre du Panthéon : dalles ivoire à veines grises et dorées, joints discrets.
+function drawMarble(ctx: CanvasRenderingContext2D, rnd: () => number): void {
+  ctx.fillStyle = '#b9b09c';
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  for (let y = 0; y < SIZE; y += 128) {
+    for (let x = 0; x < SIZE; x += 128) {
+      const v = 196 + Math.floor(rnd() * 20);
+      ctx.fillStyle = `rgb(${v},${v - 8},${v - 26})`;
+      ctx.fillRect(x + 3, y + 3, 122, 122);
+      ctx.fillStyle = 'rgba(255,250,236,0.35)';
+      ctx.fillRect(x + 3, y + 3, 122, 2);
+      ctx.fillRect(x + 3, y + 3, 2, 122);
+      ctx.fillStyle = 'rgba(70,62,50,0.34)';
+      ctx.fillRect(x + 3, y + 122, 122, 2);
+      ctx.fillRect(x + 122, y + 3, 2, 122);
+      ctx.fillStyle = '#8f8673';
+      ctx.fillRect(x, y, 128, 2);
+      ctx.fillRect(x, y, 2, 128);
+      // Veines de marbre sinueuses (grises puis dorées).
+      for (let k = 0; k < 3; k++) {
+        const sy = y + 20 + rnd() * 90;
+        const sx = x + 8 + rnd() * 30;
+        ctx.strokeStyle = k === 1 ? 'rgba(176,138,62,0.45)' : 'rgba(92,84,70,0.4)';
+        ctx.lineWidth = k === 1 ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        let px = sx;
+        let py = sy;
+        for (let s = 0; s < 5; s++) {
+          px += 12 + rnd() * 16;
+          py += (rnd() - 0.5) * 22;
+          ctx.quadraticCurveTo(px - 8, py + (rnd() - 0.5) * 10, px, py);
+        }
+        ctx.stroke();
+      }
+      // Filet d'or en médaillon.
+      ctx.strokeStyle = 'rgba(190,150,66,0.42)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 26, y + 26, 76, 76);
+      ctx.fillStyle = 'rgba(190,150,66,0.34)';
+      ctx.fillRect(x + 60, y + 60, 8, 8);
+    }
+  }
+  stains(ctx, rnd, 8);
+  speckle(ctx, rnd, 220, ['#d8d0bc', '#948b76', '#a8965e'], 2);
+}
+
+// Laiton du Coffre : panneaux dorés brossés, moulures et reflets chauds.
+function drawBrass(ctx: CanvasRenderingContext2D, rnd: () => number): void {
+  ctx.fillStyle = '#6e5520';
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      const alt = ((x + y) / 64) % 2 === 0;
+      ctx.fillStyle = alt ? '#a8842e' : '#96742a';
+      ctx.fillRect(x + 2, y + 2, 60, 60);
+      ctx.fillStyle = 'rgba(255,236,170,0.42)';
+      ctx.fillRect(x + 2, y + 2, 60, 3);
+      ctx.fillRect(x + 2, y + 2, 3, 60);
+      ctx.fillStyle = 'rgba(40,26,6,0.55)';
+      ctx.fillRect(x + 2, y + 59, 60, 3);
+      ctx.fillRect(x + 59, y + 2, 3, 60);
+      // Moulure intérieure.
+      ctx.strokeStyle = 'rgba(60,40,10,0.5)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 11, y + 11, 42, 42);
+      ctx.strokeStyle = 'rgba(255,228,150,0.3)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 13, y + 13, 38, 38);
+      // Brossage horizontal.
+      for (let i = 0; i < 26; i++) {
+        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,236,174,0.1)' : 'rgba(50,32,8,0.14)';
+        const ly = y + 6 + Math.floor(rnd() * 52);
+        ctx.fillRect(x + 6 + Math.floor(rnd() * 20), ly, 18 + rnd() * 34, 1);
+      }
+      rivet(ctx, x + 7, y + 7, '#ffe9a8', '#3a2608');
+      rivet(ctx, x + 52, y + 7, '#ffe9a8', '#3a2608');
+      rivet(ctx, x + 7, y + 52, '#e8c878', '#3a2608');
+      rivet(ctx, x + 52, y + 52, '#e8c878', '#3a2608');
+    }
+  }
+  // Patine sombre dans les creux et coulures.
+  for (let i = 0; i < 20; i++) {
+    const x = rnd() * SIZE;
+    const y = rnd() * SIZE;
+    const h = 18 + rnd() * 60;
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, `rgba(44,28,8,${0.3 + rnd() * 0.25})`);
+    g.addColorStop(1, 'rgba(30,20,6,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, 1 + Math.floor(rnd() * 3), h);
+  }
+  stains(ctx, rnd, 10);
+  speckle(ctx, rnd, 200, ['#5c4418', '#c8a244', '#f0d27c'], 2);
+}
+
 export function makeTexture(kind: TexKind, seed = 7): THREE.CanvasTexture {
   const { canvas, ctx } = makeCanvas();
   const rnd = mulberry32(seed + kind.length * 97);
@@ -688,6 +835,15 @@ export function makeTexture(kind: TexKind, seed = 7): THREE.CanvasTexture {
     case 'abyss':
       drawAbyss(ctx, rnd);
       break;
+    case 'scorch':
+      drawScorch(ctx, rnd);
+      break;
+    case 'marble':
+      drawMarble(ctx, rnd);
+      break;
+    case 'brass':
+      drawBrass(ctx, rnd);
+      break;
   }
   const tex = new THREE.CanvasTexture(canvas);
   // Mipmaps + filtrage linéaire : les textures 256×256 restent nettes au loin,
@@ -716,6 +872,9 @@ export interface TextureSet {
   ember: THREE.CanvasTexture;
   tile: THREE.CanvasTexture;
   abyss: THREE.CanvasTexture;
+  scorch: THREE.CanvasTexture;
+  marble: THREE.CanvasTexture;
+  brass: THREE.CanvasTexture;
 }
 
 export function makeTextureSet(): TextureSet {
@@ -733,6 +892,9 @@ export function makeTextureSet(): TextureSet {
     ember: makeTexture('ember', 71),
     tile: makeTexture('tile', 89),
     abyss: makeTexture('abyss', 113),
+    scorch: makeTexture('scorch', 131),
+    marble: makeTexture('marble', 149),
+    brass: makeTexture('brass', 167),
   };
 }
 

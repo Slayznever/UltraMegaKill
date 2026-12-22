@@ -27,6 +27,25 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 24',
+    title: 'Rendu 3D poussé, qualité bas/moyen/haut, 5 nouvelles espèces, 3 nouveaux boss et roster du module',
+    summary:
+      "Le guide fusionne la v1.16.0 et documente le chantier 3D et bestiaire : le module de jeu passe au post-traitement HDR (bloom séparable, tone mapping filmique ACES, aberration chromatique, grain, vignette, FXAA et MSAA en qualité haute), aux matériaux PBR à reflets d'environnement (PMREM régénéré par chapitre), aux ombres portées en qualité haute, aux ambiances par chapitre (lumières, brouillard, dôme céleste visible par les oculus des plafonds, étalonnage) et à un réglage QUALITÉ bas / moyen / haut mémorisé avec détection automatique sur mobile et machines modestes. Les salles gagnent arches bombées, colonnes engagées, câbles, bannières, débris et puits de lumière ; les effets gagnent lumières dynamiques, fumée, brûlures au sol et douilles de laiton. Cinq nouvelles espèces — Guêpe, Martyr, Baliste, Bélier et Tisseur — et trois nouveaux archétypes de boss — Titan (FRAPPE SISMIQUE), Oracle (DÉCRET RADIANT) et Duelliste (DANSE DES LAMES) — sont ajoutés sans toucher aux 50 boss ni à leurs fiches. Le guide gagne le bestiaire du module (15 fiches lues dans enemyRoster.ts avec filtre historiques / nouveautés), le motif d'attaque propre à chaque archétype dans les 50 fiches de boss (BOSS_PATTERNS), les libellés TITAN / ORACLE / DUELLISTE, les statistiques et l'état du module mis à jour, et la recherche couvre le roster, les cinq nouvelles espèces et les nouveaux motifs.",
+    subjects: [
+      'Add the v1.16 roster, boss patterns and journal to the guide',
+      'Publish the v1.16 wave and journal to GitHub Pages',
+      'Fix wave 24 audit findings and complete the journal',
+      'Publish the wave 24 audit fixes and complete journal to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'JEU V1.16',
+    title: 'Rendu 3D HDR/PBR, ombres, ambiance par chapitre, qualité bas/moyen/haut, 5 nouvelles espèces et 3 nouveaux boss',
+    summary:
+      "Le module de jeu passe en v1.16. Rendu : luminaires, brouillard, dôme céleste et étalonnage propres à chaque chapitre, post-traitement HDR (bloom, tone mapping ACES, aberration, grain, vignette, FXAA, MSAA en haut), matériaux PBR (reflets PMREM, métaux, relief procédural), plafonds à oculus, arches, colonnes, câbles, bannières, débris et puits de lumière, ombres portées en qualité haute, lumières dynamiques des explosions et tirs lourds, fumée, brûlures au sol, douilles de laiton, réglage QUALITÉ bas / moyen / haut mémorisé et détecté sur mobile. Monstres : Guêpe (volante en orbite), Martyr (explose après 1,1 s), Baliste (sniper à faisceau), Bélier (charge qui s'étourdit sur les murs) et Tisseur (invoque des Filths derrière un voile), avec modèles voxel, sons et progression du Prélude au Panthéon et en Survie. Boss : Titan (FRAPPE SISMIQUE), Oracle (DÉCRET RADIANT) et Duelliste (DANSE DES LAMES) remplacent le style de combat de six niveaux sans changer les 50 boss, leurs noms, leurs fiches ni leurs phases 2.",
+    subjects: ['Add the v1.16 3D overhaul, five new species and three boss archetypes'],
+  },
+  {
     tag: 'VAGUE 23',
     title: 'MIROIR partagé (mirrorData.ts), DUEL avec démo animée, CHRONOS top 3 et journal v1.15',
     summary:

@@ -34,7 +34,16 @@ export type SfxName =
   | 'goldFanfare'
   | 'bossSpecial'
   | 'rushTier'
-  | 'medal';
+  | 'medal'
+  | 'sniperLock'
+  | 'sniperShot'
+  | 'ramCharge'
+  | 'ramHit'
+  | 'fuseLight'
+  | 'buzz'
+  | 'summon'
+  | 'bossSlam'
+  | 'beam';
 
 export interface SfxOptions {
   volume?: number;
@@ -336,6 +345,58 @@ export class AudioEngine {
         this.tone(523.25 * pitch, 659.25 * pitch, 0.1, 'triangle', 0.16 * vol, pan);
         this.tone(659.25 * pitch, 783.99 * pitch, 0.12, 'triangle', 0.18 * vol, pan);
         this.tone(783.99 * pitch, 1318.5 * pitch, 0.42, 'sine', 0.2 * vol, pan);
+        break;
+      // ----------------------------------------------- nouvelles espèces (v1.16)
+      case 'sniperLock':
+        // Baliste : verrouillage qui monte (deux pings aigus puis tenue).
+        this.tone(1250 * pitch, 2400 * pitch, 0.45, 'sine', 0.16 * vol, pan, 0.01);
+        this.tone(2500 * pitch, 2500 * pitch, 0.12, 'square', 0.05 * vol, pan, 0.002);
+        break;
+      case 'sniperShot':
+        // Baliste : claquement sec + décharge électrique.
+        this.noiseBurst(0.16, 6200 * pitch, 0.6 * vol, 'highpass', 1.2, pan, 1800);
+        this.tone(2400 * pitch, 180, 0.26, 'sawtooth', 0.22 * vol, pan);
+        this.tone(140, 40, 0.3, 'sine', 0.45 * vol, pan);
+        break;
+      case 'ramCharge':
+        // Bélier : raclement grave qui enfle.
+        this.tone(64 * pitch, 150 * pitch, 0.6, 'sawtooth', 0.26 * vol, pan, 0.03);
+        this.noiseBurst(0.55, 380, 0.32 * vol, 'bandpass', 1.4, pan, 900);
+        break;
+      case 'ramHit':
+        // Bélier : impact lourd de masse sur la pierre.
+        this.tone(58 * pitch, 24 * pitch, 0.5, 'sine', 0.95 * vol, pan);
+        this.noiseBurst(0.36, 640, 0.55 * vol, 'lowpass', 0.9, pan, 90);
+        this.tone(320 * pitch, 90 * pitch, 0.2, 'square', 0.12 * vol, pan);
+        break;
+      case 'fuseLight':
+        // Martyr : la mèche prend (grésillement montant).
+        this.noiseBurst(0.42, 3200, 0.28 * vol, 'highpass', 2, pan, 5200);
+        this.tone(520 * pitch, 1500 * pitch, 0.36, 'triangle', 0.1 * vol, pan);
+        break;
+      case 'buzz':
+        // Guêpe : bourdonnement d'ailes métalliques.
+        this.tone(210 * pitch, 260 * pitch, 0.16, 'sawtooth', 0.08 * vol, pan, 0.02);
+        this.tone(420 * pitch, 500 * pitch, 0.14, 'square', 0.035 * vol, pan, 0.02);
+        this.noiseBurst(0.12, 3600, 0.06 * vol, 'bandpass', 3, pan, 4200);
+        break;
+      case 'summon':
+        // Tisseur : accord étrange et soie qui se tend.
+        this.tone(392 * pitch, 415 * pitch, 0.6, 'triangle', 0.14 * vol, pan, 0.04);
+        this.tone(587 * pitch, 622 * pitch, 0.6, 'sine', 0.12 * vol, pan, 0.04);
+        this.tone(196 * pitch, 98 * pitch, 0.7, 'sawtooth', 0.1 * vol, pan, 0.05);
+        this.noiseBurst(0.5, 2600, 0.1 * vol, 'bandpass', 4, pan, 900);
+        break;
+      case 'bossSlam':
+        // Titan : impact sismique, plus long et plus bas que le slam ordinaire.
+        this.tone(48 * pitch, 18 * pitch, 0.9, 'sine', 1.1 * vol, 0);
+        this.noiseBurst(0.75, 520, 0.7 * vol, 'lowpass', 0.8, 0, 60);
+        this.noiseBurst(0.3, 2200, 0.22 * vol, 'bandpass', 2, 0, 400);
+        break;
+      case 'beam':
+        // Oracle : rayon balayé (scie qui tourne et descend).
+        this.tone(1500 * pitch, 420 * pitch, 0.32, 'sawtooth', 0.16 * vol, pan, 0.01);
+        this.noiseBurst(0.28, 4200, 0.2 * vol, 'bandpass', 3, pan, 1200);
         break;
     }
     void this.lastListenerTime;

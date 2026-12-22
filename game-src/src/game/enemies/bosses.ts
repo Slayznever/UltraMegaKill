@@ -10,7 +10,7 @@ import { BOSS_DEFS, type BossKind } from '../bossData';
 
 export type { BossKind } from '../bossRoster';
 export type { BossDef, BossSpecial, BossSpriteKey } from '../bossData';
-export { BOSS_DEFS, BOSS_SPECIALS, bossForLevel } from '../bossData';
+export { BOSS_DEFS, BOSS_SPECIALS, BOSS_PATTERNS, bossForLevel, bossPattern } from '../bossData';
 
 // ------------------------------------------------------ modèles voxel des boss
 
@@ -878,6 +878,9 @@ const BLUEPRINTS: Record<Exclude<BossKind, 'boss'>, () => BossBlueprint> = {
   crucible: crucibleBlueprint,
   wyrm: wyrmBlueprint,
   secret: secretBlueprint,
+  titan: titanBlueprint,
+  oracle: oracleBlueprint,
+  duelliste: duellisteBlueprint,
 };
 
 // Aplatit un blueprint en liste de boîtes (pose de repos) pour le sprite.
@@ -889,6 +892,9 @@ export function bossSpriteYaw(kind: BossKind): number {
     case 'crucible':
     case 'wyrm':
     case 'secret':
+    case 'titan':
+    case 'oracle':
+    case 'duelliste':
       return -0.5;
     default:
       return 0.52;
@@ -936,6 +942,411 @@ export function bossSpriteParts(kind: BossKind): Vox[] {
     out.push(...shift(t.parts, prev[0], prev[1], prev[2]));
   }
   return out;
+}
+
+// ------------------------------------------------------------ TITAN (LE TITAN)
+// Colosse de pierre et de fer : jambes-piliers, torse de blocs fissuré de lave, épaulières
+// massives, tête enfoncée dans les épaules et mailloche sismique au poing droit.
+function titanBlueprint(): BossBlueprint {
+  const stone = 0x6a655c;
+  const stoneHi = 0x948d80;
+  const stoneDk = 0x39352f;
+  const iron = 0x3e434c;
+  const ironHi = 0x6a727e;
+  const gold = 0xb08840;
+  const glow = 0xffb050;
+  const magma = 0xff6a20;
+  const hot = 0xffe090;
+
+  const body: Vox[] = [
+    // Jambes-piliers et pieds blocs.
+    ...dupX([
+      b(0.56, 0.16, 0.08, 0.66, 0.32, 1.0, stoneDk),
+      b(0.56, 0.34, 0.34, 0.58, 0.12, 0.5, iron),
+      b(0.56, 0.8, 0, 0.48, 0.94, 0.58, stone),
+      b(0.56, 1.22, 0.22, 0.58, 0.32, 0.34, stoneHi),
+      b(0.56, 0.82, 0.3, 0.1, 0.56, 0.05, magma, true),
+      b(0.56, 0.82, -0.3, 0.12, 0.3, 0.05, glow, true),
+      b(0.56, 1.62, 0, 0.54, 0.64, 0.62, stoneDk),
+      b(0.62, 1.5, 0.28, 0.26, 0.3, 0.1, iron),
+    ]),
+    // Bassin, ceinture et pagne de pierre.
+    b(0, 2.04, 0, 1.56, 0.5, 0.94, stoneDk),
+    b(0, 2.1, 0, 1.76, 0.22, 1.04, iron),
+    b(0, 2.1, 0.5, 0.34, 0.34, 0.1, gold),
+    b(0, 2.1, 0.55, 0.18, 0.18, 0.06, glow, true),
+    b(0, 1.62, 0.44, 0.5, 0.68, 0.14, stoneDk),
+    b(0, 1.36, 0.46, 0.24, 0.16, 0.08, gold),
+    // Torse de blocs et plastron.
+    b(0, 2.86, 0, 2.0, 1.22, 1.24, stone),
+    b(0, 2.9, 0.62, 1.5, 0.86, 0.22, stoneHi),
+    b(0, 2.94, 0.74, 0.46, 0.46, 0.12, magma, true),
+    b(0, 2.96, 0.78, 0.22, 0.22, 0.1, hot, true),
+    ...dupX([
+      b(0.56, 2.86, 0.74, 0.14, 0.7, 0.08, stoneDk),
+      b(0.88, 3.14, 0.7, 0.08, 0.3, 0.06, glow, true),
+      b(0.88, 2.6, 0.7, 0.08, 0.2, 0.06, glow, true),
+    ]),
+    // Épaulières cyclopéennes à pointes.
+    ...dupX([
+      b(1.36, 3.44, 0, 0.92, 0.7, 1.08, stoneHi),
+      b(1.42, 3.82, 0, 0.62, 0.14, 0.86, ironHi),
+      b(1.5, 4.16, -0.04, 0.26, 0.56, 0.28, stoneDk),
+      b(1.5, 4.44, -0.04, 0.16, 0.14, 0.18, gold),
+      b(1.2, 3.44, 0.56, 0.34, 0.3, 0.06, gold),
+      b(0.96, 3.24, -0.66, 0.3, 0.5, 0.16, iron),
+    ]),
+    // Dos bossué, cheminée et évents.
+    b(0, 3.1, -0.7, 1.5, 0.94, 0.42, stoneDk),
+    b(0, 3.74, -0.74, 0.8, 0.34, 0.32, iron),
+    ...dupX([
+      b(0.5, 3.56, -0.92, 0.24, 0.24, 0.08, ironHi),
+      b(0.5, 3.56, -0.97, 0.14, 0.14, 0.05, magma, true),
+    ]),
+    b(0, 3.3, -0.94, 0.44, 0.5, 0.08, stone),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 3.56, 0.14],
+    parts: [
+      b(0, 0.02, 0, 0.68, 0.24, 0.66, stoneDk),
+      b(0, 0.32, 0, 0.64, 0.5, 0.62, stone),
+      b(0, 0.58, 0, 0.84, 0.18, 0.72, stoneHi),
+      b(0, 0.3, 0.32, 0.5, 0.14, 0.06, stoneDk),
+      b(-0.16, 0.32, 0.36, 0.13, 0.08, 0.04, glow, true),
+      b(0.16, 0.32, 0.36, 0.13, 0.08, 0.04, glow, true),
+      b(0, 0.1, 0.3, 0.42, 0.14, 0.14, stoneDk),
+      b(-0.1, 0.06, 0.38, 0.07, 0.1, 0.04, hot, true),
+      b(0.1, 0.06, 0.38, 0.07, 0.1, 0.04, hot, true),
+      // Couronne de pierre à trois pointes.
+      b(0, 0.9, -0.02, 0.18, 0.36, 0.3, stoneHi),
+      b(0, 1.06, -0.02, 0.1, 0.14, 0.16, gold),
+      ...dupX([
+        b(0.26, 0.82, -0.02, 0.12, 0.24, 0.24, stone),
+        b(0.3, 0.96, -0.02, 0.08, 0.1, 0.12, gold),
+      ]),
+    ],
+  };
+
+  // Bras gauche : poing de fer massif.
+  const armLParts: Vox[] = [
+    b(-0.14, -0.34, 0, 0.6, 0.76, 0.7, stoneDk),
+    b(-0.2, -0.96, 0.08, 0.52, 0.66, 0.58, stone),
+    b(-0.2, -1.3, 0.1, 0.58, 0.14, 0.62, gold),
+    b(-0.22, -1.58, 0.16, 0.64, 0.44, 0.66, iron),
+    b(-0.22, -1.82, 0.3, 0.56, 0.14, 0.3, ironHi),
+    b(-0.22, -1.4, 0.44, 0.3, 0.3, 0.08, magma, true),
+  ];
+  // Bras droit : tient la mailloche sismique.
+  const armRParts: Vox[] = [
+    b(0.14, -0.34, 0, 0.6, 0.76, 0.7, stoneDk),
+    b(0.2, -0.94, 0.1, 0.52, 0.66, 0.58, stone),
+    b(0.2, -1.26, 0.12, 0.58, 0.14, 0.62, gold),
+    b(0.22, -1.52, 0.2, 0.6, 0.42, 0.62, iron),
+  ];
+  const weapon: VoxPart = {
+    pivot: [0.22, -1.58, 0.22],
+    parts: [
+      b(0, -0.5, 0.06, 0.18, 1.7, 0.18, ironHi),
+      b(0, 0.28, 0.06, 0.24, 0.14, 0.24, gold),
+      b(0, -0.06, 0.06, 0.24, 0.1, 0.24, iron),
+      // Tête de la mailloche : bloc de pierre cerclé de fer.
+      b(0, -1.46, 0.08, 0.98, 0.72, 0.78, stoneHi),
+      b(0, -1.46, 0.08, 1.08, 0.16, 0.88, iron),
+      b(0, -1.46, 0.08, 0.7, 0.86, 0.14, iron),
+      b(-0.3, -1.14, 0.08, 0.16, 0.14, 0.8, gold),
+      b(0.3, -1.14, 0.08, 0.16, 0.14, 0.8, gold),
+      b(0, -1.86, 0.08, 0.56, 0.12, 0.6, magma, true),
+      b(0, -1.46, 0.48, 0.34, 0.34, 0.06, glow, true),
+      b(0, -1.46, -0.32, 0.34, 0.34, 0.06, glow, true),
+    ],
+  };
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-1.36, 3.34, 0.04], parts: armLParts },
+    armR: { pivot: [1.36, 3.34, 0.04], parts: armRParts },
+    weapon,
+  };
+}
+
+// ------------------------------------------------------------ ORACLE (L'ORACLE)
+// Voyante flottante : longue robe d'indigo à ourlet d'or, grand col, masque d'ivoire, tiare
+// de rayons, auréoles en orbite, sceptre à œil et orbe de lumière dans la main gauche.
+function oracleBlueprint(): BossBlueprint {
+  const robe = 0x34487e;
+  const robeDk = 0x1b2548;
+  const robeHi = 0x5c78b8;
+  const gold = 0xe2b44a;
+  const goldHi = 0xffe890;
+  const ivory = 0xf0e9d8;
+  const ivoryDk = 0xb8ae96;
+  const glow = 0x9ae8ff;
+  const glowHi = 0xe8fcff;
+
+  const body: Vox[] = [
+    // Bas de robe effilé qui flotte au-dessus du sol.
+    b(0, 0.42, 0, 0.88, 0.52, 0.72, robeDk),
+    b(0, 0.82, 0, 0.74, 0.34, 0.62, robe),
+    b(0, 0.14, 0, 0.98, 0.14, 0.82, gold),
+    b(0, 0.06, 0, 0.7, 0.1, 0.58, glow, true),
+    ...dupX([
+      b(0.36, 0.24, 0.1, 0.2, 0.34, 0.22, robeDk),
+      b(0.42, 0.08, 0.1, 0.12, 0.12, 0.14, glow, true),
+    ]),
+    // Écharpe, tabard et œil brodé.
+    b(0, 1.04, 0, 0.82, 0.2, 0.66, gold),
+    b(0, 1.06, 0.34, 0.2, 0.2, 0.06, glow, true),
+    b(0, 0.62, 0.34, 0.36, 0.82, 0.1, robeHi),
+    b(0, 0.3, 0.34, 0.4, 0.1, 0.12, gold),
+    b(0, 0.64, 0.4, 0.16, 0.24, 0.05, gold),
+    b(0, 0.66, 0.43, 0.07, 0.12, 0.03, glowHi, true),
+    // Torse, plastron et grand œil pectoral.
+    b(0, 1.5, 0, 0.96, 0.74, 0.64, robe),
+    b(0, 1.52, 0.3, 0.72, 0.56, 0.12, ivory),
+    b(0, 1.56, 0.38, 0.36, 0.24, 0.07, gold),
+    b(0, 1.56, 0.43, 0.16, 0.16, 0.05, glow, true),
+    b(0, 1.56, 0.47, 0.07, 0.09, 0.03, glowHi, true),
+    ...dupX([b(0.26, 1.3, 0.36, 0.08, 0.3, 0.05, gold)]),
+    // Grand col en éventail et épaulières.
+    b(0, 2.02, -0.3, 0.94, 0.5, 0.18, robeDk),
+    b(0, 2.24, -0.32, 0.6, 0.12, 0.16, gold),
+    ...dupX([
+      b(0.56, 2.06, -0.02, 0.26, 0.56, 0.26, robe),
+      b(0.62, 2.36, -0.04, 0.18, 0.12, 0.2, gold),
+      b(0.74, 1.86, 0.02, 0.44, 0.3, 0.58, robeDk),
+      b(0.74, 2.04, 0.02, 0.5, 0.08, 0.64, gold),
+      b(0.82, 2.18, 0.02, 0.14, 0.2, 0.2, goldHi),
+    ]),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 2.3, 0.06],
+    parts: [
+      b(0, 0.02, 0, 0.32, 0.22, 0.32, robeDk),
+      b(0, 0.44, -0.02, 0.58, 0.64, 0.58, robe),
+      b(0, 0.62, 0.02, 0.66, 0.14, 0.62, robeHi),
+      // Masque d'ivoire, yeux et troisième œil.
+      b(0, 0.44, 0.28, 0.42, 0.5, 0.1, ivory),
+      b(0, 0.7, 0.3, 0.52, 0.1, 0.1, gold),
+      b(-0.1, 0.5, 0.35, 0.1, 0.06, 0.04, glow, true),
+      b(0.1, 0.5, 0.35, 0.1, 0.06, 0.04, glow, true),
+      b(0, 0.22, 0.33, 0.18, 0.06, 0.05, ivoryDk),
+      b(0, 0.86, 0.02, 0.42, 0.16, 0.44, gold),
+      b(0, 0.88, 0.26, 0.12, 0.2, 0.06, goldHi),
+      b(0, 0.92, 0.3, 0.07, 0.12, 0.04, glow, true),
+      // Tiare de rayons.
+      b(0, 1.3, 0.02, 0.11, 0.56, 0.14, gold),
+      b(0, 1.62, 0.02, 0.08, 0.14, 0.1, glow, true),
+      ...dupX([
+        b(0.2, 1.18, 0.02, 0.1, 0.4, 0.12, gold),
+        b(0.23, 1.42, 0.02, 0.07, 0.1, 0.09, glow, true),
+        b(0.38, 1.04, 0.02, 0.09, 0.28, 0.11, gold),
+        b(0.42, 1.22, 0.02, 0.06, 0.08, 0.08, glow, true),
+        b(0.06, 1.1, 0.26, 0.07, 0.26, 0.06, gold),
+      ]),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.12, -0.32, 0.04, 0.4, 0.7, 0.48, robe),
+    b(-0.16, -0.64, 0.08, 0.36, 0.14, 0.44, gold),
+    b(-0.18, -0.86, 0.2, 0.2, 0.28, 0.22, ivory),
+    b(-0.18, -1.14, 0.36, 0.22, 0.22, 0.22, glow, true),
+    b(-0.18, -1.14, 0.48, 0.1, 0.1, 0.06, glowHi, true),
+  ];
+  const armRParts: Vox[] = [
+    b(0.12, -0.32, 0.04, 0.4, 0.7, 0.48, robe),
+    b(0.16, -0.64, 0.08, 0.36, 0.14, 0.44, gold),
+    b(0.18, -0.88, 0.2, 0.2, 0.28, 0.22, ivory),
+  ];
+  // Sceptre à œil : hampe d'argent, anneau d'or et prunelle lumineuse.
+  const weapon: VoxPart = {
+    pivot: [0.2, -0.96, 0.26],
+    parts: [
+      b(0, 0.14, 0.06, 0.09, 2.1, 0.09, 0xc8d8f0),
+      b(0, -0.9, 0.06, 0.13, 0.26, 0.13, glow, true),
+      b(0, 0.08, 0.06, 0.16, 0.12, 0.16, gold),
+      b(0, 1.3, 0.06, 0.42, 0.42, 0.13, gold),
+      b(0, 1.3, 0.08, 0.22, 0.22, 0.14, glow, true),
+      b(0, 1.3, 0.12, 0.09, 0.13, 0.05, glowHi, true),
+      b(0, 1.58, 0.06, 0.1, 0.16, 0.1, goldHi),
+      b(0, 1.02, 0.06, 0.1, 0.16, 0.1, goldHi),
+      b(-0.28, 1.3, 0.06, 0.14, 0.08, 0.1, goldHi),
+      b(0.28, 1.3, 0.06, 0.14, 0.08, 0.1, goldHi),
+    ],
+  };
+
+  // Auréole dorsale (tourne autour de l'axe z) et constellation d'éclats en orbite (axe y).
+  const halo: SpinnerPart = {
+    axis: 'z',
+    speed: 0.9,
+    pivot: [0, 2.86, -0.36],
+    parts: [
+      ...dupX([b(0.66, 0, 0, 0.34, 0.1, 0.09, gold)]),
+      b(0, 0.66, 0, 0.1, 0.34, 0.09, gold),
+      b(0, -0.66, 0, 0.1, 0.34, 0.09, gold),
+      ...dupX([
+        b(0.46, 0.46, 0, 0.12, 0.12, 0.1, glow, true),
+        b(0.46, -0.46, 0, 0.12, 0.12, 0.1, glow, true),
+        b(0.86, 0, 0, 0.12, 0.12, 0.08, glow, true),
+      ]),
+      b(0, 0.86, 0, 0.12, 0.12, 0.08, glow, true),
+    ],
+  };
+  const orbit: SpinnerPart = {
+    axis: 'y',
+    speed: 1.5,
+    pivot: [0, 1.78, 0],
+    parts: [
+      b(1.3, 0, 0, 0.24, 0.16, 0.24, glow, true),
+      ...dupX([b(0.92, 0.1, 0.92, 0.16, 0.12, 0.16, gold)]),
+      b(0.92, 0.1, -0.92, 0.16, 0.12, 0.16, gold),
+      b(-0.92, 0.1, -0.92, 0.16, 0.12, 0.16, gold),
+    ],
+  };
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.72, 1.84, 0.06], parts: armLParts },
+    armR: { pivot: [0.72, 1.84, 0.06], parts: armRParts },
+    weapon,
+    spinners: [halo, orbit],
+  };
+}
+
+// ------------------------------------------------------------ DUELLISTE (LE DUELLISTE)
+// Bretteur masqué : grand chapeau à plumet pourpre, manteau cramoisi à pans flottants,
+// bottes hautes, masque d'ivoire aux yeux roses et rapière sertie d'un éclat.
+function duellisteBlueprint(): BossBlueprint {
+  const coat = 0x6a1c32;
+  const coatDk = 0x3a0c1a;
+  const coatHi = 0xa82c4c;
+  const crimson = 0xc0305a;
+  const ink = 0x1c1a22;
+  const inkHi = 0x3a3846;
+  const gold = 0xe0b048;
+  const goldHi = 0xffe490;
+  const ivory = 0xf0e8d8;
+  const steel = 0xc8d2de;
+  const glow = 0xff6a8a;
+  const glowHi = 0xffd0dc;
+
+  const body: Vox[] = [
+    // Bottes hautes et cuissards.
+    ...dupX([
+      b(0.32, 0.12, 0.1, 0.34, 0.24, 0.68, ink),
+      b(0.32, 0.16, 0.42, 0.3, 0.14, 0.16, gold),
+      b(0.32, 0.58, 0, 0.3, 0.66, 0.36, ink),
+      b(0.32, 0.86, 0, 0.36, 0.12, 0.42, gold),
+      b(0.3, 1.22, 0, 0.32, 0.62, 0.36, coatDk),
+      b(0.3, 1.24, 0.16, 0.22, 0.4, 0.08, coat),
+    ]),
+    // Ceinture, boucle et pan d'écharpe.
+    b(0, 1.56, 0, 0.82, 0.22, 0.54, inkHi),
+    b(0, 1.56, 0.28, 0.22, 0.22, 0.08, gold),
+    b(0, 1.56, 0.33, 0.1, 0.1, 0.04, glow, true),
+    b(0, 1.12, 0.26, 0.34, 0.9, 0.1, coat),
+    ...dupX([b(0.1, 1.0, 0.3, 0.1, 0.7, 0.06, crimson)]),
+    b(0, 0.64, 0.3, 0.36, 0.1, 0.1, gold),
+    // Torse, gilet ivoire et boutons dorés.
+    b(0, 2.02, 0, 0.94, 0.76, 0.56, coat),
+    b(0, 1.9, -0.28, 0.9, 0.9, 0.14, coatDk),
+    b(0, 2.06, 0.26, 0.42, 0.62, 0.1, ivory),
+    b(0, 2.3, 0.32, 0.1, 0.1, 0.05, gold),
+    b(0, 2.1, 0.32, 0.1, 0.1, 0.05, gold),
+    b(0, 1.9, 0.32, 0.1, 0.1, 0.05, gold),
+    // Revers, col montant et épaulières dorées.
+    ...dupX([
+      b(0.26, 2.22, 0.24, 0.14, 0.5, 0.1, coatHi),
+      b(0.24, 2.46, 0.06, 0.2, 0.36, 0.26, coatDk),
+      b(0.2, 2.6, 0.12, 0.12, 0.14, 0.14, gold),
+      b(0.68, 2.32, 0.02, 0.44, 0.26, 0.54, coat),
+      b(0.7, 2.48, 0.02, 0.48, 0.1, 0.58, gold),
+      b(0.74, 2.62, 0.02, 0.16, 0.2, 0.2, glow, true),
+    ]),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 2.44, 0.04],
+    parts: [
+      b(0, 0.02, 0, 0.26, 0.2, 0.26, ink),
+      b(0, 0.34, 0, 0.46, 0.48, 0.46, ink),
+      // Masque d'ivoire, loup noir et yeux roses.
+      b(0, 0.32, 0.22, 0.4, 0.4, 0.1, ivory),
+      b(0, 0.42, 0.26, 0.42, 0.14, 0.08, ink),
+      b(-0.1, 0.42, 0.3, 0.1, 0.07, 0.04, glow, true),
+      b(0.1, 0.42, 0.3, 0.1, 0.07, 0.04, glow, true),
+      b(0, 0.2, 0.28, 0.14, 0.05, 0.04, inkHi),
+      b(0, 0.16, 0.27, 0.24, 0.08, 0.06, ivory),
+      // Grand chapeau : bord large, calotte, bandeau doré.
+      b(0, 0.64, 0, 1.04, 0.1, 0.9, ink),
+      b(0, 0.64, 0.42, 0.76, 0.08, 0.14, inkHi),
+      b(0, 0.86, 0, 0.52, 0.36, 0.48, ink),
+      b(0, 0.74, 0, 0.56, 0.1, 0.52, gold),
+      b(0, 0.8, 0.25, 0.16, 0.14, 0.06, glow, true),
+      // Plumet pourpre qui retombe derrière le chapeau.
+      b(0, 1.08, -0.18, 0.16, 0.2, 0.6, crimson),
+      b(0, 1.06, -0.56, 0.14, 0.2, 0.44, crimson),
+      b(0, 0.92, -0.84, 0.1, 0.16, 0.3, coatHi),
+      b(0, 0.8, -1.0, 0.08, 0.12, 0.14, glow, true),
+      b(0, 1.18, 0.06, 0.12, 0.12, 0.2, goldHi),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.14, -0.3, 0.02, 0.32, 0.58, 0.36, coat),
+    b(-0.16, -0.62, 0.04, 0.3, 0.12, 0.34, gold),
+    b(-0.2, -0.88, 0.14, 0.26, 0.46, 0.3, coatDk),
+    b(-0.2, -1.06, 0.18, 0.32, 0.1, 0.36, ivory),
+    b(-0.22, -1.22, 0.24, 0.26, 0.24, 0.3, ink),
+    b(-0.22, -1.36, 0.34, 0.18, 0.14, 0.14, ivory),
+  ];
+  const armRParts: Vox[] = [
+    b(0.14, -0.3, 0.02, 0.32, 0.58, 0.36, coat),
+    b(0.16, -0.62, 0.04, 0.3, 0.12, 0.34, gold),
+    b(0.2, -0.88, 0.14, 0.26, 0.46, 0.3, coatDk),
+    b(0.2, -1.06, 0.18, 0.32, 0.1, 0.36, ivory),
+    b(0.22, -1.22, 0.24, 0.26, 0.24, 0.3, ink),
+  ];
+  // Rapière : garde en coupe, pommeau lumineux, lame longue et fine sertie de rose.
+  const weapon: VoxPart = {
+    pivot: [0.22, -1.26, 0.26],
+    parts: [
+      b(0, -0.14, 0.02, 0.1, 0.36, 0.1, ink),
+      b(0, -0.36, 0.02, 0.13, 0.13, 0.13, glow, true),
+      b(0, -0.24, 0.04, 0.26, 0.08, 0.26, gold),
+      b(0, 0.02, 0.06, 0.46, 0.16, 0.4, gold),
+      b(0, 0.08, 0.06, 0.3, 0.08, 0.26, goldHi),
+      b(0, -0.12, 0.24, 0.09, 0.4, 0.09, gold),
+      b(0, 0.06, 1.34, 0.08, 0.08, 2.5, steel),
+      b(0, 0.06, 1.3, 0.04, 0.1, 2.44, glow, true),
+      b(0, 0.06, 2.68, 0.06, 0.06, 0.22, glowHi, true),
+      b(0, 0.06, 0.34, 0.14, 0.12, 0.3, gold),
+      b(0, 0.06, 0.66, 0.05, 0.1, 0.2, glowHi, true),
+    ],
+  };
+
+  // Pans du manteau : deux grandes basques qui flottent derrière (ailes du rig).
+  const tail: Vox[] = [
+    b(0.18, -0.5, -0.26, 0.38, 1.06, 0.12, coat),
+    b(0.2, -0.54, -0.2, 0.08, 0.96, 0.08, coatHi),
+    b(0.24, -1.12, -0.4, 0.34, 0.5, 0.1, coatDk),
+    b(0.22, -1.4, -0.5, 0.3, 0.14, 0.1, gold),
+    b(0.28, -0.9, -0.36, 0.1, 0.7, 0.06, crimson),
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.68, 2.28, 0.02], parts: armLParts },
+    armR: { pivot: [0.68, 2.28, 0.02], parts: armRParts },
+    weapon,
+    wingsL: [{ pivot: [-0.26, 1.62, -0.26], parts: mirror(tail) }],
+    wingsR: [{ pivot: [0.26, 1.62, -0.26], parts: tail }],
+  };
 }
 
 // ------------------------------------------------------ rig 3D articulé + animation
@@ -1234,6 +1645,54 @@ export function animateBossRig(rig: BossRig, o: BossRigAnim): void {
       if (rig.armL) {
         rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.9 : o.windup ? -1.05 : o.attack ? 0.5 : 0.06 + Math.sin(t * 1.6 + 1) * 0.05, 10, dt);
         rig.armL.rotation.z = -0.2;
+      }
+      break;
+    }
+    case 'titan': {
+      // Mailloche levée à deux mains au-dessus de la tête en télégraphe, abattue au sol en attaque.
+      const swing = o.entrance ? -1.2 : o.windup ? -2.5 + Math.sin(t * 24) * 0.04 : o.attack ? 0.85 : 0.1 + Math.sin(t * 1.3) * 0.04;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, swing, o.entrance ? 7 : 13, dt);
+        rig.armR.rotation.z = 0.12;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? -0.35 : o.attack ? 0.2 : 0.04, 13, dt);
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.6 : o.windup ? -1.9 : o.attack ? 0.6 : 0.08 + Math.sin(t * 1.4 + 1) * 0.05, 10, dt);
+        rig.armL.rotation.z = -0.14;
+      }
+      break;
+    }
+    case 'oracle': {
+      // Sceptre levé haut en télégraphe (le décret se prépare), bras libres en prière au repos.
+      const staff = o.entrance ? -0.5 : o.windup ? -1.35 + Math.sin(t * 26) * 0.04 : o.attack ? 0.65 : -0.08 + Math.sin(t * 1.7) * 0.05;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, staff, o.entrance ? 8 : 13, dt);
+        rig.armR.rotation.z = 0.16;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? 0.14 : o.attack ? -0.1 : 0.03, 12, dt);
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.9 : o.windup ? -1.1 : o.attack ? 0.45 : -0.22 + Math.sin(t * 1.6 + 1) * 0.06, 10, dt);
+        rig.armL.rotation.z = -0.2 - (o.windup ? 0.2 : 0);
+      }
+      break;
+    }
+    case 'duelliste': {
+      // Salut au repos, rapière tendue en télégraphe puis grand coup droit en attaque.
+      const thrust = o.entrance ? -1.0 : o.windup ? -0.72 + Math.sin(t * 28) * 0.03 : o.attack ? 0.42 : -0.08 + Math.sin(t * 1.8) * 0.05;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, thrust, o.entrance ? 9 : 18, dt);
+        rig.armR.rotation.z = 0.14;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? 0.18 : o.attack ? -0.12 : -0.32, 16, dt);
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.8 : o.windup ? -0.5 : o.attack ? 0.75 : 0.1 + Math.sin(t * 1.7 + 1) * 0.06, 11, dt);
+        rig.armL.rotation.z = -0.26;
       }
       break;
     }

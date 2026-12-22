@@ -1,20 +1,10 @@
-// Modèles voxel des dix ennemis et de la cible d'entraînement (1 unité = 1 mètre, y = 0 au sol, visage vers +z).
+// Modèles voxel des quinze espèces d'ennemis et de la cible d'entraînement (1 unité = 1 mètre, y = 0 au sol, visage vers +z).
 // Chaque modèle sert au rendu 3D en jeu ET au sprite pixel-art 128×192.
 
 import { b, dupX, type Vox } from './voxel';
+import { ENEMY_ROSTER, ENEMY_ROSTER_BY_TYPE, type EnemyType } from '../enemyRoster';
 
-export type EnemyModelType =
-  | 'filth'
-  | 'stray'
-  | 'schism'
-  | 'streetcleaner'
-  | 'malicious'
-  | 'cerberus'
-  | 'soldier'
-  | 'drone'
-  | 'sentry'
-  | 'croise'
-  | 'target';
+export type EnemyModelType = Exclude<EnemyType, 'boss'>;
 
 // --------------------------------------------------------------- FILTH
 // Goules rampantes : peau brûlée, longs bras griffus, mâchoire béante.
@@ -528,6 +518,301 @@ const CROISE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- GUÊPE (v1.16)
+// Machine volante : abdomen rayé jaune et noir, ailes en croix, tête à mandibules,
+// dard d'acier et deux canons à dards sous le thorax.
+const GUEPE: Vox[] = (() => {
+  const shell = 0xd8b048;
+  const shellHi = 0xffe27a;
+  const shellDk = 0x8a6a1e;
+  const dark = 0x23252b;
+  const metal = 0x8a94a0;
+  const metalHi = 0xc8d2dc;
+  const wing = 0x6a7a9a;
+  const eye = 0xff4a2a;
+  const jet = 0xffb040;
+  return [
+    // Thorax et plaque dorsale.
+    b(0, 0.62, 0.04, 0.5, 0.36, 0.56, shell),
+    b(0, 0.72, 0.04, 0.54, 0.1, 0.5, dark),
+    b(0, 0.62, 0.3, 0.36, 0.2, 0.12, shellHi),
+    b(0, 0.52, 0.04, 0.3, 0.12, 0.4, shellDk),
+    // Abdomen rayé et dard.
+    b(0, 0.58, -0.34, 0.42, 0.32, 0.22, shell),
+    b(0, 0.58, -0.48, 0.38, 0.28, 0.12, dark),
+    b(0, 0.58, -0.6, 0.28, 0.2, 0.16, shell),
+    b(0, 0.58, -0.74, 0.12, 0.1, 0.24, metalHi),
+    b(0, 0.58, -0.88, 0.05, 0.05, 0.14, eye, true),
+    // Tête, yeux et mandibules.
+    b(0, 0.66, 0.4, 0.36, 0.3, 0.32, dark),
+    b(0, 0.72, 0.56, 0.26, 0.1, 0.08, metal),
+    b(-0.11, 0.7, 0.53, 0.09, 0.08, 0.04, eye, true),
+    b(0.11, 0.7, 0.53, 0.09, 0.08, 0.04, eye, true),
+    ...dupX([
+      b(0.15, 0.52, 0.58, 0.08, 0.08, 0.26, metal),
+      b(0.1, 0.48, 0.72, 0.06, 0.06, 0.14, metalHi),
+      // Canons à dards sous le thorax.
+      b(0.22, 0.44, 0.3, 0.11, 0.11, 0.44, metal),
+      b(0.22, 0.44, 0.56, 0.07, 0.07, 0.1, eye, true),
+    ]),
+    // Ailes : deux paires en croix, fines et bleutées.
+    ...dupX([
+      b(0.42, 0.84, 0.08, 0.55, 0.04, 0.22, wing),
+      b(0.5, 0.84, 0.1, 0.3, 0.04, 0.18, shellHi),
+      b(0.34, 0.8, -0.22, 0.4, 0.035, 0.16, wing),
+      b(0.22, 0.82, 0.04, 0.14, 0.1, 0.14, metal),
+      // Pattes repliées.
+      b(0.16, 0.36, 0.12, 0.06, 0.22, 0.06, dark),
+      b(0.2, 0.3, 0.24, 0.06, 0.14, 0.08, metal),
+    ]),
+    // Tuyère et lueur.
+    b(0, 0.42, -0.2, 0.2, 0.1, 0.2, metal),
+    b(0, 0.35, -0.2, 0.14, 0.06, 0.14, jet, true),
+  ];
+})();
+
+// --------------------------------------------------------------- MARTYR (v1.16)
+// Bombe sur pattes : moine difforme au ventre gonflé, carcasse cerclée de fer,
+// cœur incandescent, mèche allumée sur la tête.
+const MARTYR: Vox[] = (() => {
+  const cloth = 0x7a5a34;
+  const clothDk = 0x3e2c18;
+  const skin = 0x9a8468;
+  const iron = 0x4a4640;
+  const ironHi = 0x7c766c;
+  const glow = 0xffa030;
+  const hot = 0xfff0a0;
+  const fuse = 0x2a2420;
+  const eye = 0xffe070;
+  return [
+    // Jambes courtes et pieds nus.
+    ...dupX([
+      b(0.22, 0.12, 0.04, 0.26, 0.24, 0.38, skin),
+      b(0.22, 0.38, 0, 0.22, 0.36, 0.24, clothDk),
+      b(0.22, 0.6, 0.06, 0.26, 0.14, 0.3, cloth),
+    ]),
+    // Ventre énorme : cage de fer et cœur qui chauffe.
+    b(0, 0.94, 0.04, 0.92, 0.72, 0.82, cloth),
+    b(0, 0.9, 0.3, 0.78, 0.56, 0.3, skin),
+    b(0, 0.92, 0.46, 0.46, 0.36, 0.14, glow, true),
+    b(0, 0.94, 0.52, 0.22, 0.2, 0.1, hot, true),
+    // Cerclages de fer autour du ventre.
+    b(0, 1.0, 0.04, 0.98, 0.1, 0.88, iron),
+    b(0, 0.78, 0.04, 0.96, 0.08, 0.86, iron),
+    b(-0.48, 0.94, 0.04, 0.08, 0.72, 0.84, ironHi),
+    b(0.48, 0.94, 0.04, 0.08, 0.72, 0.84, ironHi),
+    b(0, 0.98, 0.4, 0.1, 0.64, 0.1, iron),
+    // Épaules voûtées et bras écartés.
+    ...dupX([
+      b(0.56, 1.16, 0.04, 0.26, 0.24, 0.36, cloth),
+      b(0.62, 0.94, 0.1, 0.18, 0.38, 0.2, skin),
+      b(0.66, 0.74, 0.18, 0.17, 0.16, 0.2, clothDk),
+    ]),
+    // Tête encapuchonnée, masque de fer et yeux.
+    b(0, 1.34, 0.06, 0.34, 0.18, 0.3, clothDk),
+    b(0, 1.52, 0.1, 0.44, 0.34, 0.42, cloth),
+    b(0, 1.54, 0.32, 0.32, 0.24, 0.08, iron),
+    b(-0.09, 1.58, 0.37, 0.075, 0.055, 0.03, eye, true),
+    b(0.09, 1.58, 0.37, 0.075, 0.055, 0.03, eye, true),
+    b(0, 1.44, 0.35, 0.14, 0.06, 0.04, fuse),
+    // Mèche : tige et étincelle.
+    b(0, 1.76, 0.08, 0.06, 0.2, 0.06, fuse),
+    b(0, 1.88, 0.12, 0.12, 0.1, 0.12, glow, true),
+    b(0, 1.94, 0.16, 0.06, 0.08, 0.06, hot, true),
+    // Sangles dans le dos.
+    b(0, 1.08, -0.4, 0.6, 0.4, 0.12, ironHi),
+    b(-0.2, 1.0, -0.46, 0.1, 0.6, 0.06, clothDk),
+    b(0.2, 1.0, -0.46, 0.1, 0.6, 0.06, clothDk),
+  ];
+})();
+
+// --------------------------------------------------------------- BALISTE (v1.16)
+// Long fusil vivant : échasses d'acier, cape déchirée, longue lunette à lentille rouge
+// et canon de rail à double âme.
+const BALISTE: Vox[] = (() => {
+  const steel = 0x5a6480;
+  const steelHi = 0x8f9ab8;
+  const steelDk = 0x2c3248;
+  const cloth = 0x3a4058;
+  const clothDk = 0x1e2234;
+  const lens = 0xff3030;
+  const lensHi = 0xffb090;
+  const brass = 0xb08a40;
+  return [
+    // Échasses et pieds.
+    ...dupX([
+      b(0.2, 0.08, 0.02, 0.26, 0.16, 0.42, steelDk),
+      b(0.2, 0.44, -0.02, 0.11, 0.72, 0.11, steel),
+      b(0.2, 0.42, 0.08, 0.16, 0.1, 0.16, brass),
+      b(0.28, 0.6, -0.1, 0.07, 0.4, 0.07, steelHi),
+    ]),
+    // Bassin, jupe de cape et torse mince.
+    b(0, 0.86, 0, 0.46, 0.2, 0.32, clothDk),
+    b(0, 0.7, -0.15, 0.62, 0.44, 0.12, cloth),
+    b(0, 0.52, -0.22, 0.44, 0.36, 0.1, clothDk),
+    b(0, 1.18, 0, 0.52, 0.48, 0.36, cloth),
+    b(0, 1.24, 0.18, 0.4, 0.32, 0.08, steel),
+    b(0, 1.05, 0.2, 0.14, 0.14, 0.05, lens, true),
+    // Épaulières hautes.
+    ...dupX([
+      b(0.36, 1.36, 0.02, 0.24, 0.18, 0.32, steelHi),
+      b(0.4, 1.48, 0.02, 0.12, 0.1, 0.18, brass),
+    ]),
+    // Tête longue et casquée, œil unique.
+    b(0, 1.56, 0.04, 0.3, 0.2, 0.3, steelDk),
+    b(0, 1.74, 0.06, 0.36, 0.26, 0.4, steel),
+    b(0, 1.86, 0.04, 0.26, 0.06, 0.32, steelHi),
+    b(0, 1.74, 0.28, 0.24, 0.1, 0.05, lens, true),
+    b(0, 1.74, 0.31, 0.1, 0.06, 0.03, lensHi, true),
+    b(0, 1.6, 0.24, 0.2, 0.12, 0.12, steelDk),
+    // Bras gauche en appui et bras droit sur la détente.
+    b(-0.4, 1.16, 0.1, 0.16, 0.42, 0.18, cloth),
+    b(-0.42, 0.96, 0.3, 0.16, 0.16, 0.26, steelDk),
+    b(0.4, 1.16, 0.12, 0.16, 0.4, 0.18, cloth),
+    b(0.4, 1.02, 0.3, 0.16, 0.16, 0.2, steelDk),
+    // Long rail : crosse, boîtier, double canon, lunette.
+    b(0.2, 1.28, -0.12, 0.16, 0.22, 0.34, steelDk),
+    b(0.2, 1.36, 0.42, 0.2, 0.2, 0.78, steel),
+    b(0.2, 1.36, 0.82, 0.14, 0.14, 0.5, steelDk),
+    b(0.2, 1.44, 0.9, 0.07, 0.07, 0.56, steelHi),
+    b(0.2, 1.28, 0.9, 0.07, 0.07, 0.56, steelHi),
+    b(0.2, 1.36, 1.12, 0.16, 0.16, 0.08, brass),
+    b(0.2, 1.36, 1.17, 0.09, 0.09, 0.04, lens, true),
+    // Lunette au-dessus du rail.
+    b(0.2, 1.56, 0.42, 0.14, 0.14, 0.62, steelDk),
+    b(0.2, 1.56, 0.74, 0.18, 0.18, 0.08, steel),
+    b(0.2, 1.56, 0.79, 0.12, 0.12, 0.04, lens, true),
+    b(0.2, 1.56, 0.81, 0.05, 0.05, 0.02, lensHi, true),
+    // Cape déchirée dans le dos.
+    b(-0.3, 0.9, -0.24, 0.14, 0.82, 0.06, clothDk),
+    b(0.3, 0.9, -0.24, 0.14, 0.82, 0.06, clothDk),
+    b(0, 1.0, -0.26, 0.5, 0.5, 0.06, cloth),
+  ];
+})();
+
+// --------------------------------------------------------------- BÉLIER (v1.16)
+// Quadrupède cuirassé : tête de bélier à cornes recourbées, plaque frontale, bosses
+// d'épaule, sabots et évents dorsaux.
+const BELIER: Vox[] = (() => {
+  const hide = 0x7a4a34;
+  const hideDk = 0x3e2418;
+  const hideHi = 0xa86a4a;
+  const plate = 0x565c66;
+  const plateHi = 0x8994a0;
+  const plateDk = 0x2a2e34;
+  const horn = 0xd8c8a0;
+  const eye = 0xff6a2a;
+  const vent = 0xffa040;
+  const hoof = 0x1e1a16;
+  return [
+    // Pattes massives et sabots.
+    ...dupX([
+      b(0.62, 0.62, 0.44, 0.34, 0.62, 0.38, hideDk),
+      b(0.62, 0.94, 0.42, 0.38, 0.26, 0.42, hide),
+      b(0.62, 0.14, 0.5, 0.38, 0.26, 0.48, hoof),
+      b(0.56, 0.38, -0.66, 0.32, 0.52, 0.36, hideDk),
+      b(0.56, 0.12, -0.6, 0.34, 0.22, 0.42, hoof),
+      b(0.64, 0.86, 0.44, 0.2, 0.16, 0.1, plateHi),
+    ]),
+    // Dos voûté, ventre et cuirasse dorsale.
+    b(0, 1.14, -0.12, 1.2, 0.74, 1.36, hide),
+    b(0, 1.06, 0.3, 0.9, 0.44, 0.64, hideHi),
+    b(0, 1.5, -0.2, 1.0, 0.22, 1.2, plate),
+    b(0, 1.62, -0.2, 0.8, 0.1, 0.9, plateHi),
+    b(0, 1.56, -0.34, 0.26, 0.3, 0.7, plateDk),
+    // Pointes dorsales et évents.
+    b(0, 1.84, -0.5, 0.12, 0.26, 0.18, horn),
+    b(0, 1.78, -0.86, 0.1, 0.2, 0.16, horn),
+    ...dupX([
+      b(0.46, 1.7, -0.56, 0.16, 0.2, 0.2, plateDk),
+      b(0.46, 1.86, -0.56, 0.1, 0.1, 0.12, vent, true),
+    ]),
+    // Collier d'acier et tête baissée.
+    b(0, 1.26, 0.56, 1.08, 0.3, 0.26, plateDk),
+    b(0, 1.16, 0.78, 0.72, 0.62, 0.5, hideDk),
+    b(0, 1.34, 0.88, 0.8, 0.38, 0.44, plate),
+    b(0, 1.5, 0.86, 0.62, 0.1, 0.34, plateHi),
+    b(0, 1.06, 1.06, 0.58, 0.3, 0.26, hideHi),
+    b(0, 0.98, 1.16, 0.42, 0.16, 0.12, hideDk),
+    // Cornes recourbées en spirale.
+    ...dupX([
+      b(0.48, 1.46, 0.8, 0.2, 0.24, 0.24, horn),
+      b(0.64, 1.38, 0.86, 0.2, 0.2, 0.2, horn),
+      b(0.74, 1.2, 0.92, 0.16, 0.2, 0.16, horn),
+      b(0.7, 1.04, 0.98, 0.12, 0.14, 0.12, 0xe8dcc0),
+    ]),
+    // Yeux ardents et mufle.
+    ...dupX([
+      b(0.24, 1.24, 1.08, 0.12, 0.09, 0.05, eye, true),
+      b(0.16, 0.94, 1.22, 0.07, 0.09, 0.04, horn),
+    ]),
+  ];
+})();
+
+// --------------------------------------------------------------- TISSEUR (v1.16)
+// Grand prêtre fileur : longue robe bleue à fils d'argent, quatre bras fins, masque
+// d'ivoire, anneau de soie flottant derrière la tête et fuseau lumineux.
+const TISSEUR: Vox[] = (() => {
+  const robe = 0x4a5a8a;
+  const robeDk = 0x232c4c;
+  const robeHi = 0x7a8cc4;
+  const silver = 0xc8d8f0;
+  const ivory = 0xf0e8d8;
+  const ivoryDk = 0xb0a48c;
+  const glow = 0x70e0ff;
+  const glowHi = 0xe0fbff;
+  const eye = 0xffe27a;
+  return [
+    // Robe évasée et ourlet à fils d'argent.
+    b(0, 0.28, 0, 0.72, 0.56, 0.52, robeDk),
+    b(0, 0.6, 0, 0.58, 0.34, 0.44, robe),
+    b(0, 0.06, 0.02, 0.8, 0.12, 0.58, robeDk),
+    b(0, 0.12, 0.02, 0.7, 0.06, 0.5, silver),
+    b(0, 0.46, 0.22, 0.4, 0.1, 0.06, silver),
+    b(0, 0.72, 0.2, 0.16, 0.42, 0.05, silver),
+    // Torse et plastron tissé.
+    b(0, 1.02, 0, 0.64, 0.52, 0.44, robe),
+    b(0, 1.06, 0.22, 0.42, 0.36, 0.07, robeHi),
+    b(0, 1.08, 0.27, 0.2, 0.2, 0.04, glow, true),
+    b(0, 1.08, 0.3, 0.09, 0.09, 0.03, glowHi, true),
+    // Grand col et épaules.
+    b(0, 1.32, 0.02, 0.82, 0.16, 0.5, robeDk),
+    b(0, 1.4, 0.02, 0.56, 0.08, 0.38, silver),
+    ...dupX([
+      b(0.5, 1.22, 0.02, 0.26, 0.2, 0.36, robe),
+      b(0.54, 1.34, 0.02, 0.16, 0.08, 0.26, silver),
+    ]),
+    // Quatre bras fins : deux hauts levés (fils), deux bas en avant.
+    ...dupX([
+      b(0.68, 1.22, 0.06, 0.12, 0.4, 0.12, robeHi),
+      b(0.72, 1.46, 0.16, 0.1, 0.2, 0.2, ivoryDk),
+      b(0.72, 1.56, 0.3, 0.07, 0.07, 0.12, glow, true),
+      b(0.56, 0.96, 0.18, 0.12, 0.38, 0.12, robe),
+      b(0.56, 0.8, 0.32, 0.1, 0.14, 0.18, ivoryDk),
+    ]),
+    // Masque d'ivoire long, fentes et yeux.
+    b(0, 1.56, 0.06, 0.4, 0.34, 0.42, robeDk),
+    b(0, 1.6, 0.26, 0.32, 0.38, 0.1, ivory),
+    b(0, 1.72, 0.32, 0.26, 0.08, 0.04, ivoryDk),
+    b(-0.085, 1.68, 0.32, 0.07, 0.09, 0.03, eye, true),
+    b(0.085, 1.68, 0.32, 0.07, 0.09, 0.03, eye, true),
+    b(0, 1.48, 0.31, 0.14, 0.1, 0.05, robeDk),
+    // Coiffe à aigrette d'argent.
+    b(0, 1.86, 0.04, 0.34, 0.14, 0.34, robeDk),
+    b(0, 2.0, 0.02, 0.12, 0.26, 0.12, silver),
+    b(0, 2.14, 0.02, 0.08, 0.1, 0.08, glow, true),
+    // Anneau de soie flottant derrière les épaules (quatre segments).
+    b(-0.58, 1.84, -0.22, 0.3, 0.08, 0.08, glow, true),
+    b(0.58, 1.84, -0.22, 0.3, 0.08, 0.08, glow, true),
+    b(0, 1.78, -0.3, 0.42, 0.08, 0.08, glow, true),
+    b(0, 2.08, -0.22, 0.42, 0.08, 0.08, glow, true),
+    // Fuseau de soie tenu à droite.
+    b(0.72, 0.72, 0.4, 0.07, 1.1, 0.07, silver),
+    b(0.72, 1.3, 0.4, 0.16, 0.16, 0.16, ivory),
+    b(0.72, 0.24, 0.4, 0.11, 0.16, 0.11, glow, true),
+  ];
+})();
+
 // --------------------------------------------------------------- CIBLE
 // Cible d'entraînement : chevalet d'acier et panneau à anneaux rouge et blanc
 // dont le cœur doré marque la zone des tirs parfaits (tête).
@@ -564,20 +849,27 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   drone: DRONE,
   sentry: SENTRY,
   croise: CROISE,
+  guepe: GUEPE,
+  martyr: MARTYR,
+  ballista: BALISTE,
+  belier: BELIER,
+  tisseur: TISSEUR,
   target: TARGET,
 };
 
-// Accroches affichées sur la fiche d'espèce.
+// Accroches affichées sur la fiche d'espèce (lues dans le roster partagé).
+const ROSTER_TAGS = ENEMY_ROSTER.reduce(
+  (acc, entry) => {
+    acc[entry.type] = entry.tag;
+    return acc;
+  },
+  {} as Record<string, string>,
+);
+
 export const ENEMY_TAGS: Record<EnemyModelType, string> = {
-  filth: 'CHAIR EN FUSION — RAPIDE, FAIBLE',
-  stray: 'ÉCORCHÉ ARMÉ — TIRE DE LOIN',
-  schism: 'PRÊTRE À DEUX TÊTES — ORBES',
-  streetcleaner: 'EXTERMINATEUR — SOUFFLE DE FLAMME',
-  malicious: 'VISAGE DE PIERRE — VISE LA FACE',
-  cerberus: 'CHIEN D’ENFER — CHARGE BRUTALE',
-  soldier: 'GARDE DE LA MINE — RAFALES',
-  drone: 'MACHINE VOLANTE — EXPLOSE AU CONTACT',
-  sentry: 'TOURELLE — TIR DE PRÉCISION',
-  croise: 'CROISÉ — BOUCLIER FRONTAL : FRAPPE PAR DERRIÈRE, AU CORPS À CORPS OU À L’EXPLOSIF',
+  ...(ROSTER_TAGS as Record<Exclude<EnemyModelType, 'target'>, string>),
   target: 'CIBLE MOBILE — SALLE D’ENTRAÎNEMENT',
 };
+
+// Ré-export pratique pour les modules qui n'ont besoin que du roster typé.
+export { ENEMY_ROSTER_BY_TYPE };

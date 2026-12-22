@@ -692,6 +692,7 @@ export class Hud {
             ).join('\n            ')}
           </select>
         </div>
+        <p class="menu-note">QUALITÉ — BAS : rendu allégé sans bloom ni ombres (mobile et machines modestes) · MOYEN : matériaux PBR, bloom et lumières dynamiques · HAUT : ombres portées, MSAA et reflets renforcés. Détectée automatiquement sur mobile ; mémorisée sur cet appareil.</p>
         <div class="menu-row">
           <label for="layout">${SETTING_LABELS.layout}</label>
           <select id="layout" data-set="layout">

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Game } from './game/game';
 import { GAME_VERSION } from './game/version';
+import { ENEMY_ROSTER_STATS } from './game/enemyRoster';
 
 type View = 'home' | 'game';
 type Section = 'jeu' | 'lore';
@@ -84,7 +85,7 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
             <b>6</b> FAMILLES D’ARMES
           </li>
           <li>
-            <b>10</b> ENNEMIS · <b>50</b> BOSS
+            <b>{ENEMY_ROSTER_STATS.total}</b> ENNEMIS · <b>50</b> BOSS
           </li>
           <li>
             <b>50</b> NIVEAUX · <b>5</b> CHAPITRES

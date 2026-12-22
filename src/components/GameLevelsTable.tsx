@@ -257,6 +257,8 @@ export function GameLevelsTable() {
                 data-level-index={boss.levelIndex}
                 data-chapter-id={boss.chapterId}
                 data-kind={boss.kind}
+                data-pattern={boss.pattern.id}
+                data-newcomer={boss.newcomer ? 'true' : 'false'}
                 open={openBoss === boss.slug}
                 onToggle={(event) => {
                   const isOpen = event.currentTarget.open;
@@ -300,6 +302,17 @@ export function GameLevelsTable() {
                       </dd>
                     </div>
                   </dl>
+
+                  <div
+                    className="glv-boss-detail__phase glv-boss-detail__pattern"
+                    data-pattern={boss.pattern.id}
+                    data-newcomer={boss.newcomer ? 'true' : 'false'}
+                  >
+                    <h5>MOTIF PROPRE À L’ARCHÉTYPE{boss.newcomer ? ' — NOUVEAU v1.16' : ''}</h5>
+                    <p className="glv-boss-detail__phase-title">{boss.pattern.label}</p>
+                    <p>{boss.pattern.summary}</p>
+                    <p className="glv-boss-detail__quote">PHASE 2 : {boss.pattern.phase2}</p>
+                  </div>
 
                   <div className="glv-boss-detail__attacks">
                     <h5>MOTIFS D’ATTAQUE</h5>
@@ -405,7 +418,7 @@ export function GameLevelsTable() {
                     <span className="glv-boss-sheet__note">
                       Boss du module de jeu, hors canon ULTRAKILL : sa fiche est celle-ci. Données lues dans{' '}
                       <code>bossData.ts</code> (<code>BOSS_DEFS</code>, <code>BOSS_SPECIALS</code>,{' '}
-                      <code>bossForLevel()</code>) et <code>levels.ts</code>.
+                      <code>BOSS_PATTERNS</code>, <code>bossForLevel()</code>) et <code>levels.ts</code>.
                     </span>
                   )}
                 </div>

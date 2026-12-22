@@ -1,0 +1,42 @@
+// Roster du bestiaire du module de jeu : lu dans game-src/src/game/enemyRoster.ts, le
+// module pur partagé par le jeu (stats de la table CFG, IA, fiche d'espèce, musée) et par
+// le guide (bestiaire du module). Rien n'est recopié à la main ici.
+
+import {
+  ENEMY_ROSTER,
+  ENEMY_ROSTER_BY_TYPE,
+  ENEMY_ROSTER_STATS,
+  NEW_ENEMY_TYPES,
+  ROSTER_CHAPTER_NAMES,
+  chaptersForEnemy,
+  type EnemyRosterEntry,
+  type RegularEnemyType,
+} from '../../game-src/src/game/enemyRoster';
+
+export {
+  ENEMY_ROSTER,
+  ENEMY_ROSTER_BY_TYPE,
+  ENEMY_ROSTER_STATS,
+  NEW_ENEMY_TYPES,
+  ROSTER_CHAPTER_NAMES,
+  chaptersForEnemy,
+};
+export type { EnemyRosterEntry, RegularEnemyType };
+
+/** Fichier source unique du roster, affiché dans le guide. */
+export const ROSTER_SOURCE = 'game-src/src/game/enemyRoster.ts';
+
+/** Libellé d'apparition d'une espèce (« dès 1-01 »). */
+export function rosterSinceLabel(entry: EnemyRosterEntry): string {
+  return `dès ${entry.since}`;
+}
+
+/** Libellé de la vague de Survie où l'espèce rejoint le réservoir. */
+export function rosterSurvivalLabel(entry: EnemyRosterEntry): string {
+  return entry.survivalWave > 0 ? `vague ${entry.survivalWave}` : 'vague 1';
+}
+
+/** Chapitres (0..4) où l'espèce peut apparaître, sous forme de noms lisibles. */
+export function rosterChapters(entry: EnemyRosterEntry): string[] {
+  return chaptersForEnemy(entry.type).map((ch) => ROSTER_CHAPTER_NAMES[ch] ?? '');
+}

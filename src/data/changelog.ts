@@ -18,11 +18,32 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 24",
+    title: "Rendu 3D poussé, qualité bas/moyen/haut, 5 nouvelles espèces, 3 nouveaux boss et roster du module",
+    summary: "Le guide fusionne la v1.16.0 et documente le chantier 3D et bestiaire : le module de jeu passe au post-traitement HDR (bloom séparable, tone mapping filmique ACES, aberration chromatique, grain, vignette, FXAA et MSAA en qualité haute), aux matériaux PBR à reflets d'environnement (PMREM régénéré par chapitre), aux ombres portées en qualité haute, aux ambiances par chapitre (lumières, brouillard, dôme céleste visible par les oculus des plafonds, étalonnage) et à un réglage QUALITÉ bas / moyen / haut mémorisé avec détection automatique sur mobile et machines modestes. Les salles gagnent arches bombées, colonnes engagées, câbles, bannières, débris et puits de lumière ; les effets gagnent lumières dynamiques, fumée, brûlures au sol et douilles de laiton. Cinq nouvelles espèces — Guêpe, Martyr, Baliste, Bélier et Tisseur — et trois nouveaux archétypes de boss — Titan (FRAPPE SISMIQUE), Oracle (DÉCRET RADIANT) et Duelliste (DANSE DES LAMES) — sont ajoutés sans toucher aux 50 boss ni à leurs fiches. Le guide gagne le bestiaire du module (15 fiches lues dans enemyRoster.ts avec filtre historiques / nouveautés), le motif d'attaque propre à chaque archétype dans les 50 fiches de boss (BOSS_PATTERNS), les libellés TITAN / ORACLE / DUELLISTE, les statistiques et l'état du module mis à jour, et la recherche couvre le roster, les cinq nouvelles espèces et les nouveaux motifs.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "9fd9eb5", date: "2026-12-22", subject: "Fix wave 24 audit findings and complete the journal" },
+      { hash: "c284b2f", date: "2026-12-22", subject: "Publish the v1.16 wave and journal to GitHub Pages" },
+      { hash: "0defd03", date: "2026-12-22", subject: "Add the v1.16 roster, boss patterns and journal to the guide" },
+    ],
+  },
+  {
+    tag: "JEU V1.16",
+    title: "Rendu 3D HDR/PBR, ombres, ambiance par chapitre, qualité bas/moyen/haut, 5 nouvelles espèces et 3 nouveaux boss",
+    summary: "Le module de jeu passe en v1.16. Rendu : luminaires, brouillard, dôme céleste et étalonnage propres à chaque chapitre, post-traitement HDR (bloom, tone mapping ACES, aberration, grain, vignette, FXAA, MSAA en haut), matériaux PBR (reflets PMREM, métaux, relief procédural), plafonds à oculus, arches, colonnes, câbles, bannières, débris et puits de lumière, ombres portées en qualité haute, lumières dynamiques des explosions et tirs lourds, fumée, brûlures au sol, douilles de laiton, réglage QUALITÉ bas / moyen / haut mémorisé et détecté sur mobile. Monstres : Guêpe (volante en orbite), Martyr (explose après 1,1 s), Baliste (sniper à faisceau), Bélier (charge qui s'étourdit sur les murs) et Tisseur (invoque des Filths derrière un voile), avec modèles voxel, sons et progression du Prélude au Panthéon et en Survie. Boss : Titan (FRAPPE SISMIQUE), Oracle (DÉCRET RADIANT) et Duelliste (DANSE DES LAMES) remplacent le style de combat de six niveaux sans changer les 50 boss, leurs noms, leurs fiches ni leurs phases 2.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "26e5c5d", date: "2026-12-22", subject: "Add the v1.16 3D overhaul, five new species and three boss archetypes" },
+    ],
+  },
+  {
     tag: "VAGUE 23",
     title: "MIROIR partagé (mirrorData.ts), DUEL avec démo animée, CHRONOS top 3 et journal v1.15",
     summary: "Le guide fusionne la v1.15.0 et enrichit la section MIROIR (18 // MIROIR, DUEL & CHRONOS) : les libellés des états, les couleurs (états, fantôme bleu glacé, rival orange, familles d'armes), l'en-tête et la taille d'échantillon du format BFG2 sont désormais lus dans le module pur partagé game-src/src/game/mirrorData.ts, comme les 36 gains de style le sont dans styleData.ts, puis comparés aux encodages réels (en-tête 6 octets, 20 octets par échantillon, 6 001 échantillons, 120 026 octets). Une sous-section DUEL explique le rival visible, la barre d'avance ou de retard ±3 s avec sa démo animée (LIRE / PAUSE, états ÉGAL, AVANCE, RETARD, saturation à ±3 s, bandeau d'écart à une porte), les écarts affichés au franchissement des portes (sas, arène, boss, porte scellée) et la touche H. Une sous-section CHRONOS montre comment lire le tableau des 3 meilleurs temps par niveau et par catégorie (normal, NG+, mutateurs) avec la note, les mentions (mutateurs, Nouveau Jeu +, ancien record) et le rejeu du fantôme d'un record, règles et stockage compris, à partir des vraies fonctions de game-src/src/game/chrono.ts (recordChronoRun, chronoEntryGhost, stripChronoGhosts) ; la démo du fantôme intègre le DUEL, le rival orange, la barre et les portes, et les libellés et couleurs des états viennent de mirrorData.ts. La recherche gagne des entrées directes « duel », « chronos » et « top 3 » qui mènent à ces deux sous-sections, l'impression et le mobile sont pris en charge, et le journal ajoute la vague 23, la v1.15 et le commit de publication manquant de la vague 22.",
     date: "2026-12-22",
     commits: [
+      { hash: "7cbdd4f", date: "2026-12-22", subject: "Publish the wave 23 content and the v1.15 journal to GitHub Pages" },
       { hash: "98a328a", date: "2026-12-22", subject: "Add the DUEL bar demo, CHRONOS search entries and v1.15 journal" },
     ],
   },
@@ -337,4 +358,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 43, from: "2026-12-14", to: "2026-12-22" };
+export const changelogOlder = { count: 41, from: "2026-12-14", to: "2026-12-22" };

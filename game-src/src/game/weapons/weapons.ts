@@ -780,6 +780,7 @@ export class Weapons {
   revolverShot(damage: number): void {
     this.audio.play('revolver', { volume: 0.85, pitch: rand(0.97, 1.04) });
     this.fx.flash(this.muzzle, 0.35);
+    this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.2);
     this.player.addRecoil(0.012, rand(-0.003, 0.003), 0.035);
     this.player.addShake(0.05);
     this.hitscan(damage, 0.003, 80, 'revolver');
@@ -788,6 +789,7 @@ export class Weapons {
   marksmanShot(): void {
     this.audio.play('revolver', { volume: 0.8 });
     this.fx.flash(this.muzzle, 0.32);
+    this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.2);
     this.player.addRecoil(0.012, 0, 0.03);
     const coin = this.pickCoin();
     if (coin) {
@@ -904,6 +906,7 @@ piercerBeam(): void {
 slabShot(): void {
     this.audio.play('revolver', { volume: 1, pitch: 0.75 });
     this.fx.flash(this.muzzle, 0.55);
+    this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.1);
     const dir = this.player.forward(this.tmp);
     this.player.addRecoil(0.075, rand(-0.01, 0.01), 0.06);
     this.player.addShake(0.28);
@@ -925,6 +928,7 @@ sharpRicochet(): void {
 shotgunBlast(pelletDamage: number, pellets: number): void {
     this.audio.play('shotgun', { volume: 1, pitch: rand(0.95, 1.05) });
     this.fx.flash(this.muzzle, 0.6);
+    this.fx.casing(this.muzzle, this.player.forward(this.tmp), 0.6);
     this.player.addRecoil(0.04, 0, 0.07);
     this.player.addShake(0.18);
     for (let i = 0; i < pellets; i++) {

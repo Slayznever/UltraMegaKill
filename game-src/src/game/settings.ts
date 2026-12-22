@@ -66,12 +66,41 @@ const DEFAULT_BINDINGS: Record<ActionName, string> = {
   stats: 'Tab',
 };
 
-export function defaultSettings(layout: Layout = 'qwerty'): Settings {
+/**
+ * Qualité par défaut quand le joueur n'a encore rien choisi : « bas » sur mobile, tablette et
+ * machines modestes (peu de cœurs ou de mémoire), « moyen » ailleurs. Le joueur peut toujours
+ * forcer BAS / MOYEN / HAUT dans les options : son choix est mémorisé et prime sur la détection.
+ */
+export function detectDefaultQuality(): Quality {
+  try {
+    if (typeof navigator === 'undefined') return 'medium';
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const ua = nav.userAgent || '';
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Silk|Opera Mini|IEMobile|Kindle/i.test(ua);
+    const iPadOs = nav.platform === 'MacIntel' && (nav.maxTouchPoints ?? 0) > 1;
+    const coarse =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+    const mem = typeof nav.deviceMemory === 'number' && Number.isFinite(nav.deviceMemory) ? nav.deviceMemory : undefined;
+    const cores =
+      typeof nav.hardwareConcurrency === 'number' && Number.isFinite(nav.hardwareConcurrency)
+        ? nav.hardwareConcurrency
+        : undefined;
+    if (mobileUa || iPadOs || coarse) return 'low';
+    if ((mem !== undefined && mem <= 2) || (cores !== undefined && cores <= 2)) return 'low';
+    return 'medium';
+  } catch {
+    return 'medium';
+  }
+}
+
+export function defaultSettings(layout: Layout = 'qwerty', quality: Quality = detectDefaultQuality()): Settings {
   return {
     sensitivity: 1,
     volume: 0.8,
     musicVolume: 0.5,
-    quality: 'medium',
+    quality,
     shake: 100,
     fov: 90,
     invertY: false,
@@ -151,7 +180,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const layout = parseLayout(src.layout);
   const base2 = defaultSettings(layout);
   const quality: Quality =
-    src.quality === 'low' || src.quality === 'high' || src.quality === 'medium' ? src.quality : 'medium';
+    src.quality === 'low' || src.quality === 'high' || src.quality === 'medium' ? src.quality : detectDefaultQuality();
   const bindings = { ...base2.bindings };
   if (src.bindings && typeof src.bindings === 'object') {
     for (const key of Object.keys(bindings) as ActionName[]) {

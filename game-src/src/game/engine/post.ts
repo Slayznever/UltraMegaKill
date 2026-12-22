@@ -1,7 +1,56 @@
-// Une seule passe de post-traitement : scanlines, grain, aberration chromatique,
-// vignette rouge à bas PV, distorsion de chaleur au-dessus du sang.
+// Post-traitement (v1.16) : rendu HDR dans une cible flottante, bloom séparable (seuil doux,
+// deux passes de flou gaussien), étalonnage par chapitre (exposition, teinte, contraste,
+// saturation, lift), vignette, grain, scanlines, aberration chromatique, distorsion de chaleur,
+// FXAA et anticrénelage MSAA en qualité « haut ». Trois qualités : bas / moyen / haut.
 
 import * as THREE from 'three';
+
+export type QualityLevel = 'low' | 'medium' | 'high';
+
+/** Étalonnage d'un chapitre (ou d'un mode) appliqué à la passe de composition. */
+export interface PostMood {
+  /** Multiplicateur de couleur (linéaire) appliqué avant le tone mapping. */
+  tint: [number, number, number];
+  /** Exposition globale avant tone mapping. */
+  exposure: number;
+  /** Ajout de couleur après étalonnage (lift), dans [0..1]. */
+  lift: [number, number, number];
+  /** Contraste autour du gris moyen (1 = neutre). */
+  contrast: number;
+  /** Saturation (1 = neutre, 0 = noir et blanc). */
+  saturation: number;
+  /** Force du bloom (0 = aucun). */
+  bloom: number;
+  /** Seuil de luminance du bloom (les valeurs HDR au-delà rayonnent). */
+  bloomThreshold: number;
+  /** Force de la vignette (0 à 1). */
+  vignette: number;
+  /** Grain animé. */
+  grain: number;
+  /** Scanlines CRT (0 = aucune). */
+  scan: number;
+  /** Aberration chromatique de base (fraction de l'écran). */
+  aberration: number;
+}
+
+export const DEFAULT_MOOD: PostMood = {
+  tint: [1, 1, 1],
+  exposure: 1.0,
+  lift: [0, 0, 0],
+  contrast: 1.06,
+  saturation: 1.04,
+  bloom: 0.48,
+  bloomThreshold: 0.86,
+  vignette: 0.62,
+  grain: 0.045,
+  scan: 0.16,
+  aberration: 0.0009,
+};
+
+const SCALE: Record<QualityLevel, number> = { low: 0.55, medium: 0.8, high: 1 };
+const RATIO_CAP: Record<QualityLevel, number> = { low: 1, medium: 1.25, high: 2 };
+/** En qualité « haut », le rendu interne ne descend pas sous « moyen » (MSAA + bloom). */
+const RENDER_FLOOR: Record<QualityLevel, QualityLevel> = { low: 'low', medium: 'medium', high: 'high' };
 
 const VERT = /* glsl */ `
 varying vec2 vUv;
@@ -11,23 +60,78 @@ void main() {
 }
 `;
 
-const FRAG = /* glsl */ `
+// ---------------------------------------------------------------- bright pass
+const BRIGHT_FRAG = /* glsl */ `
 precision highp float;
-uniform sampler2D tDiffuse;
+uniform sampler2D tScene;
+uniform vec2 uTexel;
+uniform float uThreshold;
+uniform float uKnee;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tScene, vUv + uTexel * vec2(-0.5, -0.5)).rgb;
+  c += texture2D(tScene, vUv + uTexel * vec2(0.5, -0.5)).rgb;
+  c += texture2D(tScene, vUv + uTexel * vec2(-0.5, 0.5)).rgb;
+  c += texture2D(tScene, vUv + uTexel * vec2(0.5, 0.5)).rgb;
+  c *= 0.25;
+  float br = max(c.r, max(c.g, c.b));
+  float soft = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);
+  soft = soft * soft / (4.0 * uKnee + 0.0001);
+  float contrib = max(soft, br - uThreshold) / max(br, 0.0001);
+  gl_FragColor = vec4(c * contrib, 1.0);
+}
+`;
+
+// ---------------------------------------------------------------- flou séparable
+const BLUR_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D tMap;
+uniform vec2 uDir;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tMap, vUv).rgb * 0.227027;
+  c += (texture2D(tMap, vUv + uDir * 1.384615).rgb + texture2D(tMap, vUv - uDir * 1.384615).rgb) * 0.316216;
+  c += (texture2D(tMap, vUv + uDir * 3.230769).rgb + texture2D(tMap, vUv - uDir * 3.230769).rgb) * 0.070270;
+  gl_FragColor = vec4(c, 1.0);
+}
+`;
+
+// ---------------------------------------------------------------- composition + étalonnage
+const COMPOSITE_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D tScene;
+uniform sampler2D tBloom;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uDamage;
 uniform float uLow;
 uniform float uAberr;
+uniform float uBaseAberr;
 uniform float uScan;
 uniform float uGrain;
 uniform float uHeat;
 uniform float uVignette;
 uniform float uFlash;
+uniform float uExposure;
+uniform vec3 uTint;
+uniform vec3 uLift;
+uniform float uSat;
+uniform float uContrast;
+uniform float uBloom;
+uniform float uBloomOn;
 varying vec2 vUv;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+vec3 aces(vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+vec3 sampleScene(vec2 uv) {
+  return texture2D(tScene, uv).rgb;
 }
 
 void main() {
@@ -41,19 +145,36 @@ void main() {
   // Micro-vieillissement VHS vertical.
   uv.x += sin(uv.y * 6.0 + uTime * 0.6) * 0.0004;
 
+  // Aberration chromatique radiale (renforcée par les dégâts).
   vec2 dir = uv - 0.5;
-  float ab = uAberr + uDamage * 0.007;
+  float ab = uAberr + uBaseAberr + uDamage * 0.007;
   vec3 col;
-  col.r = texture2D(tDiffuse, uv + dir * ab).r;
-  col.g = texture2D(tDiffuse, uv).g;
-  col.b = texture2D(tDiffuse, uv - dir * ab).b;
+  col.r = sampleScene(uv + dir * ab).r;
+  col.g = sampleScene(uv).g;
+  col.b = sampleScene(uv - dir * ab).b;
+
+  // Bloom (déjà linéaire, ajouté avant le tone mapping pour un halo HDR).
+  if (uBloomOn > 0.5) {
+    vec3 bloom = texture2D(tBloom, uv).rgb;
+    col += bloom * uBloom;
+  }
+
+  // Exposition + teinte du chapitre, puis tone mapping filmique (ACES).
+  col = aces(col * uExposure * uTint);
+
+  // Encodage gamma (sRGB approché) puis étalonnage subjectif.
+  col = pow(col, vec3(1.0 / 2.2));
+  col = (col - 0.5) * uContrast + 0.5 + uLift;
+  float l = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(l), col, uSat);
+  col = clamp(col, 0.0, 1.0);
 
   // Grain animé.
-  float g = hash(uv * uResolution + fract(uTime) * 133.0) - 0.5;
+  float g = hash(vUv * uResolution + fract(uTime) * 133.0) - 0.5;
   col += g * uGrain;
 
   // Scanlines fines.
-  float scan = sin(uv.y * uResolution.y * 1.6) * 0.5 + 0.5;
+  float scan = sin(vUv.y * uResolution.y * 1.6) * 0.5 + 0.5;
   col *= mix(1.0, scan * 0.6 + 0.7, uScan);
 
   // Vignette sombre.
@@ -67,86 +188,330 @@ void main() {
   col = mix(col, vec3(0.85, 0.05, 0.04), uDamage * 0.4);
   col = mix(col, vec3(1.0, 0.97, 0.92), uFlash * 0.55);
 
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
-export type QualityLevel = 'low' | 'medium' | 'high';
+// ---------------------------------------------------------------- FXAA + présentation
+const FXAA_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D tImage;
+uniform vec2 uTexel;
+uniform float uOn;
+varying vec2 vUv;
 
-const SCALE: Record<QualityLevel, number> = { low: 0.55, medium: 0.8, high: 1 };
+float luma(vec3 c) {
+  return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+void main() {
+  vec3 rgbM = texture2D(tImage, vUv).rgb;
+  if (uOn < 0.5) {
+    gl_FragColor = vec4(rgbM, 1.0);
+    return;
+  }
+  vec3 rgbNW = texture2D(tImage, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
+  vec3 rgbNE = texture2D(tImage, vUv + vec2(1.0, -1.0) * uTexel).rgb;
+  vec3 rgbSW = texture2D(tImage, vUv + vec2(-1.0, 1.0) * uTexel).rgb;
+  vec3 rgbSE = texture2D(tImage, vUv + vec2(1.0, 1.0) * uTexel).rgb;
+  float lM = luma(rgbM);
+  float lNW = luma(rgbNW);
+  float lNE = luma(rgbNE);
+  float lSW = luma(rgbSW);
+  float lSE = luma(rgbSE);
+  float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+  float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+  if (lMax - lMin < max(0.0312, lMax * 0.125)) {
+    gl_FragColor = vec4(rgbM, 1.0);
+    return;
+  }
+  vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), ((lNW + lSW) - (lNE + lSE)));
+  float dirReduce = max((lNW + lNE + lSW + lSE) * 0.25 * 0.03125, 0.0078125);
+  float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+  dir = clamp(dir * rcpDirMin, vec2(-8.0), vec2(8.0)) * uTexel;
+  vec3 rgbA = 0.5 * (
+    texture2D(tImage, vUv + dir * (1.0 / 3.0 - 0.5)).rgb +
+    texture2D(tImage, vUv + dir * (2.0 / 3.0 - 0.5)).rgb
+  );
+  vec3 rgbB = rgbA * 0.5 + 0.25 * (
+    texture2D(tImage, vUv + dir * -0.5).rgb +
+    texture2D(tImage, vUv + dir * 0.5).rgb
+  );
+  float lB = luma(rgbB);
+  gl_FragColor = vec4((lB < lMin || lB > lMax) ? rgbA : rgbB, 1.0);
+}
+`;
+
+interface TargetOpts {
+  half?: boolean;
+  depth?: boolean;
+  samples?: number;
+  linear?: boolean;
+}
 
 export class PostFX {
   private readonly renderer: THREE.WebGLRenderer;
-  private target: THREE.WebGLRenderTarget;
+  private sceneRT!: THREE.WebGLRenderTarget;
+  private ldrRT!: THREE.WebGLRenderTarget;
+  private bloomA: THREE.WebGLRenderTarget | null = null;
+  private bloomB: THREE.WebGLRenderTarget | null = null;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private readonly material: THREE.ShaderMaterial;
+  private readonly quad: THREE.Mesh;
+  private readonly brightMat: THREE.ShaderMaterial;
+  private readonly blurMat: THREE.ShaderMaterial;
+  private readonly compositeMat: THREE.ShaderMaterial;
+  private readonly fxaaMat: THREE.ShaderMaterial;
   private width = 1;
   private height = 1;
+  private fxW = 1;
+  private fxH = 1;
   private quality: QualityLevel = 'medium';
   private pixelRatio: number;
+  private mood: PostMood = { ...DEFAULT_MOOD, tint: [...DEFAULT_MOOD.tint], lift: [...DEFAULT_MOOD.lift] };
+  private hdr = true;
+  private bloomScale = 1;
 
   constructor(renderer: THREE.WebGLRenderer, quality: QualityLevel) {
     this.renderer = renderer;
     this.quality = quality;
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-    this.target = new THREE.WebGLRenderTarget(1, 1, {
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
-      depthBuffer: true,
-      stencilBuffer: false,
-      colorSpace: THREE.SRGBColorSpace,
-    });
-    this.material = new THREE.ShaderMaterial({
+    this.hdr = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+
+    this.brightMat = new THREE.ShaderMaterial({
       vertexShader: VERT,
-      fragmentShader: FRAG,
+      fragmentShader: BRIGHT_FRAG,
       uniforms: {
-        tDiffuse: { value: this.target.texture },
+        tScene: { value: null },
+        uTexel: { value: new THREE.Vector2() },
+        uThreshold: { value: 0.86 },
+        uKnee: { value: 0.36 },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.blurMat = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: BLUR_FRAG,
+      uniforms: { tMap: { value: null }, uDir: { value: new THREE.Vector2() } },
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.compositeMat = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: COMPOSITE_FRAG,
+      uniforms: {
+        tScene: { value: null },
+        tBloom: { value: null },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 0 },
         uDamage: { value: 0 },
         uLow: { value: 0 },
         uAberr: { value: 0.0009 },
-        uScan: { value: 0.42 },
-        uGrain: { value: 0.055 },
+        uBaseAberr: { value: 0.0009 },
+        uScan: { value: 0.16 },
+        uGrain: { value: 0.045 },
         uHeat: { value: 0 },
-        uVignette: { value: 0.6 },
+        uVignette: { value: 0.62 },
         uFlash: { value: 0 },
+        uExposure: { value: 1 },
+        uTint: { value: new THREE.Vector3(1, 1, 1) },
+        uLift: { value: new THREE.Vector3(0, 0, 0) },
+        uSat: { value: 1.08 },
+        uContrast: { value: 1.06 },
+        uBloom: { value: 0.48 },
+        uBloomOn: { value: 1 },
       },
       depthTest: false,
       depthWrite: false,
     });
-    this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material));
+    this.fxaaMat = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: FXAA_FRAG,
+      uniforms: { tImage: { value: null }, uTexel: { value: new THREE.Vector2() }, uOn: { value: 1 } },
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.fxaaMat);
+    this.quad.frustumCulled = false;
+    this.scene.add(this.quad);
+    this.createTargets();
+    this.resize(1, 1);
+  }
+
+  private makeTarget(w: number, h: number, o: TargetOpts): THREE.WebGLRenderTarget {
+    const rt = new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), {
+      minFilter: o.linear ? THREE.LinearFilter : THREE.NearestFilter,
+      magFilter: o.linear ? THREE.LinearFilter : THREE.NearestFilter,
+      depthBuffer: o.depth ?? false,
+      stencilBuffer: false,
+      type: o.half && this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      samples: o.samples ?? 0,
+    });
+    rt.texture.generateMipmaps = false;
+    return rt;
+  }
+
+  private createTargets(): void {
+    this.disposeTargets();
+    const outW = Math.max(2, this.width);
+    const outH = Math.max(2, this.height);
+    const q = this.quality;
+    const ratio = Math.min(this.pixelRatio, RATIO_CAP[q]);
+    const scale = SCALE[q] * ratio;
+    const maxTex = this.renderer.capabilities.maxTextureSize || 4096;
+    // Le rendu interne peut dépasser la taille du canvas (supersampling en « haut » sur écran HiDPI).
+    const cap = Math.min(scale, Math.max(1, maxTex / Math.max(outW, outH)));
+    this.fxW = Math.max(2, Math.floor(outW * cap));
+    this.fxH = Math.max(2, Math.floor(outH * cap));
+    const msaa = q === 'high' ? 4 : 0;
+    this.sceneRT = this.makeTarget(this.fxW, this.fxH, { half: true, depth: true, samples: msaa, linear: true });
+    this.sceneRT.texture.name = 'bf-scene';
+    this.ldrRT = this.makeTarget(this.fxW, this.fxH, { half: false, depth: false, linear: true });
+    this.ldrRT.texture.name = 'bf-ldr';
+    if (q !== 'low') {
+      const bw = Math.max(2, this.fxW >> 1);
+      const bh = Math.max(2, this.fxH >> 1);
+      this.bloomA = this.makeTarget(bw, bh, { half: true, depth: false, linear: true });
+      this.bloomB = this.makeTarget(bw, bh, { half: true, depth: false, linear: true });
+    }
+    // Nombre de passes de flou (paire H+V) : 2 en « haut » pour un halo plus large, 1 en « moyen ».
+    this.bloomScale = q === 'high' ? 2 : 1;
+  }
+
+  private disposeTargets(): void {
+    this.sceneRT?.dispose();
+    this.ldrRT?.dispose();
+    this.bloomA?.dispose();
+    this.bloomB?.dispose();
+    this.bloomA = null;
+    this.bloomB = null;
   }
 
   setQuality(quality: QualityLevel): void {
     if (this.quality === quality) return;
     this.quality = quality;
+    this.createTargets();
     this.resize(this.width, this.height);
   }
 
+  getQuality(): QualityLevel {
+    return this.quality;
+  }
+
+  /** Qualité effective du rendu (plancher de rendu appliqué : « haut » ne redescend pas sous « moyen »). */
+  getRenderQuality(): QualityLevel {
+    const q = this.quality;
+    const rank = { low: 0, medium: 1, high: 2 } as const;
+    return rank[RENDER_FLOOR[q]] === rank[q] ? q : RENDER_FLOOR[q];
+  }
+
   resize(width: number, height: number): void {
-    this.width = Math.max(1, Math.floor(width));
-    this.height = Math.max(1, Math.floor(height));
-    const scale = SCALE[this.quality] * Math.min(this.pixelRatio, 1.5);
-    const w = Math.max(2, Math.floor(this.width * scale));
-    const h = Math.max(2, Math.floor(this.height * scale));
-    this.target.setSize(w, h);
-    this.material.uniforms.uResolution!.value = new THREE.Vector2(w, h);
+    const w = Math.max(1, Math.floor(width));
+    const h = Math.max(1, Math.floor(height));
+    const changed = w !== this.width || h !== this.height;
+    this.width = w;
+    this.height = h;
+    if (changed) {
+      this.createTargets();
+    }
+    this.ldrRT.setSize(this.fxW, this.fxH);
+    this.sceneRT.setSize(this.fxW, this.fxH);
+    if (this.bloomA && this.bloomB) {
+      this.bloomA.setSize(Math.max(2, this.fxW >> 1), Math.max(2, this.fxH >> 1));
+      this.bloomB.setSize(Math.max(2, this.fxW >> 1), Math.max(2, this.fxH >> 1));
+    }
+    this.compositeMat.uniforms.uResolution!.value.set(this.fxW, this.fxH);
+    this.fxaaMat.uniforms.uTexel!.value.set(1 / this.fxW, 1 / this.fxH);
+  }
+
+  /** Applique l'étalonnage d'un chapitre (couleurs, exposition, bloom, vignette...). */
+  setMood(mood: Partial<PostMood>): void {
+    this.mood = {
+      ...this.mood,
+      ...mood,
+      tint: mood.tint ? [...mood.tint] : this.mood.tint,
+      lift: mood.lift ? [...mood.lift] : this.mood.lift,
+    };
+  }
+
+  getMood(): PostMood {
+    return this.mood;
   }
 
   private set(name: string, value: number): void {
-    const u = this.material.uniforms[name];
+    const u = this.compositeMat.uniforms[name];
     if (u) u.value = value;
   }
 
-  render(scene: THREE.Scene, camera: THREE.Camera, time: number): void {
-    this.set('uTime', time);
-    this.renderer.setRenderTarget(this.target);
-    this.renderer.clear();
-    this.renderer.render(scene, camera);
-    this.renderer.setRenderTarget(null);
+  private blit(material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null): void {
+    this.quad.material = material;
+    this.renderer.setRenderTarget(target);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  render(scene: THREE.Scene, camera: THREE.Camera, time: number): void {
+    const r = this.renderer;
+    const mood = this.mood;
+
+    // 1) Scène en HDR (linéaire) dans la cible principale.
+    r.setRenderTarget(this.sceneRT);
+    r.clear();
+    r.render(scene, camera);
+
+    // 2) Bloom : bright pass + flou séparable (désactivé en qualité « bas »).
+    const bloomOn = this.quality !== 'low' && this.bloomA !== null && this.bloomB !== null && mood.bloom > 0.001;
+    if (bloomOn && this.bloomA && this.bloomB) {
+      const bw = this.bloomA.width;
+      const bh = this.bloomA.height;
+      const bu = this.brightMat.uniforms;
+      bu.tScene!.value = this.sceneRT.texture;
+      bu.uTexel!.value.set(1 / this.fxW, 1 / this.fxH);
+      bu.uThreshold!.value = mood.bloomThreshold;
+      bu.uKnee!.value = Math.max(0.05, mood.bloomThreshold * 0.5);
+      this.blit(this.brightMat, this.bloomA);
+      const bl = this.blurMat.uniforms;
+      bl.tMap!.value = this.bloomA.texture;
+      bl.uDir!.value.set(1 / bw, 0);
+      this.blit(this.blurMat, this.bloomB);
+      bl.tMap!.value = this.bloomB.texture;
+      bl.uDir!.value.set(0, 1 / bh);
+      this.blit(this.blurMat, this.bloomA);
+      if (this.bloomScale >= 2) {
+        bl.tMap!.value = this.bloomA.texture;
+        bl.uDir!.value.set(1.6 / bw, 0);
+        this.blit(this.blurMat, this.bloomB);
+        bl.tMap!.value = this.bloomB.texture;
+        bl.uDir!.value.set(0, 1.6 / bh);
+        this.blit(this.blurMat, this.bloomA);
+      }
+    }
+
+    // 3) Composition + étalonnage dans la cible LDR.
+    const u = this.compositeMat.uniforms;
+    u.tScene!.value = this.sceneRT.texture;
+    u.tBloom!.value = this.bloomA ? this.bloomA.texture : null;
+    u.uBloomOn!.value = bloomOn ? 1 : 0;
+    u.uBloom!.value = mood.bloom;
+    u.uTime!.value = time;
+    u.uExposure!.value = mood.exposure;
+    const tint = u.uTint!.value as THREE.Vector3;
+    tint.set(mood.tint[0], mood.tint[1], mood.tint[2]);
+    const lift = u.uLift!.value as THREE.Vector3;
+    lift.set(mood.lift[0], mood.lift[1], mood.lift[2]);
+    u.uSat!.value = mood.saturation;
+    u.uContrast!.value = mood.contrast;
+    u.uVignette!.value = mood.vignette;
+    u.uGrain!.value = mood.grain;
+    u.uScan!.value = mood.scan;
+    u.uBaseAberr!.value = mood.aberration;
+    this.blit(this.compositeMat, this.ldrRT);
+
+    // 4) Présentation : FXAA (bas / moyen) ou copie directe (haut, déjà anticrénelé par MSAA).
+    const f = this.fxaaMat.uniforms;
+    f.tImage!.value = this.ldrRT.texture;
+    f.uOn!.value = this.quality === 'high' ? 0 : 1;
+    this.blit(this.fxaaMat, null);
   }
 
   setDamage(v: number): void {
@@ -174,10 +539,12 @@ export class PostFX {
   }
 
   dispose(): void {
-    this.target.dispose();
-    this.material.dispose();
-    const mesh = this.scene.children[0];
-    if (mesh instanceof THREE.Mesh) mesh.geometry.dispose();
+    this.disposeTargets();
+    this.brightMat.dispose();
+    this.blurMat.dispose();
+    this.compositeMat.dispose();
+    this.fxaaMat.dispose();
+    this.quad.geometry.dispose();
     this.scene.clear();
   }
 }

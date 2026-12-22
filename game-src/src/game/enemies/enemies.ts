@@ -1,5 +1,6 @@
-// Ennemis : dix types (dont le Croisé à bouclier), la cible d'entraînement + les sept boss
-// (Gabriel et six archétypes). IA lisible,
+// Ennemis : quinze espèces (dont le Croisé à bouclier et les cinq espèces de la v1.16 :
+// Guêpe, Martyr, Baliste, Bélier, Tisseur), la cible d'entraînement + les dix archétypes de boss
+// (Gabriel, six historiques et trois nouveaux : Titan, Oracle, Duelliste). IA lisible,
 // télégraphes francs, faiblesses (tête ×2), fenêtres de parry, gibs et cadavres
 // persistants. Les corps sont des modèles voxel 3D (un InstancedMesh par type),
 // les boss des rigs voxel articulés ; les mêmes modèles génèrent les sprites.
@@ -13,6 +14,8 @@ import type { EnemyLike, HitInfo } from '../types';
 import { clamp, damp, rand, randInt } from '../engine/mathx';
 import { ENEMY_MODELS, type EnemyModelType } from '../engine/enemyModels';
 import { disposeVoxMats, makeVoxMats, voxGeometry, type VoxMats } from '../engine/voxel';
+import { ENEMY_ROSTER, type EnemyType, type RegularEnemyType } from '../enemyRoster';
+import { BOSS_PATTERNS } from '../bossData';
 import {
   BOSS_DEFS,
   BOSS_SPECIALS,
@@ -25,6 +28,8 @@ import {
   type BossSpecial,
 } from './bosses';
 import { NG_PLUS } from '../ranking';
+
+export type { EnemyType };
 
 // Nouveau Jeu + : configuration pure partagée (ranking.ts), ré-exportée pour les appelants historiques.
 export { NG_PLUS };
@@ -77,20 +82,7 @@ export interface BossSpawnOpts {
   orbitSpeed?: number;
 }
 
-export type EnemyType =
-  | 'filth'
-  | 'stray'
-  | 'schism'
-  | 'streetcleaner'
-  | 'malicious'
-  | 'cerberus'
-  | 'soldier'
-  | 'drone'
-  | 'sentry'
-  | 'croise'
-  | 'target'
-  | 'boss';
-
+// Les espèces, leurs stats et leurs fiches vivent dans enemyRoster.ts (source unique).
 /** Nombre de tirs bloqués par le bouclier du Croisé avant qu'il ne se brise. */
 const CROISE_GUARD = 5;
 
@@ -109,7 +101,8 @@ interface EnemyCfg {
   ranged: number;
 }
 
-const CFG: Record<EnemyType, EnemyCfg> = {
+// Table historique (cible et boss) ; les 15 espèces sont relues dans ENEMY_ROSTER juste après.
+const CFG_LEGACY: Record<string, EnemyCfg> = {
   filth: {
     hp: 5,
     speed: 8.2,
@@ -280,7 +273,33 @@ const CFG: Record<EnemyType, EnemyCfg> = {
   },
 };
 
-const MAX_PER_TYPE: Record<EnemyType, number> = {
+// Roster → table CFG : les stats affichées par le guide et celles jouées par l'IA sont les mêmes.
+const ROSTER_CFG = ENEMY_ROSTER.reduce(
+  (acc, e) => {
+    acc[e.type] = {
+      hp: e.hp,
+      speed: e.speed,
+      radius: e.radius,
+      height: e.height,
+      headY: e.headY,
+      headR: e.headR,
+      name: e.name,
+      color: e.color,
+      corpseColor: e.corpseColor,
+      heal: e.heal,
+      points: e.points,
+      ranged: e.ranged,
+    };
+    return acc;
+  },
+  {} as Record<RegularEnemyType, EnemyCfg>,
+);
+
+const CFG = { ...CFG_LEGACY, ...ROSTER_CFG } as Record<EnemyType, EnemyCfg>;
+
+// Plafond d'instances simultanées par type (InstancedMesh).
+const MAX_PER_TYPE = {
+  ...(Object.fromEntries(ENEMY_ROSTER.map((e) => [e.type, 10])) as Record<RegularEnemyType, number>),
   filth: 20,
   stray: 10,
   schism: 10,
@@ -291,9 +310,14 @@ const MAX_PER_TYPE: Record<EnemyType, number> = {
   drone: 10,
   sentry: 4,
   croise: 4,
+  guepe: 6,
+  martyr: 8,
+  ballista: 4,
+  belier: 3,
+  tisseur: 3,
   target: 6,
   boss: 1,
-};
+} as Record<EnemyType, number>;
 
 // ------------------------------------------------------------- visuels type
 // Un InstancedMesh pour le corps (Lambert, couleurs par sommet) + un pour les
@@ -510,6 +534,40 @@ export class Enemy implements EnemyLike {
   /** Cible d'entraînement : orbite (rayon, vitesse) autour de spawnPoint. */
   orbitR = 0;
   orbitSpeed = 0;
+  /** Tisseur : voile de soie (absorbe les tirs légers ; brisé par l'explosif, la railcannon, la mêlée). */
+  ward = 0;
+  wardMax = 0;
+  /** Tisseur : attaque en cours (tir ou invocation). */
+  windupKind: 'shot' | 'summon' | '' = '';
+  summonCd = 1.6;
+  /** Identifiant du Tisseur qui a fait naître cet ennemi (0 = apparition naturelle). */
+  summonerId = 0;
+  /** Martyr : mèche allumée, temps restant avant explosion, explosion déjà déclenchée. */
+  fused = false;
+  fuse = 0;
+  exploded = false;
+  /** Baliste : point visé verrouillé. */
+  lockX = 0;
+  lockZ = 0;
+  /** Guêpe : orbite autour du joueur (phase et sens). */
+  orbitPhase = 0;
+  orbitDir = 1;
+  /** Bélier : distance parcourue pendant la charge, joueur déjà touché. */
+  chargeDist = 0;
+  chargeHit = false;
+  /** Nouveaux boss (v1.16) : motif propre (frappe sismique, décret radiant, danse des lames). */
+  patternMove: '' | 'titanSlam' | 'duelDash' = '';
+  patternCd = 2.8;
+  patternActive = false;
+  patternPhase = 0;
+  patternT = 0;
+  patternCount = 0;
+  patternDir = 1;
+  patternAngle = 0;
+  fireAcc = 0;
+  slamCount = 0;
+  leapFrom = new THREE.Vector3();
+  leapTo = new THREE.Vector3();
   private manager: EnemyManager;
 
   constructor(id: number, type: EnemyType, pos: THREE.Vector3, manager: EnemyManager, opts?: BossSpawnOpts) {
@@ -546,6 +604,15 @@ export class Enemy implements EnemyLike {
       this.guard = CROISE_GUARD;
       this.guardMax = CROISE_GUARD;
       this.guardCd = 0;
+    }
+    if (this.type === 'tisseur') {
+      this.ward = 26;
+      this.wardMax = 26;
+      this.summonCd = rand(1.2, 2.2);
+    }
+    if (this.type === 'guepe') {
+      this.orbitPhase = rand(0, Math.PI * 2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
   }
 
@@ -622,6 +689,33 @@ export class Enemy implements EnemyLike {
         return;
       }
     }
+    // Tisseur : le voile de soie absorbe les tirs légers ; l'explosif, la railcannon, le corps à
+    // corps, l'environnement et les projectiles renvoyés le brisent net.
+    if (this.type === 'tisseur' && this.ward > 0) {
+      const heavy =
+        info.source === 'explosion' ||
+        info.source === 'rail' ||
+        info.source === 'melee' ||
+        info.source === 'environment' ||
+        info.source === 'reflect';
+      if (heavy) {
+        this.ward = 0;
+        this.manager.fx.ring(this.pos.clone().setY(this.pos.y + 1.1), 2.8);
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 16, 0x9ad8ff);
+        this.manager.audio.play('parry', { volume: 0.65, pitch: 0.58, pan: this.manager.panFor(this.pos) });
+      } else {
+        this.ward = Math.max(0, this.ward - dmg);
+        dmg *= 0.3;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 6, 0x9ad8ff);
+        this.manager.audio.play('bone', { volume: 0.35, pitch: 2.1 });
+        if (this.ward <= 0) {
+          this.manager.fx.ring(this.pos.clone().setY(this.pos.y + 1.1), 2.6);
+          this.manager.audio.play('parry', { volume: 0.45, pitch: 0.58 });
+        }
+      }
+    }
+    // Martyr : le moindre dégât allume la mèche.
+    if (this.type === 'martyr' && !this.fused) this.manager.lightMartyrFuse(this);
     this.hp -= dmg;
     this.hitFlash = 0.09;
     this.lastSource = info.source;
@@ -657,6 +751,11 @@ export class Enemy implements EnemyLike {
       this.manager.visuals[this.type as EnemyModelType].addCorpse(this.pos, this.yaw, ground);
     }
     this.manager.onEnemyKilled(this, info);
+    // Martyr : s'il meurt avant la fin de la mèche, il explose quand même (et entraîne les autres).
+    if (this.type === 'martyr' && !this.exploded) {
+      this.exploded = true;
+      this.manager.martyrBoom(this);
+    }
   }
 }
 
@@ -760,19 +859,7 @@ export class EnemyManager {
     this.audio = audio;
     this.player = player;
     this.hooks = hooks;
-    const types: EnemyModelType[] = [
-      'filth',
-      'stray',
-      'schism',
-      'streetcleaner',
-      'malicious',
-      'cerberus',
-      'soldier',
-      'drone',
-      'sentry',
-      'croise',
-      'target',
-    ];
+    const types = Object.keys(ENEMY_MODELS) as EnemyModelType[];
     this.visuals = {} as Record<EnemyModelType, TypeVisuals>;
     for (const type of types) {
       const v = new TypeVisuals(type);
@@ -924,7 +1011,7 @@ export class EnemyManager {
     this.updateLaser(dt * 0.15);
   }
 
-  private panFor(pos: THREE.Vector3): number {
+  panFor(pos: THREE.Vector3): number {
     const dx = pos.x - this.player.pos.x;
     const dz = pos.z - this.player.pos.z;
     const len = Math.hypot(dx, dz) || 1;
@@ -1033,6 +1120,9 @@ export class EnemyManager {
       bestEnemy.windupMul = 1;
       bestEnemy.specialActive = false;
       bestEnemy.specialCd = Math.max(bestEnemy.specialCd, 1.2);
+      bestEnemy.patternMove = '';
+      bestEnemy.patternActive = false;
+      bestEnemy.patternCd = Math.max(bestEnemy.patternCd, 1.4);
       bestEnemy.hp = Math.max(1, bestEnemy.hp);
       bestEnemy.takeDamage(8, {
         point: bestEnemy.headPos,
@@ -1202,8 +1292,12 @@ export class EnemyManager {
         enemy.stunned = false;
         enemy.state = 'chase';
         enemy.stateTime = 0;
-        // Le Croisé relève son bouclier après l'étourdissement.
+        // Le Croisé relève son bouclier après l'étourdissement ; le Bélier reprend son souffle.
         if (enemy.type === 'croise') enemy.guard = enemy.guardMax;
+        if (enemy.type === 'belier') {
+          enemy.attackCd = 1.4;
+          enemy.chargeDist = 0;
+        }
       }
       this.moveGround(enemy, 0, 0, 0, dt);
       return;
@@ -1241,6 +1335,21 @@ export class EnemyManager {
         break;
       case 'croise':
         this.aiCroise(enemy, dt, dist);
+        break;
+      case 'guepe':
+        this.aiGuepe(enemy, dt, dist);
+        break;
+      case 'martyr':
+        this.aiMartyr(enemy, dt, dist);
+        break;
+      case 'ballista':
+        this.aiBallista(enemy, dt, dist);
+        break;
+      case 'belier':
+        this.aiBelier(enemy, dt, dist);
+        break;
+      case 'tisseur':
+        this.aiTisseur(enemy, dt, dist);
         break;
       case 'target':
         this.aiTarget(enemy, dt);
@@ -1693,8 +1802,443 @@ export class EnemyManager {
     }
   }
 
+  // ------------------------------------------------------- nouvelles espèces (v1.16)
+  // Guêpe : volante rapide qui tourne autour du joueur en hauteur et tire des rafales de deux dards.
+  private aiGuepe(enemy: Enemy, dt: number, dist: number): void {
+    const ground = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+    const desiredY = ground + 2.9 + Math.sin(enemy.anim * 3.1 + enemy.hoverSeed) * 0.35;
+    enemy.pos.y = damp(enemy.pos.y, desiredY, 5, dt);
+    enemy.bobY = Math.sin(enemy.anim * 15) * 0.035;
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.5;
+      enemy.parryWindow = false;
+      if (enemy.stateTime > 0.42) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        for (const off of [-0.085, 0.085]) {
+          this.shootAtPlayer(enemy, 44, 7, 0.12, 0xffe070, 'orb', true, off, 0.8);
+        }
+        this.audio.play('revolver', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 2.1 });
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.attackCd = rand(1.9, 2.7);
+      }
+      return;
+    }
+
+    // Orbite : rejoint un point tournant autour du joueur ; un mur la fait repartir dans l'autre sens.
+    enemy.orbitPhase += enemy.orbitDir * 1.15 * dt;
+    const R = 8.5;
+    const tx = this.player.pos.x + Math.cos(enemy.orbitPhase) * R;
+    const tz = this.player.pos.z + Math.sin(enemy.orbitPhase) * R;
+    const spd = CFG.guepe.speed * this.speedMul();
+    const k = Math.min(1, 4.5 * dt);
+    const stepX = clamp((tx - enemy.pos.x) * k, -spd * dt, spd * dt);
+    const stepZ = clamp((tz - enemy.pos.z) * k, -spd * dt, spd * dt);
+    enemy.pos.x += stepX;
+    enemy.pos.z += stepZ;
+    if (this.world.pointSolid(enemy.pos.x, enemy.pos.y, enemy.pos.z, enemy.radius)) {
+      enemy.pos.x -= stepX;
+      enemy.pos.z -= stepZ;
+      enemy.orbitDir *= -1;
+      enemy.orbitPhase += enemy.orbitDir * 0.6;
+    }
+    enemy.vel.set(stepX / Math.max(dt, 0.001), 0, stepZ / Math.max(dt, 0.001));
+    if (enemy.attackCd <= 0 && dist < 28) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('buzz', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: rand(0.9, 1.15) });
+    }
+  }
+
+  // Allume la mèche d'un Martyr (dégât reçu ou joueur à portée) : 1,1 s avant l'explosion.
+  lightMartyrFuse(enemy: Enemy): void {
+    if (enemy.type !== 'martyr' || enemy.fused || !enemy.alive) return;
+    enemy.fused = true;
+    enemy.fuse = Math.max(0.55, 1.1 * Math.sqrt(Math.max(0.5, this.bossRate())));
+    enemy.telegraph = 0.7;
+    this.audio.play('fuseLight', { volume: 0.75, pan: this.panFor(enemy.pos), pitch: rand(0.92, 1.1) });
+    this.fx.sparks(enemy.headPos, new THREE.Vector3(0, 1, 0), 8, 0xffa030);
+  }
+
+  // Explosion d'un Martyr : dégâts de zone au joueur ET aux autres ennemis (chaîne entre Martyrs).
+  martyrBoom(enemy: Enemy): void {
+    const pos = enemy.pos.clone().setY(enemy.pos.y + 0.9);
+    this.fx.explosion(pos, 4.6);
+    this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.2), 6);
+    this.fx.flash(pos, 5.5);
+    this.audio.play('explosion', { volume: 1, pan: this.panFor(enemy.pos) });
+    const d = this.playerDist(enemy);
+    this.player.addShake(0.4 * clamp(1 - d / 16, 0, 1));
+    this.damageAreaPlayer(enemy.pos, 5.4, 24);
+    for (const other of this.list) {
+      if (other === enemy || !other.alive) continue;
+      const dd = Math.hypot(other.pos.x - enemy.pos.x, other.pos.z - enemy.pos.z);
+      if (dd > 5.2 + other.radius) continue;
+      const dir = new THREE.Vector3(other.pos.x - enemy.pos.x, 0.4, other.pos.z - enemy.pos.z).normalize();
+      other.takeDamage(
+        22,
+        { point: other.pos.clone().setY(other.pos.y + other.height * 0.5), dir, headshot: false, source: 'explosion' },
+      );
+      other.applyKnockback(dir, 9);
+    }
+  }
+
+  // Martyr : avance lentement ; à portée, il allume sa mèche et explose après 1,1 s.
+  private aiMartyr(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.fused) {
+      enemy.fuse -= dt;
+      enemy.telegraph = 0.7;
+      enemy.bobY = 0.09 + Math.sin(enemy.anim * 34) * 0.05;
+      const sep = this.separation(enemy);
+      let dx = 0;
+      let dz = 0;
+      if (dist > 2.2) {
+        dx = (this.player.pos.x - enemy.pos.x) / dist;
+        dz = (this.player.pos.z - enemy.pos.z) / dist;
+      }
+      this.moveGround(enemy, dx + sep.x, dz + sep.z, CFG.martyr.speed * 0.4, dt);
+      if (enemy.fuse <= 0) {
+        this.martyrBoom(enemy);
+        enemy.exploded = true;
+        enemy.hp = 0;
+        enemy.die({ point: enemy.pos.clone(), dir: new THREE.Vector3(0, 1, 0), headshot: false, source: 'environment' });
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    let dx = 0;
+    let dz = 0;
+    if (dist > 1.8) {
+      dx = (this.player.pos.x - enemy.pos.x) / dist;
+      dz = (this.player.pos.z - enemy.pos.z) / dist;
+    }
+    this.moveGround(enemy, dx + sep.x, dz + sep.z, CFG.martyr.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 6)) * 0.04;
+    if (dist < 4.2 && enemy.attackCd <= 0) this.lightMartyrFuse(enemy);
+  }
+
+  // Baliste : garde ses distances, verrouille le joueur (ligne rouge) puis tire un trait perforant.
+  private aiBallista(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 6);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      // Verrouillage : la visée suit le joueur 0,55 s, puis se fige (la ligne rouge prévient).
+      enemy.parryWindow = false;
+      enemy.telegraph = 0.6;
+      enemy.bobY = 0;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const lockDur = 0.92 * Math.sqrt(Math.max(0.55, this.bossRate()));
+      if (enemy.stateTime < lockDur * 0.6) {
+        enemy.lockX = this.player.pos.x + this.player.vel.x * 0.12;
+        enemy.lockZ = this.player.pos.z + this.player.vel.z * 0.12;
+      }
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      if (enemy.stateTime < 0.75 || enemy.stateTime <= dt * 1.5) {
+        // Ligne de visée : traçante rouge ténue re-tirée régulièrement.
+        const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.36, enemy.pos.z);
+        const to = new THREE.Vector3(enemy.lockX, this.player.pos.y + 1.0, enemy.lockZ);
+        const dir = to.clone().sub(from);
+        const len = dir.length() || 1;
+        dir.divideScalar(len);
+        const hit = this.world.raycast(from, dir, len + 30);
+        const end = hit ? hit.point : from.clone().addScaledVector(dir, len + 30);
+        this.fx.tracer(from, end, 0xff2030, 0.05, 0.03);
+      }
+      if (enemy.stateTime >= lockDur) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        // Tir hitscan le long du rail verrouillé.
+        const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.36, enemy.pos.z);
+        const aim = new THREE.Vector3(enemy.lockX - from.x, 0, enemy.lockZ - from.z);
+        const flatLen = aim.length() || 1;
+        aim.divideScalar(flatLen);
+        const toward = aim.clone().multiplyScalar(70);
+        const hit = this.world.raycast(from, toward.clone().normalize(), 70);
+        const end = hit ? hit.point : from.clone().add(toward);
+        this.fx.tracer(from, end, 0xff4050, 0.2, 0.05);
+        this.fx.tracer(from, end, 0xffd0c0, 0.12, 0.02);
+        this.fx.sparks(from, aim, 8, 0xff5060);
+        this.audio.play('sniperShot', { volume: 0.95, pan: this.panFor(enemy.pos) });
+        // Le trait blesse le joueur s'il coupe sa capsule (rayon 0,72 m) et qu'il n'est pas en dash.
+        const px = this.player.pos.x - from.x;
+        const pz = this.player.pos.z - from.z;
+        const along = px * aim.x + pz * aim.z;
+        if (along > 0 && along < 70) {
+          const perp = Math.abs(px * aim.z - pz * aim.x);
+          const pastWall = hit ? along <= Math.hypot(hit.point.x - from.x, hit.point.z - from.z) + 0.2 : true;
+          if (perp < 0.72 && pastWall) this.damagePlayer(22, enemy);
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.65) {
+        enemy.state = 'chase';
+        enemy.attackCd = rand(2.9, 3.8);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+
+    let dirX = 0;
+    let dirZ = 0;
+    if (dist > 0.001) {
+      const nx = (this.player.pos.x - enemy.pos.x) / dist;
+      const nz = (this.player.pos.z - enemy.pos.z) / dist;
+      if (dist < 11 || !this.canSee(enemy)) {
+        dirX = -nx;
+        dirZ = -nz;
+      } else if (dist > 24) {
+        dirX = nx;
+        dirZ = nz;
+      } else {
+        dirX = -nz * 0.55;
+        dirZ = nx * 0.55;
+      }
+    }
+    const sep = this.separation(enemy);
+    this.moveGround(enemy, dirX + sep.x, dirZ + sep.z, CFG.ballista.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3) * 0.025;
+    if (enemy.attackCd <= 0 && dist < 38 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      this.audio.play('sniperLock', { volume: 0.75, pan: this.panFor(enemy.pos), pitch: rand(0.95, 1.08) });
+    }
+  }
+
+  // Bélier : rabat la tête, charge en ligne droite et s'étourdit s'il frappe un mur.
+  private aiBelier(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      enemy.telegraph = 0.7;
+      // Il vise pendant la première moitié du télégraphe, puis la trajectoire est verrouillée.
+      if (enemy.stateTime < 0.42) this.facePlayer(enemy, dt, 7);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.02 + Math.sin(enemy.anim * 22) * 0.02;
+      if (enemy.stateTime > 0.78) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.chargeDist = 0;
+        enemy.chargeHit = false;
+        const spd = 21 * Math.sqrt(Math.max(0.5, this.speedMul()));
+        enemy.vel.set(Math.sin(enemy.yaw) * spd, 0, Math.cos(enemy.yaw) * spd);
+        this.audio.play('ramCharge', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 0.8 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      enemy.velocityY -= 26 * dt;
+      this.tmp.set(enemy.vel.x * dt, enemy.velocityY * dt, enemy.vel.z * dt);
+      const res = { grounded: false, ceiling: false, wallX: 0, wallZ: 0 };
+      this.world.moveBox(enemy.pos, enemy.radius, enemy.height, this.tmp, res);
+      enemy.grounded = res.grounded;
+      if (res.grounded && enemy.velocityY < 0) enemy.velocityY = 0;
+      const wallHit = res.wallX !== 0 || res.wallZ !== 0;
+      enemy.chargeDist += Math.hypot(enemy.vel.x, enemy.vel.z) * dt;
+      enemy.yaw = Math.atan2(enemy.vel.x, enemy.vel.z);
+      this.fx.steam(enemy.pos.clone().setY(enemy.pos.y + 0.2), 1);
+      // Coup de corne au contact.
+      if (!enemy.chargeHit && dist < enemy.radius + 1.2) {
+        enemy.chargeHit = true;
+        this.damagePlayer(20, enemy);
+        const inv = 1 / Math.max(dist, 0.001);
+        this.player.vel.x += (this.player.pos.x - enemy.pos.x) * inv * 13;
+        this.player.vel.z += (this.player.pos.z - enemy.pos.z) * inv * 13;
+        this.player.addShake(0.4);
+        this.audio.play('ramHit', { volume: 0.75, pan: this.panFor(enemy.pos), pitch: 1.25 });
+      }
+      if (wallHit) {
+        // Mur : étourdi 2,4 s, la fenêtre pour le punir.
+        const back = new THREE.Vector3(-enemy.vel.x, 0.5, -enemy.vel.z).normalize();
+        enemy.vel.set(0, 0, 0);
+        enemy.stunned = true;
+        enemy.state = 'stunned';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), back, 18, 0xffc080);
+        this.fx.ring(enemy.pos.clone(), 3.4);
+        this.fx.decal(new THREE.Vector3(enemy.pos.x + back.x * 0.9, enemy.pos.y + 1.4, enemy.pos.z + back.z * 0.9), back, 1.6);
+        this.audio.play('ramHit', { volume: 1.05, pan: this.panFor(enemy.pos), pitch: 0.8 });
+        this.player.addShake(0.35);
+        this.damageAreaPlayer(enemy.pos, 3.2, 12);
+      } else if (enemy.chargeDist > 26 || enemy.stateTime > 1.5) {
+        enemy.vel.set(0, 0, 0);
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.7) {
+        enemy.state = 'chase';
+        enemy.attackCd = rand(1.9, 2.8);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+
+    this.facePlayer(enemy, dt, 3.2);
+    const sep = this.separation(enemy);
+    let dx = 0;
+    let dz = 0;
+    if (dist > 3.4 && dist > 0.001) {
+      dx = (this.player.pos.x - enemy.pos.x) / dist;
+      dz = (this.player.pos.z - enemy.pos.z) / dist;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.belier.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 5)) * 0.05;
+    if (dist < 14 && enemy.attackCd <= 0 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('ramCharge', { volume: 0.7, pan: this.panFor(enemy.pos), pitch: 0.65 });
+    }
+  }
+
+  // Tisseur : se tient à distance, invoque des Filths (deux au maximum) et un voile absorbe les tirs légers.
+  private aiTisseur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 6);
+    enemy.summonCd -= dt;
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.windupKind === 'shot' && enemy.stateTime > 0.3;
+      enemy.telegraph = 0.55;
+      this.moveGround(enemy, 0, 0, 0.3, dt);
+      const dur = enemy.windupKind === 'summon' ? 0.95 : 0.62;
+      if (enemy.windupKind === 'summon') {
+        enemy.bobY = 0.05 + Math.sin(enemy.anim * 20) * 0.03;
+      }
+      if (enemy.stateTime >= dur) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        if (enemy.windupKind === 'summon') {
+          this.tisseurSummon(enemy);
+          enemy.summonCd = enemy.phase === 2 ? 5 : 6.5;
+        } else {
+          this.shootAtPlayer(enemy, 15, 8, 0.1, 0x9ad8ff, 'orb', true, 0, 1.05);
+          enemy.attackCd = rand(2.2, 3);
+        }
+        enemy.windupKind = '';
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.45) enemy.state = 'chase';
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+
+    let dirX = 0;
+    let dirZ = 0;
+    if (dist > 0.001) {
+      const nx = (this.player.pos.x - enemy.pos.x) / dist;
+      const nz = (this.player.pos.z - enemy.pos.z) / dist;
+      if (dist < 9) {
+        dirX = -nx;
+        dirZ = -nz;
+      } else if (dist > 17) {
+        dirX = nx;
+        dirZ = nz;
+      } else {
+        dirX = -nz * 0.5;
+        dirZ = nx * 0.5;
+      }
+    }
+    const sep = this.separation(enemy);
+    this.moveGround(enemy, dirX + sep.x, dirZ + sep.z, CFG.tisseur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.04;
+
+    const alive = this.summonedAlive(enemy);
+    if (enemy.summonCd <= 0 && alive < 2 && dist < 34) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      enemy.windupKind = 'summon';
+      this.audio.play('summon', { volume: 0.85, pan: this.panFor(enemy.pos) });
+    } else if (enemy.attackCd <= 0 && dist < 28 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      enemy.windupKind = 'shot';
+      this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.15 });
+    }
+  }
+
+  private summonedAlive(enemy: Enemy): number {
+    let n = 0;
+    for (const e of this.list) if (e.alive && e.summonerId === enemy.id) n++;
+    return n;
+  }
+
+  // Invoque jusqu'à deux Filths autour du Tisseur (plafond global de Filths respecté).
+  private tisseurSummon(enemy: Enemy): void {
+    const want = enemy.phase === 2 ? 2 : 1;
+    let alive = this.summonedAlive(enemy);
+    let filthCount = 0;
+    for (const e of this.list) if (e.alive && e.type === 'filth') filthCount++;
+    const baseA = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    for (let i = 0; i < want && alive < 2 && filthCount < MAX_PER_TYPE.filth - 1; i++) {
+      const a = baseA + (i === 0 ? 0.9 : -0.9) + rand(-0.25, 0.25);
+      const sx = enemy.pos.x + Math.sin(a) * 2.2;
+      const sz = enemy.pos.z + Math.cos(a) * 2.2;
+      const sy = this.world.groundAt(sx, enemy.pos.y + 0.6, sz);
+      if (this.world.pointSolid(sx, sy + 0.5, sz, 0.5)) continue;
+      const child = this.spawn('filth', new THREE.Vector3(sx, sy, sz));
+      child.summonerId = enemy.id;
+      this.fx.ring(new THREE.Vector3(sx, sy, sz), 1.4);
+      alive++;
+      filthCount++;
+    }
+    this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.2), 3.2);
+  }
+
   // ------------------------------------------------------------------ boss
-  // IA commune aux sept boss, paramétrée par BOSS_DEFS[bossKind] : phase 2 à
+  // IA commune aux dix boss, paramétrée par BOSS_DEFS[bossKind] : phase 2 à
   // mi-vie, ruée télégraphiée (parryable), volée de projectiles, téléportation
   // orbitale, pluie de projectiles en phase 2 et motif spécial propre à chaque
   // archétype (BOSS_SPECIALS : anneaux, ruées enchaînées, téléportations).
@@ -1731,6 +2275,10 @@ export class EnemyManager {
       enemy.specialActive = false;
       enemy.dashCombo = 0;
       enemy.windupMul = 1;
+      // Le motif propre du nouvel archétype (v1.16) repart après la pause de transition.
+      enemy.patternMove = '';
+      enemy.patternActive = false;
+      enemy.patternCd = 1.6;
     } else if (enemy.phase === 2 && !enemy.enraged && enemy.hp <= enemy.maxHp * this.mutEnrageAt) {
       // Dernier souffle : sous 20 % de PV en phase 2 (55 % avec le mutateur « boss enragés »), le boss s'enrage (cadence × 1/0,68, pluie × 1/0,7).
       enemy.enraged = true;
@@ -1739,6 +2287,7 @@ export class EnemyManager {
       enemy.windupMul = 1;
       enemy.dashCombo = 0;
       enemy.specialCd = Math.min(enemy.specialCd, 1.6);
+      enemy.patternCd = Math.min(enemy.patternCd, 1.5);
       this.fx.ring(enemy.pos.clone(), 6);
       this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 22, def.auraRage);
       this.audio.play('bossRoar', { volume: 1.1, pitch: 1.15 });
@@ -1747,16 +2296,37 @@ export class EnemyManager {
     }
 
     if (enemy.state === 'windup') {
+      // Titan (v1.16) : frappe sismique — il se ramasse, vise le joueur puis saute sur sa position.
+      if (enemy.patternMove === 'titanSlam') {
+        enemy.parryWindow = false;
+        enemy.telegraph = 0.8;
+        const wd = (enemy.enraged ? 0.66 : enemy.phase === 2 ? 0.78 : 0.92) * this.bossRate();
+        if (enemy.stateTime < wd * 0.6) {
+          enemy.leapTo.set(this.player.pos.x, 0, this.player.pos.z);
+          this.clampPointToArena(enemy, enemy.leapTo);
+        }
+        enemy.pos.y = damp(enemy.pos.y, this.bossGround(enemy) + def.hover + 0.5, 6, dt);
+        enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+        if (enemy.stateTime > wd) {
+          enemy.state = 'attack';
+          enemy.stateTime = 0;
+          enemy.parryWindow = false;
+          enemy.leapFrom.copy(enemy.pos);
+          this.audio.play('charge', { volume: 0.75, pan: this.panFor(enemy.pos), pitch: 0.55 });
+        }
+        return;
+      }
       const windupDur = def.windup * enemy.windupMul * this.bossRate();
-      enemy.parryWindow = enemy.stateTime < Math.min(def.parryWindow, windupDur * 0.7);
+      enemy.parryWindow = enemy.patternMove !== 'duelDash' && enemy.stateTime < Math.min(def.parryWindow, windupDur * 0.7);
       enemy.telegraph = 0.7;
       if (enemy.stateTime > windupDur) {
         enemy.state = 'attack';
         enemy.stateTime = 0;
         enemy.parryWindow = false;
-        // Dash tranchant vers le joueur.
+        // Dash tranchant vers le joueur (plus vif pour la danse des lames du Duelliste).
         const inv = 1 / Math.max(dist, 0.001);
-        const dash = def.dashSpeed * this.speedMul();
+        const dash =
+          def.dashSpeed * this.speedMul() * (enemy.patternMove === 'duelDash' ? (enemy.phase === 2 ? 1.3 : 1.16) : 1);
         enemy.vel.x = (this.player.pos.x - enemy.pos.x) * inv * dash;
         enemy.vel.z = (this.player.pos.z - enemy.pos.z) * inv * dash;
         this.audio.play('sword', { volume: 1, pan: this.panFor(enemy.pos) });
@@ -1764,6 +2334,32 @@ export class EnemyManager {
       return;
     }
     if (enemy.state === 'attack') {
+      // Titan : saut en cloche jusqu'à la position visée, puis impact sismique.
+      if (enemy.patternMove === 'titanSlam') {
+        const air = (enemy.enraged ? 0.58 : enemy.phase === 2 ? 0.68 : 0.82) * Math.sqrt(Math.max(0.5, this.bossRate()));
+        const k = clamp(enemy.stateTime / air, 0, 1);
+        const gx = enemy.leapFrom.x + (enemy.leapTo.x - enemy.leapFrom.x) * k;
+        const gz = enemy.leapFrom.z + (enemy.leapTo.z - enemy.leapFrom.z) * k;
+        const arc = Math.sin(k * Math.PI) * (enemy.phase === 2 ? 6.2 : 5.4);
+        enemy.pos.set(gx, enemy.arenaGroundY + def.hover + arc, gz);
+        enemy.vel.set(0, 0, 0);
+        if (k >= 1) {
+          this.titanImpact(enemy, def);
+          enemy.slamCount--;
+          if (enemy.slamCount > 0) {
+            enemy.state = 'windup';
+            enemy.stateTime = 0;
+            enemy.windupMul = 0.75;
+          } else {
+            enemy.patternMove = '';
+            enemy.windupMul = 1;
+            enemy.state = 'chase';
+            enemy.stateTime = 0;
+            enemy.attackCd = (enemy.phase === 2 ? 1.15 : 1.5) * (enemy.enraged ? 0.68 : 1) * this.bossRate();
+          }
+        }
+        return;
+      }
       if (dist < def.attackDist) this.damagePlayer(def.attackDamage, enemy);
       enemy.pos.x += enemy.vel.x * dt;
       enemy.pos.z += enemy.vel.z * dt;
@@ -1772,12 +2368,22 @@ export class EnemyManager {
       this.clampBossPos(enemy);
       if (enemy.stateTime > def.attackDur) {
         if (enemy.dashCombo > 0) {
-          // Ruée enchaînée (motif de phase 2) : le boss se réoriente et repart aussitôt.
+          // Ruée enchaînée (motif de phase 2 ou danse des lames) : le boss se réoriente et repart aussitôt.
           enemy.dashCombo--;
-          enemy.windupMul = 0.62;
+          enemy.windupMul = enemy.patternMove === 'duelDash' ? 0.58 : 0.62;
           enemy.state = 'windup';
           enemy.stateTime = 0;
         } else {
+          if (enemy.patternMove === 'duelDash') {
+            // Fin de la danse des lames : éventail de lames parables.
+            const n = enemy.phase === 2 ? 7 : 5;
+            for (let i = 0; i < n; i++) {
+              const off = (i - (n - 1) / 2) * 0.17;
+              this.shootAtPlayer(enemy, 26, 10, 0, def.volleyColor, 'sword', true, off, 0.95);
+            }
+            this.audio.play('sword', { volume: 0.9, pan: this.panFor(enemy.pos) });
+            enemy.patternMove = '';
+          }
           enemy.windupMul = 1;
           enemy.state = 'chase';
           enemy.stateTime = 0;
@@ -1801,6 +2407,40 @@ export class EnemyManager {
     enemy.pos.z += Math.sin(enemy.anim * 0.6) * 1.6 * dt;
     this.clampBossPos(enemy);
     enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z) + flip;
+
+    if (enemy.patternCd > 0) enemy.patternCd -= dt;
+    // Motifs propres aux nouveaux archétypes (v1.16), disponibles dès la phase 1.
+    // Oracle : décret radiant (télégraphe puis rayon balayé d'éclats parables).
+    // oraclePattern gère lui-même son état (déclenchement puis progression télégraphe → balayage → fin).
+    if (enemy.bossKind === 'oracle' && !enemy.specialActive && this.oraclePattern(enemy, def, dt)) {
+      return;
+    }
+    if (!enemy.specialActive && enemy.patternCd <= 0) {
+      if (enemy.bossKind === 'titan') {
+        // Frappe sismique : une en phase 1, deux en phase 2, trois en dernier souffle.
+        enemy.patternMove = 'titanSlam';
+        enemy.slamCount = enemy.phase === 2 ? (enemy.enraged ? 3 : 2) : 1;
+        enemy.windupMul = 1;
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        enemy.patternCd = (enemy.phase === 2 ? 4.6 : 5.6) * this.bossRate();
+        this.hooks.onBossSpecial?.(BOSS_PATTERNS.titan.label);
+        this.audio.play('ramCharge', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.45 });
+        return;
+      }
+      if (enemy.bossKind === 'duelliste') {
+        // Danse des lames : trois ruées enchaînées (phase 1), cinq en phase 2.
+        enemy.patternMove = 'duelDash';
+        enemy.dashCombo = enemy.phase === 2 ? (enemy.enraged ? 5 : 4) : 2;
+        enemy.windupMul = 0.82;
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        enemy.patternCd = (enemy.phase === 2 ? 3.6 : 4.8) * this.bossRate();
+        this.hooks.onBossSpecial?.(BOSS_PATTERNS.duelliste.label);
+        this.audio.play('charge', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 1.25 });
+        return;
+      }
+    }
 
     // Motif spécial de phase 2, propre à chaque archétype : anneaux de projectiles,
     // téléportations intercalées et ruées enchaînées, annoncé par un toast et un son.
@@ -1833,7 +2473,7 @@ export class EnemyManager {
         }
       } else {
         enemy.specialCd -= dt;
-        if (enemy.specialCd <= 0) {
+        if (enemy.specialCd <= 0 && !enemy.patternActive) {
           enemy.specialActive = true;
           enemy.specialLeft = sp.waves;
           enemy.specialSpin = rand(0, Math.PI * 2);
@@ -1848,7 +2488,7 @@ export class EnemyManager {
       }
     }
 
-    if (enemy.attackCd <= 0 && !enemy.specialActive && enemy.state === 'chase') {
+    if (enemy.attackCd <= 0 && !enemy.specialActive && !enemy.patternActive && enemy.state === 'chase') {
       const roll = Math.random();
       if (roll < def.volleyChance) {
         // Volée de projectiles parables, en éventail.
@@ -1907,6 +2547,147 @@ export class EnemyManager {
         this.audio.play('sword', { volume: 0.8, pitch: 0.7 });
       }
     }
+  }
+
+  // ---------------------------------------------------- motifs des nouveaux boss (v1.16)
+  // Décret radiant de l'Oracle : télégraphe (le rayon s'oriente vers le joueur), puis balayage
+  // d'éclats parables émis le long d'un rayon rotatif. En phase 2, deux rayons opposés balaient
+  // à chaque décret et le boss se téléporte entre deux décrets.
+  private oraclePattern(enemy: Enemy, def: BossDef, dt: number): boolean {
+    if (!enemy.patternActive) {
+      if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
+      enemy.patternActive = true;
+      enemy.patternPhase = 0;
+      enemy.patternT = 0;
+      enemy.patternCount = enemy.phase === 2 ? (enemy.enraged ? 3 : 2) : 1;
+      enemy.patternDir = Math.random() < 0.5 ? -1 : 1;
+      enemy.patternAngle = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+      enemy.attackCd = Math.max(enemy.attackCd, 1.8);
+      enemy.telegraph = 0.7;
+      enemy.parryWindow = false;
+      this.fx.ring(enemy.pos.clone(), 4.2);
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.4), new THREE.Vector3(0, 1, 0), 18, def.volleyColor);
+      this.audio.play('sniperLock', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 0.55 });
+      this.hooks.onBossSpecial?.(BOSS_PATTERNS.oracle.label);
+      return true;
+    }
+    enemy.parryWindow = false;
+    enemy.telegraph = 0.6;
+    const ground = this.bossGround(enemy);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + 0.5 + Math.sin(enemy.anim * 2.2) * 0.15, 5, dt);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    enemy.patternT += dt;
+    const tele = 0.82 * this.bossRate();
+    const origin = new THREE.Vector3(enemy.pos.x, Math.min(enemy.pos.y + 0.9, this.player.pos.y + 1.15), enemy.pos.z);
+    if (enemy.patternPhase === 0) {
+      // Télégraphe : le rayon suit lentement le joueur (on peut déjà esquiver sur le côté).
+      const target = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+      let diff = target - enemy.patternAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      enemy.patternAngle += diff * Math.min(1, 2.4 * dt);
+      enemy.fireAcc = 0;
+      if (enemy.patternT >= tele) {
+        enemy.patternPhase = 1;
+        enemy.patternT = 0;
+        this.audio.play('beam', { volume: 0.95, pan: this.panFor(enemy.pos) });
+      }
+      return true;
+    }
+    // Balayage : 150° en ~2,2 s (plus rapide en phase 2 ou en dernier souffle).
+    const rate = Math.sqrt(Math.max(0.45, this.bossRate()));
+    const sweepDur = (enemy.enraged ? 1.55 : enemy.phase === 2 ? 1.9 : 2.2) / rate;
+    const sweepArc = 2.6;
+    enemy.patternAngle += (sweepArc / sweepDur) * enemy.patternDir * dt;
+    enemy.fireAcc += dt;
+    const step = 0.1;
+    let guard = 0;
+    while (enemy.fireAcc >= step && guard++ < 4) {
+      enemy.fireAcc -= step;
+      const angles = [enemy.patternAngle];
+      if (enemy.phase === 2) angles.push(enemy.patternAngle + Math.PI);
+      for (const a of angles) {
+        const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+        this.spawnProjectile(origin, dir, 12, 19 * rate, true, 'sword', 0, def.volleyColor, 0.9);
+      }
+    }
+    if (enemy.patternT >= sweepDur) {
+      enemy.patternCount--;
+      if (enemy.patternCount > 0) {
+        enemy.patternPhase = 0;
+        enemy.patternT = 0;
+        enemy.patternDir *= -1;
+        enemy.patternAngle = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+        if (enemy.phase === 2) this.teleportBoss(enemy, def);
+        this.audio.play('sniperLock', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 0.6 });
+      } else {
+        enemy.patternActive = false;
+        enemy.patternCd = (enemy.phase === 2 ? 4.2 : 5.4) * this.bossRate();
+        enemy.attackCd = Math.max(enemy.attackCd, 0.9 * this.bossRate());
+      }
+    }
+    return true;
+  }
+
+  // Impact sismique du Titan : dégâts de zone, anneau d'orbes lent au sol et pluie de blocs.
+  private titanImpact(enemy: Enemy, def: BossDef): void {
+    const ground = enemy.arenaGroundY;
+    const pos = new THREE.Vector3(enemy.pos.x, ground, enemy.pos.z);
+    const ringR = enemy.enraged ? 9 : 7.5;
+    this.fx.explosion(pos.clone().setY(ground + 0.6), 6);
+    this.fx.ring(pos.clone().setY(ground + 0.2), ringR);
+    this.fx.ring(pos.clone().setY(ground + 0.35), ringR * 0.55);
+    this.fx.ring(pos.clone().setY(ground + 0.5), ringR * 0.3);
+    this.fx.flash(pos.clone().setY(ground + 1.2), 7);
+    this.audio.play('bossSlam', { volume: 1.2, pan: this.panFor(enemy.pos) });
+    this.player.addShake(0.75 * clamp(1 - this.playerDist(enemy) / 24, 0.12, 1));
+    this.damageAreaPlayer(pos, enemy.enraged ? 6.4 : 5.6, 26);
+    // Onde de choc : anneau d'orbes lent au ras du sol.
+    const n = enemy.enraged ? 18 : 14;
+    const origin = new THREE.Vector3(enemy.pos.x, Math.min(ground + 1.0, this.player.pos.y + 1.0), enemy.pos.z);
+    const off = rand(0, Math.PI * 2);
+    for (let i = 0; i < n; i++) {
+      const a = off + (i / n) * Math.PI * 2;
+      const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+      this.spawnProjectile(origin, dir, 14, enemy.phase === 2 ? 11 : 9.5, true, 'orb', 0, def.volleyColor, 1.1);
+    }
+    // Pluie de blocs autour du joueur.
+    const rocks = enemy.phase === 2 ? 4 : 2;
+    for (let i = 0; i < rocks; i++) {
+      const a = rand(0, Math.PI * 2);
+      const r = rand(1.5, 6);
+      this.spawnProjectile(
+        new THREE.Vector3(this.player.pos.x + Math.cos(a) * r, this.player.pos.y + 15, this.player.pos.z + Math.sin(a) * r),
+        new THREE.Vector3(0, -1, 0),
+        20,
+        11,
+        true,
+        'orb',
+        0.35,
+        def.volleyColor,
+        1.3,
+      );
+    }
+  }
+
+  // Retient un point (position d'impact visée) dans l'arène du boss.
+  private clampPointToArena(enemy: Enemy, v: THREE.Vector3): void {
+    const a = enemy.arena;
+    if (!a) return;
+    if (a.kind === 'circle') {
+      const dx = v.x - a.cx;
+      const dz = v.z - a.cz;
+      const r = Math.hypot(dx, dz);
+      const lim = Math.max(0.5, a.r - 1);
+      if (r > lim) {
+        v.x = a.cx + (dx / r) * lim;
+        v.z = a.cz + (dz / r) * lim;
+      }
+      return;
+    }
+    const pad = enemy.radius + 0.4;
+    v.x = clamp(v.x, a.minX + pad, a.maxX - pad);
+    v.z = clamp(v.z, a.minZ + pad, a.maxZ - pad);
   }
 
   // Sol sous le boss : plafonné à 1,6 m au-dessus du sol de l'arène pour qu'un couvert bas
@@ -2644,7 +3425,9 @@ export class EnemyManager {
 export { CFG as ENEMY_CFG };
 export const BOSS_ARENA_CENTER = new THREE.Vector3(0, 0, -112);
 export const isBossAlive = (manager: EnemyManager): boolean => manager.getBoss() !== null;
-export const randomEnemyType = (): EnemyType => {
+export const randomEnemyType = (chapter = 4): EnemyType => {
   const pool: EnemyType[] = ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'drone', 'sentry', 'cerberus'];
+  if (chapter >= 1) pool.push('guepe', 'martyr', 'ballista', 'belier');
+  if (chapter >= 2) pool.push('tisseur');
   return pool[randInt(0, pool.length - 1)]!;
 };

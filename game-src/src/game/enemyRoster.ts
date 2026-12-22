@@ -1,0 +1,293 @@
+// Roster des espèces du module de jeu : module pur (sans three.js) partagé par le jeu
+// (stats, IA, fiche d'espèce, musée) et par le guide du site (roster, bestiaire du module).
+// Les 10 espèces historiques + 5 nouvelles espèces de la v1.16, chacune avec un rôle distinct.
+
+export type EnemyType =
+  | 'filth'
+  | 'stray'
+  | 'schism'
+  | 'streetcleaner'
+  | 'malicious'
+  | 'cerberus'
+  | 'soldier'
+  | 'drone'
+  | 'sentry'
+  | 'croise'
+  | 'ballista'
+  | 'belier'
+  | 'martyr'
+  | 'guepe'
+  | 'tisseur'
+  | 'target'
+  | 'boss';
+
+/** Espèce ordinaire du bestiaire (hors cible d'entraînement et boss). */
+export type RegularEnemyType = Exclude<EnemyType, 'target' | 'boss'>;
+
+export interface EnemyRosterEntry {
+  type: RegularEnemyType;
+  name: string;
+  /** Rôle de combat court (tire de loin, charge, explose, vole, invoque...). */
+  role: string;
+  /** Accroche de la fiche d'espèce affichée dans le jeu. */
+  tag: string;
+  /** Comportement détaillé (guide + fiche). */
+  behavior: string;
+  /** Contre ou faiblesse à retenir. */
+  counter: string;
+  /** Vague de la Survie où l'espèce rejoint le réservoir (0 = dès la vague 1). */
+  survivalWave: number;
+  /** Chapitre (0..4) où l'espèce commence à apparaître dans les salles. */
+  fromChapter: number;
+  /** Code du premier niveau d'apparition (repère d'affichage). */
+  since: string;
+  /** Statistiques de base, lues par la table CFG du jeu. */
+  hp: number;
+  speed: number;
+  radius: number;
+  height: number;
+  headY: number;
+  headR: number;
+  color: number;
+  corpseColor: number;
+  heal: number;
+  points: number;
+  ranged: number;
+  /** Espèce ajoutée par la vague v1.16. */
+  newcomer?: boolean;
+}
+
+// Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
+export const ENEMY_ROSTER: EnemyRosterEntry[] = [
+  {
+    type: 'filth',
+    name: 'FILTH',
+    role: 'Mêlée rapide',
+    tag: 'CHAIR EN FUSION — RAPIDE, FAIBLE',
+    behavior: 'Court droit sur le joueur et mord au contact. Un tir ou un coup suffit.',
+    counter: 'Tir au corps, saut ou dash pour l’ignorer.',
+    survivalWave: 0,
+    fromChapter: 0,
+    since: '1-01',
+    hp: 5, speed: 8.2, radius: 0.48, height: 1.55, headY: 1.22, headR: 0.3,
+    color: 0xb45a44, corpseColor: 0x7d3226, heal: 10, points: 100, ranged: 0,
+  },
+  {
+    type: 'stray',
+    name: 'STRAY',
+    role: 'Tireur lent',
+    tag: 'ÉCORCHÉ ARMÉ — TIRE DE LOIN',
+    behavior: 'Garde ses distances et tire un projectile lent, parryable.',
+    counter: 'Renvoie le projectile à la parade ou dash sur le côté.',
+    survivalWave: 0,
+    fromChapter: 0,
+    since: '1-01',
+    hp: 5, speed: 4.4, radius: 0.44, height: 1.95, headY: 1.72, headR: 0.28,
+    color: 0x9aa0aa, corpseColor: 0x5c6068, heal: 12, points: 150, ranged: 22,
+  },
+  {
+    type: 'schism',
+    name: 'SCHISM',
+    role: 'Tireur double',
+    tag: 'PRÊTRE À DEUX TÊTES — ORBES',
+    behavior: 'Tire des orbes rapides et liés, en marchant latéralement.',
+    counter: 'Parade les orbes : chaque renvoi soigne.',
+    survivalWave: 0,
+    fromChapter: 0,
+    since: '1-01',
+    hp: 10, speed: 5.6, radius: 0.52, height: 1.9, headY: 1.68, headR: 0.32,
+    color: 0xa46a50, corpseColor: 0x6c3c2c, heal: 14, points: 200, ranged: 26,
+  },
+  {
+    type: 'streetcleaner',
+    name: 'STREETCLEANER',
+    role: 'Souffleur court',
+    tag: 'EXTERMINATEUR — SOUFFLE DE FLAMME',
+    behavior: 'Avance puis crache un jet de flamme court, parryable pendant le jet.',
+    counter: 'Parade pendant le jet : il explose. Sinon recule ou saute.',
+    survivalWave: 2,
+    fromChapter: 0,
+    since: '1-06',
+    hp: 14, speed: 6.4, radius: 0.62, height: 1.85, headY: 1.6, headR: 0.34,
+    color: 0x748a70, corpseColor: 0x46523c, heal: 16, points: 250, ranged: 7,
+  },
+  {
+    type: 'malicious',
+    name: 'MALICIOUS FACE',
+    role: 'Visage flottant',
+    tag: 'VISAGE DE PIERRE — VISE LA FACE',
+    behavior: 'Flotte hors de portée, tire des orbes et trace un laser au sol.',
+    counter: 'Vise la face (tête) : le corps ne prend presque aucun dégât.',
+    survivalWave: 5,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 24, speed: 4.2, radius: 0.9, height: 2.2, headY: 1.7, headR: 0.55,
+    color: 0xc8bca8, corpseColor: 0x847a6c, heal: 20, points: 350, ranged: 24,
+  },
+  {
+    type: 'cerberus',
+    name: 'CERBERUS',
+    role: 'Sauteur',
+    tag: 'CHIEN D’ENFER — CHARGE BRUTALE',
+    behavior: 'Saute sur le joueur et écrase le sol en retombant (dégâts de zone).',
+    counter: 'Recule pendant le saut, frappe pendant la récupération.',
+    survivalWave: 5,
+    fromChapter: 0,
+    since: '1-04',
+    hp: 45, speed: 5.2, radius: 0.95, height: 2.6, headY: 2.3, headR: 0.45,
+    color: 0x966a58, corpseColor: 0x5a382c, heal: 26, points: 500, ranged: 0,
+  },
+  {
+    type: 'soldier',
+    name: 'SOLDIER',
+    role: 'Rafale',
+    tag: 'GARDE DE LA MINE — RAFALES',
+    behavior: 'Tire des rafales de trois projectiles en visant devant le joueur.',
+    counter: 'Dash latéral pendant la rafale ou parade.',
+    survivalWave: 2,
+    fromChapter: 0,
+    since: '1-06',
+    hp: 12, speed: 5.2, radius: 0.5, height: 1.9, headY: 1.65, headR: 0.3,
+    color: 0x8a7658, corpseColor: 0x5a4a38, heal: 14, points: 220, ranged: 24,
+  },
+  {
+    type: 'drone',
+    name: 'DRONE',
+    role: 'Volant kamikaze',
+    tag: 'MACHINE VOLANTE — EXPLOSE AU CONTACT',
+    behavior: 'Fonce sur le joueur et explose au contact après une courte mèche.',
+    counter: 'Abats-le à distance : son explosion blesse aussi les autres ennemis.',
+    survivalWave: 2,
+    fromChapter: 0,
+    since: '1-06',
+    hp: 4, speed: 9, radius: 0.35, height: 0.9, headY: 0.55, headR: 0.25,
+    color: 0x8a9098, corpseColor: 0x4a5058, heal: 8, points: 120, ranged: 0,
+  },
+  {
+    type: 'sentry',
+    name: 'SENTRY',
+    role: 'Tourelle fixe',
+    tag: 'TOURELLE — TIR DE PRÉCISION',
+    behavior: 'Immobile, arme longuement un tir rapide et précis.',
+    counter: 'Coupe la ligne de vue derrière un couvert ou un pilier.',
+    survivalWave: 5,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 18, speed: 0, radius: 0.55, height: 2, headY: 1.7, headR: 0.3,
+    color: 0x6a7a88, corpseColor: 0x3a4650, heal: 15, points: 280, ranged: 34,
+  },
+  {
+    type: 'croise',
+    name: 'CROISÉ',
+    role: 'Bouclier frontal',
+    tag: 'CROISÉ — BOUCLIER FRONTAL : FRAPPE PAR DERRIÈRE, AU CORPS À CORPS OU À L’EXPLOSIF',
+    behavior: 'Avance lentement derrière un bouclier qui bloque les tirs de face (5 tirs le brisent).',
+    counter: 'Prends-le de flanc, au corps à corps, à la railcannon ou à l’explosif.',
+    survivalWave: 8,
+    fromChapter: 2,
+    since: '3-06',
+    hp: 30, speed: 3.6, radius: 0.7, height: 2.3, headY: 2.0, headR: 0.32,
+    color: 0x8a8f98, corpseColor: 0x4a4f58, heal: 20, points: 400, ranged: 0,
+  },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.16)
+  {
+    type: 'guepe',
+    name: 'GUÊPE',
+    role: 'Volante en orbite',
+    tag: 'GUÊPE DE FER — TOURNE ET PIQUE',
+    behavior: 'Tourne autour du joueur en hauteur et tire des rafales de deux dards rapides.',
+    counter: 'Parade les dards ou saute pour la prendre au corps à corps.',
+    survivalWave: 3,
+    fromChapter: 0,
+    since: '1-01',
+    hp: 9, speed: 8.5, radius: 0.42, height: 0.95, headY: 0.62, headR: 0.28,
+    color: 0xd8b048, corpseColor: 0x6a5420, heal: 10, points: 230, ranged: 26,
+    newcomer: true,
+  },
+  {
+    type: 'martyr',
+    name: 'MARTYR',
+    role: 'Explosif à retardement',
+    tag: 'MARTYR — LA MÈCHE EST COURTE',
+    behavior: 'Avance lentement. Blessé ou proche du joueur, il allume une mèche : il explose après 1,1 s.',
+    counter: 'Recule ou dash dès que la mèche s’allume ; l’explosion blesse aussi les autres ennemis.',
+    survivalWave: 4,
+    fromChapter: 0,
+    since: '1-01',
+    hp: 12, speed: 3.0, radius: 0.6, height: 1.85, headY: 1.45, headR: 0.35,
+    color: 0xc09050, corpseColor: 0x6a4a24, heal: 18, points: 280, ranged: 0,
+    newcomer: true,
+  },
+  {
+    type: 'ballista',
+    name: 'BALISTE',
+    role: 'Sniper à faisceau',
+    tag: 'BALISTE — LE POINT ROUGE TE CHERCHE',
+    behavior: 'Garde ses distances, peint une ligne rouge sur le joueur puis tire un trait perforant très rapide.',
+    counter: 'Bouge ou dash après le verrouillage, ou cache-toi derrière un pilier.',
+    survivalWave: 5,
+    fromChapter: 1,
+    since: '2-01',
+    hp: 16, speed: 3.2, radius: 0.55, height: 2.15, headY: 1.85, headR: 0.32,
+    color: 0x8f9ab8, corpseColor: 0x4a5270, heal: 16, points: 320, ranged: 34,
+    newcomer: true,
+  },
+  {
+    type: 'belier',
+    name: 'BÉLIER',
+    role: 'Chargeur',
+    tag: 'BÉLIER — CHARGE DROIT, S’ÉTOURDIT SUR LES MURS',
+    behavior: 'Rabat la tête, charge en ligne droite et traverse l’arène ; s’il frappe un mur, il est étourdi.',
+    counter: 'Esquive sur le côté : sa charge dans un mur l’offre à tes tirs.',
+    survivalWave: 6,
+    fromChapter: 1,
+    since: '2-07',
+    hp: 55, speed: 3.4, radius: 1.05, height: 2.4, headY: 2.0, headR: 0.45,
+    color: 0x8a5a40, corpseColor: 0x4a2e20, heal: 30, points: 550, ranged: 0,
+    newcomer: true,
+  },
+  {
+    type: 'tisseur',
+    name: 'TISSEUR',
+    role: 'Invocateur protégé',
+    tag: 'TISSEUR — IL COUD SES FILS, PUIS IL POND',
+    behavior: 'Se tient à distance, invoque des Filths (deux au maximum) et un voile absorbe une partie des dégâts.',
+    counter: 'L’explosif, la railcannon ou le corps à corps brisent le voile ; tue-le d’abord.',
+    survivalWave: 7,
+    fromChapter: 2,
+    since: '3-01',
+    hp: 26, speed: 3.8, radius: 0.55, height: 2.05, headY: 1.8, headR: 0.32,
+    color: 0x5a6a9a, corpseColor: 0x2e3854, heal: 22, points: 450, ranged: 20,
+    newcomer: true,
+  },
+];
+
+export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
+  (acc, entry) => {
+    acc[entry.type] = entry;
+    return acc;
+  },
+  {} as Record<RegularEnemyType, EnemyRosterEntry>,
+);
+
+/** Les 5 espèces ajoutées par la vague v1.16. */
+export const NEW_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.newcomer).map((e) => e.type);
+
+/** Libellés courts des chapitres pour le roster (0..4). */
+export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON'] as const;
+
+/** Chapitres (0..4) où une espèce peut apparaître dans les salles : de fromChapter à 4. */
+export function chaptersForEnemy(type: RegularEnemyType): number[] {
+  const entry = ENEMY_ROSTER_BY_TYPE[type];
+  const from = entry ? entry.fromChapter : 0;
+  const out: number[] = [];
+  for (let ch = from; ch < ROSTER_CHAPTER_NAMES.length; ch++) out.push(ch);
+  return out;
+}
+
+/** Source unique du roster pour le guide : nombre d'espèces historiques et nouvelles. */
+export const ENEMY_ROSTER_STATS = {
+  total: ENEMY_ROSTER.length,
+  classic: ENEMY_ROSTER.filter((e) => !e.newcomer).length,
+  newcomers: ENEMY_ROSTER.filter((e) => e.newcomer).length,
+};

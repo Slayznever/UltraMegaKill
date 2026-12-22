@@ -1,4 +1,7 @@
 node_modules/
 game-src/node_modules/
 game-src/dist/
+dist/game/
+.vite.preview.config.ts
+game-src/.vite.preview.config.ts
 shots/

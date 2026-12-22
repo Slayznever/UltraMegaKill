@@ -1,4 +1,6 @@
 import { GAME_UPDATED, GAME_VERSION } from '../../game-src/src/game/version';
+import { ENEMY_ROSTER_STATS } from '../../game-src/src/game/enemyRoster';
+import { BOSS_SPECIALS } from '../../game-src/src/game/bossData';
 
 export interface SimChapter {
   num: string;
@@ -22,9 +24,10 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'CHAPITRES', value: '5' },
   { label: 'BOSS', value: '50' },
   { label: 'CRÂNES D’OR', value: '47' },
-  { label: 'TYPES D’ENNEMIS', value: '10' },
+  { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
+  { label: 'NOUVEAUX TYPES v1.16', value: String(ENEMY_ROSTER_STATS.newcomers) },
   { label: 'DISPOSITIONS DE SALLE', value: '4' },
-  { label: 'MOTIFS DE PHASE 2', value: '7' },
+  { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON' },
 ];
 
@@ -49,6 +52,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'RENDU 3D POUSSÉ, QUALITÉ BAS / MOYEN / HAUT, 5 NOUVELLES ESPÈCES ET 3 NOUVEAUX BOSS',
+    detail:
+      "Le module de jeu passe en v1.16. Rendu : luminaires, brouillard, dôme céleste et étalonnage propres à chaque chapitre, post-traitement HDR (bloom séparable, tone mapping filmique, aberration chromatique, grain, vignette, FXAA et MSAA en qualité haute), matériaux PBR (reflets d'environnement PMREM, métaux, relief procédural), plafonds à oculus laissant voir le ciel, arches, colonnes engagées, câbles, bannières, débris et puits de lumière dans les salles, ombres portées en qualité haute, lumières dynamiques des explosions et des tirs lourds, fumée, brûlures au sol et douilles de laiton. Le réglage QUALITÉ (bas / moyen / haut) est mémorisé et détecté automatiquement sur mobile et machines modestes. Monstres : cinq nouvelles espèces — Guêpe (volante en orbite, rafales de dards), Martyr (explose après une mèche de 1,1 s), Baliste (sniper à faisceau perforant), Bélier (charge droite qui s'étourdit sur les murs) et Tisseur (invoque des Filths derrière un voile qui absorbe les petits tirs) — entrent progressivement dans les salles du Prélude au Panthéon et dans la Survie, avec modèles voxel et sons dédiés. Boss : trois nouveaux archétypes — Titan (FRAPPE SISMIQUE), Oracle (DÉCRET RADIANT) et Duelliste (DANSE DES LAMES) — remplacent le style de combat de six niveaux (1-08, 2-08, 3-09, 4-07, 4-09, 5-08) sans changer leurs noms, leurs fiches ni leurs phases 2.",
+  },
   {
     state: 'FAIT',
     name: 'DUEL CONTRE LE FANTÔME, ÉCARTS AUX PORTES ET CHRONOS (TOP 3 PAR NIVEAU)',
@@ -218,7 +227,8 @@ export const pantheonLevels: AbyssLevel[] = [
 export const simAdds: string[] = [
   'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées, plus un chapitre 5 post-game de dix niveaux (Le Panthéon), débloqué après les quarante niveaux.',
   'Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé — cinquante en tout, dont les dix du Panthéon jusqu’à Gabriel.',
-  'Sept archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale…) : anneaux parables, ruées et téléportations qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).',
+  'Onze archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale… et depuis la v1.16 Frappe sismique, Décret radiant et Danse des lames) : anneaux parables, ruées, téléportations et balayages qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).',
+  'Les cinq nouvelles espèces de la v1.16 — Guêpe, Martyr, Baliste, Bélier et Tisseur — et les trois nouveaux archétypes de boss — Titan, Oracle et Duelliste — avec progression par chapitre, phase 2 propre et bestiaire du module mis à jour dans le guide.',
   'Les élites : un ennemi renforcé par salle, deux dans l’Abîme et le Panthéon.',
   'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
   'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',

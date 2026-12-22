@@ -26,12 +26,31 @@ import {
   mirrorHudText,
 } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
+import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, rosterChapters } from './gameRoster';
+
+/** Bestiaire du module (v1.16) : les 15 espèces, leurs rôles, comportements et contres. */
+const rosterExtra = [
+  ...ENEMY_ROSTER.flatMap((entry) => [
+    entry.name,
+    entry.role,
+    entry.tag,
+    entry.behavior,
+    entry.counter,
+    `espèce ${entry.name}`,
+    entry.newcomer ? `nouveau type v1.16 ${entry.name}` : 'espèce historique',
+    `apparaît dès ${entry.since}`,
+    `survie vague ${entry.survivalWave}`,
+    ...rosterChapters(entry).map((name) => `chapitre ${name}`),
+  ]),
+  'roster bestiaire du module especes ennemis du module types d ennemis 15 especes 10 historiques 5 nouvelles nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths ' +
+    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${NEW_ENEMY_TYPES.join(' ')} ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
+].join(' ');
 
 /** Les 50 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
 const gameBossExtra = gameBossDetails
   .map(
     (boss) =>
-      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''}`,
+      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''} motif ${boss.pattern.label} ${boss.pattern.summary} ${boss.newcomer ? 'nouvel archetype nouveau boss v1.16' : ''}`,
   )
   .join(' ');
 
@@ -266,6 +285,14 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
  * hors de la liste à vide, qui montre toujours les 19 sections.
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
+  {
+    id: 'sim-roster',
+    meta: 'SECTION 02 · BESTIAIRE DU MODULE',
+    title: 'ROSTER — LES 15 ESPÈCES DU MODULE',
+    rank: 'ROSTER ESPECES',
+    sub: "Les 15 espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les 5 nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur).",
+    extra: rosterExtra,
+  },
   {
     id: 'mirror-duel',
     meta: 'SECTION 18 · DUEL',

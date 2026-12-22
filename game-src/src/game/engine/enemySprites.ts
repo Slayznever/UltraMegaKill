@@ -1,5 +1,5 @@
 // Sprites pixel-art originaux pour les ennemis. Aucun asset du jeu original.
-// Les neuf ennemis, les six nouveaux boss et le boss secret sont rendus depuis leurs modèles
+// Les quinze espèces, les six nouveaux boss et le boss secret sont rendus depuis leurs modèles
 // voxel (rendu 3/4 ombré 128×192) ; Gabriel garde son dessin pixel-art dédié.
 // Les PNG (data URL) sont mis en cache et partagés (bestiaire, fiche, cinématique).
 
@@ -7,16 +7,7 @@ import { bossSpriteParts, bossSpriteYaw, type BossKind } from '../enemies/bosses
 import { ENEMY_MODELS, type EnemyModelType } from './enemyModels';
 import { renderVoxSprite } from './voxel';
 
-export type EnemySpriteType =
-  | EnemyModelType
-  | 'boss'
-  | 'warden'
-  | 'hive'
-  | 'choir'
-  | 'miser'
-  | 'crucible'
-  | 'wyrm'
-  | 'secret';
+export type EnemySpriteType = EnemyModelType | BossKind;
 
 export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'filth',
@@ -29,6 +20,11 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'drone',
   'sentry',
   'croise',
+  'guepe',
+  'martyr',
+  'ballista',
+  'belier',
+  'tisseur',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -43,6 +39,11 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   drone: 0x06263a,
   sentry: 0x2a0616,
   croise: 0x3a2408,
+  guepe: 0x3a3008,
+  martyr: 0x3a1e06,
+  ballista: 0x141e3a,
+  belier: 0x2e1608,
+  tisseur: 0x0a2440,
   target: 0x2a1a08,
 };
 
@@ -54,6 +55,9 @@ const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {
   crucible: 0x38160c,
   wyrm: 0x3c140c,
   secret: 0x241a3c,
+  titan: 0x3a2410,
+  oracle: 0x102a44,
+  duelliste: 0x3a0e1c,
 };
 
 const dataUrls = new Map<EnemySpriteType, string>();
@@ -463,5 +467,16 @@ export function getEnemySpriteDataURL(type: EnemySpriteType): string {
   return url;
 }
 
-const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = ['warden', 'hive', 'choir', 'miser', 'crucible', 'wyrm', 'secret'];
+const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = [
+  'warden',
+  'hive',
+  'choir',
+  'miser',
+  'crucible',
+  'wyrm',
+  'secret',
+  'titan',
+  'oracle',
+  'duelliste',
+];
 export const BOSS_SPRITE_TYPES: BossKind[] = ['boss', ...BOSS_SPRITE_KEYS];
