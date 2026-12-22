@@ -43,7 +43,7 @@ export function GameStyleSection() {
           <dd>{fr(STYLE_DECAY_DELAY)} S</dd>
         </div>
         <div>
-          <dt>ACTIONS RÉPERTORIÉES</dt>
+          <dt>GAINS RÉPERTORIÉS</dt>
           <dd>{STYLE_ACTIONS.length}</dd>
         </div>
       </dl>
@@ -117,11 +117,12 @@ export function GameStyleSection() {
         <div className="gsy-actions__head">
           <p className="kicker">CE QUE CHAQUE ACTION RAPPOINTE</p>
           <h3 className="subhead">
-            CHAQUE APPEL RÉEL À <code>StyleSystem.add()</code> DANS <code>game.ts</code>
+            LES {STYLE_ACTIONS.length} GAINS RÉELS DE STYLE LUS DANS <code>game.ts</code>
           </h3>
           <p className="gsy-note">
-            Les bonus de kill s’additionnent au kill de base ; la frénésie de sang double ensuite le total du
-            kill. Les lignes ci-dessous reprennent les montants exacts passés à <code>add()</code>.
+            Les bonus de kill s’additionnent au kill de base dans un même <code>styleGain</code>, puis la
+            frénésie de sang double ce total ; les autres lignes sont des appels séparés à{' '}
+            <code>StyleSystem.add()</code>. Les montants ci-dessous sont ceux du code du jeu.
           </p>
         </div>
         <div className="gsy-actions__grid">

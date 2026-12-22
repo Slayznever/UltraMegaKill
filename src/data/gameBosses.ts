@@ -69,7 +69,6 @@ export interface GameBossChapter {
   id: number;
   name: string;
   subtitle: string;
-  color: string;
   count: number;
 }
 
@@ -145,7 +144,6 @@ for (const boss of gameBossDetails) {
       id: boss.chapterId,
       name: boss.chapterName,
       subtitle: boss.chapterSubtitle,
-      color: boss.chapterColor,
       count: 0,
     };
     gameBossChapters.push(chapter);
@@ -157,6 +155,4 @@ export const gameBossStats = {
   total: gameBossDetails.length,
   chapters: gameBossChapters.length,
   withPhase2: gameBossDetails.filter((boss) => boss.phase2 !== null).length,
-  minHp: Math.min(...gameBossDetails.map((boss) => boss.hp)),
-  maxHp: Math.max(...gameBossDetails.map((boss) => boss.hp)),
 };

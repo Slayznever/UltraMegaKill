@@ -21,7 +21,7 @@ import {
 
 export const SANCTUARY_CAP = UPGRADE_CAP;
 export const SANCTUARY_COSTS: readonly number[] = [...UPGRADE_COSTS];
-export const SANCTUARY_TOTAL_PER_UPGRADE = spentOn('vitality', UPGRADE_CAP);
+export const SANCTUARY_TOTAL_PER_UPGRADE = UPGRADE_COSTS.reduce((sum, cost) => sum + cost, 0);
 
 const allMaxLevels = Object.fromEntries(UPGRADES.map((upgrade) => [upgrade.id, UPGRADE_CAP])) as Record<UpgradeId, number>;
 

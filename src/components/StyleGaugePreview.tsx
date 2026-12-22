@@ -66,7 +66,10 @@ export function StyleGaugePreview() {
   }, []);
 
   // Le vrai StyleSystem tourne en direct : décroissance après 2,4 s, combo et rang réels.
+  // La boucle ne tourne que lorsque la jauge a des points ou un combo à faire retomber.
+  const running = view.points > 0 || view.combo > 0;
   useEffect(() => {
+    if (!running) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -78,7 +81,7 @@ export function StyleGaugePreview() {
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [system, refresh]);
+  }, [running, system, refresh]);
 
   useEffect(
     () => () => {

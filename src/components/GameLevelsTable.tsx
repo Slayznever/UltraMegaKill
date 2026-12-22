@@ -229,7 +229,6 @@ export function GameLevelsTable() {
                 data-boss-chapter={item.id}
                 aria-pressed={bossChapter === item.id}
                 className={bossChapter === item.id ? 'is-active' : ''}
-                style={{ '--ch': item.color } as CSSProperties}
                 onClick={() => {
                   setBossChapter(item.id);
                   audio.click();
@@ -247,6 +246,7 @@ export function GameLevelsTable() {
         <div className="glv-boss-grid">
           {shownBosses.map((boss) => {
             const special = boss.phase2?.special;
+            const ringTeleports = special && special.hops > 0 ? Math.max(0, special.waves - 1) : 0;
             return (
               <details
                 key={boss.slug}
@@ -368,7 +368,7 @@ export function GameLevelsTable() {
                             {special.damage} DGT · vitesse {special.speed}
                           </span>
                         </li>
-                        {special.dash > 0 || special.hops > 0 ? (
+                        {special.dash > 0 || ringTeleports > 0 ? (
                           <li>
                             <b>SUITE</b>
                             <span>
@@ -376,8 +376,8 @@ export function GameLevelsTable() {
                                 special.dash > 0
                                   ? `${special.dash} ruée${special.dash > 1 ? 's' : ''} enchaînée${special.dash > 1 ? 's' : ''}`
                                   : '',
-                                special.hops > 0
-                                  ? `${special.hops} téléportation${special.hops > 1 ? 's' : ''} intercalée${special.hops > 1 ? 's' : ''}`
+                                ringTeleports > 0
+                                  ? `${ringTeleports} téléportation${ringTeleports > 1 ? 's' : ''} entre les anneaux`
                                   : '',
                               ]
                                 .filter(Boolean)

@@ -96,7 +96,7 @@ export interface StyleAction {
   group: StyleActionGroup;
 }
 
-/** Chaque appel réel à StyleSystem.add() dans game.ts, avec son montant exact. */
+/** Chaque gain réel de style lu dans game.ts (les bonus de kill sont agrégés dans styleGain), avec son montant exact. */
 export const STYLE_ACTIONS: StyleAction[] = [
   { id: 'kill', label: 'KILL', points: 30, group: 'kill', detail: 'Chaque ennemi tué (base avant bonus).' },
   { id: 'headshot', label: 'TIR À LA TÊTE', points: 20, group: 'kill', detail: 'Kill avec un tir à la tête.' },
