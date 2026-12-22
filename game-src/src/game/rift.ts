@@ -56,11 +56,105 @@ export interface RiftSector {
 export interface RiftPlan {
   seed: number;
   code: string;
+  /** Palier de difficulté choisi avant le run (1 à 3). */
+  tier: RiftTier;
   sectors: RiftSector[];
   bossLevel: number;
   bossKind: BossDef['kind'];
   bossName: string;
   bossHpMul: number;
+}
+
+// --------------------------------------------------- Paliers de difficulté
+// Trois paliers choisis avant le run : mêmes graine, secteurs et boss, mais hostiles plus
+// nombreux et plus résistants, boss renforcé, bonus de score plus élevés et seuils de rang distincts.
+export type RiftTier = 1 | 2 | 3;
+
+export interface RiftTierDef {
+  tier: RiftTier;
+  label: string;
+  /** Multiplicateur de PV des hostiles des secteurs. */
+  hpMul: number;
+  /** Hostiles supplémentaires par secteur. */
+  extra: number;
+  /** Emplacements d'élite supplémentaires par secteur. */
+  eliteBonus: number;
+  /** Multiplicateur de PV du boss de la graine. */
+  bossHpMul: number;
+  /** Multiplicateur des bonus de score (secteur nettoyé et boss). */
+  bonusMul: number;
+  thresholds: { b: number; a: number; s: number; p: number };
+}
+
+export const RIFT_TIERS: RiftTierDef[] = [
+  {
+    tier: 1,
+    label: 'PALIER I',
+    hpMul: 1,
+    extra: 0,
+    eliteBonus: 0,
+    bossHpMul: 1,
+    bonusMul: 1,
+    thresholds: { b: 12000, a: 30000, s: 65000, p: 150000 },
+  },
+  {
+    tier: 2,
+    label: 'PALIER II',
+    hpMul: 1.2,
+    extra: 1,
+    eliteBonus: 1,
+    bossHpMul: 1.2,
+    bonusMul: 2,
+    thresholds: { b: 18000, a: 45000, s: 90000, p: 200000 },
+  },
+  {
+    tier: 3,
+    label: 'PALIER III',
+    hpMul: 1.45,
+    extra: 2,
+    eliteBonus: 2,
+    bossHpMul: 1.45,
+    bonusMul: 3,
+    thresholds: { b: 25000, a: 60000, s: 120000, p: 260000 },
+  },
+];
+
+/** Définition du palier (1 à 3) ; toute valeur invalide retombe sur le palier I. */
+export function riftTier(tier: number): RiftTierDef {
+  const t = Math.floor(Number(tier));
+  return RIFT_TIERS.find((x) => x.tier === t) ?? RIFT_TIERS[0]!;
+}
+
+export function riftTierLabel(tier: number): string {
+  return riftTier(tier).label;
+}
+
+function fmtMul(n: number): string {
+  return String(Math.round(n * 100) / 100).replace('.', ',');
+}
+
+/** Description courte du palier : multiplicateurs de PV, hostiles en plus et boss. */
+export function riftTierHint(tier: number): string {
+  const t = riftTier(tier);
+  if (t.tier === 1) return 'HOSTILES DE BASE · BOSS À PV RÉDUITS · BONUS ×1';
+  return `HOSTILES ×${fmtMul(t.hpMul)} PV · +${t.extra} HOSTILE${t.extra > 1 ? 'S' : ''} PAR SECTEUR · BOSS ×${fmtMul(t.bossHpMul)} PV · BONUS ×${t.bonusMul}`;
+}
+
+/** Rang d'un run de FAILLE selon le barème de score propre au palier. */
+export function riftGrade(score: number, tier: number): string {
+  const th = riftTier(tier).thresholds;
+  if (score >= th.p) return 'P';
+  if (score >= th.s) return 'S';
+  if (score >= th.a) return 'A';
+  if (score >= th.b) return 'B';
+  return 'C';
+}
+
+/** Formule du rang affichée sous la note de fin de FAILLE (seuils du palier). */
+export function riftGradeNote(tier: number): string {
+  const t = riftTier(tier);
+  const th = t.thresholds;
+  return `RANG DE LA FAILLE — ${t.label} : C &lt; ${th.b} · B ≥ ${th.b} · A ≥ ${th.a} · S ≥ ${th.s} · P ≥ ${th.p} PTS`;
 }
 
 // Générateur pseudo-aléatoire déterministe (mulberry32) : même graine = même faille.
@@ -125,9 +219,11 @@ export function randomRiftSeed(): number {
   return Math.floor(Math.random() * RIFT_SEED_MAX);
 }
 
-/** Génère la faille complète à partir de la graine : 3 secteurs (tous les chapitres) puis le boss tiré. */
-export function generateRift(seed: number): RiftPlan {
+/** Génère la faille complète à partir de la graine : 3 secteurs (tous les chapitres) puis le boss tiré.
+ *  Le palier (1 à 3) garde les mêmes types, noms et boss ; il renforce PV, effectifs et élites. */
+export function generateRift(seed: number, tier: number = 1): RiftPlan {
   const s = Math.max(0, Math.floor(seed)) % RIFT_SEED_MAX;
+  const tierDef = riftTier(tier);
   const rng = mulberry32((s ^ 0x9e3779b9) >>> 0);
   const order = shuffle(rng, RIFT_POOL);
   const names = shuffle(rng, RIFT_SECTOR_NAMES);
@@ -170,10 +266,48 @@ export function generateRift(seed: number): RiftPlan {
   }
   const bossLevel = Math.floor(rng() * 50);
   const def = bossForLevel(bossLevel);
-  const bossHpMul = Math.round((0.7 + rng() * 0.2) * 100) / 100;
+  let bossHpMul = Math.round((0.7 + rng() * 0.2) * 100) / 100;
+  // Paliers II et III : hostiles en plus (tirés après le boss pour ne pas changer la graine), PV renforcés, élites et boss.
+  if (tierDef.tier > 1) {
+    const enh = mulberry32((s ^ (0x51ed270b * tierDef.tier)) >>> 0);
+    for (let sec = 0; sec < sectors.length; sec++) {
+      const sector = sectors[sec]!;
+      const base = sector.enemies;
+      const total = base.length + tierDef.extra;
+      const extras: RiftEnemy[] = [];
+      let extraElites = 0;
+      for (let j = 0; j < tierDef.extra; j++) {
+        const idx = base.length + j;
+        const type = RIFT_POOL[Math.floor(enh() * RIFT_POOL.length)] ?? 'filth';
+        const hpMul = Math.round((0.85 + sec * 0.25 + enh() * 0.15) * tierDef.hpMul * 100) / 100;
+        let elite = false;
+        if (extraElites < tierDef.eliteBonus && enh() < 0.3 + sec * 0.1) {
+          elite = true;
+          extraElites++;
+        }
+        extras.push({
+          type,
+          elite,
+          hpMul,
+          ang: (idx / total) * Math.PI * 2 + sec * 0.6,
+          rad: 9.5 + (idx % 3) * 1.7,
+        });
+      }
+      sector.enemies = [
+        ...base.map((e, i) => ({
+          ...e,
+          hpMul: Math.round(e.hpMul * tierDef.hpMul * 100) / 100,
+          ang: (i / total) * Math.PI * 2 + sec * 0.6,
+        })),
+        ...extras,
+      ];
+    }
+    bossHpMul = Math.round(bossHpMul * tierDef.bossHpMul * 100) / 100;
+  }
   return {
     seed: s,
     code: riftSeedToCode(s),
+    tier: tierDef.tier,
     sectors,
     bossLevel,
     bossKind: def.kind,

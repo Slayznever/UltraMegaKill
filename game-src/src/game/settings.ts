@@ -1,6 +1,7 @@
 // Réglages persistants du joueur (localStorage). Module partagé par le jeu et l'interface.
 
 import { TRIALS_KEY } from './challenges';
+import { HUNT_KEY } from './hunt';
 
 export type Quality = 'low' | 'medium' | 'high';
 export type Layout = 'qwerty' | 'qwertz' | 'azerty';
@@ -198,7 +199,7 @@ export const NGPLUS_KEY = 'bloodisfuel.ngplus.v1';
 export const NGPROGRESS_KEY = 'bloodisfuel.progress.ngplus.v1';
 /** Records des runs avec mutateurs de difficulté (notes, meilleurs temps, crânes), séparés des records normaux. */
 export const MUTPROGRESS_KEY = 'bloodisfuel.progress.mutators.v1';
-/** Faille (mode à graine) : meilleur score par graine et dernier code joué. */
+/** Faille (mode à graine) : meilleur score par graine et par palier, dernier code et dernier palier joués. */
 export const RIFT_KEY = 'bloodisfuel.rift.v1';
 /** Meilleur score du Boss Rush, médailles et classement local (mode après la fin). */
 export const RUSH_KEY = 'bloodisfuel.bossrush.v1';
@@ -742,10 +743,12 @@ export function gradeRank(grade: string): number {
 }
 
 // ------------------------------------------------------ FAILLE (mode à graine)
-/** Meilleur résultat enregistré sur une graine de FAILLE (code court = clé). */
+/** Meilleur résultat enregistré sur une graine de FAILLE pour un palier (clé = code:palier). */
 export interface RiftRecord {
   code: string;
   seed: number;
+  /** Palier de difficulté (1 à 3). */
+  tier: number;
   score: number;
   /** Secteurs nettoyés (0 à 3). */
   sectors: number;
@@ -755,19 +758,34 @@ export interface RiftRecord {
   time: number;
   kills: number;
   date: number;
-  /** Nombre de runs joués sur cette graine. */
+  /** Nombre de runs joués sur cette graine et ce palier. */
   runs: number;
 }
 
 export interface RiftSave {
-  /** Meilleur score par graine (clé = code court). */
+  /** Meilleur score par graine et par palier (clé = « CODE:PALIER », ex. « K7M2QX:2 »). */
   best: Record<string, RiftRecord>;
   /** Dernier code joué : proposé pour rejouer ou partager. */
   lastCode: string;
+  /** Dernier palier joué (1 à 3), celui du dernier code enregistré. */
+  lastTier: number;
+  /** Palier armé dans le menu avant le prochain run (1 à 3), préférence mémorisée distincte du dernier palier joué. */
+  armedTier: number;
 }
 
 export function emptyRift(): RiftSave {
-  return { best: {}, lastCode: '' };
+  return { best: {}, lastCode: '', lastTier: 1, armedTier: 1 };
+}
+
+/** Clé de sauvegarde d'une graine pour un palier donné. */
+function riftKey(code: string, tier: number): string {
+  const t = tier === 2 ? 2 : tier === 3 ? 3 : 1;
+  return `${code}:${t}`;
+}
+
+/** Meilleur résultat d'une graine pour un palier (undefined si jamais joué). */
+export function riftBestFor(save: RiftSave, code: string, tier: number): RiftRecord | undefined {
+  return save.best[riftKey(code, tier)];
 }
 
 // Ordre du classement FAILLE : score décroissant, faille scellée d'abord, secteurs, puis temps croissant.
@@ -780,26 +798,41 @@ function compareRift(a: RiftRecord, b: RiftRecord): number {
   );
 }
 
-/** Graines classées : la meilleure d'abord. */
-export function riftRanked(save: RiftSave): RiftRecord[] {
-  return Object.values(save.best).sort(compareRift);
+/** Graines classées (pour un palier précis si fourni) : la meilleure d'abord. */
+export function riftRanked(save: RiftSave, tier?: number): RiftRecord[] {
+  const list = Object.values(save.best);
+  const filtered = tier === undefined ? list : list.filter((r) => r.tier === (tier === 2 ? 2 : tier === 3 ? 3 : 1));
+  return filtered.sort(compareRift);
 }
 
-/** Enregistre un run de FAILLE : garde le meilleur score de la graine et compte les runs. */
+/** Enregistre un run de FAILLE : garde le meilleur score de la graine pour ce palier et compte les runs. */
 export function recordRiftRun(
   save: RiftSave,
   rec: RiftRecord,
-): { save: RiftSave; improved: boolean; rank: number; best: RiftRecord } {
-  const prev = save.best[rec.code];
+): { save: RiftSave; improved: boolean; rank: number; best: RiftRecord; tierCount: number } {
+  const t = rec.tier === 2 ? 2 : rec.tier === 3 ? 3 : 1;
+  const key = riftKey(rec.code, t);
+  const prev = save.best[key];
   const better = !prev || compareRift(rec, prev) < 0;
   const entry: RiftRecord = better
-    ? { ...rec, runs: (prev?.runs ?? 0) + 1 }
+    ? { ...rec, tier: t, runs: (prev?.runs ?? 0) + 1 }
     : { ...prev!, runs: (prev?.runs ?? 0) + 1 };
-  const best = { ...save.best, [rec.code]: entry };
-  const next: RiftSave = { best, lastCode: rec.code };
-  const ranked = riftRanked(next);
-  const idx = ranked.findIndex((r) => r.code === rec.code);
-  return { save: next, improved: better && rec.score > 0, rank: idx >= 0 ? idx + 1 : ranked.length, best: entry };
+  const best = { ...save.best, [key]: entry };
+  const next: RiftSave = {
+    best,
+    lastCode: rec.code,
+    lastTier: t,
+    armedTier: save.armedTier === 2 || save.armedTier === 3 ? save.armedTier : t,
+  };
+  const ranked = riftRanked(next, t);
+  const idx = ranked.findIndex((r) => r.code === rec.code && r.tier === t);
+  return {
+    save: next,
+    improved: better && rec.score > 0,
+    rank: idx >= 0 ? idx + 1 : ranked.length,
+    best: entry,
+    tierCount: ranked.length,
+  };
 }
 
 export function loadRift(): RiftSave {
@@ -811,12 +844,19 @@ export function loadRift(): RiftSave {
     const src = parsed.best && typeof parsed.best === 'object' && !Array.isArray(parsed.best) ? parsed.best : {};
     const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
     const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
-    for (const [code, value] of Object.entries(src as Record<string, unknown>)) {
-      if (!/^[0-9A-Z]{6}$/.test(code) || !value || typeof value !== 'object') continue;
+    for (const [key, value] of Object.entries(src as Record<string, unknown>)) {
+      if (!value || typeof value !== 'object') continue;
+      // Anciennes sauvegardes (clé = code seul) : le palier I est supposé.
+      const m = /^([0-9A-Z]{6})(?::([123]))?$/.exec(key);
+      if (!m) continue;
+      const code = m[1]!;
       const r = value as Partial<RiftRecord>;
-      best[code] = {
+      const rawTier = m[2] ? Number(m[2]) : num(r.tier) || 1;
+      const tier = rawTier === 2 ? 2 : rawTier === 3 ? 3 : 1;
+      const rec: RiftRecord = {
         code,
         seed: num(r.seed),
+        tier,
         score: num(r.score),
         sectors: Math.min(3, num(r.sectors)),
         boss: r.boss === true,
@@ -826,9 +866,24 @@ export function loadRift(): RiftSave {
         date: num(r.date),
         runs: Math.max(1, num(r.runs) || 1),
       };
+      const k = riftKey(code, tier);
+      const prev = best[k];
+      if (!prev || compareRift(rec, prev) < 0) best[k] = rec;
     }
-    const last = typeof parsed.lastCode === 'string' && best[parsed.lastCode] ? parsed.lastCode : '';
-    return { best, lastCode: last };
+    const records = Object.values(best);
+    const last = typeof parsed.lastCode === 'string' && records.some((r) => r.code === parsed.lastCode) ? parsed.lastCode : '';
+    const lastTierRaw = num(parsed.lastTier);
+    const lastTier = lastTierRaw === 2 || lastTierRaw === 3
+      ? lastTierRaw
+      : last === ''
+        ? 1
+        : best[riftKey(last, 1)]
+          ? 1
+          : records.find((r) => r.code === last)?.tier ?? 1;
+    // Palier armé dans le menu : préférence distincte du dernier palier joué, mémorisée même sans aucun run.
+    const armedRaw = num(parsed.armedTier);
+    const armedTier = armedRaw === 2 || armedRaw === 3 ? armedRaw : 1;
+    return { best, lastCode: last, lastTier, armedTier };
   } catch {
     return emptyRift();
   }
@@ -842,7 +897,7 @@ export function saveRift(save: RiftSave): void {
   }
 }
 
-// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves et la FAILLE.
+// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE et le carnet de chasse.
 // Les mutateurs choisis sont une préférence de difficulté : ils restent mémorisés.
 export function resetProgress(): void {
   try {
@@ -856,6 +911,7 @@ export function resetProgress(): void {
     localStorage.removeItem(SURVIVAL_KEY);
     localStorage.removeItem(SECRET_KEY);
     localStorage.removeItem(RIFT_KEY);
+    localStorage.removeItem(HUNT_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }

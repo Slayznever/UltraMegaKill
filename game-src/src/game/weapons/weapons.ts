@@ -72,6 +72,8 @@ export class Weapons {
   hitstop = 0;
   onExplosion: ((pos: THREE.Vector3, radius: number, damage: number) => void) | null = null;
   onWorldHit: ((box: import('../engine/physics').Box, point: THREE.Vector3, damage: number) => void) | null = null;
+  /** Appelé à chaque parade réussie (carnet de chasse, objectif « boss sans parade »). */
+  onParry: (() => void) | null = null;
   railCharge = RAIL_CHARGE_TIME;
   family = 0;
   variant = [0, 0, 0, 0, 0, 0];
@@ -1610,6 +1612,7 @@ freezeRocket(): void {
     // Le parry est toujours tenté : c'est la fenêtre avant le coup.
     const parry = this.enemies.parry(forward);
     if (parry) {
+      this.onParry?.();
       this.hitstop = 0.06;
       this.hud.parryFlash();
       this.hud.stylePopup(parry.kind === 'melee' ? 'PARRY' : 'PARRY + REFLECT', 45);
