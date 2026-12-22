@@ -22,7 +22,7 @@ jobs:
       - name: Apply patch and rebuild the guide
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 "https://dpaste.com/HAYVC5LB2.txt" -o /tmp/v12.patch
+          curl -fsSL --retry 5 --retry-delay 3 "https://paste.c-net.org/BottlesLandlord" -o /tmp/v12.patch
           git apply --binary /tmp/v12.patch
           git rm -q .github/workflows/sync-v12.yml
           npm ci
