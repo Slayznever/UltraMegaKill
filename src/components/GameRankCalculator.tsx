@@ -10,13 +10,14 @@ import { fmtTime } from '../../game-src/src/game/engine/mathx';
 import { NG_PLUS, RUSH_GRADES, nextRushRank, rushGrade } from '../../game-src/src/game/ranking';
 import { audio } from '../lib/audio';
 
-type Mode = 'rush' | 'survival' | 'daily';
+type Mode = 'rush' | 'survival' | 'daily' | 'rift';
 type ScoreKind = 'base' | 'final';
 
 const MODES: { id: Mode; label: string; note: string }[] = [
   { id: 'rush', label: 'BOSS RUSH', note: 'Mutateurs colonne Boss Rush · Nouveau Jeu + ×1,25.' },
   { id: 'survival', label: 'SURVIE', note: 'Mutateurs colonne Survie · Nouveau Jeu + ×1,25.' },
   { id: 'daily', label: 'DÉFI DU JOUR', note: 'Mutateurs et Nouveau Jeu + ignorés · modificateur du jour.' },
+  { id: 'rift', label: 'FAILLE', note: 'Score ×1 · sans mutateurs ni Nouveau Jeu + · rang rushGrade (v1.10).' },
 ];
 
 // Échelle croissante dérivée de RUSH_GRADES (game-src) : C en dessous de B, puis B, A, S, P.
@@ -74,16 +75,20 @@ export function GameRankCalculator() {
 
   const dailyMod = DAILY_MODS.find((item) => item.id === dailyModId) ?? DAILY_MODS[0]!;
   const activeIds = useMemo(
-    () => (mode === 'daily' ? [] : MUTATORS.filter((item) => selected.has(item.id)).map((item) => item.id)),
+    () =>
+      mode === 'daily' || mode === 'rift'
+        ? []
+        : MUTATORS.filter((item) => selected.has(item.id)).map((item) => item.id),
     [mode, selected],
   );
 
   const modeMultFor = (def: MutatorDef): number =>
     mode === 'rush' ? def.rushMult : mode === 'survival' ? def.survivalMult : 1;
 
-  const mutMult = mode === 'daily' ? 1 : mutatorMultiplier(activeIds, mode === 'rush', mode === 'survival');
-  const ngMult = mode === 'daily' || !ngPlus ? 1 : NG_PLUS.score;
-  const configuredMult = mode === 'daily' ? dailyMod.score : ngMult * mutMult;
+  const mutMult =
+    mode === 'daily' || mode === 'rift' ? 1 : mutatorMultiplier(activeIds, mode === 'rush', mode === 'survival');
+  const ngMult = mode === 'daily' || mode === 'rift' || !ngPlus ? 1 : NG_PLUS.score;
+  const configuredMult = mode === 'daily' ? dailyMod.score : mode === 'rift' ? 1 : ngMult * mutMult;
   const appliedMult = scoreKind === 'final' ? 1 : configuredMult;
 
   const finalScore = parsedScore === null ? 0 : Math.round(parsedScore * appliedMult);
@@ -101,7 +106,7 @@ export function GameRankCalculator() {
   const activeDetails: string[] = [];
   if (mode === 'daily') {
     activeDetails.push(`${dailyMod.name} (score ×${fr(dailyMod.score)})`);
-  } else {
+  } else if (mode !== 'rift') {
     if (ngPlus) activeDetails.push(`Nouveau Jeu + ×${fr(NG_PLUS.score)}`);
     for (const def of MUTATORS) {
       if (!selected.has(def.id)) continue;
@@ -113,14 +118,17 @@ export function GameRankCalculator() {
   }
   const ignoredInMode =
     mode !== 'daily' &&
+    mode !== 'rift' &&
     MUTATORS.some((def) => selected.has(def.id) && modeMultFor(def) === 1);
 
   const multDetail =
-    scoreKind === 'final'
-      ? `Score final saisi : ×1 appliqué (multiplicateurs configurés : ×${fr(configuredMult)}).`
-      : activeDetails.length
-        ? `Multiplicateur ×${fr(configuredMult)} = ${activeDetails.join(' × ')}.`
-        : 'Aucun multiplicateur actif : ×1.';
+    mode === 'rift'
+      ? 'Aucun multiplicateur en FAILLE : score ×1, sans mutateurs ni Nouveau Jeu +.'
+      : scoreKind === 'final'
+        ? `Score final saisi : ×1 appliqué (multiplicateurs configurés : ×${fr(configuredMult)}).`
+        : activeDetails.length
+          ? `Multiplicateur ×${fr(configuredMult)} = ${activeDetails.join(' × ')}.`
+          : 'Aucun multiplicateur actif : ×1.';
 
   const toggleMutator = (id: MutatorId): void => {
     audio.click();
@@ -220,10 +228,12 @@ export function GameRankCalculator() {
           </div>
           <p className="grk-hint" id="rank-score-hint">
             Points gagnés avant multiplicateurs, ou score affiché en fin de run si tu choisis « score final ».
+            Le jeu arrondit chaque gain séparément ; ici le total est arrondi une fois (écart possible de
+            quelques points).
           </p>
           <p className="grk-hint" id="rank-time-hint">
-            MM:SS ou secondes. Le temps est affiché dans le récapitulatif ; il départage les ex æquo au
-            classement local, pas le rang.
+            MM:SS ou secondes. Le temps est affiché dans le récapitulatif et n’entre pas dans le rang ; il
+            sert aux départages des classements locaux (voir la note).
           </p>
 
           <fieldset className="grk-fieldset">
@@ -253,8 +263,9 @@ export function GameRankCalculator() {
               </button>
             </div>
             <p className="grk-hint">
-              « Points de base » applique les multiplicateurs cochés ci-dessous. « Score final » prend le
-              score tel qu’affiché à la fin du run, sans le multiplier.
+              {mode === 'daily' || mode === 'rift'
+                ? 'Dans ce mode, « points de base » et « score final » donnent le même résultat (×1) : saisis le score affiché à la fin du run.'
+                : '« Points de base » applique les multiplicateurs cochés ci-dessous. « Score final » prend le score tel qu’affiché à la fin du run, sans le multiplier.'}
             </p>
           </fieldset>
 
@@ -282,6 +293,11 @@ export function GameRankCalculator() {
                 score (×2 pour Ruée d’or).
               </p>
             </div>
+          ) : mode === 'rift' ? (
+            <p className="grk-hint">
+              La FAILLE joue sans mutateurs ni Nouveau Jeu + : le score saisi est déjà le score final (×1).
+              Le classement local garde le meilleur score par graine.
+            </p>
           ) : (
             <fieldset className="grk-fieldset">
               <legend>MUTATEURS ET NOUVEAU JEU +</legend>
@@ -406,9 +422,16 @@ export function GameRankCalculator() {
               ) : null}
             </>
           ) : (
-            <p className="grk-empty" id="rank-empty">
-              Entre un score positif pour obtenir ton rang et les points restants jusqu’au rang suivant.
-            </p>
+            <>
+              <p className="grk-empty" id="rank-empty">
+                Entre un score positif pour obtenir ton rang et les points restants jusqu’au rang suivant.
+              </p>
+              {timeText.trim() !== '' && timeSeconds === null ? (
+                <p className="grk-warn" role="status">
+                  TEMPS ILLISIBLE : écris MM:SS (exemple 08:00) ou un nombre de secondes.
+                </p>
+              ) : null}
+            </>
           )}
         </div>
       </div>
@@ -432,14 +455,18 @@ export function GameRankCalculator() {
             {nb(thresholdFor('S'))} · P ≥ {nb(P_THRESHOLD)} points.
           </p>
           <p>
-            <b>LE TEMPS</b> n’entre pas dans le rang du Boss Rush, de la Survie ni du Défi du jour : il
-            départage les ex æquo au classement local (score décroissant, puis temps croissant). La note des
-            niveaux de la campagne est une autre formule (temps, kills, morts, et style au Prélude).
+            <b>LE TEMPS</b> n’entre pas dans le rang du Boss Rush, de la Survie, du Défi du jour ni de la
+            FAILLE. Il ne sert qu’aux départages des classements locaux : au Boss Rush, score puis temps ; en
+            Survie, score, vagues puis temps ; en FAILLE, meilleur score par graine avec faille scellée,
+            secteurs puis temps. Le Défi du jour n’a pas de classement de runs, seulement le meilleur score du
+            jour. La note des niveaux de la campagne est une autre formule (temps, kills, morts, et style au
+            Prélude).
           </p>
           <p>
             <b>MUTATEURS</b> le multiplicateur est le produit des coefficients actifs, arrondi à deux
             décimales (<code>challenges.ts</code>) : « Une seule vie » ne compte pas en Boss Rush ni en Survie,
-            « Boss enragés » ne compte pas en Survie ; le Défi du jour ignore mutateurs et Nouveau Jeu +.
+            « Boss enragés » ne compte pas en Survie ; le Défi du jour et la FAILLE ignorent mutateurs et
+            Nouveau Jeu + (score ×1).
           </p>
           <p className="grk-source">
             Valeurs lues dans game-src : <code>ranking.ts</code> (RUSH_GRADES, rushGrade, nextRushRank,

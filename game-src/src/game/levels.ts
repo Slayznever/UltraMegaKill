@@ -1,5 +1,6 @@
 // Données pures des niveaux : chapitres, noms des 50 niveaux, secrets et variantes.
 // Module sans three.js, partagé par level/level.ts (jeu) et par le guide.
+import { mulberry32 } from './engine/mathx';
 
 export interface ChapterInfo {
   id: number;
@@ -124,17 +125,6 @@ export type SecretKind = 'plateforme' | 'hauteur' | 'cage' | 'caisse';
 // Sac de variantes de secret : chaque chapitre le mélange (même graine) → 2 plateformes,
 // 3 nacelles en hauteur, 2 cages scellées et 2 caisses dorées par chapitre.
 const SECRET_BAG: SecretKind[] = ['plateforme', 'plateforme', 'hauteur', 'hauteur', 'hauteur', 'cage', 'cage', 'caisse', 'caisse'];
-
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function secretVariantFor(level: number): SecretKind {
   const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
