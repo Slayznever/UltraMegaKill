@@ -85,6 +85,39 @@ export function riftGrade(score: number, tier: number): string {
   return 'C';
 }
 
+export interface RiftNextRank {
+  rank: 'B' | 'A' | 'S' | 'P';
+  min: number;
+  points: number;
+}
+
+/** Rang suivant et points restants en FAILLE, selon les seuils du palier choisi. */
+export function nextRiftRank(score: number, tier: number): RiftNextRank | null {
+  const th = riftTier(tier).thresholds;
+  const ladder: [RiftNextRank['rank'], number][] = [
+    ['B', th.b],
+    ['A', th.a],
+    ['S', th.s],
+    ['P', th.p],
+  ];
+  for (const [rank, min] of ladder) {
+    if (score < min) return { rank, min, points: min - score };
+  }
+  return null;
+}
+
+/** Échelle C/B/A/S/P d'un palier de FAILLE, pour le rappel des seuils du guide. */
+export function riftRankScale(tier: number): { rank: 'C' | 'B' | 'A' | 'S' | 'P'; min: number }[] {
+  const th = riftTier(tier).thresholds;
+  return [
+    { rank: 'C', min: 0 },
+    { rank: 'B', min: th.b },
+    { rank: 'A', min: th.a },
+    { rank: 'S', min: th.s },
+    { rank: 'P', min: th.p },
+  ];
+}
+
 /** Formule du rang affichée sous la note de fin de FAILLE (seuils du palier). */
 export function riftGradeNote(tier: number): string {
   const t = riftTier(tier);

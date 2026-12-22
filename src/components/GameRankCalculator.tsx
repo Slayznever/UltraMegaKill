@@ -8,7 +8,14 @@ import {
 import { DAILY_MODS } from '../../game-src/src/game/dailyMods';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
 import { NG_PLUS, RUSH_GRADES, nextRushRank, rushGrade } from '../../game-src/src/game/ranking';
-import { RIFT_TIERS, riftGrade, riftTier, riftTierHint } from '../../game-src/src/game/riftRules';
+import {
+  RIFT_TIERS,
+  nextRiftRank,
+  riftGrade,
+  riftRankScale,
+  riftTier,
+  riftTierHint,
+} from '../../game-src/src/game/riftRules';
 import {
   SCORE_PRESETS,
   riftBossBonus,
@@ -46,26 +53,6 @@ const SCALE: { rank: string; min: number }[] = [
 
 const B_THRESHOLD = RUSH_GRADES.find(([rank]) => rank === 'B')?.[1] ?? 0;
 const P_THRESHOLD = RUSH_GRADES.find(([rank]) => rank === 'P')?.[1] ?? 0;
-
-interface NextRank {
-  rank: string;
-  min: number;
-  points: number;
-}
-
-/** Rang suivant en FAILLE : barème propre au palier choisi (riftThresholds dans game-src). */
-function nextRiftRank(score: number, thresholds: { b: number; a: number; s: number; p: number }): NextRank | null {
-  const ladder: [string, number][] = [
-    ['B', thresholds.b],
-    ['A', thresholds.a],
-    ['S', thresholds.s],
-    ['P', thresholds.p],
-  ];
-  for (const [rank, min] of ladder) {
-    if (score < min) return { rank, min, points: min - score };
-  }
-  return null;
-}
 
 const DEFAULT_GAINS: Omit<GainRow, 'id'>[] = [
   { label: 'BOSS DE NIVEAU', baseText: '5000' },
@@ -123,15 +110,7 @@ export function GameRankCalculator() {
   const isRift = mode === 'rift';
   const riftDef = riftTier(riftTierId);
   const thresholds = isRift ? riftDef.thresholds : { b: B_THRESHOLD, a: thresholdFor('A'), s: thresholdFor('S'), p: P_THRESHOLD };
-  const scale: { rank: string; min: number }[] = isRift
-    ? [
-        { rank: 'C', min: 0 },
-        { rank: 'B', min: thresholds.b },
-        { rank: 'A', min: thresholds.a },
-        { rank: 'S', min: thresholds.s },
-        { rank: 'P', min: thresholds.p },
-      ]
-    : SCALE;
+  const scale: { rank: string; min: number }[] = isRift ? riftRankScale(riftDef.tier) : SCALE;
   const bThreshold = thresholds.b;
   const pThreshold = thresholds.p;
   const thresholdOf = (letter: string): number =>
@@ -171,7 +150,7 @@ export function GameRankCalculator() {
   const singleRound = scoreKind === 'final' ? (parsedFinal ?? 0) : gainsScore.singleRound;
   const roundDiff = finalScore - singleRound;
   const rank = ready ? (isRift ? riftGrade(finalScore, riftDef.tier) : rushGrade(finalScore)) : null;
-  const next = ready ? (isRift ? nextRiftRank(finalScore, thresholds) : nextRushRank(finalScore)) : null;
+  const next = ready ? (isRift ? nextRiftRank(finalScore, riftDef.tier) : nextRushRank(finalScore)) : null;
 
   const lower = rank === null || rank === 'C' ? 0 : thresholdOf(rank);
   const ratio = !ready
@@ -343,9 +322,11 @@ export function GameRankCalculator() {
               </button>
             </div>
             <p className="grk-hint">
-              {mode === 'daily' || mode === 'rift'
-                ? 'Dans ce mode, les gains de base et le score final donnent le même résultat (×1) : saisis le score affiché à la fin du run.'
-                : '« Détail des gains » applique les multiplicateurs à chaque gain de base, arrondi par arrondi. « Score final » prend le score tel qu’affiché à la fin du run, sans le multiplier.'}
+              {mode === 'rift'
+                ? 'En FAILLE, le score reste ×1 et les bonus de palier sont déjà compris dans les gains de base : « détail des gains » et « score final » donnent le même total.'
+                : mode === 'daily'
+                  ? 'En Défi du jour, « détail des gains » applique le multiplicateur du modificateur choisi (×1 ou ×2) à chaque gain ; « score final » prend le score affiché à la fin du run sans le réappliquer.'
+                  : '« Détail des gains » applique les multiplicateurs à chaque gain de base, arrondi par arrondi. « Score final » prend le score tel qu’affiché à la fin du run, sans le multiplier.'}
             </p>
           </fieldset>
 
@@ -589,9 +570,9 @@ export function GameRankCalculator() {
               </select>
               <p className="grk-hint">
                 {riftTierHint(riftDef.tier)}. La FAILLE joue sans mutateurs ni Nouveau Jeu + (score ×1) : le palier
-                multiplie seulement les bonus de secteur et de boss avant arrondi (le préréglage BOSS FAILLE suit le
-                palier choisi) et fixe les seuils de rang. Le classement local garde le meilleur score par graine et
-                par palier.
+                multiplie seulement les bonus de secteur et de boss avant arrondi et fixe les seuils de rang. Le
+                préréglage BOSS FAILLE ajoute le bonus du palier actif ; une ligne déjà ajoutée garde son montant. Le
+                classement local garde le meilleur score par graine et par palier.
               </p>
             </div>
           ) : null}

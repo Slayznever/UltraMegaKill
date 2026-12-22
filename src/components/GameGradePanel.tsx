@@ -19,6 +19,7 @@ import { audio } from '../lib/audio';
 const SIM_TOTAL_KILLS = 20;
 
 const pct = (ratio: number): string => `${Math.round(ratio * 1000) / 10}`.replace('.', ',');
+const nf = (value: number): string => String(value).replace('.', ',');
 
 function secretLabel(level: number): string {
   if (level === 0) return 'REGISTRE SECRET';
@@ -306,13 +307,15 @@ export function GameGradePanel() {
               </>
             ) : isPrelude ? (
               <>
-                Moyenne des 4 critères : <b id="grade-avg">{avgText} / 4</b> (S ≥ 3,6 · A ≥ 2,6 · B ≥ 1,6 · C ≥ 0,8 ·
-                sinon D). P exige 4 S et 0 mort.
+                Moyenne des 4 critères : <b id="grade-avg">{avgText} / 4</b> (S ≥ {nf(PRELUDE_GRADE_RULES.avg.s)} · A ≥{' '}
+                {nf(PRELUDE_GRADE_RULES.avg.a)} · B ≥ {nf(PRELUDE_GRADE_RULES.avg.b)} · C ≥{' '}
+                {nf(PRELUDE_GRADE_RULES.avg.c)} · sinon D). P exige 4 S et 0 mort.
               </>
             ) : (
               <>
-                Moyenne des 3 critères : <b id="grade-avg">{avgText} / 4</b> (S ≥ 3,85 · A ≥ 2,6 · B ≥ 1,6 · sinon C). Un S
-                exige temps S, kills S et zéro mort.
+                Moyenne des 3 critères : <b id="grade-avg">{avgText} / 4</b> (S ≥ {nf(NORMAL_GRADE_RULES.avg.s)} · A ≥{' '}
+                {nf(NORMAL_GRADE_RULES.avg.a)} · B ≥ {nf(NORMAL_GRADE_RULES.avg.b)} · sinon C). Un S exige temps S,
+                kills S et zéro mort.
               </>
             )}
           </p>
@@ -351,18 +354,19 @@ export function GameGradePanel() {
             <b>TEMPS · {weightLabel(timeWeight)} :</b>{' '}
             {isPrelude
               ? `S < ${fmtTime(PRELUDE_GRADE_RULES.time.s)} · A < ${fmtTime(PRELUDE_GRADE_RULES.time.a)} · B < ${fmtTime(PRELUDE_GRADE_RULES.time.b)} · C < ${fmtTime(PRELUDE_GRADE_RULES.time.c)} · D au-delà.`
-              : `S ≤ ${fmtTime(timeThresholds.s)} (temps cible Contre la montre) · A ≤ ${fmtTime(timeThresholds.a)} · B ≤ ${fmtTime(timeThresholds.b)} · C au-delà. Formule : A = 190 + 14 × slot, B = 300 + 18 × slot (slot 0 à 9).`}
+              : `S ≤ ${fmtTime(timeThresholds.s)} (temps cible Contre la montre) · A ≤ ${fmtTime(timeThresholds.a)} · B ≤ ${fmtTime(timeThresholds.b)} · C au-delà. Formule : A = ${NORMAL_GRADE_RULES.timeABase} + ${NORMAL_GRADE_RULES.timeAStep} × slot, B = ${NORMAL_GRADE_RULES.timeBBase} + ${NORMAL_GRADE_RULES.timeBStep} × slot (slot 0 à 9).`}
           </li>
           <li>
             <b>KILLS · {weightLabel(killWeight)} :</b>{' '}
             {isPrelude
-              ? 'S ≥ 99,9 % · A ≥ 90 % · B ≥ 75 % · C ≥ 50 % · D en dessous.'
-              : 'S ≥ 85 % · A ≥ 65 % · B ≥ 45 % · C en dessous.'}
+              ? `S ≥ ${pct(PRELUDE_GRADE_RULES.kills.s)} % · A ≥ ${pct(PRELUDE_GRADE_RULES.kills.a)} % · B ≥ ${pct(PRELUDE_GRADE_RULES.kills.b)} % · C ≥ ${pct(PRELUDE_GRADE_RULES.kills.c)} % · D en dessous.`
+              : `S ≥ ${pct(NORMAL_GRADE_RULES.kills.s)} % · A ≥ ${pct(NORMAL_GRADE_RULES.kills.a)} % · B ≥ ${pct(NORMAL_GRADE_RULES.kills.b)} % · C en dessous.`}
           </li>
           {isPrelude ? (
             <li>
-              <b>STYLE · {weightLabel(styleWeight)} :</b> S ULTRAKILL · A ≥ SSSHITSTORM · B ≥ SSADISTIC · C dès
-              BRUTAL · D en dessous.
+              <b>STYLE · {weightLabel(styleWeight)} :</b> S {STYLE_NAMES[PRELUDE_GRADE_RULES.styleIndex.s]} · A ≥{' '}
+              {STYLE_NAMES[PRELUDE_GRADE_RULES.styleIndex.a]} · B ≥ {STYLE_NAMES[PRELUDE_GRADE_RULES.styleIndex.b]} · C dès{' '}
+              {STYLE_NAMES[PRELUDE_GRADE_RULES.styleIndex.c]} · D en dessous.
             </li>
           ) : (
             <li>
@@ -371,16 +375,20 @@ export function GameGradePanel() {
           )}
           <li>
             <b>MORTS · {weightLabel(deathWeight)} :</b>{' '}
-            {isPrelude ? 'S 0 · A ≤ 1 · B ≤ 2 · C ≤ 4 · D au-delà.' : 'S 0 · A 1 · B 2 · C 3 ou plus.'}
+            {isPrelude
+              ? `S ${PRELUDE_GRADE_RULES.deaths.s} · A ≤ ${PRELUDE_GRADE_RULES.deaths.a} · B ≤ ${PRELUDE_GRADE_RULES.deaths.b} · C ≤ ${PRELUDE_GRADE_RULES.deaths.c} · D au-delà.`
+              : `S ${NORMAL_GRADE_RULES.deaths.s} · A ${NORMAL_GRADE_RULES.deaths.a} · B ${NORMAL_GRADE_RULES.deaths.b} · C ${NORMAL_GRADE_RULES.deaths.b + 1} ou plus.`}
           </li>
           {isPrelude ? (
             <li>
-              <b>NOTE FINALE :</b> moyenne des 4 indices ÷ 4 ; S ≥ 3,6 · A ≥ 2,6 · B ≥ 1,6 · C ≥ 0,8 · D en dessous.
-              P si les 4 critères sont S et zéro mort.
+              <b>NOTE FINALE :</b> moyenne des 4 indices ÷ 4 ; S ≥ {nf(PRELUDE_GRADE_RULES.avg.s)} · A ≥{' '}
+              {nf(PRELUDE_GRADE_RULES.avg.a)} · B ≥ {nf(PRELUDE_GRADE_RULES.avg.b)} · C ≥ {nf(PRELUDE_GRADE_RULES.avg.c)} · D en
+              dessous. P si les 4 critères sont S et zéro mort.
             </li>
           ) : (
             <li>
-              <b>NOTE FINALE :</b> moyenne des 3 indices ÷ 3 ; S ≥ 3,85 · A ≥ 2,6 · B ≥ 1,6 · C en dessous.
+              <b>NOTE FINALE :</b> moyenne des 3 indices ÷ 3 ; S ≥ {nf(NORMAL_GRADE_RULES.avg.s)} · A ≥{' '}
+              {nf(NORMAL_GRADE_RULES.avg.a)} · B ≥ {nf(NORMAL_GRADE_RULES.avg.b)} · C en dessous.
             </li>
           )}
           <li>
