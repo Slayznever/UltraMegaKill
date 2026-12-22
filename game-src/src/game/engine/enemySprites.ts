@@ -63,6 +63,8 @@ const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {
   oracle: 0x102a44,
   duelliste: 0x3a0e1c,
   inquisiteur: 0x3a2408,
+  horloge: 0x0e3a34,
+  machine: 0x3a1c0c,
 };
 
 const dataUrls = new Map<EnemySpriteType, string>();
@@ -484,5 +486,7 @@ const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = [
   'oracle',
   'duelliste',
   'inquisiteur',
+  'horloge',
+  'machine',
 ];
 export const BOSS_SPRITE_TYPES: BossKind[] = ['boss', ...BOSS_SPRITE_KEYS];

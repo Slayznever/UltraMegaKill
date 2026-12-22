@@ -161,7 +161,7 @@ export interface RenderChapter {
   swatch: { fog: string; zenith: string; horizon: string; sun: string };
 }
 
-/** Les cinq ambiances par chapitre (CHAPTER_AMBIENCE) avec le nom de leur chapitre et leur palette. */
+/** Les six ambiances par chapitre (CHAPTER_AMBIENCE) avec le nom de leur chapitre et leur palette. */
 export const RENDER_CHAPTERS: RenderChapter[] = CHAPTER_AMBIENCE.map((amb, index) => {
   const chap = index + 1;
   return {

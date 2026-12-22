@@ -557,7 +557,7 @@ export const glossary: GlossaryEntry[] = [
     category: 'MÉTA',
     tag: 'FAIT',
     definition:
-      "Le jeu maison du site : un FPS original en cinq chapitres et cinquante niveaux (dont Le Panthéon, chapitre post-game), avec ses boss, ses élites, ses crânes d'or, son Nouveau Jeu +, son Boss Rush et son Défi du jour. Il cite ULTRAKILL sans compléter son canon.",
+      "Le jeu maison du site : un FPS original en six chapitres et soixante niveaux (dont Le Panthéon, chapitre post-game, et La Machine-Monde, chapitre final), avec ses boss, ses élites, ses crânes d'or, son Nouveau Jeu +, son Boss Rush et son Défi du jour. Il cite ULTRAKILL sans compléter son canon.",
     to: '#simulateur',
     toLabel: 'LE SIMULATEUR',
   },

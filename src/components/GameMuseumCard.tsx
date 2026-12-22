@@ -76,7 +76,7 @@ export function GameMuseumCard() {
       label: 'CRÂNES / SECRETS',
       value: summary.skulls,
       total: summary.skullTotal,
-      hint: '1-01, 5-01 et 45 crânes',
+      hint: '1-01, 5-01 et 50 crânes',
     },
     {
       id: 'levels',
@@ -296,8 +296,8 @@ export function GameMuseumCard() {
       </div>
 
       <p className="grk-source gms__source">
-        Formule identique à <code>museumCounts()</code> : moyenne des cinq ratios (boss vaincus / 50, crânes / 47,
-        niveaux terminés / 50, médailles Rush / 5, médailles Défi / 3), arrondie au pourcentage entier et
+        Formule identique à <code>museumCounts()</code> : moyenne des cinq ratios (boss vaincus / 60, crânes / 52,
+        niveaux terminés / 60, médailles Rush / 5, médailles Défi / 3), arrondie au pourcentage entier et
         plafonnée à 99 % tant que les cinq objectifs ne sont pas remplis — 100 % seulement si tout est complet.
         Les records normaux comptent pour les niveaux terminés, les rangs S/P et le meilleur temps ; les records
         Nouveau Jeu + et mutateurs comptent pour les boss vaincus et les secrets, comme dans <code>game.ts</code>.

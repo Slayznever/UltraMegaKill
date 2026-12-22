@@ -1,5 +1,5 @@
 // Données pures du rendu (v1.16) : qualités du post-traitement, étalonnage (PostMood) et
-// ambiances des cinq chapitres. Partagées par le jeu (engine/post.ts, engine/ambience.ts) et
+// ambiances des six chapitres. Partagées par le jeu (engine/post.ts, engine/ambience.ts) et
 // par le guide (src/data/gameRender.ts). Aucun import three ici.
 
 export type QualityLevel = 'low' | 'medium' | 'high';
@@ -296,6 +296,45 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       grain: 0.035,
       scan: 0.12,
       aberration: 0.0009,
+    },
+  },
+  {
+    key: 'machine',
+    title: 'CŒUR DE CUIVRE',
+    ambient: 0x9ac0c0,
+    ambientInt: 0.95,
+    hemiSky: 0xffd8a8,
+    hemiGround: 0x0c3034,
+    hemiInt: 0.95,
+    dirColor: 0xffb070,
+    dirInt: 0.6,
+    dirPos: [0.35, 0.9, -0.25],
+    lampColor: 0xd8fff4,
+    lampInt: 15,
+    fog: 0x0a2226,
+    fogDensity: 0.011,
+    bg: 0x061418,
+    domeTop: 0x041a20,
+    domeHorizon: 0xff9a50,
+    domeBottom: 0x041216,
+    domeSun: 0x5af0e0,
+    domeSunDir: [-0.3, 0.28, -0.9],
+    domeStars: 1.0,
+    envSky: 0xff9a50,
+    envGround: 0x082226,
+    envAccent: 0x5af0e0,
+    mood: {
+      tint: [1.04, 1.0, 0.94],
+      exposure: 0.86,
+      lift: [0.004, 0.01, 0.01],
+      contrast: 1.09,
+      saturation: 1.08,
+      bloom: 0.58,
+      bloomThreshold: 0.85,
+      vignette: 0.6,
+      grain: 0.04,
+      scan: 0.14,
+      aberration: 0.001,
     },
   },
 ];

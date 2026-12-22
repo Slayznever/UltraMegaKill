@@ -54,9 +54,15 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'CHAPITRE 6 v1.19 : LA MACHINE-MONDE, L’HORLOGER, LE CŒUR DE LA MACHINE-MONDE ET L’ENGRENAGE DORÉ',
+    detail:
+      "Le module de jeu passe en v1.19 avec un sixième chapitre complet, LA MACHINE-MONDE (niveaux 6-01 à 6-10), débloqué après les dix niveaux du Panthéon : dix boss inédits, dont deux nouveaux archétypes, L’HORLOGER (motif AIGUILLES DU TEMPS : deux puis quatre aiguilles de lames parables balaient l’arène en tour complet) et LE CŒUR DE LA MACHINE-MONDE (motif SURCHARGE : pulsations d’orbes en anneau et pluie ciblée). Cinq crânes d’or seulement, dont le nouvel engrenage doré à libérer de ses trois sceaux, une ambiance inédite CŒUR DE CUIVRE (lumière, brouillard, étoiles, étalonnage) et des salles retravaillées : rouages muraux qui tournent, chaudières de cuivre, plateau-rouage suspendu, éclairage local turquoise. La COOP couvre les 60 niveaux, et le guide suit : tableau des 60 niveaux, fiches des boss, ambiances, crânes et journal.",
+  },
+  {
+    state: 'FAIT',
     name: 'COOP v1.18 : CAMPAGNE, SURVIE ET BOSS RUSH À DEUX, BOMBARDIER, LAMEUR ET INQUISITEUR',
     detail:
-      "Le module de jeu passe en v1.18. La COOP (pair-à-pair direct WebRTC + STUN public, codes copiés-collés, hôte seul qui fait autorité) couvre désormais trois modes : la campagne classique (50 niveaux), la Survie à vagues sans fin et le Boss Rush. Le panneau COOP du menu laisse l’hôte choisir le mode puis lancer ; l’invité reçoit le départ, les vagues, le palier, le boss en cours et le score. Mêmes règles partout : ennemis et boss ×1,5 PV (y compris les boss du Rush), réanimation 3 s à côté du coéquipier au sol, les deux au sol = fin du run, et rien ne s’enregistre (hors classement : aucun musée, chrono, carnet, éclat, record, médaille ni classement de Survie ou de Rush). Les overlays de fin indiquent la vague terminée ou les boss vaincus, le palier atteint et le score à deux. Les options de test ?lag et ?coopfail ne s’activent plus qu’avec ?test=1. Contenu : deux nouvelles espèces — Bombardier (mortier : ses orbes enflammés tombent du plafond autour du joueur, parables) et Lameur (assassin qui se téléporte à portée de lame, frappe parayable puis se replie) — entrent dans les salles du Coffre à l’Abîme et dans la Survie ; un nouveau boss, l’Inquisiteur (SENTENCE DE FEU : croix d’orbes en pluie, doublée et téléportée en phase 2, anneaux VERDICT DE FEU en renfort), remplace le style de combat des niveaux 3-03 et 5-04 sans changer leurs noms, leurs fiches ni leurs phases 2.",
+      "Le module de jeu passe en v1.18. La COOP (pair-à-pair direct WebRTC + STUN public, codes copiés-collés, hôte seul qui fait autorité) couvre désormais trois modes : la campagne classique (60 niveaux), la Survie à vagues sans fin et le Boss Rush. Le panneau COOP du menu laisse l’hôte choisir le mode puis lancer ; l’invité reçoit le départ, les vagues, le palier, le boss en cours et le score. Mêmes règles partout : ennemis et boss ×1,5 PV (y compris les boss du Rush), réanimation 3 s à côté du coéquipier au sol, les deux au sol = fin du run, et rien ne s’enregistre (hors classement : aucun musée, chrono, carnet, éclat, record, médaille ni classement de Survie ou de Rush). Les overlays de fin indiquent la vague terminée ou les boss vaincus, le palier atteint et le score à deux. Les options de test ?lag et ?coopfail ne s’activent plus qu’avec ?test=1. Contenu : deux nouvelles espèces — Bombardier (mortier : ses orbes enflammés tombent du plafond autour du joueur, parables) et Lameur (assassin qui se téléporte à portée de lame, frappe parayable puis se replie) — entrent dans les salles du Coffre à l’Abîme et dans la Survie ; un nouveau boss, l’Inquisiteur (SENTENCE DE FEU : croix d’orbes en pluie, doublée et téléportée en phase 2, anneaux VERDICT DE FEU en renfort), remplace le style de combat des niveaux 3-03 et 5-04 sans changer leurs noms, leurs fiches ni leurs phases 2.",
   },
   {
     state: 'FAIT',
@@ -86,7 +92,7 @@ export const simUpdates: SimUpdate[] = [
     state: 'FAIT',
     name: 'ARÈNE PERSONNALISÉE ET FAILLE RELEVÉE',
     detail:
-      "Le générateur d'arène personnalisée permet de composer un enchaînement de 1 à 5 boss parmi les 50, dans l'ordre choisi, avec des emplacements de boss aléatoires et des mutateurs de difficulté. Un code court de 14 caractères (XXXX-XXXX-XXXX-XX) encode la graine, la séquence et les mutateurs : il rejoue exactement la même arène, y compris le tirage des boss aléatoires, et chaque code conserve son meilleur score avec un classement local. L'arène se joue en une vie, sans Nouveau Jeu +. Les seuils de score de la FAILLE sont relevés aux paliers II (B 20 000, A 50 000, S 105 000, P 235 000) et III (B 28 000, A 70 000, S 145 000, P 320 000). Le « tir à la tête » du carnet reste compté en éliminations à la tête, et le premier titre ne s'équipe plus automatiquement après un choix ou un retrait du joueur.",
+      "Le générateur d'arène personnalisée permet de composer un enchaînement de 1 à 5 boss parmi les 60, dans l'ordre choisi, avec des emplacements de boss aléatoires et des mutateurs de difficulté. Un code court de 14 caractères (XXXX-XXXX-XXXX-XX) encode la graine, la séquence et les mutateurs : il rejoue exactement la même arène, y compris le tirage des boss aléatoires, et chaque code conserve son meilleur score avec un classement local. L'arène se joue en une vie, sans Nouveau Jeu +. Les seuils de score de la FAILLE sont relevés aux paliers II (B 20 000, A 50 000, S 105 000, P 235 000) et III (B 28 000, A 70 000, S 145 000, P 320 000). Le « tir à la tête » du carnet reste compté en éliminations à la tête, et le premier titre ne s'équipe plus automatiquement après un choix ou un retrait du joueur.",
   },
   {
     state: 'FAIT',
@@ -201,6 +207,15 @@ export const simChapters: SimChapter[] = [
     color: '#ffe08a',
     origin: 'POST-GAME · CRÉATION ORIGINALE',
     text: "Le chapitre post-game, débloqué après les quarante niveaux : une cathédrale d'ivoire et d'or au-dessus de l'Abîme, ses dix niveaux et dix boss, ses crânes d'or et son écran de fin. Le thème de l'Orgueil sert de cadre, tout le reste est original.",
+  },
+  {
+    num: '06',
+    name: 'LA MACHINE-MONDE',
+    subtitle: 'THE WORLD-ENGINE',
+    codes: '6-01 → 6-10',
+    color: '#5af0e0',
+    origin: 'CHAPITRE FINAL · CRÉATION ORIGINALE',
+    text: "Le chapitre final, débloqué après les dix niveaux du Panthéon : l'horloge qui fait tourner l'enfer, ses rouages, ses chaudières et son Cœur. Dix niveaux, dix boss dont L'Horloger et le Cœur de la Machine-Monde, cinq crânes d'or (dont un engrenage doré) et l'ambiance Cœur de cuivre.",
   },
 ];
 

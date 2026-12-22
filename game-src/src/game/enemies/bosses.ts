@@ -882,6 +882,8 @@ const BLUEPRINTS: Record<Exclude<BossKind, 'boss'>, () => BossBlueprint> = {
   oracle: oracleBlueprint,
   duelliste: duellisteBlueprint,
   inquisiteur: inquisiteurBlueprint,
+  horloge: horlogeBlueprint,
+  machine: machineBlueprint,
 };
 
 // Aplatit un blueprint en liste de boîtes (pose de repos) pour le sprite.
@@ -897,6 +899,8 @@ export function bossSpriteYaw(kind: BossKind): number {
     case 'oracle':
     case 'duelliste':
     case 'inquisiteur':
+    case 'horloge':
+    case 'machine':
       return -0.5;
     default:
       return 0.52;
@@ -1461,6 +1465,209 @@ function inquisiteurBlueprint(): BossBlueprint {
   };
 }
 
+// ------------------------------------------------------------ HORLOGER (v1.19)
+// Automate d'horlogerie en cuivre : buste à cadran de verre turquoise, anneau de remontoir
+// tournant au-dessus de la tête, bras-ressorts et balancier-pendule au poing droit.
+function horlogeBlueprint(): BossBlueprint {
+  const brass = 0xb8803a;
+  const brassHi = 0xe8c070;
+  const brassDk = 0x5a3a16;
+  const steel = 0x3a4048;
+  const steelHi = 0x6a7480;
+  const glass = 0x2ad8c8;
+  const glow = 0x6affd8;
+  const glowHi = 0xd8fff8;
+
+  const body: Vox[] = [
+    // Jupe en cloche et socle d'acier.
+    b(0, 0.12, 0, 1.3, 0.24, 0.9, brassDk),
+    b(0, 0.4, 0, 1.06, 0.34, 0.76, brass),
+    b(0, 0.7, 0, 0.88, 0.3, 0.64, brass),
+    b(0, 0.06, 0, 1.36, 0.1, 0.94, steel),
+    // Torse et cadran de verre sur la poitrine.
+    b(0, 1.14, 0, 0.96, 0.6, 0.6, brass),
+    b(0, 1.16, 0.3, 0.6, 0.5, 0.06, brassHi),
+    b(0, 1.16, 0.34, 0.44, 0.38, 0.04, glass, true),
+    b(0, 1.16, 0.37, 0.08, 0.32, 0.03, glowHi, true),
+    b(0.1, 1.2, 0.37, 0.22, 0.07, 0.03, glowHi, true),
+    // Col, épaulières et rivets lumineux.
+    b(0, 1.5, 0, 1.1, 0.16, 0.64, brassDk),
+    ...dupX([
+      b(0.64, 1.42, 0, 0.3, 0.24, 0.46, brassDk),
+      b(0.66, 1.56, 0, 0.22, 0.1, 0.38, brassHi),
+      b(0.72, 1.74, 0, 0.12, 0.24, 0.12, glow, true),
+    ]),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 1.56, 0.02],
+    parts: [
+      b(0, 0.06, 0, 0.3, 0.2, 0.3, steel),
+      // Boîtier de montre et cadran.
+      b(0, 0.44, 0, 0.6, 0.56, 0.54, brass),
+      b(0, 0.44, 0.26, 0.46, 0.42, 0.06, brassHi),
+      b(0, 0.44, 0.3, 0.36, 0.32, 0.04, glass, true),
+      b(0, 0.44, 0.33, 0.06, 0.26, 0.03, glowHi, true),
+      b(0.09, 0.46, 0.33, 0.16, 0.06, 0.03, glowHi, true),
+      // Cloche de réveil et bouton de sonnerie.
+      b(0, 0.78, 0, 0.44, 0.2, 0.42, brassDk),
+      b(0, 0.92, 0, 0.24, 0.12, 0.24, brassHi),
+      b(0, 1.02, 0, 0.1, 0.12, 0.1, glow, true),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.1, -0.22, 0.04, 0.28, 0.46, 0.3, brassDk),
+    b(-0.16, -0.58, 0.2, 0.22, 0.36, 0.22, steel),
+    b(-0.16, -0.78, 0.32, 0.18, 0.14, 0.18, brassHi),
+  ];
+  const armRParts: Vox[] = [
+    b(0.1, -0.22, 0.04, 0.28, 0.46, 0.3, brassDk),
+    b(0.16, -0.58, 0.2, 0.22, 0.38, 0.22, steel),
+    b(0.16, -0.82, 0.34, 0.18, 0.14, 0.18, brassHi),
+  ];
+  const weapon: VoxPart = {
+    pivot: [0.16, -0.86, 0.4],
+    parts: [
+      // Balancier : tige d'acier et disque de cuivre lumineux.
+      b(0, -0.3, 0.06, 0.08, 0.7, 0.08, steelHi),
+      b(0, -0.74, 0.06, 0.46, 0.1, 0.46, brassHi),
+      b(0, -0.86, 0.06, 0.34, 0.14, 0.34, brass),
+      b(0, -0.96, 0.06, 0.16, 0.1, 0.16, glow, true),
+    ],
+  };
+
+  const spinners: SpinnerPart[] = [
+    {
+      // Anneau de remontoir tournant au-dessus de la tête.
+      pivot: [0, 0, 0],
+      axis: 'y',
+      speed: 1.1,
+      parts: [
+        b(-0.66, 2.12, 0, 0.34, 0.08, 0.1, brassHi),
+        b(0.66, 2.12, 0, 0.34, 0.08, 0.1, brassHi),
+        b(0, 2.12, -0.66, 0.1, 0.08, 0.34, brassHi),
+        b(0, 2.12, 0.66, 0.1, 0.08, 0.34, brassHi),
+        b(0, 2.12, 0.62, 0.12, 0.12, 0.12, glow, true),
+      ],
+    },
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.66, 1.42, 0.04], parts: armLParts },
+    armR: { pivot: [0.66, 1.42, 0.04], parts: armRParts },
+    weapon,
+    spinners,
+  };
+}
+
+// ------------------------------------------------------ CŒUR DE LA MACHINE-MONDE (v1.19)
+// Réacteur-cœur suspendu : noyau de cuivre incandescent cerclé de fer, cage de poutres,
+// cheminées de refroidissement, marteaux-pistons aux deux bras et couronne d'engrenages.
+function machineBlueprint(): BossBlueprint {
+  const iron = 0x3a4048;
+  const ironHi = 0x6a7480;
+  const ironDk = 0x1c2026;
+  const copper = 0xb86a30;
+  const copperHi = 0xf0a050;
+  const copperDk = 0x5a2c10;
+  const core = 0xff8a3a;
+  const coreHi = 0xffe6a0;
+  const teal = 0x5af0e0;
+
+  const body: Vox[] = [
+    // Noyau en deux étages et cerclage.
+    b(0, 0.9, 0, 1.5, 0.5, 1.2, copperDk),
+    b(0, 1.42, 0, 1.74, 0.56, 1.34, copper),
+    b(0, 1.42, 0.66, 0.8, 0.44, 0.08, core, true),
+    b(0, 1.42, -0.66, 0.8, 0.44, 0.08, core, true),
+    b(0, 1.42, 0, 1.2, 0.3, 1.4, core, true),
+    b(0, 1.42, 0, 0.54, 0.2, 1.46, coreHi, true),
+    b(0, 1.98, 0, 1.4, 0.5, 1.0, iron),
+    b(0, 2.5, 0, 1.06, 0.34, 0.8, ironHi),
+    // Cage de poutres verticales autour du noyau.
+    ...dupX([
+      b(1.0, 1.46, 0.6, 0.2, 1.5, 0.2, ironHi),
+      b(1.0, 1.46, -0.6, 0.2, 1.5, 0.2, ironHi),
+      b(0.62, 2.46, 0.6, 0.2, 0.5, 0.2, teal, true),
+      b(0.62, 2.46, -0.6, 0.2, 0.5, 0.2, teal, true),
+    ]),
+    // Cheminées de refroidissement.
+    ...dupX([
+      b(0.5, 2.86, 0, 0.2, 0.42, 0.24, ironDk),
+      b(0.5, 3.08, 0, 0.3, 0.12, 0.32, copperHi),
+    ]),
+    // Socle flottant et tuyère.
+    b(0, 0.56, 0, 1.2, 0.22, 0.94, ironDk),
+    b(0, 0.3, 0, 0.8, 0.26, 0.62, copperDk),
+    b(0, 0.12, 0, 0.42, 0.16, 0.42, teal, true),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 2.62, 0.04],
+    parts: [
+      // Œil-capteur : lentille turquoise sous un casque de cuivre.
+      b(0, 0.1, 0, 0.62, 0.3, 0.54, copperDk),
+      b(0, 0.24, 0, 0.7, 0.14, 0.6, copperHi),
+      b(0, 0.08, 0.28, 0.34, 0.2, 0.08, teal, true),
+      b(0, 0.08, 0.33, 0.14, 0.1, 0.05, coreHi, true),
+      b(0, 0.42, 0, 0.16, 0.24, 0.16, ironHi),
+      b(0, 0.56, 0, 0.24, 0.08, 0.24, teal, true),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.16, -0.26, 0.04, 0.42, 0.5, 0.44, iron),
+    b(-0.2, -0.72, 0.1, 0.3, 0.46, 0.3, ironHi),
+    b(-0.2, -1.06, 0.32, 0.54, 0.34, 0.54, copper),
+  ];
+  const armRParts: Vox[] = [
+    b(0.16, -0.26, 0.04, 0.42, 0.5, 0.44, iron),
+    b(0.2, -0.72, 0.1, 0.3, 0.46, 0.3, ironHi),
+    b(0.2, -1.06, 0.32, 0.54, 0.34, 0.54, copper),
+  ];
+  const weapon: VoxPart = {
+    pivot: [0.2, -1.1, 0.36],
+    parts: [
+      // Marteau-piston : vérin et masse de fonte à foyer incandescent.
+      b(0, -0.2, 0, 0.24, 0.36, 0.24, ironHi),
+      b(0, -0.5, 0, 0.76, 0.42, 0.76, iron),
+      b(0, -0.5, 0, 0.56, 0.48, 0.56, copperHi),
+      b(0, -0.5, 0.3, 0.24, 0.24, 0.06, core, true),
+    ],
+  };
+
+  const spinners: SpinnerPart[] = [
+    {
+      // Couronne d'engrenages en orbite autour du cœur.
+      pivot: [0, 0, 0],
+      axis: 'y',
+      speed: 0.7,
+      parts: [
+        b(-1.5, 1.46, 0, 0.46, 0.12, 0.46, copperHi),
+        b(1.5, 1.46, 0, 0.46, 0.12, 0.46, copperHi),
+        b(0, 1.46, -1.3, 0.46, 0.12, 0.46, copperHi),
+        b(0, 1.46, 1.3, 0.46, 0.12, 0.46, copperHi),
+        b(-1.5, 1.58, 0, 0.22, 0.1, 0.22, teal, true),
+        b(1.5, 1.58, 0, 0.22, 0.1, 0.22, teal, true),
+        b(0, 1.58, -1.3, 0.22, 0.1, 0.22, teal, true),
+        b(0, 1.58, 1.3, 0.22, 0.1, 0.22, teal, true),
+      ],
+    },
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-1.0, 2.1, 0.04], parts: armLParts },
+    armR: { pivot: [1.0, 2.1, 0.04], parts: armRParts },
+    weapon,
+    spinners,
+  };
+}
+
 // ------------------------------------------------------ rig 3D articulé + animation
 
 export interface BossRig {
@@ -1821,6 +2028,38 @@ export function animateBossRig(rig: BossRig, o: BossRigAnim): void {
       if (rig.armL) {
         rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.8 : -0.55, 8, dt);
         rig.armL.rotation.z = -0.24;
+      }
+      break;
+    }
+    case 'horloge': {
+      // Balancier balancé au repos, relevé en télégraphe puis abattu en attaque.
+      const swing = o.entrance ? -1.1 : o.windup ? -1.8 + Math.sin(t * 24) * 0.05 : o.attack ? 0.6 : -0.2 + Math.sin(t * 2.4) * 0.14;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, swing, o.entrance ? 8 : 13, dt);
+        rig.armR.rotation.z = 0.14;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, Math.sin(t * 2.4) * 0.22, 12, dt);
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.8 : o.windup ? -1.0 : o.attack ? 0.5 : 0.08 + Math.sin(t * 1.8 + 1) * 0.06, 10, dt);
+        rig.armL.rotation.z = -0.22;
+      }
+      break;
+    }
+    case 'machine': {
+      // Deux pistons- marteaux levés en télégraphe puis abattus ensemble en attaque.
+      const slam = o.entrance ? -0.9 : o.windup ? -2.0 + Math.sin(t * 22) * 0.05 : o.attack ? 0.75 : 0.06 + Math.sin(t * 1.4) * 0.06;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, slam, o.entrance ? 7 : 13, dt);
+        rig.armR.rotation.z = 0.12;
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.9 : o.windup ? -1.7 + Math.sin(t * 22 + 1) * 0.05 : o.attack ? 0.65 : 0.06 + Math.sin(t * 1.4 + 1) * 0.06, 9, dt);
+        rig.armL.rotation.z = -0.12;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? -0.3 : o.attack ? 0.2 : 0.04, 12, dt);
       }
       break;
     }

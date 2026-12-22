@@ -81,9 +81,9 @@ export function GameLevelsTable() {
         <p className="glv__lead">
           Numéro, nom, chapitre, boss, temps cible de l’épreuve Contre la montre et crâne d’or : chaque ligne
           est construite depuis <code>game-src/src/game/levels.ts</code> (chapitres et noms),{' '}
-          <code>bossRoster.ts</code> (identité des 50 boss), <code>challenges.ts</code> (
+          <code>bossRoster.ts</code> (identité des 60 boss), <code>challenges.ts</code> (
           <code>trialTargetTime</code>) et <code>levelHasSecret</code> / <code>secretVariantFor</code> pour
-          les secrets, <code>bossData.ts</code> pour les fiches détaillées des 50 boss (PV, attaques, phase 2).
+          les secrets, <code>bossData.ts</code> pour les fiches détaillées des 60 boss (PV, attaques, phase 2).
           Filtre par chapitre et ouvre la fiche détaillée d’un boss.
         </p>
       </div>
@@ -126,7 +126,7 @@ export function GameLevelsTable() {
       <div className="glv-table-wrap">
         <table className="glv-table">
           <caption className="sr-only">
-            Les 50 niveaux du module de jeu : numéro, nom, chapitre, boss, temps cible de l’épreuve Contre la
+            Les 60 niveaux du module de jeu : numéro, nom, chapitre, boss, temps cible de l’épreuve Contre la
             montre et crâne d’or
           </caption>
           <thead>
@@ -189,8 +189,8 @@ export function GameLevelsTable() {
 
       <p className="glv-foot">
         {gameLevelStats.goldenSkulls} niveaux sur {gameLevelStats.total} comptent un secret pour le musée : le
-        registre secret du Prélude (1-01), la nef du Panthéon (5-01) et 45 crânes d’or (plateforme, nacelle en
-        hauteur, cage scellée par trois sceaux dorés ou caisse dorée à briser). Seuls{' '}
+        registre secret du Prélude (1-01), la nef du Panthéon (5-01) et 50 crânes d’or (plateforme, nacelle en
+        hauteur, cage scellée par trois sceaux dorés, caisse dorée à briser ou engrenage doré à libérer). Seuls{' '}
         {gameLevelStats.withoutSkull.join(', ')} n’ont aucun secret. Le temps cible de l’épreuve Contre la
         montre est aussi le seuil du record S (110 s + 10 s par position dans le chapitre, de{' '}
         {fmtTime(gameLevelStats.firstTarget)} à {fmtTime(gameLevelStats.lastTarget)}).

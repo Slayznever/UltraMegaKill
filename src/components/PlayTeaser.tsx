@@ -15,9 +15,9 @@ export function PlayTeaser() {
           <span>EST EN LIGNE.</span>
         </h1>
         <p>
-          Un FPS complet : la mine, quinze types d'ennemis dont des élites, cinquante boss à deux phases avec un dernier
-          souffle enragé et un motif spécial par archétype, cinquante niveaux répartis en cinq chapitres aux salles
-          variées et quarante-sept crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
+          Un FPS complet : la mine, quinze types d'ennemis dont des élites, soixante boss à deux phases avec un dernier
+          souffle enragé et un motif spécial par archétype, soixante niveaux répartis en six chapitres aux salles
+          variées et cinquante-deux crânes d’or cachés, avec le style et le rang final à chaque porte. Les quarante
           premiers niveaux terminés débloquent le Nouveau Jeu + (ennemis renforcés, anneaux de projectiles en double
           couronne, score ×1,25, titres à conquérir et records NG+ séparés), le Boss Rush (paliers de difficulté, score
           enregistré, médailles par palier, classement local : top 5 global et top 3 par palier) et le chapitre 5

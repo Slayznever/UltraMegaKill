@@ -11,7 +11,7 @@ export const COOP_KEY = 'bloodisfuel.coop.v1';
 
 export const COOP_STATS = {
   players: 2,
-  levels: 50,
+  levels: 60,
   modes: 3,
   hpMul: 1.5,
   reviveSeconds: 3,
@@ -65,7 +65,7 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
   {
     id: 'campaign',
     name: 'CAMPAGNE CLASSIQUE',
-    rule: 'L’hôte choisit un des 50 niveaux de la campagne classique dans la grille du menu. L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
+    rule: 'L’hôte choisit un des 60 niveaux de la campagne classique dans la grille du menu. L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
     ending: 'Portail ou boss franchi : écran NIVEAU TERMINÉ sur les deux écrans (temps, éliminations, nom du coéquipier) ; les deux au sol : ÉQUIPE À TERRE.',
   },
   {
@@ -77,7 +77,7 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
   {
     id: 'rush',
     name: 'BOSS RUSH',
-    rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 7 des 50, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
+    rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 7 des 60, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
     ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — boss vaincus, palier atteint, score à deux et éliminations. Aucune médaille, aucun record, aucun classement.',
   },
 ];
@@ -101,7 +101,7 @@ export const COOP_STEPS: { n: string; title: string; text: string }[] = [
   {
     n: '04',
     title: 'CHOISIR UN MODE ET LANCER',
-    text: 'L’hôte choisit le mode dans le panneau COOP : CAMPAGNE — 50 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES ou BOSS RUSH (bouton ▶ LANCER). L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
+    text: 'L’hôte choisit le mode dans le panneau COOP : CAMPAGNE — 60 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES ou BOSS RUSH (bouton ▶ LANCER). L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
   },
 ];
 
@@ -112,7 +112,7 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'TROIS MODES : CAMPAGNE, SURVIE, BOSS RUSH',
-    text: 'Le menu COOP laisse choisir entre les 50 niveaux de la campagne classique, la Survie à vagues sans fin et le Boss Rush. Les trois partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, rien d’enregistré.',
+    text: 'Le menu COOP laisse choisir entre les 60 niveaux de la campagne classique, la Survie à vagues sans fin et le Boss Rush. Les trois partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, rien d’enregistré.',
   },
   {
     title: 'ENNEMIS ET BOSS ×1,5 PV',

@@ -15,7 +15,9 @@ export type BossKind =
   | 'titan'
   | 'oracle'
   | 'duelliste'
-  | 'inquisiteur';
+  | 'inquisiteur'
+  | 'horloge'
+  | 'machine';
 
 /** Les trois archétypes de boss ajoutés par la vague v1.16 (motifs d'attaque propres + phase 2). */
 export type NewBossKind = 'titan' | 'oracle' | 'duelliste';
@@ -25,8 +27,12 @@ export const NEW_BOSS_KINDS: NewBossKind[] = ['titan', 'oracle', 'duelliste'];
 export type V118BossKind = 'inquisiteur';
 export const V118_BOSS_KINDS: V118BossKind[] = ['inquisiteur'];
 
+/** Les deux archétypes de boss ajoutés par la vague v1.19 (L'HORLOGER et LE CŒUR DE LA MACHINE-MONDE). */
+export type V119BossKind = 'horloge' | 'machine';
+export const V119_BOSS_KINDS: V119BossKind[] = ['horloge', 'machine'];
+
 /**
- * Les 50 boss des niveaux 0..49 gardent leur nom et leur sous-titre ; seuls quelques
+ * Les 60 boss des niveaux 0..59 gardent leur nom et leur sous-titre ; seuls quelques
  * niveaux passent sur un nouvel archétype (v1.16) :
  *  7 → duelliste (LE BOURREAU), 17 → oracle (LE PONTIFE), 28 → titan (L’ENCLUME ROUGE),
  *  36 → oracle (L’HYMNE FUNÈBRE), 38 → duelliste (LE VEILLEUR), 47 → titan (LE GARDIEN DU TRÔNE).
@@ -132,7 +138,22 @@ const PANTHEON_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
   { kind: 'boss', name: 'GABRIEL', subtitle: 'L’ANGE AU SOMMET' },
 ];
 
-// Identité du boss d'un niveau (0..49) : archétype, nom propre au niveau, sous-titre et multiplicateur de PV.
+// Chapitre 6 — La Machine-Monde (niveaux 50..59) : le cœur de l'horloge du monde, dix boss
+// nommés, du grand engrenage jusqu'au Cœur de la Machine-Monde. PV ×1,8 à ×2,25 (plus durs que le Panthéon).
+const MACHINE_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
+  { kind: 'titan', name: 'LE GRAND ENGRENAGE', subtitle: 'IL TOURNE POUR PERSONNE' },
+  { kind: 'crucible', name: 'LE FORGERON DES ÂMES', subtitle: 'IL BAT LE FER ET LES HOMMES' },
+  { kind: 'hive', name: 'LA CHAUDIÈRE', subtitle: 'ELLE BOUT DE COLÈRE' },
+  { kind: 'wyrm', name: 'L’AILE DE CUIVRE', subtitle: 'ELLE SOUFFLE LA VAPEUR' },
+  { kind: 'horloge', name: 'L’HORLOGER', subtitle: 'IL REMONTE LE TEMPS À L’ENVERS' },
+  { kind: 'choir', name: 'LE CHŒUR DES ROUAGES', subtitle: 'ILS GRINCENT EN MESURE' },
+  { kind: 'warden', name: 'LE PILON', subtitle: 'CHAQUE COUP ÉCRASE L’ACIER' },
+  { kind: 'hive', name: 'LA REINE-DYNAMO', subtitle: 'ELLE POND DES ÉTINCELLES' },
+  { kind: 'miser', name: 'LE GRAND VERROU', subtitle: 'RIEN NE S’OUVRE' },
+  { kind: 'machine', name: 'LE CŒUR DE LA MACHINE-MONDE', subtitle: 'LE MOTEUR DE TOUT' },
+];
+
+// Identité du boss d'un niveau (0..59) : archétype, nom propre au niveau, sous-titre et multiplicateur de PV.
 export function bossIdentityForLevel(level: number): BossIdentity {
   if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
   const base = bossIdentityBase(level);
@@ -144,6 +165,10 @@ function bossIdentityBase(level: number): BossIdentity {
   if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
   const slot = level % LEVELS_PER_CHAPTER;
+  if (ch >= 5) {
+    const entry = MACHINE_BOSSES[slot % MACHINE_BOSSES.length]!;
+    return { kind: entry.kind, name: entry.name, subtitle: entry.subtitle, mul: 1.8 + slot * 0.05 };
+  }
   if (ch >= 4) {
     const entry = PANTHEON_BOSSES[slot % PANTHEON_BOSSES.length]!;
     return { kind: entry.kind, name: entry.name, subtitle: entry.subtitle, mul: 1.3 + slot * 0.05 };
@@ -206,6 +231,8 @@ function bossIdentityBase(level: number): BossIdentity {
     oracle: ['L’ORACLE', 'SA LUMIÈRE JUGE'],
     duelliste: ['LE DUELLISTE', 'UNE LAME, UN SEUL COUP'],
     inquisiteur: ['L’INQUISITEUR', 'SA SENTENCE TOMBE DU CIEL'],
+    horloge: ['L’HORLOGER', 'IL REMONTE LE TEMPS À L’ENVERS'],
+    machine: ['LE CŒUR DE LA MACHINE-MONDE', 'LE MOTEUR DE TOUT'],
   };
   const nm = table[idx % table.length] ?? fallback[kind];
   return {

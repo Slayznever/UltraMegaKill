@@ -15,8 +15,8 @@ export const GAME_CAPTURES: GameCapture[] = [
     src: 'img/captures/menu.webp',
     title: 'MENU DES NIVEAUX',
     legend:
-      'Le menu du module : 5 chapitres de 10 niveaux, médailles Boss Rush, défi du jour, salle d’entraînement, mutateurs, épreuves et choix du bras (1 · FEEDBACKER, 2 · KNUCKLEBLASTER, 3 · WHIPLASH).',
-    alt: 'Menu des niveaux de BLOOD IS FUEL : onglets des cinq chapitres, grille des niveaux 1-01 à 1-10, boutons défi du jour, musée et salle d’entraînement, choix du bras et mutateurs.',
+      'Le menu du module : 6 chapitres de 10 niveaux, médailles Boss Rush, défi du jour, salle d’entraînement, mutateurs, épreuves et choix du bras (1 · FEEDBACKER, 2 · KNUCKLEBLASTER, 3 · WHIPLASH).',
+    alt: 'Menu des niveaux de BLOOD IS FUEL : onglets des six chapitres, grille des niveaux 1-01 à 1-10, boutons défi du jour, musée et salle d’entraînement, choix du bras et mutateurs.',
   },
   {
     id: 'prelude',

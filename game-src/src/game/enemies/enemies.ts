@@ -2971,6 +2971,14 @@ export class EnemyManager {
     if (enemy.bossKind === 'inquisiteur' && !enemy.specialActive && this.inquisiteurPattern(enemy, def, dt)) {
       return;
     }
+    // Horloger (v1.19) : aiguilles du temps (lames parables balayées en tour complet).
+    if (enemy.bossKind === 'horloge' && !enemy.specialActive && this.horlogePattern(enemy, def, dt)) {
+      return;
+    }
+    // Cœur de la Machine-Monde (v1.19) : surcharge (pulsations d'orbes en anneau et en pluie ciblée).
+    if (enemy.bossKind === 'machine' && !enemy.specialActive && this.machinePattern(enemy, def, dt)) {
+      return;
+    }
     if (!enemy.specialActive && enemy.patternCd <= 0) {
       if (enemy.bossKind === 'titan') {
         // Frappe sismique : une en phase 1, deux en phase 2, trois en dernier souffle.
@@ -3167,6 +3175,153 @@ export class EnemyManager {
       } else if (enemy.phase === 2) {
         this.teleportBoss(enemy, def);
         enemy.patternT = cast * 0.4;
+      }
+    }
+    return true;
+  }
+
+  // Aiguilles du Temps de l'Horloger (v1.19) : deux aiguilles opposées (quatre en phase 2) balaient
+  // l'arène en tournant et lâchent des lames parables le long de leur course. Télégraphe d'abord,
+  // puis balayage complet ; en phase 2, plusieurs balayages enchaînés avec téléportation entre eux.
+  private horlogePattern(enemy: Enemy, def: BossDef, dt: number): boolean {
+    if (!enemy.patternActive) {
+      if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
+      enemy.patternActive = true;
+      enemy.patternPhase = 0;
+      enemy.patternT = 0;
+      enemy.patternCount = enemy.phase === 2 ? (enemy.enraged ? 3 : 2) : 1;
+      enemy.patternDir = Math.random() < 0.5 ? -1 : 1;
+      enemy.patternAngle = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+      enemy.attackCd = Math.max(enemy.attackCd, 1.7);
+      enemy.telegraph = 0.75;
+      enemy.parryWindow = false;
+      this.fx.ring(enemy.pos.clone(), 4.4);
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.4), new THREE.Vector3(0, 1, 0), 18, def.volleyColor);
+      this.audio.play('sniperLock', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 0.7 });
+      this.hooks.onBossSpecial?.(BOSS_PATTERNS.horloge.label);
+      return true;
+    }
+    enemy.parryWindow = false;
+    enemy.telegraph = 0.6;
+    const ground = this.bossGround(enemy);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 2.2) * 0.15, 5, dt);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    enemy.patternT += dt;
+    const tele = 0.8 * this.bossRate();
+    const origin = new THREE.Vector3(enemy.pos.x, Math.min(enemy.pos.y + 0.9, this.player.pos.y + 1.15), enemy.pos.z);
+    if (enemy.patternPhase === 0) {
+      // Télégraphe : l'aiguille s'aligne sur le joueur avant de partir.
+      const target = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+      let diff = target - enemy.patternAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      enemy.patternAngle += diff * Math.min(1, 2.2 * dt);
+      enemy.fireAcc = 0;
+      if (enemy.patternT >= tele) {
+        enemy.patternPhase = 1;
+        enemy.patternT = 0;
+        this.audio.play('beam', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 1.2 });
+      }
+      return true;
+    }
+    // Balayage : un tour complet en ~2,2 s (plus rapide en phase 2 ou en dernier souffle).
+    const rate = Math.sqrt(Math.max(0.45, this.bossRate()));
+    const sweepDur = (enemy.enraged ? 1.5 : enemy.phase === 2 ? 1.8 : 2.2) / rate;
+    enemy.patternAngle += (Math.PI * 2 / sweepDur) * enemy.patternDir * dt;
+    enemy.fireAcc += dt;
+    const step = 0.11;
+    let guard = 0;
+    while (enemy.fireAcc >= step && guard++ < 4) {
+      enemy.fireAcc -= step;
+      const angles = enemy.phase === 2
+        ? [enemy.patternAngle, enemy.patternAngle + Math.PI, enemy.patternAngle + Math.PI / 2, enemy.patternAngle - Math.PI / 2]
+        : [enemy.patternAngle, enemy.patternAngle + Math.PI];
+      for (const a of angles) {
+        const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+        this.spawnProjectile(origin, dir, 12, 19 * rate, true, 'sword', 0, def.volleyColor, 0.9);
+      }
+    }
+    if (enemy.patternT >= sweepDur) {
+      enemy.patternCount--;
+      if (enemy.patternCount > 0) {
+        enemy.patternPhase = 0;
+        enemy.patternT = 0;
+        enemy.patternDir *= -1;
+        enemy.patternAngle = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+        if (enemy.phase === 2) this.teleportBoss(enemy, def);
+        this.audio.play('sniperLock', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 0.8 });
+      } else {
+        enemy.patternActive = false;
+        enemy.patternCd = (enemy.phase === 2 ? 4.0 : 5.2) * this.bossRate();
+        enemy.attackCd = Math.max(enemy.attackCd, 0.9 * this.bossRate());
+      }
+    }
+    return true;
+  }
+
+  // Surcharge du Cœur de la Machine-Monde (v1.19) : le cœur se charge, puis relâche des décharges
+  // en pulsations (2 en phase 1, 3 ou 4 en phase 2) : anneau d'orbes autour du boss et pluie
+  // ciblée autour du joueur. En phase 2, il se téléporte entre chaque pulsation.
+  private machinePattern(enemy: Enemy, def: BossDef, dt: number): boolean {
+    if (!enemy.patternActive) {
+      if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
+      enemy.patternActive = true;
+      enemy.patternPhase = 0;
+      enemy.patternT = 0;
+      enemy.patternCount = enemy.phase === 2 ? (enemy.enraged ? 4 : 3) : 2;
+      enemy.patternAngle = rand(0, Math.PI * 2);
+      enemy.attackCd = Math.max(enemy.attackCd, 1.8);
+      enemy.telegraph = 0.8;
+      enemy.parryWindow = false;
+      this.fx.ring(enemy.pos.clone(), 5);
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.6), new THREE.Vector3(0, 1, 0), 22, def.volleyColor);
+      this.audio.play('bossSpecial', { volume: 0.95, pan: this.panFor(enemy.pos) });
+      this.hooks.onBossSpecial?.(BOSS_PATTERNS.machine.label);
+      return true;
+    }
+    enemy.parryWindow = false;
+    enemy.telegraph = 0.6;
+    const ground = this.bossGround(enemy);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 2.4) * 0.18, 5, dt);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    enemy.patternT += dt;
+    const charge = 0.95 * this.bossRate();
+    const gap = (enemy.phase === 2 ? 0.62 : 0.8) * this.bossRate();
+    if (enemy.patternT >= charge && enemy.patternCount > 0) {
+      enemy.patternT = 0;
+      enemy.patternCount--;
+      const n = enemy.phase === 2 ? 14 : 12;
+      const origin = new THREE.Vector3(enemy.pos.x, Math.min(enemy.pos.y + 1.0, this.player.pos.y + 1.1), enemy.pos.z);
+      for (let i = 0; i < n; i++) {
+        const a = enemy.patternAngle + (i / n) * Math.PI * 2;
+        this.spawnProjectile(origin, new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 11, 13, true, 'orb', 0, def.volleyColor, 1.1);
+      }
+      enemy.patternAngle += Math.PI / n;
+      const drops = enemy.phase === 2 ? 5 : 4;
+      for (let i = 0; i < drops; i++) {
+        const a = (i / drops) * Math.PI * 2 + rand(0, 0.6);
+        this.spawnProjectile(
+          new THREE.Vector3(this.player.pos.x + Math.cos(a) * 2.6, this.player.pos.y + 16, this.player.pos.z + Math.sin(a) * 2.6),
+          new THREE.Vector3(0, -1, 0),
+          17,
+          11,
+          true,
+          'orb',
+          0,
+          def.volleyColor,
+          1.2,
+        );
+      }
+      this.fx.ring(new THREE.Vector3(enemy.pos.x, ground + 0.2, enemy.pos.z), 5.4);
+      this.audio.play('sword', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 0.5 });
+      if (enemy.patternCount <= 0) {
+        enemy.patternActive = false;
+        enemy.patternCd = (enemy.phase === 2 ? 4.6 : 6.0) * this.bossRate();
+        enemy.attackCd = Math.max(enemy.attackCd, 0.8 * this.bossRate());
+        if (enemy.phase === 2) this.teleportBoss(enemy, def);
+      } else {
+        enemy.patternT = charge - gap;
+        if (enemy.phase === 2) this.teleportBoss(enemy, def);
       }
     }
     return true;

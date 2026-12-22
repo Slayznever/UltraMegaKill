@@ -16,7 +16,9 @@ import {
   CHAPTERS,
   LEVELS_PER_CHAPTER,
   PANTHEON_CHAPTER,
+  MACHINE_CHAPTER,
   LEVEL_META,
+  levelHasSecret,
   secretVariantFor,
   type SecretKind,
 } from '../levels';
@@ -26,6 +28,7 @@ export {
   LEVELS_PER_CHAPTER,
   BASE_LEVEL_COUNT,
   PANTHEON_CHAPTER,
+  MACHINE_CHAPTER,
   LEVEL_COUNT,
   LEVEL_META,
   levelHasSecret,
@@ -169,6 +172,7 @@ const SEAL_COLORS: [number, number, number][] = [
   [0x40a0ff, 0xff3020, 0xffd040],
   [0xb060ff, 0x40ffd0, 0xff40a0],
   [0xff9ad0, 0x40ffd0, 0xffd040],
+  [0xffa050, 0x5af0e0, 0xfff2e0],
 ];
 const SEAL_NAMES: Record<number, string> = {
   0xff3020: 'ROUGE',
@@ -178,10 +182,14 @@ const SEAL_NAMES: Record<number, string> = {
   0x40ffd0: 'TURQUOISE',
   0xff40a0: 'MAGENTA',
   0xff9ad0: 'ROSE',
+  0xffa050: 'CUIVRE',
+  0x5af0e0: 'TURQUOISE',
+  0xfff2e0: 'BLANC',
 };
-// Zones historiques : les quatre premiers chapitres, puis le Panthéon (chapitre 5, post-game).
-const HANDCRAFTED_X = [0, 80, 160, 2880, 3600];
-const HANDCRAFTED_Z = [14, 14, 14, 14, 14];
+// Zones historiques : les quatre premiers chapitres, le Panthéon (chapitre 5, post-game),
+// puis la Machine-Monde (chapitre 6, final).
+const HANDCRAFTED_X = [0, 80, 160, 2880, 3600, 4464];
+const HANDCRAFTED_Z = [14, 14, 14, 14, 14, 14];
 // Objectif des zones historiques (le niveau 0 et le Coffre ont un cas particulier).
 const HANDCRAFTED_OBJECTIVES: (string | null)[] = [
   null,
@@ -189,6 +197,7 @@ const HANDCRAFTED_OBJECTIVES: (string | null)[] = [
   'ACTIVE LES SCEAUX DANS L’ORDRE : BLEU → ROUGE → JAUNE.',
   'ACTIVE LES SCEAUX DANS L’ORDRE : MAGENTA → VIOLET → TURQUOISE.',
   'ACTIVE LES SCEAUX DANS L’ORDRE : JAUNE → ROSE → TURQUOISE.',
+  'ACTIVE LES SCEAUX DANS L’ORDRE : CUIVRE → TURQUOISE → BLANC.',
 ];
 
 export interface ProceduralParams {
@@ -387,6 +396,16 @@ export function bossArenaForLevel(level: number): BossArenaInfo {
       groundY: 0,
     };
   }
+  if (level === 50) {
+    // Arène de la Machine-Monde : halle des rouages de 30 m sur 30, sous le cœur de la machine.
+    const ax = HANDCRAFTED_X[5]!;
+    return {
+      arena: { kind: 'rect', minX: ax - 15.2, maxX: ax + 15.2, minZ: -29.4, maxZ: -3.6 },
+      spawn: new THREE.Vector3(ax, 0, -16),
+      center: new THREE.Vector3(ax, 0, -15),
+      groundY: 0,
+    };
+  }
   const p = proceduralParams(level);
   return {
     arena: { kind: 'rect', minX: p.x - p.w + 3.6, maxX: p.x + p.w - 3.6, minZ: -p.len + 2.6, maxZ: -3.4 },
@@ -443,6 +462,13 @@ const CHAPTER_POOLS: EnemyType[][][] = [
     ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur'],
     ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe'],
   ],
+  [
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'martyr'],
+  ],
 ];
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -458,7 +484,7 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const stage = clamp(Math.floor((n - 1) / 2), 0, 4);
   const pool = CHAPTER_POOLS[ch]?.[stage] ?? CHAPTER_POOLS[0]![0]!;
   // L'Abîme ajoute deux ennemis par salle, le Panthéon trois : les derniers chapitres sont les plus denses.
-  const count = 4 + Math.min(5, Math.floor(n * 0.65)) + (ch === 3 ? 2 : ch === PANTHEON_CHAPTER ? 3 : 0);
+  const count = 4 + Math.min(5, Math.floor(n * 0.65)) + (ch === 3 ? 2 : ch === PANTHEON_CHAPTER ? 3 : ch === MACHINE_CHAPTER ? 4 : 0);
   const list: LevelSpawn[] = [];
   for (let i = 0; i < count; i++) {
     const type = pool[Math.floor(rng() * pool.length)]!;
@@ -478,7 +504,7 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   }
   // Croisé : dans les chapitres avancés, un gardien à bouclier remplace parfois un ennemi
   // (même effectif, donc même équilibrage ; les Malicious Faces ne sont jamais remplacées).
-  const croiseFrom = ch === 2 ? 5 : ch === 3 ? 3 : ch === PANTHEON_CHAPTER ? 2 : 99;
+  const croiseFrom = ch === 2 ? 5 : ch === 3 ? 3 : ch === PANTHEON_CHAPTER ? 2 : ch === MACHINE_CHAPTER ? 1 : 99;
   if (n >= croiseFrom && rng() < 0.55) {
     const candidates = list.map((_, i) => i).filter((i) => list[i]!.type !== 'malicious');
     const pick = candidates[Math.floor(rng() * candidates.length)];
@@ -1088,6 +1114,69 @@ export class Level {
     return o;
   }
 
+  // Rouage décoratif (v1.19) : jante, dents et moyeu qui tournent lentement autour de leur axe
+  // ("x" ou "z" pour un rouage mural, "y" pour un plateau posé au sol). Réutilisé dans la halle
+  // de la Machine-Monde et dans ses salles procédurales. Aucune collision.
+  private gearWheel(x: number, y: number, z: number, radius: number, color: number, axis: 'x' | 'y' | 'z', speed: number): void {
+    const gear = new THREE.Group();
+    const mat = this.decoMat(color);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.78, radius * 0.1, 6, 20), mat);
+    gear.add(rim);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.32, radius * 0.32, 0.34, 10), this.surfaceMat('steel'));
+    hub.rotation.x = Math.PI / 2;
+    gear.add(hub);
+    const teeth = 12;
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2;
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.24, radius * 0.2, 0.3), mat);
+      tooth.position.set(Math.cos(a) * radius * 0.94, Math.sin(a) * radius * 0.94, 0);
+      tooth.rotation.z = a;
+      gear.add(tooth);
+      if (i % 3 === 0) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.62, 0.12, 0.14), mat);
+        spoke.position.set(Math.cos(a) * radius * 0.44, Math.sin(a) * radius * 0.44, 0);
+        spoke.rotation.z = a;
+        gear.add(spoke);
+      }
+    }
+    // Le rouage tourne autour de son axe local Z : un pivot dont l'axe Y est aligné sur l'axe voulu
+    // permet de le faire tourner avec les autres objets animés (spinners, rotation.y).
+    gear.rotation.x = -Math.PI / 2;
+    const spin = new THREE.Group();
+    spin.add(gear);
+    spin.position.set(x, y, z);
+    if (axis === 'x') spin.rotation.z = Math.PI / 2;
+    else if (axis === 'z') spin.rotation.x = Math.PI / 2;
+    this.group.add(spin);
+    this.trackHeavy(spin);
+    this.spinners.push({ obj: spin, speed });
+  }
+
+  // Chaudière de cuivre (v1.19) : cuve cylindrique à cerclages d'acier, jauge luminescente, chapeau
+  // et halo de chaleur. Réutilisée dans la Machine-Monde (halle, salles et chambre du portail).
+  private engineTank(x: number, z: number, color: number, glow: number): void {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 3.4, 12), this.decoMat(color));
+    body.position.y = 1.7;
+    g.add(body);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 1.05, 0.5, 12), this.surfaceMat('steel'));
+    cap.position.y = 3.62;
+    g.add(cap);
+    for (const by of [0.5, 1.7, 2.9]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(1.17, 1.17, 0.18, 12), this.surfaceMat('steel'));
+      band.position.y = by;
+      g.add(band);
+    }
+    const gauge = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.3, 12, 1, true), this.decoMat(glow, true));
+    gauge.position.y = 2.3;
+    gauge.userData.noShadow = true;
+    g.add(gauge);
+    g.position.set(x, 0, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.addGlow(x, 2.3, z, glow, 3.4, 3.0, 0.2);
+  }
+
   // Colonne engagée contre un mur (base, fût octogonal, chapiteau, anneau néon).
   private engagedPillar(x: number, z: number, h: number, kind: SurfaceKind, accent: number): void {
     const g = new THREE.Group();
@@ -1276,7 +1365,8 @@ export class Level {
       { main: 0xff7a30, alt: 0xffd040, metal: 'steel' as SurfaceKind, cloth: 0x5a1408, floorKind: 'rust' as SurfaceKind },
       { main: 0xb46cff, alt: 0x45f0d0, metal: 'steel' as SurfaceKind, cloth: 0x24104a, floorKind: 'abyss' as SurfaceKind },
       { main: 0xffd870, alt: 0xffe6c8, metal: 'marble' as SurfaceKind, cloth: 0x6a4a1a, floorKind: 'marble' as SurfaceKind },
-    ][clamp(ch, 0, 4)]!;
+      { main: 0xffa050, alt: 0x5af0e0, metal: 'steel' as SurfaceKind, cloth: 0x143a3a, floorKind: 'steel' as SurfaceKind },
+    ][clamp(ch, 0, 5)]!;
     const zA = Math.min(z0, z1);
     const zB = Math.max(z0, z1);
     const len = zB - zA;
@@ -1869,7 +1959,8 @@ export class Level {
     this.buildFurnace();
     this.buildAbyss();
     this.buildPantheon();
-    // Le Coffre (niveau 10), La Fournaise (20), L'Abîme (30), Le Panthéon (40) : sas puis porte scellée.
+    this.buildMachineMonde();
+    // Le Coffre (niveau 10), La Fournaise (20), L'Abîme (30), Le Panthéon (40), La Machine-Monde (50) : sas puis porte scellée.
     this.levelDoors.set(10, [
       { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: 80, z: 0, halfWidth: 2.8 },
       { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: 80, z: -26, halfWidth: 3.4 },
@@ -1885,6 +1976,10 @@ export class Level {
     this.levelDoors.set(40, [
       { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: HANDCRAFTED_X[4]!, z: 0, halfWidth: 2.8 },
       { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: HANDCRAFTED_X[4]!, z: -30, halfWidth: 3.4 },
+    ]);
+    this.levelDoors.set(50, [
+      { id: 'sas', label: MIRROR_DOOR_LABELS.sas, x: HANDCRAFTED_X[5]!, z: 0, halfWidth: 2.8 },
+      { id: 'scellee', label: MIRROR_DOOR_LABELS.scellee, x: HANDCRAFTED_X[5]!, z: -30, halfWidth: 3.4 },
     ]);
     for (const info of LEVELS) {
       if (info.index % LEVELS_PER_CHAPTER === 0) continue;
@@ -1943,16 +2038,27 @@ export class Level {
                   portal: 0xc878ff,
                   sign: 0xcf9bff,
                 }
-              : {
-                  // Panthéon (chapitre 5) : marbre blanc, or et rose, vitraux au-dessus de la nef.
-                  wall: 'tile' as SurfaceKind,
-                  hall: 'concrete' as SurfaceKind,
-                  chamber: 'tile' as SurfaceKind,
-                  panel: 0xffd870,
-                  panel2: 0xfff2d8,
-                  portal: 0xffe08a,
-                  sign: 0xffe6a8,
-                };
+              : ch === PANTHEON_CHAPTER
+                ? {
+                    // Panthéon (chapitre 5) : marbre blanc, or et rose, vitraux au-dessus de la nef.
+                    wall: 'tile' as SurfaceKind,
+                    hall: 'concrete' as SurfaceKind,
+                    chamber: 'tile' as SurfaceKind,
+                    panel: 0xffd870,
+                    panel2: 0xfff2d8,
+                    portal: 0xffe08a,
+                    sign: 0xffe6a8,
+                  }
+                : {
+                    // Machine-Monde (chapitre 6) : acier, cuivre et turquoise, rouages et chaudières.
+                    wall: 'steel' as SurfaceKind,
+                    hall: 'concrete' as SurfaceKind,
+                    chamber: 'steel' as SurfaceKind,
+                    panel: 0xffa050,
+                    panel2: 0x5af0e0,
+                    portal: 0x6affd8,
+                    sign: 0xffc080,
+                  };
 
     // Sas d'entrée.
     this.floor(x - 4, x + 4, 0, 14, 0, 'steel');
@@ -2046,6 +2152,21 @@ export class Level {
       }
     }
 
+    // La Machine-Monde : deux grands rouages muraux qui tournent, deux chaudières de cuivre
+    // près du mur du fond et un éclairage local turquoise qui révèle la mécanique.
+    if (ch === MACHINE_CHAPTER) {
+      const gy = Math.min(h - 3.2, 4.8);
+      for (const side of [-1, 1]) {
+        this.gearWheel(x + side * (w - 0.55), gy, -l * 0.3, Math.min(2.1, h * 0.24), 0xe8a050, 'x', side * 1.1);
+        this.addGlow(x + side * (w - 1.0), gy, -l * 0.3, 0xffa050, 4.6, 4.6, 0.22);
+        this.gearWheel(x + side * (w - 0.55), gy - 1.8, -l * 0.55, 1.15, 0x5ad8cc, 'x', -side * 1.6);
+        this.engineTank(x + side * (w - 0.95), -l + 0.98, 0xb86a30, 0x5af0e0);
+      }
+      this.decoPipe(x - w + 0.7, h - 0.9, -l * 0.5, l - 3, 0.16, 'z');
+      this.decoPipe(x + w - 0.7, h - 0.9, -l * 0.5, l - 3, 0.16, 'z');
+      this.lightBar(x, 0.05, -l * 0.5, w * 1.4, 0.02, 0.1, 0x5af0e0, 0.45);
+    }
+
     // Plateformes latérales surélevées (1 ou 2).
     const platN = w >= 11 ? 2 : 1;
     let platSecret: { x: number; z: number } | null = null;
@@ -2060,11 +2181,12 @@ export class Level {
       this.addGlow(px, 1.9, pz + 2.1, theme.panel, 3.4, 1.8, 0.2);
       this.floorBand(px - 1.6, px + 1.6, pz - 1.9, pz - 1.6, 'hazard', 1.25);
     }
-    // Secret doré : une variante par zone — plateforme, nacelle en hauteur, cage scellée ou caisse dorée.
+    // Secret doré : une variante par zone — plateforme, nacelle en hauteur, cage scellée, caisse dorée
+    // ou engrenage doré. La Machine-Monde ne cache que cinq crânes (niveaux pairs hors 6-01).
     const secretKind = secretVariantFor(info.index);
-    if (secretKind === 'plateforme' && platSecret) {
+    if (levelHasSecret(info.index) && secretKind === 'plateforme' && platSecret) {
       this.addSkull(info.index, 'plateforme', platSecret.x - 0.5, 1.25, platSecret.z + 0.6, false);
-    } else if (secretKind === 'hauteur') {
+    } else if (levelHasSecret(info.index) && secretKind === 'hauteur') {
       // Nacelle dorée au fond côté gauche : un relais surélevé puis un saut (double saut, saut mural ou dash).
       const hx = x - (w - 2.0);
       const hz = -l * 0.83;
@@ -2078,7 +2200,7 @@ export class Level {
       this.solid(mx, 1.9, mz, 1.6, 0.26, 1.6, 'steel', true);
       this.lightBar(mx, 2.19, mz, 1.2, 0.05, 0.1, 0xffd24a, 0.7);
       this.addSkull(info.index, 'hauteur', hx + 0.2, topY, hz + 0.2, false);
-    } else if (secretKind === 'cage') {
+    } else if (levelHasSecret(info.index) && secretKind === 'cage') {
       // Cage dorée au sol dans le coin arrière gauche : abattre les trois sceaux dorés pour l'ouvrir.
       const gx = x - (w - 3.4);
       const gz = -l + 3.4;
@@ -2098,7 +2220,44 @@ export class Level {
         this.addGoldSeal(x, 3.7, -l * 0.62),
       ];
       this.addSkull(info.index, 'cage', gx, 0, gz, true, { seals, cage, cageBox, crate: null });
-    } else {
+    } else if (levelHasSecret(info.index) && secretKind === 'engrenage') {
+      // Engrenage doré (v1.19) : un grand rouage d'or posé à plat près du mur du fond tourne lentement,
+      // le crâne est posé en son centre ; abattre les trois sceaux dorés pour le libérer.
+      const gx = x - w * 0.45;
+      const gz = -l + 3.6;
+      const gearRing = new THREE.Group();
+      const goldMat = new THREE.MeshBasicMaterial({ color: 0xffd24a });
+      const darkGold = new THREE.MeshBasicMaterial({ color: 0x9a6a12 });
+      const rimGear = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.14, 6, 20), goldMat);
+      rimGear.rotation.x = Math.PI / 2;
+      rimGear.position.y = 0.12;
+      gearRing.add(rimGear);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.26), i % 2 === 0 ? goldMat : darkGold);
+        tooth.position.set(Math.cos(a) * 1.48, 0.12, Math.sin(a) * 1.48);
+        tooth.rotation.y = -a;
+        gearRing.add(tooth);
+      }
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.4;
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.18), darkGold);
+        spoke.position.set(Math.cos(a) * 0.62, 0.1, Math.sin(a) * 0.62);
+        spoke.rotation.y = -a;
+        gearRing.add(spoke);
+      }
+      gearRing.position.set(gx, 0, gz);
+      this.group.add(gearRing);
+      this.spinners.push({ obj: gearRing, speed: 0.55 });
+      this.addGlow(gx, 0.6, gz, 0xffc83a, 4.4, 3.0, 0.26);
+      this.lightBar(gx - 1.3, 0.035, gz + 1.5, 2.6, 0.02, 0.08, 0xffd24a, 0.6);
+      const gearSeals = [
+        this.addGoldSeal(x - w * 0.5, 3.0, -l * 0.18),
+        this.addGoldSeal(x + w * 0.5, 3.3, -l * 0.42),
+        this.addGoldSeal(x - w * 0.2, 3.7, -l * 0.64),
+      ];
+      this.addSkull(info.index, 'engrenage', gx, 0.14, gz, true, { seals: gearSeals, cage: null, cageBox: null, crate: null });
+    } else if (levelHasSecret(info.index) && secretKind === 'caisse') {
       // Caisse dorée au sol dans le coin arrière droit, près du mur du fond (sans toucher la plateforme latérale) :
       // trois tirs de revolver (5 dégâts) ou une explosion pour libérer le crâne.
       const kx = x + (w - 3.0);
@@ -2164,8 +2323,8 @@ export class Level {
     blood.position.set(x, 0.02, bloodZ);
     this.group.add(blood);
     this.bloodPlanes.push(blood);
-    // À l'Abîme, le sang soigne davantage (8 PV au lieu de 5) ; au Panthéon, 9 PV.
-    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: ch >= PANTHEON_CHAPTER ? 9 : ch === 3 ? 8 : 5 });
+    // À l'Abîme, le sang soigne davantage (8 PV au lieu de 5) ; au Panthéon, 9 PV ; à la Machine-Monde, 10 PV.
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, bloodZ), radius: bloodR, heal: ch >= MACHINE_CHAPTER ? 10 : ch >= PANTHEON_CHAPTER ? 9 : ch === 3 ? 8 : 5 });
 
     // Deux lumières par zone, activées uniquement quand le niveau est sélectionné.
     const l1 = new THREE.PointLight(theme.panel2, 60, 36, 1.7);
@@ -2980,6 +3139,236 @@ export class Level {
     this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
   }
 
+  // ------------------------------------------------------- LA MACHINE-MONDE (v1.19)
+  // Halle des rouages (niveau 6-01) : acier et cuivre, grands rouages muraux qui tournent, chaudières
+  // de cuivre, plateau-rouage suspendu au-dessus de l'arène et éclairage turquoise local.
+  private buildMachineMonde(): void {
+    const x = HANDCRAFTED_X[5]!;
+    const COPPER = 0xffa050;
+    const COPPER_HI = 0xffd08a;
+    const TEAL = 0x5af0e0;
+    const WHITE = 0xfff2e0;
+    // Sas d'entrée : acier et liseré de cuivre.
+    this.floor(x - 4, x + 4, 0, 17, 0, 'steel');
+    this.ceiling(x - 4, x + 4, 0, 17, 4.6);
+    this.wallX(x - 4, 0, 17, 0, 4.6, 'steel');
+    this.wallX(x + 4, 0, 17, 0, 4.6, 'steel');
+    this.wallZ(17, x - 4, x + 4, 0, 4.6, 'steel');
+    this.wallZ(0, x - 4, x - 2.5, 0, 4.6, 'steel');
+    this.wallZ(0, x + 2.5, x + 4, 0, 4.6, 'steel');
+    this.light(new THREE.Vector3(x, 3.8, 8), COPPER_HI, 24, 16);
+    this.light(new THREE.Vector3(x, 3.4, 14), TEAL, 12, 10);
+    this.ceilLight(x, 4.5, 13, COPPER_HI, 2.0, 'x', 1);
+    this.ceilLight(x, 4.5, 6.8, COPPER, 1.9, 'x', 1);
+    this.ceilLight(x, 4.5, 3, TEAL, 1.6, 'x', 0.85);
+    this.ribsAtX(x - 3.85, 2.7, 17, 0, 4.35, 2.6, 'steel');
+    this.ribsAtX(x + 3.85, 2.7, 17, 0, 4.35, 2.6, 'steel');
+    this.solid(x - 3.8, 1.05, 9.5, 0.14, 0.22, 11.5, 'steel', false);
+    this.solid(x + 3.8, 1.05, 9.5, 0.14, 0.22, 11.5, 'steel', false);
+    this.decoPipe(x - 3.4, 3.9, 9, 12, 0.14, 'z');
+    this.decoPipe(x + 3.4, 4.1, 9, 12, 0.1, 'z');
+    this.floorBand(x - 4, x + 4, 2.2, 2.65, 'hazard');
+    this.floorBand(x - 2.9, x - 2.62, 3, 16.4, 'hazard');
+    this.floorBand(x + 2.62, x + 2.9, 3, 16.4, 'hazard');
+    this.lightBar(x, 0.036, 9.5, 0.05, 0.02, 11.5, COPPER, 0.45);
+    this.wallSign('LA MACHINE-MONDE', x + 3.86, 3.05, 9.8, 0xffc080, 3.0, -Math.PI / 2, 'SECTEUR 06 // ACCÈS');
+    this.addGlow(x, 2.6, 2.4, TEAL, 3.8, 3.8, 0.26);
+    this.gearWheel(x + 3.6, 2.9, 12.5, 0.9, COPPER_HI, 'x', 1.1);
+    this.gearWheel(x - 3.6, 2.9, 12.5, 0.9, TEAL, 'x', -1.1);
+
+    // Halle des rouages : arène du boss, 30 m sous le plateau-rouage.
+    this.floor(x - 15, x + 15, -30, 0, 0, 'steel');
+    this.ceiling(x - 15, x + 15, -30, 0, 13, 'concrete');
+    this.wallX(x - 15, -30, 0, 0, 13, 'steel');
+    this.wallX(x + 15, -30, 0, 0, 13, 'steel');
+    this.wallZ(0, x - 15, x - 2.5, 0, 13, 'steel');
+    this.wallZ(0, x + 2.5, x + 15, 0, 13, 'steel');
+    this.wallZ(-30, x - 15, x - 3, 0, 13, 'steel');
+    this.wallZ(-30, x + 3, x + 15, 0, 13, 'steel');
+    this.light(new THREE.Vector3(x, 10.5, -14), COPPER_HI, 88, 42);
+    this.light(new THREE.Vector3(x - 10, 6, -22), TEAL, 36, 24);
+    this.light(new THREE.Vector3(x + 10, 6, -22), COPPER, 34, 24);
+    this.light(new THREE.Vector3(x, 7, -4), TEAL, 30, 22);
+    this.light(new THREE.Vector3(x - 8, 8.5, -8), COPPER_HI, 22, 18);
+    this.light(new THREE.Vector3(x + 8, 8.5, -22), COPPER_HI, 22, 18);
+    for (let z = -4; z >= -28; z -= 6) this.roofBeam(x, 12.55, z, 29.6, 'steel');
+    this.dressHall(x, 14.5, -30, 0, 13, 5, { arches: 3, pillars: false, seed: 160 });
+    this.ribsAtX(x - 14.56, -30, 0, 0, 12.5, 4.5, 'steel');
+    this.ribsAtX(x + 14.56, -30, 0, 0, 12.5, 4.5, 'steel');
+    this.solid(x - 14.5, 1.15, -15, 0.14, 0.24, 28.5, 'steel', false);
+    this.solid(x + 14.5, 1.15, -15, 0.14, 0.24, 28.5, 'steel', false);
+    this.ceilLight(x, 12.72, -6, COPPER_HI, 3.4, 'x', 1.05);
+    this.ceilLight(x, 12.72, -15, COPPER, 4.0, 'x', 1.1);
+    this.ceilLight(x, 12.72, -25, COPPER_HI, 3.4, 'x', 1.05);
+    this.ceilLight(x - 9.5, 12.72, -15, TEAL, 3.0, 'z', 0.95);
+    this.ceilLight(x + 9.5, 12.72, -15, TEAL, 3.0, 'z', 0.95);
+
+    // Grands rouages muraux qui tournent le long des deux parois.
+    for (const side of [-1, 1]) {
+      const gx = x + side * 14.1;
+      const dir = side;
+      this.gearWheel(gx, 7.4, -6.6, 3.3, 0xe8a050, 'x', dir * 0.45);
+      this.gearWheel(gx, 4.0, -12.4, 1.7, TEAL, 'x', -dir * 0.9);
+      this.gearWheel(gx, 7.8, -15.6, 2.5, 0xd88a40, 'x', -dir * 0.62);
+      this.gearWheel(gx, 4.2, -20.6, 1.9, 0xe8a050, 'x', dir * 0.8);
+      this.gearWheel(gx, 7.2, -24.4, 2.9, TEAL, 'x', -dir * 0.5);
+      this.addGlow(gx - side * 0.5, 6.6, -15.5, COPPER, 10, 9, 0.14);
+      this.addGlow(gx - side * 0.5, 4.6, -6.6, TEAL, 6, 6, 0.16);
+    }
+    // Chaudières de cuivre aux quatre coins et tuyaux de vapeur.
+    for (const [tx, tz] of [[-12.4, -5.2], [12.4, -5.2], [-12.4, -24.8], [12.4, -24.8]] as [number, number][]) {
+      this.engineTank(x + tx, tz, 0xb86a30, TEAL);
+      this.world.addBox(new THREE.Vector3(x + tx - 1.05, 0, tz - 1.05), new THREE.Vector3(x + tx + 1.05, 3.4, tz + 1.05), 'world');
+    }
+    this.decoPipe(x - 13.3, 4.6, -15, 13, 0.16, 'z');
+    this.decoPipe(x + 13.3, 4.6, -15, 13, 0.16, 'z');
+    this.decoPipe(x - 12.4, 3.8, -7.5, 6, 0.12, 'z');
+    this.decoPipe(x + 12.4, 3.8, -22.5, 6, 0.12, 'z');
+
+    // Plateau-rouage suspendu au-dessus de l'arène.
+    const crown = new THREE.Group();
+    const ringMat = (col: number, op: number): THREE.MeshBasicMaterial =>
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false });
+    const outerRim = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.14, 8, 40), ringMat(COPPER, 0.85));
+    outerRim.rotation.x = Math.PI / 2;
+    const innerRim = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.1, 8, 36), ringMat(TEAL, 0.8));
+    innerRim.rotation.x = Math.PI / 2;
+    crown.add(outerRim, innerRim);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.34, 0.5), this.decoMat(0xe8a050));
+      tooth.position.set(Math.cos(a) * 5.2, 0, Math.sin(a) * 5.2);
+      tooth.rotation.y = -a;
+      crown.add(tooth);
+      if (i % 3 === 0) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 0.3), this.decoMat(0xd88a40));
+        spoke.position.set(Math.cos(a) * 2.5, 0.1, Math.sin(a) * 2.5);
+        spoke.rotation.y = -a;
+        crown.add(spoke);
+      }
+    }
+    crown.position.set(x, 10.8, -15);
+    this.group.add(crown);
+    this.spinners.push({ obj: crown, speed: 0.3 });
+    this.addGlow(x, 10.0, -15, COPPER, 12, 8, 0.24);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 0), new THREE.MeshBasicMaterial({ color: 0xffd08a }));
+    core.position.set(x, 10.8, -15);
+    this.group.add(core);
+    this.addGlow(x, 10.8, -15, 0xffe6b0, 5.2, 5.2, 0.35);
+
+    // Sol : passage central en acier, bordures de danger, lignes turquoise.
+    this.floorBand(x - 3.3, x + 3.3, -29.4, -1.2, 'hazard');
+    this.floorBand(x - 3.6, x - 3.3, -29.4, -1.2, 'steel');
+    this.floorBand(x + 3.3, x + 3.6, -29.4, -1.2, 'steel');
+    this.floorBand(x - 15, x - 14.55, -30, 0, 'hazard');
+    this.floorBand(x + 14.55, x + 15, -30, 0, 'hazard');
+    this.floorBand(x - 15, x - 3.4, -0.45, 0, 'hazard');
+    this.floorBand(x + 3.4, x + 15, -0.45, 0, 'hazard');
+    this.lightBar(x - 7.5, 0.045, -15, 13.5, 0.02, 0.08, TEAL, 0.45);
+    this.lightBar(x + 7.5, 0.045, -15, 13.5, 0.02, 0.08, COPPER, 0.45);
+    for (const [r0, r1, col, op] of [[6.2, 6.36, COPPER, 0.55], [7.6, 7.72, TEAL, 0.42], [9.6, 9.74, COPPER_HI, 0.3]] as [number, number, number, number][]) {
+      const ringMesh = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 56), ringMat(col, op));
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.position.set(x, 0.052, -15);
+      this.group.add(ringMesh);
+    }
+    this.wallSign('LA MACHINE-MONDE', x, 8.4, -29.62, 0xffc080, 5.8, 0, 'CUIVRE → TURQUOISE → BLANC');
+    this.wallSign('SECTEUR 06', x - 14.53, 6.6, -15, 0xffd0a0, 5.0, Math.PI / 2, 'MACHINE-MONDE // HALLE');
+
+    // Barils explosifs et caisses.
+    for (const [bx, bz] of [[x - 9.4, -3.6], [x + 9.4, -3.6], [x + 9.4, -26.2]] as [number, number][]) {
+      const b = this.solid(bx, 0, bz, 1.1, 1.4, 1.1, 'rust', true, 'barrel');
+      if (b.box) {
+        b.box.hp = 2;
+        b.box.maxHp = 2;
+        this.destructibles.push({ box: b.box, mesh: b.mesh, kind: 'barrel', hp: 2, maxHp: 2 });
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const s = rand(0.8, 1.4);
+      const cx = x + (i % 2 === 0 ? -1 : 1) * rand(8.5, 10.5);
+      this.solid(cx, 0, rand(-11, -4), s, s, s, 'rust', true, 'crate');
+    }
+    // Sang au centre : soin (10 PV) et style.
+    const blood = new THREE.Mesh(
+      new THREE.CircleGeometry(5.8, 24),
+      new THREE.MeshBasicMaterial({ color: 0x8c050c, transparent: true, opacity: 0.58, depthWrite: false }),
+    );
+    blood.rotation.x = -Math.PI / 2;
+    blood.position.set(x, 0.02, -15);
+    this.group.add(blood);
+    this.bloodPlanes.push(blood);
+    this.bloodZones.push({ pos: new THREE.Vector3(x, 0, -15), radius: 5.8, heal: 10 });
+
+    // Chambre du portail : acier et lueur turquoise.
+    this.floor(x - 6, x + 6, -44, -30, 0, 'steel');
+    this.ceiling(x - 6, x + 6, -44, -30, 6);
+    this.wallX(x - 6, -44, -30, 0, 6, 'steel');
+    this.wallX(x + 6, -44, -30, 0, 6, 'steel');
+    this.wallZ(-44, x - 6, x + 6, 0, 6, 'steel');
+    this.light(new THREE.Vector3(x, 4.5, -37), TEAL, 30, 18);
+    this.ceilLight(x, 5.72, -37, 0x6affd8, 3.6, 'z', 1.05);
+    this.ribsAtX(x - 5.52, -44, -30, 0, 5.8, 2.8, 'steel');
+    this.ribsAtX(x + 5.52, -44, -30, 0, 5.8, 2.8, 'steel');
+    this.ribsAtZ(-43.52, x - 6, x + 6, 0, 5.8, 3, 'steel');
+    this.floorBand(x - 6, x - 5.55, -44, -30, 'hazard');
+    this.floorBand(x + 5.55, x + 6, -44, -30, 'hazard');
+    this.floorBand(x - 6, x + 6, -44, -43.55, 'hazard');
+    this.lightBar(x - 1.92, 0.04, -37, 0.08, 0.02, 11, COPPER, 0.55);
+    this.lightBar(x + 1.92, 0.04, -37, 0.08, 0.02, 11, COPPER, 0.55);
+    this.lightBar(x, 0.04, -43.55, 3.8, 0.02, 0.08, TEAL, 0.5);
+    this.addGlow(x, 3.0, -42.8, 0x6affd8, 6.6, 5.4, 0.28);
+    this.engineTank(x - 4.6, -42.6, 0xb86a30, TEAL);
+    this.engineTank(x + 4.6, -42.6, 0xb86a30, TEAL);
+    this.gearWheel(x - 5.6, 3.9, -37, 1.2, COPPER_HI, 'x', 1.2);
+    this.gearWheel(x + 5.6, 3.9, -37, 1.2, TEAL, 'x', -1.2);
+    const gateArch = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.07, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0x6affd8, transparent: true, opacity: 0.55 }),
+    );
+    gateArch.position.set(x, 2.2, -43.55);
+    this.group.add(gateArch);
+
+    const gate = this.solid(x, 0, -30, 6, 6, 0.6, 'steel', true, 'puzzle-gate');
+    const exit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6, 0.18, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0x6affd8, transparent: true, opacity: 0.9 }),
+    );
+    exit.position.set(x, 2.2, -39);
+    exit.visible = false;
+    this.group.add(exit);
+    const puzzle: PuzzleState = {
+      level: 50,
+      switches: [],
+      gate: gate.mesh,
+      gateBox: gate.box!,
+      gateClosedY: gate.mesh.position.y,
+      gateOpenY: gate.mesh.position.y + 5,
+      exit,
+      exitPos: new THREE.Vector3(x, 0, -39),
+      solved: false,
+      bossFired: false,
+      bossDead: false,
+      completed: false,
+      order: [0, 1, 2],
+      next: 0,
+    };
+    this.puzzles.set(50, puzzle);
+    this.addPuzzleSwitch(puzzle, 0, new THREE.Vector3(x - 14.6, 2.2, -8), COPPER);
+    this.addPuzzleSwitch(puzzle, 1, new THREE.Vector3(x + 14.6, 2.2, -8), TEAL);
+    this.addPuzzleSwitch(puzzle, 2, new THREE.Vector3(x, 2.2, -28.8), WHITE);
+    // Cadre de la porte scellée.
+    this.solid(x - 3.55, 0, -29.35, 0.9, 6.5, 0.6, 'steel', false);
+    this.solid(x + 3.55, 0, -29.35, 0.9, 6.5, 0.6, 'steel', false);
+    this.solid(x, 6.25, -29.35, 8, 0.65, 0.6, 'steel', false);
+    this.lightBar(x - 3.06, 3.15, -29.03, 0.08, 5.8, 0.08, COPPER);
+    this.lightBar(x + 3.06, 3.15, -29.03, 0.08, 5.8, 0.08, COPPER);
+    this.lightBar(x, 5.9, -29.03, 6.0, 0.08, 0.08, TEAL);
+    this.addGlow(x, 3.3, -29.1, TEAL, 5.6, 4.4, 0.26);
+    for (let i = 0; i < 6; i++) this.steamVents.push(new THREE.Vector3(x + rand(-12, 12), 0.1, rand(-28, -2)));
+    this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
+  }
+
   private addPuzzleSwitch(puzzle: PuzzleState, index: number, pos: THREE.Vector3, color: number): void {
     const material = new THREE.MeshBasicMaterial({ color });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), material);
@@ -2996,7 +3385,7 @@ export class Level {
     // Une lumière par interrupteur uniquement dans les zones historiques
     // (les zones générées se contentent de leurs deux lumières de zone).
     if (puzzle.level % LEVELS_PER_CHAPTER === 0) this.light(pos.clone(), color, 8, 6);
-    this.pedestal(pos.x, pos.z, color, puzzle.level >= 40 ? 'tile' : puzzle.level >= 30 ? 'abyss' : puzzle.level >= 20 ? 'ember' : 'tile');
+    this.pedestal(pos.x, pos.z, color, puzzle.level >= 50 ? 'steel' : puzzle.level >= 40 ? 'tile' : puzzle.level >= 30 ? 'abyss' : puzzle.level >= 20 ? 'ember' : 'tile');
     puzzle.switches.push({ mesh, box, index, active: false, color, material });
   }
 

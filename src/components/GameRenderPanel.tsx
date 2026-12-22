@@ -27,7 +27,7 @@ export function GameRenderPanel() {
           Le module v{RENDER_VERSION} ajoute le réglage <b>{QUALITY_SETTING_LABEL}</b> (
           {RENDER_QUALITIES.map((q) => q.label).join(' / ')}) dans les options, mémorisé dans{' '}
           <code>{QUALITY_STORAGE_KEY}</code>, et une ambiance complète par chapitre. Les trois qualités, la chaîne de
-          post-traitement, l’étalonnage et les cinq ambiances ci-dessous sont lus dans{' '}
+          post-traitement, l’étalonnage et les six ambiances ci-dessous sont lus dans{' '}
           <code>game-src/src/game/engine/renderData.ts</code> et <code>game-src/src/game/settings.ts</code>.
         </p>
       </div>
@@ -143,7 +143,7 @@ export function GameRenderPanel() {
       </div>
 
       <div className="grn-block" id="sim-rendu-ambiances">
-        <p className="kicker">AMBIANCES DES CINQ CHAPITRES</p>
+        <p className="kicker">AMBIANCES DES SIX CHAPITRES</p>
         <h4 className="subhead">LUMIÈRES, BROUILLARD, DÔME CÉLESTE, PMREM ET ÉTALONNAGE</h4>
         <p className="grn-note">
           Chaque niveau applique l’ambiance de son chapitre (<code>Math.floor(niveau / {RENDER_LEVELS_PER_CHAPTER})</code>

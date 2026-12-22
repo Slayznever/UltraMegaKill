@@ -49,7 +49,7 @@ export function GameArenaReference() {
             <span className="is-blood">UN CODE, TES BOSS.</span>
           </>
         }
-        intro="Le jeu publie une arène personnalisée : 1 à 5 boss parmi les 50, dans l’ordre choisi, avec des mutateurs. Un code court de 14 caractères encode la graine, la séquence et les mutateurs. Cette page de référence lit les règles, les 50 boss et les mutateurs dans game-src/src/game/arena.ts."
+        intro="Le jeu publie une arène personnalisée : 1 à 5 boss parmi les 60, dans l’ordre choisi, avec des mutateurs. Un code court de 14 caractères encode la graine, la séquence et les mutateurs. Cette page de référence lit les règles, les 50 boss et les mutateurs dans game-src/src/game/arena.ts."
         tag={available ? 'FAIT' : 'À VENIR'}
       />
 
@@ -279,7 +279,7 @@ export function GameArenaReference() {
             Valeurs lues dans game-src : <code>arena.ts</code> (ARENA_MAX_BOSSES, ARENA_CODE_LEN, ARENA_BOSSES,
             ARENA_GRADE_THRESHOLDS, <code>parseArenaCode</code>, <code>resolveArena</code>,{' '}
             <code>arenaCode</code>), <code>challenges.ts</code> (MUTATORS, <code>mutatorMultiplier</code>),{' '}
-            <code>bossRoster.ts</code> et <code>levels.ts</code> (noms et codes des 50 boss). La page se met à jour
+            <code>bossRoster.ts</code> et <code>levels.ts</code> (noms et codes des 60 boss). La page se met à jour
             dès que le jeu publie une nouvelle version d’<code>arena.ts</code>.
           </p>
         </>

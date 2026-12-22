@@ -393,7 +393,7 @@ export function GameGradePanel() {
           )}
           <li>
             <b>CRÂNE D’OR / SECRET · POIDS 0 :</b> n’entre jamais dans la note. Compte +1 secret au musée dans les
-            47 niveaux qui en ont un (1-01, 5-01 et 45 crânes ; 2-01, 3-01 et 4-01 n’en ont pas).
+            52 niveaux qui en ont un (1-01, 5-01, 45 crânes et 5 crânes de la Machine-Monde ; 2-01, 3-01, 4-01, 6-01 et un niveau sur deux du chapitre 6 n’en ont pas).
           </li>
         </ul>
         <p className="ggr-source">

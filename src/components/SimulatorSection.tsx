@@ -80,8 +80,8 @@ export function SimulatorSection() {
       </ol>
 
       <h3 className="subhead">
-        <span>CINQ CHAPITRES, CINQUANTE NIVEAUX</span>
-        <span className="subhead__note">1-01 → 5-10</span>
+        <span>SIX CHAPITRES, SOIXANTE NIVEAUX</span>
+        <span className="subhead__note">1-01 → 6-10</span>
       </h3>
       <div className="sim-chapters">
         {simChapters.map((chapter) => (
