@@ -44,6 +44,7 @@ const WAVES = [
     subjects: [
       'Complete the v1.21 coop and decor wave',
       'Publish the v1.21 wave to GitHub Pages',
+      'Complete the wave 29 v1.21 coop, bestiary and decor guide update',
     ],
   },
   {
