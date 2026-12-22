@@ -1,0 +1,56 @@
+name: Sync v1.24 wave
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-v124.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          curl -fsSL https://dpaste.com/AHRN3HBB5.txt -o /tmp/v124.patch
+          sha256sum /tmp/v124.patch
+          git apply --whitespace=nowarn /tmp/v124.patch
+      - name: Configure git
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+      - name: Commit source
+        run: |
+          git add -A -- . ':(exclude)dist'
+          git commit -m "Complete the v1.24 copper gate wave" -m "Add chapter 7 LA PORTE DE CUIVRE (10 levels, 10 bosses 400-700 PV, new boss archetypes metamorphe and invocateur, new hazard courant, new secret porte), the 24th species Fondeur, the third sentinel SENTINELLE ZONE, arena base 71, hunt 45 objectives and the guide updates." -m "Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: |
+          npm ci
+          (cd game-src && npm ci)
+      - name: Build site and game
+        run: |
+          node scripts/generate-changelog.mjs
+          npm run build
+          (cd game-src && npm run build)
+          rm -rf dist/game
+          cp -r game-src/dist dist/game
+      - name: Publish
+        run: |
+          git add dist src/data/changelog.ts
+          git commit -m "Publish the v1.24 wave to GitHub Pages"
+      - name: Remove workflow and push
+        run: |
+          git rm .github/workflows/sync-v124.yml
+          git commit -m "[skip ci] Remove temporary v1.24 sync workflow"
+          git push origin HEAD:main
