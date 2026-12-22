@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { huntTitle, loadHunt, type HuntSave } from '../../game-src/src/game/hunt';
-import { HUNT_GROUPS, huntObjectives, huntTitles } from '../data/hunt';
+import { HUNT_KEY, huntTitle, loadHunt, type HuntSave } from '../../game-src/src/game/hunt';
+import { huntObjectives, huntObjectivesByGroup, huntTitles } from '../data/hunt';
 import { audio } from '../lib/audio';
 import { nb } from '../lib/format';
 import { SectionHead } from './ui';
@@ -8,11 +8,21 @@ import { SectionHead } from './ui';
 const ratioPct = (value: number, total: number): number =>
   total > 0 ? Math.max(0, Math.min(100, Math.round((value / total) * 100))) : 0;
 
+function hasHuntSave(): boolean {
+  try {
+    return localStorage.getItem(HUNT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function GameHuntBook() {
   const [save, setSave] = useState<HuntSave>(() => loadHunt());
+  const [hasSave, setHasSave] = useState(() => hasHuntSave());
 
   const refresh = useCallback((withSound = false) => {
     setSave(loadHunt());
+    setHasSave(hasHuntSave());
     if (withSound) audio.click();
   }, []);
 
@@ -32,7 +42,9 @@ export function GameHuntBook() {
   const doneCount = huntObjectives.filter((objective) => doneSet.has(objective.id)).length;
   const equippedTitle = huntTitle(save);
   const titlesUnlocked = huntTitles.filter((title) => doneSet.has(title.id)).length;
-  const noSave = doneCount === 0 && Object.values(save.counters).every((value) => value === 0);
+  const emptyProgress = doneCount === 0 && Object.values(save.counters).every((value) => value === 0);
+  const noSave = emptyProgress && !hasSave;
+  const emptySave = emptyProgress && hasSave;
   const missingLabel = `${huntObjectives.length - doneCount} OBJECTIF${huntObjectives.length - doneCount > 1 ? 'S' : ''} RESTANT${huntObjectives.length - doneCount > 1 ? 'S' : ''}`;
 
   return (
@@ -80,6 +92,11 @@ export function GameHuntBook() {
               Aucune sauvegarde du carnet trouvée dans ce navigateur : les 30 objectifs et les 30 titres sont
               affichés à zéro tant que tu n’as pas joué.
             </p>
+          ) : emptySave ? (
+            <p className="gch__empty" id="hunt-empty">
+              Sauvegarde du carnet trouvée, mais encore vide : les 30 objectifs et les 30 titres sont à zéro pour
+              l’instant.
+            </p>
           ) : null}
           <button type="button" className="gms__refresh" id="hunt-refresh" onClick={() => refresh(true)}>
             ACTUALISER LE CARNET
@@ -124,8 +141,7 @@ export function GameHuntBook() {
       </div>
 
       <div className="gch__groups">
-        {HUNT_GROUPS.map((group) => {
-          const items = huntObjectives.filter((objective) => objective.group === group.id);
+        {huntObjectivesByGroup().map(({ group, items }) => {
           const groupDone = items.filter((objective) => doneSet.has(objective.id)).length;
           return (
             <div className="gch__group" key={group.id} data-hunt-group={group.id}>

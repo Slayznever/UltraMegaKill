@@ -1,13 +1,7 @@
+import type { RiftTierDef } from '../../../game-src/src/game/riftRules';
 import { roundScoreGain, type GainsScore } from '../../../game-src/src/game/scoreRules';
-import {
-  fm,
-  nb,
-  type RankModeDef,
-  type RankNext,
-  type RiftTierDef,
-  type ScoreKind,
-  type ValidGain,
-} from '../../lib/rankCalculator';
+import { fm, nb } from '../../lib/format';
+import type { RankModeDef, RankNext, ScoreKind, ValidGain } from '../../lib/rankCalculator';
 
 export interface RankResultProps {
   ready: boolean;

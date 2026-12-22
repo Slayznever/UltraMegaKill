@@ -1,4 +1,6 @@
-import { nb, type RankScaleItem, type RankThresholds, type RiftTierDef } from '../../lib/rankCalculator';
+import type { RiftTierDef } from '../../../game-src/src/game/riftRules';
+import { nb } from '../../lib/format';
+import type { RankScaleItem, RankThresholds } from '../../lib/rankCalculator';
 
 export interface RankReferenceProps {
   rank: string | null;

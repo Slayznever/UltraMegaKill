@@ -1,10 +1,8 @@
 // Modèle pur du calculateur de rang : types, constantes, parseurs et formats.
 // Le composant et ses sous-composants ne gardent que l'état et l'affichage.
-import type { MutatorDef, MutatorId } from '../../game-src/src/game/challenges';
-import { NG_PLUS, RUSH_GRADES } from '../../game-src/src/game/ranking';
+import type { MutatorDef } from '../../game-src/src/game/challenges';
+import { RUSH_GRADES } from '../../game-src/src/game/ranking';
 import { riftRankScale, type RiftTierDef } from '../../game-src/src/game/riftRules';
-import type { ScorePreset } from '../../game-src/src/game/scoreRules';
-import { fm, fr, nb } from './format';
 
 export type RankMode = 'rush' | 'survival' | 'daily' | 'rift';
 export type ScoreKind = 'base' | 'final';
@@ -74,9 +72,6 @@ export const DEFAULT_GAINS: Omit<GainRow, 'id'>[] = [
   { label: 'CRÂNE D’OR', baseText: '1000' },
 ];
 
-export { NG_PLUS, RUSH_GRADES, fm, fr, nb };
-export type { MutatorDef, MutatorId, RiftTierDef, ScorePreset };
-
 export function parseScore(raw: string): number | null {
   const cleaned = raw.trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
   if (!cleaned) return null;
@@ -100,7 +95,7 @@ export function parseTime(raw: string): number | null {
   return nums[0]! * 3600 + nums[1]! * 60 + nums[2]!;
 }
 
-export function thresholdFor(rank: string): number {
+function thresholdFor(rank: string): number {
   return RUSH_GRADES.find(([letter]) => letter === rank)?.[1] ?? 0;
 }
 

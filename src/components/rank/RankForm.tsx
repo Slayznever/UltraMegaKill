@@ -1,22 +1,17 @@
-import { MUTATORS } from '../../../game-src/src/game/challenges';
+import { MUTATORS, type MutatorDef, type MutatorId } from '../../../game-src/src/game/challenges';
 import { DAILY_MODS } from '../../../game-src/src/game/dailyMods';
-import { RIFT_TIERS, riftTierHint } from '../../../game-src/src/game/riftRules';
-import { SCORE_PRESETS, roundScoreGain } from '../../../game-src/src/game/scoreRules';
+import { NG_PLUS } from '../../../game-src/src/game/ranking';
+import { RIFT_TIERS, riftTierHint, type RiftTierDef } from '../../../game-src/src/game/riftRules';
+import { SCORE_PRESETS, roundScoreGain, type ScorePreset } from '../../../game-src/src/game/scoreRules';
+import { fr, nb } from '../../lib/format';
 import {
   MODES,
-  NG_PLUS,
-  fr,
-  nb,
   parseScore,
   type GainRow,
-  type MutatorDef,
-  type MutatorId,
   type ParsedGain,
   type RankMode,
   type RankModeDef,
-  type RiftTierDef,
   type ScoreKind,
-  type ScorePreset,
 } from '../../lib/rankCalculator';
 
 export interface RankFormProps {

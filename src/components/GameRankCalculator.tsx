@@ -1,17 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
-import { MUTATORS, mutatorMultiplier } from '../../game-src/src/game/challenges';
+import { MUTATORS, mutatorMultiplier, type MutatorDef, type MutatorId } from '../../game-src/src/game/challenges';
 import { DAILY_MODS } from '../../game-src/src/game/dailyMods';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
-import { nextRushRank, rushGrade } from '../../game-src/src/game/ranking';
+import { NG_PLUS, nextRushRank, rushGrade } from '../../game-src/src/game/ranking';
 import { nextRiftRank, riftGrade, riftTier } from '../../game-src/src/game/riftRules';
-import { riftBossBonus, scoreGains, type GainsScore } from '../../game-src/src/game/scoreRules';
+import { riftBossBonus, scoreGains, type GainsScore, type ScorePreset } from '../../game-src/src/game/scoreRules';
 import { audio } from '../lib/audio';
+import { fm, fr } from '../lib/format';
 import {
   DEFAULT_GAINS,
   MODES,
-  NG_PLUS,
-  fm,
-  fr,
   parseScore,
   parseTime,
   scaleForMode,
@@ -19,13 +17,10 @@ import {
   thresholdsForMode,
   effectiveMutatorMult,
   type GainRow,
-  type MutatorDef,
-  type MutatorId,
   type ParsedGain,
   type RankMode,
   type RankNext,
   type ScoreKind,
-  type ScorePreset,
   type ValidGain,
 } from '../lib/rankCalculator';
 import { RankForm } from './rank/RankForm';
