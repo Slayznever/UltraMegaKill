@@ -23,6 +23,8 @@ export const changelog: ChangelogWave[] = [
     summary: "Le guide fusionne la v1.14.0 et gagne une section MIROIR (18 // MIROIR, après SANCTUAIRE) : ce qui est enregistré dans le fantôme du meilleur temps (temps, position, visée, actions, famille d'arme), la fréquence de 20 échantillons par seconde sur 300 s maximum, les catégories normal / NG+ / mutateurs, la touche H et les boutons du HUD et de la pause, ce qui se passe quand le stockage est plein (fantôme gardé en mémoire pour la session, message « FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN) », codes illisibles ignorés), et une démo animée qui fait courir un joueur en retard, à égalité ou en avance sur un fantôme construit, encodé et relu par les vraies fonctions de mirror.ts (GhostRecorder, encodeGhost, decodeGhost, ghostFrameAt, MirrorTracker, mirrorDeltaInfo). La jauge de style lit désormais ses 36 gains et ses règles directement dans le module pur partagé game-src/src/game/style/styleData.ts, sans recopie, et signale que les 8 popups d'armes de weapons.ts comptent maintenant dans la jauge. La recherche couvre la 19e section MIROIR et les popups de style, l'impression de la nouvelle section est prise en charge, et le journal ajoute la vague 22, la v1.14 et le commit de publication manquant de la vague 21.",
     date: "2026-12-22",
     commits: [
+      { hash: "7bd9c18", date: "2026-12-22", subject: "Fix wave 22 audit findings and complete the journal" },
+      { hash: "0c3b865", date: "2026-12-22", subject: "Publish the wave 22 content and the v1.14 journal to GitHub Pages" },
       { hash: "f719360", date: "2026-12-22", subject: "Add the MIROIR section, animated ghost demo and v1.14 journal" },
     ],
   },
