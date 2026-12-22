@@ -18,6 +18,26 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.19",
+    title: "Chapitre 6 LA MACHINE-MONDE (10 niveaux, 10 boss), L’Horloger, le Cœur de la Machine-Monde et l’engrenage doré",
+    summary: "Le module de jeu passe en v1.19.0 et ajoute un sixième chapitre complet après LE PANTHÉON : LA MACHINE-MONDE (THE WORLD-ENGINE), débloqué quand les dix niveaux du Panthéon sont terminés. Dix niveaux numérotés 6-01 à 6-10 (LA MACHINE-MONDE, LES GRANDS ROUAGES, LA CHAUDIÈRE, LE CONVOYEUR CÉLESTE, L’HORLOGE MÈRE, LE CARILLON, LE PILON, LA DYNAMO, LE VERROU, LE CŒUR DE LA MACHINE), chacun avec son boss, sa phase 2 et son motif spécial, plus dur que le Panthéon (PV ×1,8 à ×2,25 sur la même courbe d’archétypes). Dix boss nommés : LE GRAND ENGRENAGE, LE FORGERON DES ÂMES, LA CHAUDIÈRE, L’AILE DE CUIVRE, L’HORLOGER, LE CHŒUR DES ROUAGES, LE PILON, LA REINE-DYNAMO, LE GRAND VERROU et LE CŒUR DE LA MACHINE-MONDE, avec deux nouveaux archétypes : L’HORLOGER (motif AIGUILLES DU TEMPS : deux aiguilles opposées, quatre en phase 2, balaient l’arène de lames parables sur un tour complet, télégraphe d’abord, balayages enchaînés avec téléportation en phase 2) et LE CŒUR DE LA MACHINE-MONDE (motif SURCHARGE : pulsations d’orbes en anneau autour du boss et pluie ciblée autour du joueur, télégraphe puis pulsations, téléportation entre chaque pulsation en phase 2), chacun avec son modèle voxel, son rig 3D animé et sa fiche. Cinq nouveaux crânes d’or cachés dans le chapitre (6-02, 6-04, 6-06, 6-08, 6-10), un par variante : plateforme, nacelle en hauteur, cage à sceaux, caisse dorée et le nouvel ENGRENAGE DORÉ (un rouage d’or posé au sol près du mur du fond, libéré par trois sceaux à abattre). Nouvelle ambiance CŒUR DE CUIVRE dans CHAPTER_AMBIENCE (lumière ambiante et hémisphérique cuivre/turquoise, brouillard, dôme étoilé, PMREM et étalonnage) appliquée aux dix niveaux. Salles plus travaillées : halle des rouages historique (niveau 6-01) avec grands rouages muraux qui tournent, chaudières de cuivre, plateau-rouage suspendu, sol en acier et éclairage local turquoise, et salles procédurales du chapitre enrichies avec les deux nouveaux décors réutilisables (rouage, chaudière), densité d’ennemis et croisés renforcés. La COOP campagne couvre les 60 niveaux ; le guide suit (tableau des 60 niveaux, 60 fiches de boss, ambiances des six chapitres, crânes, nouvelles espèces de boss, recherche et journal).",
+    date: "2026-12-22",
+    commits: [
+      { hash: "44c7073", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
+      { hash: "736bf03", date: "2026-12-22", subject: "Add the v1.19 Machine-Monde chapter" },
+    ],
+  },
+  {
+    tag: "VAGUE 28",
+    title: "Guide : chapitre 6 LA MACHINE-MONDE, 60 niveaux, 60 boss, 52 crânes, ambiance CŒUR DE CUIVRE et journal",
+    summary: "Le guide documente la v1.19.0 : le tableau des niveaux passe à 60 entrées (6-01 à 6-10, de LA MACHINE-MONDE au CŒUR DE LA MACHINE), les fiches de boss passent à 60 (nouveaux archétypes L’HORLOGER et LE CŒUR DE LA MACHINE-MONDE, marqués v1.19, motifs AIGUILLES DU TEMPS et SURCHARGE, phases 2, PV de la courbe ×1,8 à ×2,25), les crânes d’or à 52 (cinq dans la Machine-Monde, dont l’engrenage doré, un niveau sur deux à partir de 6-02), le panneau RENDU 3D affiche les six ambiances (dont CŒUR DE CUIVRE : lumière cuivre et turquoise, brouillard, dôme étoilé, étalonnage), la section COOP indique 60 niveaux, et le simulateur raconte le chapitre 6 et ses deux nouveaux boss. Le journal ajoute la vague 28 et l’entrée JEU V1.19.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "44c7073", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
+      { hash: "736bf03", date: "2026-12-22", subject: "Add the v1.19 Machine-Monde chapter" },
+    ],
+  },
+  {
     tag: "VAGUE 27",
     title: "COOP étendue à la Survie et au Boss Rush, contenu v1.18 (Bombardier, Lameur, Inquisiteur) et guide COOP à jour",
     summary: "Le module de jeu passe en v1.18.0. La COOP (pair-à-pair direct WebRTC + STUN public, codes copiés-collés, hôte seul qui fait autorité) couvre trois modes : la campagne classique (50 niveaux), la Survie à vagues sans fin et le Boss Rush. Le panneau COOP du menu laisse l’hôte choisir le mode (CAMPAGNE — 50 NIVEAUX, SURVIE À VAGUES, BOSS RUSH) puis lancer ; l’invité reçoit le départ, les vagues, le compte à rebours, le palier, le boss en cours et le score. Mêmes règles partout : ennemis et boss ×1,5 PV (y compris les boss du Rush et les vagues de la Survie), réanimation 3 s à côté du coéquipier au sol, les deux au sol = fin du run, et rien ne s’enregistre (hors classement : ni score, ni musée, ni chrono, ni carnet, ni éclat, ni record, ni médaille, ni classement de Survie ou de Rush). Les overlays de fin indiquent la vague terminée ou les boss vaincus, le palier atteint et le score à deux ; la déconnexion en pleine manche affiche le même bilan. Les options de test ?lag et ?coopfail ne s’activent plus qu’avec le paramètre explicite ?test=1. Contenu : deux nouvelles espèces — Bombardier (mortier : ses orbes enflammés tombent du plafond autour du joueur, parables) et Lameur (assassin qui se téléporte à portée de lame, frappe parayable puis se replie) — avec modèles voxel, sons et placement dans les salles du Coffre à l’Abîme, les salles historiques 3-01 et 4-01 et la Survie ; un nouveau boss, l’Inquisiteur (SENTENCE DE FEU : croix d’orbes en pluie, doublée avec orbe central et téléportations entre chaque croix en phase 2, anneaux VERDICT DE FEU en renfort), remplace le style de combat des niveaux 3-03 et 5-04 sans changer leurs noms, leurs fiches ni leurs phases 2. La section COOP du guide gagne les modes disponibles et leurs règles de fin, les overlays sur les deux écrans et le bouton ↩ MENU COOP — CHANGER DE MODE (relancer ou changer de mode sans quitter la session), ainsi que la règle des paramètres de test. Le journal ajoute la vague 27 et l’entrée JEU V1.18.",
@@ -406,4 +426,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 41, from: "2026-12-14", to: "2026-12-22" };
+export const changelogOlder = { count: 43, from: "2026-12-14", to: "2026-12-22" };
