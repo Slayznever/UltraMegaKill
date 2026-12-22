@@ -75,7 +75,9 @@ import {
   emptyArena,
   recordArenaRun,
   arenaBestFor,
-  arenaRanked,
+  arenaRankedBy,
+  loadSanctuary,
+  saveSanctuary,
   loadRushBest,
   emptyRushBest,
   loadDaily,
@@ -146,6 +148,25 @@ import {
   type ArenaDraft,
   type ArenaPlan,
 } from './arena';
+import {
+  UPGRADES,
+  UPGRADE_CAP,
+  addSanctuaryShards,
+  buyUpgrade,
+  emptySanctuary,
+  resetUpgrades,
+  sanctuaryBonusLines,
+  sanctuaryEffects,
+  shardGain,
+  spentTotal,
+  upgradeCost,
+  upgradeDef,
+  upgradeLevel,
+  upgradeValueText,
+  type SanctuarySave,
+  type ShardRun,
+  type UpgradeId,
+} from './sanctuary';
 import {
   HUNT_OBJECTIVES,
   emptyHunt,
@@ -540,6 +561,8 @@ export class Game {
   };
   /** Arène personnalisée : meilleur score par code, dernier code joué et brouillon (boss, ordre, mutateurs). */
   private arenaSave: ArenaSave = loadArena();
+  /** Sanctuaire : éclats gagnés en jouant et améliorations permanentes (sauvegarde locale séparée). */
+  private sanctuary: SanctuarySave = loadSanctuary();
   /** État du run d'arène personnalisée en cours (1 à 5 boss dans l'ordre, une vie, sans NG+). */
   private arenaRun = {
     active: false,
@@ -738,6 +761,8 @@ export class Game {
       if (this.bossStarted && boss?.alive) this.bossParries++;
       this.trackHunt({ parries: 1 });
     };
+    // Bonus permanents du sanctuaire : appliqués dès le chargement, à chaque achat et après réinitialisation.
+    this.applySanctuaryBonuses();
 
     this.level = new Level(this.scene, this.world, this.textures, this.fx, {
       // En Boss Rush, en défi du jour, en Survie, contre le boss secret et en salle d'entraînement,
@@ -780,6 +805,8 @@ export class Game {
         this.riftSave = emptyRift();
         this.riftTier = 1;
         this.arenaSave = emptyArena();
+        this.sanctuary = emptySanctuary();
+        this.applySanctuaryBonuses();
         this.hunt = emptyHunt();
         this.trials = emptyTrials();
         this.ngPlus = false;
@@ -945,7 +972,9 @@ export class Game {
     const arenaMul = mutatorMultiplier(arenaMuts, true);
     const arenaMutNames = mutatorShortList(arenaMuts);
     const arenaLast = this.arenaSave.lastCode;
-    const arenaRows = arenaRanked(this.arenaSave).slice(0, 5);
+    // TOP 5 séparé : une liste sans mutateurs, une liste avec mutateurs.
+    const arenaRowsPure = arenaRankedBy(this.arenaSave, false).slice(0, 5);
+    const arenaRowsMut = arenaRankedBy(this.arenaSave, true).slice(0, 5);
     const arenaBossOptions = CHAPTERS.map((chp) => {
       const opts = ARENA_BOSSES.filter((b) => b.chapter === chp.id && !arenaSlots.includes(b.level));
       if (opts.length === 0) return '';
@@ -991,18 +1020,57 @@ export class Game {
           ${arenaLast ? `<button type="button" class="arm-chip arena-last" data-arena-last>REJOUER #${arenaLast}</button>` : ''}
           <span class="arm-pick-hint">1 À 5 BOSS PARMI LES 50 · ORDRE LIBRE (↑ ↓) · MUTATEURS APPLIQUÉS (SCORE ×${mulTxt(arenaMul)}${arenaMutNames ? ` · ${arenaMutNames}` : ''}) · UNE VIE · SANS NG+ · PV +10 % PAR BOSS SUIVANT · MÊME CODE = MÊME ARÈNE (MÊME TIRAGE DES BOSS ALÉATOIRES) · MEILLEUR SCORE PAR CODE · CODE À PARTAGER EN FIN DE RUN</span>
         </div>`;
-    const arenaBoardsHtml =
-      arenaRows.length > 0
-        ? `<div class="rush-board arena-board">
-          <span class="rush-board-title">ARÈNE PERSONNALISÉE — MEILLEURS SCORES PAR CODE · TOP ${arenaRows.length}</span>
-          ${arenaRows
-            .map(
-              (r, i) =>
-                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">ARÈNE #${r.code} · ${r.bosses}/${r.total} BOSS${r.cleared ? ' · SCELLÉE' : ''} · ${r.mut > 1 ? `MUT ×${mulTxt(r.mut)} · ` : ''}${fmtTime(r.time)}${r.runs > 1 ? ` · ${r.runs} RUNS` : ''}</span></div>`,
-            )
-            .join('')}
-        </div>`
-        : '';
+    const arenaBoard = (rows: ArenaRecord[], mutated: boolean): string => {
+      const title = mutated
+        ? 'ARÈNE PERSONNALISÉE — AVEC MUTATEURS · TOP'
+        : 'ARÈNE PERSONNALISÉE — SANS MUTATEURS · TOP';
+      const empty = mutated
+        ? 'AUCUNE ARÈNE AVEC MUTATEURS POUR L’INSTANT.'
+        : 'AUCUNE ARÈNE SANS MUTATEURS POUR L’INSTANT.';
+      return `<div class="rush-board arena-board" data-arena-board="${mutated ? 'mut' : 'pure'}">
+          <span class="rush-board-title">${title} ${rows.length > 0 ? rows.length : 5}</span>
+          ${
+            rows.length > 0
+              ? rows
+                  .map(
+                    (r, i) =>
+                      `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">ARÈNE #${r.code} · ${r.bosses}/${r.total} BOSS${r.cleared ? ' · SCELLÉE' : ''} · ${r.mut > 1 ? `MUT ×${mulTxt(r.mut)} · ` : ''}${fmtTime(r.time)}${r.runs > 1 ? ` · ${r.runs} RUNS` : ''}</span></div>`,
+                  )
+                  .join('')
+              : `<span class="arena-board-empty">${empty}</span>`
+          }
+        </div>`;
+    };
+    const arenaBoardsHtml = `<div class="arena-boards">${arenaBoard(arenaRowsPure, false)}${arenaBoard(arenaRowsMut, true)}</div>`;
+    // Sanctuaire : éclats gagnés en jouant, 10 améliorations permanentes (plafond 5), réinitialisation qui rend les éclats dépensés.
+    const sancSpent = spentTotal(this.sanctuary.levels);
+    const sancEff = sanctuaryEffects(this.sanctuary.levels);
+    const sancLines = sanctuaryBonusLines(sancEff);
+    const sancCardsHtml = UPGRADES.map((u) => {
+      const lv = upgradeLevel(this.sanctuary.levels, u.id);
+      const cost = upgradeCost(u.id, lv);
+      const maxed = cost === null;
+      const canBuy = !maxed && this.sanctuary.shards >= cost;
+      const pips = Array.from({ length: UPGRADE_CAP }, (_, i) => `<span class="sanc-pip${i < lv ? ' on' : ''}"></span>`).join('');
+      return `<div class="sanc-up${maxed ? ' maxed' : ''}${lv > 0 ? ' owned' : ''}" data-sanc-up="${u.id}">
+          <div class="sanc-up-head"><span class="sanc-name">${u.name}</span><span class="sanc-lvl">NIV. ${lv}/${UPGRADE_CAP}</span></div>
+          <p class="sanc-desc">${u.desc}</p>
+          <div class="sanc-meter" aria-hidden="true">${pips}</div>
+          <span class="sanc-cur">${upgradeValueText(u.id, lv)}</span>
+          <button type="button" class="sanc-buy${canBuy ? '' : ' off'}" data-sanc-buy="${u.id}" ${maxed ? 'disabled' : ''}>${maxed ? 'NIVEAU MAX' : `+ NIV. ${lv + 1} · ${cost} ÉCLATS`}</button>
+        </div>`;
+    }).join('');
+    const sanctuaryHtml = `<div class="arm-pick sanctuary-pick">
+          <span class="arm-pick-label">SANCTUAIRE — AMÉLIORATIONS PERMANENTES</span>
+          <div class="sanc-head">
+            <span class="sanc-shards">ÉCLATS : <b>${this.sanctuary.shards}</b></span>
+            <span class="sanc-total">TOTAL GAGNÉ : ${this.sanctuary.earned} · DÉPENSÉ : ${sancSpent}</span>
+            <button type="button" class="arm-chip sanc-reset" data-sanc-reset ${sancSpent <= 0 ? 'disabled' : ''}>↺ RÉINITIALISER — RENDRE ${sancSpent} ÉCLAT${sancSpent > 1 ? 'S' : ''}</button>
+          </div>
+          <div class="sanc-active">${sancLines.length > 0 ? `<b>BONUS ACTIFS :</b> ${sancLines.join(' · ')}` : 'AUCUN BONUS ACTIF — ACHÈTE UNE AMÉLIORATION AVEC TES ÉCLATS.'}</div>
+          <div class="sanc-grid">${sancCardsHtml}</div>
+          <span class="arm-pick-hint">ÉCLATS GAGNÉS EN FIN DE RUN SELON LE MODE ET LE RANG (C · B · A · S · P), JAMAIS PAYANTS · ACHAT, PLAFOND NIV. ${UPGRADE_CAP} PAR AMÉLIORATION · RÉINITIALISER REND TOUS LES ÉCLATS DÉPENSÉS · BONUS ACTIFS AFFICHÉS EN PAUSE · SAUVEGARDE LOCALE SÉPARÉE</span>
+        </div>`;
     const mstat = this.museumCounts();
     const secretUnlocked = mstat.complete;
     const forcedArmed = this.mutators.includes('forced');
@@ -1176,6 +1244,7 @@ export class Game {
         ${riftBoardsHtml}
         ${arenaPickHtml}
         ${arenaBoardsHtml}
+        ${sanctuaryHtml}
         <div class="arm-pick secret-pick">
           <span class="arm-pick-label">BOSS SECRET</span>
           ${
@@ -1261,6 +1330,7 @@ export class Game {
           La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+. Trois paliers (<b style="color:#5ef0c8">PALIER I, II, III</b>) se choisissent avant le run : hostiles plus nombreux et plus résistants, boss renforcé, bonus et seuils de score distincts, relevés aux paliers II et III. La graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine et par palier.<br>
           L’<b style="color:#ff8ac0">ARÈNE PERSONNALISÉE</b> laisse composer un enchaînement de 1 à 5 boss parmi les 50, dans l’ordre choisi (↑ ↓), avec des emplacements de boss aléatoires et des mutateurs : une seule vie, sans NG+, +10 % de PV par boss suivant. Un code court (ex. ${ARENA_EXAMPLE_CODE}) encode la graine, la séquence et les mutateurs ; il rejoue exactement la même arène, même tirage des boss aléatoires compris, et chaque code garde son <b style="color:#ff8ac0">meilleur score</b> avec un classement local.<br>
           Le <b style="color:#ffe08a">CARNET DE CHASSE</b> suit 30 objectifs en jouant (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves…) : chaque objectif validé annonce sa récompense et débloque un <b style="color:#ffe08a">titre</b> à équiper, visible dans le menu et le musée.<br>
+          Le <b style="color:#ffe08a">SANCTUAIRE</b> transforme les <b style="color:#ffe08a">éclats</b> gagnés en fin de run (selon le mode et le rang, jamais payants) en améliorations permanentes : vie maximale, recharge de parade, vitesse, gain d’éclats et une amélioration de dégâts par famille d’arme à feu, avec un plafond de niveau et une réinitialisation qui rend les éclats dépensés. Les <b style="color:#ff8ac0">arènes personnalisées</b> ont deux TOP 5 séparés : sans mutateurs et avec mutateurs.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
@@ -1522,6 +1592,47 @@ export class Game {
           e.preventDefault();
           joinArena();
         }
+      });
+    });
+    // Sanctuaire : achat d'une amélioration (refus si éclats insuffisants ou plafond atteint) et réinitialisation.
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-sanc-buy]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.sancBuy as UpgradeId;
+        const def = upgradeDef(id);
+        if (!def) return;
+        const res = buyUpgrade(this.sanctuary, id);
+        if (!res.ok) {
+          if (res.reason === 'max') {
+            this.audio.play('click', { volume: 0.8, pitch: 0.7 });
+            this.hud.toast(`${def.name} — NIVEAU MAXIMUM ATTEINT`, 2.4);
+          } else if (res.reason === 'shards') {
+            this.audio.play('click', { volume: 0.8, pitch: 0.7 });
+            this.hud.toast(`ÉCLATS INSUFFISANTS — IL MANQUE ${res.missing} ÉCLAT${res.missing > 1 ? 'S' : ''} POUR ${def.name}`, 2.8);
+          }
+          return;
+        }
+        this.sanctuary = res.save;
+        saveSanctuary(this.sanctuary);
+        this.applySanctuaryBonuses();
+        this.audio.play('goldSeal', { volume: 0.9 });
+        this.hud.toast(`${def.name} — NIV. ${res.level}/${UPGRADE_CAP} · −${res.cost} ÉCLATS`, 2.6);
+        this.renderReady();
+        const focusBtn = this.readyLayer.querySelector<HTMLButtonElement>(`[data-sanc-buy="${id}"]`);
+        if (focusBtn && !focusBtn.disabled) focusBtn.focus();
+        else this.readyLayer.querySelector<HTMLElement>('[data-sanc-reset]:not(:disabled)')?.focus();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-sanc-reset]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const res = resetUpgrades(this.sanctuary);
+        if (res.refunded <= 0) return;
+        this.sanctuary = res.save;
+        saveSanctuary(this.sanctuary);
+        this.applySanctuaryBonuses();
+        this.audio.play('goldSeal', { volume: 0.9, pitch: 0.8 });
+        this.hud.toast(`SANCTUAIRE RÉINITIALISÉ — ${res.refunded} ÉCLAT${res.refunded > 1 ? 'S' : ''} RENDU${res.refunded > 1 ? 'S' : ''}`, 2.8);
+        this.renderReady();
+        this.readyLayer.querySelector<HTMLElement>('[data-sanc-buy="vitality"]')?.focus();
       });
     });
     this.readyLayer.querySelectorAll<HTMLElement>('[data-ready-secret]').forEach((el) => {
@@ -2702,6 +2813,7 @@ export class Game {
     const secretsBefore = this.secretsFound();
     const baseBefore = this.baseCleared();
     const ngOn = this.ngActive();
+    const shards = this.awardRunShards({ kind: ngOn ? 'ngplus' : 'level', grade });
     // Runs avec mutateurs : notes, meilleurs temps et crânes dans leur propre carte, séparée des records normaux
     // (la complétion du musée garde les records normaux). Un run NG+ avec mutateurs s'enregistre aussi dans la carte mutateurs.
     const withMutators = this.mutMult > 1;
@@ -2816,6 +2928,7 @@ export class Game {
         record: res.timeRecord,
       },
       mut: this.mutMult > 1 ? { mult: this.mutMult, names: mutatorShortList(this.runMutators) } : undefined,
+      shards,
       next: nextExists,
       replay: true,
       menu: true,
@@ -2848,6 +2961,7 @@ export class Game {
     this.trials = res.state;
     saveTrials(this.trials);
     if (success) this.trackHunt({ trialsWon: 1 });
+    const shards = this.awardRunShards({ kind: 'trial', grade: success ? '✓' : '✗' });
     this.frenzyTimer = 0;
     this.updateCareer();
     this.state = 'end';
@@ -2896,6 +3010,7 @@ export class Game {
       breakdown: [],
       calcNote: `ÉPREUVE À PART — AUCUNE NOTE, AUCUN RECORD DE NIVEAU · RÉUSSITES ${doneCount}/${TRIALS.length}`,
       stats,
+      shards,
       note,
       next: false,
       replay: true,
@@ -2919,6 +3034,7 @@ export class Game {
     this.updateCareer();
     this.audio.play('pickup', { volume: 0.8, pitch: 0.7 });
     const total = Math.max(this.totalEnemies, this.kills);
+    const shards = this.awardRunShards({ kind: 'level', grade: '✗' });
     const data: EndData = {
       kicker: `UNE SEULE VIE — ${info.code} — ${info.name} · CHUTE`,
       title: 'LA MORT CLÔT LE NIVEAU.',
@@ -2941,6 +3057,7 @@ export class Game {
         { label: 'POINTS', value: `${Math.round(this.points)}` },
         { label: 'MULTIPLICATEUR', value: `×${mulTxt(this.mutMult)}` },
       ],
+      shards,
       note: 'Une seule vie : la moindre chute met fin au niveau. Relance le niveau pour retenter le coup.',
       next: false,
       replay: true,
@@ -3630,6 +3747,7 @@ export class Game {
       this.showDailyEnd(score, gradeLetter);
       return;
     }
+    const shards = this.awardRunShards({ kind: 'rush', grade: gradeLetter, bosses: this.rush.bosses });
     this.saveRushScore();
     // Runs avec mutateurs : classement, rangs et records séparés des runs normaux.
     const mutated = this.mutMult > 1;
@@ -3703,6 +3821,7 @@ export class Game {
         { label: mutated ? 'RECORD MUTATEURS' : 'RECORD', value: `${bestScore}` },
         { label: 'RANG LOCAL', value: this.rush.bosses > 0 ? `#${rank} ${mutated ? 'MUTATEURS' : 'GÉNÉRAL'} · #${tierRank} PALIER` : '—' },
       ],
+      shards,
       note,
       next: false,
       replay: true,
@@ -3721,6 +3840,7 @@ export class Game {
     const today = dailyBestFor(this.daily, key);
     const improved = score > today.score && score > 0;
     const completed = this.rush.bosses >= DAILY_BOSS_COUNT;
+    const shards = this.awardRunShards({ kind: 'daily', grade: gradeLetter, bosses: this.rush.bosses });
     // Défi du jour terminé (5/5) : palier 6 atteint, donc médaille d'or (et les paliers précédents au passage).
     if (completed) {
       this.rush.tier = Math.max(this.rush.tier, DAILY_BOSS_COUNT + 1);
@@ -3778,6 +3898,7 @@ export class Game {
         { label: 'SÉRIE', value: streakTxt },
         { label: 'MODIFICATEUR', value: this.dailyPlan.mod.name.split(' — ')[0] ?? this.dailyPlan.mod.name },
       ],
+      shards,
       note,
       next: false,
       replay: true,
@@ -3982,6 +4103,7 @@ export class Game {
       : bestScore > 0
         ? `RECORD${mutated ? ' MUTATEURS' : ''} À BATTRE : ${bestScore} POINTS · ${bestWave} VAGUE${bestWave > 1 ? 'S' : ''} · PALIER ${mutated ? this.survival.mutTier : this.survival.tier}${rankNote}${ngTag}.`
         : `AUCUN RECORD ENREGISTRÉ — TERMINE AU MOINS UNE VAGUE POUR OUVRIR LE CLASSEMENT${ngTag}.`;
+    const shards = this.awardRunShards({ kind: 'survival', grade: gradeLetter, waves: cleared });
     const data: EndData = {
       kicker: `SURVIE TERMINÉE — ${cleared} VAGUE${cleared > 1 ? 'S' : ''} TERMINÉE${cleared > 1 ? 'S' : ''}`,
       title: improved ? 'NOUVEAU RECORD DE SURVIE.' : 'LA HORDE T’A SUBMERGÉ.',
@@ -4010,6 +4132,7 @@ export class Game {
         { label: mutated ? 'RECORD MUTATEURS' : 'RECORD', value: `${bestScore}` },
         { label: 'RANG LOCAL', value: cleared > 0 ? `#${rank} ${mutated ? 'MUTATEURS' : 'GÉNÉRAL'}` : '—' },
       ],
+      shards,
       note,
       next: false,
       replay: true,
@@ -4289,6 +4412,7 @@ export class Game {
     const best = res.best;
     this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
     const gradeLetter = riftGrade(score, tierDef.tier);
+    const shards = this.awardRunShards({ kind: 'rift', grade: gradeLetter, tier: tierDef.tier, sectors });
     const tierCount = res.tierCount;
     const data: EndData = {
       kicker: `FAILLE #${code} · ${tierLabel} · GRAINE ${seed} — ${cleared ? 'FAILLE SCELLÉE' : 'RUN TERMINÉ'}`,
@@ -4318,6 +4442,7 @@ export class Game {
         { label: `MEILLEUR SCORE GRAINE · ${tierLabel}`, value: `${best.score}` },
         { label: `RANG LOCAL · ${tierLabel}`, value: `#${res.rank} (${tierCount} GRAINE${tierCount > 1 ? 'S' : ''})` },
       ],
+      shards,
       note: improved
         ? `NOUVEAU RECORD SUR CETTE GRAINE (${tierLabel}) : ${score} POINTS · CODE COURT À PARTAGER : #${code} (GRAINE ${seed} · ${tierLabel}) — REJOUE LA MÊME FAILLE DEPUIS LE MENU.${this.huntDoneNote(huntDone)}`
         : `MEILLEUR SCORE SUR CETTE GRAINE (${tierLabel}) : ${best.score} POINTS · CODE COURT À PARTAGER : #${code} (GRAINE ${seed} · ${tierLabel}) — REJOUE LA MÊME FAILLE DEPUIS LE MENU.${this.huntDoneNote(huntDone)}`,
@@ -4329,6 +4454,27 @@ export class Game {
     };
     this.hud.showEnd(data);
     this.hud.setPaused(false);
+  }
+
+  // ------------------------------------------------------------- SANCTUAIRE
+  // Applique les bonus permanents du sanctuaire au joueur, aux armes et au résumé affiché dans la pause.
+  private applySanctuaryBonuses(): void {
+    const eff = sanctuaryEffects(this.sanctuary.levels);
+    this.player.setSanctuaryBonuses(eff.maxHealthBonus, eff.speedMul);
+    this.weapons.setSanctuaryBonuses(eff.weaponDamage, eff.parryCdMul);
+    const lines = sanctuaryBonusLines(eff);
+    this.hud.setSanctuarySummary(lines.length > 0 ? lines.join(' · ') : 'AUCUN BONUS ACTIF');
+  }
+
+  // Éclats gagnés en fin de run selon le mode et le rang ; le bonus « gain d'éclats » du sanctuaire s'applique.
+  private awardRunShards(run: ShardRun): { gained: number; total: number } {
+    const eff = sanctuaryEffects(this.sanctuary.levels);
+    const gained = shardGain(run, eff.shardMul);
+    if (gained > 0) {
+      this.sanctuary = addSanctuaryShards(this.sanctuary, gained);
+      saveSanctuary(this.sanctuary);
+    }
+    return { gained, total: this.sanctuary.shards };
   }
 
   // ------------------------------------------------------ ARÈNE PERSONNALISÉE
@@ -4548,6 +4694,7 @@ export class Game {
     const best = res.best;
     this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
     const gradeLetter = arenaGrade(score);
+    const shards = this.awardRunShards({ kind: 'arena', grade: gradeLetter, bosses: run.defeated });
     const mutLine =
       plan.mutators.length > 0
         ? `MUTATEURS ×${mulTxt(mutatorMultiplier(plan.mutators, true))} (${mutatorShortList(plan.mutators, ' + ', this.forcedName() ?? undefined)})`
@@ -4577,9 +4724,13 @@ export class Game {
         { label: 'TEMPS', value: fmtTime(this.elapsed) },
         { label: 'KILLS', value: `${this.kills}` },
         { label: 'MEILLEUR SCORE · CODE', value: `${best.score}` },
-        { label: 'RANG LOCAL · ARÈNES', value: `#${res.rank} (${res.count} CODE${res.count > 1 ? 'S' : ''})` },
+        {
+          label: this.mutMult > 1 ? 'RANG LOCAL · ARÈNES AVEC MUTATEURS' : 'RANG LOCAL · ARÈNES SANS MUTATEURS',
+          value: `#${res.rank} (${res.count} CODE${res.count > 1 ? 'S' : ''})`,
+        },
         { label: 'ORDRE DES BOSS', value: bossList },
       ],
+      shards,
       note: newScoreRecord
         ? `NOUVEAU RECORD SUR CE CODE : ${score} POINTS · CODE D’ARÈNE À PARTAGER : #${code} — REJOUE LA MÊME ARÈNE DEPUIS LE MENU.`
         : improved
@@ -4746,6 +4897,7 @@ export class Game {
     const improved = this.secret.wins === 0 || prevBest <= 0 || time < prevBest;
     this.secret = { won: true, wins: this.secret.wins + 1, bestTime: improved ? time : prevBest };
     saveSecret(this.secret);
+    const shards = this.awardRunShards({ kind: 'secret', grade: '★' });
     this.frenzyTimer = 0;
     this.updateCareer();
     this.audio.play('goldFanfare', { volume: 1 });
@@ -4773,6 +4925,7 @@ export class Game {
         { label: 'MORTS', value: `${this.deaths}` },
         { label: 'POINTS', value: `${Math.round(this.points)}` },
       ],
+      shards,
       note: improved
         ? `VICTOIRE EN ${fmtTime(time)} — NOUVEAU MEILLEUR TEMPS SUR LE BOSS SECRET · ${this.secret.wins} VICTOIRE${this.secret.wins > 1 ? 'S' : ''}.`
         : `VICTOIRE EN ${fmtTime(time)} — MEILLEUR TEMPS : ${fmtTime(this.secret.bestTime)} · ${this.secret.wins} VICTOIRE${this.secret.wins > 1 ? 'S' : ''}.`,
@@ -5451,6 +5604,7 @@ export class Game {
     const finalGrade = preludeResult.grade;
     const secretsBefore = this.secretsFound();
     const ngOnEnd = this.ngActive();
+    const shards = this.awardRunShards({ kind: ngOnEnd ? 'ngplus' : 'level', grade: finalGrade });
     // En Nouveau Jeu +, le Prélude enregistre son record dans la carte NG+ (record normal intact) ;
     // avec mutateurs, dans la carte des records mutateurs (séparée) — y compris en NG+, en plus du record NG+.
     const withMutEnd = this.mutMult > 1;
@@ -5515,6 +5669,7 @@ export class Game {
         record: endRes.timeRecord,
       },
       mut: this.mutMult > 1 ? { mult: this.mutMult, names: this.mutNamesShort() } : undefined,
+      shards,
       note: endNote || undefined,
     };
     this.hud.showEnd(data);

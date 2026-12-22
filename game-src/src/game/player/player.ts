@@ -40,7 +40,10 @@ export class Player {
   pitch = 0;
 
   health = MAX_HEALTH;
-  readonly maxHealth = MAX_HEALTH;
+  maxHealth = MAX_HEALTH;
+  /** Bonus permanents du sanctuaire : PV maximum en plus et multiplicateur de déplacement. */
+  private bonusMaxHealth = 0;
+  private moveSpeedMul = 1;
   dashes = MAX_DASHES;
   dashRecharge = 0;
   grounded = false;
@@ -135,12 +138,21 @@ export class Player {
     this.settings = settings;
   }
 
+  /** Applique les bonus permanents du sanctuaire (PV maximum et vitesse de déplacement). */
+  setSanctuaryBonuses(maxHealthBonus: number, moveSpeedMul: number): void {
+    this.bonusMaxHealth = Math.max(0, Math.floor(maxHealthBonus));
+    this.maxHealth = MAX_HEALTH + this.bonusMaxHealth;
+    this.moveSpeedMul = clamp(moveSpeedMul, 1, 2);
+    if (!this.dead) this.health = Math.min(this.health, this.maxHealth);
+  }
+
   reset(pos: THREE.Vector3, yaw = 0): void {
     this.pos.copy(pos);
     this.vel.set(0, 0, 0);
     this.yaw = yaw;
     this.pitch = 0;
-    this.health = MAX_HEALTH;
+    this.maxHealth = MAX_HEALTH + this.bonusMaxHealth;
+    this.health = this.maxHealth;
     this.dashes = MAX_DASHES;
     this.dashRecharge = 0;
     this.dead = false;
@@ -466,7 +478,7 @@ export class Player {
 
     // Accélération / friction.
     const accel = grounded ? 11 : 3.2;
-    const maxSpeed = this.sliding ? SLIDE_SPEED : this.sprintHold > 0.6 && f > 0 ? SPRINT_SPEED : WALK_SPEED;
+    const maxSpeed = (this.sliding ? SLIDE_SPEED : this.sprintHold > 0.6 && f > 0 ? SPRINT_SPEED : WALK_SPEED) * this.moveSpeedMul;
     this.wish.multiplyScalar(maxSpeed);
     const current = this.vel.x * this.wish.x + this.vel.z * this.wish.z;
     const add = this.wish.length() - (this.wish.length() > 0 ? current / this.wish.length() : 0);

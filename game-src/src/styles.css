@@ -4237,3 +4237,52 @@ canvas.world {
     min-width: 0;
   }
 }
+
+/* ============================================================ V15 — SANCTUAIRE + TOP 5 ARÈNES SÉPARÉS */
+.arena-boards { display: grid; gap: 10px; grid-template-columns: 1fr; margin-bottom: 10px; }
+@media (min-width: 900px) { .arena-boards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.arena-board-empty { display: block; padding: 8px 10px; font-size: 12px; letter-spacing: 0.06em; color: #b9b2a8; font-style: italic; }
+.arena-board { margin-bottom: 0; }
+.sanctuary-pick { flex-direction: column; align-items: stretch; gap: 8px; width: 100%; border-color: rgba(255, 207, 106, 0.4); background: linear-gradient(180deg, rgba(40, 30, 14, 0.85), rgba(20, 16, 10, 0.9)); }
+.sanctuary-pick .arm-pick-hint { text-align: left; }
+.sanctuary-pick .sanc-head, .sanctuary-pick .sanc-active, .sanctuary-pick .sanc-grid { width: 100%; }
+.sanctuary-pick .arm-pick-label { color: #ffe08a; }
+.sanc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 2px 0 6px; }
+.sanc-shards { font-size: 14px; letter-spacing: 0.08em; color: #ffe08a; }
+.sanc-shards b { color: #fff3c4; font-size: 16px; }
+.sanc-total { font-size: 11px; letter-spacing: 0.06em; color: #c8bfae; }
+.sanc-reset { margin-left: auto; font-size: 11px; padding: 6px 10px; border-color: rgba(255, 207, 106, 0.45); color: #ffe08a; }
+.sanc-reset:disabled { opacity: 0.45; cursor: default; }
+.sanc-active { font-size: 11px; letter-spacing: 0.05em; color: #ffd870; padding: 6px 8px; margin-bottom: 8px; border-left: 2px solid #ffcf6a; background: rgba(255, 207, 106, 0.07); line-height: 1.5; }
+.sanc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.sanc-up { display: flex; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid rgba(255, 207, 106, 0.22); border-radius: 6px; background: rgba(12, 10, 8, 0.55); min-width: 0; }
+.sanc-up.owned { border-color: rgba(255, 207, 106, 0.45); }
+.sanc-up.maxed { border-color: rgba(255, 224, 138, 0.7); background: rgba(60, 44, 16, 0.4); }
+.sanc-up-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.sanc-name { font-size: 11px; letter-spacing: 0.06em; color: #ffe8b0; font-weight: 700; }
+.sanc-lvl { font-size: 10px; color: #ffcf6a; white-space: nowrap; }
+.sanc-desc { margin: 0; font-size: 11px; line-height: 1.4; color: #c8bfae; }
+.sanc-meter { display: flex; gap: 3px; }
+.sanc-pip { flex: 1 1 0; height: 5px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
+.sanc-pip.on { background: #ffcf6a; box-shadow: 0 0 4px rgba(255, 207, 106, 0.6); }
+.sanc-cur { font-size: 10px; letter-spacing: 0.05em; color: #e8dfc8; min-height: 14px; }
+.sanc-buy { margin-top: auto; padding: 6px 8px; font-size: 11px; letter-spacing: 0.05em; font-weight: 700; border: 1px solid rgba(255, 207, 106, 0.55); border-radius: 5px; background: rgba(255, 207, 106, 0.14); color: #ffe08a; cursor: pointer; }
+.sanc-buy:hover:not(:disabled) { background: rgba(255, 207, 106, 0.28); }
+.sanc-buy.off:not(:disabled) { opacity: 0.55; border-color: rgba(255, 255, 255, 0.2); color: #cfc8bc; background: rgba(255, 255, 255, 0.05); }
+.sanc-buy:disabled { cursor: default; opacity: 0.8; border-color: rgba(255, 224, 138, 0.5); background: rgba(255, 224, 138, 0.12); color: #ffe8b0; }
+.sanc-buy:focus-visible, .sanc-reset:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+.pause-sanctuary { color: #ffe08a; border-left: 2px solid #ffcf6a; padding-left: 8px; }
+.pause-sanctuary b { color: #fff3c4; }
+.end-stat-shards { border-color: rgba(255, 207, 106, 0.5) !important; background: rgba(255, 207, 106, 0.08) !important; }
+.end-stat-shards span { color: #ffcf6a; }
+.end-stat-shards b { color: #fff3c4; }
+.end-stat-shards em { color: #c8bfae; font-style: normal; font-size: 10px; letter-spacing: 0.05em; }
+@media (max-width: 640px) {
+  .sanctuary-pick { padding: 8px; }
+  .sanc-grid { grid-template-columns: 1fr; }
+  .sanc-reset { margin-left: 0; width: 100%; }
+  .sanc-head { gap: 6px; }
+}
+@media (pointer: coarse) {
+  .sanc-buy, .sanc-reset { min-height: 44px; }
+}

@@ -39,6 +39,8 @@ interface PProj {
   vel: THREE.Vector3;
   life: number;
   damage: number;
+  /** Famille d'arme qui a tiré ce projectile (sert au bonus de dégâts du sanctuaire). */
+  family: number;
   radius: number;
   bounces: number;
   frozen: boolean;
@@ -81,6 +83,10 @@ export class Weapons {
   familyNames = [...FAMILY_NAMES];
   /** Salle d'entraînement : arme libre (railcannon toujours prête, pas de surchauffe). */
   freeMode = false;
+  /** Sanctuaire : multiplicateur de dégâts par famille d'arme (0..5 ; 6 = bras, toujours 1). */
+  private familyDamage: number[] = [1, 1, 1, 1, 1, 1, 1];
+  /** Sanctuaire : multiplicateur de recharge de la parade et des bras (1 = base). */
+  private parryCdMul = 1;
 
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
@@ -176,6 +182,7 @@ export class Weapons {
         vel: new THREE.Vector3(),
         life: 0,
         damage: 0,
+        family: 0,
         radius: 0.2,
         bounces: 0,
         frozen: false,
@@ -286,6 +293,20 @@ export class Weapons {
     this.lockedFamily = family;
     if (family === null) return;
     this.setFamily(family);
+  }
+
+  /** Applique les bonus permanents du sanctuaire : dégâts par famille et recharge de parade. */
+  setSanctuaryBonuses(familyDamage: readonly number[], parryCooldownMul: number): void {
+    for (let i = 0; i < this.familyDamage.length; i++) {
+      const m = familyDamage[i];
+      this.familyDamage[i] = typeof m === 'number' && Number.isFinite(m) && m > 0 ? m : 1;
+    }
+    this.parryCdMul = clamp(parryCooldownMul, 0.4, 1);
+  }
+
+  /** Multiplicateur de dégâts du sanctuaire pour une famille (celle tenue par défaut). */
+  private famDmg(family = this.family): number {
+    return this.familyDamage[family] ?? 1;
   }
 
   setFamily(family: number): void {
@@ -705,6 +726,7 @@ export class Weapons {
     source: DamageSource,
     opts: { pierce?: boolean; knockback?: number; healOnHit?: number; tracer?: boolean } = {},
   ): void {
+    damage *= this.famDmg();
     const origin = this.eye;
     const dir = this.dir;
     this.aim(origin, dir, spread);
@@ -795,7 +817,7 @@ export class Weapons {
     }
     this.coinChain = Math.min(4, this.coinChain + 1);
     this.coinChainTimer = 1.6;
-    const dmg = 6 * this.coinChain;
+    const dmg = 6 * this.coinChain * this.famDmg(0);
     coin.active = false;
     coin.mesh.visible = false;
     this.audio.play('coin', { volume: 1, pitch: 1 + this.coinChain * 0.05 });
@@ -847,12 +869,13 @@ piercerBeam(): void {
     let maxDist = wall ? wall.t : 90;
     const end = origin.clone().addScaledVector(dir, maxDist);
     let hitAny = false;
+    const dmg = 14 * this.famDmg(0);
     for (let i = 0; i < 10; i++) {
       const hit = this.enemies.raycastEnemy(origin, dir, maxDist, exclude);
       if (!hit) break;
-      hit.enemy.takeDamage(14, { point: hit.point, dir: dir.clone(), headshot: hit.headshot, source: 'revolver' });
+      hit.enemy.takeDamage(dmg, { point: hit.point, dir: dir.clone(), headshot: hit.headshot, source: 'revolver' });
       this.fx.blood(hit.point, dir, 12, 7);
-      this.hud.damageNumber(hit.point, hit.headshot ? 28 : 14, hit.headshot);
+      this.hud.damageNumber(hit.point, hit.headshot ? dmg * 2 : dmg, hit.headshot);
       exclude.add(hit.enemy.id);
       hitAny = true;
       maxDist = hit.dist - 0.02;
@@ -991,7 +1014,7 @@ jumpstartCable(): void {
     const first = hit.enemy;
     this.beam(origin, first.pos.clone().setY(first.pos.y + 1), 0x8ae8ff, 0.35, 0.06);
     const chain: number[] = [first.id];
-    let damage = 4;
+    let damage = 4 * this.famDmg(2);
     first.takeDamage(damage, { point: hit.point, dir: dir.clone(), headshot: hit.headshot, source: 'nail' });
     this.fx.sparks(hit.point, dir, 12, 0x8ae8ff);
     this.audio.play('railFire', { volume: 0.45, pitch: 1.7 });
@@ -1033,7 +1056,7 @@ magnet(): void {
       if (!e.alive) continue;
       if (e.pos.distanceTo(center) < 9) affected.push(e);
     }
-    const damage = 3;
+    const damage = 3 * this.famDmg(2);
     for (const e of affected) {
       e.takeDamage(damage, {
         point: e.pos.clone().setY(e.pos.y + 1),
@@ -1079,7 +1102,7 @@ railShot(kind: 'electric' | 'screwdriver' | 'malicious'): void {
     for (let i = 0; i < 8; i++) {
       const hit = this.enemies.raycastEnemy(origin, dir, remaining, exclude);
       if (!hit) break;
-      const dmg = kind === 'electric' ? 40 : 34;
+      const dmg = (kind === 'electric' ? 40 : 34) * this.famDmg(3);
       hit.enemy.takeDamage(dmg, {
         point: hit.point,
         dir: dir.clone(),
@@ -1184,7 +1207,7 @@ freezeRocket(): void {
       if (e.pos.distanceTo(this.player.pos) > radius + e.radius) continue;
       this.beam(pos, e.pos.clone().setY(e.pos.y + e.height * 0.6), 0x8ae8ff, 0.28, 0.045);
     }
-    this.enemies.damageArea(pos, radius, 12, {
+    this.enemies.damageArea(pos, radius, 12 * this.famDmg(5), {
       point: pos.clone(),
       dir: new THREE.Vector3(0, 1, 0),
       headshot: false,
@@ -1213,7 +1236,7 @@ freezeRocket(): void {
       this.hud.hitmarker(false);
       return;
     }
-    let dmg = damage;
+    let dmg = damage * this.famDmg(5);
     hit.enemy.takeDamage(dmg, { point: hit.point, dir: dir.clone(), headshot: hit.headshot, source: 'arc' });
     this.damageAt(hit.point, dmg, hit.headshot, 'arc');
     this.fx.sparks(hit.point, dir, 10, 0x8ae8ff);
@@ -1255,6 +1278,7 @@ freezeRocket(): void {
     bounces: number,
     variant?: 'freeze' | 'cannonball' | 'firestarter',
   ): void {
+    damage *= this.famDmg();
     let slot = this.projectiles.find((p) => !p.active);
     if (!slot) {
       slot = this.projectiles[0]!;
@@ -1265,6 +1289,7 @@ freezeRocket(): void {
     slot.pos.copy(pos);
     slot.vel.copy(vel);
     slot.damage = damage;
+    slot.family = this.family;
     slot.radius = radius;
     slot.bounces = bounces;
     slot.life = 6;
@@ -1314,7 +1339,7 @@ freezeRocket(): void {
           const enemy = this.enemies.list.find((e) => e.id === p.stuckEnemy);
           if (enemy && enemy.alive) {
             p.pos.copy(enemy.pos).setY(enemy.pos.y + 1.1);
-            enemy.takeDamage(3.2 * dt * 8, {
+            enemy.takeDamage(3.2 * dt * 8 * this.famDmg(p.family), {
               point: p.pos.clone(),
               dir: new THREE.Vector3(0, 1, 0),
               headshot: false,
@@ -1388,7 +1413,7 @@ freezeRocket(): void {
               p.stuck = true;
               p.stuckEnemy = hit.enemy.id;
               p.pos.copy(hit.point);
-              hit.enemy.takeDamage(4, {
+              hit.enemy.takeDamage(4 * this.famDmg(p.family), {
                 point: hit.point,
                 dir: dir.clone(),
                 headshot: hit.headshot,
@@ -1460,7 +1485,7 @@ freezeRocket(): void {
     if (p.kind === 'ricochet') {
       p.bounces--;
       if (p.bounces < 0) {
-        this.explode(point, 2, 4, 'explosion', 0.2);
+        this.explode(point, 2, 4 * this.famDmg(p.family), 'explosion', 0.2);
         p.active = false;
       } else {
         p.vel.reflect(normal).multiplyScalar(0.9);
@@ -1526,7 +1551,7 @@ freezeRocket(): void {
         continue;
       }
       (z.mesh.material as THREE.MeshBasicMaterial).opacity = 0.25 + Math.sin(this.time * 12) * 0.1;
-      this.enemies.damageArea(z.pos, z.radius, 3.2 * dt, {
+      this.enemies.damageArea(z.pos, z.radius, 3.2 * dt * this.famDmg(4), {
         point: z.pos.clone().setY(z.pos.y + 0.4),
         dir: new THREE.Vector3(0, 1, 0),
         headshot: false,
@@ -1602,7 +1627,7 @@ freezeRocket(): void {
     // Bras Whiplash : le grappin part d'abord s'il accroche quelque chose,
     // sinon le bras frappe normalement au corps à corps.
     if (whip && this.player.tryWhiplashExternal()) {
-      this.armCooldown = arm.cooldown;
+      this.armCooldown = arm.cooldown * this.parryCdMul;
       this.audio.play('whiplash', { volume: 0.7, pitch: 1.2 });
       this.player.addShake(0.08);
       this.hud.toast('WHIPLASH — GRAPPIN');
@@ -1617,7 +1642,7 @@ freezeRocket(): void {
       this.hud.parryFlash();
       this.hud.stylePopup(parry.kind === 'melee' ? 'PARRY' : 'PARRY + REFLECT', 45);
       this.player.addShake(0.2);
-      this.armCooldown = heavy ? arm.cooldown : 0.4;
+      this.armCooldown = (heavy ? arm.cooldown : 0.4) * this.parryCdMul;
       return;
     }
 
@@ -1660,7 +1685,7 @@ freezeRocket(): void {
     }
     this.player.addRecoil(-0.012 - (heavy ? 0.012 : 0), 0, heavy ? 0.03 : 0.012);
     this.checkCannonballPunch();
-    this.armCooldown = arm.cooldown;
+    this.armCooldown = arm.cooldown * this.parryCdMul;
   }
 
   private checkCannonballPunch(): void {
@@ -1671,7 +1696,7 @@ freezeRocket(): void {
       const to = p.pos.clone().sub(origin);
       const t = to.dot(forward);
       if (t > 0 && t < 4 && to.clone().addScaledVector(forward, -t).length() < 1.4) {
-        this.explode(p.pos.clone(), 7, 30, 'explosion', 0);
+        this.explode(p.pos.clone(), 7, 30 * this.famDmg(p.family), 'explosion', 0);
         p.active = false;
         this.hud.stylePopup('BOULE DE FEU', 40);
         this.audio.play('explosion', { volume: 1.2, pitch: 0.7 });

@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'SANCTUAIRE, ÉCLATS PERMANENTS ET TOP 5 D’ARÈNE SÉPARÉS',
+    detail:
+      "Le SANCTUAIRE s'ouvre dans le menu, à côté de l'arène personnalisée : les éclats gagnés en fin de run (selon le mode et le rang, jamais payants) s'achètent en améliorations permanentes — vie maximale (+10 PV par niveau), recharge de parade (-8 % par niveau), vitesse de déplacement (+4 % par niveau), gain d'éclats (+10 % par niveau) et une amélioration de dégâts (+6 % par niveau) pour chacune des six familles d'armes à feu. Chaque amélioration est plafonnée au niveau 5, le total d'éclats gagnés et dépensés est affiché, un bouton de réinitialisation rend tous les éclats dépensés, et les bonus actifs s'affichent dans la pause. La sauvegarde locale est séparée. Le TOP 5 des arènes personnalisées est désormais séparé en deux listes : une sans mutateurs et une avec mutateurs, et le rang local en fin de run suit la même catégorie.",
+  },
+  {
+    state: 'FAIT',
     name: 'ARÈNE PERSONNALISÉE ET FAILLE RELEVÉE',
     detail:
       "Le générateur d'arène personnalisée permet de composer un enchaînement de 1 à 5 boss parmi les 50, dans l'ordre choisi, avec des emplacements de boss aléatoires et des mutateurs de difficulté. Un code court de 14 caractères (XXXX-XXXX-XXXX-XX) encode la graine, la séquence et les mutateurs : il rejoue exactement la même arène, y compris le tirage des boss aléatoires, et chaque code conserve son meilleur score avec un classement local. L'arène se joue en une vie, sans Nouveau Jeu +. Les seuils de score de la FAILLE sont relevés aux paliers II (B 20 000, A 50 000, S 105 000, P 235 000) et III (B 28 000, A 70 000, S 145 000, P 320 000). Le « tir à la tête » du carnet reste compté en éliminations à la tête, et le premier titre ne s'équipe plus automatiquement après un choix ou un retrait du joueur.",

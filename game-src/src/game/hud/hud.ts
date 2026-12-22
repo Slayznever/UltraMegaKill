@@ -139,6 +139,8 @@ export interface EndData {
   arena?: boolean;
   /** Code court, graine / détail et palier du mode joué, affichés en grand pour être partagés. */
   share?: { code: string; seed?: number; tierLabel?: string; kind?: 'rift' | 'arena'; detail?: string };
+  /** Éclats gagnés en fin de run (monnaie du sanctuaire, jamais payante) et total disponible. */
+  shards?: { gained: number; total: number };
 }
 
 export interface PauseCallbacks {
@@ -225,6 +227,8 @@ export class Hud {
   private pauseOpen = false;
   private settings: Settings;
   private pauseCbs: PauseCallbacks | null = null;
+  /** Bonus actifs du sanctuaire, affichés dans la pause. */
+  private sanctuarySummary = 'AUCUN BONUS ACTIF';
   private activeTab = 'main';
   private listeningAction: ActionName | null = null;
   private lastState: Partial<HudState> = {};
@@ -565,6 +569,12 @@ export class Hud {
     this.pauseCbs = cbs;
   }
 
+  /** Résumé des bonus actifs du sanctuaire (affiché dans la pause). */
+  setSanctuarySummary(text: string): void {
+    this.sanctuarySummary = text.trim() || 'AUCUN BONUS ACTIF';
+    if (this.pauseOpen && this.activeTab === 'main') this.renderPause();
+  }
+
   updateStats(stats: { time: number; kills: number; secrets: number; deaths: number; points: number; rank: string }): void {
     this.runStats = stats;
     if (this.pauseOpen && this.activeTab === 'stats') this.renderPause();
@@ -607,6 +617,7 @@ export class Hud {
               `<button class="arm-chip${this.armIndex === i ? ' active' : ''}" data-arm-pick="${i}">${i + 1} · ${n}</button>`,
           ).join('')}
         </div>
+        <p class="menu-note pause-sanctuary"><b>SANCTUAIRE</b> — ${this.sanctuarySummary}</p>
         <p class="menu-note">ÉCHAP ou REPRENDRE pour verrouiller la souris. La pause est automatique si le pointeur est relâché.<br>
         Choisis ton bras ici ou avec 7 / 8 / 9 en jeu (X = bras suivant). Le jeu sauvegarde tes réglages et tes records de niveau (note + temps), jamais une partie en cours. Le bouton de réinitialisation efface les deux.</p>
       `;
@@ -753,7 +764,7 @@ export class Hud {
           this.settings = fresh;
           this.pauseCbs?.onSettings(fresh);
           this.renderPause();
-          this.toast('RÉGLAGES ET RECORDS EFFACÉS');
+          this.toast('RÉGLAGES, RECORDS ET SANCTUAIRE EFFACÉS');
         }
       });
     });
@@ -855,6 +866,9 @@ export class Hud {
     }
     if (data.menu) buttons.push('<button class="btn btn-ghost" data-end-act="menu">MENU DES NIVEAUX</button>');
     if (data.lore) buttons.push('<button class="btn btn-ghost" data-end-act="lore">VOIR LE LORE</button>');
+    const shardsStat = data.shards
+      ? `<div class="end-stat end-stat-shards"><span>ÉCLATS GAGNÉS</span><b>+${data.shards.gained}</b><em>TOTAL : ${data.shards.total}</em></div>`
+      : '';
     this.endEl.innerHTML = `
       <div class="end-inner">
         <p class="end-kicker">${kicker}</p>
@@ -891,14 +905,14 @@ export class Hud {
         <div class="end-grid">
           ${
             data.stats
-              ? data.stats.map((s) => `<div class="end-stat"><span>${s.label}</span><b>${s.value}</b></div>`).join('')
+              ? `${data.stats.map((s) => `<div class="end-stat"><span>${s.label}</span><b>${s.value}</b></div>`).join('')}${shardsStat}`
               : `<div class="end-stat"><span>TEMPS</span><b>${fmtTime(data.time)}</b></div>
           <div class="end-stat"><span>KILLS</span><b>${data.kills}<em> / ${data.killsTotal}</em></b></div>
           <div class="end-stat"><span>STYLE MAX</span><b>${data.maxRank}</b></div>
           ${data.secretsTotal > 0 ? `<div class="end-stat"><span>SECRETS</span><b>${data.secrets}<em>/ ${data.secretsTotal}</em></b></div>` : ''}
           <div class="end-stat"><span>MORTS</span><b>${data.deaths}</b></div>
           <div class="end-stat"><span>POINTS</span><b>${data.points}</b></div>
-          ${data.mut ? `<div class="end-stat end-stat-mut"><span>MULTIPLICATEUR</span><b>×${fmtMul(data.mut.mult)}</b><em>MUTATEURS : ${data.mut.names}</em></div>` : ''}`
+          ${data.mut ? `<div class="end-stat end-stat-mut"><span>MULTIPLICATEUR</span><b>×${fmtMul(data.mut.mult)}</b><em>MUTATEURS : ${data.mut.names}</em></div>` : ''}${shardsStat}`
           }
         </div>
         <div class="menu-actions">${buttons.join('')}</div>

@@ -3,6 +3,7 @@
 import { MUTATORS, TRIALS_KEY, type MutatorId } from './challenges';
 import { HUNT_KEY } from './hunt';
 import { emptyArenaDraft, parseArenaCode, sanitizeArenaMutators, sanitizeArenaSlots, type ArenaDraft } from './arena';
+import { UPGRADES, UPGRADE_CAP, emptySanctuary, type SanctuarySave } from './sanctuary';
 
 export type Quality = 'low' | 'medium' | 'high';
 export type Layout = 'qwerty' | 'qwertz' | 'azerty';
@@ -948,9 +949,11 @@ function compareArena(a: ArenaRecord, b: ArenaRecord): number {
   );
 }
 
-/** Arènes classées : la meilleure d'abord. */
-export function arenaRanked(save: ArenaSave): ArenaRecord[] {
-  return Object.values(save.best).sort(compareArena);
+/** Arènes classées d'une catégorie : sans mutateurs (mut <= 1) ou avec mutateurs (mut > 1). */
+export function arenaRankedBy(save: ArenaSave, mutated: boolean): ArenaRecord[] {
+  return Object.values(save.best)
+    .filter((r) => (r.mut > 1) === mutated)
+    .sort(compareArena);
 }
 
 /** Enregistre un run d'arène : garde le meilleur score du code et compte les runs. */
@@ -970,7 +973,8 @@ export function recordArenaRun(
     lastCode: code,
     draft: save.draft,
   };
-  const ranked = arenaRanked(next);
+  // Classement local séparé : sans mutateurs d'un côté, avec mutateurs de l'autre.
+  const ranked = arenaRankedBy(next, clean.mut > 1);
   const idx = ranked.findIndex((r) => r.code === code);
   return { save: next, improved: better && rec.score > 0, rank: idx >= 0 ? idx + 1 : ranked.length, best: entry, count: ranked.length };
 }
@@ -1029,7 +1033,39 @@ export function saveArena(save: ArenaSave): void {
   }
 }
 
-// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE, l'arène personnalisée et le carnet de chasse.
+// ------------------------------------------------------ SANCTUAIRE
+/** Sauvegarde locale du sanctuaire : éclats gagnés en jouant et améliorations permanentes. */
+export const SANCTUARY_KEY = 'bloodisfuel.sanctuary.v1';
+
+/** Relit la sauvegarde du sanctuaire (défensive : éclats et niveaux bornés). */
+export function loadSanctuary(): SanctuarySave {
+  try {
+    const raw = localStorage.getItem(SANCTUARY_KEY);
+    if (!raw) return emptySanctuary();
+    const parsed = JSON.parse(raw) as Partial<SanctuarySave>;
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const fresh = emptySanctuary();
+    const src = parsed.levels && typeof parsed.levels === 'object' && !Array.isArray(parsed.levels) ? (parsed.levels as Record<string, unknown>) : {};
+    for (const u of UPGRADES) {
+      const v = src[u.id];
+      fresh.levels[u.id] = Math.min(UPGRADE_CAP, typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    }
+    const shards = num(parsed.shards);
+    return { shards, earned: Math.max(num(parsed.earned), shards), levels: fresh.levels };
+  } catch {
+    return emptySanctuary();
+  }
+}
+
+export function saveSanctuary(save: SanctuarySave): void {
+  try {
+    localStorage.setItem(SANCTUARY_KEY, JSON.stringify(save));
+  } catch {
+    // Stockage bloqué : les éclats restent en mémoire.
+  }
+}
+
+// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE, l'arène personnalisée, le sanctuaire et le carnet de chasse.
 // Les mutateurs choisis sont une préférence de difficulté : ils restent mémorisés.
 export function resetProgress(): void {
   try {
@@ -1044,6 +1080,7 @@ export function resetProgress(): void {
     localStorage.removeItem(SECRET_KEY);
     localStorage.removeItem(RIFT_KEY);
     localStorage.removeItem(ARENA_KEY);
+    localStorage.removeItem(SANCTUARY_KEY); // sanctuaire : éclats et améliorations permanentes
     localStorage.removeItem(HUNT_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
