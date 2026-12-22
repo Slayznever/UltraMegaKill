@@ -1,7 +1,8 @@
 // Réglages persistants du joueur (localStorage). Module partagé par le jeu et l'interface.
 
-import { TRIALS_KEY } from './challenges';
+import { MUTATORS, TRIALS_KEY, type MutatorId } from './challenges';
 import { HUNT_KEY } from './hunt';
+import { emptyArenaDraft, parseArenaCode, sanitizeArenaMutators, sanitizeArenaSlots, type ArenaDraft } from './arena';
 
 export type Quality = 'low' | 'medium' | 'high';
 export type Layout = 'qwerty' | 'qwertz' | 'azerty';
@@ -897,7 +898,138 @@ export function saveRift(save: RiftSave): void {
   }
 }
 
-// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE et le carnet de chasse.
+// ------------------------------------------------------ ARÈNE PERSONNALISÉE
+/** Meilleur résultat enregistré sur une arène (clé = code court de l'arène). */
+export const ARENA_KEY = 'bloodisfuel.arena.v1';
+export interface ArenaRecord {
+  code: string;
+  seed: number;
+  score: number;
+  /** Boss vaincus dans l'arène. */
+  bosses: number;
+  /** Nombre total de boss de l'arène (1 à 5). */
+  total: number;
+  /** Tous les boss de l'arène vaincus. */
+  cleared: boolean;
+  time: number;
+  kills: number;
+  date: number;
+  /** Nombre de runs joués sur ce code. */
+  runs: number;
+  /** Multiplicateur des mutateurs de l'arène (1 = aucun). */
+  mut: number;
+}
+
+export interface ArenaSave {
+  /** Meilleur score par code d'arène. */
+  best: Record<string, ArenaRecord>;
+  /** Dernier code joué : proposé pour rejouer ou partager. */
+  lastCode: string;
+  /** Brouillon du générateur : graine, boss dans l'ordre et mutateurs. */
+  draft: ArenaDraft;
+}
+
+export function emptyArena(): ArenaSave {
+  return { best: {}, lastCode: '', draft: emptyArenaDraft() };
+}
+
+/** Meilleur résultat d'un code d'arène (undefined si jamais joué). */
+export function arenaBestFor(save: ArenaSave, code: string): ArenaRecord | undefined {
+  return save.best[code];
+}
+
+// Ordre du classement des arènes : score décroissant, arène scellée d'abord, boss vaincus, puis temps croissant.
+function compareArena(a: ArenaRecord, b: ArenaRecord): number {
+  return (
+    b.score - a.score ||
+    Number(b.cleared) - Number(a.cleared) ||
+    b.bosses - a.bosses ||
+    a.time - b.time
+  );
+}
+
+/** Arènes classées : la meilleure d'abord. */
+export function arenaRanked(save: ArenaSave): ArenaRecord[] {
+  return Object.values(save.best).sort(compareArena);
+}
+
+/** Enregistre un run d'arène : garde le meilleur score du code et compte les runs. */
+export function recordArenaRun(
+  save: ArenaSave,
+  rec: ArenaRecord,
+): { save: ArenaSave; improved: boolean; rank: number; best: ArenaRecord; count: number } {
+  const code = parseArenaCode(rec.code)?.code ?? rec.code;
+  const prev = save.best[code];
+  const clean: ArenaRecord = { ...rec, code };
+  const better = !prev || compareArena(clean, prev) < 0;
+  const entry: ArenaRecord = better
+    ? { ...clean, runs: (prev?.runs ?? 0) + 1 }
+    : { ...prev!, runs: (prev?.runs ?? 0) + 1 };
+  const next: ArenaSave = {
+    best: { ...save.best, [code]: entry },
+    lastCode: code,
+    draft: save.draft,
+  };
+  const ranked = arenaRanked(next);
+  const idx = ranked.findIndex((r) => r.code === code);
+  return { save: next, improved: better && rec.score > 0, rank: idx >= 0 ? idx + 1 : ranked.length, best: entry, count: ranked.length };
+}
+
+export function loadArena(): ArenaSave {
+  try {
+    const raw = localStorage.getItem(ARENA_KEY);
+    if (!raw) return emptyArena();
+    const parsed = JSON.parse(raw) as Partial<ArenaSave>;
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
+    const best: Record<string, ArenaRecord> = {};
+    const src = parsed.best && typeof parsed.best === 'object' && !Array.isArray(parsed.best) ? parsed.best : {};
+    for (const [key, value] of Object.entries(src as Record<string, unknown>)) {
+      if (!value || typeof value !== 'object') continue;
+      const p = parseArenaCode(key);
+      if (!p) continue;
+      const r = value as Partial<ArenaRecord>;
+      const mutRaw = typeof r.mut === 'number' && Number.isFinite(r.mut) && r.mut > 1 ? Math.round(r.mut * 100) / 100 : 1;
+      const total = Math.max(1, Math.min(p.slots.length, num(r.total) || p.slots.length));
+      const rec: ArenaRecord = {
+        code: p.code,
+        seed: num(r.seed),
+        score: num(r.score),
+        bosses: Math.min(total, num(r.bosses)),
+        total,
+        cleared: r.cleared === true,
+        time: time(r.time),
+        kills: num(r.kills),
+        date: num(r.date),
+        runs: Math.max(1, num(r.runs) || 1),
+        mut: mutRaw,
+      };
+      const prev = best[p.code];
+      if (!prev || compareArena(rec, prev) < 0) best[p.code] = rec;
+    }
+    const lastRaw = typeof parsed.lastCode === 'string' ? parseArenaCode(parsed.lastCode)?.code ?? '' : '';
+    const lastCode = lastRaw && best[lastRaw] ? lastRaw : '';
+    // Brouillon : relu s'il est valide, sinon trois boss aléatoires.
+    const d = parsed.draft && typeof parsed.draft === 'object' ? (parsed.draft as Partial<ArenaDraft>) : null;
+    const seedOk = d && typeof d.seed === 'number' && Number.isFinite(d.seed) && d.seed >= 0 ? Math.floor(d.seed) % 2 ** 30 : -1;
+    const slots = d && Array.isArray(d.slots) ? sanitizeArenaSlots(d.slots) : [];
+    const mutators = d && Array.isArray(d.mutators) ? sanitizeArenaMutators(d.mutators) : [];
+    const draft: ArenaDraft = seedOk >= 0 && slots.length > 0 ? { seed: seedOk, slots, mutators } : emptyArenaDraft();
+    return { best, lastCode, draft };
+  } catch {
+    return emptyArena();
+  }
+}
+
+export function saveArena(save: ArenaSave): void {
+  try {
+    localStorage.setItem(ARENA_KEY, JSON.stringify(save));
+  } catch {
+    // Stockage bloqué : le record reste en mémoire.
+  }
+}
+
+// Efface les records de niveau (normaux, Nouveau Jeu + et mutateurs), le déblocage du Nouveau Jeu +, le Boss Rush, les épreuves, la FAILLE, l'arène personnalisée et le carnet de chasse.
 // Les mutateurs choisis sont une préférence de difficulté : ils restent mémorisés.
 export function resetProgress(): void {
   try {
@@ -911,6 +1043,7 @@ export function resetProgress(): void {
     localStorage.removeItem(SURVIVAL_KEY);
     localStorage.removeItem(SECRET_KEY);
     localStorage.removeItem(RIFT_KEY);
+    localStorage.removeItem(ARENA_KEY);
     localStorage.removeItem(HUNT_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.

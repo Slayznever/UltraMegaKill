@@ -40,7 +40,7 @@ export const RIFT_TIERS: RiftTierDef[] = [
     eliteBonus: 1,
     bossHpMul: 1.2,
     bonusMul: 2,
-    thresholds: { b: 18000, a: 45000, s: 90000, p: 200000 },
+    thresholds: { b: 20000, a: 50000, s: 105000, p: 235000 },
   },
   {
     tier: 3,
@@ -50,7 +50,7 @@ export const RIFT_TIERS: RiftTierDef[] = [
     eliteBonus: 2,
     bossHpMul: 1.45,
     bonusMul: 3,
-    thresholds: { b: 25000, a: 60000, s: 120000, p: 260000 },
+    thresholds: { b: 28000, a: 70000, s: 145000, p: 320000 },
   },
 ];
 

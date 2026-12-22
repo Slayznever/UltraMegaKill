@@ -135,8 +135,10 @@ export interface EndData {
   secret?: boolean;
   /** Fin d'un run de FAILLE : écran dédié (turquoise), code court et graine à partager. */
   rift?: boolean;
-  /** Code court, graine et palier de la faille jouée, affichés en grand pour être partagés. */
-  share?: { code: string; seed: number; tierLabel?: string };
+  /** Fin d'un run d'arène personnalisée : écran dédié (rose), code court à partager. */
+  arena?: boolean;
+  /** Code court, graine / détail et palier du mode joué, affichés en grand pour être partagés. */
+  share?: { code: string; seed?: number; tierLabel?: string; kind?: 'rift' | 'arena'; detail?: string };
 }
 
 export interface PauseCallbacks {
@@ -843,6 +845,7 @@ export class Hud {
     this.endEl.classList.toggle('survival', Boolean(data.survival));
     this.endEl.classList.toggle('secret', Boolean(data.secret));
     this.endEl.classList.toggle('rift', Boolean(data.rift));
+    this.endEl.classList.toggle('arena', Boolean(data.arena));
     const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
@@ -860,7 +863,7 @@ export class Hud {
         ${data.unlock ? `<div class="end-unlock"><span>◆</span> ${data.unlock} <span>◆</span></div>` : ''}
         ${
           data.share
-            ? `<div class="rift-share"><span>CODE COURT À PARTAGER</span><b>#${data.share.code}</b><em>GRAINE ${data.share.seed}${data.share.tierLabel ? ` · ${data.share.tierLabel}` : ''} — REJOINS LA MÊME FAILLE DEPUIS LE MENU</em></div>`
+            ? `<div class="rift-share${data.share.kind === 'arena' ? ' arena-share' : ''}"><span>${data.share.kind === 'arena' ? 'CODE D’ARÈNE À PARTAGER' : 'CODE COURT À PARTAGER'}</span><b>#${data.share.code}</b><em>${data.share.detail ?? `GRAINE ${data.share.seed}${data.share.tierLabel ? ` · ${data.share.tierLabel}` : ''} — REJOINS LA MÊME FAILLE DEPUIS LE MENU`}</em></div>`
             : ''
         }
         ${
@@ -874,7 +877,7 @@ export class Hud {
             : ''
         }
         <div class="end-grade">
-          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.secret ? '#d8a8ff' : data.survival ? '#b8ff6a' : data.rift ? '#5ef0c8' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.secret ? '#d8a8ff' : data.survival ? '#b8ff6a' : data.rift ? '#5ef0c8' : data.arena ? '#ff8ac0' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
             ${data.breakdown.map((b) => `${b}<br>`).join('')}
             ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : (data.calcNote ?? 'MOYENNE DES NOTES → RANG FINAL')}
@@ -913,7 +916,7 @@ export class Hud {
     this.frenzyShown = false;
     this.bossSpecialT = 0;
     this.bossBar.classList.remove('special');
-    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial', 'survival', 'secret', 'rift');
+    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial', 'survival', 'secret', 'rift', 'arena');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }

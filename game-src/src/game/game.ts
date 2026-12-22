@@ -70,6 +70,12 @@ import {
   recordRiftRun,
   riftBestFor,
   riftRanked,
+  loadArena,
+  saveArena,
+  emptyArena,
+  recordArenaRun,
+  arenaBestFor,
+  arenaRanked,
   loadRushBest,
   emptyRushBest,
   loadDaily,
@@ -99,6 +105,8 @@ import {
   type ProgressMap,
   type RiftRecord,
   type RiftSave,
+  type ArenaRecord,
+  type ArenaSave,
   type RushBest,
   type RushRun,
   type SurvivalBest,
@@ -122,6 +130,22 @@ import {
   riftTierLabel,
   type RiftPlan,
 } from './rift';
+import {
+  ARENA_BOSSES,
+  ARENA_EXAMPLE_CODE,
+  ARENA_MAX_BOSSES,
+  ARENA_WILDCARD,
+  arenaGrade,
+  arenaGradeNote,
+  arenaRng,
+  parseArenaCode,
+  randomArenaSeed,
+  resolveArena,
+  sanitizeArenaMutators,
+  sanitizeArenaSlots,
+  type ArenaDraft,
+  type ArenaPlan,
+} from './arena';
 import {
   HUNT_OBJECTIVES,
   emptyHunt,
@@ -514,6 +538,21 @@ export class Game {
     boss: false,
     plan: null as RiftPlan | null,
   };
+  /** Arène personnalisée : meilleur score par code, dernier code joué et brouillon (boss, ordre, mutateurs). */
+  private arenaSave: ArenaSave = loadArena();
+  /** État du run d'arène personnalisée en cours (1 à 5 boss dans l'ordre, une vie, sans NG+). */
+  private arenaRun = {
+    active: false,
+    ending: false,
+    shown: false,
+    code: '',
+    seed: 0,
+    plan: null as ArenaPlan | null,
+    index: 0,
+    defeated: 0,
+    between: -1,
+    endTimer: -1,
+  };
   /** Boss secret : victoires et meilleur temps (débloqué par un musée complet à 100 %). */
   private secret: SecretState = loadSecret();
   /** Combat du boss secret en cours (nef du Panthéon, hors progression et hors musée). */
@@ -602,7 +641,8 @@ export class Game {
       if (this.state !== 'end') return;
       // Fin d'un run de FAILLE, de Boss Rush, du défi du jour, de la Survie ou du boss secret : on relance un run neuf ;
       // sinon on rejoue le niveau (ou l'épreuve en cours).
-      if (this.rift.active) this.beginRift(this.rift.code, this.rift.tier);
+      if (this.arenaRun.active) this.beginArena(this.arenaRun.code);
+      else if (this.rift.active) this.beginRift(this.rift.code, this.rift.tier);
       else if (this.surv.active) this.beginSurvival();
       else if (this.secretFight) this.beginSecretBoss();
       else if (this.rush.active) {
@@ -731,7 +771,7 @@ export class Game {
         // Un reset demandé pendant un run de Boss Rush (ou un défi du jour) abandonne le run et
         // revient au menu : sinon le joueur resterait dans l'arène avec un boss orphelin qui
         // écrirait un record.
-        const wasMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active;
+        const wasMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active || this.arenaRun.active;
         // Efface aussi les sauvegardes locales (records, NG+, mutateurs, Rush, défi, épreuves, survie, boss secret, FAILLE, carnet).
         resetProgress();
         this.progress = {};
@@ -739,6 +779,7 @@ export class Game {
         this.mutProgress = {};
         this.riftSave = emptyRift();
         this.riftTier = 1;
+        this.arenaSave = emptyArena();
         this.hunt = emptyHunt();
         this.trials = emptyTrials();
         this.ngPlus = false;
@@ -771,6 +812,12 @@ export class Game {
         this.rift.between = -1;
         this.rift.endTimer = -1;
         this.rift.plan = null;
+        this.arenaRun.active = false;
+        this.arenaRun.ending = false;
+        this.arenaRun.shown = false;
+        this.arenaRun.between = -1;
+        this.arenaRun.endTimer = -1;
+        this.arenaRun.plan = null;
         this.enemies.setRushTier(1);
         this.updateCareer();
         this.renderReady();
@@ -888,6 +935,74 @@ export class Game {
     }).join('');
     const lastRift = this.riftSave.lastCode;
     const lastRiftTier = riftTier(this.riftSave.lastTier);
+    // Arène personnalisée : brouillon (graine, boss dans l'ordre, mutateurs), code court et meilleur score par code.
+    const arenaDraft = this.arenaSave.draft;
+    const arenaSlots = sanitizeArenaSlots(arenaDraft.slots);
+    const arenaMuts = sanitizeArenaMutators(arenaDraft.mutators);
+    const arenaPreview = arenaSlots.length > 0 ? resolveArena(arenaDraft.seed, arenaSlots, arenaMuts) : null;
+    const arenaPreviewCode = arenaPreview?.code ?? '';
+    const arenaDraftBest = arenaPreviewCode ? arenaBestFor(this.arenaSave, arenaPreviewCode) : undefined;
+    const arenaMul = mutatorMultiplier(arenaMuts, true);
+    const arenaMutNames = mutatorShortList(arenaMuts);
+    const arenaLast = this.arenaSave.lastCode;
+    const arenaRows = arenaRanked(this.arenaSave).slice(0, 5);
+    const arenaBossOptions = CHAPTERS.map((chp) => {
+      const opts = ARENA_BOSSES.filter((b) => b.chapter === chp.id && !arenaSlots.includes(b.level));
+      if (opts.length === 0) return '';
+      return `<optgroup label="CHAPITRE ${chp.id + 1} — ${chp.name}">${opts
+        .map((b) => `<option value="${b.level}">${b.code} — ${b.name}</option>`)
+        .join('')}</optgroup>`;
+    }).join('');
+    const arenaSlotsHtml =
+      arenaSlots.length === 0
+        ? '<span class="arena-empty">AUCUN BOSS — AJOUTE-EN UN OU PRENDS UN BOSS ALÉATOIRE.</span>'
+        : arenaSlots
+            .map((v, i) => {
+              const wild = v === ARENA_WILDCARD;
+              const lv = wild ? null : LEVELS[v];
+              const resolvedName = arenaPreview ? bossForLevel(arenaPreview.bosses[i] ?? 0).name : '';
+              const label = wild ? `🎲 ALÉATOIRE → ${resolvedName}` : `${lv?.code ?? ''} ${bossForLevel(v).name}`;
+              return `<div class="arena-slot" data-arena-slot="${i}"><span class="arena-slot-idx">${i + 1}</span><span class="arena-slot-name">${label}</span><span class="arena-slot-btns"><button type="button" class="arena-slot-btn" data-arena-up="${i}" ${i === 0 ? 'disabled' : ''} title="Monter" aria-label="Monter le boss ${i + 1}">↑</button><button type="button" class="arena-slot-btn" data-arena-down="${i}" ${i === arenaSlots.length - 1 ? 'disabled' : ''} title="Descendre" aria-label="Descendre le boss ${i + 1}">↓</button><button type="button" class="arena-slot-btn arena-slot-remove" data-arena-remove="${i}" title="Retirer" aria-label="Retirer le boss ${i + 1}">✕</button></span></div>`;
+            })
+            .join('');
+    const arenaPickHtml = `<div class="arm-pick arena-pick">
+          <span class="arm-pick-label">ARÈNE PERSONNALISÉE — 1 À 5 BOSS</span>
+          <div class="arena-builder">
+            <div class="arena-slots" role="list" aria-label="Boss de l’arène dans l’ordre">${arenaSlotsHtml}</div>
+            <div class="arena-controls">
+              ${
+                arenaSlots.length < ARENA_MAX_BOSSES
+                  ? `<select class="arena-add-select" data-arena-add aria-label="Ajouter un boss à l’arène"><option value="">＋ AJOUTER UN BOSS…</option><option value="random">🎲 BOSS ALÉATOIRE</option>${arenaBossOptions}</select>`
+                  : '<span class="arena-full">5 BOSS MAXIMUM</span>'
+              }
+              <button type="button" class="arm-chip arena-reroll" data-arena-reroll title="Tirer une nouvelle graine : les boss aléatoires changent, les boss fixes restent.">🎲 NOUVELLE GRAINE</button>
+              <div class="arena-muts" role="group" aria-label="Mutateurs de l’arène">
+                ${MUTATORS.map((m) => {
+                  const on = arenaMuts.includes(m.id);
+                  return `<button type="button" class="arm-chip arena-mut-chip${on ? ' active' : ''}" data-arena-mutator="${m.id}" title="${m.desc}" aria-pressed="${on ? 'true' : 'false'}">${m.name} ×${mulTxt(m.rushMult)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="arena-codebar"><span>CODE :</span><b class="arena-code-preview">${arenaPreviewCode ? `#${arenaPreviewCode}` : '—'}</b><span class="arena-best">${arenaPreviewCode ? (arenaDraftBest ? `MEILLEUR SCORE SUR CE CODE : ${arenaDraftBest.score} PTS` : 'CE CODE N’A PAS ENCORE DE SCORE') : 'AUCUN BOSS'}</span></div>
+          <button type="button" class="arm-chip arena-chip" data-arena-launch ${arenaSlots.length === 0 ? 'disabled' : ''}>▶ LANCER L’ARÈNE — ${arenaSlots.length} BOSS${arenaMul > 1 ? ` · MUT ×${mulTxt(arenaMul)}` : ''}</button>
+          <input class="rift-code-input arena-code-input" data-arena-code type="text" maxlength="24" placeholder="CODE D’ARÈNE" aria-label="Code court d’une arène à rejoindre" autocomplete="off" spellcheck="false">
+          <button type="button" class="arm-chip arena-join" data-arena-join>▶ REJOINDRE PAR CODE</button>
+          ${arenaLast ? `<button type="button" class="arm-chip arena-last" data-arena-last>REJOUER #${arenaLast}</button>` : ''}
+          <span class="arm-pick-hint">1 À 5 BOSS PARMI LES 50 · ORDRE LIBRE (↑ ↓) · MUTATEURS APPLIQUÉS (SCORE ×${mulTxt(arenaMul)}${arenaMutNames ? ` · ${arenaMutNames}` : ''}) · UNE VIE · SANS NG+ · PV +10 % PAR BOSS SUIVANT · MÊME CODE = MÊME ARÈNE (MÊME TIRAGE DES BOSS ALÉATOIRES) · MEILLEUR SCORE PAR CODE · CODE À PARTAGER EN FIN DE RUN</span>
+        </div>`;
+    const arenaBoardsHtml =
+      arenaRows.length > 0
+        ? `<div class="rush-board arena-board">
+          <span class="rush-board-title">ARÈNE PERSONNALISÉE — MEILLEURS SCORES PAR CODE · TOP ${arenaRows.length}</span>
+          ${arenaRows
+            .map(
+              (r, i) =>
+                `<div class="rush-board-row"><span class="rb-rank">#${i + 1}</span><span class="rb-score">${r.score} PTS</span><span class="rb-detail">ARÈNE #${r.code} · ${r.bosses}/${r.total} BOSS${r.cleared ? ' · SCELLÉE' : ''} · ${r.mut > 1 ? `MUT ×${mulTxt(r.mut)} · ` : ''}${fmtTime(r.time)}${r.runs > 1 ? ` · ${r.runs} RUNS` : ''}</span></div>`,
+            )
+            .join('')}
+        </div>`
+        : '';
     const mstat = this.museumCounts();
     const secretUnlocked = mstat.complete;
     const forcedArmed = this.mutators.includes('forced');
@@ -1059,6 +1174,8 @@ export class Game {
           <span class="arm-pick-hint">${armedTier.label} SÉLECTIONNÉ : ${riftTierHint(armedTier.tier)} · SEUILS DE SCORE : B ≥ ${armedTier.thresholds.b} · A ≥ ${armedTier.thresholds.a} · S ≥ ${armedTier.thresholds.s} · P ≥ ${armedTier.thresholds.p} PTS · 3 SECTEURS GÉNÉRÉS PAR GRAINE · ENNEMIS DE TOUS LES CHAPITRES · BOSS TIRÉ PAR LA GRAINE · UNE VIE · SANS MUTATEURS NI NG+ · CODE COURT À PARTAGER EN FIN DE RUN · MEILLEUR SCORE PAR GRAINE ET PAR PALIER · PALIER CHOISI AVANT LE RUN${lastRift ? ` · DERNIÈRE FAILLE : #${lastRift} · ${lastRiftTier.label}` : ''}</span>
         </div>
         ${riftBoardsHtml}
+        ${arenaPickHtml}
+        ${arenaBoardsHtml}
         <div class="arm-pick secret-pick">
           <span class="arm-pick-label">BOSS SECRET</span>
           ${
@@ -1141,7 +1258,8 @@ export class Game {
           Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie), et leurs <b style="color:#ffd870">notes S, meilleurs temps de niveau et médailles du Boss Rush</b> sont aussi enregistrés à part, sans compter dans la complétion du musée. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
           La <b style="color:#b8ff6a">SURVIE À VAGUES</b> est un mode sans fin dans l’arène du Prélude : des vagues d’ennemis de plus en plus nombreuses et résistantes, un palier toutes les 3 vagues, des élites, un bonus par vague nettoyée, un score et un meilleur score enregistrés, un classement local et un écran de fin à la mort. Le <b style="color:#d8a8ff">BOSS SECRET — L’ÉCHO DU TRÔNE</b> se débloque seulement quand le musée est complet à 100 % : il s’affronte dans la nef dorée du Panthéon (mutateurs et NG+ sans effet) et a son propre écran de fin, ses victoires et son meilleur temps.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
-          La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+. Trois paliers (<b style="color:#5ef0c8">PALIER I, II, III</b>) se choisissent avant le run : hostiles plus nombreux et plus résistants, boss renforcé, bonus et seuils de score distincts. La graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine et par palier.<br>
+          La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+. Trois paliers (<b style="color:#5ef0c8">PALIER I, II, III</b>) se choisissent avant le run : hostiles plus nombreux et plus résistants, boss renforcé, bonus et seuils de score distincts, relevés aux paliers II et III. La graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine et par palier.<br>
+          L’<b style="color:#ff8ac0">ARÈNE PERSONNALISÉE</b> laisse composer un enchaînement de 1 à 5 boss parmi les 50, dans l’ordre choisi (↑ ↓), avec des emplacements de boss aléatoires et des mutateurs : une seule vie, sans NG+, +10 % de PV par boss suivant. Un code court (ex. ${ARENA_EXAMPLE_CODE}) encode la graine, la séquence et les mutateurs ; il rejoue exactement la même arène, même tirage des boss aléatoires compris, et chaque code garde son <b style="color:#ff8ac0">meilleur score</b> avec un classement local.<br>
           Le <b style="color:#ffe08a">CARNET DE CHASSE</b> suit 30 objectifs en jouant (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves…) : chaque objectif validé annonce sa récompense et débloque un <b style="color:#ffe08a">titre</b> à équiper, visible dans le menu et le musée.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
           <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
@@ -1270,6 +1388,139 @@ export class Game {
         if (e.key === 'Enter') {
           e.preventDefault();
           joinRift();
+        }
+      });
+    });
+    // Arène personnalisée : édition du brouillon (ajout, retrait, ordre, graine, mutateurs), lancement et codes.
+    const saveArenaDraft = (next: ArenaDraft): void => {
+      // Le rendu reconstruit le menu : on retient la commande d'arène qui avait le focus pour la lui rendre.
+      const activeEl = document.activeElement instanceof HTMLElement && this.readyLayer.contains(document.activeElement) ? document.activeElement : null;
+      const ds = activeEl?.dataset;
+      const bySel = (sel: string): HTMLElement | null => this.readyLayer.querySelector<HTMLElement>(sel);
+      let refocus: (() => HTMLElement | null) | null = null;
+      if (ds?.arenaMutator) {
+        const id = ds.arenaMutator;
+        refocus = () => bySel(`[data-arena-mutator="${id}"]`);
+      } else if (ds?.arenaRemove !== undefined) {
+        const i = Number(ds.arenaRemove);
+        refocus = () => bySel(`[data-arena-remove="${i}"]`) ?? bySel(`[data-arena-remove="${i - 1}"]`) ?? bySel('[data-arena-add]') ?? bySel('[data-arena-launch]');
+      } else if (ds?.arenaUp !== undefined) {
+        const j = Math.max(0, Number(ds.arenaUp) - 1);
+        refocus = () => bySel(`[data-arena-up="${j}"]:not(:disabled)`) ?? bySel(`[data-arena-down="${j}"]:not(:disabled)`) ?? bySel('[data-arena-reroll]');
+      } else if (ds?.arenaDown !== undefined) {
+        const j = Number(ds.arenaDown) + 1;
+        refocus = () => bySel(`[data-arena-down="${j}"]:not(:disabled)`) ?? bySel(`[data-arena-up="${j}"]:not(:disabled)`) ?? bySel('[data-arena-reroll]');
+      } else if (ds?.arenaAdd !== undefined) {
+        refocus = () => bySel('[data-arena-add]') ?? bySel('[data-arena-reroll]');
+      } else if (ds?.arenaReroll !== undefined) {
+        refocus = () => bySel('[data-arena-reroll]');
+      }
+      this.arenaSave = {
+        ...this.arenaSave,
+        draft: { seed: next.seed, slots: sanitizeArenaSlots(next.slots), mutators: sanitizeArenaMutators(next.mutators) },
+      };
+      saveArena(this.arenaSave);
+      this.renderReady();
+      refocus?.()?.focus();
+    };
+    const arenaDraftNow = (): ArenaDraft => ({
+      seed: this.arenaSave.draft.seed,
+      slots: sanitizeArenaSlots(this.arenaSave.draft.slots),
+      mutators: sanitizeArenaMutators(this.arenaSave.draft.mutators),
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-remove]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const i = Number(el.dataset.arenaRemove ?? -1);
+        const d = arenaDraftNow();
+        if (i < 0 || i >= d.slots.length) return;
+        d.slots.splice(i, 1);
+        this.audio.play('click', { volume: 0.8, pitch: 0.85 });
+        saveArenaDraft(d);
+      });
+    });
+    const moveArenaSlot = (el: HTMLElement, dir: -1 | 1): void => {
+      const i = Number(el.dataset.arenaUp ?? el.dataset.arenaDown ?? -1);
+      const d = arenaDraftNow();
+      const j = i + dir;
+      if (i < 0 || i >= d.slots.length || j < 0 || j >= d.slots.length) return;
+      const tmp = d.slots[i]!;
+      d.slots[i] = d.slots[j]!;
+      d.slots[j] = tmp;
+      this.audio.play('click', { volume: 0.8, pitch: dir < 0 ? 1.25 : 1.05 });
+      saveArenaDraft(d);
+    };
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-up]').forEach((el) => {
+      el.addEventListener('click', () => moveArenaSlot(el, -1));
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-down]').forEach((el) => {
+      el.addEventListener('click', () => moveArenaSlot(el, 1));
+    });
+    this.readyLayer.querySelectorAll<HTMLSelectElement>('[data-arena-add]').forEach((el) => {
+      el.addEventListener('change', () => {
+        const val = el.value;
+        if (!val) return;
+        const d = arenaDraftNow();
+        if (d.slots.length >= ARENA_MAX_BOSSES) return;
+        if (val === 'random') {
+          d.slots.push(ARENA_WILDCARD);
+        } else {
+          const lv = Number(val);
+          if (!Number.isInteger(lv) || lv < 0 || lv >= LEVEL_COUNT || d.slots.includes(lv)) return;
+          d.slots.push(lv);
+        }
+        this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+        saveArenaDraft(d);
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-reroll]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const d = arenaDraftNow();
+        d.seed = randomArenaSeed();
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        saveArenaDraft(d);
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-mutator]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.arenaMutator as MutatorId;
+        if (!MUTATORS.some((m) => m.id === id)) return;
+        const d = arenaDraftNow();
+        d.mutators = d.mutators.includes(id) ? d.mutators.filter((x) => x !== id) : [...d.mutators, id];
+        this.audio.play('click', { volume: 0.8, pitch: 1.2 });
+        saveArenaDraft(d);
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-launch]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.beginArena();
+      });
+    });
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-last]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+        this.beginArena(this.arenaSave.lastCode);
+      });
+    });
+    const joinArena = (): void => {
+      const input = this.readyLayer.querySelector<HTMLInputElement>('[data-arena-code]');
+      const raw = input?.value ?? '';
+      if (!raw.trim()) {
+        this.hud.toast(`ENTRE UN CODE D’ARÈNE — EXEMPLE : ${ARENA_EXAMPLE_CODE}`, 2.8);
+        input?.focus();
+        return;
+      }
+      this.audio.play('click', { volume: 0.8, pitch: 1.15 });
+      this.beginArena(raw);
+    };
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-arena-join]').forEach((el) => {
+      el.addEventListener('click', joinArena);
+    });
+    this.readyLayer.querySelectorAll<HTMLInputElement>('[data-arena-code]').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          joinArena();
         }
       });
     });
@@ -1795,7 +2046,7 @@ export class Game {
   // Modes dans l'arène (Survie, boss secret) ou salle d'entraînement : les déclencheurs du décor
   // (énigmes, secrets, checkpoints, portail, barils) ne doivent pas s'armer.
   private levelHooksOff(): boolean {
-    return this.training || this.surv.active || this.secretFight || this.rift.active;
+    return this.training || this.surv.active || this.secretFight || this.rift.active || this.arenaRun.active;
   }
 
   // Boss Rush, défi du jour, Survie, boss secret et entraînement : aucun déclencheur de niveau ne s'arme.
@@ -1891,6 +2142,16 @@ export class Game {
     this.rift.between = -1;
     this.rift.endTimer = -1;
     this.rift.plan = null;
+    this.arenaRun.active = false;
+    this.arenaRun.ending = false;
+    this.arenaRun.shown = false;
+    this.arenaRun.code = '';
+    this.arenaRun.seed = 0;
+    this.arenaRun.plan = null;
+    this.arenaRun.index = 0;
+    this.arenaRun.defeated = 0;
+    this.arenaRun.between = -1;
+    this.arenaRun.endTimer = -1;
     this.forcedFamily = 0;
   }
 
@@ -1958,8 +2219,16 @@ export class Game {
   }
 
   // Applique les mutateurs (ou les règles de l'épreuve) au run : ennemis, soins, verrou d'arme, multiplicateur de score.
-  private applyRunModifiers(kind: 'level' | 'rush' | 'daily' | 'trial' | 'survival' | 'secret' | 'rift'): void {
-    const ids: MutatorId[] = kind === 'daily' || kind === 'trial' || kind === 'secret' || kind === 'rift' ? [] : this.mutators;
+  private applyRunModifiers(
+    kind: 'level' | 'rush' | 'daily' | 'trial' | 'survival' | 'secret' | 'rift' | 'arena',
+    override?: { ids?: MutatorId[]; forcedRng?: () => number },
+  ): void {
+    const ids: MutatorId[] =
+      kind === 'arena'
+        ? (override?.ids ?? [])
+        : kind === 'daily' || kind === 'trial' || kind === 'secret' || kind === 'rift'
+          ? []
+          : this.mutators;
     this.runMutators = ids.slice();
     const fast = ids.includes('fast');
     const enraged = ids.includes('enraged');
@@ -1980,11 +2249,11 @@ export class Game {
     if (kind === 'trial' && this.trial === 'melee') {
       lock = ARM_FAMILY;
     } else if (ids.includes('forced')) {
-      this.forcedFamily = rollForcedFamily();
+      this.forcedFamily = rollForcedFamily(override?.forcedRng);
       lock = this.forcedFamily;
     }
     this.weapons.lockFamily(lock);
-    this.mutMult = mutatorMultiplier(ids, kind === 'rush', kind === 'survival');
+    this.mutMult = mutatorMultiplier(ids, kind === 'rush' || kind === 'arena', kind === 'survival');
   }
 
   private handleGlobalKey(e: KeyboardEvent): void {
@@ -2022,7 +2291,7 @@ export class Game {
     if (this.cinematic) this.cineLayer.classList.add('paused');
     // Boss Rush, défi du jour, Survie, boss secret et FAILLE : « RECOMMENCER LE RUN » relance le run en cours
     // (le bouton « RECOMMENCER LE NIVEAU » n'a pas de sens dans ces modes).
-    const runMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active;
+    const runMode = this.rush.active || this.surv.active || this.secretFight || this.rift.active || this.arenaRun.active;
     this.hud.setPauseRestart(!runMode, runMode);
     this.hud.setPaused(true);
     this.audio.setPaused(true);
@@ -2033,7 +2302,7 @@ export class Game {
   // le run en cours depuis le début (même graine pour la FAILLE), sans quitter vers le site.
   private restartRun(): void {
     if (this.state !== 'paused') return;
-    const lateLevel = Boolean(this.rush.active || this.surv.active || this.secretFight || this.rift.active);
+    const lateLevel = Boolean(this.rush.active || this.surv.active || this.secretFight || this.rift.active || this.arenaRun.active);
     if (!lateLevel) {
       this.opts.onRestart();
       return;
@@ -2042,6 +2311,8 @@ export class Game {
       this.returnToReady();
       return;
     }
+    const wasArena = this.arenaRun.active;
+    const arenaCodeNow = this.arenaRun.code;
     const wasRift = this.rift.active;
     const riftCode = this.rift.code;
     const riftTierNow = this.rift.tier;
@@ -2063,8 +2334,15 @@ export class Game {
     this.surv.ending = false;
     this.secretFight = false;
     this.rift.active = false;
+    this.arenaRun.active = false;
+    this.arenaRun.ending = false;
+    this.arenaRun.shown = false;
+    this.arenaRun.between = -1;
+    this.arenaRun.endTimer = -1;
+    this.arenaRun.plan = null;
     this.training = false;
-    if (wasRift) this.beginRift(riftCode, riftTierNow);
+    if (wasArena) this.beginArena(arenaCodeNow);
+    else if (wasRift) this.beginRift(riftCode, riftTierNow);
     else if (wasSurv) this.beginSurvival();
     else if (wasSecret) this.beginSecretBoss();
     else if (wasDaily) this.beginDaily();
@@ -2272,6 +2550,8 @@ export class Game {
   private scoreMul(): number {
     // Défi du jour : multiplicateur propre au modificateur (ex. ×2) ; hors épreuve : ×1,25 en Nouveau Jeu + × mutateurs.
     if (this.rush.active && this.rush.daily) return this.rushMods.score;
+    // Arène personnalisée : hors NG+, multiplicateur des mutateurs de l'arène uniquement.
+    if (this.arenaRun.active) return this.mutMult;
     // FAILLE, épreuve et boss secret : hors NG+ et hors mutateurs (score ×1).
     if (this.rift.active || this.trial || this.secretFight) return 1;
     return (this.ngActive() ? NG_PLUS.score : 1) * this.mutMult;
@@ -2913,6 +3193,11 @@ export class Game {
     // En Boss Rush : pas de cinématique, bonus de score, soin et boss suivant.
     if (this.rush.active) {
       this.onRushBossDead();
+      return;
+    }
+    // En arène personnalisée : boss suivant ou fin du run après le dernier boss.
+    if (this.arenaRun.active) {
+      this.onArenaBossDead();
       return;
     }
     // En FAILLE : le boss de la graine vaincu scelle la faille et clôt le run.
@@ -4046,6 +4331,270 @@ export class Game {
     this.hud.setPaused(false);
   }
 
+  // ------------------------------------------------------ ARÈNE PERSONNALISÉE
+  // 1 à 5 boss parmi les 50, dans l'ordre choisi, avec mutateurs. Code court partageable :
+  // même code = même arène (et même tirage des emplacements aléatoires). Une seule vie, sans NG+.
+  private beginArena(rawCode?: string): void {
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    let draft: ArenaDraft;
+    if (rawCode !== undefined) {
+      const parsed = parseArenaCode(rawCode);
+      if (!parsed) {
+        this.hud.toast(`CODE D’ARÈNE INVALIDE — 14 CARACTÈRES ATTENDUS · EXEMPLE : ${ARENA_EXAMPLE_CODE}`, 3);
+        return;
+      }
+      draft = { seed: parsed.seed, slots: parsed.slots, mutators: parsed.mutators };
+    } else {
+      const src = this.arenaSave.draft;
+      const slots = sanitizeArenaSlots(src.slots);
+      if (slots.length === 0) {
+        this.hud.toast('AJOUTE AU MOINS UN BOSS À TON ARÈNE', 2.6);
+        return;
+      }
+      draft = {
+        seed: Math.abs(Math.floor(src.seed)) % 2 ** 30,
+        slots,
+        mutators: sanitizeArenaMutators(src.mutators),
+      };
+    }
+    const plan = resolveArena(draft.seed, draft.slots, draft.mutators);
+    // Seul le lancement depuis le générateur met à jour le brouillon : rejoindre un code ne l'écrase pas.
+    if (rawCode === undefined) {
+      this.arenaSave = { ...this.arenaSave, draft };
+      saveArena(this.arenaSave);
+    }
+    const mutTxt =
+      plan.mutators.length > 0
+        ? `MUTATEURS ×${mulTxt(mutatorMultiplier(plan.mutators, true))} (${mutatorShortList(plan.mutators)})`
+        : 'SANS MUTATEURS';
+    this.startArenaRun(`◆ ARÈNE #${plan.code} — BOSS 1/${plan.total}`, `ARÈNE #${plan.code} — BOSS 1/${plan.total} : TUE-LE.`);
+    this.rush.active = false;
+    this.rush.daily = false;
+    this.arenaRun = {
+      active: true,
+      ending: false,
+      shown: false,
+      code: plan.code,
+      seed: plan.seed,
+      plan,
+      index: 0,
+      defeated: 0,
+      between: -1,
+      endTimer: -1,
+    };
+    this.enemies.setNgPlus(false);
+    this.enemies.setRushTier(1);
+    this.applyRunModifiers('arena', { ids: plan.mutators, forcedRng: arenaRng(plan.seed) });
+    this.hud.dialogue(
+      `ARÈNE PERSONNALISÉE #${plan.code}`,
+      `${plan.total} BOSS DANS L’ORDRE · ${mutTxt} · UNE VIE · SANS NG+`,
+      3.0,
+    );
+    this.spawnArenaBoss();
+    this.announceForcedWeapon(this.forcedName());
+  }
+
+  // Boss de l'arène à l'index courant : l'un des 50 boss, dans l'ordre choisi (+10 % de PV par boss suivant).
+  private spawnArenaBoss(): void {
+    const run = this.arenaRun;
+    const plan = run.plan;
+    if (!run.active || !plan || run.ending) return;
+    const idx = run.index;
+    const levelIdx = plan.bosses[idx];
+    if (levelIdx === undefined) return;
+    const def = bossForLevel(levelIdx);
+    const arenaInfo = bossArenaForLevel(0);
+    this.rush.bossLevel = levelIdx;
+    this.museumRecord('seen', levelIdx);
+    this.bossDef = def;
+    this.bossStarted = true;
+    this.bossParries = 0;
+    this.bossDefeated = false;
+    this.bossArenaCenter.copy(arenaInfo.center);
+    this.bossGroundY = arenaInfo.groundY;
+    this.enemies.setRushTier(1);
+    this.enemies.clear();
+    const hp = Math.max(1, Math.round(def.hp * (1 + idx * 0.1)));
+    const title = `${def.name} — ${def.subtitle}`;
+    const enemy = this.enemies.spawn('boss', arenaInfo.spawn.clone(), true, {
+      bossKind: def.kind,
+      name: title,
+      hp,
+      radius: def.radius,
+      height: def.height,
+      arena: arenaInfo.arena,
+      arenaGroundY: arenaInfo.groundY,
+    });
+    enemy.spawnPoint.copy(arenaInfo.spawn);
+    this.onEnemySpawned();
+    this.player.addShake(0.45);
+    this.hud.setLevelLabel(`◆ ARÈNE #${run.code} — BOSS ${idx + 1}/${plan.total} · ${def.name}`);
+    this.objective = `ARÈNE #${run.code} — BOSS ${idx + 1}/${plan.total} : ${title} — TUE-LE.`;
+    this.hud.toast(`BOSS ${idx + 1}/${plan.total} — ${def.name}`, 2.6);
+    this.hud.pulseBossBar();
+    this.audio.play('bossRoar', { volume: 1, pitch: 0.82 + Math.min(plan.total, 5) * 0.02 });
+  }
+
+  // Boss de l'arène vaincu : bonus, soin (sauf « pas de soin »), puis boss suivant — ou fin après le dernier.
+  private onArenaBossDead(): void {
+    const run = this.arenaRun;
+    const plan = run.plan;
+    if (!plan || run.ending) return;
+    run.defeated++;
+    this.trackHunt({
+      bossKills: 1,
+      ...(this.bossParries === 0 ? { bossesNoParry: 1 } : {}),
+    });
+    this.museumRecord('defeated', plan.bosses[run.index] ?? 0);
+    this.bossDefeated = true;
+    this.style.add(250);
+    const bonus = 2500 + 1500 * run.index;
+    this.awardPoints(bonus);
+    const heal = this.player.healBlocked ? 0 : 35;
+    if (heal > 0) this.player.heal(heal);
+    this.enemies.clearProjectiles();
+    const boss = this.enemies.list.find((e) => e.boss);
+    const at = boss ? boss.pos.clone() : this.bossArenaCenter.clone().setY(this.bossGroundY + 1);
+    this.fx.explosion(at, 5);
+    this.fx.ring(at.clone().setY(this.bossGroundY + 0.2), 7);
+    this.audio.play('goldFanfare', { volume: 0.9, pitch: 0.85 + Math.min(run.index, 4) * 0.04 });
+    this.player.addShake(0.55);
+    this.hud.toast(
+      `BOSS ${run.defeated}/${plan.total} VAINCU — +${Math.round(bonus * this.scoreMul())} PTS${heal > 0 ? ` · +${heal} PV` : ' · SANS SOIN'}`,
+      2.6,
+    );
+    if (run.defeated >= plan.total) {
+      run.ending = true;
+      run.between = -1;
+      this.objective = 'ARÈNE SCELLÉE — CALCUL DU SCORE…';
+      run.endTimer = 1.4;
+    } else {
+      run.between = 1.9;
+      this.objective = 'BOSS VAINCU — LE SUIVANT ARRIVE…';
+    }
+  }
+
+  // Chaque image en arène personnalisée : joueur retenu dans l'arène, compte à rebours entre boss et fin différée.
+  private updateArenaRun(dt: number): void {
+    const run = this.arenaRun;
+    const plan = run.plan;
+    if (!run.active || !plan) return;
+    const arenaInfo = bossArenaForLevel(0);
+    const c = arenaInfo.center;
+    const dx = this.player.pos.x - c.x;
+    const dz = this.player.pos.z - c.z;
+    const r = arenaInfo.arena.kind === 'circle' ? arenaInfo.arena.r - 1.2 : 18.3;
+    const d = Math.hypot(dx, dz);
+    if (d > r && d > 0.0001) {
+      const k = r / d;
+      this.player.pos.x = c.x + dx * k;
+      this.player.pos.z = c.z + dz * k;
+    }
+    if (run.endTimer > 0) {
+      run.endTimer -= dt;
+      if (run.endTimer <= 0) {
+        run.endTimer = -1;
+        this.showArenaEnd();
+      }
+      return;
+    }
+    if (run.between > 0) {
+      run.between -= dt;
+      if (run.between <= 0) {
+        run.between = -1;
+        run.index++;
+        this.spawnArenaBoss();
+      }
+    }
+  }
+
+  // Fin d'un run d'arène (mort ou dernier boss vaincu) : score, code court à partager, meilleur score par code.
+  private showArenaEnd(): void {
+    const run = this.arenaRun;
+    const plan = run.plan;
+    if (!plan || run.shown) return;
+    run.shown = true;
+    run.ending = true;
+    run.between = -1;
+    run.endTimer = -1;
+    this.enemies.clearProjectiles();
+    this.hud.hideDeath();
+    this.state = 'end';
+    this.input.releaseLock();
+    this.audio.stopMusic();
+    const code = run.code;
+    const score = Math.round(this.points);
+    const total = plan.total;
+    const cleared = run.defeated >= total;
+    const prevBest = arenaBestFor(this.arenaSave, code);
+    const rec: ArenaRecord = {
+      code,
+      seed: run.seed,
+      score,
+      bosses: run.defeated,
+      total,
+      cleared,
+      time: this.elapsed,
+      kills: this.kills,
+      date: Date.now(),
+      runs: 1,
+      mut: this.mutMult,
+    };
+    const res = recordArenaRun(this.arenaSave, rec);
+    this.arenaSave = res.save;
+    saveArena(this.arenaSave);
+    const improved = res.improved;
+    const newScoreRecord = improved && score > (prevBest?.score ?? -1);
+    const best = res.best;
+    this.audio.play(improved ? 'goldFanfare' : 'pickup', { volume: 1 });
+    const gradeLetter = arenaGrade(score);
+    const mutLine =
+      plan.mutators.length > 0
+        ? `MUTATEURS ×${mulTxt(mutatorMultiplier(plan.mutators, true))} (${mutatorShortList(plan.mutators, ' + ', this.forcedName() ?? undefined)})`
+        : 'SANS MUTATEURS';
+    const bossList = plan.bosses.map((l) => bossForLevel(l).name).join(' → ');
+    const data: EndData = {
+      kicker: `ARÈNE #${code} — ${run.defeated}/${total} BOSS VAINCU${run.defeated > 1 ? 'S' : ''} — ${cleared ? 'ARÈNE SCELLÉE' : 'RUN TERMINÉ'}`,
+      title: cleared ? 'ARÈNE SCELLÉE.' : 'L’ARÈNE SE REFERME.',
+      arena: true,
+      share: { code, kind: 'arena', detail: `${total} BOSS · ${mutLine} — REJOUE LA MÊME ARÈNE DEPUIS LE MENU` },
+      time: this.elapsed,
+      kills: this.kills,
+      killsTotal: this.kills,
+      maxRank: RANKS[this.style.maxRankIndex] ?? RANKS[0],
+      secrets: 0,
+      secretsTotal: 0,
+      deaths: this.deaths,
+      points: score,
+      grade: gradeLetter,
+      perfect: false,
+      breakdown: [],
+      calcNote: arenaGradeNote(),
+      stats: [
+        { label: 'SCORE', value: `${score}` },
+        { label: 'BOSS VAINCUS', value: `${run.defeated}/${total}` },
+        { label: 'MUTATEURS', value: plan.mutators.length > 0 ? `×${mulTxt(this.mutMult)}` : 'AUCUN' },
+        { label: 'TEMPS', value: fmtTime(this.elapsed) },
+        { label: 'KILLS', value: `${this.kills}` },
+        { label: 'MEILLEUR SCORE · CODE', value: `${best.score}` },
+        { label: 'RANG LOCAL · ARÈNES', value: `#${res.rank} (${res.count} CODE${res.count > 1 ? 'S' : ''})` },
+        { label: 'ORDRE DES BOSS', value: bossList },
+      ],
+      note: newScoreRecord
+        ? `NOUVEAU RECORD SUR CE CODE : ${score} POINTS · CODE D’ARÈNE À PARTAGER : #${code} — REJOUE LA MÊME ARÈNE DEPUIS LE MENU.`
+        : improved
+          ? `RECORD AMÉLIORÉ SUR CE CODE : ${best.score} POINTS · CODE D’ARÈNE À PARTAGER : #${code} — REJOUE LA MÊME ARÈNE DEPUIS LE MENU.`
+          : `MEILLEUR SCORE SUR CE CODE : ${best.score} POINTS · CODE D’ARÈNE À PARTAGER : #${code} — REJOUE LA MÊME ARÈNE DEPUIS LE MENU.`,
+      next: false,
+      replay: true,
+      replayLabel: 'REJOUER CETTE ARÈNE',
+      menu: true,
+      lore: false,
+    };
+    this.hud.showEnd(data);
+    this.hud.setPaused(false);
+  }
+
   // ------------------------------------------------------------- BOSS SECRET
   // Débloqué seulement par un musée complet à 100 % : l'Écho du Trône s'affronte dans la nef dorée
   // du Panthéon (niveau 40 réutilisé comme arène), hors progression, hors musée, sans mutateurs ni NG+.
@@ -4501,6 +5050,7 @@ export class Game {
     if (this.rush.active) this.updateRush(dt);
     if (this.surv.active) this.updateSurvival(dt);
     if (this.rift.active) this.updateRift(dt);
+    if (this.arenaRun.active) this.updateArenaRun(dt);
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
     this.weapons.hitstop = 0;
@@ -4570,7 +5120,11 @@ export class Game {
 
   private respawn(): void {
     this.deathTimer = 0;
-    // En FAILLE, en Survie et en Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    // En arène personnalisée, en FAILLE, en Survie et en Boss Rush, une seule vie : la mort clôt le run sur l'écran de fin dédié.
+    if (this.arenaRun.active) {
+      this.showArenaEnd();
+      return;
+    }
     if (this.rift.active) {
       this.showRiftEnd();
       return;
@@ -4623,6 +5177,8 @@ export class Game {
     const wasTrial = this.trial;
     const wasSurvival = this.surv.active;
     const wasSecret = this.secretFight;
+    const wasArena = this.arenaRun.active;
+    const arenaCodeDone = this.arenaRun.code;
     const wasRift = this.rift.active;
     const riftCode = this.rift.code;
     const riftTierDone = this.rift.tier;
@@ -4643,6 +5199,12 @@ export class Game {
     this.rift.between = -1;
     this.rift.endTimer = -1;
     this.rift.plan = null;
+    this.arenaRun.active = false;
+    this.arenaRun.ending = false;
+    this.arenaRun.shown = false;
+    this.arenaRun.between = -1;
+    this.arenaRun.endTimer = -1;
+    this.arenaRun.plan = null;
     this.enemies.setRushTier(1);
     // Retour au menu : mutateurs et épreuve en cours retombent (la sélection des mutateurs reste mémorisée).
     this.enemies.setMutators(null);
@@ -4692,6 +5254,8 @@ export class Game {
         ? `ÉPREUVE TERMINÉE — RÉUSSITES ${trialsDoneCount(this.trials)}/${TRIALS.length} · CHOISIS UN DÉFI`
         : wasSecret
         ? `BOSS SECRET TERMINÉ — ${this.secret.won ? 'ÉCHO DU TRÔNE VAINCU' : 'REVIENS QUAND TU SERAS PRÊT'}`
+        : wasArena
+        ? `ARÈNE #${arenaCodeDone} TERMINÉE — MEILLEUR SCORE SUR CE CODE : ${arenaBestFor(this.arenaSave, arenaCodeDone)?.score ?? 0} PTS · CHOISIS UN MODE`
         : wasRift
         ? `FAILLE #${riftCode} TERMINÉE — MEILLEUR SCORE (${riftTierLabel(riftTierDone)}) : ${riftBestFor(this.riftSave, riftCode, riftTierDone)?.score ?? 0} PTS · CHOISIS UN MODE`
         : wasSurvival
@@ -4819,6 +5383,8 @@ export class Game {
           : `◆ FAILLE #${this.rift.code} — ${riftTierLabel(this.rift.tier)} · SECTEUR ${Math.min(RIFT_SECTORS, this.rift.sector + 1)}/${RIFT_SECTORS} · SCORE ${Math.round(this.points)} · SANS MUTATEURS`
         : this.secretFight
         ? `◆ BOSS SECRET — ${this.bossDef.name} · MUTATEURS SANS EFFET`
+        : this.arenaRun.active
+        ? `◆ ARÈNE #${this.arenaRun.code} — BOSS ${Math.min(this.arenaRun.plan?.total ?? 1, this.arenaRun.index + 1)}/${this.arenaRun.plan?.total ?? 1}${this.bossDef.name ? ` · ${this.bossDef.name}` : ''} · SCORE ${Math.round(this.points)}${this.mutMult > 1 ? ` · MUT ×${mulTxt(this.mutMult)}` : ''}`
         : this.rush.active
         ? this.rush.daily
           ? `◆ DÉFI DU JOUR — BOSS ${this.rush.index + 1}/${DAILY_BOSS_COUNT} · PALIER ${this.rush.tier} · SCORE ${Math.round(this.points)}`

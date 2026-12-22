@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'ARÈNE PERSONNALISÉE ET FAILLE RELEVÉE',
+    detail:
+      "Le générateur d'arène personnalisée permet de composer un enchaînement de 1 à 5 boss parmi les 50, dans l'ordre choisi, avec des emplacements de boss aléatoires et des mutateurs de difficulté. Un code court de 14 caractères (XXXX-XXXX-XXXX-XX) encode la graine, la séquence et les mutateurs : il rejoue exactement la même arène, y compris le tirage des boss aléatoires, et chaque code conserve son meilleur score avec un classement local. L'arène se joue en une vie, sans Nouveau Jeu +. Les seuils de score de la FAILLE sont relevés aux paliers II (B 20 000, A 50 000, S 105 000, P 235 000) et III (B 28 000, A 70 000, S 145 000, P 320 000). Le « tir à la tête » du carnet reste compté en éliminations à la tête, et le premier titre ne s'équipe plus automatiquement après un choix ou un retrait du joueur.",
+  },
+  {
+    state: 'FAIT',
     name: 'CARNET DE CHASSE, FAILLE À PALIERS ET RECORDS MUTATEURS',
     detail:
       "Le carnet de chasse ajoute 30 objectifs suivis automatiquement pendant le jeu (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves...). Chaque objectif validé annonce sa récompense et débloque un titre à choisir parmi ceux obtenus ; le titre équipé s'affiche dans le menu, et le carnet complet est visible dans le musée avec sa sauvegarde locale séparée. La FAILLE propose trois paliers de difficulté (PALIER I, II, III) choisis avant le run, avec des seuils de score distincts et un meilleur score par graine et par palier. Un run Nouveau Jeu + avec mutateurs s'enregistre aussi dans la carte mutateurs, en plus du record NG+, et le record mutateur d'un niveau s'affiche en badge sur la carte du niveau.",
