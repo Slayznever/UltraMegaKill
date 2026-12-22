@@ -1401,3 +1401,17 @@
   .gmi-swatch { border: 0.5pt solid #333 !important; }
   .gmi-states > div dt b, .gmi-states > div dd code { color: #111 !important; }
 }
+
+/* ---------- 18. MIROIR v1.15 : démo de la barre du DUEL, légende CHRONOS ---------- */
+@media print {
+  .gmi-duelbar {
+    margin-top: 1.5mm !important; padding: 1.5mm !important; border: 0.6pt solid #999 !important;
+    background: none !important; break-inside: avoid;
+  }
+  .gmi-duelbar__title { color: #111 !important; font-size: 6.5pt !important; }
+  .gmi-duelbar button { display: none !important; }
+  .gmi-duelbar .gmi-demo__hud { margin-top: 1mm !important; border: 0.5pt solid #999 !important; background: none !important; }
+  .gmi-duelbar .gmi-demo__hud-main { color: #111 !important; font-size: 7pt !important; }
+  .gmi-duelbar .gmi-demo__hud-sub { color: #333 !important; font-size: 6.2pt !important; }
+  .gmi-duelbar__hint, .gmi-chrono__legend { color: #333 !important; font-size: 6.2pt !important; }
+}

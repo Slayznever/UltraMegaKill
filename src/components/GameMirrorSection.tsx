@@ -10,7 +10,6 @@ import {
   MIRROR_DEMO_DOORS,
   MIRROR_DOOR_TYPES,
   MIRROR_DUEL,
-  MIRROR_DUEL_SCALE_SECONDS,
   MIRROR_FORMAT,
   MIRROR_GHOST_COLORS,
   MIRROR_HUD,
@@ -32,30 +31,9 @@ import {
   mirrorHudText,
 } from '../data/gameMirror';
 import { fr, nb } from '../lib/format';
+import { DuelBarDemo } from './DuelBarDemo';
 import { MirrorGhostDemo } from './MirrorGhostDemo';
 import { SectionHead } from './ui';
-
-const DuelBarExample = ({ delta }: { delta: number }) => {
-  const ratio = Math.max(-1, Math.min(1, delta / MIRROR_DUEL_SCALE_SECONDS));
-  const half = Math.abs(ratio) * 50;
-  const left = ratio >= 0 ? 50 : 50 - half;
-  const color = MIRROR_STATE_COLORS[delta > 0 ? 'ahead' : delta < 0 ? 'behind' : 'even'];
-  return (
-    <div className="gmi-duel" data-duel-example data-delta={delta}>
-      <div className="gmi-duel__track">
-        <i className="gmi-duel__fill" style={{ left: `${left.toFixed(2)}%`, width: `${half.toFixed(2)}%`, background: color }} />
-        <span className="gmi-duel__mid" />
-      </div>
-      <div className="gmi-duel__legend">
-        <span>{MIRROR_DUEL.barLeft}</span>
-        <span className="gmi-duel__center">
-          {MIRROR_DUEL.barCenter} · ±{MIRROR_DUEL.scaleSeconds} S
-        </span>
-        <span>{MIRROR_DUEL.barRight}</span>
-      </div>
-    </div>
-  );
-};
 
 export function GameMirrorSection() {
   const stats = MIRROR_STATS;
@@ -73,7 +51,7 @@ export function GameMirrorSection() {
             <span className="is-blood">MEILLEUR TEMPS.</span>
           </>
         }
-        intro={`Le mode MIROIR, le DUEL contre le fantôme et les CHRONOS du simulateur, livrés avec la v${MIRROR_VERSION} : chaque niveau hors épreuve enregistre ton meilleur parcours puis le rejoue en fantôme translucide. Voici ce qui est enregistré, à quelle fréquence, les catégories normal / NG+ / mutateurs, la touche H, le DUEL de la pause (rival visible, barre ±3 s, écarts aux portes), le tableau des 3 meilleurs temps par niveau et le rejeu du fantôme d'un record, ce qui se passe quand le stockage est plein, et une démo animée qui compare ta course à celle du fantôme.`}
+        intro={`Le mode MIROIR, le DUEL contre le fantôme et les CHRONOS du simulateur, livrés avec la v${MIRROR_VERSION} : chaque niveau hors épreuve enregistre ton meilleur parcours puis le rejoue en fantôme translucide. Voici ce qui est enregistré, à quelle fréquence, les catégories normal / NG+ / mutateurs, la touche H, le DUEL de la pause (rival visible, barre ±3 s avec sa démo animée, écarts aux portes), le tableau des 3 meilleurs temps par niveau et le rejeu du fantôme d'un record, ce qui se passe quand le stockage est plein, et une démo animée qui compare ta course à celle du fantôme.`}
         tag="FAIT"
       />
 
@@ -240,10 +218,20 @@ export function GameMirrorSection() {
               <p>
                 Sous le bandeau <code>{mirrorHudText(0.8, { duel: true }).text}</code>, la barre du HUD part du centre
                 (rival) : demi-barre à droite quand tu avances, à gauche quand tu retardes, échelle complète à ±
-                {MIRROR_DUEL.scaleSeconds} s. Elle est colorée par <code>MIRROR_STATE_COLORS</code> et reste affichée
-                quand H masque le rival.
+                {MIRROR_DUEL.scaleSeconds} s ; au-delà, la barre reste pleine et le texte continue (plafonné à 999 s).
+                Elle est colorée par <code>MIRROR_STATE_COLORS</code> et reste affichée quand H masque le rival. Démo
+                animée ci-dessous : écart simulé de −3,6 s à +3,6 s, calculé avec les mêmes fonctions que le HUD.
               </p>
-              <DuelBarExample delta={1.2} />
+              <DuelBarDemo />
+            </li>
+            <li>
+              <b>ÉCARTS AUX PORTES</b>
+              <p>
+                Au franchissement de chaque porte, un bandeau affiche l’écart à l’instant où le fantôme l’a franchie,
+                par exemple « {mirrorDoorText(MIRROR_DOOR_TYPES[0].label, 0.8, true).text} ». Les écarts du niveau sont
+                résumés dans la note de fin. Détail des portes et des instants :{' '}
+                <a href="#mirror-doors">ÉCARTS AUX FRANCHISSEMENTS DE PORTE</a>.
+              </p>
             </li>
             <li>
               <b>TOUCHE H EN DUEL</b>
@@ -262,8 +250,9 @@ export function GameMirrorSection() {
             </li>
           </ul>
           <p className="gmi-note">
-            Barre du duel (exemple à +1,2 s) : <code>{mirrorDuelBarLabel(1.2)}</code>. Infobulle d’aide du bouton :{' '}
-            {duelOn} / {MIRROR_DUEL.optionOff}.
+            Barre du duel, libellé d’accessibilité : <code>{mirrorDuelBarLabel(1.2)}</code>. Libellé du bouton de pause
+            selon l’état : « {mirrorDuelOptionLabel(false, 'normal')} » puis « {mirrorDuelOptionLabel(true, 'normal')} ».
+            Infobulle d’aide du bouton : {duelOn} / {MIRROR_DUEL.optionOff}.
           </p>
         </article>
 
@@ -323,6 +312,11 @@ export function GameMirrorSection() {
           Chaque ligne porte un bouton <b>▶ {MIRROR_LABELS.chronoReplay}</b> quand le fantôme du record est disponible,
           sinon la mention « {MIRROR_LABELS.chronoNoGhost} ».
         </p>
+        <p className="gmi-chrono__legend">
+          Lecture d’une ligne : rang (#1 à #3), temps réalisé, note obtenue, puis la mention (mutateurs, Nouveau Jeu +,
+          ancien record) et le fantôme à rejouer — « fantôme GHOST_KEY (#1) » pour le rang #1, « fantôme du record »
+          pour les rangs #2 et #3. Une ligne vide affiche « AUCUN TEMPS ».
+        </p>
         <div className="gmi-chrono__grid">
           {CHRONO_CATEGORIES.map((category) => (
             <div className="gmi-chrono__cat" key={category} data-chrono-demo={category}>
@@ -345,6 +339,7 @@ export function GameMirrorSection() {
                         data-chrono-demo-time={row ? row.time.toFixed(2) : ''}
                         data-chrono-demo-grade={row?.grade ?? ''}
                         data-chrono-demo-ghost={row?.ghost ?? 'none'}
+                        data-chrono-demo-ng={row?.ng ? 'true' : 'false'}
                       >
                         <span className="gmi-chrono__rank">#{index + 1}</span>
                         <b className="gmi-chrono__time">{row ? `${row.time.toFixed(1).replace('.', ',')} S` : '—'}</b>
@@ -353,6 +348,7 @@ export function GameMirrorSection() {
                           {row
                             ? [
                                 row.mutators && row.mutators.length > 0 ? `MUTATEURS : ${row.mutators.join(' + ').toUpperCase()}` : '',
+                                row.ng ? 'NOUVEAU JEU +' : '',
                                 row.ghost === 'best' ? 'fantôme GHOST_KEY (#1)' : row.ghost === 'record' ? 'fantôme du record' : '',
                               ]
                                 .filter(Boolean)

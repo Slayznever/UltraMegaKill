@@ -18,11 +18,22 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.15",
+    title: "Module mirrorData.ts partagé, DUEL contre le fantôme, écarts aux portes et CHRONOS top 3",
+    summary: "Le module de jeu passe en v1.15 : les libellés d'état (AVANCE, RETARD, ÉGAL, HORS TRAJECTOIRE), les couleurs (états, palettes bleu glacé du fantôme et orange du rival, familles d'armes), l'en-tête (6 octets), la taille d'échantillon (20 octets), la cadence, la durée maximale et le préfixe de code du format BFG2 vivent dans le module pur partagé game-src/src/game/mirrorData.ts, importé par mirror.ts, chrono.ts, level.ts, hud.ts, fx/mirrorGhost.ts, game.ts et le guide. L'écran de pause gagne l'option DUEL CONTRE LE FANTÔME (préférence bloodisfuel.mirror.v1 { hidden, duel }) : le fantôme devient un rival visible en palette orange, le HUD affiche une barre d'avance ou de retard à ±3 s et l'écart en secondes, et la touche H masque le rival sans retirer la barre. À chaque franchissement de porte (sas, arène, boss, porte scellée), un bandeau de 4,5 s compare l'instant du joueur à celui du fantôme (ghostDoorCrossTime, marge de 2,5 m) et la note de fin résume les écarts. Le nouvel écran CHRONOS (calque du menu des niveaux, bouton « ◈ CHRONOS — TOP 3 DES TEMPS ») montre les 3 meilleurs temps de chaque niveau pour chaque catégorie (normal, NG+, mutateurs) avec la note, les mentions de mutateurs, de Nouveau Jeu + ou d'ancien record, et un bouton ▶ REJOUER LE FANTÔME qui relance le niveau dans la catégorie du record, avec le fantôme exact du rang choisi (#1 dans bloodisfuel.ghost.v1, #2 et #3 embarqués dans l'entrée), le duel activé et un mode forcé en mémoire seulement. Les chronos tiennent dans une nouvelle clé locale bloodisfuel.chronos.v1 ; si le stockage est plein, stripChronoGhosts() retire les fantômes #2 et #3 pour sauver les temps. Toutes ces règles vivent dans le module pur game-src/src/game/chrono.ts (recordChronoRun, chronoEntryGhost, parseChronoStore, stripChronoGhosts).",
+    date: "2026-12-22",
+    commits: [
+      { hash: "3087ac8", date: "2026-12-22", subject: "Publish the v1.15 wave to GitHub Pages" },
+      { hash: "81ba431", date: "2026-12-22", subject: "Add the v1.15 wave: shared mirrorData.ts, DUEL against the ghost and CHRONOS top-3 records" },
+    ],
+  },
+  {
     tag: "VAGUE 22",
     title: "Section MIROIR, démo de fantôme, 36 gains lus dans styleData.ts et journal v1.14",
     summary: "Le guide fusionne la v1.14.0 et gagne une section MIROIR (18 // MIROIR, après SANCTUAIRE) : ce qui est enregistré dans le fantôme du meilleur temps (temps, position, visée, actions, famille d'arme), la fréquence de 20 échantillons par seconde sur 300 s maximum, les catégories normal / NG+ / mutateurs, la touche H et les boutons du HUD et de la pause, ce qui se passe quand le stockage est plein (fantôme gardé en mémoire pour la session, message « FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN) », codes illisibles ignorés), et une démo animée qui fait courir un joueur en retard, à égalité ou en avance sur un fantôme construit, encodé et relu par les vraies fonctions de mirror.ts (GhostRecorder, encodeGhost, decodeGhost, ghostFrameAt, MirrorTracker, mirrorDeltaInfo). La jauge de style lit désormais ses 36 gains et ses règles directement dans le module pur partagé game-src/src/game/style/styleData.ts, sans recopie, et signale que les 8 popups d'armes de weapons.ts comptent maintenant dans la jauge. La recherche couvre la 19e section MIROIR et les popups de style, l'impression de la nouvelle section est prise en charge, et le journal ajoute la vague 22, la v1.14 et le commit de publication manquant de la vague 21.",
     date: "2026-12-22",
     commits: [
+      { hash: "b91a95c", date: "2026-12-22", subject: "Publish the wave 22 audit fixes and complete journal to GitHub Pages" },
       { hash: "7bd9c18", date: "2026-12-22", subject: "Fix wave 22 audit findings and complete the journal" },
       { hash: "0c3b865", date: "2026-12-22", subject: "Publish the wave 22 content and the v1.14 journal to GitHub Pages" },
       { hash: "f719360", date: "2026-12-22", subject: "Add the MIROIR section, animated ghost demo and v1.14 journal" },

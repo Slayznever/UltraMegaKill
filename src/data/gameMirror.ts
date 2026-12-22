@@ -480,7 +480,7 @@ function buildChronoDemo() {
   // 1-01 (niveau 0) : un record normal et un record NG+.
   feed('normal', 0, 46.8, 'A', true);
   feed('normal', 0, 43.5, 'S', true);
-  feed('ngplus', 0, 41.9, 'S', true);
+  feed('ngplus', 0, 41.9, 'S', true, { ng: true });
   // 1-02 (niveau 1) : NORMAL — 5 runs, un hors top 3.
   feed('normal', 1, 55.2, 'B', true);
   feed('normal', 1, 49.7, 'S', true);
@@ -488,8 +488,8 @@ function buildChronoDemo() {
   const refusedRank = feed('normal', 1, 61.0, 'B', false);
   feed('normal', 1, 51.3, 'S', false);
   // 1-02 : NG+ et MUTATEURS.
-  feed('ngplus', 1, 47.2, 'S', true);
-  feed('ngplus', 1, 44.8, 'P', true);
+  feed('ngplus', 1, 47.2, 'S', true, { ng: true });
+  feed('ngplus', 1, 44.8, 'P', true, { ng: true });
   feed('mut', 1, 53.6, 'A', true, { mutators: ['fast'] });
 
   const levels = [

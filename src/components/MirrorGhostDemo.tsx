@@ -257,7 +257,7 @@ export function MirrorGhostDemo() {
       </div>
 
       <div className={`gmi-demo__hud is-${cls}${duel ? ' is-duel' : ''}`} data-mirror-demo-hud data-cls={cls} aria-live="off">
-        <span className="gmi-demo__hud-main" id="mirror-demo-status">
+        <span className="gmi-demo__hud-main" id="mirror-demo-status" style={{ color: MIRROR_STATE_COLORS[cls] }}>
           {hudText}
         </span>
         {duel ? (
@@ -342,7 +342,7 @@ export function MirrorGhostDemo() {
               x2={scaleX(door.x)}
               y1={LANE.top + 10}
               y2={LANE.top + LANE.height - 10}
-              stroke={doorBanner?.label === door.label ? '#ff9a4a' : '#ffd24a'}
+              stroke={doorBanner?.label === door.label ? MIRROR_RIVAL_COLORS.ring : '#ffd24a'}
               strokeWidth={doorBanner?.label === door.label ? 2.2 : 1.2}
               strokeDasharray="5 3"
               opacity="0.8"

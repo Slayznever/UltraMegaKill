@@ -110,6 +110,8 @@ export interface SearchItem {
   titleNorm: string;
   /** Title without a leading article (“LE SIMULATEUR” → “simulateur”), used for ranking. */
   titleCore: string;
+  /** Raccourci vers une sous-section précise (DUEL, CHRONOS) : absent de la liste à vide. */
+  place?: boolean;
 }
 
 export const SEARCH_KIND_ORDER: SearchKind[] = ['section', 'perso', 'boss', 'dossier', 'terme'];
@@ -258,6 +260,32 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
   },
 ];
 
+/**
+ * Raccourcis de recherche vers les sous-sections DUEL et CHRONOS de la section 18.
+ * Ils pointent directement sur leur panneau (#mirror-duel, #mirror-chronos) et restent
+ * hors de la liste à vide, qui montre toujours les 19 sections.
+ */
+const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
+  {
+    id: 'mirror-duel',
+    meta: 'SECTION 18 · DUEL',
+    title: 'DUEL CONTRE LE FANTÔME',
+    rank: 'DUEL RIVAL',
+    sub: "Le fantôme devient un rival orange : barre d'avance ou de retard ±3 s avec sa démo animée, écarts affichés aux portes du niveau, touche H et préférence gardée dans bloodisfuel.mirror.v1.",
+    extra:
+      'duel duel contre le fantome rival rival visible rival orange barre d avance barre de retard barre du duel barre ±3 s bareme 3 secondes demo animee demonstration porte portes ecarts aux portes ecarts aux franchissements de porte franchissement porte du sas porte de l arene porte du boss porte scellee touche h masquer le rival rival masque pause bouton duel option duel bloodisfuel.mirror.v1',
+  },
+  {
+    id: 'mirror-chronos',
+    meta: 'SECTION 18 · CHRONOS',
+    title: 'CHRONOS — TOP 3 DES TEMPS',
+    rank: 'CHRONOS TOP 3',
+    sub: "Le tableau des 3 meilleurs temps par niveau et par catégorie (normal, NG+, mutateurs) : lecture des lignes, note obtenue, rejeu du fantôme d'un record et règles du top 3.",
+    extra:
+      'chronos chrono ecran chronos tableau des records records personnels par niveau top 3 top3 3 meilleurs temps meilleurs temps rang obtenu note rejouer le fantome rejouer le fantome d un record rejeu depuis les chronos fantome indisponible bloodisfuel.chronos.v1 ancien record nouveau jeu +',
+  },
+];
+
 /** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */
 export function normalizeSearch(value: string): string {
   return value
@@ -271,8 +299,9 @@ export function normalizeSearch(value: string): string {
     .trim();
 }
 
-function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, extra: string): SearchItem {
-  const titleNorm = normalizeSearch(item.title);
+/** `rankTitle` : titre utilisé pour le classement seulement (un raccourci DUEL/CHRONOS se classe sur son nom, pas sur le mot « fantôme »). */
+function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, extra: string, rankTitle?: string): SearchItem {
+  const titleNorm = normalizeSearch(rankTitle ?? item.title);
   return {
     ...item,
     hay: normalizeSearch(`${item.title} ${item.sub} ${item.meta} ${extra}`),
@@ -281,7 +310,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 19 sections, character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 19 sections (plus les raccourcis DUEL et CHRONOS), character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(
@@ -294,6 +323,21 @@ export const searchIndex: SearchItem[] = [
         sub: section.sub,
       },
       `${section.id} ${section.extra ?? ''}`
+    )
+  ),
+  ...SECTION_PLACES.map((place) =>
+    makeItem(
+      {
+        key: `lieu-${place.id}`,
+        kind: 'section',
+        to: `#${place.id}`,
+        meta: place.meta,
+        title: place.title,
+        sub: place.sub,
+        place: true,
+      },
+      `${place.id} ${place.extra}`,
+      place.rank
     )
   ),
   ...characters.map((character) =>
@@ -374,7 +418,7 @@ export function searchSite(rawQuery: string, filter: SearchFilter = 'all', limit
   const scoped = filter === 'all' ? searchIndex : searchIndex.filter((item) => item.kind === filter);
   const query = normalizeSearch(rawQuery);
   if (!query) {
-    const base = filter === 'all' ? scoped.filter((item) => item.kind === 'section') : scoped;
+    const base = filter === 'all' ? scoped.filter((item) => item.kind === 'section' && !item.place) : scoped.filter((item) => !item.place);
     return { items: base.slice(0, limit), total: base.length };
   }
   const tokens = query.split(' ').filter(Boolean);
@@ -397,6 +441,7 @@ export function searchSite(rawQuery: string, filter: SearchFilter = 'all', limit
     (a, b) =>
       b.score - a.score ||
       SEARCH_KIND_ORDER.indexOf(a.item.kind) - SEARCH_KIND_ORDER.indexOf(b.item.kind) ||
+      Number(Boolean(a.item.place)) - Number(Boolean(b.item.place)) ||
       a.item.title.localeCompare(b.item.title, 'fr')
   );
   const picked = scored.slice(0, limit).map((entry) => entry.item);

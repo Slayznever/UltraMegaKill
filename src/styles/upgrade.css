@@ -8576,3 +8576,36 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
 @media (max-width: 560px) {
   .gmi-chrono__cat { padding: 8px; }
 }
+
+/* MIROIR v1.15 — démo animée de la barre du DUEL, légende CHRONOS et ancres des sous-sections */
+.gmi-panel[id],
+.gmi-demo[id],
+.gmi-duelbar[id] { scroll-margin-top: calc(var(--top, 66px) + 14px); }
+.gmi-duelbar {
+  margin-top: 9px; padding: 9px 10px; border: 1px solid var(--line); border-top: 2px solid #ff9a4a;
+  background: rgba(0, 0, 0, 0.22);
+}
+.gmi-duelbar__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.gmi-duelbar__title { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.09em; color: #ffb070; }
+.gmi-duelbar button {
+  min-height: 30px; padding: 5px 10px; border: 1px solid #ff9a4a; background: rgba(255, 122, 82, 0.16);
+  color: #ffd2b8; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.07em; cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.gmi-duelbar button:hover, .gmi-duelbar button:focus-visible { border-color: #ffd2b8; color: #fff0dc; }
+.gmi-duelbar .gmi-demo__hud { margin-top: 8px; }
+.gmi-duelbar .gmi-duel__legend { font-size: 8px; }
+.gmi-duelbar__hint { margin: 8px 0 0; font-family: var(--font-mono); font-size: 8.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+.gmi-chrono__legend { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .gmi-duelbar { padding: 9px 8px; }
+  .gmi-duelbar button { min-height: 38px; }
+}
+
+/* CHRONOS lisible sur mobile : lignes et mentions légèrement agrandies */
+@media (max-width: 560px) {
+  .gmi-chrono__row { grid-template-columns: 26px minmax(54px, 66px) 22px minmax(0, 1fr); font-size: 9px; }
+  .gmi-chrono__time { font-size: 10.5px; }
+  .gmi-chrono__meta { font-size: 8.5px; }
+  .gmi-chrono__grade { width: 20px; height: 20px; font-size: 10px; }
+}
