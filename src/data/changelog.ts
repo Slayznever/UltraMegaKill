@@ -18,6 +18,26 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.20",
+    title: "Machine-Monde partout : NG+, Boss Rush, arène, défi du jour, chronos, carnet à 35 objectifs, machinerie, vapeur et lampes à arc",
+    summary: "Le module de jeu passe en v1.20.0 et fait entrer le chapitre 6 LA MACHINE-MONDE partout où les anciens chapitres étaient pris en compte : ROSTER_CHAPTER_NAMES couvre les six chapitres (LA MACHINE-MONDE en plus), avec notes S/A/B/C et chronos du chapitre 6 (top 3 par catégorie, normal / NG+ / mutateurs), Nouveau Jeu + du chapitre 6 (records NG+ séparés, titres et toast des 60 niveaux NG+), Boss Rush (60 boss en boucle, L’Horloger et le Cœur de la Machine-Monde compris), défi du jour (5 boss tirés parmi 60), arène personnalisée (code en base 61, 60 boss sélectionnables, L’Horloger et le Cœur de la Machine-Monde testés), médailles Rush et défi, musée à 60 boss et 52 crânes, et carnet de chasse à 35 objectifs et 35 titres avec cinq objectifs du chapitre 6 : MÉCANICIEN, MAÎTRE DES ROUAGES, ROUAGE DOUBLE (Machine-Monde en NG+) et BRISE-TEMPS (L’Horloger) et SILENCE DE CUIVRE (le Cœur de la Machine-Monde). Côté 3D, la Machine-Monde gagne deux décors réutilisables — la buse de vapeur à jet périodique et la lampe à arc locale qui pulse — et une nouvelle disposition de salle, la MACHINERIE CENTRALE (bâti central à grand rouage, quatre socles à rouages, deux buses de vapeur et une lampe à arc), dans la halle 6-01 et les salles du chapitre 6 ; le mode BAS masque le décor lourd et garde les lumières. Le guide et le journal suivent (carnet à 35 objectifs, machinerie, vapeur, lampes à arc, recherche et journal).",
+    date: "2026-12-22",
+    commits: [
+      { hash: "10ac5cb", date: "2026-12-22", subject: "Publish the v1.20 wave to GitHub Pages" },
+      { hash: "763a0e8", date: "2026-12-22", subject: "Complete the v1.20 Machine-Monde wave" },
+    ],
+  },
+  {
+    tag: "VAGUE 29",
+    title: "Guide : carnet de chasse à 35 objectifs et 35 titres (chapitre 6), machinerie centrale, vapeur et lampes à arc",
+    summary: "Le guide documente la v1.20.0 : le carnet de chasse passe à 35 objectifs et 35 titres, avec un groupe MACHINE-MONDE pour les cinq nouveaux objectifs du chapitre 6 (MÉCANICIEN, MAÎTRE DES ROUAGES, ROUAGE DOUBLE, BRISE-TEMPS, SILENCE DE CUIVRE) et leurs compteurs lus dans la sauvegarde locale ; les compteurs du carnets sont mis à jour dans la recherche, le simulateur et la carte du carnet. Le simulateur ajoute la v1.20 à ses mises à jour et signale la cinquième disposition de salle, la MACHINERIE CENTRALE, réservée au chapitre 6 à côté de salle ouverte, piliers, couloir central et galeries surélevées. Le journal ajoute la vague 29 et l’entrée JEU V1.20.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "10ac5cb", date: "2026-12-22", subject: "Publish the v1.20 wave to GitHub Pages" },
+      { hash: "763a0e8", date: "2026-12-22", subject: "Complete the v1.20 Machine-Monde wave" },
+    ],
+  },
+  {
     tag: "VAGUE 28",
     title: "Guide : chapitre 6 LA MACHINE-MONDE, 60 niveaux, 60 boss, 52 crânes, ambiance CŒUR DE CUIVRE et journal",
     summary: "Le guide documente la v1.19.0 : le tableau des niveaux passe à 60 entrées (6-01 à 6-10, de LA MACHINE-MONDE au CŒUR DE LA MACHINE), les fiches de boss passent à 60 (nouveaux archétypes L’HORLOGER et LE CŒUR DE LA MACHINE-MONDE, marqués v1.19, motifs AIGUILLES DU TEMPS et SURCHARGE, phases 2, PV de la courbe ×1,8 à ×2,25), les crânes d’or à 52 (cinq dans la Machine-Monde, dont l’engrenage doré, un niveau sur deux à partir de 6-02), le panneau RENDU 3D affiche les six ambiances (dont CŒUR DE CUIVRE : lumière cuivre et turquoise, brouillard, dôme étoilé, étalonnage), la section COOP indique 60 niveaux, et le simulateur raconte le chapitre 6 et ses deux nouveaux boss. Les compteurs globaux (60 niveaux, 60 boss, 52 crânes, 6 chapitres, 6 ambiances, 17 espèces, 14 motifs, 4 dispositions), le musée, les notes, les arènes, le bestiaire et la recherche (machine-monde, engrenage, aiguilles du temps, surcharge, cœur de cuivre, 6-01 à 6-10) lisent tous game-src. Le journal ajoute la vague 28 et l’entrée JEU V1.19.",
@@ -427,4 +447,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 44, from: "2026-12-14", to: "2026-12-22" };
+export const changelogOlder = { count: 46, from: "2026-12-14", to: "2026-12-22" };
