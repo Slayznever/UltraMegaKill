@@ -33,7 +33,9 @@ const WAVES = [
       "Le calculateur de rang saisit désormais le détail des gains de la run : chaque gain est arrondi séparément comme dans awardPoints() (roundScoreGain(base, multiplicateur)), puis additionné ; huit préréglages du jeu, ajout et retrait de gains, comparaison avec l'arrondi unique du total, mode « score final » conservé, et en FAILLE choix du palier I à III avec son bonus ×1/×2/×3 et ses seuils de rang propres. Le panneau de détail de la note d'un niveau simule temps, kills, morts, style et crâne (hors note) avec les vrais seuils et poids lus dans game-src, curseurs et rappel des seuils. La carte de progression du musée lit les sauvegardes réelles du navigateur (50 niveaux, 47 secrets, 8 médailles, boss et chapitres) avec la même formule que museumCounts(), et les feuilles de style des nouveaux blocs et de l'impression ont été allégées à rendu identique, vérifié sur les 14 sections à l'écran, en mode lecture et à l'impression.",
     subjects: [
       'Add the exact score calculator, level grade panel and museum progress card',
+      'Fix the daily score hint, FAILLE rank helpers and grade threshold sources',
       'Publish the exact score calculator, grade panel, museum card and v1.11 journal entry to GitHub Pages',
+      'Publish the audit fixes and the complete wave 19 journal to GitHub Pages',
     ],
   },
   {
