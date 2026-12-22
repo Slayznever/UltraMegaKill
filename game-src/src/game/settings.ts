@@ -247,14 +247,35 @@ export interface RushBest {
   time: number;
   /** Ids des médailles du Boss Rush déjà gagnées (les médailles du défi du jour sont dans DailyState). */
   medals: string[];
-  /** Classement local : les meilleurs runs, du meilleur au moins bon. */
+  /** Classement local : les meilleurs runs sans mutateurs, du meilleur au moins bon. */
   runs: RushRun[];
-  /** Classement local par palier : pour chaque palier atteint (clé = numéro), ses 3 meilleurs runs. */
+  /** Classement local par palier : pour chaque palier atteint (clé = numéro), ses 3 meilleurs runs sans mutateurs. */
   tierBest: Record<string, RushRun[]>;
+  /** Records des runs joués avec mutateurs de difficulté (classement et records séparés des runs normaux). */
+  mutScore: number;
+  mutBosses: number;
+  mutTier: number;
+  mutTime: number;
+  mutRuns: RushRun[];
+  mutTierBest: Record<string, RushRun[]>;
 }
 
-function emptyRush(): RushBest {
-  return { score: 0, bosses: 0, tier: 0, time: 0, medals: [], runs: [], tierBest: {} };
+export function emptyRushBest(): RushBest {
+  return {
+    score: 0,
+    bosses: 0,
+    tier: 0,
+    time: 0,
+    medals: [],
+    runs: [],
+    tierBest: {},
+    mutScore: 0,
+    mutBosses: 0,
+    mutTier: 0,
+    mutTime: 0,
+    mutRuns: [],
+    mutTierBest: {},
+  };
 }
 
 function tierKey(tier: number): string {
@@ -352,10 +373,12 @@ export function saveNgProgress(progress: ProgressMap): void {
 }
 
 // Meilleur score du Boss Rush : une sauvegarde absente, ancienne (sans médailles ni classement) ou corrompue reste lisible.
+// Les runs avec mutateurs sont rangés à part (records, top 5 et classement par palier séparés des runs normaux) ;
+// une ancienne sauvegarde qui les mêlait encore dans `runs` est répartie au chargement.
 export function loadRushBest(): RushBest {
   try {
     const raw = localStorage.getItem(RUSH_KEY);
-    if (!raw) return emptyRush();
+    if (!raw) return emptyRushBest();
     const p = JSON.parse(raw) as Partial<RushBest>;
     const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
     const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
@@ -363,30 +386,113 @@ export function loadRushBest(): RushBest {
       ? Array.from(new Set(p.medals.filter((m): m is string => typeof m === 'string' && RUSH_MEDALS.some((d) => d.id === m))))
       : [];
     const mutOf = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v > 1 ? Math.round(v * 100) / 100 : undefined);
-    const runs: RushRun[] = [];
+    const parseRun = (r: Partial<RushRun> | undefined | null, tierOverride?: number): RushRun | null => {
+      if (!r || typeof r !== 'object') return null;
+      return {
+        score: num(r.score),
+        bosses: num(r.bosses),
+        tier: tierOverride ?? num(r.tier),
+        time: time(r.time),
+        ng: r.ng === true,
+        date: num(r.date),
+        mut: mutOf(r.mut),
+      };
+    };
+    const normalRuns: RushRun[] = [];
+    const mutRuns: RushRun[] = [];
+    const isMut = (r: RushRun): boolean => r.mut !== undefined && r.mut > 1;
     if (Array.isArray(p.runs)) {
       for (const r of p.runs as Partial<RushRun>[]) {
-        if (!r || typeof r !== 'object') continue;
-        runs.push({ score: num(r.score), bosses: num(r.bosses), tier: num(r.tier), time: time(r.time), ng: r.ng === true, date: num(r.date), mut: mutOf(r.mut) });
+        const run = parseRun(r);
+        if (run) (isMut(run) ? mutRuns : normalRuns).push(run);
       }
     }
-    runs.sort(compareRuns);
-    // Classement par palier : relu tel quel s'il existe, sinon reconstruit depuis les runs déjà gardés.
+    // Classement mutateurs séparé (sauvegardes v1.9 et suivantes) ; les runs sans multiplicateur marqué y restent acceptés.
+    if (Array.isArray(p.mutRuns)) {
+      for (const r of p.mutRuns as Partial<RushRun>[]) {
+        const run = parseRun(r);
+        if (run) mutRuns.push(run);
+      }
+    }
+    // Classements par palier : relus tels quels s'ils existent, sinon reconstruits depuis les runs déjà gardés.
     let tierBest: Record<string, RushRun[]> = {};
-    if (p.tierBest && typeof p.tierBest === 'object' && !Array.isArray(p.tierBest)) {
-      for (const [k, list] of Object.entries(p.tierBest as Record<string, unknown>)) {
+    let mutTierBest: Record<string, RushRun[]> = {};
+    const storedTier = p.tierBest && typeof p.tierBest === 'object' && !Array.isArray(p.tierBest) ? (p.tierBest as Record<string, unknown>) : null;
+    if (storedTier) {
+      for (const [k, list] of Object.entries(storedTier)) {
         if (!/^\d+$/.test(k) || !Array.isArray(list)) continue;
         for (const r of list as Partial<RushRun>[]) {
-          if (!r || typeof r !== 'object') continue;
-          tierBest = pushTierRun(tierBest, { score: num(r.score), bosses: num(r.bosses), tier: Number(k), time: time(r.time), ng: r.ng === true, date: num(r.date), mut: mutOf(r.mut) });
+          const run = parseRun(r, Number(k));
+          if (!run) continue;
+          if (isMut(run)) mutTierBest = pushTierRun(mutTierBest, run);
+          else tierBest = pushTierRun(tierBest, run);
         }
       }
     } else {
-      for (const r of runs) tierBest = pushTierRun(tierBest, r);
+      for (const r of normalRuns) tierBest = pushTierRun(tierBest, r);
+      for (const r of mutRuns) mutTierBest = pushTierRun(mutTierBest, r);
     }
-    return { score: num(p.score), bosses: num(p.bosses), tier: num(p.tier), time: time(p.time), medals, runs: runs.slice(0, RUSH_RUNS_MAX), tierBest };
+    if (p.mutTierBest && typeof p.mutTierBest === 'object' && !Array.isArray(p.mutTierBest)) {
+      for (const [k, list] of Object.entries(p.mutTierBest as Record<string, unknown>)) {
+        if (!/^\d+$/.test(k) || !Array.isArray(list)) continue;
+        for (const r of list as Partial<RushRun>[]) {
+          const run = parseRun(r, Number(k));
+          if (run) mutTierBest = pushTierRun(mutTierBest, run);
+        }
+      }
+    }
+    normalRuns.sort(compareRuns);
+    mutRuns.sort(compareRuns);
+    let score = num(p.score);
+    let bosses = num(p.bosses);
+    let tier = num(p.tier);
+    let bestTime = time(p.time);
+    let mutScore = num(p.mutScore);
+    let mutBosses = num(p.mutBosses);
+    let mutTier = num(p.mutTier);
+    let mutTime = time(p.mutTime);
+    const topMut = mutRuns[0];
+    if (topMut && (topMut.score > mutScore || (topMut.score === mutScore && topMut.bosses > mutBosses))) {
+      mutScore = topMut.score;
+      mutBosses = topMut.bosses;
+      mutTier = topMut.tier;
+      mutTime = topMut.time;
+    }
+    if (mutRuns.length > 0) {
+      // Le record normal ne peut pas dépasser le meilleur run normal : au-delà, il vient d'un run mutateur
+      // (ancienne sauvegarde qui mêlait les deux) → on le crédite au classement mutateurs.
+      const topNormal = normalRuns[0];
+      const normalCeiling = topNormal ? topNormal.score : 0;
+      if (score > normalCeiling) {
+        if (score >= mutScore) {
+          mutScore = score;
+          mutBosses = bosses;
+          mutTier = tier;
+          mutTime = bestTime;
+        }
+        score = normalCeiling;
+        bosses = topNormal ? topNormal.bosses : 0;
+        tier = topNormal ? topNormal.tier : 0;
+        bestTime = topNormal ? topNormal.time : 0;
+      }
+    }
+    return {
+      score,
+      bosses,
+      tier,
+      time: bestTime,
+      medals,
+      runs: normalRuns.slice(0, RUSH_RUNS_MAX),
+      tierBest,
+      mutScore,
+      mutBosses,
+      mutTier,
+      mutTime,
+      mutRuns: mutRuns.slice(0, RUSH_RUNS_MAX),
+      mutTierBest,
+    };
   } catch {
-    return emptyRush();
+    return emptyRushBest();
   }
 }
 
@@ -395,6 +501,150 @@ export function saveRushBest(best: RushBest): void {
     localStorage.setItem(RUSH_KEY, JSON.stringify(best));
   } catch {
     // Stockage bloqué : le record reste en mémoire.
+  }
+}
+
+// ------------------------------------------------------ Survie à vagues
+/** Survie à vagues : records et classements locaux (runs normaux et runs avec mutateurs séparés). */
+export const SURVIVAL_KEY = 'bloodisfuel.survival.v1';
+
+/** Entrée du classement local de la Survie. */
+export interface SurvivalRun {
+  score: number;
+  /** Vagues terminées. */
+  wave: number;
+  /** Palier atteint (1 + vagues terminées / 3). */
+  tier: number;
+  kills: number;
+  time: number;
+  ng: boolean;
+  date: number;
+  /** Multiplicateur des mutateurs de difficulté du run (absent ou 1 = aucun). */
+  mut?: number;
+}
+
+/** Nombre de runs gardés dans chaque classement local de la Survie. */
+export const SURVIVAL_RUNS_MAX = 5;
+
+export interface SurvivalBest {
+  /** Records des runs sans mutateurs. */
+  score: number;
+  wave: number;
+  tier: number;
+  time: number;
+  /** Records des runs avec mutateurs (classement séparé). */
+  mutScore: number;
+  mutWave: number;
+  mutTier: number;
+  mutTime: number;
+  runs: SurvivalRun[];
+  mutRuns: SurvivalRun[];
+}
+
+export function emptySurvival(): SurvivalBest {
+  return { score: 0, wave: 0, tier: 0, time: 0, mutScore: 0, mutWave: 0, mutTier: 0, mutTime: 0, runs: [], mutRuns: [] };
+}
+
+// Ordre du classement de la Survie : score décroissant, puis vagues terminées, puis temps croissant.
+function compareSurvivalRuns(a: SurvivalRun, b: SurvivalRun): number {
+  return b.score - a.score || b.wave - a.wave || a.time - b.time;
+}
+
+// Ajoute un run au classement local de la Survie (5 runs maximum).
+export function pushSurvivalRun(runs: SurvivalRun[], run: SurvivalRun): SurvivalRun[] {
+  return [...runs, run].sort(compareSurvivalRuns).slice(0, SURVIVAL_RUNS_MAX);
+}
+
+// Rang local (1 = premier) qu'occuperait un run dans le classement de la Survie, sans le modifier.
+export function survivalRunRank(runs: SurvivalRun[], run: SurvivalRun): number {
+  return [...runs, run].sort(compareSurvivalRuns).indexOf(run) + 1;
+}
+
+export function loadSurvival(): SurvivalBest {
+  try {
+    const raw = localStorage.getItem(SURVIVAL_KEY);
+    if (!raw) return emptySurvival();
+    const p = JSON.parse(raw) as Partial<SurvivalBest>;
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const time = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
+    const mutOf = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v > 1 ? Math.round(v * 100) / 100 : undefined);
+    const readRuns = (src: unknown, forceMut: boolean): SurvivalRun[] => {
+      const out: SurvivalRun[] = [];
+      if (!Array.isArray(src)) return out;
+      for (const r of src as Partial<SurvivalRun>[]) {
+        if (!r || typeof r !== 'object') continue;
+        out.push({
+          score: num(r.score),
+          wave: num(r.wave),
+          tier: num(r.tier),
+          kills: num(r.kills),
+          time: time(r.time),
+          ng: r.ng === true,
+          date: num(r.date),
+          mut: forceMut ? mutOf(r.mut) : undefined,
+        });
+      }
+      return out;
+    };
+    const runs = readRuns(p.runs, false).sort(compareSurvivalRuns);
+    const mutRuns = readRuns(p.mutRuns, true).sort(compareSurvivalRuns);
+    return {
+      score: num(p.score),
+      wave: num(p.wave),
+      tier: num(p.tier),
+      time: time(p.time),
+      mutScore: num(p.mutScore),
+      mutWave: num(p.mutWave),
+      mutTier: num(p.mutTier),
+      mutTime: time(p.mutTime),
+      runs: runs.slice(0, SURVIVAL_RUNS_MAX),
+      mutRuns: mutRuns.slice(0, SURVIVAL_RUNS_MAX),
+    };
+  } catch {
+    return emptySurvival();
+  }
+}
+
+export function saveSurvival(best: SurvivalBest): void {
+  try {
+    localStorage.setItem(SURVIVAL_KEY, JSON.stringify(best));
+  } catch {
+    // Stockage bloqué : le record reste en mémoire.
+  }
+}
+
+// ------------------------------------------------------ Boss secret
+/** Boss secret : victoires et meilleur temps (débloqué seulement par un musée complet à 100 %). */
+export const SECRET_KEY = 'bloodisfuel.secret.v1';
+
+export interface SecretState {
+  won: boolean;
+  wins: number;
+  bestTime: number;
+}
+
+export function emptySecret(): SecretState {
+  return { won: false, wins: 0, bestTime: 0 };
+}
+
+export function loadSecret(): SecretState {
+  try {
+    const raw = localStorage.getItem(SECRET_KEY);
+    if (!raw) return emptySecret();
+    const p = JSON.parse(raw) as Partial<SecretState>;
+    const wins = typeof p.wins === 'number' && Number.isFinite(p.wins) ? Math.max(0, Math.floor(p.wins)) : 0;
+    const best = typeof p.bestTime === 'number' && Number.isFinite(p.bestTime) ? Math.max(0, p.bestTime) : 0;
+    return { won: wins > 0 || p.won === true, wins, bestTime: best };
+  } catch {
+    return emptySecret();
+  }
+}
+
+export function saveSecret(secret: SecretState): void {
+  try {
+    localStorage.setItem(SECRET_KEY, JSON.stringify(secret));
+  } catch {
+    // Stockage bloqué : le résultat reste en mémoire.
   }
 }
 
@@ -481,6 +731,8 @@ export function resetProgress(): void {
     localStorage.removeItem(RUSH_KEY);
     localStorage.removeItem(DAILY_KEY);
     localStorage.removeItem(TRIALS_KEY);
+    localStorage.removeItem(SURVIVAL_KEY);
+    localStorage.removeItem(SECRET_KEY);
   } catch {
     // Stockage bloqué : rien à effacer.
   }

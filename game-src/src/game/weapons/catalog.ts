@@ -36,6 +36,16 @@ export const FAMILY_NAMES: string[] = FAMILIES.map((family) => family.name);
 export const ARM_DIRECT_CODES = ['Digit7', 'Digit8', 'Digit9'] as const;
 export const ARM_NEXT_CODE = 'KeyX';
 
+/** Familles d'armes à feu (hors bras), dans l'ordre des touches 1-5 et 0 : sert au tirage au sort de « arme imposée ». */
+export const WEAPON_FAMILY_NAMES: readonly string[] = FAMILIES.filter(
+  (family) => family.index !== ARM_FAMILY,
+).map((family) => family.name);
+
+/** Nom lisible d'une famille d'arme (0..5), ou « ARME » si l'indice est hors liste. */
+export function weaponFamilyName(family: number): string {
+  return WEAPON_FAMILY_NAMES[family] ?? 'ARME';
+}
+
 /** Méthodes publiques de la classe Weapons que le catalogue appelle. */
 export interface WeaponActionTarget {
   revolverShot(damage: number): void;

@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'SURVIE, BOSS SECRET ET TIRAGE AU SORT',
+    detail:
+      "La Survie à vagues est un mode sans fin dans l'arène du Prélude : des vagues d'ennemis de plus en plus nombreuses et résistantes (élites et espèces dures dès les vagues 4 à 10), un palier toutes les trois vagues qui renforce dégâts, vitesse et cadence, un bonus de score par vague nettoyée, un meilleur score enregistré, un classement local et un écran de fin à la mort. Le boss secret — l'Écho du Trône — se débloque seulement quand le musée est complet à 100 % : il s'affronte dans la nef dorée du Panthéon, avec son propre modèle voxel, son motif spécial, son écran de fin dédié, ses victoires et son meilleur temps. « Arme imposée » tire désormais au sort une famille d'arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l'écran. Enfin, les runs joués avec mutateurs ont leur propre classement local, séparé des runs normaux (Boss Rush et Survie), pour que les records restent justes.",
+  },
+  {
+    state: 'FAIT',
     name: 'MUTATEURS, ÉPREUVES ET CHRONOS',
     detail:
       "Cinq mutateurs de difficulté combinables avant un niveau ou le Boss Rush : pas de soin (×1,25), ennemis rapides (×1,25), boss enragés (×1,3), arme imposée — revolver verrouillé (×1,3) — et une seule vie (×1,5, sans effet en Rush). Leur multiplicateur de score combiné s'affiche dans le menu, le HUD et les écrans de fin, et la sélection est mémorisée. Trois épreuves à part — sans être touché, contre la montre (temps cible du record S) et corps à corps uniquement — ont chacune leur réussite, leur écran de fin et leurs records dédiés, sans toucher aux records de niveau. Chaque niveau enregistre enfin son meilleur temps, affiché à la fin du niveau et dans le musée pour les cinquante niveaux.",

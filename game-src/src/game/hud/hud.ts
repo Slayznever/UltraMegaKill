@@ -129,6 +129,10 @@ export interface EndData {
   chrono?: { label: string; best: number; record: boolean };
   /** Mutateurs de difficulté actifs sur le run (fin de niveau normale) : multiplicateur et noms courts. */
   mut?: { mult: number; names: string };
+  /** Fin de la Survie à vagues : écran dédié (vert acide), statistiques sur mesure. */
+  survival?: boolean;
+  /** Fin du boss secret : écran de fin dédié (violet), sans note ni classement. */
+  secret?: boolean;
 }
 
 export interface PauseCallbacks {
@@ -573,7 +577,7 @@ export class Hud {
           <button class="btn" data-act="tab" data-tab="settings">RÉGLAGES</button>
           <button class="btn" data-act="tab" data-tab="controls">COMMANDES</button>
           <button class="btn" data-act="tab" data-tab="stats">STATISTIQUES (TAB)</button>
-          ${this.trainingOn ? '' : '<button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>'}
+          ${this.trainingOn || !this.pauseRestart ? '' : '<button class="btn" data-act="restart">RECOMMENCER LE NIVEAU</button>'}
           <button class="btn" data-act="reset">RÉINITIALISER LA SAUVEGARDE</button>
           <button class="btn" data-act="quit">QUITTER VERS LE SITE</button>
         </div>
@@ -814,9 +818,11 @@ export class Hud {
     this.endEl.classList.toggle('final', Boolean(data.final));
     this.endEl.classList.toggle('gold', Boolean(data.gold));
     this.endEl.classList.toggle('ngplus', Boolean(data.ngPlus));
-    this.endEl.classList.toggle('rush', Boolean(data.rush || data.daily));
+    this.endEl.classList.toggle('rush', Boolean(data.rush || data.daily || data.survival));
     this.endEl.classList.toggle('daily', Boolean(data.daily));
     this.endEl.classList.toggle('trial', Boolean(data.trial));
+    this.endEl.classList.toggle('survival', Boolean(data.survival));
+    this.endEl.classList.toggle('secret', Boolean(data.secret));
     const kicker = `${data.ngPlus ? 'NOUVEAU JEU + · ' : ''}${data.kicker ?? `NIVEAU TERMINÉ — ${this.levelLabel}`}`;
     const title = data.title ?? (data.perfect ? 'PARFAIT. L’ENFER TE REMERCIE.' : 'LA MINE EST À TOI.');
     const buttons: string[] = [];
@@ -843,7 +849,7 @@ export class Hud {
             : ''
         }
         <div class="end-grade">
-          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
+          <div class="end-letter" style="color:${data.grade === 'P' ? '#ffd24a' : data.secret ? '#d8a8ff' : data.survival ? '#b8ff6a' : data.trial ? '#7ae8ff' : data.rush || data.daily ? '#ffb060' : '#fff'}">${data.grade}</div>
           <div class="end-calc">
             ${data.breakdown.map((b) => `${b}<br>`).join('')}
             ${data.perfect ? 'S + S + S + ZÉRO MORT = <b style="color:#ffd24a">P</b>' : (data.calcNote ?? 'MOYENNE DES NOTES → RANG FINAL')}
@@ -882,7 +888,7 @@ export class Hud {
     this.frenzyShown = false;
     this.bossSpecialT = 0;
     this.bossBar.classList.remove('special');
-    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial');
+    this.endEl.classList.remove('final', 'gold', 'ngplus', 'rush', 'daily', 'trial', 'survival', 'secret');
     this.endEl.style.display = 'none';
     this.endEl.innerHTML = '';
   }
@@ -896,6 +902,12 @@ export class Hud {
   /** Salle d'entraînement : bouton « quitter l'entraînement » dans la pause. */
   trainingExit: (() => void) | null = null;
   private trainingOn = false;
+  private pauseRestart = true;
+
+  /** Modes sans niveau à recommencer (Boss Rush, Survie, boss secret) : masque « RECOMMENCER LE NIVEAU » dans la pause. */
+  setPauseRestart(on: boolean): void {
+    this.pauseRestart = on;
+  }
 
   /** Mode entraînement : masque score et rang, affiche le bandeau dédié et le bouton de sortie. */
   setTraining(on: boolean): void {

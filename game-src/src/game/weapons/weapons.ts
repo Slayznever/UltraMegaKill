@@ -27,6 +27,8 @@ import {
   RAIL_CHARGE_TIME,
   WEAPONS,
   WEAPON_FAMILY_COUNT,
+  WEAPON_FAMILY_NAMES,
+  weaponFamilyName,
   type WeaponDef,
 } from './catalog';
 
@@ -1721,4 +1723,12 @@ freezeRocket(): void {
   }
 }
 
-export { WEAPONS, ARMS, ARM_FAMILY, ARC_FAMILY, WEAPON_FAMILY_COUNT };
+export {
+  WEAPONS,
+  ARMS,
+  ARM_FAMILY,
+  ARC_FAMILY,
+  WEAPON_FAMILY_COUNT,
+  WEAPON_FAMILY_NAMES,
+  weaponFamilyName,
+};

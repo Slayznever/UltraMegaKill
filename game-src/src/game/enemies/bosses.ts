@@ -1,12 +1,13 @@
 // Les boss du jeu : Gabriel (zone historique) + six archetypes originaux
-// (gardien, mère des larves, chœur, avare, creuset, wyrm), un par niveau.
+// (gardien, mère des larves, chœur, avare, creuset, wyrm), un par niveau,
+// et le boss secret (l'Écho du Trône), réservé aux musées complets à 100 %.
 // Chaque archetype a ses statistiques, ses répliques de cinématique, un sprite
 // pixel-art 128×192 généré depuis son modèle voxel et un modèle 3D articulé.
 
 import * as THREE from 'three';
 import { b, dupX, makeVoxMats, shift, voxMesh, type Vox, type VoxMats } from '../engine/voxel';
 
-export type BossKind = 'boss' | 'warden' | 'hive' | 'choir' | 'miser' | 'crucible' | 'wyrm';
+export type BossKind = 'boss' | 'warden' | 'hive' | 'choir' | 'miser' | 'crucible' | 'wyrm' | 'secret';
 
 export type BossSpriteKey = BossKind;
 
@@ -415,6 +416,57 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     sparkColor: 0xff7a20,
     sparkY: 1.8,
   },
+  // Boss secret : l'Écho du Trône, gardien de la nef du Panthéon, invoqué seulement par un musée complet.
+  secret: {
+    ...BASE,
+    kind: 'secret',
+    sprite: 'secret',
+    name: 'L’ÉCHO DU TRÔNE',
+    subtitle: 'LE DERNIER SECRET DE L’ENFER',
+    introLine: 'TU AS TOUT VU. TOUT RAMENÉ. IL NE RESTAIT QUE MOI.',
+    phase2Title: 'PHASE 2 — LE TRÔNE S’ÉVEILLE',
+    phase2Line: 'JE SUIS CE QUE TU AS OUBLIÉ EN CHEMIN.',
+    deathTitle: 'L’ÉCHO SE TAIT',
+    deathQuote: ['LE MUSÉE SE REFERME.', 'IL NE RESTE PLUS RIEN À DÉCOUVRIR.', 'QUE TOI, ET LE SILENCE.'],
+    hp: 900,
+    radius: 0.95,
+    height: 3.5,
+    hover: 1.35,
+    scale: 1.25,
+    speed: 5.4,
+    orbitRange: 14,
+    windup: 0.62,
+    parryWindow: 0.42,
+    attackDur: 0.46,
+    attackDamage: 26,
+    dashSpeed: 40,
+    attackCd1: 1.15,
+    attackCd2: 0.55,
+    volleyCount: 6,
+    volleySpread: 0.2,
+    volleySpeed: 28,
+    volleyDamage: 14,
+    volleyColor: 0xd8a8ff,
+    volleyKind: 'orb',
+    volleyScale: 1.1,
+    volleyCd1: 2.2,
+    volleyCd2: 1.25,
+    volleyChance: 0.6,
+    meleeChance: 0.8,
+    teleportR: 16,
+    teleportCd1: 1.3,
+    teleportCd2: 0.65,
+    rainKind: 'orb',
+    rainCount: 8,
+    rainSpeed: 15,
+    rainDamage: 24,
+    rainRadius: 6.5,
+    rainInterval: [1.9, 2.8],
+    auraColor: 0xb46cff,
+    auraRage: 0xff3a6a,
+    sparkColor: 0xd8a8ff,
+    sparkY: 1.9,
+  },
 };
 
 // ------------------------------------------------------ noms par niveau
@@ -707,6 +759,23 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
     hops: 1,
     cooldown: 7.5,
     enragedCooldown: 4.5,
+  },
+  // Boss secret : couronne d'anneaux violette, trois vagues croisées, ruées et sauts.
+  secret: {
+    name: 'COURONNE D’ABÎME',
+    ring: 10,
+    waves: 3,
+    waveDelay: 0.3,
+    spin: 0.42,
+    speed: 16,
+    damage: 16,
+    kind: 'sword',
+    color: 0xc88aff,
+    scale: 1.05,
+    dash: 2,
+    hops: 1,
+    cooldown: 6.8,
+    enragedCooldown: 3.9,
   },
 };
 
@@ -1410,6 +1479,164 @@ function wyrmBlueprint(): BossBlueprint {
   return { body, head, armL, armR, wingsL, wingsR, tails };
 }
 
+// ------------------------------------------------------------ SECRET (L'ÉCHO DU TRÔNE)
+// Roi d'obsidienne couronné, né du musée complet : armure noire et or, braise violette,
+// grande couronne à pointes, ailes d'or et de lumière, sceptre à cristal et éclats en orbite.
+function secretBlueprint(): BossBlueprint {
+  const obs = 0x1c1a28;
+  const obsHi = 0x35304e;
+  const iron = 0x55506e;
+  const gold = 0xd8a848;
+  const goldHi = 0xffe08a;
+  const violet = 0x6a34b8;
+  const violetHi = 0xb478ff;
+  const glow = 0xe2b8ff;
+  const crimson = 0x8a1c3a;
+  const bone = 0xe0d4bc;
+
+  const body: Vox[] = [
+    // Jambes et cuissards d'obsidienne.
+    ...dupX([
+      b(0.34, 0.12, 0.08, 0.5, 0.24, 0.78, obsHi),
+      b(0.34, 0.5, 0, 0.42, 0.8, 0.56, obs),
+      b(0.34, 0.5, 0.26, 0.26, 0.6, 0.1, iron),
+      b(0.34, 0.84, 0.24, 0.46, 0.28, 0.24, gold),
+      b(0.34, 0.18, 0.36, 0.34, 0.1, 0.14, goldHi),
+    ]),
+    // Ceinture, tabard pourpre et pagne.
+    b(0, 1.16, 0, 1.04, 0.3, 0.72, gold),
+    b(0, 1.22, 0.3, 0.34, 0.34, 0.16, violet, true),
+    b(0, 0.86, 0.26, 0.5, 0.72, 0.1, crimson),
+    b(0, 0.86, -0.32, 0.58, 0.84, 0.1, crimson),
+    b(0, 0.64, 0.32, 0.26, 0.3, 0.06, gold),
+    // Torse et plastron.
+    b(0, 1.72, 0, 1.12, 0.92, 0.76, obs),
+    b(0, 1.82, 0.34, 0.82, 0.62, 0.16, iron),
+    ...dupX([b(0.3, 1.96, 0.4, 0.32, 0.2, 0.12, gold), b(0.42, 1.7, 0.34, 0.14, 0.3, 0.14, obsHi)]),
+    b(0, 1.45, 0.3, 0.64, 0.12, 0.16, obsHi),
+    b(0, 1.32, 0.28, 0.52, 0.1, 0.14, obsHi),
+    b(0, 1.78, 0.42, 0.42, 0.42, 0.08, gold),
+    b(0, 1.78, 0.46, 0.24, 0.24, 0.1, glow, true),
+    // Épaulières à pointes dorées.
+    ...dupX([
+      b(0.74, 2.12, 0.02, 0.52, 0.38, 0.76, obsHi),
+      b(0.86, 2.36, 0.02, 0.22, 0.36, 0.3, gold),
+      b(1.0, 2.6, 0.0, 0.14, 0.32, 0.18, goldHi),
+      b(0.68, 2.24, 0.3, 0.3, 0.2, 0.2, gold),
+    ]),
+    // Col haut et dos.
+    b(0, 2.24, -0.12, 0.74, 0.4, 0.56, obsHi),
+    ...dupX([b(0.36, 2.48, -0.12, 0.16, 0.36, 0.3, gold)]),
+    b(0, 1.9, -0.44, 1.0, 0.74, 0.22, obs),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 2.46, 0.04],
+    parts: [
+      b(0, 0.12, 0, 0.52, 0.52, 0.52, obs),
+      b(0, 0.3, 0.02, 0.58, 0.14, 0.56, obsHi),
+      b(0, 0.4, 0, 0.46, 0.1, 0.48, gold),
+      // Yeux et masque.
+      b(-0.11, 0.14, 0.27, 0.1, 0.06, 0.05, glow, true),
+      b(0.11, 0.14, 0.27, 0.1, 0.06, 0.05, glow, true),
+      b(0, 0.02, 0.27, 0.2, 0.16, 0.06, bone),
+      b(-0.06, 0.0, 0.31, 0.05, 0.14, 0.03, obs),
+      b(0.06, 0.0, 0.31, 0.05, 0.14, 0.03, obs),
+      // Grande couronne à pointes.
+      b(0, 0.62, 0, 0.12, 0.38, 0.14, goldHi),
+      ...dupX([
+        b(0.17, 0.58, 0, 0.1, 0.3, 0.12, gold),
+        b(0.29, 0.5, 0, 0.08, 0.22, 0.1, gold),
+        b(0.24, 0.62, 0, 0.07, 0.12, 0.08, violetHi, true),
+      ]),
+      b(0, 0.88, 0, 0.09, 0.14, 0.09, glow, true),
+      b(0, 0.44, 0.24, 0.12, 0.12, 0.06, violet, true),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.04, -0.2, 0.04, 0.32, 0.62, 0.34, obs),
+    b(-0.06, -0.52, 0.2, 0.32, 0.28, 0.36, obsHi),
+    b(-0.06, -0.54, 0.38, 0.34, 0.1, 0.08, gold),
+    b(-0.19, -0.78, 0.38, 0.07, 0.24, 0.08, bone),
+    b(-0.06, -0.82, 0.42, 0.07, 0.26, 0.08, bone),
+    b(0.07, -0.78, 0.38, 0.07, 0.24, 0.08, bone),
+  ];
+  const armRParts: Vox[] = [
+    b(0.04, -0.2, 0.04, 0.32, 0.62, 0.34, obs),
+    b(0.06, -0.52, 0.2, 0.32, 0.28, 0.36, obsHi),
+    b(0.06, -0.54, 0.38, 0.34, 0.1, 0.08, gold),
+    b(0.19, -0.78, 0.38, 0.07, 0.24, 0.08, bone),
+    b(0.06, -0.82, 0.42, 0.07, 0.26, 0.08, bone),
+    b(-0.07, -0.78, 0.38, 0.07, 0.24, 0.08, bone),
+  ];
+
+  // Sceptre à cristal tenu dans la main droite.
+  const weapon: VoxPart = {
+    pivot: [0.06, -1.3, 0.42],
+    parts: [
+      b(0, 0.0, 0, 0.11, 2.3, 0.11, obsHi),
+      b(0, -0.2, 0, 0.16, 0.14, 0.16, gold),
+      b(0, 0.62, 0, 0.18, 0.14, 0.18, gold),
+      b(0, 0.92, 0, 0.16, 0.5, 0.16, gold),
+      b(0, 1.34, 0, 0.24, 0.34, 0.24, violetHi, true),
+      b(0, 1.58, 0, 0.12, 0.2, 0.12, glow, true),
+      ...dupX([
+        b(0.3, 1.04, 0, 0.38, 0.1, 0.12, goldHi),
+        b(0.5, 1.2, 0, 0.1, 0.38, 0.1, gold),
+        b(0.5, 1.44, 0, 0.08, 0.14, 0.08, glow, true),
+      ]),
+      b(0, -1.1, 0, 0.16, 0.22, 0.16, gold),
+      b(0, -1.28, 0, 0.1, 0.16, 0.1, glow, true),
+    ],
+  };
+
+  // Ailes d'or et de lumière violette.
+  const wingRParts: Vox[] = [
+    b(0.5, 0.5, 0, 1.2, 0.16, 0.2, obsHi),
+    b(1.24, 0.95, 0, 0.16, 0.95, 0.16, gold),
+    b(1.66, 1.34, 0, 0.12, 0.72, 0.12, violet, true),
+    b(1.98, 1.62, 0, 0.08, 0.42, 0.08, glow, true),
+    b(0.5, -0.38, 0, 0.13, 1.0, 0.13, gold),
+    b(0.96, -0.64, 0, 0.12, 0.8, 0.12, violet, true),
+    b(1.36, -0.82, 0, 0.08, 0.5, 0.08, glow, true),
+    b(0.78, -0.1, 0, 0.13, 0.74, 0.13, gold),
+    b(1.2, 0.2, 0, 0.1, 0.6, 0.1, violet, true),
+    b(1.52, 0.44, 0, 0.08, 0.36, 0.08, glow, true),
+    b(1.24, 1.42, 0, 0.14, 0.14, 0.14, goldHi),
+  ];
+  const wingsL: VoxPart[] = [{ pivot: [-0.36, 2.14, -0.28], parts: mirror(wingRParts) }];
+  const wingsR: VoxPart[] = [{ pivot: [0.36, 2.14, -0.28], parts: wingRParts }];
+
+  // Éclats de couronne en orbite autour du boss (rotation continue).
+  const spinners: SpinnerPart[] = [
+    {
+      axis: 'y',
+      speed: 1.5,
+      pivot: [0, 2.86, 0],
+      parts: [
+        b(1.25, 0, 0, 0.18, 0.18, 0.18, goldHi, true),
+        b(-1.25, 0, 0, 0.18, 0.18, 0.18, goldHi, true),
+        b(0, 0, 1.25, 0.18, 0.18, 0.18, violetHi, true),
+        b(0, 0, -1.25, 0.18, 0.18, 0.18, violetHi, true),
+        b(0.88, 0.16, 0.88, 0.12, 0.12, 0.12, glow, true),
+        b(-0.88, 0.16, -0.88, 0.12, 0.12, 0.12, glow, true),
+      ],
+    },
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.76, 2.1, 0.04], parts: armLParts },
+    armR: { pivot: [0.76, 2.1, 0.04], parts: armRParts },
+    weapon,
+    wingsL,
+    wingsR,
+    spinners,
+  };
+}
+
 const BLUEPRINTS: Record<Exclude<BossKind, 'boss'>, () => BossBlueprint> = {
   warden: wardenBlueprint,
   hive: hiveBlueprint,
@@ -1417,6 +1644,7 @@ const BLUEPRINTS: Record<Exclude<BossKind, 'boss'>, () => BossBlueprint> = {
   miser: miserBlueprint,
   crucible: crucibleBlueprint,
   wyrm: wyrmBlueprint,
+  secret: secretBlueprint,
 };
 
 // Aplatit un blueprint en liste de boîtes (pose de repos) pour le sprite.
@@ -1427,6 +1655,7 @@ export function bossSpriteYaw(kind: BossKind): number {
     case 'miser':
     case 'crucible':
     case 'wyrm':
+    case 'secret':
       return -0.5;
     default:
       return 0.52;
@@ -1756,6 +1985,22 @@ export function animateBossRig(rig: BossRig, o: BossRigAnim): void {
       if (rig.armR) {
         rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, reach, 12, dt);
         rig.armR.rotation.z = 0.15;
+      }
+      break;
+    }
+    case 'secret': {
+      // Sceptre levé au repos, brandi en télégraphe puis abattu en attaque ; bras gauche en garde.
+      const scepter = o.entrance ? -0.55 : o.windup ? -0.85 + Math.sin(t * 24) * 0.04 : o.attack ? 0.72 : 0.08 + Math.sin(t * 1.8) * 0.05;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, scepter, o.entrance ? 8 : 14, dt);
+        rig.armR.rotation.z = 0.16;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.attack ? 0.22 : o.windup ? -0.18 : 0.04, 14, dt);
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.9 : o.windup ? -1.05 : o.attack ? 0.5 : 0.06 + Math.sin(t * 1.6 + 1) * 0.05, 10, dt);
+        rig.armL.rotation.z = -0.2;
       }
       break;
     }

@@ -197,8 +197,9 @@ export function GameArsenal() {
               phase 2.
             </li>
             <li>
-              <b>ARME IMPOSÉE</b> famille n° {MUTATOR_EFFECTS.forcedFamily} (REVOLVER) verrouillée ; seul le bras
-              (F) reste libre.
+              <b>ARME IMPOSÉE</b> une famille d’arme tirée au sort au départ du run ({MUTATOR_EFFECTS.forcedFamilyCount}{' '}
+              familles : revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran et
+              verrouillée ; seul le bras (F) reste libre.
             </li>
             <li>
               <b>UNE SEULE VIE</b> aucun multiplicateur en Boss Rush : le Rush se joue déjà avec une seule vie.

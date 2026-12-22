@@ -1,5 +1,5 @@
 // Sprites pixel-art originaux pour les ennemis. Aucun asset du jeu original.
-// Les neuf ennemis et les six nouveaux boss sont rendus depuis leurs modèles
+// Les neuf ennemis, les six nouveaux boss et le boss secret sont rendus depuis leurs modèles
 // voxel (rendu 3/4 ombré 128×192) ; Gabriel garde son dessin pixel-art dédié.
 // Les PNG (data URL) sont mis en cache et partagés (bestiaire, fiche, cinématique).
 
@@ -15,7 +15,8 @@ export type EnemySpriteType =
   | 'choir'
   | 'miser'
   | 'crucible'
-  | 'wyrm';
+  | 'wyrm'
+  | 'secret';
 
 export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'filth',
@@ -52,6 +53,7 @@ const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {
   miser: 0x362c0a,
   crucible: 0x38160c,
   wyrm: 0x3c140c,
+  secret: 0x241a3c,
 };
 
 const dataUrls = new Map<EnemySpriteType, string>();
@@ -461,5 +463,5 @@ export function getEnemySpriteDataURL(type: EnemySpriteType): string {
   return url;
 }
 
-const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = ['warden', 'hive', 'choir', 'miser', 'crucible', 'wyrm'];
+const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = ['warden', 'hive', 'choir', 'miser', 'crucible', 'wyrm', 'secret'];
 export const BOSS_SPRITE_TYPES: BossKind[] = ['boss', ...BOSS_SPRITE_KEYS];

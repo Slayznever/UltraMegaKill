@@ -199,4 +199,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 39, from: "2026-12-14", to: "2026-12-21" };
+export const changelogOlder = { count: 40, from: "2026-12-14", to: "2026-12-22" };
