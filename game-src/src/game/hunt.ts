@@ -39,6 +39,16 @@ export interface HuntCounters {
   horlogeKills: number;
   /** Le Cœur de la Machine-Monde (6-10) vaincu, en niveau, en Rush, en défi du jour ou en arène. */
   machineKills: number;
+  /** FOUISSEUR (v1.22, chapitres 1-2) tué. */
+  fouisseurKills: number;
+  /** SOSIE (v1.22, chapitres 3-4) tué. */
+  sosieKills: number;
+  /** AIMANT (v1.22, chapitre 5) tué. */
+  aimantKills: number;
+  /** CARILLON (v1.22, chapitre 6) tué. */
+  carillonKills: number;
+  /** SENTINELLE (mini-boss de salle, v1.22) vaincue. */
+  sentinelleKills: number;
 }
 
 export type HuntCounterKey = keyof HuntCounters;
@@ -55,7 +65,7 @@ export interface HuntObjective {
   title: string;
 }
 
-/** 35 objectifs : armes, combat, niveaux, modes et Machine-Monde (chapitre 6, v1.20). */
+/** 40 objectifs : armes, combat, niveaux, modes, Machine-Monde (v1.20) et nouvelles espèces + sentinelles (v1.22). */
 export const HUNT_OBJECTIVES: HuntObjective[] = [
   { id: 'rev50', name: 'GÂCHETTE D’OR', desc: 'Tuer 50 ennemis au revolver.', counter: 'revolverKills', target: 50, title: 'GÂCHETTE D’OR' },
   { id: 'shot30', name: 'SOUFFLEUR', desc: 'Tuer 30 ennemis au shotgun.', counter: 'shotgunKills', target: 30, title: 'SOUFFLEUR' },
@@ -93,6 +103,12 @@ export const HUNT_OBJECTIVES: HuntObjective[] = [
   { id: 'machineNg1', name: 'ROUAGE DOUBLE', desc: 'Terminer un niveau de la Machine-Monde en Nouveau Jeu +.', counter: 'machineNgClears', target: 1, title: 'ROUAGE DOUBLE' },
   { id: 'horloge1', name: 'BRISE-TEMPS', desc: 'Vaincre L’Horloger (6-05, Rush, défi du jour ou arène).', counter: 'horlogeKills', target: 1, title: 'BRISE-TEMPS' },
   { id: 'machineHeart1', name: 'SILENCE DE CUIVRE', desc: 'Vaincre le Cœur de la Machine-Monde (6-10, Rush, défi du jour ou arène).', counter: 'machineKills', target: 1, title: 'SILENCE DE CUIVRE' },
+  // Nouvelles espèces v1.22 et mini-boss SENTINELLE : une famille de chapitres par objectif.
+  { id: 'fouisseur5', name: 'DÉTERREUR', desc: 'Tuer 5 Fouisseurs (chapitres 1-2).', counter: 'fouisseurKills', target: 5, title: 'DÉTERREUR' },
+  { id: 'sosie5', name: 'SANS DOUBLURE', desc: 'Tuer 5 Sosies (chapitres 3-4).', counter: 'sosieKills', target: 5, title: 'SANS DOUBLURE' },
+  { id: 'aimant4', name: 'BRISE-AIMANT', desc: 'Tuer 4 Aimants (chapitre 5).', counter: 'aimantKills', target: 4, title: 'BRISE-AIMANT' },
+  { id: 'carillon4', name: 'CASSE-CARILLON', desc: 'Tuer 4 Carillons (chapitre 6).', counter: 'carillonKills', target: 4, title: 'CASSE-CARILLON' },
+  { id: 'sentinelle6', name: 'BRISE-SENTINELLE', desc: 'Vaincre 6 Sentinelles (mini-boss des salles, chapitres 3 à 6).', counter: 'sentinelleKills', target: 6, title: 'BRISE-SENTINELLE' },
 ];
 
 export interface HuntSave {
@@ -137,6 +153,11 @@ export function emptyCounters(): HuntCounters {
     machineNgClears: 0,
     horlogeKills: 0,
     machineKills: 0,
+    fouisseurKills: 0,
+    sosieKills: 0,
+    aimantKills: 0,
+    carillonKills: 0,
+    sentinelleKills: 0,
   };
 }
 

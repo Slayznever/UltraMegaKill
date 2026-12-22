@@ -27,6 +27,26 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 32',
+    title: 'Guide : bestiaire à 23 espèces, sentinelles, dangers de salle, deux boss, limites du coop levées et 40 objectifs',
+    summary:
+      "Le guide documente la v1.22.0. Le bestiaire passe à 23 espèces lues dans enemyRoster.ts avec les quatre nouvelles — FOUISSEUR (chapitres 1-2, vague 4 de la Survie : s'enfouit, cible le joueur, cercle télégraphié puis éruption), SOSIE (chapitres 3-4, vague 6 : frappe parable et se scinde en deux sous-sosies à sa mort sauf explosion, rail ou tir à la tête), AIMANT (chapitre 5, vague 7 : attire le joueur vers lui après télégraphe) et CARILLON (chapitre 6, vague 10 : anneau de choc au sol, évitable en sautant ou en esquivant) —, le filtre NOUVEAUTÉS v1.16–v1.22 et le compteur d'espèces à 23 partout, recherche comprise. La SENTINELLE, mini-boss de salle des chapitres 3 à 6 (barre de vie nommée, FRAPPE SISMIQUE et SALVE EN ÉVENTAIL télégraphiées, éclats de sanctuaire et chance de crâne d'or ou de munitions), n'est pas comptée dans les 23 espèces. Le carnet de chasse passe à 40 objectifs et 40 titres avec le groupe BESTIAIRE v1.22 (FOURISSEUR, SOSIE, AIMANT, CARILLON, SENTINELLE). La section COOP indique les limites levées (mines du Mineur et arc de la Bobine visibles des deux côtés, arme imposée verrouillée pour l'invité en arène, HÔTE PARTI après 10 s de silence) et les limites restantes (télégraphes au sol dessinés côté hôte, dangers de salle calculés par l'hôte). Le journal régénéré ajoute la vague 32.",
+    subjects: [
+      'Complete the v1.22 bestiary and rooms wave',
+      'Publish the v1.22 wave to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'JEU V1.22',
+    title: 'Quatre nouvelles espèces (23), sentinelles mini-boss, salles à deux boss, dangers de salle, décors poussés et coop complété',
+    summary:
+      "Le module de jeu passe en v1.22.0. Le bestiaire passe de 19 à 23 espèces, une par famille de chapitres, chacune avec un comportement neuf : le FOUISSEUR (Coffre, 2-06 ; Survie vague 4) s'enfouit, verrouille la position du joueur, télégraphie un cercle 0,65 s puis érupte en zone (15 dégâts) et reste exposé 1 s ; le SOSIE (Fournaise, 3-07 ; vague 6) frappe au corps à corps (10 dégâts, parable) et se scinde en deux sous-sosies à sa mort, sauf s'il est tué par explosion, rail ou tir à la tête ; l'AIMANT (Panthéon, 5-06 ; vague 7) télégraphie 0,8 s puis attire le joueur 2,4 s (4 dégâts toutes les 0,5 s), et casse au-delà de 16 m, sans ligne de vue ou au contact ; le CARILLON (Machine-Monde, 6-08 ; vague 10) télégraphie 0,65 s puis lance un anneau de choc au sol de 0,4 à 12 m (11 dégâts seulement si le joueur touche le sol, évitable en sautant ou en esquivant). Les quatre rejoignent CHAPTER_POOLS et les vagues de la Survie. La SENTINELLE, mini-boss de salle des chapitres 3 à 6 (niveaux 3-02, 3-06, 4-03, 4-07, 5-03, 5-07, 6-03, 6-07), a 180 PV, une barre de vie à son nom, deux attaques télégraphiées (FRAPPE SISMIQUE à deux anneaux de choc, SALVE EN ÉVENTAIL de cinq orbes parables), et donne à sa mort 4 éclats de sanctuaire plus une chance de crâne d'or ou de munitions ; elle ne remplace pas le boss et ne bloque pas le portail, et elle est synchronisée en coop. Deux niveaux à deux boss (3-04 avec 2-02, 5-06 avec 4-02) partagent une arène élargie avec 60 % des PV chacun ; le portail ne s'ouvre qu'après le second. Chaque chapitre gagne un danger de salle réutilisable, visible et télégraphié (brûlures au Prélude, broyeurs au Coffre, forges à la Fournaise, failles à l'Abîme, lames au Panthéon, vapeur à la Machine-Monde), éteint en QUALITÉ BAS. Les salles des chapitres 1 à 5 reçoivent un habillage plus dense (tuyauteries, caisses et fûts, halos au sol, couronne suspendue, lampe de chapitre, buse de vapeur, props propres au chapitre), masqué en BAS. Côté coop, l'invité voit les mines du Mineur et l'arc de la Bobine, le délai HÔTE PARTI sans fermeture du canal passe de 30 s à 10 s, et l'arme imposée de l'arène verrouille les deux joueurs. Le carnet de chasse passe à 40 objectifs (Fouisseur, Sosie, Aimant, Carillon, Sentinelle), et le guide suit (23 espèces, sentinelles, dangers, deux boss, coop, journal).",
+    subjects: [
+      'Complete the v1.22 bestiary and rooms wave',
+      'Publish the v1.22 wave to GitHub Pages',
+    ],
+  },
+  {
     tag: 'VAGUE 31',
     title: 'Guide : bestiaire à 19 espèces (Mineur et Bobine), COOP à 6 modes et limites connues, dispositions de salle et QUALITÉ dans le RENDU',
     summary:

@@ -150,6 +150,22 @@ interface PuzzleState {
   next: number;
 }
 
+/** Danger de salle (v1.22) : cycle avertissement → actif → repos, propre au niveau actif. */
+interface RoomHazardDef {
+  level: number;
+  kind: HazardKind;
+  x: number;
+  z: number;
+  r: number;
+  /** Décalage de phase dans le cycle (s) pour désynchroniser les dangers d'une même salle. */
+  phase: number;
+  timer: number;
+  core: THREE.Group;
+  ring: THREE.Mesh;
+  spin: THREE.Object3D | null;
+  jetT: number;
+}
+
 export interface LevelInfo {
   index: number;
   name: string;
@@ -396,6 +412,31 @@ export function inLayoutBlocks(blocks: LayoutBlock[], x: number, z: number, r: n
   return blocks.some((b) => Math.abs(x - b.x) < b.sx / 2 + r && Math.abs(z - b.z) < b.sz / 2 + r);
 }
 
+// ---------------------------------------------- DANGERS DE SALLE (v1.22)
+// Un danger réutilisable par chapitre : visible, télégraphié (avertissement ~0,9 s), puis actif (~1,3 s,
+// la zone blesse), puis repos (~2,4 s). Les dégâts sont appliqués par game.ts à partir de hazardZones().
+// En qualité BAS, les meshes lourds sont masqués (trackHeavy) et les dangers ne s'arment jamais.
+export type HazardKind = 'brulures' | 'broyeurs' | 'forges' | 'failles' | 'lames' | 'vapeur';
+
+export interface HazardZone {
+  x: number;
+  z: number;
+  r: number;
+  kind: HazardKind;
+}
+
+export interface HazardMark extends HazardZone {
+  level: number;
+  phase: 'warn' | 'active' | 'rest';
+}
+
+/** Un type de danger par chapitre (indices 0..5, dans l'ordre de CHAPTERS). */
+export const HAZARD_BY_CHAPTER: HazardKind[] = ['brulures', 'broyeurs', 'forges', 'failles', 'lames', 'vapeur'];
+export const HAZARD_PERIOD = 4.6;
+export const HAZARD_WARN = 0.9;
+export const HAZARD_ACTIVE = 1.3;
+const HAZARD_RADIUS: Record<HazardKind, number> = { brulures: 1.8, broyeurs: 2.0, forges: 1.9, failles: 2.2, lames: 1.7, vapeur: 2.0 };
+
 // Nom de la disposition d'une salle pour les cartons et les info-bulles (vide pour les salles historiques du slot 0).
 export function roomLayoutLabel(level: number): string {
   return level % LEVELS_PER_CHAPTER === 0 ? '' : ROOM_LAYOUT_NAMES[roomLayoutFor(level)];
@@ -508,6 +549,7 @@ export interface LevelSpawn {
 // progressivement — Guêpe et Martyr dès le Prélude, Baliste et Bélier au Coffre, Tisseur à la Fournaise.
 // Les deux espèces v1.18 : Bombardier au Coffre (2-08), Lameur à la Fournaise (3-05).
 // Les deux espèces v1.21 : Mineur au Coffre (2-08), Bobine à la Machine-Monde (6-07).
+// Les quatre espèces v1.22 : Fouisseur au Coffre (2-06), Sosie à la Fournaise (3-07), Aimant au Panthéon (5-06), Carillon à la Machine-Monde (6-08).
 const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'filth', 'stray', 'schism'],
@@ -519,16 +561,16 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'stray', 'schism', 'soldier', 'guepe', 'martyr'],
     ['stray', 'schism', 'streetcleaner', 'drone', 'sentry', 'guepe', 'ballista'],
-    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier', 'bombardier'],
-    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier', 'mineur'],
-    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe', 'mineur'],
+    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier', 'bombardier', 'fouisseur'],
+    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier', 'mineur', 'fouisseur'],
+    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe', 'mineur', 'fouisseur'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'guepe', 'tisseur'],
     ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus', 'martyr', 'ballista', 'bombardier', 'tisseur', 'lameur'],
-    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'bombardier', 'tisseur', 'lameur'],
-    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'bombardier', 'martyr', 'lameur'],
-    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'bombardier', 'lameur', 'guepe'],
+    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'bombardier', 'tisseur', 'lameur', 'sosie'],
+    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'bombardier', 'martyr', 'lameur', 'sosie'],
+    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'bombardier', 'lameur', 'guepe', 'sosie'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
@@ -540,16 +582,16 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr'],
     ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bobine'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'bobine'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'bobine'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant'],
   ],
   [
     ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur'],
     ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier'],
     ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'martyr'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon'],
   ],
 ];
 
@@ -681,6 +723,10 @@ export class Level {
   private steamJets: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   /** Lampes à arc (v1.20) : PointLight locale du niveau actif dont l'intensité pulse. */
   private pulseLamps: { light: THREE.PointLight; base: number; speed: number; phase: number }[] = [];
+  /** Dangers de salle (v1.22) : un type par chapitre, cycle avertissement → actif → repos (éteints en BAS). */
+  private hazards: RoomHazardDef[] = [];
+  /** Fumées légères (v1.22) : émissions périodiques des salles des chapitres 1 à 5 (coupées en BAS). */
+  private smokeVents: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   private steamPos = new THREE.Vector3();
   private barrierWall: Box | null = null;
   private bossGateBox: Box | null = null;
@@ -1295,6 +1341,255 @@ export class Level {
     this.procLights.set(level, list);
     this.pulseLamps.push({ light: l, base: intensity, speed, phase: x * 0.37 + z * 0.21 });
     this.addGlow(x, y, z, color, 2.6, 2.6, 0.22);
+  }
+
+  // ------------------------------------------------- DANGERS DE SALLE (v1.22)
+  // Construit un danger de salle à (x, z) : plaque au sol, anneau de télégraphe et cœur spécifique au type
+  // (flammes, rouleaux broyeurs, gueule de forge, faille du vide, lames dorées, jet de vapeur brûlante).
+  // Le groupe entier passe par trackHeavy : masqué et éteint en qualité BAS. Aucune collision.
+  private chapterHazard(level: number, kind: HazardKind, x: number, z: number, phase: number): void {
+    const r = HAZARD_RADIUS[kind];
+    const col =
+      kind === 'brulures' ? 0xff5a24 : kind === 'broyeurs' ? 0xffc040 : kind === 'forges' ? 0xff7030 : kind === 'failles' ? 0xb46cff : kind === 'lames' ? 0xffe08a : 0xffa050;
+    const coreCol =
+      kind === 'brulures' ? 0xffa040 : kind === 'broyeurs' ? 0xff4a30 : kind === 'forges' ? 0xffd060 : kind === 'failles' ? 0x45f0d0 : kind === 'lames' ? 0xfff2c0 : 0xfff0d8;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    // Plaque au sol (grille sombre) et anneau de télégraphe.
+    const plate = new THREE.Mesh(
+      new THREE.CircleGeometry(r * 0.96, 20),
+      new THREE.MeshBasicMaterial({ color: 0x120c0a, transparent: true, opacity: 0.72, depthWrite: false }),
+    );
+    plate.rotation.x = -Math.PI / 2;
+    plate.position.y = 0.03;
+    g.add(plate);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(r * 0.82, r, 24),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+    g.add(ring);
+    // Cœur actif (masqué au repos).
+    const core = new THREE.Group();
+    let spin: THREE.Object3D | null = null;
+    if (kind === 'brulures' || kind === 'forges') {
+      const flameMat = this.decoMat(coreCol, true);
+      const n = kind === 'forges' ? 5 : 4;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + 0.4;
+        const hh = (kind === 'forges' ? 2.6 : 2.0) * (0.7 + (i % 2) * 0.3);
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(kind === 'forges' ? 0.42 : 0.36, hh, 6), flameMat);
+        flame.position.set(Math.cos(a) * r * 0.35, hh / 2, Math.sin(a) * r * 0.35);
+        core.add(flame);
+      }
+      const glare = new THREE.Mesh(
+        new THREE.CircleGeometry(r * 0.72, 16),
+        new THREE.MeshBasicMaterial({ color: coreCol, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      glare.rotation.x = -Math.PI / 2;
+      glare.position.y = 0.07;
+      core.add(glare);
+    } else if (kind === 'broyeurs') {
+      // Deux rouleaux à dents parallèles qui tournent quand le danger s'arme.
+      const steel = this.surfaceMat('steel');
+      const toothMat = this.decoMat(coreCol, true);
+      for (const zz of [-0.7, 0.7]) {
+        const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, r * 1.7, 10), steel);
+        roller.rotation.z = Math.PI / 2;
+        roller.position.set(0, 0.62, zz);
+        core.add(roller);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.2), toothMat);
+          tooth.position.set(-r * 0.62 + (i / 8) * r * 1.24, 0.62 + Math.cos(a) * 0.6, zz + Math.sin(a) * 0.6);
+          tooth.rotation.x = -a;
+          core.add(tooth);
+        }
+      }
+      spin = core;
+    } else if (kind === 'failles') {
+      const dark = new THREE.Mesh(
+        new THREE.CircleGeometry(r * 0.8, 20),
+        new THREE.MeshBasicMaterial({ color: 0x07030c, transparent: true, opacity: 0.92, depthWrite: false }),
+      );
+      dark.rotation.x = -Math.PI / 2;
+      dark.position.y = 0.08;
+      core.add(dark);
+      const vortex = new THREE.Group();
+      for (let i = 0; i < 3; i++) {
+        const arm = new THREE.Mesh(new THREE.TorusGeometry(r * (0.32 + i * 0.16), 0.07, 5, 16, Math.PI * 1.2), this.decoMat(i % 2 ? 0xb46cff : 0x45f0d0, true));
+        arm.rotation.x = Math.PI / 2;
+        arm.position.y = 0.12 + i * 0.02;
+        vortex.add(arm);
+      }
+      core.add(vortex);
+      spin = vortex;
+    } else if (kind === 'lames') {
+      const beamMat = new THREE.MeshBasicMaterial({ color: coreCol, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      for (const rot of [0, Math.PI / 2]) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.4, r * 1.6), beamMat);
+        blade.rotation.y = rot;
+        blade.position.y = 1.7;
+        core.add(blade);
+      }
+      const gl = new THREE.Mesh(
+        new THREE.CircleGeometry(r * 0.6, 16),
+        new THREE.MeshBasicMaterial({ color: coreCol, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      gl.rotation.x = -Math.PI / 2;
+      gl.position.y = 0.07;
+      core.add(gl);
+    } else {
+      // Vapeur brûlante : buse centrale et jet épais.
+      const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 0.5, 10), this.surfaceMat('steel'));
+      vent.position.y = 0.27;
+      core.add(vent);
+      const jet = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.7, 2.8, 10, 1, true),
+        new THREE.MeshBasicMaterial({ color: coreCol, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
+      );
+      jet.position.y = 1.7;
+      core.add(jet);
+    }
+    core.visible = false;
+    g.add(core);
+    // Les meshes lumineux (additifs) ne projettent pas d'ombre, même en qualité HAUT.
+    g.traverse((c) => {
+      if (c instanceof THREE.Mesh && c.material instanceof THREE.MeshBasicMaterial) c.userData.noShadow = true;
+    });
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.hazards.push({ level, kind, x, z, r, phase, timer: 0, core, ring, spin, jetT: 0 });
+  }
+
+  // Habillage approfondi des chapitres 1 à 5 (v1.22) : tuyauteries murales et de plafond, caisses et
+  // fûts décoratifs non collisionnants, halos de sol additifs, couronne animée, une lampe à arc
+  // supplémentaire teintée pour le chapitre et une fumée légère. Tout le lourd passe par trackHeavy
+  // (masqué en qualité BAS) ; la lampe et la fumée sont coupées en BAS (la lampe reste allumée en BAS).
+  private dressChapterDeep(info: LevelInfo, ch: number, blocks: LayoutBlock[], rng: () => number): void {
+    const p = proceduralParams(info.index);
+    const { x, w, len: l, h } = p;
+    const pal = [
+      { main: 0xff6a3a, glow: 0xffb070, fog: 0xff8a5a, pipe: 0xa85830, metal: 0x8a4a28 },
+      { main: 0x5ac8ff, glow: 0xffc040, fog: 0x6ac8ff, pipe: 0x4a90c0, metal: 0xb8a060 },
+      { main: 0xff6a28, glow: 0xffd040, fog: 0xff9a50, pipe: 0xb04520, metal: 0x9a3a1a },
+      { main: 0xb46cff, glow: 0x45f0d0, fog: 0xc878ff, pipe: 0x2a5a70, metal: 0x3a2a5a },
+      { main: 0xffd870, glow: 0xfff2d8, fog: 0xffe6a8, pipe: 0xd8b070, metal: 0xc8a860 },
+    ][clamp(ch, 0, 4)]!;
+    const g = new THREE.Group();
+    // 1) Tuyauteries murales (deux niveaux) et deux tuyaux de plafond.
+    const pipeMat = this.decoMat(pal.pipe);
+    for (const side of [-1, 1]) {
+      for (const [py, pr] of [
+        [2.05, 0.16],
+        [2.5, 0.1],
+      ] as const) {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr, l * 0.72, 6), pipeMat);
+        pipe.rotation.x = Math.PI / 2;
+        pipe.position.set(x + side * (w - 0.42), py + (side > 0 ? 0.12 : 0), -l * 0.46);
+        g.add(pipe);
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, w * 1.7, 6), pipeMat);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(x, h - 1.05 - i * 0.3, -l * (0.24 + i * 0.34));
+      g.add(pipe);
+    }
+    // 2) Caisses et fûts décoratifs le long des murs (aucune collision, aucun danger).
+    const crateMat = this.decoMat(pal.metal);
+    const glowMat = this.decoMat(pal.glow, true);
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const pz = -l * (0.22 + rng() * 0.52);
+      const px = x + side * (w - 1.05 - rng() * 0.25);
+      if (inLayoutBlocks(blocks, px, pz, 0.55)) continue;
+      if (i < 2) {
+        const s = 0.62 + rng() * 0.3;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), crateMat);
+        box.position.set(px, s / 2, pz);
+        box.rotation.y = rng() * 0.6;
+        g.add(box);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(s * 0.8, 0.06, 0.05), glowMat);
+        strip.position.set(px, s * 0.78, pz + s / 2 + 0.01);
+        g.add(strip);
+      } else {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 1.15, 8), crateMat);
+        tank.position.set(px, 0.58, pz);
+        g.add(tank);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 8, 1, true), glowMat);
+        band.position.set(px, 0.82, pz);
+        g.add(band);
+      }
+    }
+    // 3) Effets de sol : deux halos additifs du chapitre.
+    for (const [fz, sc] of [
+      [-l * 0.3, 1],
+      [-l * 0.68, 0.85],
+    ] as const) {
+      const halo = new THREE.Mesh(
+        new THREE.CircleGeometry(4.2 * sc, 20),
+        new THREE.MeshBasicMaterial({ color: pal.main, transparent: true, opacity: 0.075, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      halo.rotation.x = -Math.PI / 2;
+      halo.position.set(x, 0.035, fz);
+      g.add(halo);
+    }
+    // 4) Couronne animée suspendue au-dessus du centre de la salle.
+    if (!inLayoutBlocks(blocks, x, -l * 0.5, 1.5)) {
+      const haloGrp = new THREE.Group();
+      const haloMat = this.decoMat(pal.glow, true);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.09, 5, 18), haloMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.42;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), haloMat);
+      gem.position.y = 0.42;
+      haloGrp.add(ring, gem);
+      haloGrp.position.set(x, h - 2.2, -l * 0.5);
+      g.add(haloGrp);
+      this.spinners.push({ obj: haloGrp, speed: 0.45 });
+    }
+    g.traverse((c) => {
+      if (c instanceof THREE.Mesh && c.material instanceof THREE.MeshBasicMaterial) c.userData.noShadow = true;
+    });
+    this.group.add(g);
+    this.trackHeavy(g);
+    // 5) Éclairage de chapitre plus marqué : une lampe à arc teintée en plus (reste allumée en BAS).
+    this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.6), -l * 0.5, pal.fog, 48, 30, 0.9 + ch * 0.13);
+    // 6) Fumée légère : une émission au sol par salle (coupée en BAS).
+    this.smokeVents.push({
+      level: info.index,
+      x: x + (rng() < 0.5 ? -1 : 1) * Math.min(2.2, w * 0.2),
+      y: 0.35,
+      z: -l * (0.36 + rng() * 0.26),
+      timer: rng() * 1.8,
+      period: 1.5 + rng() * 0.9,
+    });
+    // 7) Props propres au chapitre (briques v1.20 : buses, rouages, chaudières).
+    if (ch === 0) {
+      this.steamStack(info.index, x - 2.2, 0, -l * 0.14, 0xa85830, 0xff8a5a);
+      this.steamStack(info.index, x + 2.2, 0, -l * 0.86, 0xa85830, 0xff8a5a);
+      this.gearWheel(x - w + 0.5, Math.min(h - 3.2, 4.6), -l * 0.3, 1.1, 0xd88040, 'x', 0.9);
+      this.gearWheel(x + w - 0.5, Math.min(h - 3.2, 4.6), -l * 0.62, 1.1, 0xd88040, 'x', -0.9);
+    } else if (ch === 1) {
+      this.engineTank(x - w + 1.3, -l * 0.46, 0x4a7a9a, 0x6ac8ff);
+      this.steamStack(info.index, x + w - 2.6, 0, -l * 0.3, 0x4a90c0, 0x6ac8ff);
+      this.gearWheel(x + w - 0.5, Math.min(h - 3.2, 4.6), -l * 0.5, 1.0, 0xd8a850, 'x', 0.8);
+    } else if (ch === 2) {
+      this.steamStack(info.index, x - 2.2, 0, -l * 0.16, 0xb04520, 0xff7030);
+      this.steamStack(info.index, x + 2.2, 0, -l * 0.84, 0xb04520, 0xffd040);
+      this.gearWheel(x + w - 0.5, Math.min(h - 3.2, 4.6), -l * 0.32, 1.15, 0xff9a50, 'x', 1.0);
+    } else if (ch === 3) {
+      this.steamStack(info.index, x - w + 2.6, 0, -l * 0.28, 0x2a5a70, 0x45f0d0);
+      this.steamStack(info.index, x + w - 2.6, 0, -l * 0.72, 0x2a5a70, 0xb46cff);
+      this.gearWheel(x - w + 0.5, Math.min(h - 3.2, 4.6), -l * 0.42, 1.0, 0x45f0d0, 'x', -0.9);
+    } else {
+      this.steamStack(info.index, x - w + 2.8, 0, -l * 0.3, 0xd8b070, 0xffe6a8);
+      this.steamStack(info.index, x + w - 2.8, 0, -l * 0.7, 0xd8b070, 0xfff2d8);
+      this.gearWheel(x - w + 0.5, Math.min(h - 3.4, 5.0), -l * 0.3, 1.3, 0xe8c060, 'x', 0.7);
+      this.gearWheel(x + w - 0.5, Math.min(h - 3.4, 5.0), -l * 0.62, 1.3, 0xe8c060, 'x', -0.7);
+    }
   }
 
   // Colonne engagée contre un mur (base, fût octogonal, chapiteau, anneau néon).
@@ -2471,6 +2766,55 @@ export class Level {
       this.pulseLamp(info.index, x, 3.8, -l * 0.62, 0xfff2d8, 44, 26, 1.7);
       this.gearWheel(x, 1.59, -l * 0.42, 0.5, 0xe8c060, 'y', 0.6);
     }
+    // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
+    // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
+    {
+      const kind = HAZARD_BY_CHAPTER[clamp(ch, 0, 5)]!;
+      const hr = HAZARD_RADIUS[kind];
+      const hCandidates: [number, number][] = [
+        [x - Math.min(3.0, w * 0.3), -l * 0.34],
+        [x + Math.min(3.0, w * 0.3), -l * 0.6],
+        [x, -l * 0.62],
+        [x - Math.min(2.6, w * 0.26), -l * 0.72],
+      ];
+      const want = l >= 26 ? 2 : 1;
+      let placed = 0;
+      // Repli (v1.22) : balayage déterministe de la salle si les emplacements types sont tous couverts par
+      // une disposition (ex. LIGNE DES FORGES en 3-09) : au moins un danger par salle de chapitre est garanti.
+      const fallbackCandidates: [number, number][] = [];
+      // Balayage dense de la salle (du centre vers les murs, du milieu vers le fond), pas de 1 m :
+      // passe entre les blocs des dispositions (couloir central, galeries, piliers, etc.).
+      const fxOffsets: number[] = [0];
+      for (let d = 1; d <= w * 0.5 - 0.8; d += 1) fxOffsets.push(d, -d);
+      const fzLines: number[] = [];
+      for (let fz = -l * 0.3; fz >= -l * 0.7; fz -= 1) fzLines.push(fz);
+      for (let k = 0; k < fzLines.length; k++) {
+        for (const dx of fxOffsets) fallbackCandidates.push([x + dx, fzLines[k]!]);
+        const back = fzLines.length - 1 - k;
+        if (back !== k) for (const dx of fxOffsets) fallbackCandidates.push([x + dx, fzLines[back]!]);
+      }
+      // Dernier recours : on relâche la marge autour des blocs (le danger reste au sol, visible).
+      const allCandidates: [number, number, number][] = [];
+      for (const c of [...hCandidates, ...fallbackCandidates]) allCandidates.push([c[0], c[1], hr + 0.5]);
+      for (const c of fallbackCandidates) allCandidates.push([c[0], c[1], 0.9]);
+      for (const c of fallbackCandidates) allCandidates.push([c[0], c[1], -10]);
+      for (const [hx, hz, pad] of allCandidates) {
+        if (placed >= want) break;
+        if (inLayoutBlocks(blocks, hx, hz, pad)) continue;
+        if (hz > -l * 0.24) continue;
+        if (this.hazards.some((o) => o.level === info.index && Math.hypot(o.x - hx, o.z - hz) < (o.r + hr) * 1.6)) continue;
+        this.chapterHazard(info.index, kind, hx, hz, (placed + info.index * 0.37) * 1.9);
+        placed++;
+        if (placed === 1) {
+          // Une lampe à arc (légère, conservée en qualité BAS) signale le danger de loin.
+          const lampColor = ch === 0 ? 0xff7a40 : ch === 1 ? 0xffc040 : ch === 2 ? 0xff8a40 : ch === 3 ? 0xb46cff : ch === 4 ? 0xffe08a : 0xffb070;
+          this.pulseLamp(info.index, hx, 2.4, hz, lampColor, 30, 20, 2.2);
+        }
+      }
+    }
+    // Habillage approfondi des chapitres 1 à 5 (v1.22) : plus de props, tuyaux, décors de sol, fumée,
+    // et une lampe à arc supplémentaire par chambre. Chapitre 6 : inchangé (v1.21).
+    if (ch <= 4) this.dressChapterDeep(info, ch, blocks, rng);
     const inLayout = (bx: number, bz: number, r: number): boolean => inLayoutBlocks(blocks, bx, bz, r);
 
     // Caisses et barils explosifs (jamais dans les blocs de la disposition).
@@ -3604,6 +3948,31 @@ export class Level {
     return this.levelDoors.get(level) ?? [];
   }
 
+  /** Dangers de salle ACTIFS du niveau actif (zone qui blesse, rayon r en mètres autour de x,z).
+   *  Vide en qualité BAS ou quand aucun danger n'est dans sa phase active. Dégâts appliqués par game.ts. */
+  hazardZones(): HazardZone[] {
+    if (this.quality === 'low') return [];
+    const out: HazardZone[] = [];
+    for (const hz of this.hazards) {
+      if (hz.level !== this.activeLevel) continue;
+      const t = (hz.timer + hz.phase) % HAZARD_PERIOD;
+      if (t >= HAZARD_WARN && t < HAZARD_WARN + HAZARD_ACTIVE) out.push({ x: hz.x, z: hz.z, r: hz.r, kind: hz.kind });
+    }
+    return out;
+  }
+
+  /** Tous les dangers du niveau actif avec leur phase (avertissement, actif, repos) — HUD, debug, tests. */
+  hazardMarks(): HazardMark[] {
+    const out: HazardMark[] = [];
+    for (const hz of this.hazards) {
+      if (hz.level !== this.activeLevel) continue;
+      const t = (hz.timer + hz.phase) % HAZARD_PERIOD;
+      const phase: HazardMark['phase'] = this.quality === 'low' ? 'rest' : t < HAZARD_WARN ? 'warn' : t < HAZARD_WARN + HAZARD_ACTIVE ? 'active' : 'rest';
+      out.push({ level: hz.level, x: hz.x, z: hz.z, r: hz.r, kind: hz.kind, phase });
+    }
+    return out;
+  }
+
   setActiveLevel(level: number): void {
     this.activeLevel = level;
     this.quoteFired = false;
@@ -3652,6 +4021,16 @@ export class Level {
     for (const [lvl, lights] of this.procLights) {
       const on = lvl === level;
       for (const li of lights) li.visible = on;
+    }
+    // Dangers de salle (v1.22) : les cycles du niveau choisi repartent de zéro.
+    for (const hz of this.hazards) {
+      if (hz.level === level) {
+        hz.timer = 0;
+        hz.jetT = 0;
+        hz.core.visible = false;
+        hz.core.scale.y = 1;
+        hz.core.rotation.y = 0;
+      }
     }
   }
 
@@ -3754,6 +4133,52 @@ export class Level {
     for (const lamp of this.pulseLamps) {
       if (!lamp.light.visible) continue;
       lamp.light.intensity = lamp.base * (0.72 + 0.28 * Math.sin(this.time * lamp.speed + lamp.phase));
+    }
+    // Dangers de salle (v1.22) : cycle avertissement → actif → repos, uniquement pour le niveau actif.
+    // En qualité BAS, les dangers sont éteints (décor lourd masqué, aucune zone blessante).
+    for (const hz of this.hazards) {
+      if (hz.level !== this.activeLevel || this.quality === 'low') {
+        hz.core.visible = false;
+        continue;
+      }
+      hz.timer += dt;
+      const t = (hz.timer + hz.phase) % HAZARD_PERIOD;
+      const ringMat = hz.ring.material as THREE.MeshBasicMaterial;
+      if (t < HAZARD_WARN) {
+        // Avertissement : anneau clignotant, cœur encore éteint.
+        ringMat.opacity = 0.35 + 0.55 * Math.abs(Math.sin(t * 12));
+        hz.core.visible = false;
+      } else if (t < HAZARD_WARN + HAZARD_ACTIVE) {
+        const a = (t - HAZARD_WARN) / HAZARD_ACTIVE;
+        ringMat.opacity = 0.95;
+        hz.core.visible = true;
+        if (hz.spin) hz.spin.rotation.y += dt * (hz.kind === 'broyeurs' ? 9 : 3.2);
+        if (hz.kind === 'brulures' || hz.kind === 'forges') hz.core.scale.y = 0.75 + 0.35 * Math.abs(Math.sin(a * Math.PI * 3));
+        if (hz.kind === 'lames') hz.core.rotation.y += dt * 1.6;
+        if (hz.kind === 'vapeur' || hz.kind === 'forges') {
+          hz.jetT -= dt;
+          if (hz.jetT <= 0) {
+            hz.jetT = 0.26;
+            this.steamPos.set(hz.x, 0.9, hz.z);
+            this.fx.steam(this.steamPos, 1);
+          }
+        }
+      } else {
+        ringMat.opacity = 0.22;
+        hz.core.visible = false;
+      }
+    }
+    // Fumées légères (v1.22) des salles des chapitres 1 à 5 (coupées en qualité BAS).
+    if (this.quality !== 'low') {
+      for (const sm of this.smokeVents) {
+        if (sm.level !== this.activeLevel) continue;
+        sm.timer -= dt;
+        if (sm.timer <= 0) {
+          sm.timer = sm.period;
+          this.steamPos.set(sm.x, sm.y, sm.z);
+          this.fx.steam(this.steamPos, 1);
+        }
+      }
     }
 
     // Portails d'énigme : rotation et détection de sortie.
@@ -4066,6 +4491,8 @@ export class Level {
     this.spinners.length = 0;
     this.steamJets.length = 0;
     this.pulseLamps.length = 0;
+    this.hazards.length = 0;
+    this.smokeVents.length = 0;
     this.collectibles.length = 0;
     this.checkpoints.length = 0;
     this.bloodZones.length = 0;

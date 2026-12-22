@@ -1,7 +1,9 @@
 // Roster des espèces du module de jeu : module pur (sans three.js) partagé par le jeu
 // (stats, IA, fiche d'espèce, musée) et par le guide du site (roster, bestiaire du module).
 // Les 10 espèces historiques + 5 nouvelles espèces de la v1.16 + 2 nouvelles espèces de la v1.18
-// + 2 nouvelles espèces de la v1.21 (MINEUR et BOBINE), chacune avec un rôle distinct.
+// + 2 nouvelles espèces de la v1.21 (MINEUR et BOBINE) + 4 nouvelles espèces de la v1.22
+// (FOUISSEUR, SOSIE, AIMANT, CARILLON), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
   | 'filth'
@@ -23,11 +25,16 @@ export type EnemyType =
   | 'lameur'
   | 'mineur'
   | 'bobine'
+  | 'fouisseur'
+  | 'sosie'
+  | 'aimant'
+  | 'carillon'
+  | 'sentinelle'
   | 'target'
   | 'boss';
 
-/** Espèce ordinaire du bestiaire (hors cible d'entraînement et boss). */
-export type RegularEnemyType = Exclude<EnemyType, 'target' | 'boss'>;
+/** Espèce ordinaire du bestiaire (hors cible d'entraînement, boss et sentinelle mini-boss). */
+export type RegularEnemyType = Exclude<EnemyType, 'target' | 'boss' | 'sentinelle'>;
 
 export interface EnemyRosterEntry {
   type: RegularEnemyType;
@@ -61,7 +68,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -325,6 +332,62 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x3ab8b0, corpseColor: 0x1c4644, heal: 20, points: 430, ranged: 16,
     newcomer: true, wave: 'v1.21',
   },
+  {
+    type: 'fouisseur',
+    name: 'FOUISSEUR',
+    role: 'Fouisseur embusqué',
+    tag: 'FOUISSEUR — IL CREUSE SOUS TES PIEDS',
+    behavior: 'Il file sous le sol (seule une bosse de terre le trahit), s’arrête pour verrouiller l’endroit où tu te trouves — un cercle d’alerte se trace au sol — puis jaillit à cet endroit et éclate en éclaboussures de terre. Reste ensuite exposé le temps de se replonger.',
+    counter: 'Change de place dès que le cercle d’alerte apparaît sous tes pieds, ou dash au dernier moment ; une fois sorti, il est vulnérable.',
+    survivalWave: 4,
+    fromChapter: 1,
+    since: '2-06',
+    hp: 13, speed: 7.6, radius: 0.55, height: 1.7, headY: 1.35, headR: 0.32,
+    color: 0x8a6a4a, corpseColor: 0x4a3524, heal: 15, points: 300, ranged: 0,
+    newcomer: true, wave: 'v1.22',
+  },
+  {
+    type: 'sosie',
+    name: 'SOSIE',
+    role: 'Dédoubleur',
+    tag: 'SOSIE — IL SE DÉDOUBLE EN MOURANT',
+    behavior: 'Il avance masqué et frappe d’un coup de lame court, parryable. S’il meurt d’une balle au corps ou d’une arme légère, il se dédouble en deux sosies mineurs (7 PV chacun) ; une balle à la tête ou une explosion l’empêche de se dédoubler.',
+    counter: 'Vise la tête ou tue-le à l’explosif pour éviter le dédoublement ; pare son coup de lame pour l’étourdir.',
+    survivalWave: 6,
+    fromChapter: 2,
+    since: '3-07',
+    hp: 15, speed: 5.4, radius: 0.5, height: 1.85, headY: 1.58, headR: 0.3,
+    color: 0x9a8ab8, corpseColor: 0x51446a, heal: 15, points: 310, ranged: 0,
+    newcomer: true, wave: 'v1.22',
+  },
+  {
+    type: 'aimant',
+    name: 'AIMANT',
+    role: 'Aspirateur',
+    tag: 'AIMANT — NE LE LAISSE PAS T’ASPIRER',
+    behavior: 'Il flotte à distance, télégraphie puis ouvre un champ magnétique : tant que tu restes en vue et à portée, tu es tiré vers lui et brûlé par petites touches. Le champ se rompt si tu sors de sa ligne de vue ou si tu t’approches trop près, et il reste immobile pendant tout le canal.',
+    counter: 'Dash à contre-sens, casse la ligne de vue derrière un pilier ou abats-le pendant qu’il canalise.',
+    survivalWave: 7,
+    fromChapter: 4,
+    since: '5-06',
+    hp: 26, speed: 3.4, radius: 0.6, height: 2.1, headY: 1.9, headR: 0.36,
+    color: 0xc8a44a, corpseColor: 0x6a5320, heal: 20, points: 400, ranged: 16,
+    newcomer: true, wave: 'v1.22',
+  },
+  {
+    type: 'carillon',
+    name: 'CARILLON',
+    role: 'Onde de choc',
+    tag: 'CARILLON — SAUTE PAR-DESSUS SON ANNEAU',
+    behavior: 'Il flotte en arrière-plan, télégraphie puis fait éclater un anneau de choc turquoise qui grandit au sol dans une onde circulaire. L’anneau blesse au passage s’il te touche au sol ; un saut ou un dash passe au-dessus.',
+    counter: 'Saute ou dash pour franchir l’anneau, puis abats-le à distance (ou casse sa ligne de vue pour retarder son tir).',
+    survivalWave: 10,
+    fromChapter: 5,
+    since: '6-08',
+    hp: 28, speed: 3.2, radius: 0.62, height: 2.15, headY: 1.95, headR: 0.36,
+    color: 0x4ab8b0, corpseColor: 0x1e504a, heal: 22, points: 450, ranged: 15,
+    newcomer: true, wave: 'v1.22',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -343,6 +406,9 @@ export const V118_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 
 /** Les 2 espèces ajoutées par la vague v1.21 (MINEUR et BOBINE). */
 export const V121_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.21').map((e) => e.type);
+
+/** Les 4 espèces ajoutées par la vague v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON). */
+export const V122_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.22').map((e) => e.type);
 
 /** Libellés courts des chapitres pour le roster (0..5) : les six chapitres, Machine-Monde comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE'] as const;
@@ -363,4 +429,5 @@ export const ENEMY_ROSTER_STATS = {
   newcomers: ENEMY_ROSTER.filter((e) => e.newcomer).length,
   v118: ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').length,
   v121: ENEMY_ROSTER.filter((e) => e.wave === 'v1.21').length,
+  v122: ENEMY_ROSTER.filter((e) => e.wave === 'v1.22').length,
 };

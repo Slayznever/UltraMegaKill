@@ -27,7 +27,7 @@ import {
   mirrorHudText,
 } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
-import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, rosterChapters } from './gameRoster';
+import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import {
   QUALITY_DETECT_RULES,
@@ -64,13 +64,13 @@ const coopExtra = [
   'code code d invitation code de reponse umk1o umk1a copier coller copier-coller coller validier reponse creer une session hote rejoindre invite nom du joueur bloodisfuel.coop.v1',
   `hote seul autorite hote pas de migration d hote x1,5 x1.5 1,5 pv ennemis et boss points de vie multiplier reanimation 3 s 3 secondes relever coequipier au sol 2,4 m 60 % equipe a terre echec du niveau relance relancer quitter`, 
   `campagne classique 60 niveaux survie a vagues sans fin boss rush six modes mode coop choisir le mode lancer survie en coop boss rush en coop faille en coop faille co-op meme graine meme code court code court hote impose la graine palier sector boss de la graine defi du jour en coop meme modificateur modificateur impose arene personnalisee en coop meme code d arene meme code arene memes boss memes modificateurs vague terminee palier atteint score a deux eliminations boss vaincus fin du run overlays de fin ecran de fin relancer la manche rejouer relancer changer de mode sans quitter la session menu coop changer de mode hote parti hote parti hotegone bascule d hote pas de migration ni de bascule retour au menu relancer une session score courant epreuve ng+ chronos musee medailles meilleur code d arene restent solo pause desactivee ${COOP_MODES.map((m) => `${m.name} ${m.rule} ${m.ending}`).join(' ')}`, 
-  `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 30 s coequipier inactif en attente de son signal`, 
+  `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 10 s coequipier inactif en attente de son signal`, 
   `${COOP_TRANSPORT.failureMessage} ${COOP_TRANSPORT.channel} ${COOP_TRANSPORT.stun.join(' ')} timeouts 22 s 6 s 4,5 s 1,5 s candidates ice`, 
   `test tester ?test=1 ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec parametres ignores sans test=1 invisibles usage normal ${COOP_TESTS_NOTE} ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
   `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} ${COOP_LIMITS.map((l) => `${l.title} ${l.text}`).join(' ')} limites connues coopnet.ts avatar.ts`, 
 ].join(' ');
 
-/** Bestiaire du module (v1.16, v1.18 et v1.21) : les 19 espèces, leurs rôles, comportements et contres. */
+/** Bestiaire du module (v1.16, v1.18, v1.21 et v1.22) : les 23 espèces, leurs rôles, comportements et contres. */
 const rosterExtra = [
   ...ENEMY_ROSTER.flatMap((entry) => [
     entry.name,
@@ -85,7 +85,7 @@ const rosterExtra = [
     ...rosterChapters(entry).map((name) => `chapitre ${name}`),
   ]),
   'roster bestiaire du module especes ennemis du module types d ennemis nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur bombardier lameur mortier orbes tombent du plafond assassin teleportation frappe dans ton dos volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths archetypes de boss horloger coeur de la machine-monde aiguilles du temps surcharge ' +
-    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.classic} historiques ${ENEMY_ROSTER_STATS.newcomers} nouvelles ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${ENEMY_ROSTER_STATS.v121} nouveautes v1.21 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${V121_ENEMY_TYPES.join(' ')} mineur mines de cuivre poseur de mines bobine arc electrique continu ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
+    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.classic} historiques ${ENEMY_ROSTER_STATS.newcomers} nouvelles ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${ENEMY_ROSTER_STATS.v121} nouveautes v1.21 ${ENEMY_ROSTER_STATS.v122} nouveautes v1.22 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${V121_ENEMY_TYPES.join(' ')} ${V122_ENEMY_TYPES.join(' ')} mineur mines de cuivre poseur de mines bobine arc electrique continu fouisseur enfouit eruption sosie se scinde sous-sosies aimant attire carillon anneau de choc sentinelle mini-boss frappe sismique salve en eventail ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
 ].join(' ');
 
 /** Les 60 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
@@ -136,7 +136,7 @@ const arsenalExtra = [
   'valeurs dégâts dégâts par seconde dps cadence portée recul soin',
 ].join(' ');
 
-/** Carnet de chasse : les 35 objectifs, les 35 titres et leurs groupes répondent à ces requêtes. */
+/** Carnet de chasse : les 40 objectifs, les 40 titres et leurs groupes répondent à ces requêtes. */
 const huntExtra = [
   ...huntObjectives.flatMap((objective) => [
     objective.id,
@@ -150,7 +150,7 @@ const huntExtra = [
   ]),
   ...HUNT_GROUPS.map((group) => `${group.label} ${group.note}`),
   ...huntTitles.map((title) => title.title),
-  'carnet de chasse carnet chasse objectifs titres titre sauvegarde progression 35 objectifs 35 titres recompense debloquer equiper equipe machine-monde mecanicien maitre des rouages brise-temps silence de cuivre rouage double horloger coeur de la machine',
+  'carnet de chasse carnet chasse objectifs titres titre sauvegarde progression 40 objectifs 40 titres recompense debloquer equiper equipe machine-monde mecanicien maitre des rouages brise-temps silence de cuivre rouage double horloger coeur de la machine bestiaire deterreur sans doublure brise-aimant casse-carillon brise-sentinelle fouisseur sosie aimant carillon sentinelle',
 ].join(' ');
 
 export type SearchKind = 'section' | 'perso' | 'boss' | 'dossier' | 'terme';
@@ -288,7 +288,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'carnet-chasse',
     num: '14',
     label: 'CARNET DE CHASSE',
-    sub: "Les 35 objectifs et les 35 titres du carnet de chasse du simulateur, lus dans game-src : groupe de chaque objectif (dont les cinq du chapitre 6 LA MACHINE-MONDE), façon de le remplir et progression lue dans la sauvegarde locale.",
+    sub: "Les 40 objectifs et les 40 titres du carnet de chasse du simulateur, lus dans game-src : groupe de chaque objectif (dont les cinq du chapitre 6 LA MACHINE-MONDE et les cinq du BESTIAIRE v1.22 : Fouisseur, Sosie, Aimant, Carillon, Sentinelle), façon de le remplir et progression lue dans la sauvegarde locale.",
     extra: huntExtra,
   },
   {
@@ -323,7 +323,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'coop',
     num: '19',
     label: 'COOP',
-    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés, limites connues (mines du Mineur visibles côté hôte seulement, arme imposée qui ne verrouille pas l'invité en arène) et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
+    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés (mines du Mineur et arc de la Bobine visibles des deux côtés depuis la v1.22, arme imposée verrouillée pour les deux joueurs en arène, HÔTE PARTI après 10 s de silence), limites restantes (télégraphes au sol dessinés côté hôte, dangers de salle calculés par l'hôte) et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
     extra: coopExtra,
   },
 ];
@@ -339,7 +339,7 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     meta: 'SECTION 02 · BESTIAIRE DU MODULE',
     title: `ROSTER — LES ${ENEMY_ROSTER_STATS.total} ESPÈCES DU MODULE`,
     rank: 'ROSTER ESPECES',
-    sub: `Les ${ENEMY_ROSTER_STATS.total} espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les ${NEW_ENEMY_TYPES.length} nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur), les ${V118_ENEMY_TYPES.length} de la v1.18 (Bombardier, Lameur) et les ${V121_ENEMY_TYPES.length} de la v1.21 (Mineur, Bobine). Les archétypes de boss de la v1.19 (Horloger, Cœur de la Machine-Monde) sont dans la grille des boss.`,
+    sub: `Les ${ENEMY_ROSTER_STATS.total} espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les ${NEW_ENEMY_TYPES.length} nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur), les ${V118_ENEMY_TYPES.length} de la v1.18 (Bombardier, Lameur) et les ${V121_ENEMY_TYPES.length} de la v1.21 (Mineur, Bobine) et les ${V122_ENEMY_TYPES.length} de la v1.22 (Fouisseur, Sosie, Aimant, Carillon). La SENTINELLE, mini-boss de salle des chapitres 3 à 6, n'est pas comptée dans les espèces. Les archétypes de boss de la v1.19 (Horloger, Cœur de la Machine-Monde) sont dans la grille des boss.`,
     extra: rosterExtra,
   },
   {

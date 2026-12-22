@@ -1020,6 +1020,223 @@ const BOBINE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- FOUISSEUR (v1.22)
+// Fouisseur embusqué du Coffre : rongeur de terre voûté, pattes-creuses et mandibules,
+// plaque dorsale striée, yeux ambre.
+const FOUISSEUR: Vox[] = (() => {
+  const dirt = 0x8a6a4a;
+  const dirtDk = 0x4a3524;
+  const dirtHi = 0xb08a5c;
+  const claw = 0x2e2420;
+  const eye = 0xffc060;
+  const glow = 0xffa040;
+  return [
+    // Pattes avant-creuses et griffes.
+    ...dupX([
+      b(0.36, 0.22, 0.2, 0.34, 0.22, 0.5, dirtDk),
+      b(0.42, 0.16, 0.5, 0.3, 0.14, 0.3, claw),
+      b(0.34, 0.16, 0.68, 0.08, 0.1, 0.2, claw),
+      b(0.42, 0.16, 0.68, 0.08, 0.1, 0.22, claw),
+      b(0.5, 0.16, 0.68, 0.08, 0.1, 0.2, claw),
+      b(0.3, 0.48, -0.06, 0.28, 0.32, 0.36, dirt),
+    ]),
+    // Corps bas et dos bombé.
+    b(0, 0.52, 0, 0.8, 0.42, 0.9, dirt),
+    b(0, 0.76, -0.06, 0.62, 0.2, 0.7, dirtHi),
+    b(0, 0.86, -0.34, 0.5, 0.22, 0.36, dirtDk),
+    // Plaques de terre sur le dos.
+    b(0, 0.88, -0.1, 0.36, 0.1, 0.14, dirtHi),
+    b(0, 0.9, 0.14, 0.3, 0.1, 0.12, dirtHi),
+    // Tête basse, mandibules et lueur.
+    b(0, 0.6, 0.5, 0.5, 0.34, 0.36, dirtDk),
+    b(0, 0.5, 0.72, 0.36, 0.14, 0.14, claw),
+    b(-0.16, 0.64, 0.68, 0.1, 0.1, 0.1, eye, true),
+    b(0.16, 0.64, 0.68, 0.1, 0.1, 0.1, eye, true),
+    b(0, 0.74, 0.6, 0.22, 0.1, 0.1, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- SOSIE (v1.22)
+// Sosie de la Fournaise / de l'Abîme : silhouette encapuchonnée, masque biface ivoire et violet,
+// quatre yeux et deux lames courtes.
+const SOSIE: Vox[] = (() => {
+  const cloak = 0x5a4a80;
+  const cloakDk = 0x33284a;
+  const bone = 0xd8d0c0;
+  const violet = 0x9a8ab8;
+  const blade = 0xc8c8e0;
+  const eye = 0xd8b8ff;
+  const glow = 0x9a70ff;
+  return [
+    ...dupX([
+      b(0.2, 0.1, 0.04, 0.26, 0.2, 0.4, cloakDk),
+      b(0.2, 0.44, 0, 0.26, 0.5, 0.3, cloakDk),
+    ]),
+    // Jupe fendue.
+    b(0, 0.62, 0, 0.68, 0.5, 0.44, cloak),
+    b(-0.2, 0.42, 0.18, 0.2, 0.5, 0.06, cloak),
+    b(0.2, 0.42, 0.18, 0.2, 0.5, 0.06, cloakDk),
+    // Torse étroit.
+    b(0, 1.0, 0, 0.56, 0.42, 0.42, cloak),
+    b(0, 1.04, 0.22, 0.24, 0.3, 0.06, bone),
+    b(0, 1.04, 0.25, 0.12, 0.12, 0.04, glow, true),
+    // Épaules et lames.
+    ...dupX([
+      b(0.44, 1.16, 0.04, 0.26, 0.24, 0.34, cloakDk),
+      b(0.5, 0.94, 0.18, 0.18, 0.34, 0.2, cloak),
+      b(0.52, 0.72, 0.34, 0.1, 0.42, 0.1, blade),
+      b(0.52, 0.52, 0.4, 0.06, 0.22, 0.08, eye, true),
+    ]),
+    // Masque biface et quatre yeux.
+    b(0, 1.42, 0.04, 0.44, 0.44, 0.4, bone),
+    b(-0.12, 1.42, 0.25, 0.2, 0.42, 0.06, violet),
+    b(0.14, 1.42, 0.25, 0.16, 0.42, 0.06, bone),
+    b(-0.1, 1.5, 0.3, 0.08, 0.08, 0.04, glow, true),
+    b(0.1, 1.5, 0.3, 0.08, 0.08, 0.04, glow, true),
+    b(-0.1, 1.34, 0.3, 0.08, 0.06, 0.04, eye, true),
+    b(0.1, 1.34, 0.3, 0.08, 0.06, 0.04, eye, true),
+    // Capuche en deux pointes.
+    b(-0.14, 1.7, -0.02, 0.26, 0.16, 0.34, cloakDk),
+    b(0.14, 1.7, -0.02, 0.26, 0.16, 0.34, cloak),
+    b(0, 1.74, 0.12, 0.16, 0.1, 0.16, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- AIMANT (v1.22)
+// Aimant du Panthéon : fer à cheval d'or flottant autour d'un noyau rayonnant, deux branches
+// et éclats en orbite.
+const AIMANT: Vox[] = (() => {
+  const gold = 0xc8a44a;
+  const goldDk = 0x6a5320;
+  const goldHi = 0xf0d488;
+  const iron = 0x3a3630;
+  const glow = 0xffe070;
+  const glowHi = 0xfff8d0;
+  const eye = 0xfff0a0;
+  return [
+    // Socle flottant et colonne.
+    b(0, 0.14, 0, 0.5, 0.16, 0.5, iron),
+    b(0, 0.3, 0, 0.34, 0.24, 0.34, goldDk),
+    b(0, 0.8, 0, 0.3, 0.8, 0.3, gold),
+    b(0, 0.62, 0, 0.42, 0.1, 0.42, goldHi),
+    b(0, 1.08, 0, 0.42, 0.1, 0.42, goldHi),
+    // Deux branches du fer à cheval.
+    ...dupX([
+      b(0.62, 1.24, 0, 0.26, 1.0, 0.3, gold),
+      b(0.62, 1.78, 0, 0.32, 0.26, 0.38, iron),
+      b(0.62, 1.96, 0, 0.22, 0.14, 0.28, glow, true),
+      b(0.62, 0.66, 0, 0.42, 0.26, 0.4, goldDk),
+    ]),
+    // Pont supérieur et noyau rayonnant.
+    b(0, 1.84, 0, 0.9, 0.26, 0.32, goldDk),
+    b(0, 1.3, 0, 0.42, 0.42, 0.42, iron),
+    b(0, 1.3, 0, 0.32, 0.32, 0.32, glow, true),
+    b(0, 1.3, 0, 0.16, 0.16, 0.16, glowHi, true),
+    b(0, 1.3, 0.22, 0.24, 0.16, 0.06, eye, true),
+    b(0, 1.3, -0.22, 0.24, 0.16, 0.06, eye, true),
+    // Éclats en orbite.
+    b(-0.92, 1.5, 0.2, 0.16, 0.16, 0.16, glow, true),
+    b(0.92, 1.05, -0.2, 0.16, 0.16, 0.16, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- CARILLON (v1.22)
+// Carillon de la Machine-Monde : cloche de cuivre à lueur turquoise suspendue dans un cadre
+// d'acier, battant lumineux.
+const CARILLON: Vox[] = (() => {
+  const copper = 0x9a6a3a;
+  const copperDk = 0x4a3420;
+  const teal = 0x3ab8b0;
+  const glow = 0x5af0e0;
+  const glowHi = 0xd8fff8;
+  const iron = 0x262a30;
+  return [
+    // Cadre tripode.
+    ...dupX([
+      b(0.42, 0.08, 0, 0.3, 0.16, 0.5, iron),
+      b(0.42, 0.7, 0, 0.16, 1.2, 0.18, iron),
+      b(0.42, 1.34, 0, 0.2, 0.14, 0.22, copper),
+    ]),
+    b(0, 0.08, -0.34, 0.28, 0.16, 0.3, iron),
+    // Poutre supérieure.
+    b(0, 1.42, 0, 1.1, 0.18, 0.26, copperDk),
+    b(0, 1.52, 0, 0.5, 0.14, 0.3, copper),
+    // Cloche de cuivre à lueur turquoise.
+    b(0, 1.24, 0, 0.34, 0.2, 0.34, copper),
+    b(0, 1.02, 0, 0.62, 0.26, 0.62, copper),
+    b(0, 0.84, 0, 0.86, 0.16, 0.86, copperDk),
+    b(0, 0.96, 0, 0.74, 0.08, 0.74, teal, true),
+    b(0, 0.74, 0, 0.62, 0.1, 0.62, copperDk),
+    b(0, 0.74, 0, 0.44, 0.14, 0.44, glow, true),
+    b(0, 0.74, 0, 0.24, 0.18, 0.24, glowHi, true),
+    // Battant.
+    b(0, 0.46, 0, 0.16, 0.36, 0.16, iron),
+    b(0, 0.28, 0, 0.24, 0.16, 0.24, glow, true),
+    // Œil sur le fût.
+    b(0, 1.28, 0.2, 0.2, 0.08, 0.06, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- SENTINELLE (v1.22)
+// Mini-boss de salle (hors bestiaire) : gardienne casquée de 2,7 m, épaulières de laiton,
+// marteau-pilon au bras gauche, projecteur à salve au bras droit.
+const SENTINELLE: Vox[] = (() => {
+  const steel = 0x5a6068;
+  const steelDk = 0x2e3238;
+  const steelHi = 0x8a9298;
+  const brass = 0xb08a4a;
+  const brassDk = 0x5a4424;
+  const glow = 0xffb050;
+  const glowHi = 0xffe6a8;
+  const eye = 0xff4030;
+  return [
+    // Jambes massives.
+    ...dupX([
+      b(0.44, 0.14, 0.04, 0.5, 0.28, 0.72, steelDk),
+      b(0.42, 0.56, 0, 0.42, 0.6, 0.48, steel),
+      b(0.42, 0.9, 0.06, 0.46, 0.16, 0.52, brassDk),
+      b(0.42, 0.24, 0.3, 0.36, 0.14, 0.24, brass),
+    ]),
+    // Bassin et ceinture.
+    b(0, 1.16, 0, 1.16, 0.32, 0.66, steelDk),
+    b(0, 1.18, 0.32, 0.5, 0.22, 0.1, brass),
+    b(0, 1.2, 0.38, 0.2, 0.12, 0.06, glow, true),
+    // Torse colossal.
+    b(0, 1.64, 0.02, 1.24, 0.66, 0.8, steel),
+    b(0, 1.66, 0.42, 0.86, 0.46, 0.12, steelHi),
+    b(0, 1.6, 0.48, 0.4, 0.24, 0.06, brass),
+    b(0, 1.6, 0.52, 0.2, 0.14, 0.05, glow, true),
+    // Dos et cheminées.
+    b(0, 1.8, -0.42, 0.8, 0.5, 0.24, steelDk),
+    ...dupX([
+      b(0.24, 2.12, -0.42, 0.16, 0.34, 0.16, brassDk),
+      b(0.24, 2.32, -0.42, 0.12, 0.1, 0.12, glow, true),
+    ]),
+    // Épaulières.
+    ...dupX([
+      b(0.86, 1.96, 0.02, 0.5, 0.4, 0.66, brassDk),
+      b(0.9, 2.14, 0.02, 0.36, 0.14, 0.5, brass),
+      b(0.94, 2.22, 0.02, 0.2, 0.06, 0.3, glow, true),
+    ]),
+    // Bras gauche : marteau-pilon.
+    b(-0.95, 1.5, 0.14, 0.3, 0.6, 0.36, steel),
+    b(-1.0, 1.12, 0.32, 0.24, 0.36, 0.26, steelDk),
+    b(-1.0, 0.92, 0.42, 0.54, 0.36, 0.54, steelHi),
+    b(-1.0, 0.92, 0.68, 0.4, 0.2, 0.06, glow, true),
+    // Bras droit : projecteur à salve.
+    b(0.95, 1.5, 0.14, 0.3, 0.6, 0.36, steel),
+    b(1.0, 1.16, 0.34, 0.28, 0.32, 0.34, brassDk),
+    b(1.0, 1.12, 0.6, 0.34, 0.34, 0.22, brass),
+    b(1.0, 1.12, 0.74, 0.22, 0.22, 0.1, glow, true),
+    // Tête casquée et visière.
+    b(0, 2.28, 0.1, 0.5, 0.42, 0.48, steelDk),
+    b(0, 2.34, 0.34, 0.42, 0.16, 0.1, brass),
+    b(0, 2.3, 0.4, 0.32, 0.08, 0.05, eye, true),
+    b(0, 2.52, 0.08, 0.32, 0.1, 0.36, brassDk),
+    b(0, 2.6, 0.2, 0.14, 0.1, 0.14, glowHi, true),
+  ];
+})();
+
 // --------------------------------------------------------------- CIBLE
 // Cible d'entraînement : chevalet d'acier et panneau à anneaux rouge et blanc
 // dont le cœur doré marque la zone des tirs parfaits (tête).
@@ -1065,6 +1282,11 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   lameur: LAMEUR,
   mineur: MINEUR,
   bobine: BOBINE,
+  fouisseur: FOUISSEUR,
+  sosie: SOSIE,
+  aimant: AIMANT,
+  carillon: CARILLON,
+  sentinelle: SENTINELLE,
   target: TARGET,
 };
 
@@ -1078,7 +1300,8 @@ const ROSTER_TAGS = ENEMY_ROSTER.reduce(
 );
 
 export const ENEMY_TAGS: Record<EnemyModelType, string> = {
-  ...(ROSTER_TAGS as Record<Exclude<EnemyModelType, 'target'>, string>),
+  ...(ROSTER_TAGS as Record<Exclude<EnemyModelType, 'target' | 'sentinelle'>, string>),
+  sentinelle: 'SENTINELLE — GARDIENNE DE SALLE (MINI-BOSS, HORS BESTIAIRE)',
   target: 'CIBLE MOBILE — SALLE D’ENTRAÎNEMENT',
 };
 

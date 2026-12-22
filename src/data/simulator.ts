@@ -43,7 +43,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: String(LEVEL_COUNT) },
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
-  { label: 'NOUVEAUX TYPES v1.16–v1.21', value: String(ENEMY_ROSTER_STATS.newcomers) },
+  { label: 'NOUVEAUX TYPES v1.16–v1.22', value: String(ENEMY_ROSTER_STATS.newcomers) },
   { label: 'DISPOSITIONS DE SALLE', value: String(GAME_LAYOUT_COUNT) },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE' },
@@ -70,6 +70,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'v1.22 : QUATRE NOUVELLES ESPÈCES (23), SENTINELLES MINI-BOSS, DEUX BOSS PAR SALLE, DANGERS DE SALLE, DÉCORS POUSSÉS ET COOP COMPLÉTÉ',
+    detail:
+      "Le module de jeu passe en v1.22.0. Le bestiaire passe de 19 à 23 espèces, une par famille de chapitres : le FOUISSEUR (Coffre, 2-06 ; Survie vague 4) s'enfouit, verrouille la position du joueur, télégraphie un cercle puis érupte en zone et reste exposé 1 s ; le SOSIE (Fournaise, 3-07 ; vague 6) frappe au corps à corps et se scinde en deux sous-sosies à sa mort, sauf s'il est tué par explosion, rail ou tir à la tête ; l'AIMANT (Panthéon, 5-06 ; vague 7) télégraphie puis attire le joueur à lui, et casse au-delà de 16 m, sans ligne de vue ou au contact ; le CARILLON (Machine-Monde, 6-08 ; vague 10) télégraphie puis lance un anneau de choc au sol, évitable en sautant ou en esquivant. Les quatre entrent dans CHAPTER_POOLS et dans les vagues de la Survie. La SENTINELLE, mini-boss de salle des chapitres 3 à 6, porte une barre de vie à son nom, deux attaques télégraphiées (FRAPPE SISMIQUE, SALVE EN ÉVENTAIL) et donne 4 éclats de sanctuaire plus une chance de crâne d'or ou de munitions ; elle ne remplace pas le boss, ne bloque pas le portail et est synchronisée en coop. Deux niveaux à deux boss (3-04, 5-06) partagent une arène élargie avec 60 % des PV chacun. Chaque chapitre gagne un danger de salle réutilisable, visible, télégraphié et éteint en QUALITÉ BAS (brûlures, broyeurs, forges, failles, lames, vapeur). Les salles des chapitres 1 à 5 reçoivent un habillage plus dense, masqué en BAS. Côté coop, l'invité voit les mines du Mineur et l'arc de la Bobine, HÔTE PARTI sans fermeture du canal passe de 30 s à 10 s, et l'arme imposée de l'arène verrouille les deux joueurs. Le carnet de chasse passe à 40 objectifs.",
+  },
   {
     state: 'FAIT',
     name: 'v1.21 : COOP À 6 MODES, HÔTE PARTI, SALLES ET DÉCORS DES CHAPITRES 1 À 5, MINEUR ET BOBINE',
@@ -170,7 +176,7 @@ export const simUpdates: SimUpdate[] = [
     state: 'FAIT',
     name: 'SALLES VARIÉES',
     detail:
-      "Chaque zone générée prend l'une des dispositions de base — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets ; la v1.20 a ajouté la MACHINERIE CENTRALE pour le chapitre 6 (bâti central et quatre socles de rouage) et la v1.21 une disposition propre à chacun des chapitres 1 à 5 : CHICANE DES CÂBLES (Prélude, 1-03), SALLE DES COFFRES (Coffre, 2-10), LIGNE DES FORGES (Fournaise, 3-09), ÎLOTS SÉPARÉS (Abîme, 4-07) et COLONNADE CENTRALE (Panthéon, 5-10), chacune avec son décor (buses de vapeur, lampes à arc, rouages) adapté à son ambiance. Le nom de la salle s'affiche sur le carton d'entrée.",
+      "Chaque zone générée prend l'une des dispositions de base — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets ; la v1.20 a ajouté la MACHINERIE CENTRALE pour le chapitre 6 (bâti central et quatre socles de rouage) et la v1.21 une disposition propre à chacun des chapitres 1 à 5 : CHICANE DES CÂBLES (Prélude, 1-03), SALLE DES COFFRES (Coffre, 2-10), LIGNE DES FORGES (Fournaise, 3-09), ÎLOTS SÉPARÉS (Abîme, 4-07) et COLONNADE CENTRALE (Panthéon, 5-10), chacune avec son décor (buses de vapeur, lampes à arc, rouages) adapté à son ambiance. La v1.22 pousse cet habillage (tuyauteries, caisses et fûts, halos au sol, couronne suspendue, buse de vapeur, props de chapitre), ajoute un danger de salle par chapitre (brûlures, broyeurs, forges, failles, lames, vapeur), éteint en QUALITÉ BAS, et une SENTINELLE mini-boss dans certaines salles des chapitres 3 à 6. Le nom de la salle s'affiche sur le carton d'entrée.",
   },
   {
     state: 'FAIT',

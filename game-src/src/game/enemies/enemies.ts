@@ -271,6 +271,21 @@ const CFG_LEGACY: Record<string, EnemyCfg> = {
     points: 2000,
     ranged: 0,
   },
+  // Mini-boss de salle (v1.22, hors bestiaire) : gardienne massive, deux attaques télégraphiées.
+  sentinelle: {
+    hp: 180,
+    speed: 2.4,
+    radius: 0.95,
+    height: 2.7,
+    headY: 2.32,
+    headR: 0.34,
+    name: 'SENTINELLE',
+    color: 0x8a9298,
+    corpseColor: 0x4a4f58,
+    heal: 30,
+    points: 1200,
+    ranged: 14,
+  },
 };
 
 // Roster → table CFG : les stats affichées par le guide et celles jouées par l'IA sont les mêmes.
@@ -319,6 +334,11 @@ const MAX_PER_TYPE = {
   lameur: 5,
   mineur: 6,
   bobine: 4,
+  fouisseur: 5,
+  sosie: 6,
+  aimant: 3,
+  carillon: 3,
+  sentinelle: 2,
   target: 6,
   boss: 1,
 } as Record<EnemyType, number>;
@@ -572,6 +592,12 @@ export class Enemy implements EnemyLike {
   slamCount = 0;
   leapFrom = new THREE.Vector3();
   leapTo = new THREE.Vector3();
+  /** v1.22 — Sosie : génération de dédoublement (0 = peut se dédoubler, 1 = déjà dédoublé). */
+  gen = 0;
+  /** v1.22 — Sentinelle : prochaine attaque (0 = frappe sismique, 1 = salve en éventail). */
+  nextAtk = 0;
+  /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
+  arcTarget: THREE.Vector3 | null = null;
   private manager: EnemyManager;
 
   constructor(id: number, type: EnemyType, pos: THREE.Vector3, manager: EnemyManager, opts?: BossSpawnOpts) {
@@ -630,6 +656,11 @@ export class Enemy implements EnemyLike {
 
   get name(): string {
     return this.boss ? this.bossName : CFG[this.type].name;
+  }
+
+  /** v1.22 — Mini-boss de salle (Sentinelle) : barre de vie à son nom, récompense à la mort. */
+  get mini(): boolean {
+    return this.type === 'sentinelle';
   }
 
   get healValue(): number {
@@ -742,7 +773,7 @@ export class Enemy implements EnemyLike {
 
   applyKnockback(dir: THREE.Vector3, force: number): void {
     if (this.boss || this.type === 'target') return;
-    const resist = this.type === 'cerberus' ? 0.3 : this.type === 'croise' ? 0.45 : 1;
+    const resist = this.type === 'cerberus' ? 0.3 : this.type === 'croise' ? 0.45 : this.type === 'sentinelle' ? 0.08 : 1;
     this.vel.x += dir.x * force * resist;
     this.vel.z += dir.z * force * resist;
     if (this.type !== 'malicious') this.velocityY = Math.max(this.velocityY, force * 0.25 * resist);
@@ -760,6 +791,11 @@ export class Enemy implements EnemyLike {
     this.manager.audio.play('enemyDie', { volume: this.boss ? 1.4 : 0.7, pitch: this.boss ? 0.6 : rand(0.85, 1.15) });
     if (this.slot >= 0 && !this.boss) {
       this.manager.visuals[this.type as EnemyModelType].addCorpse(this.pos, this.yaw, ground);
+    }
+    // Sosie (v1.22) : tué au corps, à l'arme légère ou d'un tir sans tête, il se dédouble en deux
+    // sosies mineurs (7 PV) ; l'explosion, la railcannon et la tête l'empêchent de se dédoubler.
+    if (this.type === 'sosie' && this.gen === 0 && info.source !== 'explosion' && info.source !== 'rail' && !info.headshot) {
+      this.manager.queueSplit(this.pos.x, this.pos.y, this.pos.z, this.yaw);
     }
     this.manager.onEnemyKilled(this, info);
     // Martyr : s'il meurt avant la fin de la mèche, il explose quand même (et entraîne les autres).
@@ -874,6 +910,23 @@ export class EnemyManager {
   private mineGeo: THREE.SphereGeometry | null = null;
   private mineMatOff: THREE.MeshLambertMaterial | null = null;
   private mineMatOn: THREE.MeshBasicMaterial | null = null;
+  /** Anneaux de choc en expansion (Sentinelle, Carillon, v1.22) : onde circulaire au sol. */
+  private waves: {
+    active: boolean;
+    x: number;
+    y: number;
+    z: number;
+    r: number;
+    maxR: number;
+    speed: number;
+    damage: number;
+    hit: boolean;
+    hitMate: boolean;
+    mesh: THREE.Mesh;
+  }[] = [];
+  private waveGeo: THREE.RingGeometry | null = null;
+  /** File d'attente de dédoublement (Sosie, v1.22), traitée après la boucle d'IA. */
+  private splitQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
   private remoteProjTargets: { x: number; y: number; z: number; active: boolean }[] = [];
 
@@ -1052,6 +1105,10 @@ export class EnemyManager {
         f: (e.stunned ? 1 : 0) | (e.parryWindow ? 2 : 0) | (e.fused ? 4 : 0),
       };
       if (e.elite) o.e = 1;
+      // COOP invité : la Bobine en train de tenir son arc indique la cible de l'arc (joueur de l'hôte).
+      if (e.type === 'bobine' && e.state === 'attack') {
+        o.arc = [r2(this.player.pos.x), r2(this.player.pos.y + 1.1), r2(this.player.pos.z)];
+      }
       if (e.boss) {
         o.k = e.bossKind;
         o.n = e.bossName;
@@ -1079,6 +1136,45 @@ export class EnemyManager {
       );
     }
     return out;
+  }
+
+  /** COOP hôte : mines actives du Mineur (x, y, z, état armée 0/1) pour l'invité. */
+  netSnapshotMines(): number[] {
+    const out: number[] = [];
+    for (const mine of this.mines) {
+      if (!mine.active) continue;
+      out.push(Math.round(mine.x * 100) / 100, Math.round(mine.y * 100) / 100, Math.round(mine.z * 100) / 100, mine.arm > 0 ? 0 : 1);
+    }
+    return out;
+  }
+
+  /** COOP invité : mines du Mineur vues par l'hôte — affichage seul, aucun dégât ni déclenchement local. */
+  netApplyMines(flat: number[]): void {
+    if (!this.netGuest) return;
+    const n = Math.floor(flat.length / 4);
+    this.ensureMinePool(n);
+    for (let i = 0; i < this.mines.length; i++) {
+      const mine = this.mines[i]!;
+      if (i >= n) {
+        mine.active = false;
+        mine.mesh.visible = false;
+        continue;
+      }
+      const x = flat[i * 4]!;
+      const y = flat[i * 4 + 1]!;
+      const z = flat[i * 4 + 2]!;
+      const armed = flat[i * 4 + 3] === 1;
+      mine.active = true;
+      mine.x = x;
+      mine.y = y;
+      mine.z = z;
+      mine.arm = armed ? 0 : 0.5;
+      mine.ttl = 18;
+      mine.mesh.position.set(x, y + 0.24, z);
+      mine.mesh.material = armed ? this.mineMatOn! : this.mineMatOff!;
+      mine.mesh.scale.setScalar(armed ? 1 + Math.sin(performance.now() * 0.011 + x) * 0.08 : 0.85);
+      mine.mesh.visible = true;
+    }
   }
 
   /** COOP invité : crée un ennemi d'affichage à partir du snapshot de l'hôte. */
@@ -1154,6 +1250,7 @@ export class EnemyManager {
       b?: number;
       f?: number;
       d?: number;
+      arc?: number[];
     };
     const seen = new Set<number>();
     for (const raw of list) {
@@ -1176,6 +1273,13 @@ export class EnemyManager {
       e.stunned = (f & 1) !== 0;
       e.parryWindow = (f & 2) !== 0;
       e.fused = (f & 4) !== 0;
+      // Bobine : l'hôte envoie la cible de l'arc tant qu'il est accroché ; l'invité le dessine.
+      if (s.arc && s.arc.length === 3) {
+        if (!e.arcTarget) e.arcTarget = new THREE.Vector3();
+        e.arcTarget.set(s.arc[0]!, s.arc[1]!, s.arc[2]!);
+      } else if (e.arcTarget) {
+        e.arcTarget = null;
+      }
       if (e.boss) {
         e.phase = s.p ?? 1;
         e.enraged = Boolean(s.g);
@@ -1280,6 +1384,13 @@ export class EnemyManager {
       e.anim += dt;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
     }
+    // Bobine : arc électrique vers la cible indiquée par l'hôte (turquoise + cœur clair).
+    for (const e of this.list) {
+      if (e.type !== 'bobine' || !e.arcTarget || e.state !== 'attack') continue;
+      const from = new THREE.Vector3(e.pos.x, e.pos.y + 1.35, e.pos.z);
+      this.fx.tracer(from, e.arcTarget, 0x5af0e0, 0.09, 0.16);
+      this.fx.tracer(from, e.arcTarget, 0xd8fff8, 0.045, 0.065);
+    }
     this.netUpdateProjectilesRemote(dt);
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) this.visuals[type].update();
     this.updateBossVisual(dt);
@@ -1373,7 +1484,7 @@ export class EnemyManager {
       const slot = this.visuals[type as EnemyModelType].acquire(enemy);
       enemy.slot = slot;
       // La cible d'entraînement n'est pas une espèce du bestiaire : pas de fiche d'espèce.
-      if (type !== 'target') this.hooks.onSeen?.(type as EnemyModelType);
+      if (type !== 'target' && type !== 'sentinelle') this.hooks.onSeen?.(type as EnemyModelType);
     }
     this.list.push(enemy);
     this.fx.ring(pos.clone(), 1.8);
@@ -1576,6 +1687,8 @@ export class EnemyManager {
     this.updateProjectiles(dt);
     this.updateLaser(dt);
     this.updateMines(dt);
+    this.updateWaves(dt);
+    this.processSplits();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
     }
@@ -1745,6 +1858,21 @@ export class EnemyManager {
         break;
       case 'bobine':
         this.aiBobine(enemy, dt, dist);
+        break;
+      case 'fouisseur':
+        this.aiFouisseur(enemy, dt, dist);
+        break;
+      case 'sosie':
+        this.aiSosie(enemy, dt, dist);
+        break;
+      case 'aimant':
+        this.aiAimant(enemy, dt, dist);
+        break;
+      case 'carillon':
+        this.aiCarillon(enemy, dt, dist);
+        break;
+      case 'sentinelle':
+        this.aiSentinelle(enemy, dt, dist);
         break;
       case 'target':
         this.aiTarget(enemy, dt);
@@ -2925,6 +3053,424 @@ export class EnemyManager {
     }
   }
 
+  // FOUISSEUR (v1.22) : file sous le sol (bosse de terre), verrouille la position du joueur, jaillit
+  // à cet endroit dans un éclat de terre, puis reste exposé le temps de se replonger.
+  private aiFouisseur(enemy: Enemy, dt: number, dist: number): void {
+    const buried = -enemy.height * 0.82;
+    if (enemy.state === 'spawn') {
+      enemy.bobY = buried;
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      // Il affleure et trace le cercle d'alerte au point verrouillé.
+      enemy.bobY = -enemy.height * 0.42;
+      enemy.telegraph = 0.65;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (Math.floor(enemy.stateTime * 12) !== Math.floor((enemy.stateTime - dt) * 12)) {
+        this.fx.ring(new THREE.Vector3(enemy.lockX, enemy.pos.y + 0.08, enemy.lockZ), 1.2 + (enemy.stateTime / 0.65) * 1.3);
+      }
+      if (enemy.stateTime > 0.65) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.bobY = 0;
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.5 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      // Jaillissement : il file au point verrouillé et éclate en arrivant.
+      enemy.bobY = Math.sin(Math.min(1, enemy.stateTime / 0.28) * Math.PI) * 1.4;
+      const dx = enemy.lockX - enemy.pos.x;
+      const dz = enemy.lockZ - enemy.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.001) {
+        const k = Math.min(1, (26 * dt) / d);
+        enemy.pos.x += dx * k;
+        enemy.pos.z += dz * k;
+      }
+      enemy.vel.set(0, 0, 0);
+      if (d <= 0.6 || enemy.stateTime > 0.64) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.bobY = 0;
+        const at = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.4, enemy.pos.z);
+        this.fx.explosion(at, 2.2);
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.12, enemy.pos.z), 2.8);
+        this.fx.steam(at, 10);
+        this.audio.play('slam', { volume: 0.75, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        this.damageAreaPlayer(enemy.pos, 2.6, 15);
+        const p = this.partner;
+        if (p && p.alive() && Math.hypot(p.pos.x - enemy.pos.x, p.pos.z - enemy.pos.z) < 2.8) {
+          p.onDamage(15 * this.dmgMul(), enemy.pos.clone());
+        }
+        enemy.attackCd = rand(2.6, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // Exposé : il rampe lentement en se replongeant.
+      enemy.bobY = 0;
+      const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+      const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+      this.moveGround(enemy, -ux * 0.5, -uz * 0.5, CFG.fouisseur.speed * 0.45, dt);
+      if (enemy.stateTime > 1.0) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // Sous terre : il fonce vers le joueur puis choisit son point de jaillissement.
+    enemy.bobY = buried + Math.sin(enemy.anim * 14) * 0.04;
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, ux + sep.x * 0.5, uz + sep.z * 0.5, CFG.fouisseur.speed, dt);
+    if (enemy.attackCd <= 0 && dist < 12) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.fx.ring(new THREE.Vector3(enemy.lockX, enemy.pos.y + 0.1, enemy.lockZ), 0.8);
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    }
+  }
+
+  // SOSIE (v1.22) : avance masqué, frappe d'une lame courte parryable ; sa mort le dédouble en deux
+  // sosies mineurs (7 PV), sauf s'il tombe d'une balle à la tête, d'une explosion ou de la railcannon.
+  private aiSosie(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 8);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.stateTime > 0.14;
+      enemy.telegraph = 0.38;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.38) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        if (dist < 3.0) {
+          this.damagePlayer(enemy.gen === 0 ? 10 : 7, enemy);
+          this.audio.play('bone', { volume: 0.6, pan: this.panFor(enemy.pos) });
+          this.fx.blood(this.player.pos.clone().setY(this.player.pos.y + 1.1), new THREE.Vector3(0, 0.5, 0).normalize(), 6, 4);
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.22) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.0, 1.7);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, ux + sep.x * 0.6, uz + sep.z * 0.6, CFG.sosie.speed * (enemy.gen === 0 ? 1 : 1.2), dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 7)) * 0.04;
+    if (dist < 2.7 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.25 });
+    }
+  }
+
+  // AIMANT (v1.22) : télégraphie puis ouvre un champ qui tire le joueur vers lui et le brûle par
+  // petites touches ; le champ se rompt hors de vue, à portée ou au contact ; il reste immobile.
+  private aiAimant(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 5);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      enemy.telegraph = 0.8;
+      enemy.bobY = Math.sin(enemy.stateTime * 26) * 0.05;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (Math.floor(enemy.stateTime * 10) !== Math.floor((enemy.stateTime - dt) * 10)) {
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.3, enemy.pos.z), 1.4 + (enemy.stateTime / 0.8) * 2.2);
+      }
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.patternT = 0;
+        this.audio.play('charge', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.7 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 10) * 0.04;
+      const visible = dist <= 16 && this.canSee(enemy);
+      if (!visible || dist < 2.4 || enemy.stateTime > 2.4) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.8);
+        enemy.bobY = 0;
+        this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.7 });
+        return;
+      }
+      // Champ magnétique : le joueur est tiré vers l'Aimant à vitesse constante.
+      const nx = (enemy.pos.x - this.player.pos.x) / dist;
+      const nz = (enemy.pos.z - this.player.pos.z) / dist;
+      const pull = 3.4 * dt;
+      const px = this.player.pos.x + nx * pull;
+      const pz = this.player.pos.z + nz * pull;
+      if (!this.world.pointSolid(px, this.player.pos.y + 0.9, pz, 0.34)) {
+        this.player.pos.x = px;
+        this.player.pos.z = pz;
+      }
+      if (Math.floor(enemy.stateTime * 12) !== Math.floor((enemy.stateTime - dt) * 12)) {
+        this.fx.tracer(
+          new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.3, enemy.pos.z),
+          this.player.pos.clone().setY(this.player.pos.y + 1.1),
+          0xffe070,
+          0.18,
+          0.09,
+        );
+      }
+      if (enemy.stateTime >= enemy.patternT + 0.5) {
+        enemy.patternT += 0.5;
+        this.damagePlayer(4, enemy);
+        this.fx.sparks(this.player.pos.clone().setY(this.player.pos.y + 1.1), new THREE.Vector3(0, 1, 0), 5, 0xffe070);
+        this.audio.play('beam', { volume: 0.3, pan: this.panFor(enemy.pos), pitch: 0.9 });
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.aimant.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3) * 0.06;
+    if (enemy.attackCd <= 0 && dist < 16 && dist > 3 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.6 });
+    }
+  }
+
+  // CARILLON (v1.22) : télégraphie puis émet un anneau de choc qui grandit au sol (onde circulaire
+  // turquoise) ; saute ou dash pour le franchir.
+  private aiCarillon(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 5);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      enemy.telegraph = 0.65;
+      enemy.bobY = Math.sin(enemy.stateTime * 32) * 0.06;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (Math.floor(enemy.stateTime * 10) !== Math.floor((enemy.stateTime - dt) * 10)) {
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.1, enemy.pos.z), 1.0 + (enemy.stateTime / 0.65) * 1.6);
+      }
+      if (enemy.stateTime > 0.65) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const gy = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+        this.spawnWave(enemy.pos.x, gy, enemy.pos.z, 12, 9.5, 11, 0x5af0e0);
+        this.audio.play('rushTier', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.5 });
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, gy + 0.12, enemy.pos.z), 2.4);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.8);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.7) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.carillon.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.06;
+    if (enemy.attackCd <= 0 && dist < 15 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+    }
+  }
+
+  // SENTINELLE (v1.22, mini-boss de salle) : gardienne lente et massive. Deux attaques télégraphiées
+  // alternées : FRAPPE SISMIQUE (deux anneaux de choc successifs autour d'elle, à sauter ou dasher)
+  // et SALVE EN ÉVENTAIL (cinq orbes lents parryables). Ne bloque pas le portail, n'est pas un boss.
+  private aiSentinelle(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.6);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      const windup = enemy.nextAtk === 0 ? 0.9 : 0.8;
+      enemy.telegraph = windup;
+      enemy.bobY = Math.sin(enemy.stateTime * 30) * 0.035;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (Math.floor(enemy.stateTime * 10) !== Math.floor((enemy.stateTime - dt) * 10)) {
+        if (enemy.nextAtk === 0) {
+          this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.1, enemy.pos.z), 1.6 + (enemy.stateTime / 0.9) * 2.2);
+        } else {
+          const muzzle = new THREE.Vector3(
+            enemy.pos.x + Math.sin(enemy.yaw) * 0.9,
+            enemy.pos.y + 1.2,
+            enemy.pos.z + Math.cos(enemy.yaw) * 0.9,
+          );
+          this.fx.ring(muzzle, 0.5 + (enemy.stateTime / 0.8) * 0.9);
+        }
+      }
+      if (enemy.stateTime > windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.patternCount = 0;
+        enemy.bobY = 0;
+        if (enemy.nextAtk === 0) {
+          const gy = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+          this.spawnWave(enemy.pos.x, gy, enemy.pos.z, 8.5, 8.5, 14, 0xffb050);
+          this.audio.play('slam', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 0.7 });
+          this.fx.ring(new THREE.Vector3(enemy.pos.x, gy + 0.12, enemy.pos.z), 3.2);
+          this.player.addShake(0.35);
+        } else {
+          // Salve en éventail : cinq orbes lents, parryables.
+          const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.2, enemy.pos.z);
+          const base = Math.atan2(this.player.pos.x - origin.x, this.player.pos.z - origin.z);
+          for (let i = -2; i <= 2; i++) {
+            const a = base + i * 0.16;
+            const dir = new THREE.Vector3(Math.sin(a), 0.06 - Math.abs(i) * 0.02, Math.cos(a)).normalize();
+            this.spawnProjectile(origin.clone(), dir, 8, 11, true, 'orb', 0, 0xffc040, 1.15);
+          }
+          this.audio.play('shotgun', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.8 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.nextAtk === 0) {
+        // Deuxième anneau, décalé de 0,45 s.
+        if (enemy.patternCount === 0 && enemy.stateTime >= 0.45) {
+          enemy.patternCount = 1;
+          const gy = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+          this.spawnWave(enemy.pos.x, gy, enemy.pos.z, 8.5, 8.5, 14, 0xffb050);
+          this.audio.play('slam', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 0.8 });
+          this.fx.ring(new THREE.Vector3(enemy.pos.x, gy + 0.12, enemy.pos.z), 3.2);
+        }
+        if (enemy.stateTime > 1.0) {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(1.7, 2.5);
+          enemy.nextAtk = 1;
+        }
+      } else if (enemy.stateTime > 0.3) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.6, 2.4);
+        enemy.nextAtk = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 1.1) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 8) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 4) {
+      dx = -ux * 0.5;
+      dz = -uz * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.8, dz + sep.z * 0.8, CFG.sentinelle.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 3.2)) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 14 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      enemy.patternCount = 0;
+      this.audio.play('charge', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: enemy.nextAtk === 0 ? 0.55 : 1.0 });
+    }
+  }
+
   // Trait d'arc électrique entre la Bobine et le joueur (turquoise + cœur clair).
   private drawArcBeam(enemy: Enemy, width: number, life: number): void {
     const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.35, enemy.pos.z);
@@ -2933,21 +3479,122 @@ export class EnemyManager {
     this.fx.tracer(from, to, 0xd8fff8, life * 0.5, width * 0.5);
   }
 
-  // Mine du Mineur : petite sphère de cuivre posée au sol (pool de 12, matériau partagé).
-  private dropMine(x: number, y: number, z: number): void {
+  // Anneau de choc au sol (Sentinelle, Carillon, v1.22) : grandit depuis (x, z) et blesse le joueur ou
+  // le coéquipier quand le front de l'onde les traverse au sol ; un saut ou un dash passe au-dessus.
+  private spawnWave(x: number, y: number, z: number, maxR: number, speed: number, damage: number, color: number): void {
+    if (!this.waveGeo) this.waveGeo = new THREE.RingGeometry(0.82, 1, 40);
+    let wave = this.waves.find((w) => !w.active);
+    if (!wave) {
+      if (this.waves.length >= 8) return;
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+      const mesh = new THREE.Mesh(this.waveGeo, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.visible = false;
+      mesh.frustumCulled = false;
+      this.scene.add(mesh);
+      wave = { active: false, x: 0, y: 0, z: 0, r: 0, maxR: 0, speed: 0, damage: 0, hit: false, hitMate: false, mesh };
+      this.waves.push(wave);
+    }
+    wave.active = true;
+    wave.x = x;
+    wave.y = y;
+    wave.z = z;
+    wave.r = 0.4;
+    wave.maxR = maxR;
+    wave.speed = speed;
+    wave.damage = damage;
+    wave.hit = false;
+    wave.hitMate = false;
+    (wave.mesh.material as THREE.MeshBasicMaterial).color.setHex(color);
+    (wave.mesh.material as THREE.MeshBasicMaterial).opacity = 0.85;
+    wave.mesh.position.set(x, y + 0.12, z);
+    wave.mesh.scale.set(0.4, 0.4, 1);
+    wave.mesh.visible = true;
+  }
+
+  private updateWaves(dt: number): void {
+    if (this.netGuest) return;
+    for (const w of this.waves) {
+      if (!w.active) continue;
+      w.r += w.speed * dt;
+      (w.mesh.material as THREE.MeshBasicMaterial).opacity = 0.9 * Math.max(0.15, 1 - (w.r / w.maxR) * 0.85);
+      w.mesh.scale.set(w.r, w.r, 1);
+      if (w.r >= w.maxR) {
+        w.active = false;
+        w.mesh.visible = false;
+        continue;
+      }
+      const pd = Math.hypot(this.player.pos.x - w.x, this.player.pos.z - w.z);
+      if (!w.hit && this.player.pos.y - w.y < 0.85 && Math.abs(pd - w.r) < 0.75) {
+        w.hit = true;
+        if (this.player.isAlive()) this.player.takeDamage(w.damage * this.dmgMul(), new THREE.Vector3(w.x, w.y + 0.2, w.z));
+      }
+      const p = this.partner;
+      if (!w.hitMate && p && p.alive()) {
+        const md = Math.hypot(p.pos.x - w.x, p.pos.z - w.z);
+        if (p.pos.y - w.y < 0.95 && Math.abs(md - w.r) < 0.95) {
+          w.hitMate = true;
+          p.onDamage(w.damage * this.dmgMul(), new THREE.Vector3(w.x, w.y + 0.2, w.z));
+        }
+      }
+    }
+  }
+
+  private clearWaves(): void {
+    for (const w of this.waves) {
+      w.active = false;
+      w.mesh.visible = false;
+    }
+  }
+
+  /** Sosie : met un dédoublement en attente (traité après la boucle d'IA). */
+  queueSplit(x: number, y: number, z: number, yaw: number): void {
+    this.splitQueue.push({ x, y, z, yaw });
+  }
+
+  // Dédoublement du Sosie : deux sosies mineurs (7 PV) de part et d'autre du point de mort.
+  private processSplits(): void {
+    if (this.netGuest || this.splitQueue.length === 0) return;
+    const q = this.splitQueue.splice(0, this.splitQueue.length);
+    for (const s of q) {
+      for (const side of [-1, 1]) {
+        const sx = s.x + Math.cos(s.yaw) * side * 1.1;
+        const sz = s.z - Math.sin(s.yaw) * side * 1.1;
+        const gy = this.world.groundAt(sx, s.y + 0.6, sz);
+        const child = this.spawn('sosie', new THREE.Vector3(sx, gy, sz), false);
+        child.gen = 1;
+        child.hp = 7;
+        child.maxHp = 7;
+        child.attackCd = rand(0.5, 1.0);
+        this.fx.ring(new THREE.Vector3(sx, gy + 0.3, sz), 1.2);
+        this.fx.steam(new THREE.Vector3(sx, gy + 0.6, sz), 4);
+      }
+    }
+  }
+
+  // Pool de mines du Mineur (géométrie et matériaux partagés) : crée les emplacements manquants (max 12).
+  private ensureMinePool(count: number): void {
     if (!this.mineGeo) {
       this.mineGeo = new THREE.SphereGeometry(0.24, 8, 6);
       this.mineMatOff = new THREE.MeshLambertMaterial({ color: 0x6a4a30 });
       this.mineMatOn = new THREE.MeshBasicMaterial({ color: 0xffb050 });
     }
-    let mine = this.mines.find((m) => !m.active);
-    if (!mine) {
-      if (this.mines.length >= 12) return;
+    while (this.mines.length < Math.min(12, count)) {
       const mesh = new THREE.Mesh(this.mineGeo, this.mineMatOff!);
       mesh.visible = false;
       this.scene.add(mesh);
-      mine = { active: false, x: 0, y: 0, z: 0, arm: 0, ttl: 0, mesh };
-      this.mines.push(mine);
+      this.mines.push({ active: false, x: 0, y: 0, z: 0, arm: 0, ttl: 0, mesh });
+    }
+  }
+
+  // Mine du Mineur : petite sphère de cuivre posée au sol (pool de 12, matériau partagé).
+  private dropMine(x: number, y: number, z: number): void {
+    this.ensureMinePool(this.mines.length + 1);
+    let mine = this.mines.find((m) => !m.active);
+    if (!mine) {
+      if (this.mines.length === 0) return;
+      mine = this.mines.find((m) => !m.active);
+      if (!mine) return;
     }
     mine.active = true;
     mine.x = x;
@@ -4457,6 +5104,8 @@ export class EnemyManager {
     this.partnerContactCd = 0;
     this.clearProjectiles();
     this.clearMines();
+    this.clearWaves();
+    this.splitQueue.length = 0;
     this.disposeBoss();
     if (this.laser) {
       this.scene.remove(this.laser.mesh);

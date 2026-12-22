@@ -1,7 +1,7 @@
 import { HUNT_OBJECTIVES, type HuntObjective } from '../../game-src/src/game/hunt';
 
 /** Groupes d'affichage du carnet : le jeu ne range pas les objectifs, le guide les regroupe par thème. */
-export type HuntGroupId = 'armes' | 'combat' | 'eliminations' | 'boss' | 'niveaux' | 'faille' | 'modes' | 'secrets' | 'machine';
+export type HuntGroupId = 'armes' | 'combat' | 'eliminations' | 'boss' | 'niveaux' | 'faille' | 'modes' | 'secrets' | 'machine' | 'bestiaire';
 
 export interface HuntGroup {
   id: HuntGroupId;
@@ -19,9 +19,10 @@ export const HUNT_GROUPS: HuntGroup[] = [
   { id: 'modes', label: 'MODES', note: 'Boss Rush, Survie et Défi du jour.' },
   { id: 'secrets', label: 'SECRETS & ÉPREUVES', note: 'Boss secret et épreuves.' },
   { id: 'machine', label: 'MACHINE-MONDE', note: 'Niveaux, NG+ et boss du chapitre 6.' },
+  { id: 'bestiaire', label: 'BESTIAIRE v1.22', note: 'Fouisseur, Sosie, Aimant, Carillon et Sentinelles.' },
 ];
 
-/** Rattachement des 35 identifiants du jeu à leur groupe d'affichage. */
+/** Rattachement des 40 identifiants du jeu à leur groupe d'affichage. */
 const GROUP_OF: Record<string, HuntGroupId> = {
   rev50: 'armes',
   shot30: 'armes',
@@ -58,13 +59,18 @@ const GROUP_OF: Record<string, HuntGroupId> = {
   machineNg1: 'machine',
   horloge1: 'machine',
   machineHeart1: 'machine',
+  fouisseur5: 'bestiaire',
+  sosie5: 'bestiaire',
+  aimant4: 'bestiaire',
+  carillon4: 'bestiaire',
+  sentinelle6: 'bestiaire',
 };
 
 export interface HuntObjectiveView extends HuntObjective {
   group: HuntGroupId;
 }
 
-/** Les 35 objectifs du carnet, lus dans game-src/src/game/hunt.ts et enrichis de leur groupe. */
+/** Les 40 objectifs du carnet, lus dans game-src/src/game/hunt.ts et enrichis de leur groupe. */
 export const huntObjectives: HuntObjectiveView[] = HUNT_OBJECTIVES.map((objective) => {
   const group = GROUP_OF[objective.id];
   if (!group) throw new Error(`Groupe manquant pour l’objectif du carnet : ${objective.id}`);
@@ -79,7 +85,7 @@ export interface HuntTitleView {
   group: HuntGroupId;
 }
 
-/** Les 35 titres débloqués par les objectifs, dans l'ordre du carnet du jeu. */
+/** Les 40 titres débloqués par les objectifs, dans l'ordre du carnet du jeu. */
 export const huntTitles: HuntTitleView[] = huntObjectives.map((objective, index) => ({
   index: index + 1,
   id: objective.id,

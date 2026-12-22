@@ -1,4 +1,4 @@
-// Données de la COOP v1.17 / v1.18 / v1.21, vérifiées dans le module de jeu :
+// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22, vérifiées dans le module de jeu :
 // game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
 // net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
 // Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
@@ -59,7 +59,7 @@ export const COOP_STATUS_LABELS: { id: string; label: string; when: string }[] =
   { id: 'connecting', label: 'CONNEXION…', when: 'les deux codes sont échangés, les navigateurs cherchent une route directe (STUN public).' },
   { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors l’un des 6 modes coop (CAMPAGNE, SURVIE À VAGUES, BOSS RUSH, FAILLE, DÉFI DU JOUR ou ARÈNE PERSONNALISÉE) et lance la manche.' },
   { id: 'failed', label: 'ÉCHEC', when: 'aucune route directe trouvée dans le délai (22 s, ou 6 s avec ?test=1&coopfail=1) : message clair, retour HORS LIGNE.' },
-  { id: 'lost', label: 'PARTENAIRE DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 30 s : la session s’arrête, en pleine manche comme au menu.' },
+  { id: 'lost', label: 'PARTENAIRE DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 10 s : la session s’arrête, en pleine manche comme au menu.' },
 ];
 
 export const COOP_MODES: { id: string; name: string; rule: string; ending: string }[] = [
@@ -135,7 +135,7 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'HÔTE PARTI : FIN DE PARTIE PROPRE, SANS BASCULE',
-    text: 'Choix retenu : pas de reprise d’hôte côté coéquipier (WebRTC direct sans relais TURN ni état partagé ne permet pas de faire survivre la session à la fermeture de l’hôte). Si l’hôte décroche en cours de partie (onglet fermé, réseau coupé, silence de 30 s), le coéquipier ne reste pas bloqué : l’écran affiche HÔTE PARTI avec le mode, la graine ou le code, le score courant, les éliminations et le temps, puis le bouton RETOUR AU MENU — RELANCER UNE SESSION. Côté hôte, si c’est le coéquipier qui part, l’écran PARTENAIRE DÉCONNECTÉ affiche le même bilan et propose CONTINUER EN SOLO (hors classement) ou QUITTER LA COOP.',
+    text: 'Choix retenu : pas de reprise d’hôte côté coéquipier (WebRTC direct sans relais TURN ni état partagé ne permet pas de faire survivre la session à la fermeture de l’hôte). Si l’hôte décroche en cours de partie (onglet fermé, réseau coupé, silence de 10 s depuis la v1.22), le coéquipier ne reste pas bloqué : l’écran affiche HÔTE PARTI avec le mode, la graine ou le code, le score courant, les éliminations et le temps, puis le bouton RETOUR AU MENU — RELANCER UNE SESSION. Côté hôte, si c’est le coéquipier qui part, l’écran PARTENAIRE DÉCONNECTÉ affiche le même bilan et propose CONTINUER EN SOLO (hors classement) ou QUITTER LA COOP.',
   },
   {
     title: 'ENNEMIS ET BOSS ×1,5 PV',
@@ -163,21 +163,21 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
 ];
 
-/** Limites connues de la COOP v1.21, mesurées dans game.ts et enemies.ts. */
+/** Limites connues de la COOP v1.22, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
-    title: 'MINES DU MINEUR — VISIBLES CÔTÉ HÔTE SEULEMENT',
-    text: 'Les mines de cuivre posées par le MINEUR sont simulées et affichées côté hôte seulement : elles ne figurent pas dans les instantanés envoyés à l’invité, qui ne les voit donc pas au sol. L’hôte reste seul juge des dégâts.',
+    title: 'TÉLÉGRAPHES AU SOL — DESSINÉS CÔTÉ HÔTE SEULEMENT',
+    text: 'Les anneaux de choc et les cercles d’alerte de la SENTINELLE, du CARILLON, du FOUISSEUR et de l’AIMANT sont simulés et dessinés côté hôte. L’invité voit l’ennemi, ses PV et ses attaques (orbes de la SALVE EN ÉVENTAIL comprises), mais pas les anneaux au sol : l’hôte reste seul juge des dégâts.',
   },
   {
-    title: 'ARME IMPOSÉE EN ARÈNE — NE VERROUILLE PAS L’INVITÉ',
-    text: 'En ARÈNE PERSONNALISÉE coop, les mutateurs du code d’arène (dont « arme imposée ») sont appliqués à la simulation de l’hôte ; le verrou d’arme n’est pas envoyé à l’invité, qui garde toutes ses armes.',
+    title: 'DANGERS DE SALLE — DÉGÂTS CALCULÉS PAR L’HÔTE',
+    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur) sont dessinées et calculées par l’hôte, qui applique les dégâts au joueur comme au coéquipier. Elles sont éteintes en QUALITÉ BAS chez chacun.',
   },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
-  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte.' },
+  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22).' },
   { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
   { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },

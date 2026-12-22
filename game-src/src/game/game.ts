@@ -295,6 +295,11 @@ interface CoopFailInfo {
   cleared?: boolean;
 }
 
+/** Niveaux avec une SENTINELLE (mini-boss de salle, v1.22) : chapitres 3 à 6, une ou deux salles par chapitre. */
+const SENTINEL_LEVELS = new Set([22, 26, 33, 37, 43, 47, 53, 57]);
+/** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
+const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
+
 // Multiplicateur lisible pour l'indice du Nouveau Jeu + (1,6 → « 1,6 » ; 1,136 → « 1,14 »).
 const mulTxt = (v: number): string => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
 
@@ -442,6 +447,11 @@ function survivalPool(wave: number): EnemyType[] {
   // Nouveaux types (v1.21) : Mineur dès la vague 5, Bobine à la vague 9.
   if (wave >= 5) pool.push('mineur');
   if (wave >= 9) pool.push('bobine');
+  // Nouveaux types (v1.22) : Fouisseur dès la vague 4, Sosie à la 6, Aimant à la 7, Carillon à la 10.
+  if (wave >= 4) pool.push('fouisseur');
+  if (wave >= 6) pool.push('sosie');
+  if (wave >= 7) pool.push('aimant');
+  if (wave >= 10) pool.push('carillon');
   if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone', 'belier', 'tisseur', 'bobine');
   return pool;
 }
@@ -461,6 +471,10 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'lameur') return wave >= 10 ? 2 : wave >= 7 ? 1 : 0;
   if (type === 'mineur') return wave >= 9 ? 2 : 1;
   if (type === 'bobine') return wave >= 10 ? 2 : 1;
+  if (type === 'fouisseur') return wave >= 8 ? 3 : 2;
+  if (type === 'sosie') return wave >= 10 ? 3 : 2;
+  if (type === 'aimant') return wave >= 10 ? 2 : 1;
+  if (type === 'carillon') return wave >= 10 ? 2 : 0;
   return 99;
 }
 
@@ -761,6 +775,8 @@ export class Game {
     fail: null as CoopFailInfo | null,
     /** Infos du mode en cours (graine/code, palier, secteur, boss) recopiées de l'hôte vers l'invité. */
     modeInfo: null as Record<string, unknown> | null,
+    /** Invité : famille d'arme déjà verrouillée par l'arène coop (v1.22). */
+    forcedLock: false,
     riftCode: '',
     riftTier: 1,
     arenaCode: '',
@@ -2593,7 +2609,18 @@ export class Game {
       // MIROIR : enregistre le parcours du niveau normal et rejoue le fantôme du meilleur temps s'il existe.
       this.setupMirror(level, trial);
     }
-    this.spawnList(spawnsForLevel(level));
+    const levelSpawns = spawnsForLevel(level);
+    this.spawnList(levelSpawns);
+    // MINI-BOSS (v1.22) : une SENTINELLE garde certaines salles des chapitres 3 à 6 (hors épreuve).
+    if (!trial && SENTINEL_LEVELS.has(level)) {
+      const pick = levelSpawns.length > 0 ? levelSpawns[Math.floor(levelSpawns.length / 2)] : null;
+      const startPos = LEVELS[level]?.start;
+      const sx = pick ? pick.x + 2.2 : (startPos?.x ?? 0) + 2;
+      const sy = pick ? pick.y : (startPos?.y ?? 0);
+      const sz = pick ? pick.z - 1.5 : (startPos?.z ?? 0) - 8;
+      this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false);
+      this.onEnemySpawned();
+    }
     // Seul le tout premier niveau affiche le tutoriel plein écran (pas en coop).
     if (level === 0 && !coopRun) this.hud.showTutorial(11);
     const forced = trial ? null : this.forcedName();
@@ -4040,6 +4067,8 @@ export class Game {
   private onEnemyKilled(enemy: Enemy, info: HitInfo): void {
     // Salle d'entraînement : aucun score, aucun compteur de carrière.
     if (this.training) return;
+    // Mini-boss SENTINELLE (v1.22) : récompense dédiée à sa mort.
+    if (enemy.mini || enemy.type === 'sentinelle') this.onSentinelleKilled();
     // COOP (hôte, ou run coop continué en solo) : aucun enregistrement (musée, carnet, éclats, déblocages).
     if (this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted) {
       this.kills++;
@@ -4133,7 +4162,67 @@ export class Game {
     else if (info.source === 'explosion') huntInc.explosionKills = 1;
     if (enemy.elite) huntInc.eliteKills = 1;
     if (info.headshot) huntInc.headshotKills = 1;
+    // Carnet v1.22 : espèces des quatre familles de chapitres et sentinelles.
+    if (enemy.type === 'fouisseur') huntInc.fouisseurKills = 1;
+    else if (enemy.type === 'sosie') huntInc.sosieKills = 1;
+    else if (enemy.type === 'aimant') huntInc.aimantKills = 1;
+    else if (enemy.type === 'carillon') huntInc.carillonKills = 1;
+    if (enemy.mini || enemy.type === 'sentinelle') huntInc.sentinelleKills = 1;
     this.trackHunt(huntInc);
+  }
+
+  // Dangers de salle (v1.22) : toutes les 0,4 s, blesse le joueur (et le coéquipier côté hôte) dans une zone active.
+  // Les zones viennent de level.hazardZones() : elles sont vides en qualité BAS (dangers éteints) et hors niveau actif.
+  private hazardTick = 0;
+  private updateHazards(dt: number): void {
+    if (this.state !== 'playing' || this.training) {
+      this.hazardTick = 0;
+      return;
+    }
+    if (this.coop.role === 'guest') return;
+    this.hazardTick -= dt;
+    if (this.hazardTick > 0) return;
+    this.hazardTick = 0.4;
+    if (this.rush.active || this.surv.active || this.rift.active || this.arenaRun.active || this.secretFight) return;
+    const zones = this.level.hazardZones();
+    if (zones.length === 0) return;
+    const inZone = (px: number, pz: number): { x: number; z: number; r: number } | null => {
+      for (const z of zones) {
+        const dx = px - z.x;
+        const dz = pz - z.z;
+        const rr = z.r + 0.3;
+        if (dx * dx + dz * dz <= rr * rr) return z;
+      }
+      return null;
+    };
+    if (!this.player.dead) {
+      const z = inZone(this.player.pos.x, this.player.pos.z);
+      if (z) this.player.takeDamage(7, new THREE.Vector3(z.x, this.player.pos.y, z.z));
+    }
+    if (this.coop.active && this.coop.role === 'host' && !this.coop.ended && !this.coop.guestDowned) {
+      const z = inZone(this.coopMatePos.x, this.coopMatePos.z);
+      if (z) this.coopHostPartnerDamage(7, new THREE.Vector3(z.x, this.coopMatePos.y, z.z));
+    }
+  }
+
+  // Mini-boss SENTINELLE (v1.22) : éclats de sanctuaire, chance de crâne d'or (si le niveau en cache un) ou de munitions/sang.
+  private onSentinelleKilled(): void {
+    const coop = this.coopAnyRun();
+    if (!coop) {
+      this.sanctuary = addSanctuaryShards(this.sanctuary, 4);
+      saveSanctuary(this.sanctuary);
+      this.hud.toast(`SENTINELLE ABATTUE — +4 ÉCLATS DE SANCTUAIRE (TOTAL ${this.sanctuary.shards})`, 3);
+    } else {
+      this.hud.toast('SENTINELLE ABATTUE — HORS CLASSEMENT', 2.4);
+    }
+    if (!coop && !this.rush.active && !this.secretThisRun && levelHasSecret(this.currentLevel) && Math.random() < 0.35) {
+      this.onCollectible(this.currentLevel);
+    } else {
+      this.player.heal(40, false);
+      this.hud.toast('SENTINELLE PILLÉE — MUNITIONS ET SANG', 2.2);
+    }
+    this.style.add(STYLE_GAIN.elite);
+    this.audio.play('goldFanfare', { volume: 0.7, pitch: 1.1 });
   }
 
   // Phase 2 : mini-cinématique, le boss s'éveille, l'arène tremble.
@@ -4220,6 +4309,13 @@ export class Game {
   // Mort du boss : longue cinématique, dislocation, citation finale puis
   // ouverture du portail (ou écran de fin pour le niveau 0).
   private onBossDead(): void {
+    // Deux boss dans la salle (v1.22) : le combat continue tant qu'un boss reste debout ; le portail ne s'ouvre qu'après le second.
+    if (this.enemies.list.some((e) => e.boss && e.alive)) {
+      this.hud.toast('UN BOSS RESTE DEBOUT — LE SECOND TOMBE AUSSI', 2.6);
+      this.audio.play('bossRoar', { volume: 0.9, pitch: 1.05 });
+      this.player.addShake(0.4);
+      return;
+    }
     // En Boss Rush : pas de cinématique, bonus de score, soin et boss suivant.
     if (this.rush.active) {
       this.onRushBossDead();
@@ -6075,17 +6171,51 @@ export class Game {
     const spawnPos = arenaInfo.spawn.clone();
     // Les boss des salles descendent du plafond pendant l'intro.
     if (level !== 0) spawnPos.y += 4.5;
+    // Deux boss dans la salle (v1.22) : les deux partagent l'arène élargie avec 60 % de leurs PV chacun.
+    const twinLevel = TWIN_BOSS[level];
+    const twin = twinLevel !== undefined;
+    const arenaForBoss =
+      !twin
+        ? arenaInfo.arena
+        : arenaInfo.arena.kind === 'circle'
+          ? { ...arenaInfo.arena, r: arenaInfo.arena.r + 2.5 }
+          : {
+              ...arenaInfo.arena,
+              minX: arenaInfo.arena.minX - 1.5,
+              maxX: arenaInfo.arena.maxX + 1.5,
+              minZ: arenaInfo.arena.minZ - 1.5,
+              maxZ: arenaInfo.arena.maxZ + 1.5,
+            };
     const enemy = this.enemies.spawn('boss', spawnPos, true, {
       bossKind: def.kind,
       name: title,
-      hp: def.hp,
+      hp: twin ? Math.max(1, Math.round(def.hp * 0.6)) : def.hp,
       radius: def.radius,
       height: def.height,
-      arena: arenaInfo.arena,
+      arena: arenaForBoss,
       arenaGroundY: arenaInfo.groundY,
     });
     enemy.spawnPoint.copy(arenaInfo.spawn);
     this.onEnemySpawned();
+    if (twinLevel !== undefined) {
+      const def2 = bossForLevel(twinLevel);
+      const spawn2 = spawnPos.clone();
+      spawn2.x -= 4.5;
+      spawn2.z += 1.5;
+      const enemy2 = this.enemies.spawn('boss', spawn2, true, {
+        bossKind: def2.kind,
+        name: `${def2.name} — ${def2.subtitle}`,
+        hp: Math.max(1, Math.round(def2.hp * 0.6)),
+        radius: def2.radius,
+        height: def2.height,
+        arena: arenaForBoss,
+        arenaGroundY: arenaInfo.groundY,
+      });
+      enemy2.spawnPoint.copy(arenaInfo.spawn);
+      enemy2.spawnPoint.x -= 4.5;
+      this.onEnemySpawned();
+      this.hud.toast(`DEUX BOSS DANS LA SALLE — ${def.name} ET ${def2.name} · PV RÉDUITS`, 3);
+    }
     this.player.addShake(0.5);
 
     const eye = this.player.eyePosition(new THREE.Vector3());
@@ -6287,6 +6417,7 @@ export class Game {
     this.level.update(dt, this.player.pos);
     this.fx.update(dt);
     this.updateArena(dt);
+    this.updateHazards(dt);
     // Frénésie de sang : événement périodique qui double le style et les points.
     if (this.frenzyTimer > 0) {
       this.frenzyTimer = Math.max(0, this.frenzyTimer - dt);
@@ -7300,6 +7431,7 @@ export class Game {
       ls: this.level.netState(),
       en: this.enemies.netSnapshotEnemies(),
       pr: this.enemies.netSnapshotProjectiles(),
+      ms: this.enemies.netSnapshotMines(),
       ev: this.coopEvents.splice(0, this.coopEvents.length),
     };
     peer.send(JSON.stringify(snap));
@@ -7418,6 +7550,7 @@ export class Game {
   /** Infos du mode COOP courant, recopiées de l'hôte vers l'invité (graine/code, palier, secteur, boss). */
   private coopModeInfo(): Record<string, unknown> {
     const md = this.coop.mode;
+    const ff = this.forcedFamily;
     if (md === 'rift') {
       return {
         md,
@@ -7430,7 +7563,7 @@ export class Game {
       };
     }
     if (md === 'daily') {
-      return { md, key: this.dailyPlan.key, n: this.dailyPlan.number, mod: this.dailyPlan.mod.name, total: DAILY_BOSS_COUNT, defeated: Math.max(0, this.rush.bosses) };
+      return { md, key: this.dailyPlan.key, n: this.dailyPlan.number, mod: this.dailyPlan.mod.name, total: DAILY_BOSS_COUNT, defeated: Math.max(0, this.rush.bosses), ff };
     }
     if (md === 'arena') {
       return {
@@ -7439,11 +7572,12 @@ export class Game {
         total: this.arenaRun.plan?.total ?? 0,
         idx: this.arenaRun.index,
         defeated: this.arenaRun.defeated,
+        ff,
       };
     }
-    if (md === 'survival') return { md, wave: this.surv.wave, cleared: this.surv.cleared, tier: this.surv.tier };
-    if (md === 'rush') return { md, tier: this.rush.tier, defeated: this.rush.bosses };
-    return { md };
+    if (md === 'survival') return { md, wave: this.surv.wave, cleared: this.surv.cleared, tier: this.surv.tier, ff };
+    if (md === 'rush') return { md, tier: this.rush.tier, defeated: this.rush.bosses, ff };
+    return { md, ff };
   }
 
   private coopParseMode(v: unknown): CoopRunMode {
@@ -7571,6 +7705,7 @@ export class Game {
     this.mutMult = 1;
     this.forcedFamily = 0;
     this.trialPick = null;
+    this.coop.forcedLock = false;
     this.levelCompleteTimer = -1;
     this.pendingComplete = null;
     this.endTimer = -1;
@@ -7691,7 +7826,7 @@ export class Game {
   /** COOP invité : boucle locale (déplacement + tirs), affichage des snapshots de l'hôte. */
   private coopGuestTick(dt: number): void {
     // Silence radio prolongé de l'hôte : session perdue (au-delà de 30 s).
-    if (this.coopPeer && this.coopPeer.isOpen && performance.now() - this.coopLastSnapAt > 30000) {
+    if (this.coopPeer && this.coopPeer.isOpen && performance.now() - this.coopLastSnapAt > 10000) {
       this.coopOtherLeft('lost');
     }
     if (this.coop.paused || this.coop.ended) {
@@ -7756,6 +7891,14 @@ export class Game {
       if (key !== this.coopModeInfoKey) {
         this.coopModeInfoKey = key;
         c.modeInfo = mi;
+        // v1.22 : arme imposée de l'arène coop — l'invité verrouille la même famille d'arme que l'hôte.
+        const ff = Math.max(0, Math.round(Number(mi.ff) || 0));
+        if (ff !== this.forcedFamily || (ff > 0 && this.weapons.lockFamily !== undefined && !this.coop.forcedLock)) {
+          this.forcedFamily = ff;
+          this.weapons.lockFamily(ff > 0 ? ff : null);
+          this.coop.forcedLock = ff > 0;
+          if (ff > 0) this.announceForcedWeapon(this.forcedName());
+        }
         this.coopGuestApplyModeInfo();
       }
     }
@@ -7826,6 +7969,8 @@ export class Game {
     }
     if (Array.isArray(msg.en)) this.enemies.netApplyEnemies(msg.en as Record<string, unknown>[]);
     if (Array.isArray(msg.pr)) this.enemies.netApplyProjectiles(msg.pr as number[]);
+    // v1.22 : l'invité voit les mines du Mineur posées par l'hôte (purement visuel : dégâts calculés par l'hôte).
+    if (Array.isArray(msg.ms)) this.enemies.netApplyMines(msg.ms as number[]);
     const boss = this.enemies.getBoss();
     if (boss && boss.state !== 'entrance' && !this.coopGuestBossSeen) {
       this.coopGuestBossSeen = true;
@@ -8623,6 +8768,8 @@ export class Game {
 
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
+    // Mini-boss de salle (SENTINELLE, v1.22) : même barre de vie nommée que le boss quand aucun boss n'est actif.
+    const miniBoss = boss ?? this.enemies.list.find((e) => e.alive && (e.mini || e.type === 'sentinelle')) ?? null;
     // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
     const ngShown =
       this.ngActive() && !this.training && !this.trial && !this.secretFight && !this.rift.active && !(this.rush.active && this.rush.daily);
@@ -8679,11 +8826,11 @@ export class Game {
       armName: this.weapons.armName(),
       armIndex: this.weapons.arm,
       objective: this.objective,
-      bossActive: boss !== null && boss.state !== 'entrance',
-      bossHp: boss ? boss.hp : 0,
-      bossMax: boss ? boss.maxHp : 1,
-      bossPhase: boss ? (boss.enraged ? 3 : boss.phase) : 1,
-      bossName: boss ? boss.name : '',
+      bossActive: miniBoss !== null && miniBoss.state !== 'entrance',
+      bossHp: miniBoss ? miniBoss.hp : 0,
+      bossMax: miniBoss ? miniBoss.maxHp : 1,
+      bossPhase: miniBoss ? (miniBoss.enraged ? 3 : miniBoss.phase) : 1,
+      bossName: miniBoss ? miniBoss.name : '',
     };
   }
 

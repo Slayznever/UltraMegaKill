@@ -21,7 +21,7 @@ export function GameCoopSection() {
     <section id="coop" className="guide-section gsn-section gcp-section" aria-labelledby="coop-title">
       <SectionHead
         id="coop"
-        kicker="19 // COOP"
+        kicker="23 // COOP"
         title={
           <>
             SIX MODES À DEUX.
@@ -29,7 +29,7 @@ export function GameCoopSection() {
             <span className="is-blood">EN PAIR-À-PAIR DIRECT.</span>
           </>
         }
-        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir parmi ${COOP_STATS.modes} modes : campagne classique (${COOP_STATS.levels} niveaux), Survie à vagues sans fin, Boss Rush, Faille, Défi du jour et Arène personnalisée. Si l'hôte part en cours de partie, le coéquipier voit l'écran HÔTE PARTI avec le score courant. Voici comment se connecter, les six modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
+        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir parmi ${COOP_STATS.modes} modes : campagne classique (${COOP_STATS.levels} niveaux), Survie à vagues sans fin, Boss Rush, Faille, Défi du jour et Arène personnalisée. Si l'hôte part en cours de partie, le coéquipier voit l'écran HÔTE PARTI avec le score courant (détecté en 10 s de silence depuis la v1.22 ; l'invité voit aussi les mines du Mineur et l'arc de la Bobine, et l'arme imposée de l'arène verrouille les deux joueurs). Voici comment se connecter, les six modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
         tag="FAIT"
       />
 
@@ -240,7 +240,8 @@ export function GameCoopSection() {
                 Sans relais TURN ni migration d’hôte, la session s’arrête et le menu revient à HORS LIGNE ; il suffit de
                 recréer une session pour obtenir un nouveau code. Si l’hôte décroche en cours de partie, le coéquipier voit
                 l’écran HÔTE PARTI (mode, graine ou code, score courant, éliminations, temps) et le bouton RETOUR AU MENU —
-                RELANCER UNE SESSION ; aucune reprise d’hôte n’est tentée.
+                RELANCER UNE SESSION ; aucune reprise d’hôte n’est tentée. Depuis la v1.22, la fermeture du canal est
+                détectée tout de suite et un silence de 10 s sans fermeture suffit à afficher HÔTE PARTI (contre 30 s auparavant).
               </p>
             </div>
           </div>
@@ -307,7 +308,7 @@ export function GameCoopSection() {
         <code>CoopPeer</code>, STUN public, délais), <code>game-src/src/game/net/avatar.ts</code> (avatar voxel),{' '}
         <code>game-src/src/game/game.ts</code> (session hôte / invité, modes campagne / Survie / Boss Rush / Faille / Défi du jour / Arène personnalisée, HÔTE PARTI, réanimation {COOP_STATS.reviveSeconds} s dans un rayon de{' '}
         {fr(COOP_STATS.reviveRadius)} m, relève à {Math.round(COOP_STATS.reviveFrac * 100)} %, HUD et overlays),{' '}
-        <code>game-src/src/game/enemies/enemies.ts</code> et <code>level/level.ts</code> (instantanés, énigmes, portes). Nom du
+        <code>game-src/src/game/enemies/enemies.ts</code> et <code>level/level.ts</code> (instantanés, mines du Mineur et arc de la Bobine, énigmes, portes, dangers de salle). Nom du
         joueur mémorisé dans <code>{COOP_KEY}</code>.
       </p>
     </section>
