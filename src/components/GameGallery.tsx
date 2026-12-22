@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { GAME_CAPTURES } from '../data/gameCaptures';
+
+export function GameGallery() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const openIndexRef = useRef<number | null>(null);
+  openIndexRef.current = openIndex;
+  const triggers = useRef<Array<HTMLButtonElement | null>>([]);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const isOpen = openIndex !== null;
+
+  const close = useCallback(() => {
+    const previous = openIndexRef.current;
+    setOpenIndex(null);
+    if (previous !== null) {
+      window.setTimeout(() => triggers.current[previous]?.focus(), 0);
+    }
+  }, []);
+
+  const step = useCallback((direction: number) => {
+    setOpenIndex((current) =>
+      current === null ? current : (current + direction + GAME_CAPTURES.length) % GAME_CAPTURES.length,
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(1);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(-1);
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button');
+        if (!focusable || !focusable.length) return;
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen, close, step]);
+
+  const current = openIndex !== null ? GAME_CAPTURES[openIndex] : null;
+  const count = String(GAME_CAPTURES.length).padStart(2, '0');
+
+  return (
+    <div className="gcap" id="captures" role="region" aria-labelledby="gcap-title">
+      <div className="gcap__head">
+        <p className="kicker">CAPTURES RÉELLES // MODULE BLOOD IS FUEL</p>
+        <h3 className="subhead" id="gcap-title">
+          <span>CAPTURES DU JEU</span>
+          <span className="subhead__note">
+            {GAME_CAPTURES.length} IMAGES · CLIC POUR AGRANDIR
+          </span>
+        </h3>
+        <p className="gcap__lead">
+          Captures prises directement dans le jeu en ligne, en 1440×900, sans retouche : le menu des
+          niveaux, deux vues du niveau 1-01, la salle d’entraînement et le menu pause. Clique sur une
+          vignette pour l’agrandir, lire sa légende et passer à la suivante avec les flèches du clavier.
+        </p>
+      </div>
+
+      <ul className="gcap-grid">
+        {GAME_CAPTURES.map((capture, index) => (
+          <li className="gcap-item" key={capture.id}>
+            <button
+              type="button"
+              className="gcap-card"
+              ref={(node) => {
+                triggers.current[index] = node;
+              }}
+              aria-label={`Agrandir la capture ${index + 1} sur ${GAME_CAPTURES.length} : ${capture.title}`}
+              onClick={() => setOpenIndex(index)}
+            >
+              <span className="gcap-card__thumb">
+                <img
+                  src={capture.src}
+                  alt={capture.alt}
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="gcap-card__zoom" aria-hidden="true">
+                  AGRANDIR ⤢
+                </span>
+              </span>
+              <span className="gcap-card__body">
+                <span className="gcap-card__num">
+                  {String(index + 1).padStart(2, '0')} / {count}
+                </span>
+                <span className="gcap-card__title">{capture.title}</span>
+                <span className="gcap-card__legend">{capture.legend}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {current && openIndex !== null
+        ? createPortal(
+            <div
+              className="gcap-modal"
+              role="presentation"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) close();
+              }}
+            >
+              <div
+                className="gcap-modal__panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="gcap-modal-title"
+                aria-describedby="gcap-modal-desc"
+                ref={dialogRef}
+              >
+                <button
+                  type="button"
+                  className="gcap-modal__close"
+                  ref={closeRef}
+                  onClick={close}
+                  aria-label="Fermer l’agrandissement"
+                >
+                  ✕ FERMER
+                </button>
+                <figure className="gcap-modal__figure">
+                  <img
+                    key={current.id}
+                    src={current.src}
+                    alt={current.alt}
+                    width={1280}
+                    height={800}
+                    draggable={false}
+                  />
+                  <figcaption>
+                    <span className="gcap-modal__count">
+                      {String(openIndex + 1).padStart(2, '0')} / {count}
+                    </span>
+                    <h3 id="gcap-modal-title">{current.title}</h3>
+                    <p id="gcap-modal-desc">{current.legend}</p>
+                  </figcaption>
+                </figure>
+                <div className="gcap-modal__nav">
+                  <button type="button" onClick={() => step(-1)} aria-label="Capture précédente">
+                    ← PRÉCÉDENTE
+                  </button>
+                  <span aria-hidden="true">ÉCHAP POUR FERMER · ← → POUR NAVIGUER</span>
+                  <button type="button" onClick={() => step(1)} aria-label="Capture suivante">
+                    SUIVANTE →
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </div>
+  );
+}

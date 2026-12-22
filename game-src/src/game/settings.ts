@@ -77,6 +77,58 @@ export function defaultSettings(layout: Layout = 'qwerty'): Settings {
   };
 }
 
+/** Raccourcis fixes de l'interface, non remappables (partagés avec le guide). */
+export const SHORTCUT_CODES = {
+  pause: 'KeyP',
+  fps: 'F3',
+} as const;
+
+/** Définition des curseurs de l'onglet RÉGLAGES : libellés, bornes, pas et unité. */
+export interface SettingSliderDef {
+  id: 'sensitivity' | 'volume' | 'musicVolume' | 'shake' | 'fov';
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  suffix: string;
+  /** 100 pour les volumes stockés en 0→1 et affichés en pourcentage. */
+  scale: number;
+}
+
+export const SETTINGS_SLIDERS: SettingSliderDef[] = [
+  { id: 'sensitivity', label: 'SENSIBILITÉ SOURIS', min: 0.2, max: 3, step: 0.05, suffix: '×', scale: 1 },
+  { id: 'volume', label: 'VOLUME GÉNÉRAL', min: 0, max: 100, step: 1, suffix: '%', scale: 100 },
+  { id: 'musicVolume', label: 'VOLUME MUSIQUE', min: 0, max: 100, step: 1, suffix: '%', scale: 100 },
+  { id: 'shake', label: 'SECOUSSE CAMÉRA', min: 0, max: 100, step: 5, suffix: '%', scale: 1 },
+  { id: 'fov', label: 'CHAMP DE VISION', min: 70, max: 110, step: 1, suffix: '°', scale: 1 },
+];
+
+export const QUALITY_OPTIONS: { value: Quality; label: string }[] = [
+  { value: 'low', label: 'BAS' },
+  { value: 'medium', label: 'MOYEN' },
+  { value: 'high', label: 'HAUT' },
+];
+
+export const LAYOUT_OPTIONS: { value: Layout; label: string }[] = [
+  { value: 'qwerty', label: 'QWERTY (WASD)' },
+  { value: 'qwertz', label: 'QWERTZ (WASD)' },
+  { value: 'azerty', label: 'AZERTY (ZQSD)' },
+];
+
+export const SETTING_LABELS = {
+  quality: 'QUALITÉ GRAPHIQUE',
+  layout: 'DISPOSITION CLAVIER',
+  invertY: 'INVERSER L’AXE Y',
+  showFps: `COMPTEUR FPS (${SHORTCUT_CODES.fps})`,
+  reducedMotion: 'MOUVEMENTS RÉDUITS (SECOUSSE, ANIMATIONS)',
+};
+
+/** Valeur affichée dans RÉGLAGES pour un curseur (volumes convertis en %). */
+export function sliderValue(settings: Settings, def: SettingSliderDef): number {
+  const raw = settings[def.id];
+  return def.scale === 1 ? raw : Math.round(raw * def.scale);
+}
+
 function clampNum(value: unknown, min: number, max: number, fallback: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, value));

@@ -27,6 +27,13 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 17',
+    title: 'Commandes interactives, galerie de captures réelles et catalogue d’armes pur',
+    summary:
+      "Toutes les commandes du jeu lues dans game-src (déplacements, armes, modes, pause, reset, accessibilité) avec filtre, catégories et mode « je teste » mémorisé ; une galerie de six captures réelles du module avec légende et agrandissement au clavier ; le catalogue des armes sorti dans un module pur importé directement par le jeu et le guide (générateur à motifs supprimé) et les libellés de l’onglet de style harmonisés avec le jeu (S.R.S. CANNONBALL, SLAB, SAWBLADE).",
+    subjects: ['Add the interactive game controls, real game gallery and pure weapon catalog'],
+  },
+  {
     tag: 'VAGUE 16',
     title: 'Arsenal du jeu lu dans game-src, mutateurs, épreuves et journal v1.8',
     summary:

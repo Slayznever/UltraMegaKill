@@ -1,6 +1,6 @@
 // Notes de lecture du guide pour l'arsenal du jeu. Les noms, modes, temps et valeurs
-// viennent de src/data/gameArsenal.ts (généré depuis game-src), pas de ce fichier :
-// les textes ci-dessous ne répètent aucun chiffre du jeu.
+// viennent de src/data/gameArsenal.ts (import direct du catalogue pur de game-src),
+// pas de ce fichier : les textes ci-dessous ne répètent aucun chiffre du jeu.
 
 export interface GameFamilyNote {
   /** Touches et gestes réels qui commandent la famille. */

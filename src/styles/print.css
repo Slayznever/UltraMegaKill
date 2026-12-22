@@ -818,4 +818,132 @@
     grid-template-columns: repeat(5, 1fr) !important;
     gap: 1mm !important;
   }
+
+  /* Commandes interactives et galerie de captures (vague 17) */
+  .kbd-bar,
+  .kbd-chips,
+  .kbd-pad,
+  .kbd-progress,
+  .kbd-card__hit,
+  .kbd-note,
+  .gcap-modal,
+  .gcap-card__zoom {
+    display: none !important;
+  }
+
+  .kbd,
+  .gcap {
+    margin-top: 4mm !important;
+  }
+
+  .kbd {
+    padding: 2mm !important;
+    border: 0.6pt solid #999 !important;
+    background: #fff !important;
+  }
+
+  .kbd__head .kicker,
+  .gcap__head .kicker {
+    color: #555 !important;
+  }
+
+  .kbd__lead,
+  .gcap__lead,
+  .kbd-card__detail,
+  .gcap-card__legend {
+    color: #222 !important;
+    font-size: 8pt !important;
+    line-height: 1.4 !important;
+  }
+
+  .kbd__lead code {
+    color: #111 !important;
+  }
+
+  .kbd-grid {
+    display: block !important;
+  }
+
+  .kbd-grid > li {
+    display: block !important;
+  }
+
+  .kbd-group + .kbd-group {
+    margin-top: 3mm !important;
+  }
+
+  .kbd-group__head {
+    margin-bottom: 1.2mm !important;
+    padding-bottom: 0.8mm !important;
+    border-bottom: 0.6pt solid #999 !important;
+  }
+
+  .kbd-group__head h4 {
+    font-size: 11pt !important;
+    color: #111 !important;
+  }
+
+  .kbd-group__head span {
+    color: #444 !important;
+  }
+
+  .kbd-card {
+    margin-bottom: 1mm !important;
+    padding: 1.2mm 1.5mm !important;
+    border: 0.6pt solid #aaa !important;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+
+  .kbd-card.is-checked {
+    border-color: #555 !important;
+    background: #fff !important;
+  }
+
+  .kbd-card__key {
+    border-color: #666 !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .kbd-card__alt {
+    color: #444 !important;
+  }
+
+  .kbd-card__done {
+    color: #111 !important;
+  }
+
+  .kbd-card__label {
+    font-size: 10pt !important;
+    color: #111 !important;
+  }
+
+  .gcap-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 2mm !important;
+  }
+
+  .gcap-card {
+    border: 0.6pt solid #999 !important;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+
+  .gcap-card__thumb {
+    border-bottom: 0.6pt solid #999 !important;
+  }
+
+  .gcap-card__body {
+    padding: 1.2mm 1.5mm !important;
+  }
+
+  .gcap-card__num {
+    color: #111 !important;
+  }
+
+  .gcap-card__title {
+    color: #111 !important;
+  }
 }

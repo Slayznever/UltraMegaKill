@@ -4,7 +4,11 @@
 import * as THREE from 'three';
 import type { ActionName, Settings } from '../settings';
 import {
+  LAYOUT_OPTIONS,
   MOVEMENT_PRESET,
+  QUALITY_OPTIONS,
+  SETTINGS_SLIDERS,
+  SETTING_LABELS,
   actionLabel,
   keyLabel,
   movementKeyLabel,
@@ -12,6 +16,7 @@ import {
   resetProgress,
   resetSettings,
   resolveRemapLayout,
+  sliderValue,
 } from '../settings';
 import { fmtTime } from '../engine/mathx';
 
@@ -589,40 +594,41 @@ export class Hud {
           <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-set="${id}">
           <span class="val" data-val="${id}">${value}${suffix}</span>
         </div>`;
+      const sliders = SETTINGS_SLIDERS.map((def) =>
+        row(def.label, def.id, sliderValue(s, def), def.min, def.max, def.step, def.suffix),
+      ).join('\n        ');
       body = `
-        ${row('SENSIBILITÉ SOURIS', 'sensitivity', s.sensitivity, 0.2, 3, 0.05, '×')}
-        ${row('VOLUME GÉNÉRAL', 'volume', Math.round(s.volume * 100), 0, 100, 1, '%')}
-        ${row('VOLUME MUSIQUE', 'musicVolume', Math.round(s.musicVolume * 100), 0, 100, 1, '%')}
-        ${row('SECOUSSE CAMÉRA', 'shake', s.shake, 0, 100, 5, '%')}
-        ${row('CHAMP DE VISION', 'fov', s.fov, 70, 110, 1, '°')}
+        ${sliders}
         <div class="menu-row">
-          <label for="quality">QUALITÉ GRAPHIQUE</label>
+          <label for="quality">${SETTING_LABELS.quality}</label>
           <select id="quality" data-set="quality">
-            <option value="low" ${s.quality === 'low' ? 'selected' : ''}>BAS</option>
-            <option value="medium" ${s.quality === 'medium' ? 'selected' : ''}>MOYEN</option>
-            <option value="high" ${s.quality === 'high' ? 'selected' : ''}>HAUT</option>
+            ${QUALITY_OPTIONS.map(
+              (option) =>
+                `<option value="${option.value}" ${s.quality === option.value ? 'selected' : ''}>${option.label}</option>`,
+            ).join('\n            ')}
           </select>
         </div>
         <div class="menu-row">
-          <label for="layout">DISPOSITION CLAVIER</label>
+          <label for="layout">${SETTING_LABELS.layout}</label>
           <select id="layout" data-set="layout">
-            <option value="qwerty" ${s.layout === 'qwerty' ? 'selected' : ''}>QWERTY (WASD)</option>
-            <option value="qwertz" ${s.layout === 'qwertz' ? 'selected' : ''}>QWERTZ (WASD)</option>
-            <option value="azerty" ${s.layout === 'azerty' ? 'selected' : ''}>AZERTY (ZQSD)</option>
+            ${LAYOUT_OPTIONS.map(
+              (option) =>
+                `<option value="${option.value}" ${s.layout === option.value ? 'selected' : ''}>${option.label}</option>`,
+            ).join('\n            ')}
           </select>
         </div>
         <div class="menu-row">
-          <label for="invertY">INVERSER L’AXE Y</label>
+          <label for="invertY">${SETTING_LABELS.invertY}</label>
           <input id="invertY" type="checkbox" data-set="invertY" ${s.invertY ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
           <span class="val"></span>
         </div>
         <div class="menu-row">
-          <label for="showFps">COMPTEUR FPS (F3)</label>
+          <label for="showFps">${SETTING_LABELS.showFps}</label>
           <input id="showFps" type="checkbox" data-set="showFps" ${s.showFps ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
           <span class="val"></span>
         </div>
         <div class="menu-row">
-          <label for="reducedMotion">MOUVEMENTS RÉDUITS (SECOUSSE, ANIMATIONS)</label>
+          <label for="reducedMotion">${SETTING_LABELS.reducedMotion}</label>
           <input id="reducedMotion" type="checkbox" data-set="reducedMotion" ${s.reducedMotion ? 'checked' : ''} style="width:18px;height:18px;accent-color:#c81018">
           <span class="val"></span>
         </div>

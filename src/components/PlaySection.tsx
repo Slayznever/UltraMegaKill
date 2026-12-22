@@ -1,5 +1,7 @@
 import { gameFacts } from '../data/facts';
-import { keybinds, loopSteps, moves, techniques } from '../data/play';
+import { loopSteps, moves, techniques } from '../data/play';
+import { GameControls } from './GameControls';
+import { GameGallery } from './GameGallery';
 import { SectionHead, Skills, FlipCard } from './ui';
 
 export function PlaySection() {
@@ -34,7 +36,7 @@ export function PlaySection() {
         ))}
       </div>
 
-      <div className="play-split">
+      <div className="play-split play-split--single">
         <div>
           <h3 className="subhead">
             <span>LE MOUVEMENT</span>
@@ -60,28 +62,16 @@ export function PlaySection() {
               </article>
             ))}
           </div>
-        </div>
-
-        <aside className="keybinds" aria-label="Commandes de base">
-          <h3 className="subhead">
-            <span>COMMANDES</span>
-            <span className="subhead__note">CLAVIER / SOURIS</span>
-          </h3>
-          <dl>
-            {keybinds.map((bind) => (
-              <div key={bind.keys}>
-                <dt>
-                  <kbd>{bind.keys}</kbd>
-                </dt>
-                <dd>{bind.action}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="keybinds__note">
-            Le jeu se joue à la souris. Sur mobile, aucune commande tactile n'est prévue : cette archive ne remplace pas le jeu.
+          <p className="play-moves__note">
+            Touches par défaut sur QWERTY (ZQSD sur AZERTY) : le jeu se joue à la souris. Sur mobile,
+            aucune commande tactile n’est prévue : cette archive ne remplace pas le jeu.
           </p>
-        </aside>
+        </div>
       </div>
+
+      <GameControls />
+
+      <GameGallery />
 
       <div className="tech-block">
         <h3 className="subhead">

@@ -59,6 +59,7 @@ import {
   saveProgress,
   saveRushBest,
   movementKeyLabel,
+  SHORTCUT_CODES,
   recordProgress,
   saveSettings,
   type ProgressMap,
@@ -603,7 +604,7 @@ export class Game {
     this.renderReady();
 
     this.input.onKeyDown = (code, e) => {
-      if (code === 'F3') {
+      if (code === SHORTCUT_CODES.fps) {
         this.applySettings({ ...this.settings, showFps: !this.settings.showFps });
         e.preventDefault();
       }
@@ -1562,7 +1563,7 @@ export class Game {
       else if (this.state === 'paused') this.resume();
       return;
     }
-    if (e.code === 'KeyP' && this.state === 'playing') {
+    if (e.code === SHORTCUT_CODES.pause && this.state === 'playing') {
       this.pause();
     }
   }

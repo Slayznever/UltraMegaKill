@@ -65,7 +65,8 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'jeu',
     num: '01',
     label: 'LE JEU',
-    sub: "La boucle d'ULTRAKILL : tuer, boire le sang, avancer. Mouvements, boucle de gameplay et commandes.",
+    sub: "La boucle d'ULTRAKILL : tuer, boire le sang, avancer. Mouvements, techniques, commandes interactives du jeu (filtre et mode « je teste » mémorisé) et galerie de captures réelles.",
+    extra: 'commandes touches clavier souris bindings remappables je teste essayer progression pause reset accessibilité réglages sensibilité fov fps sauvegarde plein écran stats statistiques galerie captures screenshots prelude entrainement salle roue armes modes',
   },
   {
     id: 'simulateur',

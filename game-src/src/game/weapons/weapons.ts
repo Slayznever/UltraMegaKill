@@ -15,19 +15,20 @@ import { clamp, damp, rand } from '../engine/mathx';
 import { makeArmSprite } from '../engine/weaponSprites';
 import { createWeaponModel, type WeaponModelRig } from '../engine/weaponModels';
 
-type FireFn = (w: Weapons) => void;
-
-interface Weapon {
-  family: number;
-  familyName: string;
-  name: string;
-  color: number;
-  cooldown: number;
-  altCooldown: number;
-  desc: string;
-  fire: FireFn;
-  alt: FireFn;
-}
+import {
+  ARC_FAMILY,
+  ARM_DIRECT_CODES,
+  ARM_FAMILY,
+  ARM_NEXT_CODE,
+  ARMS,
+  FAMILIES,
+  FAMILY_NAMES,
+  PUNCH_TIME,
+  RAIL_CHARGE_TIME,
+  WEAPONS,
+  WEAPON_FAMILY_COUNT,
+  type WeaponDef,
+} from './catalog';
 
 interface PProj {
   active: boolean;
@@ -65,270 +66,6 @@ interface FireZone {
   mesh: THREE.Mesh;
 }
 
-const RAIL_CHARGE_TIME = 16;
-/** 6e famille d'armes : canon à arcs (touche 0, molette). */
-const ARC_FAMILY = 5;
-/** Famille des bras (touche 6, 7-9, X). */
-const ARM_FAMILY = 6;
-const PUNCH_TIME = 0.34;
-
-interface ArmInfo {
-  name: string;
-  color: number;
-  cooldown: number;
-  desc: string;
-}
-
-const ARMS: ArmInfo[] = [
-  {
-    name: 'FEEDBACKER',
-    color: 0xe33a32,
-    cooldown: 0.36,
-    desc: 'POING RAPIDE ET PRÉCIS. TOUCHE UN ENNEMI POUR TE SOIGNER. PARRY LES ATTAQUES AU CONTACT.',
-  },
-  {
-    name: 'KNUCKLEBLASTER',
-    color: 0xff9a26,
-    cooldown: 0.85,
-    desc: 'POING LOURD. GROS DÉGÂTS, FORTE POUSSÉE. ÉBRÈCHE AUSSI LES BARILS ET LES GRILLES.',
-  },
-  {
-    name: 'WHIPLASH',
-    color: 0x4fd8ff,
-    cooldown: 0.42,
-    desc: 'POING + GRAPPIN. VISE UN ENNEMI OU UN MUR POUR T’Y TIRER, SINON FRAPPE.',
-  },
-];
-
-const WEAPONS: Weapon[] = [
-  // ------------------------------------------------------------- REVOLVER
-  {
-    family: 0,
-    familyName: 'REVOLVER',
-    name: 'PIERCER',
-    color: 0x4aa6e0,
-    cooldown: 0.26,
-    altCooldown: 0.85,
-    desc: 'PRÉCIS. ALT : RAYON TRAVERSANT CHARGÉ.',
-    fire: (w) => w.revolverShot(5),
-    alt: (w) => w.piercerBeam(),
-  },
-  {
-    family: 0,
-    familyName: 'REVOLVER',
-    name: 'MARKSMAN',
-    color: 0x4ac07a,
-    cooldown: 0.24,
-    altCooldown: 0.5,
-    desc: 'ALT : LANCE UNE PIÈCE. TIRE LA PIÈCE POUR RICOCHER VERS LA TÊTE.',
-    fire: (w) => w.marksmanShot(),
-    alt: (w) => w.throwCoin(),
-  },
-  {
-    family: 0,
-    familyName: 'REVOLVER',
-    name: 'SHARPSHOOTER',
-    color: 0xd85a48,
-    cooldown: 0.3,
-    altCooldown: 1.1,
-    desc: 'ALT : CARREAU QUI REBONDIT SUR LES MURS VERS LES ENNEMIS.',
-    fire: (w) => w.revolverShot(4.5),
-    alt: (w) => w.sharpRicochet(),
-  },
-  {
-    family: 0,
-    familyName: 'REVOLVER',
-    name: 'SLAB',
-    color: 0xe0d0a0,
-    cooldown: 0.85,
-    altCooldown: 1.2,
-    desc: 'LENT, LOURD, RECUL VIOLENT. BON POUR LE RECUL-JUMP.',
-    fire: (w) => w.slabShot(),
-    alt: (w) => w.piercerBeam(),
-  },
-  // -------------------------------------------------------------- SHOTGUN
-  {
-    family: 1,
-    familyName: 'SHOTGUN',
-    name: 'CORE EJECT',
-    color: 0xd8a048,
-    cooldown: 0.72,
-    altCooldown: 1.1,
-    desc: 'ALT : NOYAU GRENADE. TIRE DESSUS POUR L’EXPLOSION.',
-    fire: (w) => w.shotgunBlast(0.9, 10),
-    alt: (w) => w.launchCore(),
-  },
-  {
-    family: 1,
-    familyName: 'SHOTGUN',
-    name: 'PUMP CHARGE',
-    color: 0xc08838,
-    cooldown: 0.7,
-    altCooldown: 0.34,
-    desc: 'ALT : POMPE. 4e CRAN = EXPLOSION DANS LA MAIN, MAIS TE PROPULSE.',
-    fire: (w) => w.pumpChargeShot(),
-    alt: (w) => w.pumpCharge(),
-  },
-  {
-    family: 1,
-    familyName: 'SHOTGUN',
-    name: 'SAWED-ON',
-    color: 0xb06040,
-    cooldown: 0.62,
-    altCooldown: 0.9,
-    desc: 'ALT : SCIE CIRCULAIRE COLLANTE.',
-    fire: (w) => w.shotgunBlast(0.85, 9),
-    alt: (w) => w.launchSaw(),
-  },
-  {
-    family: 1,
-    familyName: 'SHOTGUN',
-    name: 'JACKHAMMER',
-    color: 0xffc040,
-    cooldown: 0.5,
-    altCooldown: 0.08,
-    desc: 'ALT MAINTENU : LASER CONTINU QUI PERCE.',
-    fire: (w) => w.shotgunBlast(1.1, 8),
-    alt: (w) => w.jackhammerLaser(),
-  },
-  // -------------------------------------------------------------- NAILGUN
-  {
-    family: 2,
-    familyName: 'NAILGUN',
-    name: 'ATTRACTOR',
-    color: 0x60c8d8,
-    cooldown: 0.065,
-    altCooldown: 2.4,
-    desc: 'ALT : AIMANT QUI ATTIRE ET BROIE LES ENNEMIS.',
-    fire: (w) => w.nailShot(0.9),
-    alt: (w) => w.magnet(),
-  },
-  {
-    family: 2,
-    familyName: 'NAILGUN',
-    name: 'OVERHEAT',
-    color: 0xd86040,
-    cooldown: 0.075,
-    altCooldown: 0.2,
-    desc: 'CADENCE QUI MONTE JUSQU’À LA SURCHAUFFE.',
-    fire: (w) => w.overheatShot(),
-    alt: (w) => w.nailShot(0.9),
-  },
-  {
-    family: 2,
-    familyName: 'NAILGUN',
-    name: 'JUMPSTART',
-    color: 0x88e0ff,
-    cooldown: 0.08,
-    altCooldown: 1.6,
-    desc: 'ALT : CÂBLE ÉLECTRIQUE QUI ÉLECTROCUTE UNE CHAÎNE.',
-    fire: (w) => w.nailShot(0.85),
-    alt: (w) => w.jumpstartCable(),
-  },
-  {
-    family: 2,
-    familyName: 'NAILGUN',
-    name: 'SAWBLADE',
-    color: 0xa0c8c0,
-    cooldown: 0.3,
-    altCooldown: 0.45,
-    desc: 'ALT : SCIES REBONDISSANTES.',
-    fire: (w) => w.launchSaw(),
-    alt: (w) => w.launchSaw(),
-  },
-  // ----------------------------------------------------------- RAILCANNON
-  {
-    family: 3,
-    familyName: 'RAILCANNON',
-    name: 'ELECTRIC',
-    color: 0x8ad8ff,
-    cooldown: 0.5,
-    altCooldown: 0.5,
-    desc: 'RAYON TRAVERSANT. RECHARGE 16 S.',
-    fire: (w) => w.railShot('electric'),
-    alt: (w) => w.railEmpty(),
-  },
-  {
-    family: 3,
-    familyName: 'RAILCANNON',
-    name: 'SCREWDRIVER',
-    color: 0xc8a0e0,
-    cooldown: 0.5,
-    altCooldown: 0.5,
-    desc: 'FOREUSE QUI S’ENFONCE ET FAIT GICLER DU SANG : SOIN AU CONTACT.',
-    fire: (w) => w.railShot('screwdriver'),
-    alt: (w) => w.railEmpty(),
-  },
-  {
-    family: 3,
-    familyName: 'RAILCANNON',
-    name: 'MALICIOUS',
-    color: 0xff7a48,
-    cooldown: 0.5,
-    altCooldown: 0.5,
-    desc: 'OBUS À TÊTE CHERCHEUSE QUI EXPLOSE EN CERCLE.',
-    fire: (w) => w.railShot('malicious'),
-    alt: (w) => w.railEmpty(),
-  },
-  // -------------------------------------------------------- ROCKET LAUNCHER
-  {
-    family: 4,
-    familyName: 'ROCKET LAUNCHER',
-    name: 'FREEZEFRAME',
-    color: 0x88c8ff,
-    cooldown: 0.8,
-    altCooldown: 0.3,
-    desc: 'ALT : FIGE LA ROQUETTE EN L’AIR. ALT À NOUVEAU : RELÂCHE.',
-    fire: (w) => w.launchRocket('freeze'),
-    alt: (w) => w.freezeRocket(),
-  },
-  {
-    family: 4,
-    familyName: 'ROCKET LAUNCHER',
-    name: 'S.R.S. CANNONBALL',
-    color: 0xffa040,
-    cooldown: 0.9,
-    altCooldown: 0.3,
-    desc: 'FRAPPE LE BOULET AU CORPS À CORPS POUR LE CHANGER EN BOULE DE FEU.',
-    fire: (w) => w.launchRocket('cannonball'),
-    alt: () => undefined,
-  },
-  {
-    family: 4,
-    familyName: 'ROCKET LAUNCHER',
-    name: 'FIRESTARTER',
-    color: 0xff6a30,
-    cooldown: 0.85,
-    altCooldown: 0.3,
-    desc: 'LA ROQUETTE ENFLAMME LE SOL À L’IMPACT.',
-    fire: (w) => w.launchRocket('firestarter'),
-    alt: () => undefined,
-  },
-  // -------------------------------------------------------------------- ARC
-  {
-    family: ARC_FAMILY,
-    familyName: 'ARC',
-    name: 'TESLA',
-    color: 0x7ae8ff,
-    cooldown: 0.33,
-    altCooldown: 2.4,
-    desc: 'ÉCLAIR COURT QUI SAUTE AUX ENNEMIS PROCHES. ALT : DÉCHARGE AUTOUR DE TOI.',
-    fire: (w) => w.arcPrimary(),
-    alt: (w) => w.arcNova(),
-  },
-  {
-    family: ARC_FAMILY,
-    familyName: 'ARC',
-    name: 'ORAGE',
-    color: 0xb08aff,
-    cooldown: 0.62,
-    altCooldown: 1.8,
-    desc: 'FOUDRE LONGUE PORTÉE. ALT : ORAGE RAMIFIÉ SUR UN GROUPE.',
-    fire: (w) => w.arcBolt(),
-    alt: (w) => w.arcStorm(),
-  },
-];
-
 export class Weapons {
   hitstop = 0;
   onExplosion: ((pos: THREE.Vector3, radius: number, damage: number) => void) | null = null;
@@ -337,7 +74,7 @@ export class Weapons {
   family = 0;
   variant = [0, 0, 0, 0, 0, 0];
   arm = 0;
-  familyNames = ['REVOLVER', 'SHOTGUN', 'NAILGUN', 'RAILCANNON', 'ROCKET LAUNCHER', 'ARC', 'BRAS'];
+  familyNames = [...FAMILY_NAMES];
   /** Salle d'entraînement : arme libre (railcannon toujours prête, pas de surchauffe). */
   freeMode = false;
 
@@ -499,7 +236,7 @@ export class Weapons {
   }
 
   // ------------------------------------------------------------------ HUD
-  private get weapon(): Weapon {
+  private get weapon(): WeaponDef {
     const family = WEAPONS.filter((w) => w.family === this.family);
     return family[this.variant[this.family] ?? 0] ?? family[0] ?? WEAPONS[0]!;
   }
@@ -800,30 +537,22 @@ export class Weapons {
       }
     }
 
-    // Entrées armes et bras.
-    // 1-5 : arme directe ; rappuyer sur la touche de l'arme tenue = mode suivant.
-    for (let f = 0; f < 5; f++) {
-      if (!this.input.pressedCode(`Digit${f + 1}`)) continue;
-      if (this.family === f) this.cycleVariant(1);
-      else this.setFamily(f);
+    // Entrées armes et bras, dans l'ordre des touches du catalogue.
+    // 1-5 / 0 / 6 : arme directe ; rappuyer sur la touche de l'arme tenue = mode suivant.
+    for (const family of FAMILIES) {
+      if (!this.input.pressedCode(family.code)) continue;
+      if (this.family === family.index) this.cycleVariant(1);
+      else this.setFamily(family.index);
     }
-    // 0 : canon à arcs (6e famille) ; rappuyer sur 0 = mode suivant.
-    if (this.input.pressedCode('Digit0')) {
-      if (this.family === ARC_FAMILY) this.cycleVariant(1);
-      else this.setFamily(ARC_FAMILY);
+    // 7-9 : choix direct d'un bras.
+    for (let i = 0; i < ARM_DIRECT_CODES.length; i++) {
+      if (this.input.pressedCode(ARM_DIRECT_CODES[i]!)) this.selectArm(i);
     }
-    if (this.input.pressedCode('Digit6')) {
-      if (this.family === ARM_FAMILY) this.cycleVariant(1);
-      else this.setFamily(ARM_FAMILY);
-    }
-    if (this.input.pressedCode('Digit7')) this.selectArm(0);
-    if (this.input.pressedCode('Digit8')) this.selectArm(1);
-    if (this.input.pressedCode('Digit9')) this.selectArm(2);
     // Molette : changer d'arme (jamais le mode). Le mode se change en
     // rappuyant sur la touche de l'arme tenue (ou R / X en secours).
     if (this.input.wheel !== 0 && !this.input.isDown('wheel')) this.cycleFamily(this.input.wheel > 0 ? 1 : -1);
     if (this.input.pressed('variant')) this.cycleVariant(1);
-    if (this.input.pressedCode('KeyX')) this.setArm(this.arm + 1);
+    if (this.input.pressedCode(ARM_NEXT_CODE)) this.setArm(this.arm + 1);
 
     if (this.family === ARM_FAMILY) {
       // En mode bras, clic gauche / droit : coups de poing (maintien = coups répétés).
@@ -1992,5 +1721,4 @@ freezeRocket(): void {
   }
 }
 
-export { WEAPONS, ARMS, ARM_FAMILY, ARC_FAMILY };
-export const WEAPON_FAMILY_COUNT = 7;
+export { WEAPONS, ARMS, ARM_FAMILY, ARC_FAMILY, WEAPON_FAMILY_COUNT };

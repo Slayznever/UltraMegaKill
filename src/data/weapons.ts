@@ -281,7 +281,7 @@ export const weaponFamilies: WeaponFamily[] = [
       },
       {
         id: 'srs',
-        name: 'S.R.S. CANNON',
+        name: 'S.R.S. CANNONBALL',
         color: 'green',
         colorLabel: 'VERT',
         primary: 'Roquette guidée',
@@ -421,11 +421,11 @@ export const weaponFamilies: WeaponFamily[] = [
     short: 'ALT',
     kind: 'alternative',
     intro:
-      "Trois modes lourds ou étranges, rangés ici à part : le slab revolver, le jackhammer et le sawblade launcher. Dans le simulateur, ils se choisissent avec le mode suivant de leur famille.",
+      "Trois modes lourds ou étranges, rangés ici à part : le slab, le jackhammer et le sawblade. Dans le simulateur, ils se choisissent avec le mode suivant de leur famille.",
     variants: [
       {
         id: 'slab',
-        name: 'SLAB REVOLVER',
+        name: 'SLAB',
         color: 'blue',
         colorLabel: 'BLEU',
         primary: 'Tir lourd',
@@ -455,7 +455,7 @@ export const weaponFamilies: WeaponFamily[] = [
       },
       {
         id: 'sawblade',
-        name: 'SAWBLADE LAUNCHER',
+        name: 'SAWBLADE',
         color: 'red',
         colorLabel: 'ROUGE',
         primary: 'Lance des scies circulaires',

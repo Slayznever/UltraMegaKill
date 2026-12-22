@@ -1,4 +1,8 @@
+import { defaultSettings, keyLabel } from '../../game-src/src/game/settings';
 import type { Move, Technique } from './types';
+
+// Touches des mouvements : mêmes libellés que le jeu (réglages par défaut, QWERTY).
+const bindings = defaultSettings('qwerty').bindings;
 
 export const loopSteps = [
   {
@@ -22,7 +26,7 @@ export const moves: Move[] = [
   {
     id: 'dash',
     name: 'DASH',
-    key: 'SHIFT',
+    key: keyLabel(bindings.dash),
     line: "Invincibilité brève. Le seul bouclier du jeu.",
     detail:
       "Consomme de l'endurance. Traverse les projectiles et la plupart des dégâts. Un dash mal placé coûte plus cher qu'une balle évitée.",
@@ -31,7 +35,7 @@ export const moves: Move[] = [
   {
     id: 'double-jump',
     name: 'DOUBLE SAUT',
-    key: 'ESPACE ×2',
+    key: `${keyLabel(bindings.jump)} ×2`,
     line: "Deux sauts. Pas un de plus.",
     detail:
       "Le second saut se déclenche en l'air. Il ne rend pas d'endurance et ne pardonne pas la panique : garde-le pour corriger une trajectoire.",
@@ -40,7 +44,7 @@ export const moves: Move[] = [
   {
     id: 'wall-jump',
     name: 'SAUT MURAL',
-    key: 'ESPACE / MUR',
+    key: `${keyLabel(bindings.jump)} / MUR`,
     line: "Le mur est une marche. Rien d'autre.",
     detail:
       "Colle-toi à une paroi et saute pour rebondir. Enchaîné, il transforme un puits en escalier. Les murs de l'Enfer ne sont pas décoratifs.",
@@ -49,7 +53,7 @@ export const moves: Move[] = [
   {
     id: 'slide',
     name: 'GLISSADE',
-    key: 'CTRL',
+    key: keyLabel(bindings.slide),
     line: "Plus bas, plus vite, plus difficile à toucher.",
     detail:
       "La glissade conserve la vitesse, passe sous certains projectiles et recharge le dash. C'est la position de survie par défaut.",
@@ -58,7 +62,7 @@ export const moves: Move[] = [
   {
     id: 'slam',
     name: 'GROUND SLAM',
-    key: 'CTRL EN L’AIR',
+    key: `${keyLabel(bindings.slam)} EN L’AIR`,
     line: "Une chute qui explose. Et qui soigne.",
     detail:
       "Le slam frappe le sol et repousse les ennemis proches. Un slam réussi sur une cible groupée rend du sang et brise la pression.",
@@ -67,7 +71,7 @@ export const moves: Move[] = [
   {
     id: 'whiplash',
     name: 'WHIPLASH',
-    key: 'CLIC DROIT (BRAS)',
+    key: keyLabel(bindings.whiplash),
     line: "Le crochet ramène la cible, ou t'amène à elle.",
     detail:
       "Récupéré sur V2. Il attire un ennemi léger, ou tire V1 vers un point d'ancrage. C'est un outil de mobilité avant d'être une arme.",
@@ -139,17 +143,4 @@ export const techniques: Technique[] = [
     detail:
       "Rebondir sur un ennemi relance le mouvement vertical sans consommer de saut. Les meilleurs joueurs traversent une arène sans jamais toucher le sol.",
   },
-];
-
-export const keybinds = [
-  { keys: 'WASD', action: 'Se déplacer' },
-  { keys: 'SOURIS', action: 'Viser' },
-  { keys: 'CLIC G.', action: 'Tirer' },
-  { keys: 'CLIC D.', action: 'Alt / coup de poing' },
-  { keys: 'ESPACE', action: 'Sauter' },
-  { keys: 'SHIFT', action: 'Dash' },
-  { keys: 'CTRL', action: 'Glisser / slam' },
-  { keys: 'R', action: 'Recharger' },
-  { keys: '1–3', action: 'Changer d’arme' },
-  { keys: 'ÉCHAP', action: 'Pause' },
 ];

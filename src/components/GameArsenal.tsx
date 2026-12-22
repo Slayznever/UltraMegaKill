@@ -43,9 +43,9 @@ export function GameArsenal() {
         </h3>
         <p className="garm__lead">
           Une fiche par famille d’armes et par bras du module de jeu : nom, modes, temps de récupération et
-          valeurs sont extraits directement de <code>game-src/src/game/weapons/weapons.ts</code> par le
-          générateur du site, puis relus à chaque build. Les fiches de l’onglet précédent restent des repères
-          de style ; celles-ci disent ce que le jeu calcule réellement.
+          valeurs sont lus directement dans <code>game-src/src/game/weapons/catalog.ts</code>, le module pur
+          importé par le jeu comme par le guide. Les fiches de l’onglet précédent restent des repères de
+          style ; celles-ci disent ce que le jeu calcule réellement.
         </p>
         <p className="garm__keys">
           <b>COMMANDES</b> Touches 1 à 5 : familles · 0 : ARC · 6 : bras (7, 8, 9 pour choisir directement) ·
