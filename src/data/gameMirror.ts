@@ -37,29 +37,37 @@ export const MIRROR_FAMILY_COLORS = [
 export const MIRROR_FAMILY_NAMES: string[] = [...FAMILY_NAMES];
 export const MIRROR_GHOST_COLOR = '#8fe4ff';
 
-/** Un échantillon complet de durée maximale, réellement encodé par encodeGhost(). */
-function maxGhostCode(): string {
-  const count = MIRROR_MAX_SECONDS * MIRROR_RATE + 1;
-  const samples: GhostSample[] = [];
-  for (let i = 0; i < count; i++) {
-    samples.push({
-      t: i / MIRROR_RATE,
-      x: Math.round(Math.sin(i * 0.003) * 420000) / 100,
-      y: Math.round(Math.cos(i * 0.005) * 800) / 100,
-      z: Math.round(Math.sin(i * 0.007) * 6000) / 100,
-      yaw: 0,
-      pitch: 0,
-      act: 0,
-      fam: 0,
-    });
-  }
-  return encodeGhost({ samples, duration: MIRROR_MAX_SECONDS });
+function sampleAt(t: number): GhostSample {
+  const i = Math.round(t * MIRROR_RATE);
+  return {
+    t,
+    x: Math.round(Math.sin(i * 0.003) * 420000) / 100,
+    y: Math.round(Math.cos(i * 0.005) * 800) / 100,
+    z: Math.round(Math.sin(i * 0.007) * 6000) / 100,
+    yaw: 0,
+    pitch: 0,
+    act: 0,
+    fam: 0,
+  };
 }
 
-const maxCode = maxGhostCode();
-const maxCodeChars = maxCode.length;
-const maxBytes = (maxCodeChars / 4) * 3 - (maxCode.endsWith('==') ? 2 : maxCode.endsWith('=') ? 1 : 0);
+/** Octets bruts d'un code base64 (longueur × 3/4 moins le remplissage). */
+function codeBytes(code: string): number {
+  return (code.length / 4) * 3 - (code.endsWith('==') ? 2 : code.endsWith('=') ? 1 : 0);
+}
+
 const maxSamples = MIRROR_MAX_SECONDS * MIRROR_RATE + 1;
+/** Fantôme complet de 300 s, réellement encodé par encodeGhost(). */
+const maxCode = encodeGhost({
+  samples: Array.from({ length: maxSamples }, (_, i) => sampleAt(i / MIRROR_RATE)),
+  duration: MIRROR_MAX_SECONDS,
+});
+const maxCodeChars = maxCode.length;
+const maxBytes = codeBytes(maxCode);
+/** En-tête et taille d'un échantillon déduits de deux encodages réels (maximal et 2 échantillons). */
+const smallBytes = codeBytes(encodeGhost({ samples: [sampleAt(0), sampleAt(0.05)], duration: 0.05 }));
+const sampleBytes = (maxBytes - smallBytes) / (maxSamples - 2);
+const headerBytes = smallBytes - 2 * sampleBytes;
 
 export const MIRROR_STATS = {
   rate: MIRROR_RATE,
@@ -70,8 +78,8 @@ export const MIRROR_STATS = {
   maxSamples,
   maxBytes,
   maxCodeChars,
-  sampleBytes: (maxBytes - 6) / maxSamples,
-  headerBytes: 6,
+  sampleBytes,
+  headerBytes,
   prefixOk: maxCode.startsWith(GHOST_CODE_PREFIX),
 };
 
@@ -190,8 +198,6 @@ export const MIRROR_CATEGORIES = [
   },
 ] as const;
 
-export type MirrorCategoryId = (typeof MIRROR_CATEGORIES)[number]['id'];
-
 /** Clés de stockage local, lues dans settings.ts. */
 export const MIRROR_STORAGE = [
   {
@@ -217,7 +223,6 @@ export const MIRROR_LABELS = {
   shown: 'FANTÔME MIROIR AFFICHÉ',
   hudHidden: 'FANTÔME MASQUÉ',
   hudOffPath: 'HORS TRAJECTOIRE',
-  even: 'ÉGAL',
 } as const;
 
 export const MIRROR_OFF_PATH_METERS = 10;
@@ -226,7 +231,7 @@ export const MIRROR_OFF_PATH_METERS = 10;
 export const MIRROR_DEMO_DURATION = 10;
 export const MIRROR_DEMO_LOOP = 6.6;
 /** Bornes du couloir affiché dans la démo (mètres). */
-export const MIRROR_DEMO_TRACK = { maxX: 52, maxZ: 4.6 };
+export const MIRROR_DEMO_TRACK = { maxX: 52 };
 
 export type MirrorDemoPaceId = 'behind' | 'even' | 'ahead';
 

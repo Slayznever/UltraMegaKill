@@ -29,7 +29,7 @@ interface DemoSnapshot {
   offPath: boolean;
   ghostIndex: number;
   ghost: GhostFrame;
-  player: { x: number; y: number; z: number; fam: number; act: number };
+  player: { x: number; y: number; z: number };
 }
 
 const VIEW = { w: 520, h: 212 };
@@ -66,14 +66,15 @@ export function MirrorGhostDemo() {
       offPath: progress.offPath,
       ghostIndex: progress.index,
       ghost,
-      player: { x: player.x, y: player.y, z: player.z, fam: player.fam, act: player.act },
+      player: { x: player.x, y: player.y, z: player.z },
     };
   }, []);
 
   const [snap, setSnap] = useState<DemoSnapshot>(() => computeSnapshot(0, 'behind'));
 
+  // Mouvement réduit : la démo se met en pause ; LIRE la relance, et le retour aux animations normales la relance aussi.
   useEffect(() => {
-    if (reduced) setPlaying(false);
+    setPlaying(!reduced);
   }, [reduced]);
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export function MirrorGhostDemo() {
     return () => observer.disconnect();
   }, []);
 
-  const running = playing && inView && !reduced;
+  const running = playing && inView;
   useEffect(() => {
     if (!running) return;
     let raf = 0;

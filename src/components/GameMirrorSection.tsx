@@ -160,8 +160,9 @@ export function GameMirrorSection() {
             <li>
               <b>MENU ET HUD</b>
               <p>
-                Un niveau qui a un fantôme porte le badge ◈ dans le menu ; son infobulle donne la durée par catégorie
-                (« Normal, NG+, Mutateurs »). Le toast de départ ajoute « · MIROIR ». En jeu, le HUD affiche{' '}
+                Un niveau qui a un fantôme porte le badge ◈ dans le menu ; son infobulle donne la durée des fantômes
+                présents par catégorie (« Normal, NG+, Mutateurs »). Le toast de départ ajoute « · MIROIR ». En jeu, le HUD
+                affiche{' '}
                 <b>
                   ◆ MIROIR — AVANCE / RETARD / ÉGAL / {MIRROR_LABELS.hudOffPath} / {MIRROR_LABELS.hudHidden}
                 </b>
