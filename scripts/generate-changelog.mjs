@@ -27,13 +27,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
-    tag: 'VAGUE 33',
-    title: 'Guide : QUALITÉ HAUT remise au niveau de la v1.21 sans retirer le décor, coop vérifiée à deux pages, deux sentinelles par chapitre et espèces v1.22 en dur',
+    tag: 'VAGUE 30',
+    title: 'Guide : bestiaire à 23 espèces et sentinelles décrites, dangers de salle et performance HAUT dans le RENDU, coop honnête sur le test WebRTC local',
     summary:
-      "Le guide documente la v1.23.0. La QUALITÉ HAUT retrouve la performance de la v1.21 sans retirer le décor : géométries statiques fusionnées par salle, rouages et cheminées de vapeur en instancing, culling par distance et par frustum sur les petits objets, lampes locales limitées aux 3 plus proches du joueur, particules, halos et buses plafonnés (mesures headless 1440×900 : 1-03 à 9,3 ms et 4-03 à 8,6 ms de médiane en HAUT, 7,2 à 11,6 ms en BAS). Côté coop, la section dit ce qui a été vérifié en session à deux pages : télégraphes au sol des sentinelles (brute et tireuse), du Carillon, du Fouisseur et de l'Aimant dessinés chez l'invité (v1.23), mines du Mineur et arc de la Bobine visibles des deux côtés, dangers de salle appliqués aux deux joueurs, arme imposée de l'arène verrouillée pour l'invité, HÔTE PARTI après 10 s de silence. Le bestiaire reste à 23 espèces, les sentinelles ne sont pas des espèces ; le guide précise deux types de sentinelle (SENTINELLE brute de mêlée et SENTINELLE TIREUSE à distance) et que leur récompense est un soin de +40 PV, sans réserve de munitions. Le journal régénéré ajoute la vague 33 et l'entrée JEU V1.23.",
+      "Le guide suit la v1.22.0 et la v1.23.0. Le bestiaire passe à 23 espèces lues dans enemyRoster.ts, avec les quatre nouvelles — FOUISSEUR (s'enfouit, cible, cercle 0,65 s, éruption), SOSIE (frappe parable, se scinde en deux sous-sosies sauf explosion, rail ou tir à la tête), AIMANT (télégraphe puis attraction, casse au-delà de 16 m, sans vue ou au contact) et CARILLON (anneau de choc au sol, évitable en sautant) —, et le compteur d'espèces est à 23 partout, recherche comprise. Une sous-section SENTINELLES décrit les mini-boss de salle des chapitres 3 à 6 : 180 PV, barre de vie à leur nom, deux attaques télégraphiées, récompense de +40 PV et 4 éclats, SENTINELLE brute (8 niveaux) et SENTINELLE TIREUSE (4 niveaux, v1.23) ; elles ne bloquent pas le portail et comptent au carnet. Le panneau RENDU ajoute les six dangers de salle (brûlures, broyeurs, forges, failles, lames, vapeur), éteints en QUALITÉ BAS, et la performance de la QUALITÉ HAUT : de 13 à 19 ms à 8,6 à 12,7 ms selon le chapitre sur rendu logiciel 1440×900, mesure headless et pas un GPU réel. La section COOP précise les quatre espèces v1.22 diffusées, les télégraphes au sol dessinés chez l'invité, les dangers qui blessent les deux joueurs, et la limite restante : le vrai test WebRTC entre deux machines n'a pas été fait, la session à deux a tourné avec un transport local. Le journal régénéré ajoute la vague 30, les entrées JEU V1.22 et JEU V1.23 (commits 37d13d7 et d0f81a3 ; f42e47d et 10c167d).",
     subjects: [
       'Complete the v1.23 performance and coop wave',
       'Publish the v1.23 wave to GitHub Pages',
+      'Complete the v1.22 bestiary and rooms wave',
+      'Publish the v1.22 wave to GitHub Pages',
+      'Complete the wave 30 v1.22 and v1.23 guide update',
     ],
   },
   {
@@ -44,16 +47,6 @@ const WAVES = [
     subjects: [
       'Complete the v1.23 performance and coop wave',
       'Publish the v1.23 wave to GitHub Pages',
-    ],
-  },
-  {
-    tag: 'VAGUE 32',
-    title: 'Guide : bestiaire à 23 espèces, sentinelles, dangers de salle, deux boss, limites du coop levées et 40 objectifs',
-    summary:
-      "Le guide documente la v1.22.0. Le bestiaire passe à 23 espèces lues dans enemyRoster.ts avec les quatre nouvelles — FOUISSEUR (chapitres 1-2, vague 4 de la Survie : s'enfouit, cible le joueur, cercle télégraphié puis éruption), SOSIE (chapitres 3-4, vague 6 : frappe parable et se scinde en deux sous-sosies à sa mort sauf explosion, rail ou tir à la tête), AIMANT (chapitre 5, vague 7 : attire le joueur vers lui après télégraphe) et CARILLON (chapitre 6, vague 10 : anneau de choc au sol, évitable en sautant ou en esquivant) —, le filtre NOUVEAUTÉS v1.16–v1.22 et le compteur d'espèces à 23 partout, recherche comprise. La SENTINELLE, mini-boss de salle des chapitres 3 à 6 (barre de vie nommée, FRAPPE SISMIQUE et SALVE EN ÉVENTAIL télégraphiées, éclats de sanctuaire et chance de crâne d'or ou de soin (+40 PV)), n'est pas comptée dans les 23 espèces. Le carnet de chasse passe à 40 objectifs et 40 titres avec le groupe BESTIAIRE v1.22 (FOURISSEUR, SOSIE, AIMANT, CARILLON, SENTINELLE). La section COOP indique les limites levées (mines du Mineur et arc de la Bobine visibles des deux côtés, arme imposée verrouillée pour l'invité en arène, HÔTE PARTI après 10 s de silence) et les limites restantes (télégraphes au sol dessinés côté hôte, dangers de salle calculés par l'hôte). Le journal régénéré ajoute la vague 32.",
-    subjects: [
-      'Complete the v1.22 bestiary and rooms wave',
-      'Publish the v1.22 wave to GitHub Pages',
     ],
   },
   {

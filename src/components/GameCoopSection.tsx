@@ -29,7 +29,7 @@ export function GameCoopSection() {
             <span className="is-blood">EN PAIR-À-PAIR DIRECT.</span>
           </>
         }
-        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir parmi ${COOP_STATS.modes} modes : campagne classique (${COOP_STATS.levels} niveaux), Survie à vagues sans fin, Boss Rush, Faille, Défi du jour et Arène personnalisée. Si l'hôte part en cours de partie, le coéquipier voit l'écran HÔTE PARTI avec le score courant (détecté en 10 s de silence depuis la v1.22 et vérifié en session à deux pages en v1.23 ; l'invité voit aussi les mines du Mineur et l'arc de la Bobine, les télégraphes au sol de la sentinelle — brute et TIREUSE —, du Carillon, du Fouisseur et de l'Aimant y sont dessinés depuis la v1.23, et l'arme imposée de l'arène verrouille les deux joueurs). Voici comment se connecter, les six modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
+        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir parmi ${COOP_STATS.modes} modes : campagne classique (${COOP_STATS.levels} niveaux), Survie à vagues sans fin, Boss Rush, Faille, Défi du jour et Arène personnalisée. Si l'hôte part en cours de partie, le coéquipier voit l'écran HÔTE PARTI avec le score courant (détecté en 10 s de silence depuis la v1.22 et vérifié en session à deux pages en v1.23, avec un transport local : le vrai test WebRTC entre deux machines n'a pas été fait ; l'invité voit aussi les mines du Mineur et l'arc de la Bobine, les quatre espèces de la v1.22 — Fouisseur, Sosie, Aimant, Carillon — sont diffusées, les télégraphes au sol de la sentinelle — brute et TIREUSE —, du Carillon, du Fouisseur et de l'Aimant y sont dessinés depuis la v1.23, les dangers de salle blessent les deux joueurs, et l'arme imposée de l'arène verrouille les deux joueurs). Voici comment se connecter, les six modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
         tag="FAIT"
       />
 
@@ -251,7 +251,7 @@ export function GameCoopSection() {
       <div className="gsn-shards" id="coop-limites">
         <div className="gsn-shards__head">
           <p className="kicker">LIMITES CONNUES DE LA COOP</p>
-          <h3 className="subhead">CE QUI RESTE À LA CHARGE DE L’HÔTE</h3>
+          <h3 className="subhead">CE QUI RESTE À LA CHARGE DE L’HÔTE, ET CE QUI N’A PAS ÉTÉ TESTÉ</h3>
         </div>
         <div className="gsn-table-wrap">
           <table className="gsn-table" id="coop-limits-table">

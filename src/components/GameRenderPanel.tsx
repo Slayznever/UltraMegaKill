@@ -12,6 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -98,6 +99,86 @@ export function GameRenderPanel() {
         lourd (arches, colonnes, câbles, bannières, débris, buses, rouages), le réglage <b>{QUALITY_SETTING_LABEL}</b> le
         masque en <b>BAS</b> et l’affiche en <b>MOYEN</b> et <b>HAUT</b> ; les lampes restent.
       </p>
+
+      <div className="grn-block" id="sim-rendu-dangers">
+        <p className="kicker">DANGERS DE SALLE — UN TYPE PAR CHAPITRE (v1.22)</p>
+        <h4 className="subhead">TÉLÉGRAPHIÉS, ACTIFS PUIS AU REPOS — ÉTEINTS EN QUALITÉ BAS</h4>
+        <p className="grn-note">{HAZARD_NOTE}</p>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table grn-table" id="render-hazards-table">
+            <caption>
+              Dangers de salle lus dans level.ts (HAZARD_BY_CHAPTER, HAZARD_RADIUS, chapterHazard) : cycle{' '}
+              {renderNumber(HAZARD_TIMING.warnS)} s d’avertissement + {renderNumber(HAZARD_TIMING.activeS)} s actif +{' '}
+              {renderNumber(HAZARD_TIMING.restS)} s de repos (période {renderNumber(HAZARD_TIMING.periodS)} s),{' '}
+              {HAZARD_TIMING.damage} dégâts toutes les {renderNumber(HAZARD_TIMING.damageTickS)} s
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">CHAPITRE</th>
+                <th scope="col">DANGER</th>
+                <th scope="col">RAYON</th>
+                <th scope="col">ASPECT</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HAZARD_ROWS.map((row) => (
+                <tr key={row.id} data-hazard={row.id}>
+                  <th scope="row">
+                    {row.chapterNum} · {row.chapterName} <small>{row.codes}</small>
+                  </th>
+                  <td data-label="DANGER">{row.name}</td>
+                  <td data-label="RAYON">{renderNumber(row.radius)} m</td>
+                  <td data-label="ASPECT">{row.look}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="grn-note">
+          Mode QUALITÉ BAS : les dangers de salle sont éteints (maillages lourds masqués, aucun armement, aucune zone
+          blessante) ; seule la lampe à arc légère qui les signale reste allumée. {HAZARD_TIMING.perRoom}.
+        </p>
+      </div>
+
+      <div className="grn-block" id="sim-rendu-perf">
+        <p className="kicker">PERFORMANCE DE LA QUALITÉ HAUT — {RENDER_PERF.version}</p>
+        <h4 className="subhead">
+          DE {renderNumber(RENDER_PERF.beforeMinMs)}–{renderNumber(RENDER_PERF.beforeMaxMs)} MS À{' '}
+          {renderNumber(RENDER_PERF.afterMinMs)}–{renderNumber(RENDER_PERF.afterMaxMs)} MS SELON LE CHAPITRE
+        </h4>
+        <p className="grn-note">
+          En QUALITÉ HAUT, le temps de trame passe de {renderNumber(RENDER_PERF.beforeMinMs)} à{' '}
+          {renderNumber(RENDER_PERF.beforeMaxMs)} ms avant la {RENDER_PERF.version} à {renderNumber(RENDER_PERF.afterMinMs)} à{' '}
+          {renderNumber(RENDER_PERF.afterMaxMs)} ms selon le chapitre, sur un rendu logiciel en {RENDER_PERF.resolution}.{' '}
+          {RENDER_PERF.caveat}
+        </p>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table grn-table" id="render-perf-table">
+            <caption>
+              Temps de trame médian en HAUT ({RENDER_PERF.version}) sur rendu logiciel {RENDER_PERF.resolution}, médiane de 16
+              images après 4 images de chauffe
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">NIVEAU</th>
+                <th scope="col">MÉDIANE HAUT</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RENDER_PERF.levels.map((row) => (
+                <tr key={row.code} data-level={row.code}>
+                  <th scope="row">{row.code}</th>
+                  <td data-label="MÉDIANE HAUT">{renderNumber(row.ms)} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="grn-note">
+          {RENDER_PERF.changes} Comparatif : {RENDER_PERF.lowRange}. Ces chiffres viennent du rapport de la{' '}
+          {RENDER_PERF.version} ; ils ne sont pas une promesse de fps sur une carte graphique réelle.
+        </p>
+      </div>
 
       <div className="grn-block" id="sim-rendu-dispositions">
         <p className="kicker">DISPOSITIONS DE SALLE — {GAME_LAYOUTS.length} DISPOSITIONS</p>

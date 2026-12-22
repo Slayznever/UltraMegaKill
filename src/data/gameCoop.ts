@@ -166,18 +166,22 @@ export const COOP_RULES: { title: string; text: string }[] = [
 /** Limites connues de la COOP v1.23, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
-    title: 'DANGERS DE SALLE — DÉGÂTS CALCULÉS PAR L’HÔTE',
-    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur) sont visibles et télégraphiées des deux côtés, mais c’est l’hôte qui calcule les dégâts et les applique au joueur comme au coéquipier. Elles sont éteintes en QUALITÉ BAS chez chacun.',
+    title: 'DANGERS DE SALLE — BLESSENT LES DEUX JOUEURS, DÉGÂTS CALCULÉS PAR L’HÔTE',
+    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur) sont visibles et télégraphiées des deux côtés, et elles blessent le joueur comme le coéquipier (7 dégâts toutes les 0,4 s dans une zone active). C’est l’hôte qui calcule les dégâts et les applique aux deux ; l’invité ne les calcule pas lui-même. Elles sont éteintes en QUALITÉ BAS chez chacun.',
   },
   {
     title: 'TÉLÉGRAPHES AU SOL — DESSINÉS CHEZ L’INVITÉ, DÉGÂTS CÔTÉ HÔTE',
     text: 'Depuis la v1.23, l’invité dessine aussi les cercles d’alerte et anneaux de choc de la SENTINELLE (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT, envoyés par l’hôte et affichés par un pool de 28 anneaux masqué en QUALITÉ BAS. La simulation et les dégâts restent ceux de l’hôte.',
   },
+  {
+    title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — PAS ENCORE FAIT',
+    text: 'La session à deux de la v1.23 a tourné avec un transport local (deux pages sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
+  },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
-  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22) ; les télégraphes au sol des sentinelles (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (v1.23, masqués en QUALITÉ BAS).' },
+  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (v1.23, masqués en QUALITÉ BAS).' },
   { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
   { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },

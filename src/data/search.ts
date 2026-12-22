@@ -29,6 +29,8 @@ import {
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF } from './gameHazards';
+import { SENTINEL_NOTE, SENTINEL_STATS, SENTINEL_VARIANTS } from './gameSentinels';
 import {
   QUALITY_DETECT_RULES,
   QUALITY_SETTING_LABEL,
@@ -55,6 +57,12 @@ const renderExtra = [
   ...GAME_LAYOUTS.map(
     (layout) => `disposition de salle ${layout.name} ${layout.id} niveaux ${layout.levels.join(' ')} chicane des cables salle des coffres ligne des forges ilots separes colonnade centrale machinerie centrale`, 
   ),
+  ...HAZARD_ROWS.map(
+    (row) =>
+      `danger de salle ${row.name} ${row.id} chapitre ${row.chapterName} ${row.codes} rayon ${row.radius} ${row.look} telegraphe ${HAZARD_TIMING.warnS} s actif ${HAZARD_TIMING.activeS} s repos ${HAZARD_TIMING.restS} s periode ${HAZARD_TIMING.periodS} s ${HAZARD_TIMING.damage} degats toutes les ${HAZARD_TIMING.damageTickS} s brulures broyeurs forges failles lames vapeur`, 
+  ),
+  `dangers de salle danger de salle pieges plaque au sol ${HAZARD_NOTE} qualities qualite bas eteints eteint desactives desactivees masques en bas lampe a arc`, 
+  `performance qualite haut temps de trame fps ms ${RENDER_PERF.version} ${RENDER_PERF.beforeMinMs} a ${RENDER_PERF.beforeMaxMs} ms ${RENDER_PERF.afterMinMs} a ${RENDER_PERF.afterMaxMs} ms ${RENDER_PERF.resolution} rendu logiciel headless pas un gpu reel mediane ${RENDER_PERF.levels.map((row) => `${row.code} ${row.ms} ms`).join(' ')} ${RENDER_PERF.lowRange} ${RENDER_PERF.changes} ${RENDER_PERF.caveat}`,
   `rendu 3d qualite graphique reglage qualite bas moyen haut qualite basse qualite moyenne qualite haute detecter detection automatique mobile tablette pointeur grossier ${QUALITY_SETTING_LABEL} ${QUALITY_STORAGE_KEY} ${QUALITY_DETECT_RULES.join(' ')} post-traitement post traitement hdr cible flottante demi-flottant bloom bright pass flou gaussien separable aces tone mapping filmique gamma contraste saturation lift grain scanlines crt vignette aberration chromatique distorsion de chaleur anticrenelage fxaa msaa 4x msaa 4 ombres portees soleil directionnel reflets pbr pmrem environnement pbr ambiances ambiance par chapitre aube de rouille heure bleue coeur de braise neant violet aurore d ivoire coeur de cuivre machine-monde six ambiances dome celeste oculus chapitres renderdata.ts post.ts ambience.ts applyquality applyambience setquality nouveaux boss nouveaux archetypes nouveaux mobs nouvelles especes 5 nouvelles especes 3 nouveaux boss titan oracle duelliste`,
 ].join(' ');
 
@@ -85,7 +93,7 @@ const rosterExtra = [
     ...rosterChapters(entry).map((name) => `chapitre ${name}`),
   ]),
   'roster bestiaire du module especes ennemis du module types d ennemis nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur bombardier lameur mortier orbes tombent du plafond assassin teleportation frappe dans ton dos volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths archetypes de boss horloger coeur de la machine-monde aiguilles du temps surcharge ' +
-    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.classic} historiques ${ENEMY_ROSTER_STATS.newcomers} nouvelles ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${ENEMY_ROSTER_STATS.v121} nouveautes v1.21 ${ENEMY_ROSTER_STATS.v122} nouveautes v1.22 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${V121_ENEMY_TYPES.join(' ')} ${V122_ENEMY_TYPES.join(' ')} mineur mines de cuivre poseur de mines bobine arc electrique continu fouisseur enfouit eruption sosie se scinde sous-sosies aimant attire carillon anneau de choc sentinelle mini-boss frappe sismique salve en eventail ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
+    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.classic} historiques ${ENEMY_ROSTER_STATS.newcomers} nouvelles ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${ENEMY_ROSTER_STATS.v121} nouveautes v1.21 ${ENEMY_ROSTER_STATS.v122} nouveautes v1.22 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${V121_ENEMY_TYPES.join(' ')} ${V122_ENEMY_TYPES.join(' ')} mineur mines de cuivre poseur de mines bobine arc electrique continu fouisseur enfouit eruption sosie se scinde sous-sosies aimant attire carillon anneau de choc sentinelle mini-boss frappe sismique salve en eventail ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie ${SENTINEL_NOTE} ${SENTINEL_VARIANTS.map((v) => `${v.name} ${v.wave} ${v.levels.join(' ')} ${v.rule} ${v.attacks.map((a) => `${a.name} telegraphe ${a.windup} ${a.text}`).join(' ')}`).join(' ')} sentinelle tireuse sentinelle brute ${SENTINEL_STATS.hp} pv barre de vie a son nom ne bloque pas le portail portail carnet de chasse brise-sentinelle +${SENTINEL_STATS.shards} eclats +${SENTINEL_STATS.heal} pv soin`,
 ].join(' ');
 
 /** Les 60 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
@@ -323,7 +331,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'coop',
     num: '19',
     label: 'COOP',
-    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés (mines du Mineur et arc de la Bobine visibles des deux côtés depuis la v1.22, télégraphes au sol des sentinelles brute et TIREUSE, du Carillon, du Fouisseur et de l'Aimant dessinés chez l'invité depuis la v1.23, arme imposée verrouillée pour les deux joueurs en arène, HÔTE PARTI après 10 s de silence), limites restantes (dégâts des dangers de salle calculés par l'hôte) et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
+    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés (mines du Mineur et arc de la Bobine visibles des deux côtés depuis la v1.22, les quatre espèces v1.22 — Fouisseur, Sosie, Aimant, Carillon — diffusées, télégraphes au sol des sentinelles brute et TIREUSE, du Carillon, du Fouisseur et de l'Aimant dessinés chez l'invité depuis la v1.23, dangers de salle qui blessent les deux joueurs, arme imposée verrouillée pour les deux joueurs en arène, HÔTE PARTI après 10 s de silence), limites restantes (dégâts des dangers de salle calculés par l'hôte ; le vrai test WebRTC entre deux machines n'a pas été fait, la session à deux a tourné avec un transport local) et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
     extra: coopExtra,
   },
 ];
@@ -347,7 +355,7 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     meta: 'SECTION 02 · RENDU & QUALITÉ',
     title: 'QUALITÉ GRAPHIQUE, POST-TRAITEMENT ET AMBIANCES',
     rank: 'QUALITE RENDU AMBIANCE',
-    sub: `Les trois qualités BAS / MOYEN / HAUT lues dans renderData.ts et settings.ts (rendu interne, bloom, MSAA / FXAA, ombres, reflets, particules), la chaîne de post-traitement HDR jusqu'au tone mapping filmique ACES (bloom séparable, étalonnage, FXAA), les paramètres PostMood et les ${RENDER_CHAPTERS.length} ambiances par chapitre, dont CŒUR DE CUIVRE (LA MACHINE-MONDE).`,
+    sub: `Les trois qualités BAS / MOYEN / HAUT lues dans renderData.ts et settings.ts (rendu interne, bloom, MSAA / FXAA, ombres, reflets, particules), la chaîne de post-traitement HDR jusqu'au tone mapping filmique ACES (bloom séparable, étalonnage, FXAA), les paramètres PostMood et les ${RENDER_CHAPTERS.length} ambiances par chapitre, dont CŒUR DE CUIVRE (LA MACHINE-MONDE). S'y ajoutent les ${HAZARD_ROWS.length} dangers de salle (un par chapitre : brûlures, broyeurs, forges, failles, lames, vapeur), télégraphiés puis actifs et éteints en QUALITÉ BAS, et la performance de la QUALITÉ HAUT en ${RENDER_PERF.version} : de ${RENDER_PERF.beforeMinMs} à ${RENDER_PERF.beforeMaxMs} ms à ${RENDER_PERF.afterMinMs} à ${RENDER_PERF.afterMaxMs} ms selon le chapitre sur rendu logiciel ${RENDER_PERF.resolution}, mesure headless et pas un GPU réel.`,
     extra: renderExtra,
   },
   {

@@ -15,6 +15,7 @@ import {
 import { BOSS_DEFS, BOSS_PATTERNS } from '../../game-src/src/game/bossData';
 import { V119_BOSS_KINDS } from '../../game-src/src/game/bossRoster';
 import { audio } from '../lib/audio';
+import { SENTINEL_NOTE, SENTINEL_SOURCE, SENTINEL_STATS, SENTINEL_VARIANTS } from '../data/gameSentinels';
 
 type RosterFilter = 'all' | 'classic' | 'new';
 
@@ -56,7 +57,7 @@ export function GameRosterSection() {
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
           ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} — et en v1.22 — {V122_NAMES} — entrent progressivement dans les
-          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 6, ne sont pas des espèces du roster : elles ne sont pas comptées dans les 23. Depuis la v1.23, il en existe deux types par chapitre : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL) et la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS). Toutes deux portent une barre de vie nommée, deux attaques télégraphiées, donnent des éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les deux archétypes de boss de la v1.19 — {V119_ARCHETYPES} — ne sont
+          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 6, ne sont pas des espèces du roster : elles ne sont pas comptées dans les 23. Depuis la v1.23, il en existe deux types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL) et la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS). Toutes deux portent une barre de vie nommée, deux attaques télégraphiées, donnent des éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les deux archétypes de boss de la v1.19 — {V119_ARCHETYPES} — ne sont
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
       </div>
@@ -137,6 +138,78 @@ export function GameRosterSection() {
           </li>
         ))}
       </ul>
+
+      <div className="grn-block" id="sim-roster-sentinelles">
+        <p className="kicker">SENTINELLES — MINI-BOSS DE SALLE, HORS DES {ENEMY_ROSTER_STATS.total} ESPÈCES</p>
+        <h4 className="subhead">
+          {SENTINEL_STATS.hp} PV, UNE BARRE DE VIE À LEUR NOM, DEUX ATTAQUES TÉLÉGRAPHIÉES
+        </h4>
+        <p className="grn-note">{SENTINEL_NOTE}</p>
+        <dl className="gro-card__stats" id="roster-sentinels-stats">
+          <div>
+            <dt>PV</dt>
+            <dd>{SENTINEL_STATS.hp}</dd>
+          </div>
+          <div>
+            <dt>VITESSE</dt>
+            <dd>{SENTINEL_STATS.speed}</dd>
+          </div>
+          <div>
+            <dt>POINTS</dt>
+            <dd>{SENTINEL_STATS.points}</dd>
+          </div>
+          <div>
+            <dt>ÉCLATS</dt>
+            <dd>+{SENTINEL_STATS.shards}</dd>
+          </div>
+          <div>
+            <dt>SOIN</dt>
+            <dd>+{SENTINEL_STATS.heal} PV</dd>
+          </div>
+          <div>
+            <dt>CARNET</dt>
+            <dd>BRISE-SENTINELLE (6)</dd>
+          </div>
+        </dl>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table" id="roster-sentinels-table">
+            <caption>Sentinelles lues dans {SENTINEL_SOURCE} et game.ts (SENTINEL_LEVELS, onSentinelleKilled)</caption>
+            <thead>
+              <tr>
+                <th scope="col">TYPE</th>
+                <th scope="col">NIVEAUX</th>
+                <th scope="col">DEUX ATTAQUES TÉLÉGRAPHIÉES</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SENTINEL_VARIANTS.map((variant) => (
+                <tr key={variant.id} data-sentinel={variant.id}>
+                  <th scope="row">
+                    {variant.name} <span className="gro-card__badge">{variant.wave}</span>
+                  </th>
+                  <td data-label="NIVEAUX">
+                    {variant.levels.join(', ')}
+                    <br />
+                    <small>{variant.rule}</small>
+                  </td>
+                  <td data-label="ATTAQUES">
+                    <ul className="gro-card__line">
+                      {variant.attacks.map((attack) => (
+                        <li key={attack.name}>
+                          <b>
+                            {attack.name} — télégraphe {attack.windup}
+                          </b>{' '}
+                          <span>{attack.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
