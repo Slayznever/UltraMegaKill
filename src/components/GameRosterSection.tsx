@@ -6,6 +6,7 @@ import {
   V118_ENEMY_TYPES,
   V121_ENEMY_TYPES,
   V122_ENEMY_TYPES,
+  V124_ENEMY_TYPES,
   ROSTER_SOURCE,
   rosterChapters,
   rosterSinceLabel,
@@ -19,16 +20,17 @@ import { SENTINEL_NOTE, SENTINEL_SOURCE, SENTINEL_STATS, SENTINEL_VARIANTS } fro
 
 type RosterFilter = 'all' | 'classic' | 'new';
 
-const V116_ENEMY_TYPES = NEW_ENEMY_TYPES.filter((type) => !V118_ENEMY_TYPES.includes(type) && !V121_ENEMY_TYPES.includes(type) && !V122_ENEMY_TYPES.includes(type));
+const V116_ENEMY_TYPES = NEW_ENEMY_TYPES.filter((type) => !V118_ENEMY_TYPES.includes(type) && !V121_ENEMY_TYPES.includes(type) && !V122_ENEMY_TYPES.includes(type) && !V124_ENEMY_TYPES.includes(type));
 const V116_NAMES = V116_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V118_NAMES = V118_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V121_NAMES = V121_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V122_NAMES = V122_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V124_NAMES = V124_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16, v1.18, v1.21 et v1.22, complété en v1.23) : les 23 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 sont signalés vers la grille des fiches. */
+/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22 et v1.24) : les 24 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés vers la grille des fiches. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -56,8 +58,8 @@ export function GameRosterSection() {
         <p className="glv__lead">
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
-          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} — et en v1.22 — {V122_NAMES} — entrent progressivement dans les
-          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 6, ne sont pas des espèces du roster : elles ne sont pas comptées dans les 23. Depuis la v1.23, il en existe deux types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL) et la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS). Toutes deux portent une barre de vie nommée, deux attaques télégraphiées, donnent des éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les deux archétypes de boss de la v1.19 — {V119_ARCHETYPES} — ne sont
+          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} — et en v1.24 — {V124_NAMES} — entrent progressivement dans les
+          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 7, ne sont pas des espèces du roster : elles ne sont pas comptées dans les 24. Depuis la v1.23, il en existe deux types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL) et la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS). La v1.24 ajoute la SENTINELLE ZONE (6-03, 6-09, 7-02, 7-05, 7-08, 7-10) : elle télégraphie puis pose un champ de force temporaire de 2,6 m qui blesse et ralentit sans jamais bloquer le portail. Les trois portent une barre de vie nommée, des attaques télégraphiées, donnent des éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les archétypes de boss de la v1.19 — {V119_ARCHETYPES} — et de la v1.24 — le MÉTAMORPHE et l’INVOCATEUR — ne sont
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
       </div>
@@ -75,7 +77,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.22 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.24 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 

@@ -85,10 +85,12 @@ export interface BossSpawnOpts {
 }
 
 // Les espèces, leurs stats et leurs fiches vivent dans enemyRoster.ts (source unique).
-/** v1.23 — Deux sentinelles (mini-boss de salle, hors bestiaire) : la brute de mêlée et la tireuse à distance. */
-export type SentinelleVariant = 'brute' | 'tireuse';
+/** v1.23 / v1.24 — Trois sentinelles (mini-boss de salle, hors bestiaire) : la brute de mêlée, la tireuse à distance et celle de zone (champ de force temporaire). */
+export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
+/** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
+export const SENTINELLE_ZONE_NAME = 'SENTINELLE ZONE';
 /** Nombre de tirs bloqués par le bouclier du Croisé avant qu'il ne se brise. */
 const CROISE_GUARD = 5;
 
@@ -369,6 +371,8 @@ class TypeVisuals {
   private eliteGlow = new THREE.Color(1.6, 0.8, 2.8);
   private tireuseBody = new THREE.Color(1.65, 0.86, 0.42);
   private tireuseGlow = new THREE.Color(1.9, 1.1, 0.5);
+  private zoneBody = new THREE.Color(0.62, 1.45, 1.2);
+  private zoneGlow = new THREE.Color(0.78, 1.95, 1.55);
 
   constructor(type: EnemyModelType) {
     const cap = MAX_PER_TYPE[type];
@@ -482,9 +486,11 @@ class TypeVisuals {
       this.glow.setMatrixAt(slot, m);
       const hit = enemy.hitFlash > 0;
       // v1.23 : la Sentinelle tireuse porte une teinte cuivre/orange, la brute reste acier.
+      // v1.24 : la Sentinelle zone tire vers le vert-de-gris lumineux.
       const tireuse = enemy.type === 'sentinelle' && enemy.variant === 'tireuse' && !enemy.elite;
-      const bodyCol = hit ? this.flash : enemy.elite ? this.eliteBody : tireuse ? this.tireuseBody : this.white;
-      const glowCol = hit ? this.flash : enemy.elite ? this.eliteGlow : tireuse ? this.tireuseGlow : this.white;
+      const zone = enemy.type === 'sentinelle' && enemy.variant === 'zone' && !enemy.elite;
+      const bodyCol = hit ? this.flash : enemy.elite ? this.eliteBody : tireuse ? this.tireuseBody : zone ? this.zoneBody : this.white;
+      const glowCol = hit ? this.flash : enemy.elite ? this.eliteGlow : tireuse ? this.tireuseGlow : zone ? this.zoneGlow : this.white;
       this.body.setColorAt(slot, bodyCol);
       this.glow.setColorAt(slot, glowCol);
       colorDirty = true;
@@ -612,6 +618,10 @@ export class Enemy implements EnemyLike {
   variant: SentinelleVariant = 'brute';
   /** v1.23 — Sentinelle tireuse : points d'impact verrouillés de la PLUIE DE BOULETS (x1, z1, x2, z2, x3, z3). */
   volley: number[] = [];
+  /** v1.24 — Boss métamorphe : palier de PV courant (0 = 100-75 %, 1 = 75-50 %, 2 = 50-25 %, 3 = <25 %). */
+  bossTier = 0;
+  /** v1.24 — Boss métamorphe : invulnérabilité courte de transition entre deux paliers (secondes). */
+  tierInvuln = 0;
   /** v1.23 — COOP invité : anneaux au sol copiés du snapshot de l'hôte ([x, y, z, rayon, couleur]). */
   tg: number[][] = [];
   /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
@@ -630,7 +640,13 @@ export class Enemy implements EnemyLike {
     this.variant = opts?.variant ?? 'brute';
     this.bossName =
       opts?.name ??
-      (type === 'sentinelle' && this.variant === 'tireuse' ? SENTINELLE_TIREUSE_NAME : def ? `${def.name} — ${def.subtitle}` : CFG[type].name);
+      (type === 'sentinelle' && this.variant === 'tireuse'
+        ? SENTINELLE_TIREUSE_NAME
+        : type === 'sentinelle' && this.variant === 'zone'
+          ? SENTINELLE_ZONE_NAME
+          : def
+            ? `${def.name} — ${def.subtitle}`
+            : CFG[type].name);
     this.arena = opts?.arena ?? null;
     this.arenaGroundY = opts?.arenaGroundY ?? 0;
     this.hp = opts?.hp ?? def?.hp ?? CFG[type].hp;
@@ -696,6 +712,8 @@ export class Enemy implements EnemyLike {
   takeDamage(amount: number, info: HitInfo): void {
     if (!this.alive) return;
     if (this.boss && this.state === 'entrance') return;
+    // v1.24 — Métamorphe : courte invulnérabilité pendant la transition de palier.
+    if (this.tierInvuln > 0) return;
     // COOP invité : les dégâts partent à l'hôte, qui seul décide des PV et des morts.
     if (this.manager.netForwardHit(this, amount, info)) {
       this.hitFlash = 0.07;
@@ -947,6 +965,20 @@ export class EnemyManager {
     mesh: THREE.Mesh;
   }[] = [];
   private waveGeo: THREE.RingGeometry | null = null;
+  /** v1.24 — Sentinelle zone : champs de force temporaires (2 actifs au plus, 4 s chacun). */
+  private zoneFields: {
+    active: boolean;
+    ownerId: number;
+    x: number;
+    z: number;
+    r: number;
+    t: number;
+    dur: number;
+    hitP: number;
+    hitM: number;
+    mesh: THREE.Mesh | null;
+  }[] = [];
+  private zoneGeo: THREE.RingGeometry | null = null;
   /** File d'attente de dédoublement (Sosie, v1.22), traitée après la boucle d'IA. */
   private splitQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
@@ -1075,6 +1107,7 @@ export class EnemyManager {
     this.remoteTargets.clear();
     this.remoteProjTargets.length = 0;
     this.clearGuestRings();
+    this.clearZoneFields();
   }
 
   netForwardHit(enemy: Enemy, amount: number, info: HitInfo): boolean {
@@ -1153,8 +1186,9 @@ export class EnemyManager {
         f: (e.stunned ? 1 : 0) | (e.parryWindow ? 2 : 0) | (e.fused ? 4 : 0),
       };
       if (e.elite) o.e = 1;
-      // v1.23 — Sentinelle tireuse : la variante est recopiée pour le nom et la teinte côté invité.
+      // v1.23 — Sentinelle tireuse : la variante est recopiée pour le nom et la teinte côté invité (1 = tireuse, 2 = zone).
       if (e.type === 'sentinelle' && e.variant === 'tireuse') o.v = 1;
+      else if (e.type === 'sentinelle' && e.variant === 'zone') o.v = 2;
       // v1.23 — COOP : anneaux de télégraphe et ondes au sol en cours (0 à 3 par ennemi).
       const tg = this.groundRings(e);
       const wr = waveRings.get(e.id);
@@ -1341,6 +1375,11 @@ export class EnemyManager {
       if (e.type === 'sentinelle' && s.v === 1 && e.variant !== 'tireuse') {
         e.variant = 'tireuse';
         e.bossName = SENTINELLE_TIREUSE_NAME;
+      }
+      // v1.24 — Sentinelle zone → nom et teinte vert-de-gris côté invité.
+      if (e.type === 'sentinelle' && s.v === 2 && e.variant !== 'zone') {
+        e.variant = 'zone';
+        e.bossName = SENTINELLE_ZONE_NAME;
       }
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
@@ -1798,6 +1837,7 @@ export class EnemyManager {
     this.updateLaser(dt);
     this.updateMines(dt);
     this.updateWaves(dt);
+    this.updateZoneFields(dt);
     this.processSplits();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
@@ -1893,6 +1933,7 @@ export class EnemyManager {
     enemy.guardCd = Math.max(0, enemy.guardCd - dt);
     enemy.telegraph = Math.max(0, enemy.telegraph - dt);
     enemy.attackCd -= dt;
+    if (enemy.tierInvuln > 0) enemy.tierInvuln = Math.max(0, enemy.tierInvuln - dt);
     if (enemy.stunned) {
       if (enemy.stateTime > 2.4) {
         enemy.stunned = false;
@@ -1981,8 +2022,12 @@ export class EnemyManager {
       case 'carillon':
         this.aiCarillon(enemy, dt, dist);
         break;
+      case 'fondeur':
+        this.aiFondeur(enemy, dt, dist);
+        break;
       case 'sentinelle':
         if (enemy.variant === 'tireuse') this.aiSentinelleTireuse(enemy, dt, dist);
+        else if (enemy.variant === 'zone') this.aiSentinelleZone(enemy, dt, dist);
         else this.aiSentinelle(enemy, dt, dist);
         break;
       case 'target':
@@ -3582,6 +3627,79 @@ export class EnemyManager {
     }
   }
 
+  // FONDEUR (v1.24, espèce du chapitre 7 — La Porte de Cuivre) : ouvrier-fondeur qui tient 9 à 13 m et
+  // projette deux giclées de cuivre en fusion (télégraphe 0,6 s : deux cercles au sol, 10 dégâts
+  // chacune, parables, 1,6 m d'écart). Reculer sous 9 m, avancer au-delà de 13 m, tourner entre les deux.
+  private aiFondeur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.6;
+      enemy.parryWindow = false;
+      enemy.bobY = Math.sin(enemy.stateTime * 26) * 0.04;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.bobY = 0;
+        for (let i = 0; i < 2; i++) {
+          const tx = enemy.volley[i * 2] ?? this.player.pos.x;
+          const tz = enemy.volley[i * 2 + 1] ?? this.player.pos.z;
+          this.spawnProjectile(new THREE.Vector3(tx, this.player.pos.y + 16, tz), new THREE.Vector3(0, -1, 0), 10, 15, true, 'orb', 0, 0xff9a4a, 1.0);
+        }
+        this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.5 });
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.55) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    let dx = 0;
+    let dz = 0;
+    if (dist > 0.001) {
+      const ux = (this.player.pos.x - enemy.pos.x) / dist;
+      const uz = (this.player.pos.z - enemy.pos.z) / dist;
+      if (dist < 9) {
+        dx = -ux;
+        dz = -uz;
+      } else if (dist > 13) {
+        dx = ux;
+        dz = uz;
+      } else {
+        dx = -uz * enemy.orbitDir * 0.7;
+        dz = ux * enemy.orbitDir * 0.7;
+      }
+    }
+    const spd = CFG.fondeur.speed * this.speedMul() * (dist < 9 ? 1.2 : 1);
+    const bx = enemy.pos.x;
+    const bz = enemy.pos.z;
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, spd, dt);
+    if (dist < 9 && Math.hypot(enemy.pos.x - bx, enemy.pos.z - bz) < spd * dt * 0.25) enemy.orbitDir *= -1;
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 5)) * 0.035;
+    if (enemy.attackCd <= 0 && dist < 22) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      const px = this.player.pos.x + this.player.vel.x * 0.25;
+      const pz = this.player.pos.z + this.player.vel.z * 0.25;
+      const a = Math.random() * Math.PI * 2;
+      enemy.volley = [px, pz, px + Math.cos(a) * 1.6, pz + Math.sin(a) * 1.6];
+      this.audio.play('charge', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.4 });
+    }
+  }
+
   // SENTINELLE TIREUSE (v1.23, mini-boss de salle, variante à distance) : garde ses distances (recule sous
   // 9 m, avance au-delà de 14 m, tourne entre les deux) et alterne deux attaques télégraphiées :
   // VISÉE PERFORANTE (télégraphe 0,9 s au point verrouillé + trait, puis un projectile rapide parable,
@@ -3716,11 +3834,182 @@ export class EnemyManager {
     }
   }
 
+  // SENTINELLE ZONE (v1.24, troisième sentinelle) : garde 7 à 12 m, télégraphie un cercle de 2,6 m au
+  // point verrouillé (0,9 s) puis y pose un CHAMP DE FORCE temporaire (4 s) : il ralentit (×0,65) et
+  // brûle (6 dégâts toutes les 0,6 s) quiconque s'y tient. Deux champs actifs au plus ; aucun
+  // collider n'est créé : le champ ne bloque ni les déplacements, ni le portail, ni la porte de boss.
+  private aiSentinelleZone(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.4);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      enemy.telegraph = 0.6;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.9) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        this.plantZoneField(enemy);
+        enemy.attackCd = rand(1.8, 2.6);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist < 7) {
+      dx = -ux;
+      dz = -uz;
+    } else if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.8, dz + sep.z * 0.8, CFG.sentinelle.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 3.2)) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 16 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      // Point verrouillé : la position du joueur, ramenée à 8 m au plus de la sentinelle.
+      let tx = this.player.pos.x - enemy.pos.x;
+      let tz = this.player.pos.z - enemy.pos.z;
+      const len = Math.hypot(tx, tz);
+      if (len > 8) {
+        tx = (tx / len) * 8;
+        tz = (tz / len) * 8;
+      }
+      enemy.lockX = enemy.pos.x + tx;
+      enemy.lockZ = enemy.pos.z + tz;
+      this.audio.play('charge', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
+  // v1.24 — Pose le champ de force de la Sentinelle zone au point verrouillé (2 actifs au plus).
+  private plantZoneField(enemy: Enemy): void {
+    let f = this.zoneFields.find((z) => !z.active);
+    if (!f) {
+      if (this.zoneFields.length >= 3) {
+        f = this.zoneFields.reduce((a, b) => (a.t / a.dur > b.t / b.dur ? a : b));
+      } else {
+        if (!this.zoneGeo) this.zoneGeo = new THREE.RingGeometry(0.86, 1, 48);
+        const mat = new THREE.MeshBasicMaterial({ color: 0x8affd0, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
+        const mesh = new THREE.Mesh(this.zoneGeo, mat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.visible = false;
+        mesh.frustumCulled = false;
+        this.scene.add(mesh);
+        f = { active: false, ownerId: 0, x: 0, z: 0, r: 2.6, t: 0, dur: 4, hitP: 0, hitM: 0, mesh };
+        this.zoneFields.push(f);
+      }
+    }
+    const actives = this.zoneFields.filter((z) => z.active && z !== f);
+    if (actives.length >= 2) {
+      const old = actives.reduce((a, b) => (a.t > b.t ? a : b));
+      old.active = false;
+      if (old.mesh) old.mesh.visible = false;
+    }
+    f.active = true;
+    f.ownerId = enemy.id;
+    f.x = enemy.lockX;
+    f.z = enemy.lockZ;
+    f.r = 2.6;
+    f.t = 0;
+    f.dur = 4;
+    f.hitP = 0;
+    f.hitM = 0;
+    if (f.mesh) {
+      f.mesh.position.set(f.x, 0.12, f.z);
+      f.mesh.scale.set(f.r, f.r, 1);
+      f.mesh.visible = true;
+    }
+    this.fx.ring(new THREE.Vector3(f.x, 0.4, f.z), 2.6);
+    this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.3 });
+  }
+
+  // v1.24 — Champs de force de la Sentinelle zone : durée, pulsation, dégâts au joueur et au coéquipier.
+  private updateZoneFields(dt: number): void {
+    if (this.netGuest) return;
+    for (const f of this.zoneFields) {
+      if (!f.active) continue;
+      f.t += dt;
+      if (f.mesh) {
+        const pulse = 1 + Math.sin(f.t * 9) * 0.03;
+        f.mesh.scale.set(f.r * pulse, f.r * pulse, 1);
+        const m = f.mesh.material as THREE.MeshBasicMaterial;
+        m.opacity = 0.85 * Math.max(0.25, 1 - f.t / f.dur);
+        m.color.setHex(f.t > f.dur - 0.7 ? 0xffe6a8 : 0x8affd0);
+      }
+      if (f.t >= f.dur) {
+        f.active = false;
+        if (f.mesh) f.mesh.visible = false;
+        continue;
+      }
+      f.hitP = Math.max(0, f.hitP - dt);
+      f.hitM = Math.max(0, f.hitM - dt);
+      if (f.hitP <= 0 && this.player.isAlive() && Math.hypot(this.player.pos.x - f.x, this.player.pos.z - f.z) <= f.r) {
+        f.hitP = 0.6;
+        this.player.takeDamage(6 * this.dmgMul(), new THREE.Vector3(f.x, 0.3, f.z));
+      }
+      const p = this.partner;
+      if (p && p.alive() && f.hitM <= 0 && Math.hypot(p.pos.x - f.x, p.pos.z - f.z) <= f.r) {
+        f.hitM = 0.6;
+        p.onDamage(6 * this.dmgMul(), new THREE.Vector3(f.x, 0.3, f.z));
+      }
+    }
+  }
+
+  /** v1.24 — Sentinelle zone : multiplicateur de vitesse du joueur (0,65 dans un champ actif, sinon 1). */
+  public zoneFieldSlow(x: number, z: number): number {
+    let mul = 1;
+    for (const f of this.zoneFields) {
+      if (!f.active) continue;
+      if (Math.hypot(x - f.x, z - f.z) <= f.r) mul = Math.min(mul, 0.65);
+    }
+    return mul;
+  }
+
   // v1.23 — COOP : anneaux au sol à dessiner chez l'invité pour un ennemi ([x, y, z, rayon, couleur]).
   // Cercles de télégraphe en cours (Fouisseur, Aimant, Carillon, Sentinelle brute et tireuse).
   private groundRings(e: Enemy): number[][] {
     const out: number[][] = [];
     const r2 = (n: number): number => Math.round(n * 100) / 100;
+    // v1.24 — Boss : pluie de cuivre du Métamorphe (cercles ciblés) et cercle d'invocation de l'Invocateur.
+    if (e.boss) {
+      if (e.bossKind === 'metamorphe' && e.patternActive) {
+        for (let i = 0; i < e.patternCount; i++) {
+          out.push([r2(e.volley[i * 2] ?? 0), r2(this.bossGround(e) + 0.1), r2(e.volley[i * 2 + 1] ?? 0), 2.2, 0xff9a4a]);
+        }
+      } else if (e.bossKind === 'invocateur' && e.patternActive) {
+        out.push([r2(e.pos.x), r2(this.bossGround(e) + 0.1), r2(e.pos.z), 4.0, 0xffb050]);
+      }
+      return out.slice(0, 4);
+    }
+    // v1.24 — Sentinelle zone : cercle de télégraphe pendant la visée, puis anneaux des champs actifs.
+    if (e.type === 'sentinelle' && e.variant === 'zone') {
+      if (e.state === 'windup') out.push([r2(e.lockX), r2(e.pos.y + 0.1), r2(e.lockZ), 2.6, 0x8affd0]);
+      for (const f of this.zoneFields) {
+        if (f.active && f.ownerId === e.id) out.push([r2(f.x), 0.1, r2(f.z), f.r, f.t > f.dur - 0.7 ? 0xffe6a8 : 0x8affd0]);
+      }
+      return out.slice(0, 4);
+    }
     if (e.state !== 'windup') return out;
     if (e.type === 'fouisseur') {
       out.push([r2(e.lockX), r2(e.pos.y + 0.1), r2(e.lockZ), 2.6, 0xffb050]);
@@ -3728,6 +4017,10 @@ export class EnemyManager {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.6 + Math.min(1, e.stateTime / 0.8) * 1.6), 0xffe070]);
     } else if (e.type === 'carillon') {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.0 + Math.min(1, e.stateTime / 0.65) * 1.6), 0x5af0e0]);
+    } else if (e.type === 'fondeur') {
+      // v1.24 — Deux cercles de cuivre en fusion (les deux points verrouillés de la giclée).
+      out.push([r2(e.volley[0] ?? e.lockX), r2(e.pos.y + 0.1), r2(e.volley[1] ?? e.lockZ), 1.7, 0xff9a4a]);
+      out.push([r2(e.volley[2] ?? e.lockX), r2(e.pos.y + 0.1), r2(e.volley[3] ?? e.lockZ), 1.7, 0xff9a4a]);
     } else if (e.type === 'sentinelle' && e.variant === 'brute') {
       const windup = e.nextAtk === 0 ? 0.9 : 0.8;
       out.push([
@@ -3822,6 +4115,14 @@ export class EnemyManager {
     for (const w of this.waves) {
       w.active = false;
       w.mesh.visible = false;
+    }
+  }
+
+  // v1.24 — Sentinelle zone : efface les champs de force temporaires.
+  private clearZoneFields(): void {
+    for (const f of this.zoneFields) {
+      f.active = false;
+      if (f.mesh) f.mesh.visible = false;
     }
   }
 
@@ -3998,6 +4299,36 @@ export class EnemyManager {
       return;
     }
 
+    // Métamorphe (v1.24) : change de phase à chaque palier de PV (100-75, 75-50, 50-25, <25 %) —
+    // transition courte invulnérable (0,7 s), anneau au sol, puis comportement plus dur (vitesse et
+    // pluie de cuivre plus dense à chaque palier, voir metamorphePattern).
+    if (enemy.bossKind === 'metamorphe') {
+      const ratio = enemy.hp / enemy.maxHp;
+      const tier = ratio > 0.75 ? 0 : ratio > 0.5 ? 1 : ratio > 0.25 ? 2 : 3;
+      if (tier > enemy.bossTier) {
+        enemy.bossTier = tier;
+        enemy.tierInvuln = 0.7;
+        enemy.patternActive = false;
+        enemy.patternCd = 1.4;
+        enemy.specialActive = false;
+        enemy.dashCombo = 0;
+        enemy.windupMul = 1;
+        enemy.patternMove = '';
+        this.fx.ring(enemy.pos.clone(), 6.5);
+        this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 26, def.auraRage);
+        this.audio.play('bossRoar', { volume: 1.05, pitch: 0.9 + tier * 0.12 });
+        this.player.addShake(0.5);
+        this.hooks.onBossSpecial?.(BOSS_PATTERNS[enemy.bossKind].label);
+        // Le palier 2 coïncide avec le passage en phase 2 : laisser le bloc ci-dessous gérer la pause.
+        const phase2Now = tier === 2 && !enemy.phaseTwoDone && enemy.hp <= enemy.maxHp * 0.5;
+        if (!phase2Now && enemy.state !== 'windup') {
+          enemy.state = 'windup';
+          enemy.stateTime = 0;
+          enemy.attackCd = Math.max(enemy.attackCd, 1.0);
+        }
+      }
+    }
+
     if (!enemy.phaseTwoDone && enemy.hp <= enemy.maxHp * 0.5) {
       enemy.phaseTwoDone = true;
       enemy.phase = 2;
@@ -4123,7 +4454,11 @@ export class EnemyManager {
           enemy.windupMul = 1;
           enemy.state = 'chase';
           enemy.stateTime = 0;
-          enemy.attackCd = (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) * (enemy.enraged ? 0.68 : 1) * this.bossRate();
+          enemy.attackCd =
+            (enemy.phase === 2 ? def.attackCd2 : def.attackCd1) *
+            (enemy.enraged ? 0.68 : 1) *
+            (enemy.bossKind === 'metamorphe' ? 1 - 0.07 * enemy.bossTier : 1) *
+            this.bossRate();
         }
       }
       return;
@@ -4135,7 +4470,7 @@ export class EnemyManager {
     enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.06;
     const inv = 1 / Math.max(dist, 0.001);
     const orbit = dist > def.orbitRange ? 1 : -0.4;
-    const speed = def.speed * this.speedMul();
+    const speed = def.speed * this.speedMul() * (enemy.bossKind === 'metamorphe' ? 1 + 0.12 * enemy.bossTier : 1);
     enemy.pos.x += (this.player.pos.x - enemy.pos.x) * inv * speed * orbit * dt;
     enemy.pos.z += (this.player.pos.z - enemy.pos.z) * inv * speed * orbit * dt;
     // Orbite lente.
@@ -4161,6 +4496,14 @@ export class EnemyManager {
     }
     // Cœur de la Machine-Monde (v1.19) : surcharge (pulsations d'orbes en anneau et en pluie ciblée).
     if (enemy.bossKind === 'machine' && !enemy.specialActive && this.machinePattern(enemy, def, dt)) {
+      return;
+    }
+    // Métamorphe (v1.24) : pluie de cuivre télégraphiée dont la densité suit le palier de PV.
+    if (enemy.bossKind === 'metamorphe' && !enemy.specialActive && this.metamorphePattern(enemy, def, dt)) {
+      return;
+    }
+    // Invocateur (v1.24) : ouvre des portes de cuivre et appelle des renforts.
+    if (enemy.bossKind === 'invocateur' && !enemy.specialActive && this.invocateurPattern(enemy, def, dt)) {
       return;
     }
     if (!enemy.specialActive && enemy.patternCd <= 0) {
@@ -4367,6 +4710,133 @@ export class EnemyManager {
   // Aiguilles du Temps de l'Horloger (v1.19) : deux aiguilles opposées (quatre en phase 2) balaient
   // l'arène en tournant et lâchent des lames parables le long de leur course. Télégraphe d'abord,
   // puis balayage complet ; en phase 2, plusieurs balayages enchaînés avec téléportation entre eux.
+  // Pluie de cuivre du Métamorphe (v1.24) : télégraphe (cercles au sol verrouillés autour du joueur)
+  // puis chute d'orbes parables ; le nombre de cercles (1 à 4), les dégâts et la salve rotative
+  // (paliers 2 et 3, deux salves au dernier palier) suivent le palier de PV.
+  private metamorphePattern(enemy: Enemy, def: BossDef, dt: number): boolean {
+    if (!enemy.patternActive) {
+      if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
+      const tier = enemy.bossTier;
+      enemy.patternActive = true;
+      enemy.patternPhase = 0;
+      enemy.patternT = 0;
+      enemy.patternCount = tier + 1;
+      enemy.patternAngle = rand(0, Math.PI * 2);
+      enemy.volley = [];
+      for (let i = 0; i < enemy.patternCount; i++) {
+        const a = rand(0, Math.PI * 2);
+        const r = i === 0 ? 0 : rand(1.6, 2.6);
+        enemy.volley.push(
+          this.player.pos.x + Math.cos(a) * r + this.player.vel.x * 0.2,
+          this.player.pos.z + Math.sin(a) * r + this.player.vel.z * 0.2,
+        );
+      }
+      enemy.attackCd = Math.max(enemy.attackCd, 1.7);
+      enemy.telegraph = 0.75;
+      enemy.parryWindow = false;
+      this.fx.ring(enemy.pos.clone(), 4.6);
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 20, def.volleyColor);
+      this.audio.play('bossSpecial', { volume: 0.95, pan: this.panFor(enemy.pos) });
+      this.hooks.onBossSpecial?.(BOSS_PATTERNS[enemy.bossKind].label);
+      return true;
+    }
+    enemy.parryWindow = false;
+    enemy.telegraph = 0.6;
+    const ground = this.bossGround(enemy);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 2.3) * 0.16, 5, dt);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    enemy.patternT += dt;
+    const charge = 0.85 * this.bossRate();
+    if (enemy.patternT >= charge) {
+      const tier = enemy.bossTier;
+      for (let i = 0; i < enemy.patternCount; i++) {
+        const tx = enemy.volley[i * 2] ?? enemy.pos.x;
+        const tz = enemy.volley[i * 2 + 1] ?? enemy.pos.z;
+        this.spawnProjectile(
+          new THREE.Vector3(tx, this.player.pos.y + 16, tz),
+          new THREE.Vector3(0, -1, 0),
+          12 + tier * 2,
+          13,
+          true,
+          'orb',
+          0,
+          0xff9a4a,
+          1.15,
+        );
+      }
+      if (tier >= 1) {
+        const n = 8 + tier * 2;
+        const rings = tier >= 3 ? 2 : 1;
+        const origin = new THREE.Vector3(enemy.pos.x, Math.min(enemy.pos.y + 1.0, this.player.pos.y + 1.1), enemy.pos.z);
+        for (let k = 0; k < rings; k++) {
+          for (let i = 0; i < n; i++) {
+            const a = enemy.patternAngle + (k * Math.PI) / n + (i / n) * Math.PI * 2;
+            this.spawnProjectile(origin, new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 10, 13, true, 'orb', 0, def.volleyColor, 1.0);
+          }
+        }
+      }
+      this.fx.ring(enemy.pos.clone().setY(ground + 0.2), 5);
+      this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+      enemy.patternActive = false;
+      enemy.patternCd = (tier >= 3 ? 2.6 : tier >= 2 ? 3.2 : 3.9) * this.bossRate();
+      enemy.attackCd = Math.max(enemy.attackCd, 0.8 * this.bossRate());
+    }
+    return true;
+  }
+
+  // Invocateur (v1.24) : télégraphie (0,8 s, anneau au sol) puis ouvre trois portes de cuivre autour de
+  // lui et appelle des renforts (deux FONDEURS et un DRONE, ou deux FONDEURS et un LAMEUR en phase 2),
+  // 6 renforts vivants au plus (×0,6 PV). Les renforts portent summonerId = id du boss.
+  private invocateurPattern(enemy: Enemy, def: BossDef, dt: number): boolean {
+    const aliveAdds = (): number => this.list.filter((e) => e.alive && !e.boss && e.summonerId === enemy.id).length;
+    if (!enemy.patternActive) {
+      if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
+      if (aliveAdds() >= 6) {
+        enemy.patternCd = 1.2;
+        return false;
+      }
+      enemy.patternActive = true;
+      enemy.patternPhase = 0;
+      enemy.patternT = 0;
+      enemy.patternAngle = rand(0, Math.PI * 2);
+      enemy.attackCd = Math.max(enemy.attackCd, 1.5);
+      enemy.telegraph = 0.8;
+      enemy.parryWindow = false;
+      this.audio.play('charge', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 0.6 });
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.4), new THREE.Vector3(0, 1, 0), 18, def.volleyColor);
+      this.hooks.onBossSpecial?.(BOSS_PATTERNS[enemy.bossKind].label);
+      return true;
+    }
+    enemy.parryWindow = false;
+    enemy.telegraph = 0.6;
+    const ground = this.bossGround(enemy);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 2.1) * 0.15, 5, dt);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    enemy.patternT += dt;
+    const tele = 0.8 * this.bossRate();
+    if (enemy.patternT >= tele) {
+      const kinds: EnemyType[] = enemy.phase === 2 ? ['fondeur', 'fondeur', 'lameur'] : ['fondeur', 'fondeur', 'drone'];
+      let adds = aliveAdds();
+      for (let i = 0; i < 3 && adds < 6; i++) {
+        const a = enemy.patternAngle + (i / 3) * Math.PI * 2;
+        const sx = enemy.pos.x + Math.cos(a) * 3.4;
+        const sz = enemy.pos.z + Math.sin(a) * 3.4;
+        const gy = this.world.groundAt(sx, enemy.pos.y + 0.6, sz);
+        const child = this.spawn(kinds[i]!, new THREE.Vector3(sx, Math.max(0, gy), sz), false);
+        child.summonerId = enemy.id;
+        child.hp = Math.max(1, Math.round(child.hp * 0.6));
+        child.maxHp = child.hp;
+        adds++;
+      }
+      this.fx.ring(enemy.pos.clone().setY(ground + 0.2), 4);
+      this.audio.play('steam', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.7 });
+      enemy.patternActive = false;
+      enemy.patternCd = (enemy.phase === 2 ? 5.4 : 6.4) * this.bossRate();
+      enemy.attackCd = Math.max(enemy.attackCd, 0.9 * this.bossRate());
+    }
+    return true;
+  }
+
   private horlogePattern(enemy: Enemy, def: BossDef, dt: number): boolean {
     if (!enemy.patternActive) {
       if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
@@ -5383,6 +5853,7 @@ export class EnemyManager {
     this.clearProjectiles();
     this.clearMines();
     this.clearWaves();
+    this.clearZoneFields();
     this.splitQueue.length = 0;
     this.disposeBoss();
     if (this.laser) {
@@ -5402,6 +5873,15 @@ export class EnemyManager {
     this.guestRings.length = 0;
     this.guestRingGeo?.dispose();
     this.guestRingGeo = null;
+    for (const f of this.zoneFields) {
+      if (f.mesh) {
+        this.scene.remove(f.mesh);
+        (f.mesh.material as THREE.Material).dispose();
+      }
+    }
+    this.zoneFields.length = 0;
+    this.zoneGeo?.dispose();
+    this.zoneGeo = null;
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].dispose(this.scene);
     }
@@ -5419,5 +5899,6 @@ export const randomEnemyType = (chapter = 4): EnemyType => {
   const pool: EnemyType[] = ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'drone', 'sentry', 'cerberus'];
   if (chapter >= 1) pool.push('guepe', 'martyr', 'ballista', 'belier');
   if (chapter >= 2) pool.push('tisseur');
+  if (chapter >= 6) pool.push('fondeur');
   return pool[randInt(0, pool.length - 1)]!;
 };

@@ -17,7 +17,9 @@ export type BossKind =
   | 'duelliste'
   | 'inquisiteur'
   | 'horloge'
-  | 'machine';
+  | 'machine'
+  | 'metamorphe'
+  | 'invocateur';
 
 /** Les trois archétypes de boss ajoutés par la vague v1.16 (motifs d'attaque propres + phase 2). */
 export type NewBossKind = 'titan' | 'oracle' | 'duelliste';
@@ -31,8 +33,13 @@ export const V118_BOSS_KINDS: V118BossKind[] = ['inquisiteur'];
 export type V119BossKind = 'horloge' | 'machine';
 export const V119_BOSS_KINDS: V119BossKind[] = ['horloge', 'machine'];
 
+/** Les deux archétypes de boss ajoutés par la vague v1.24 (chapitre 7, LA PORTE DE CUIVRE) :
+ *  le MÉTAMORPHE change de phase à chaque palier de PV, l'INVOCATEUR appelle des renforts dans la salle. */
+export type V124BossKind = 'metamorphe' | 'invocateur';
+export const V124_BOSS_KINDS: V124BossKind[] = ['metamorphe', 'invocateur'];
+
 /**
- * Les 60 boss des niveaux 0..59 gardent leur nom et leur sous-titre ; seuls quelques
+ * Les 60 premiers boss des niveaux 0..59 gardent leur nom et leur sous-titre ; seuls quelques
  * niveaux passent sur un nouvel archétype (v1.16) :
  *  7 → duelliste (LE BOURREAU), 17 → oracle (LE PONTIFE), 28 → titan (L’ENCLUME ROUGE),
  *  36 → oracle (L’HYMNE FUNÈBRE), 38 → duelliste (LE VEILLEUR), 47 → titan (LE GARDIEN DU TRÔNE).
@@ -153,7 +160,23 @@ const MACHINE_BOSSES: { kind: BossKind; name: string; subtitle: string }[] = [
   { kind: 'machine', name: 'LE CŒUR DE LA MACHINE-MONDE', subtitle: 'LE MOTEUR DE TOUT' },
 ];
 
-// Identité du boss d'un niveau (0..59) : archétype, nom propre au niveau, sous-titre et multiplicateur de PV.
+// Chapitre 7 — La Porte de Cuivre (niveaux 60..69, v1.24) : dix boss nommés, du gardien du seuil jusqu'à la Porte elle-même.
+// Trois MÉTAMORPHES (7-02, 7-05, 7-10 : phase nouvelle à chaque palier de PV), trois INVOCATEURS (7-04, 7-07, 7-09 :
+// renforts appelés dans la salle) et quatre archétypes connus. Multiplicateur propre à chaque niveau : 420 à 700 PV.
+const COPPER_BOSSES: { kind: BossKind; name: string; subtitle: string; mul: number }[] = [
+  { kind: 'warden', name: 'LE GARDIEN DE CUIVRE', subtitle: 'SA HERSE NE S’OUVRE POUR PERSONNE', mul: 2.8 },
+  { kind: 'metamorphe', name: 'LE MÉTAMORPHE DE CUIVRE', subtitle: 'CHAQUE BLESSURE CHANGE DE VISAGE', mul: 2.15 },
+  { kind: 'crucible', name: 'LA FONTE DES CLOCHES', subtitle: 'ELLE COULE LES HEURES ET LES HOMMES', mul: 2.55 },
+  { kind: 'invocateur', name: 'LE MAÎTRE DES PASSAGES', subtitle: 'IL OUVRE LA PORTE À SES CHIENS', mul: 2.05 },
+  { kind: 'metamorphe', name: 'LE CHANGEUR DE PEAU', subtitle: 'IL PORTE TOUS LES VISAGES DU CUIVRE', mul: 2.4 },
+  { kind: 'choir', name: 'LE CHŒUR DES GOULOTTES', subtitle: 'LES CONDUITES CHANTENT POUR LUI', mul: 2.9 },
+  { kind: 'invocateur', name: 'L’APPELANT D’ÉTAIN', subtitle: 'IL SONNE ET LA SALLE SE VIDE', mul: 2.3 },
+  { kind: 'miser', name: 'LA PRESSE DES PORTES', subtitle: 'ELLE COMPTE CHAQUE SERRURE', mul: 2.45 },
+  { kind: 'invocateur', name: 'LE SEIGNEUR DES SERRURES', subtitle: 'CHAQUE PORTE EST UNE BOUCHE', mul: 2.4 },
+  { kind: 'metamorphe', name: 'LA PORTE DE CUIVRE', subtitle: 'ELLE CHANGE DE FORME À CHAQUE COUP', mul: 3.5 },
+];
+
+// Identité du boss d'un niveau (0..69) : archétype, nom propre au niveau, sous-titre et multiplicateur de PV.
 export function bossIdentityForLevel(level: number): BossIdentity {
   if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
   const base = bossIdentityBase(level);
@@ -165,6 +188,10 @@ function bossIdentityBase(level: number): BossIdentity {
   if (level <= 0) return { ...BASE_BOSS_IDENTITY, mul: 1 };
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
   const slot = level % LEVELS_PER_CHAPTER;
+  if (ch >= 6) {
+    const entry = COPPER_BOSSES[slot % COPPER_BOSSES.length]!;
+    return { kind: entry.kind, name: entry.name, subtitle: entry.subtitle, mul: entry.mul };
+  }
   if (ch >= 5) {
     const entry = MACHINE_BOSSES[slot % MACHINE_BOSSES.length]!;
     return { kind: entry.kind, name: entry.name, subtitle: entry.subtitle, mul: 1.8 + slot * 0.05 };
@@ -233,6 +260,8 @@ function bossIdentityBase(level: number): BossIdentity {
     inquisiteur: ['L’INQUISITEUR', 'SA SENTENCE TOMBE DU CIEL'],
     horloge: ['L’HORLOGER', 'IL REMONTE LE TEMPS À L’ENVERS'],
     machine: ['LE CŒUR DE LA MACHINE-MONDE', 'LE MOTEUR DE TOUT'],
+    metamorphe: ['LE MÉTAMORPHE', 'CHAQUE BLESSURE CHANGE DE VISAGE'],
+    invocateur: ['L’INVOCATEUR', 'IL OUVRE LA PORTE À SES CHIENS'],
   };
   const nm = table[idx % table.length] ?? fallback[kind];
   return {

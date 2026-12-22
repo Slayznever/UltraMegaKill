@@ -113,8 +113,10 @@ export function GameArenaReference() {
                 <li>
                   <b>9–14 · SÉQUENCE</b>
                   <span>
-                    6 caractères en base {ARENA_WILDCARD + 1} : 0 à {ARENA_WILDCARD - 1} = niveau du boss (
-                    {firstBossCode} à {lastBossCode}), {ARENA_WILDCARD} = boss aléatoire.
+                    6 caractères en base {ARENA_WILDCARD + 1} depuis la v1.24 : 0 à {ARENA_WILDCARD - 1} = niveau du boss (
+                    {firstBossCode} à {lastBossCode}), {ARENA_WILDCARD} = boss aléatoire. Le bit 30 de la séquence (base 71,
+                    71⁵ = 1 804 229 351 combinaisons) est replié dans les bits de poids fort du chiffre 7, à côté du nombre de
+                    boss : le code garde 14 caractères, et les codes créés avant la v1.24 (base 61, aléatoire 60) restent valides.
                   </span>
                 </li>
               </ol>
@@ -285,7 +287,7 @@ export function GameArenaReference() {
             Valeurs lues dans game-src : <code>arena.ts</code> (ARENA_MAX_BOSSES, ARENA_CODE_LEN, ARENA_BOSSES,
             ARENA_GRADE_THRESHOLDS, <code>parseArenaCode</code>, <code>resolveArena</code>,{' '}
             <code>arenaCode</code>), <code>challenges.ts</code> (MUTATORS, <code>mutatorMultiplier</code>),{' '}
-            <code>bossRoster.ts</code> et <code>levels.ts</code> (noms et codes des 60 boss). La page se met à jour
+            <code>bossRoster.ts</code> et <code>levels.ts</code> (noms et codes des {ARENA_BOSSES.length} boss). La page se met à jour
             dès que le jeu publie une nouvelle version d’<code>arena.ts</code>.
           </p>
         </>

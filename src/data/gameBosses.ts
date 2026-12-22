@@ -1,4 +1,4 @@
-// Fiches détaillées des 60 boss du module de jeu : nom, chapitre, niveau, PV,
+// Fiches détaillées des 70 boss du module de jeu : nom, chapitre, niveau, PV,
 // motifs d'attaque et phase 2. Tout est lu dans game-src (bossData.ts, bossRoster.ts,
 // levels.ts) via bossForLevel(), BOSS_SPECIALS et gameBosses ; rien n'est recopié.
 
@@ -9,7 +9,7 @@ import {
   type BossDef,
   type BossSpecial,
 } from '../../game-src/src/game/bossData';
-import { NEW_BOSS_KINDS, V118_BOSS_KINDS, V119_BOSS_KINDS, type BossKind } from '../../game-src/src/game/bossRoster';
+import { NEW_BOSS_KINDS, V118_BOSS_KINDS, V119_BOSS_KINDS, V124_BOSS_KINDS, type BossKind } from '../../game-src/src/game/bossRoster';
 import { gameBosses, gameLevels } from './gameLevels';
 
 export interface GameBossAttacks {
@@ -75,9 +75,9 @@ export interface GameBossDetail {
     summary: string;
     phase2: string;
   };
-  /** Nouvel archétype de boss (titan, oracle, duelliste en v1.16 ; inquisiteur en v1.18 ; horloge, machine en v1.19). */
+  /** Nouvel archétype de boss (titan, oracle, duelliste en v1.16 ; inquisiteur en v1.18 ; horloge, machine en v1.19 ; métamorphe, invocateur en v1.24). */
   newcomer: boolean;
-  wave: 'v1.16' | 'v1.18' | 'v1.19' | null;
+  wave: 'v1.16' | 'v1.18' | 'v1.19' | 'v1.24' | null;
   guideBossId?: string;
 }
 
@@ -152,8 +152,11 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
     newcomer:
       NEW_BOSS_KINDS.includes(def.kind as (typeof NEW_BOSS_KINDS)[number]) ||
       V118_BOSS_KINDS.includes(def.kind as (typeof V118_BOSS_KINDS)[number]) ||
-      V119_BOSS_KINDS.includes(def.kind as (typeof V119_BOSS_KINDS)[number]),
-    wave: V119_BOSS_KINDS.includes(def.kind as (typeof V119_BOSS_KINDS)[number])
+      V119_BOSS_KINDS.includes(def.kind as (typeof V119_BOSS_KINDS)[number]) ||
+      V124_BOSS_KINDS.includes(def.kind as (typeof V124_BOSS_KINDS)[number]),
+    wave: V124_BOSS_KINDS.includes(def.kind as (typeof V124_BOSS_KINDS)[number])
+      ? 'v1.24'
+      : V119_BOSS_KINDS.includes(def.kind as (typeof V119_BOSS_KINDS)[number])
       ? 'v1.19'
       : V118_BOSS_KINDS.includes(def.kind as (typeof V118_BOSS_KINDS)[number])
         ? 'v1.18'
@@ -164,7 +167,7 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
   };
 });
 
-/** Chapitres des 60 boss, dans l'ordre de la descente, avec leur nombre de fiches. */
+/** Chapitres des 70 boss, dans l'ordre de la descente, avec leur nombre de fiches. */
 export const gameBossChapters: GameBossChapter[] = [];
 for (const boss of gameBossDetails) {
   let chapter = gameBossChapters.find((item) => item.id === boss.chapterId);

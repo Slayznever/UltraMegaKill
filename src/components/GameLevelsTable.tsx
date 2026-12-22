@@ -81,9 +81,9 @@ export function GameLevelsTable() {
         <p className="glv__lead">
           Numéro, nom, chapitre, boss, temps cible de l’épreuve Contre la montre et crâne d’or : chaque ligne
           est construite depuis <code>game-src/src/game/levels.ts</code> (chapitres et noms),{' '}
-          <code>bossRoster.ts</code> (identité des 60 boss), <code>challenges.ts</code> (
+          <code>bossRoster.ts</code> (identité des {gameLevelStats.bosses} boss), <code>challenges.ts</code> (
           <code>trialTargetTime</code>) et <code>levelHasSecret</code> / <code>secretVariantFor</code> pour
-          les secrets, <code>bossData.ts</code> pour les fiches détaillées des 60 boss (PV, attaques, phase 2).
+          les secrets, <code>bossData.ts</code> pour les fiches détaillées des {gameLevelStats.bosses} boss (PV, attaques, phase 2).
           Filtre par chapitre et ouvre la fiche détaillée d’un boss.
         </p>
       </div>
@@ -126,7 +126,7 @@ export function GameLevelsTable() {
       <div className="glv-table-wrap">
         <table className="glv-table">
           <caption className="sr-only">
-            Les 60 niveaux du module de jeu : numéro, nom, chapitre, boss, temps cible de l’épreuve Contre la
+            Les {gameLevelStats.total} niveaux du module de jeu : numéro, nom, chapitre, boss, temps cible de l’épreuve Contre la
             montre et crâne d’or
           </caption>
           <thead>

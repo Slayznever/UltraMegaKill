@@ -19,10 +19,12 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "coffres": "SALLE DES COFFRES",
   "forges": "LIGNE DES FORGES",
   "ilots": "ÎLOTS SÉPARÉS",
-  "colonnade": "COLONNADE CENTRALE"
+  "colonnade": "COLONNADE CENTRALE",
+  "passages": "PASSAGES DE CUIVRE",
+  "herses": "HERSES DE CUIVRE"
 };
 
-export const GAME_LAYOUT_COUNT = 10;
+export const GAME_LAYOUT_COUNT = 12;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -40,7 +42,8 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "5-06",
       "5-09",
       "6-03",
-      "6-09"
+      "6-09",
+      "7-03"
     ]
   },
   {
@@ -58,7 +61,9 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "5-03",
       "5-05",
       "6-05",
-      "6-07"
+      "6-07",
+      "7-02",
+      "7-05"
     ]
   },
   {
@@ -76,7 +81,9 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "5-02",
       "5-04",
       "6-02",
-      "6-08"
+      "6-08",
+      "7-04",
+      "7-07"
     ]
   },
   {
@@ -94,7 +101,8 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "5-07",
       "5-08",
       "6-04",
-      "6-10"
+      "6-10",
+      "7-09"
     ]
   },
   {
@@ -137,6 +145,21 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "COLONNADE CENTRALE",
     "levels": [
       "5-10"
+    ]
+  },
+  {
+    "id": "passages",
+    "name": "PASSAGES DE CUIVRE",
+    "levels": [
+      "7-06",
+      "7-08"
+    ]
+  },
+  {
+    "id": "herses",
+    "name": "HERSES DE CUIVRE",
+    "levels": [
+      "7-10"
     ]
   }
 ];

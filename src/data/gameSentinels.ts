@@ -1,7 +1,7 @@
-// SENTINELLES (mini-boss de salle, v1.22 et v1.23) : chiffres lus dans
-// game-src/src/game/enemies/enemies.ts (CFG.sentinelle, aiSentinelle, aiSentinelleTireuse) et
+// SENTINELLES (mini-boss de salle, v1.22, v1.23 et v1.24) : chiffres lus dans
+// game-src/src/game/enemies/enemies.ts (CFG.sentinelle, aiSentinelle, aiSentinelleTireuse, aiSentinelleZone) et
 // game-src/src/game/game.ts (SENTINEL_LEVELS, onSentinelleKilled, carnet de chasse).
-// enemyRoster.ts le confirme : la SENTINELLE n'est pas une espèce du bestiaire (hors des 23).
+// enemyRoster.ts le confirme : la SENTINELLE n'est pas une espèce du bestiaire (hors des 24).
 
 export const SENTINEL_SOURCE = 'game-src/src/game/enemies/enemies.ts';
 
@@ -16,7 +16,7 @@ export const SENTINEL_STATS = {
 };
 
 export interface SentinelVariant {
-  id: 'brute' | 'tireuse';
+  id: 'brute' | 'tireuse' | 'zone';
   name: string;
   wave: string;
   levels: string[];
@@ -63,7 +63,21 @@ export const SENTINEL_VARIANTS: SentinelVariant[] = [
       },
     ],
   },
+  {
+    id: 'zone',
+    name: 'SENTINELLE ZONE',
+    wave: 'v1.24',
+    levels: ['6-03', '6-09', '7-02', '7-05', '7-08', '7-10'],
+    rule: 'Troisième type (teinte vert-de-gris) : elle garde 7 à 12 m, tourne autour du joueur et télégraphie un point verrouillé (la position du joueur, ramenée à 8 m au plus d’elle) avant d’y poser un champ de force temporaire.',
+    attacks: [
+      {
+        name: 'CHAMP DE FORCE',
+        windup: '0,9 s',
+        text: 'Un cercle de 2,6 m s’allume 0,9 s au point verrouillé, puis reste actif 4 s : 6 dégâts toutes les 0,6 s et vitesse du joueur ×0,65 tant qu’il reste dedans. Deux champs actifs au plus, 1,8 à 2,6 s entre deux poses : il faut bouger. Aucun obstacle : le champ ne bloque ni les déplacements ni le portail, et il ne compte pas comme décor.',
+      },
+    ],
+  },
 ];
 
 export const SENTINEL_NOTE =
-  'Les sentinelles sont des mini-boss de salle des chapitres 3 à 6, et non des boss de fin de niveau. Elles ne remplacent pas le boss, ne bloquent pas le portail et ne comptent pas dans les 23 espèces du bestiaire ; elles comptent bien au carnet de chasse (objectif BRISE-SENTINELLE : en vaincre 6, compteur des sentinelles suivi par le jeu). À leur mort : 4 éclats de sanctuaire, une chance de crâne d’or (35 % si le niveau en cache un), sinon un soin de +40 PV, et les points d’une élite. En coop, la récompense passe HORS CLASSEMENT (soin +40 PV, aucun éclat ni crâne) et la sentinelle est diffusée aux deux joueurs.';
+  'Les sentinelles sont des mini-boss de salle des chapitres 3 à 7, et non des boss de fin de niveau. Elles ne remplacent pas le boss, ne bloquent pas le portail et ne comptent pas dans les 24 espèces du bestiaire ; elles comptent bien au carnet de chasse (objectif BRISE-SENTINELLE : en vaincre 6, compteur des sentinelles suivi par le jeu). À leur mort : 4 éclats de sanctuaire, une chance de crâne d’or (35 % si le niveau en cache un), sinon un soin de +40 PV, et les points d’une élite. Depuis la v1.24, il existe trois types : la brute de mêlée, la TIREUSE à distance et la ZONE, qui pose un champ de force temporaire sans jamais bloquer le portail. En coop, la récompense passe HORS CLASSEMENT (soin +40 PV, aucun éclat ni crâne), les trois types sont diffusés aux deux joueurs et leurs télégraphes au sol sont dessinés chez l’invité (ZONE comprise : cercle d’alerte puis anneaux des champs actifs).';

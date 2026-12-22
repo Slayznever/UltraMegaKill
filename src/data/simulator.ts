@@ -8,6 +8,7 @@ import {
   LEVELS_PER_CHAPTER,
   LEVEL_META,
   MACHINE_CHAPTER,
+  COPPER_CHAPTER,
   levelHasSecret,
 } from '../../game-src/src/game/levels';
 import { DAILY_MEDALS, RUSH_MEDALS } from '../../game-src/src/game/settings';
@@ -16,6 +17,7 @@ import { GAME_LAYOUT_COUNT } from './gameLayouts';
 /** Totaux lus dans game-src : aucun nombre n'est écrit à la main dans le guide. */
 export const simSecretTotal = LEVEL_META.filter((meta) => levelHasSecret(meta.index)).length;
 const simMachineStart = MACHINE_CHAPTER * LEVELS_PER_CHAPTER;
+const simCopperStart = COPPER_CHAPTER * LEVELS_PER_CHAPTER;
 const newcomerNames = ENEMY_ROSTER.filter((entry) => entry.newcomer)
   .map((entry) => entry.name)
   .join(', ');
@@ -43,10 +45,10 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: String(LEVEL_COUNT) },
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
-  { label: 'NOUVEAUX TYPES v1.16–v1.22', value: String(ENEMY_ROSTER_STATS.newcomers) },
+  { label: 'NOUVEAUX TYPES v1.16–v1.24', value: String(ENEMY_ROSTER_STATS.newcomers) },
   { label: 'DISPOSITIONS DE SALLE', value: String(GAME_LAYOUT_COUNT) },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
-  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE' },
+  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE · PORTE DE CUIVRE' },
 ];
 
 const MONTHS_FR = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
@@ -70,6 +72,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'v1.24 : CHAPITRE 7 LA PORTE DE CUIVRE (70 NIVEAUX, 70 BOSS, 57 CRÂNES), MÉTAMORPHE, INVOCATEUR, FONDEUR, SENTINELLE ZONE ET COURANT DE CUIVRE',
+    detail:
+      "Le module de jeu passe en v1.24.0. SEPTIÈME CHAPITRE : LA PORTE DE CUIVRE (niveaux 7-01 à 7-10, débloqué après les dix niveaux de la Machine-Monde), au-delà de la machine-monde, un lieu de cuivre et de passages : 7-01 LE SEUIL DE CUIVRE est une salle historique à portiques de cuivre et sceaux CUIVRE → VERT-DE-GRIS → BLANC, 7-02 à 7-10 sont des salles procédurales dont deux nouvelles dispositions (PASSAGES DE CUIVRE, HERSES DE CUIVRE) ; l'ambiance propre du chapitre s'appelle SEUIL DE CUIVRE (septième ambiance), le danger de salle est le COURANT (arcs électriques de cuivre, 2,1 m), et les cinq crânes d'or (7-02, 7-04, 7-06, 7-08, 7-10) introduisent un nouveau type de secret, la HERSE DE CUIVRE. DIX BOSS DE 400 À 700 PV : LE GARDIEN DE CUIVRE 420, LE MÉTAMORPHE DE CUIVRE 430, LA FONTE DES CLOCHES 421, LE MAÎTRE DES PASSAGES 430, LE CHANGEUR DE PEAU 480, LE CHŒUR DES GOULOTTES 421, L'APPELANT D'ÉTAIN 483, LA PRESSE DES PORTES 429, LE SEIGNEUR DES SERRURES 504 et LA PORTE DE CUIVRE 700. Deux nouveaux archétypes : le MÉTAMORPHE (MUE : change de phase à chaque palier de PV — 75 %, 50 %, 25 % —, annonce sa mue, devient brièvement invulnérable puis accélère et change de motif) et l'INVOCATEUR (APPEL DES PORTES : télégraphie puis ouvre une porte de cuivre d'où sortent jusqu'à six renforts à la fois). PROPAGATION PARTOUT : 70 niveaux, 70 boss, 57 crânes ; arène personnalisée en base 71 (70 boss + aléatoire, 71^5 = 1 804 229 351 encodé sur 31 bits sans changer les 14 caractères, anciens codes toujours valides) ; Boss Rush sur les 70 boss (un boss sur 9) ; défi du jour parmi 70 ; onglets de notes, chronos et musée au chapitre 7 (70 boss, 57 crânes) ; NG+ jouable sur les dix niveaux du 7 avec un palier de titre à 60 victoires (SEIGNEUR DE LA PORTE +, entre MAÎTRE DE L'ABÎME + à 40 et EMPEREUR DE L'ABÎME + à 70). VINGT-QUATRIÈME ESPÈCE : le FONDEUR (chapitre 7, vague 11 de la Survie) télégraphie puis verse deux giclées de cuivre en fusion à 10 dégâts. TROISIÈME SENTINELLE : la SENTINELLE ZONE (teinte vert-de-gris) télégraphie 0,9 s puis pose un champ de force de 2,6 m pendant 4 s (6 dégâts toutes les 0,6 s, vitesse ×0,65) ; deux champs actifs au plus, aucun obstacle, elle ne bloque jamais le portail ; six niveaux : 6-03, 6-09, 7-02, 7-05, 7-08, 7-10. CARNET : 45 objectifs et 45 titres (PASSANT DE CUIVRE, MAÎTRE DES PORTES, CUIVRE DOUBLE, BRISE-MÉTAMORPHE, SILENCE D'INVOCATEUR). COOP : campagne du chapitre 7, FONDEUR, sentinelle ZONE comprise diffusés par l'hôte, télégraphes au sol des trois sentinelles dessinés chez l'invité et danger COURANT synchronisé (dégâts calculés par l'hôte). RENDU : le décor du chapitre 7 (herses-rouages, portiques de cuivre, chaudières, tuyauteries fusionnées, halos et buses plafonnés) reste dans le budget de performance de la v1.23 et disparaît en QUALITÉ BAS.",
+  },
   {
     state: 'FAIT',
     name: 'v1.23 : QUALITÉ HAUT RENDUE À LA v1.21 SANS RETIRER LE DÉCOR, COOP VÉRIFIÉE À DEUX PAGES, SENTINELLE TIREUSE ET ESPÈCES v1.22 EN DUR',
@@ -257,7 +265,16 @@ export const simChapters: SimChapter[] = [
     codes: '6-01 → 6-10',
     color: '#5af0e0',
     origin: 'CHAPITRE FINAL · CRÉATION ORIGINALE',
-    text: "Le chapitre final, débloqué après les dix niveaux du Panthéon : l'horloge qui fait tourner l'enfer, ses rouages, ses chaudières et son Cœur. Dix niveaux, dix boss dont L'Horloger et le Cœur de la Machine-Monde, cinq crânes d'or (dont un engrenage doré) et l'ambiance Cœur de cuivre.",
+    text: "Le chapitre de l'horloge qui fait tourner l'enfer, débloqué après les dix niveaux du Panthéon : ses rouages, ses chaudières et son Cœur. Dix niveaux, dix boss dont L'Horloger et le Cœur de la Machine-Monde, cinq crânes d'or (dont un engrenage doré) et l'ambiance Cœur de cuivre.",
+  },
+  {
+    num: '07',
+    name: 'LA PORTE DE CUIVRE',
+    subtitle: 'THE COPPER GATE',
+    codes: '7-01 → 7-10',
+    color: '#d98a4a',
+    origin: 'CHAPITRE FINAL · CRÉATION ORIGINALE',
+    text: "Le septième et dernier chapitre, débloqué après les dix niveaux de la Machine-Monde : au-delà des rouages, un lieu de cuivre et de passages, fait de portiques, de herses et de serrures. Dix niveaux, dix boss de 400 à 700 PV (dont le métamorphe, qui change de phase à chaque palier de PV, et l'invocateur, qui ouvre des portes à renforts), cinq crânes d'or dont un nouveau type de secret (la herse de cuivre), le danger de courant et l'ambiance Seuil de cuivre.",
   },
 ];
 
@@ -288,26 +305,33 @@ export const pantheonLevels: AbyssLevel[] = [
 ];
 
 /** Chapitre 6 — La Machine-Monde : niveaux 6-01 à 6-10 et leur boss, lus dans levels.ts et bossRoster.ts. */
-export const machineLevels: AbyssLevel[] = LEVEL_META.slice(simMachineStart).map((meta) => ({
+export const machineLevels: AbyssLevel[] = LEVEL_META.slice(simMachineStart, simCopperStart).map((meta) => ({
   code: meta.code,
   name: meta.name,
   boss: bossIdentityForLevel(meta.index).name,
 }));
 
-/** Première et dernière référence de niveau (1-01 → 6-10), lues dans LEVEL_META. */
+/** Chapitre 7 — La Porte de Cuivre : niveaux 7-01 à 7-10 et leur boss, lus dans levels.ts et bossRoster.ts. */
+export const copperLevels: AbyssLevel[] = LEVEL_META.slice(simCopperStart).map((meta) => ({
+  code: meta.code,
+  name: meta.name,
+  boss: bossIdentityForLevel(meta.index).name,
+}));
+
+/** Première et dernière référence de niveau (1-01 → 7-10), lues dans LEVEL_META. */
 export const simChapterRange = {
   first: LEVEL_META[0]?.code ?? '',
   last: LEVEL_META[LEVEL_META.length - 1]?.code ?? '',
 };
 
 export const simAdds: string[] = [
-  'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées, plus un chapitre 5 post-game de dix niveaux (Le Panthéon), débloqué après les quarante niveaux, et un chapitre 6 final de dix niveaux (La Machine-Monde), débloqué après les dix niveaux du Panthéon.',
-  `Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé — ${LEVEL_COUNT} en tout, dont les dix du Panthéon jusqu’à Gabriel et les dix de la Machine-Monde, du Grand Engrenage au Cœur de la Machine-Monde.`,
-  `${Object.keys(BOSS_PATTERNS).length} archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale… et, depuis la v1.16, ${BOSS_PATTERNS.titan.label}, ${BOSS_PATTERNS.oracle.label} et ${BOSS_PATTERNS.duelliste.label} ; en v1.18, ${BOSS_PATTERNS.inquisiteur.label} pour L’Inquisiteur ; en v1.19, ${BOSS_PATTERNS.horloge.label} pour L’Horloger et ${BOSS_PATTERNS.machine.label} pour le Cœur de la Machine-Monde) : anneaux parables, ruées, téléportations et balayages qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).`,
-  `Les ${ENEMY_ROSTER_STATS.total} espèces d’ennemis (${ENEMY_ROSTER_STATS.classic} historiques et ${ENEMY_ROSTER_STATS.newcomers} arrivées en v1.16, v1.18, v1.21 et v1.22 : ${newcomerNames}) et les ${Object.keys(BOSS_PATTERNS).length} archétypes de boss — dont Titan, Oracle et Duelliste (v1.16), Inquisiteur (v1.18), Horloger et Cœur de la Machine-Monde (v1.19) — avec progression par chapitre, phase 2 propre et bestiaire du module mis à jour dans le guide.`,
-  'Les élites : un ennemi renforcé par salle, deux dans l’Abîme et le Panthéon.',
-  'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées et, au chapitre 6, machinerie centrale — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
-  'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',
+  'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées, plus un chapitre 5 post-game de dix niveaux (Le Panthéon), débloqué après les quarante niveaux, un chapitre 6 de dix niveaux (La Machine-Monde), débloqué après les dix niveaux du Panthéon, et un chapitre 7 final de dix niveaux (La Porte de Cuivre), débloqué après les dix niveaux de la Machine-Monde.',
+  `Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé — ${LEVEL_COUNT} en tout, dont les dix du Panthéon jusqu’à Gabriel, les dix de la Machine-Monde, du Grand Engrenage au Cœur de la Machine-Monde, et les dix de la Porte de Cuivre, de 400 à 700 PV, jusqu’à La Porte de Cuivre (700 PV).`,
+  `${Object.keys(BOSS_PATTERNS).length} archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale… et, depuis la v1.16, ${BOSS_PATTERNS.titan.label}, ${BOSS_PATTERNS.oracle.label} et ${BOSS_PATTERNS.duelliste.label} ; en v1.18, ${BOSS_PATTERNS.inquisiteur.label} pour L’Inquisiteur ; en v1.19, ${BOSS_PATTERNS.horloge.label} pour L’Horloger et ${BOSS_PATTERNS.machine.label} pour le Cœur de la Machine-Monde ; en v1.24, ${BOSS_PATTERNS.metamorphe.label} pour le Métamorphe et ${BOSS_PATTERNS.invocateur.label} pour l’Invocateur) : anneaux parables, ruées, téléportations et balayages qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).`,
+  `Les ${ENEMY_ROSTER_STATS.total} espèces d’ennemis (${ENEMY_ROSTER_STATS.classic} historiques et ${ENEMY_ROSTER_STATS.newcomers} arrivées en v1.16, v1.18, v1.21, v1.22 et v1.24 : ${newcomerNames}) et les ${Object.keys(BOSS_PATTERNS).length} archétypes de boss — dont Titan, Oracle et Duelliste (v1.16), Inquisiteur (v1.18), Horloger et Cœur de la Machine-Monde (v1.19), Métamorphe et Invocateur (v1.24) — avec progression par chapitre, phase 2 propre et bestiaire du module mis à jour dans le guide.`,
+  'Les élites : un ennemi renforcé par salle, deux dans l’Abîme, le Panthéon et la Porte de Cuivre.',
+  'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées, machinerie centrale au chapitre 6 et, au chapitre 7, passages de cuivre et herses de cuivre — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
+  'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec six titres à conquérir (dont SEIGNEUR DE LA PORTE + à 60 niveaux NG+).',
   'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5, un record de score noté de C à P, un classement local (top 5 global et top 3 par palier) et cinq médailles à gagner (paliers 2, 4, 6, 8 et 10).',
   'Le Défi du jour : cinq boss imposés et un modificateur par jour, avec série de jours, meilleur score du jour et ses propres médailles à gagner (bronze, argent, or aux paliers 2, 4 et 6 : 2e, 4e puis 5e boss). Les médailles du Rush et du Défi sont suivies séparément, avec un total commun affiché.',
   `Le musée : boss rencontrés et vaincus, crânes trouvés par chapitre, médailles, records et temps, compteurs de carrière et écran de complétion à 100 % (${LEVEL_COUNT} boss, ${simSecretTotal} crânes, ${LEVEL_COUNT} niveaux, ${RUSH_MEDALS.length + DAILY_MEDALS.length} médailles).`,

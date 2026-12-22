@@ -2,7 +2,8 @@
 // (stats, IA, fiche d'espèce, musée) et par le guide du site (roster, bestiaire du module).
 // Les 10 espèces historiques + 5 nouvelles espèces de la v1.16 + 2 nouvelles espèces de la v1.18
 // + 2 nouvelles espèces de la v1.21 (MINEUR et BOBINE) + 4 nouvelles espèces de la v1.22
-// (FOUISSEUR, SOSIE, AIMANT, CARILLON), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// (FOUISSEUR, SOSIE, AIMANT, CARILLON) + 1 nouvelle espèce de la v1.24 (FONDEUR, La Porte de Cuivre),
+// chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -29,6 +30,7 @@ export type EnemyType =
   | 'sosie'
   | 'aimant'
   | 'carillon'
+  | 'fondeur'
   | 'sentinelle'
   | 'target'
   | 'boss';
@@ -68,7 +70,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -388,6 +390,21 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x4ab8b0, corpseColor: 0x1e504a, heal: 22, points: 450, ranged: 15,
     newcomer: true, wave: 'v1.22',
   },
+  // ----------------------------------------------------------- NOUVELLE ESPÈCE (v1.24)
+  {
+    type: 'fondeur',
+    name: 'FONDEUR',
+    role: 'Lanceur de cuivre en fusion',
+    tag: 'FONDEUR — IL VERSE LE CUIVRE DU PLAFOND',
+    behavior: 'Ouvrier-fondeur du chapitre 7 : il se tient à distance (9 à 13 m), télégraphie puis verse deux giclées de cuivre en fusion qui tombent du plafond sur deux cercles au sol (10 dégâts chacune, parables). Il recule si tu approches et tourne autour de toi entre deux lancers.',
+    counter: 'Change de place dès que les deux cercles apparaissent, ou renvoie une giclée au parry ; une fois au contact, il recule et reste vulnérable.',
+    survivalWave: 11,
+    fromChapter: 6,
+    since: '7-01',
+    hp: 28, speed: 4.2, radius: 0.58, height: 2.05, headY: 1.82, headR: 0.34,
+    color: 0xd98a4a, corpseColor: 0x6a3c1e, heal: 20, points: 420, ranged: 22,
+    newcomer: true, wave: 'v1.24',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -410,10 +427,13 @@ export const V121_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** Les 4 espèces ajoutées par la vague v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON). */
 export const V122_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.22').map((e) => e.type);
 
-/** Libellés courts des chapitres pour le roster (0..5) : les six chapitres, Machine-Monde comprise. */
-export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE'] as const;
+/** v1.24 — L'espèce ajoutée par la vague v1.24 (FONDEUR, La Porte de Cuivre). */
+export const V124_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.24').map((e) => e.type);
 
-/** Chapitres (0..5) où une espèce peut apparaître dans les salles : de fromChapter à 5. */
+/** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
+export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
+
+/** Chapitres (0..6) où une espèce peut apparaître dans les salles : de fromChapter au dernier chapitre. */
 export function chaptersForEnemy(type: RegularEnemyType): number[] {
   const entry = ENEMY_ROSTER_BY_TYPE[type];
   const from = entry ? entry.fromChapter : 0;
@@ -430,4 +450,5 @@ export const ENEMY_ROSTER_STATS = {
   v118: ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').length,
   v121: ENEMY_ROSTER.filter((e) => e.wave === 'v1.21').length,
   v122: ENEMY_ROSTER.filter((e) => e.wave === 'v1.22').length,
+  v124: ENEMY_ROSTER.filter((e) => e.wave === 'v1.24').length,
 };

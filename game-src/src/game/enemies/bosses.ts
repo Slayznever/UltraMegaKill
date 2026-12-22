@@ -870,7 +870,235 @@ function secretBlueprint(): BossBlueprint {
   };
 }
 
+// ------------------------------------------------------ MÉTAMORPHE (v1.24, chapitre 7)
+// Masque de cuivre à quatre faces superposées : le corps change de plaques à chaque palier de PV.
+// Robe de cuivre rouge, épaulières en tenailles, disque-masque lumineux et anneau de mues.
+function metamorpheBlueprint(): BossBlueprint {
+  const copper = 0xc06a34;
+  const copperHi = 0xf4a45a;
+  const copperDk = 0x5c2a12;
+  const verd = 0x2f6a5a;
+  const verdHi = 0x7ae0b8;
+  const ember = 0xff7a2a;
+  const emberHi = 0xffe0a0;
+
+  const body: Vox[] = [
+    // Robe évasée en trois étages de plaques.
+    b(0, 0.14, 0, 1.4, 0.26, 0.98, copperDk),
+    b(0, 0.46, 0, 1.14, 0.36, 0.8, verd),
+    b(0, 0.82, 0, 0.94, 0.34, 0.66, copper),
+    b(0, 1.18, 0, 1.02, 0.42, 0.66, copper),
+    b(0, 1.24, 0.32, 0.66, 0.3, 0.08, copperHi),
+    // Cœur-mue : losange incandescent sur la poitrine.
+    b(0, 1.26, 0.37, 0.3, 0.3, 0.04, ember, true),
+    b(0, 1.26, 0.4, 0.14, 0.14, 0.03, emberHi, true),
+    // Col haut et épaulières en tenailles.
+    b(0, 1.56, 0, 1.16, 0.2, 0.66, copperDk),
+    ...dupX([
+      b(0.72, 1.48, 0, 0.34, 0.26, 0.5, copperDk),
+      b(0.76, 1.66, 0, 0.24, 0.12, 0.42, copperHi),
+      b(0.86, 1.92, 0.02, 0.14, 0.36, 0.16, copper),
+      b(0.86, 2.14, 0.04, 0.1, 0.14, 0.1, verdHi, true),
+    ]),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 1.62, 0.02],
+    parts: [
+      b(0, 0.08, 0, 0.36, 0.2, 0.34, verd),
+      // Masque de cuivre et ses quatre yeux de mue.
+      b(0, 0.48, 0, 0.66, 0.62, 0.58, copper),
+      b(0, 0.52, 0.28, 0.54, 0.42, 0.08, copperHi),
+      ...dupX([
+        b(0.15, 0.66, 0.33, 0.13, 0.09, 0.03, emberHi, true),
+        b(0.15, 0.42, 0.33, 0.11, 0.07, 0.03, verdHi, true),
+      ]),
+      b(0, 0.24, 0.32, 0.26, 0.1, 0.04, copperDk),
+      // Couronne de pointes recourbées.
+      ...dupX([
+        b(0.26, 0.86, 0, 0.14, 0.28, 0.16, copperDk),
+        b(0.3, 1.04, 0, 0.1, 0.16, 0.12, copperHi),
+      ]),
+      b(0, 0.92, 0, 0.16, 0.26, 0.16, copperDk),
+      b(0, 1.1, 0, 0.1, 0.14, 0.1, ember, true),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.12, -0.24, 0.04, 0.3, 0.48, 0.32, copperDk),
+    b(-0.18, -0.6, 0.18, 0.24, 0.36, 0.24, verd),
+    b(-0.2, -0.86, 0.3, 0.2, 0.18, 0.2, copperHi),
+    b(-0.2, -0.98, 0.32, 0.12, 0.1, 0.12, ember, true),
+  ];
+  const armRParts: Vox[] = [
+    b(0.12, -0.24, 0.04, 0.3, 0.48, 0.32, copperDk),
+    b(0.18, -0.6, 0.18, 0.24, 0.38, 0.24, verd),
+    b(0.2, -0.88, 0.3, 0.2, 0.18, 0.2, copperHi),
+    b(0.2, -1.0, 0.32, 0.12, 0.1, 0.12, ember, true),
+  ];
+  const weapon: VoxPart = {
+    pivot: [0.2, -0.94, 0.36],
+    parts: [
+      // Lame-mue : longue tenaille de cuivre à pointe incandescente.
+      b(0, -0.34, 0.04, 0.1, 0.78, 0.1, copperHi),
+      b(0.12, -0.66, 0.04, 0.12, 0.36, 0.14, copper),
+      b(-0.12, -0.66, 0.04, 0.12, 0.36, 0.14, copper),
+      b(0, -0.82, 0.04, 0.16, 0.2, 0.16, ember, true),
+      b(0, -0.94, 0.04, 0.08, 0.12, 0.08, emberHi, true),
+    ],
+  };
+
+  const spinners: SpinnerPart[] = [
+    {
+      // Anneau de mues : quatre éclats de cuivre en orbite autour du masque.
+      pivot: [0, 0, 0],
+      axis: 'y',
+      speed: 1.2,
+      parts: [
+        b(-0.98, 2.42, 0, 0.3, 0.1, 0.16, copperHi),
+        b(0.98, 2.42, 0, 0.3, 0.1, 0.16, copperHi),
+        b(0, 2.42, -0.98, 0.16, 0.1, 0.3, copperHi),
+        b(0, 2.42, 0.98, 0.16, 0.1, 0.3, copperHi),
+        b(-0.98, 2.52, 0, 0.14, 0.08, 0.14, ember, true),
+        b(0.98, 2.52, 0, 0.14, 0.08, 0.14, ember, true),
+        b(0, 2.52, -0.98, 0.14, 0.08, 0.14, ember, true),
+        b(0, 2.52, 0.98, 0.14, 0.08, 0.14, ember, true),
+      ],
+    },
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.72, 1.48, 0.04], parts: armLParts },
+    armR: { pivot: [0.72, 1.48, 0.04], parts: armRParts },
+    weapon,
+    spinners,
+  };
+}
+
+// ------------------------------------------------------ INVOCATEUR (v1.24, chapitre 7)
+// Prêtre de cuivre vert-de-gris : capuche à cornes, bras ouverts en chaire, lanterne d'appel
+// et couronne de portes flottantes qui tournent autour de lui.
+function invocateurBlueprint(): BossBlueprint {
+  const copper = 0xb0622e;
+  const copperHi = 0xec9a54;
+  const copperDk = 0x4a2410;
+  const vert = 0x2c5c50;
+  const vertHi = 0x66d8b4;
+  const green = 0x6affc8;
+  const greenHi = 0xe0fff4;
+  const gold = 0xffd27a;
+
+  const body: Vox[] = [
+    // Chasuble et socle en cuivre vert-de-gris.
+    b(0, 0.12, 0, 1.32, 0.24, 0.92, copperDk),
+    b(0, 0.5, 0, 1.08, 0.52, 0.78, vert),
+    b(0, 0.98, 0, 0.92, 0.46, 0.66, copper),
+    b(0, 1.26, 0, 1.04, 0.2, 0.66, copperDk),
+    // Collet d'appel : arche de cuivre sur la poitrine.
+    b(0, 1.14, 0.34, 0.6, 0.1, 0.08, copperHi),
+    b(0, 1.02, 0.36, 0.42, 0.24, 0.06, green, true),
+    b(0, 1.02, 0.39, 0.16, 0.16, 0.04, greenHi, true),
+    // Chaîne de médaillons verts.
+    ...dupX([
+      b(0.3, 1.3, 0.33, 0.14, 0.14, 0.06, vertHi, true),
+      b(0.6, 1.38, 0.2, 0.12, 0.12, 0.1, vertHi, true),
+    ]),
+    // Épaulières hautes en cuivre.
+    ...dupX([
+      b(0.74, 1.48, 0, 0.36, 0.24, 0.52, copperDk),
+      b(0.8, 1.64, 0, 0.26, 0.12, 0.42, copperHi),
+      b(0.86, 1.84, 0, 0.12, 0.28, 0.14, vert),
+    ]),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 1.52, 0.02],
+    parts: [
+      b(0, 0.08, 0, 0.34, 0.2, 0.32, copperDk),
+      // Capuche de cuivre et visage-vert : trois fentes lumineuses.
+      b(0, 0.5, 0, 0.64, 0.64, 0.58, copper),
+      b(0, 0.52, 0.3, 0.46, 0.44, 0.06, copperHi),
+      b(0, 0.5, 0.34, 0.34, 0.3, 0.04, green, true),
+      b(0, 0.58, 0.36, 0.28, 0.07, 0.03, greenHi, true),
+      b(0, 0.44, 0.36, 0.2, 0.06, 0.03, greenHi, true),
+      // Cornes de cuivre recourbées vers le haut.
+      ...dupX([
+        b(0.3, 0.86, 0.02, 0.16, 0.24, 0.2, copperDk),
+        b(0.4, 1.06, 0.02, 0.12, 0.22, 0.16, copperHi),
+        b(0.46, 1.22, 0.02, 0.1, 0.14, 0.12, gold, true),
+      ]),
+      b(0, 0.9, 0, 0.14, 0.2, 0.16, copperDk),
+      b(0, 1.02, 0, 0.1, 0.1, 0.1, gold, true),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.14, -0.24, 0.04, 0.34, 0.48, 0.36, copperDk),
+    b(-0.26, -0.6, 0.1, 0.28, 0.38, 0.28, vert),
+    b(-0.36, -0.86, 0.22, 0.3, 0.22, 0.3, copperHi),
+    ...[
+      b(-0.44, -1.0, 0.24, 0.08, 0.2, 0.1, copper),
+      b(-0.34, -1.0, 0.3, 0.08, 0.2, 0.1, copper),
+      b(-0.26, -0.96, 0.36, 0.08, 0.18, 0.1, copper),
+    ],
+    b(-0.36, -0.88, 0.38, 0.12, 0.1, 0.08, green, true),
+  ];
+  const armRParts: Vox[] = [
+    b(0.14, -0.24, 0.04, 0.34, 0.48, 0.36, copperDk),
+    b(0.26, -0.6, 0.1, 0.28, 0.38, 0.28, vert),
+    b(0.36, -0.86, 0.22, 0.3, 0.22, 0.3, copperHi),
+    b(0.44, -1.0, 0.24, 0.08, 0.2, 0.1, copper),
+    b(0.34, -1.0, 0.3, 0.08, 0.2, 0.1, copper),
+    b(0.26, -0.96, 0.36, 0.08, 0.18, 0.1, copper),
+    b(0.36, -0.88, 0.38, 0.12, 0.1, 0.08, green, true),
+  ];
+  const weapon: VoxPart = {
+    pivot: [0.36, -0.94, 0.42],
+    parts: [
+      // Lanterne d'appel : cage de cuivre et flamme verte.
+      b(0, -0.2, 0, 0.08, 0.3, 0.08, copperDk),
+      b(0, -0.46, 0, 0.34, 0.34, 0.34, copper),
+      b(0, -0.46, 0.18, 0.22, 0.22, 0.04, green, true),
+      b(0, -0.46, -0.18, 0.22, 0.22, 0.04, green, true),
+      b(0, -0.46, 0, 0.12, 0.12, 0.4, greenHi, true),
+      b(0, -0.68, 0, 0.22, 0.1, 0.22, copperHi),
+    ],
+  };
+
+  const spinners: SpinnerPart[] = [
+    {
+      // Couronne de portes flottantes : quatre cadres de cuivre en orbite.
+      pivot: [0, 0, 0],
+      axis: 'y',
+      speed: 0.85,
+      parts: [
+        b(-1.4, 2.2, 0, 0.12, 0.62, 0.44, copperHi),
+        b(-1.4, 2.2, 0, 0.1, 0.36, 0.2, green, true),
+        b(1.4, 2.2, 0, 0.12, 0.62, 0.44, copperHi),
+        b(1.4, 2.2, 0, 0.1, 0.36, 0.2, green, true),
+        b(0, 2.2, -1.4, 0.44, 0.62, 0.12, copperHi),
+        b(0, 2.2, -1.4, 0.2, 0.36, 0.1, green, true),
+        b(0, 2.2, 1.4, 0.44, 0.62, 0.12, copperHi),
+        b(0, 2.2, 1.4, 0.2, 0.36, 0.1, green, true),
+      ],
+    },
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.74, 1.48, 0.04], parts: armLParts },
+    armR: { pivot: [0.74, 1.48, 0.04], parts: armRParts },
+    weapon,
+    spinners,
+  };
+}
+
 const BLUEPRINTS: Record<Exclude<BossKind, 'boss'>, () => BossBlueprint> = {
+  metamorphe: metamorpheBlueprint,
+  invocateur: invocateurBlueprint,
   warden: wardenBlueprint,
   hive: hiveBlueprint,
   choir: choirBlueprint,
@@ -901,6 +1129,8 @@ export function bossSpriteYaw(kind: BossKind): number {
     case 'inquisiteur':
     case 'horloge':
     case 'machine':
+    case 'metamorphe':
+    case 'invocateur':
       return -0.5;
     default:
       return 0.52;
@@ -2060,6 +2290,38 @@ export function animateBossRig(rig: BossRig, o: BossRigAnim): void {
       }
       if (rig.weapon) {
         rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? -0.3 : o.attack ? 0.2 : 0.04, 12, dt);
+      }
+      break;
+    }
+    case 'metamorphe': {
+      // Tenaille levée en télégraphe, abattue en attaque ; les épaulières s'écartent en phase 2.
+      const lift = o.entrance ? -0.8 : o.windup ? -2.1 + Math.sin(t * 20) * 0.06 : o.attack ? 0.8 : -0.12 + Math.sin(t * 2.0) * 0.1;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, lift, o.entrance ? 7 : 13, dt);
+        rig.armR.rotation.z = 0.16 + (o.phase2 ? 0.2 : 0) + Math.sin(t * 1.6) * 0.05;
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.8 : o.windup ? -1.6 : o.attack ? 0.5 : 0.1 + Math.sin(t * 1.6 + 1) * 0.08, 10, dt);
+        rig.armL.rotation.z = -0.16 - (o.phase2 ? 0.2 : 0);
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? -0.5 : o.attack ? 0.35 : 0.05 + Math.sin(t * 2.4) * 0.06, 12, dt);
+      }
+      break;
+    }
+    case 'invocateur': {
+      // Bras ouverts en chaire : écartés en télégraphe et en appel, refermés en attaque.
+      const spread = o.entrance ? 0.5 : o.windup ? 1.15 + Math.sin(t * 14) * 0.05 : o.attack ? -0.35 : 0.55 + Math.sin(t * 1.5) * 0.1;
+      if (rig.armL) {
+        rig.armL.rotation.z = dampAngle(rig.armL.rotation.z, -spread, 9, dt);
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.attack ? 0.5 : -0.15, 10, dt);
+      }
+      if (rig.armR) {
+        rig.armR.rotation.z = dampAngle(rig.armR.rotation.z, spread, 9, dt);
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, o.attack ? 0.5 : -0.15, 10, dt);
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? Math.sin(t * 16) * 0.3 : Math.sin(t * 2.2) * 0.1, 12, dt);
       }
       break;
     }

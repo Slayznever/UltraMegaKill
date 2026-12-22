@@ -1,4 +1,4 @@
-// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23, vérifiées dans le module de jeu :
+// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23 / v1.24, vérifiées dans le module de jeu :
 // game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
 // net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
 // Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
@@ -66,7 +66,7 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
   {
     id: 'campaign',
     name: 'CAMPAGNE CLASSIQUE',
-    rule: 'L’hôte choisit un des 60 niveaux de la campagne classique dans la grille du menu. L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
+    rule: 'L’hôte choisit un des 70 niveaux de la campagne classique dans la grille du menu (chapitre 7 compris). L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
     ending: 'Portail ou boss franchi : écran NIVEAU TERMINÉ sur les deux écrans (temps, éliminations, nom du coéquipier) ; les deux au sol : ÉQUIPE À TERRE.',
   },
   {
@@ -78,7 +78,7 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
   {
     id: 'rush',
     name: 'BOSS RUSH',
-    rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 7 des 60, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
+    rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 9 des 70, tous les chapitres compris, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
     ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — boss vaincus, palier atteint, score à deux et éliminations. Aucune médaille, aucun record, aucun classement.',
   },
   {
@@ -90,7 +90,7 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
   {
     id: 'daily',
     name: 'DÉFI DU JOUR',
-    rule: 'L’hôte clique sur LANCER LE DÉFI DU JOUR — COOP. Le tirage du jour est imposé aux deux joueurs : mêmes 5 boss parmi les 60 et même modificateur (vitesse, PV, etc.) que le défi solo du jour, PV des boss ×1,5 à deux.',
+    rule: 'L’hôte clique sur LANCER LE DÉFI DU JOUR — COOP. Le tirage du jour est imposé aux deux joueurs : mêmes 5 boss parmi les 70 et même modificateur (vitesse, PV, etc.) que le défi solo du jour, PV des boss ×1,5 à deux.',
     ending: '5e boss vaincu : overlay RUN TERMINÉ (DÉFI DU JOUR N°…, modificateur, boss vaincus, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun meilleur du jour, aucune série, aucune médaille, aucun éclat.',
   },
   {
@@ -120,7 +120,7 @@ export const COOP_STEPS: { n: string; title: string; text: string }[] = [
   {
     n: '04',
     title: 'CHOISIR UN MODE ET LANCER',
-    text: 'L’hôte choisit parmi les 6 modes dans le panneau COOP : CAMPAGNE — 60 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES, BOSS RUSH, FAILLE (code court + palier), DÉFI DU JOUR ou ARÈNE PERSONNALISÉE (code d’arène), puis bouton ▶ LANCER. L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
+    text: 'L’hôte choisit parmi les 6 modes dans le panneau COOP : CAMPAGNE — 70 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES, BOSS RUSH, FAILLE (code court + palier), DÉFI DU JOUR ou ARÈNE PERSONNALISÉE (code d’arène), puis bouton ▶ LANCER. L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
   },
 ];
 
@@ -131,7 +131,7 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'SIX MODES : CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR, ARÈNE',
-    text: 'Le menu COOP laisse choisir parmi 6 modes : les 60 niveaux de la campagne classique, la Survie à vagues sans fin, le Boss Rush, la FAILLE (même graine et même code court imposés par l’hôte), le DÉFI DU JOUR (mêmes 5 boss et même modificateur du jour) et l’ARÈNE PERSONNALISÉE (même code d’arène, mêmes boss et mêmes modificateurs). Les six partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, bandeau et overlays de fin avec le mode et la graine ou le code, rien d’enregistré.',
+    text: 'Le menu COOP laisse choisir parmi 6 modes : les 70 niveaux de la campagne classique, la Survie à vagues sans fin, le Boss Rush, la FAILLE (même graine et même code court imposés par l’hôte), le DÉFI DU JOUR (mêmes 5 boss et même modificateur du jour) et l’ARÈNE PERSONNALISÉE (même code d’arène, mêmes boss et mêmes modificateurs). Les six partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, bandeau et overlays de fin avec le mode et la graine ou le code, rien d’enregistré.',
   },
   {
     title: 'HÔTE PARTI : FIN DE PARTIE PROPRE, SANS BASCULE',
@@ -163,25 +163,25 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
 ];
 
-/** Limites connues de la COOP v1.23, mesurées dans game.ts et enemies.ts. */
+/** Limites connues de la COOP v1.24, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
     title: 'DANGERS DE SALLE — BLESSENT LES DEUX JOUEURS, DÉGÂTS CALCULÉS PAR L’HÔTE',
-    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur) sont visibles et télégraphiées des deux côtés, et elles blessent le joueur comme le coéquipier (7 dégâts toutes les 0,4 s dans une zone active). C’est l’hôte qui calcule les dégâts et les applique aux deux ; l’invité ne les calcule pas lui-même. Elles sont éteintes en QUALITÉ BAS chez chacun.',
+    text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur, et le courant de cuivre du chapitre 7 depuis la v1.24) sont visibles et télégraphiées des deux côtés, et elles blessent le joueur comme le coéquipier (7 dégâts toutes les 0,4 s dans une zone active). C’est l’hôte qui calcule les dégâts et les applique aux deux ; l’invité ne les calcule pas lui-même. Elles sont éteintes en QUALITÉ BAS chez chacun.',
   },
   {
     title: 'TÉLÉGRAPHES AU SOL — DESSINÉS CHEZ L’INVITÉ, DÉGÂTS CÔTÉ HÔTE',
-    text: 'Depuis la v1.23, l’invité dessine aussi les cercles d’alerte et anneaux de choc de la SENTINELLE (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT, envoyés par l’hôte et affichés par un pool de 28 anneaux masqué en QUALITÉ BAS. La simulation et les dégâts restent ceux de l’hôte.',
+    text: 'Depuis la v1.23, l’invité dessine aussi les cercles d’alerte et anneaux de choc de la SENTINELLE (brute, TIREUSE et, depuis la v1.24, ZONE avec son cercle d’alerte et les anneaux de ses champs de force actifs), du CARILLON, du FOUISSEUR et de l’AIMANT, envoyés par l’hôte et affichés par un pool de 28 anneaux masqué en QUALITÉ BAS. La simulation et les dégâts restent ceux de l’hôte.',
   },
   {
     title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — PAS ENCORE FAIT',
-    text: 'La session à deux de la v1.23 a tourné avec un transport local (deux pages sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
+    text: 'Les sessions à deux des v1.23 et v1.24 ont tourné avec un transport local (deux pages sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
   },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
-  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute et TIREUSE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (v1.23, masqués en QUALITÉ BAS).' },
+  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON) et l’espèce v1.24 (FONDEUR) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute, TIREUSE et ZONE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (masqués en QUALITÉ BAS).' },
   { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
   { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },

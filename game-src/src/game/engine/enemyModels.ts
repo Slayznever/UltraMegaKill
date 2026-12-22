@@ -1,4 +1,4 @@
-// Modèles voxel des quinze espèces d'ennemis et de la cible d'entraînement (1 unité = 1 mètre, y = 0 au sol, visage vers +z).
+// Modèles voxel des espèces d'ennemis et de la cible d'entraînement (1 unité = 1 mètre, y = 0 au sol, visage vers +z).
 // Chaque modèle sert au rendu 3D en jeu ET au sprite pixel-art 128×192.
 
 import { b, dupX, type Vox } from './voxel';
@@ -1177,6 +1177,57 @@ const CARILLON: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- FONDEUR (v1.24)
+// Ouvrier-fondeur du chapitre 7 : tablier de cuivre, creuset rougeoyant dans une main, louche de
+// métal fondu dans l'autre, masque de soudure à deux yeux braise.
+const FONDEUR: Vox[] = (() => {
+  const copper = 0xb87333;
+  const copperHi = 0xe09a55;
+  const copperDk = 0x5a3418;
+  const leather = 0x3a2a20;
+  const iron = 0x34383e;
+  const molten = 0xff8a3a;
+  const moltenHi = 0xffd27a;
+  return [
+    // Bottes et jambières de cuir.
+    ...dupX([
+      b(0.22, 0.09, 0.05, 0.3, 0.18, 0.42, leather),
+      b(0.22, 0.36, 0.02, 0.26, 0.42, 0.3, copperDk),
+      b(0.22, 0.6, 0.06, 0.3, 0.14, 0.34, copper),
+    ]),
+    // Tablier de fondeur et bassin.
+    b(0, 0.76, 0.02, 0.74, 0.3, 0.5, leather),
+    b(0, 0.78, 0.26, 0.46, 0.42, 0.08, copperDk),
+    // Torse large, plaque de cuivre au ventre.
+    b(0, 1.12, 0.04, 0.82, 0.46, 0.54, copper),
+    b(0, 1.14, 0.32, 0.56, 0.3, 0.08, copperHi),
+    b(0, 1.14, 0.36, 0.18, 0.12, 0.04, molten, true),
+    // Sac de minerai dans le dos et tuyau de laiton.
+    b(0, 1.26, -0.36, 0.56, 0.5, 0.26, leather),
+    b(0.16, 1.52, -0.36, 0.14, 0.22, 0.14, copperDk),
+    b(0.16, 1.64, -0.36, 0.1, 0.06, 0.12, molten, true),
+    // Bras gauche : creuset de cuivre rougeoyant.
+    b(-0.52, 1.26, 0.04, 0.26, 0.26, 0.36, iron),
+    b(-0.58, 1.02, 0.24, 0.22, 0.28, 0.22, copper),
+    b(-0.58, 0.86, 0.34, 0.36, 0.24, 0.36, copperDk),
+    b(-0.58, 0.99, 0.34, 0.26, 0.08, 0.26, molten, true),
+    b(-0.58, 1.02, 0.34, 0.12, 0.06, 0.12, moltenHi, true),
+    // Bras droit : longue louche de cuivre en fusion.
+    b(0.52, 1.26, 0.04, 0.26, 0.26, 0.36, iron),
+    b(0.58, 1.06, 0.24, 0.22, 0.28, 0.22, copper),
+    b(0.62, 1.0, 0.44, 0.08, 0.08, 0.6, copperDk),
+    b(0.62, 0.98, 0.74, 0.22, 0.12, 0.22, iron),
+    b(0.62, 1.02, 0.74, 0.14, 0.06, 0.14, molten, true),
+    // Masque de soudure, verre fumé et deux yeux braise.
+    b(0, 1.58, 0.06, 0.46, 0.34, 0.44, iron),
+    b(0, 1.6, 0.3, 0.34, 0.2, 0.08, copperHi),
+    b(-0.09, 1.62, 0.36, 0.09, 0.07, 0.04, molten, true),
+    b(0.09, 1.62, 0.36, 0.09, 0.07, 0.04, molten, true),
+    b(0, 1.8, 0.06, 0.4, 0.1, 0.38, copperDk),
+    b(0, 1.86, 0.06, 0.2, 0.05, 0.2, copper, true),
+  ];
+})();
+
 // --------------------------------------------------------------- SENTINELLE (v1.22)
 // Mini-boss de salle (hors bestiaire) : gardienne casquée de 2,7 m, épaulières de laiton,
 // marteau-pilon au bras gauche, projecteur à salve au bras droit.
@@ -1286,6 +1337,7 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   sosie: SOSIE,
   aimant: AIMANT,
   carillon: CARILLON,
+  fondeur: FONDEUR,
   sentinelle: SENTINELLE,
   target: TARGET,
 };

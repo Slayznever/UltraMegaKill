@@ -1,9 +1,13 @@
-// Arène personnalisée : 1 à 5 boss parmi les 60, dans l'ordre choisi, avec mutateurs.
+// Arène personnalisée : 1 à 5 boss parmi les 70, dans l'ordre choisi, avec mutateurs.
 // Un code court de 14 caractères (base 32 de Crockford, groupé XXXX-XXXX-XXXX-XX) encode :
 //   - la graine (6 caractères, 30 bits) qui tire les emplacements « aléatoires » ;
-//   - le nombre de boss (1 caractère, 1 à 5) ;
+//   - le nombre de boss (1 à 5, 3 bits bas), le marqueur de format v1.24 (bit 3) et le bit 30 de la séquence (bit 4) ;
 //   - le masque des mutateurs (1 caractère, 5 bits) ;
-//   - la séquence des boss (6 caractères, base 61 : 0..59 = niveau du boss, 60 = aléatoire).
+//   - la séquence des boss : 6 caractères base 32 pour les 30 bits bas d'un entier de 31 bits,
+//     en base 71 (0..69 = niveau du boss, 70 = aléatoire) : 71^5 = 1 804 229 351 < 2^31.
+//     (La base 61 tenait sur 30 bits ; la base 71 déborde de 1 bit, rangé dans le chiffre du nombre de boss.)
+// Compatible avec les codes base 61 déjà publiés (chiffre 6 = 1..5, marqueur absent) : ils sont relus en base 61
+// et leur ancien aléatoire (60) devient le nouvel aléatoire (70). Un code relu est réécrit au format v1.24.
 // Aucun Math.random dans le décodage : même code = même arène, même tirage des boss aléatoires.
 import { bossIdentityForLevel } from './bossRoster';
 import { LEVEL_META, LEVEL_COUNT } from './levels';
@@ -15,10 +19,19 @@ export const ARENA_WILDCARD = LEVEL_COUNT;
 export const ARENA_CODE_LEN = 14;
 export const ARENA_SEED_MAX = 2 ** 30;
 const ARENA_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const SLOT_BASE = ARENA_WILDCARD + 1; // 61
-const SLOT_PACK_MAX = SLOT_BASE ** ARENA_MAX_BOSSES; // 61^5
+const SLOT_BASE = ARENA_WILDCARD + 1; // 71
+const SLOT_PACK_MAX = SLOT_BASE ** ARENA_MAX_BOSSES; // 71^5 = 1 804 229 351 < 2^31
+/** Bits de la séquence rangés dans les 6 derniers caractères ; le bit 30 va dans le chiffre du nombre de boss. */
+const PACK_LOW_BITS = 30;
+const PACK_LOW_MASK = 2 ** PACK_LOW_BITS - 1;
+/** Marqueur du format v1.24 (base 71) dans le chiffre 6 ; les codes base 61 historiques ne l'ont pas. */
+const FORMAT_V124 = 8;
+/** Base et aléatoire des codes historiques (60 niveaux de boss). */
+const OLD_SLOT_BASE = 61;
+const OLD_WILDCARD = 60;
+const OLD_SLOT_PACK_MAX = OLD_SLOT_BASE ** ARENA_MAX_BOSSES;
 
-/** Brouillon d'arène : graine, boss dans l'ordre (0..59 ou 60 = aléatoire) et mutateurs. */
+/** Brouillon d'arène : graine, boss dans l'ordre (0..69 ou 70 = aléatoire) et mutateurs. */
 export interface ArenaDraft {
   seed: number;
   slots: number[];
@@ -30,7 +43,7 @@ export interface ArenaPlan {
   code: string;
   seed: number;
   slots: number[];
-  /** Niveaux des boss dans l'ordre de l'arène (0..59). */
+  /** Niveaux des boss dans l'ordre de l'arène (0..69). */
   bosses: number[];
   mutators: MutatorId[];
   total: number;
@@ -43,7 +56,7 @@ export interface ArenaBossOption {
   chapter: number;
 }
 
-/** Les 60 boss sélectionnables (un par niveau), dans l'ordre de la campagne. */
+/** Les 70 boss sélectionnables (un par niveau), dans l'ordre de la campagne. */
 export const ARENA_BOSSES: ArenaBossOption[] = LEVEL_META.map((m) => ({
   level: m.index,
   code: m.code,
@@ -91,7 +104,7 @@ function formatArenaCode(raw: string): string {
   return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 14)}`;
 }
 
-/** Nettoie une liste d'emplacements : 5 maximum, valeurs 0..59 sans doublon, 60 = aléatoire. */
+/** Nettoie une liste d'emplacements : 5 maximum, valeurs 0..69 sans doublon, 70 = aléatoire. */
 export function sanitizeArenaSlots(raw: readonly unknown[]): number[] {
   const out: number[] = [];
   const used = new Set<number>();
@@ -127,7 +140,9 @@ export function arenaCode(seed: number, slots: readonly number[], mutators: read
   for (let i = 0; i < MUTATORS.length && i < 5; i++) {
     if (muts.includes(MUTATORS[i]!.id)) mask |= 1 << i;
   }
-  const raw = base32(s, 6) + ARENA_ALPHABET[list.length % 32]! + ARENA_ALPHABET[mask % 32]! + base32(pack, 6);
+  // Chiffre 6 : nombre de boss (bits 0-2) + marqueur v1.24 (bit 3) + bit 30 de la séquence (bit 4).
+  const countDigit = list.length | FORMAT_V124 | ((pack >> PACK_LOW_BITS) << 4);
+  const raw = base32(s, 6) + ARENA_ALPHABET[countDigit % 32]! + ARENA_ALPHABET[mask % 32]! + base32(pack & PACK_LOW_MASK, 6);
   return formatArenaCode(raw);
 }
 
@@ -149,26 +164,40 @@ export function parseArenaCode(raw: string): { code: string; seed: number; slots
   }
   let seed = 0;
   for (let i = 0; i < 6; i++) seed = seed * 32 + digits[i]!;
-  const count = digits[6]!;
+  // Chiffre 6 sans marqueur (1..5) : code base 61 historique (les 6 derniers caractères portent l'entier
+  // sur 30 bits, 60 = aléatoire). Chiffre 6 avec marqueur (bit 3) : code v1.24, bit 30 de la séquence dans
+  // le bit 4 et 30 bits bas dans les 6 derniers caractères.
+  const countDigit = digits[6]!;
+  const oldStyle = (countDigit & FORMAT_V124) === 0;
+  if (oldStyle && countDigit > ARENA_MAX_BOSSES) return null;
+  const count = oldStyle ? countDigit : countDigit & 7;
+  const packHigh = oldStyle ? 0 : (countDigit >> 4) & 1;
   if (count < 1 || count > ARENA_MAX_BOSSES) return null;
   const mask = digits[7]!;
   if (mask >= 1 << Math.min(5, MUTATORS.length)) return null;
   let pack = 0;
   for (let i = 8; i < 14; i++) pack = pack * 32 + digits[i]!;
-  if (pack >= SLOT_PACK_MAX) return null;
+  if (oldStyle) {
+    if (pack >= OLD_SLOT_PACK_MAX) return null;
+  } else {
+    pack += packHigh * 2 ** PACK_LOW_BITS;
+    if (pack >= SLOT_PACK_MAX) return null;
+  }
   const slots: number[] = [];
   const used = new Set<number>();
+  const base = oldStyle ? OLD_SLOT_BASE : SLOT_BASE;
+  const wildcard = oldStyle ? OLD_WILDCARD : ARENA_WILDCARD;
   let rest = pack;
   for (let i = 0; i < ARENA_MAX_BOSSES; i++) {
-    const d = rest % SLOT_BASE;
-    rest = Math.floor(rest / SLOT_BASE);
+    const d = rest % base;
+    rest = Math.floor(rest / base);
     if (i >= count) {
       if (d !== 0) return null;
       continue;
     }
-    if (d === ARENA_WILDCARD) {
+    if (d === wildcard) {
       slots.push(ARENA_WILDCARD);
-    } else if (d < LEVEL_COUNT && !used.has(d)) {
+    } else if (d < base && d < LEVEL_COUNT && !used.has(d)) {
       used.add(d);
       slots.push(d);
     } else {

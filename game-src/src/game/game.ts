@@ -29,6 +29,7 @@ import {
   BASE_LEVEL_COUNT,
   PANTHEON_CHAPTER,
   MACHINE_CHAPTER,
+  COPPER_CHAPTER,
   LEVELS_PER_CHAPTER,
   levelHasSecret,
   bossArenaForLevel,
@@ -296,9 +297,10 @@ interface CoopFailInfo {
   cleared?: boolean;
 }
 
-/** Niveaux avec une SENTINELLE (mini-boss de salle) : la brute de mêlée (v1.22) et la tireuse (v1.23), chapitres 3 à 6.
- *  Codes : brute 3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; tireuse 3-06, 4-06, 5-06, 6-05. */
-const SENTINEL_LEVELS: Record<number, 'brute' | 'tireuse'> = {
+/** Niveaux avec une SENTINELLE (mini-boss de salle) : la brute de mêlée (v1.22), la tireuse (v1.23) et la sentinelle ZONE (v1.24), chapitres 3 à 7.
+ *  Codes : brute 3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; tireuse 3-06, 4-06, 5-06, 6-05 ;
+ *  zone (champ de force temporaire) 6-03, 6-09 et 7-02, 7-05, 7-08, 7-10. */
+const SENTINEL_LEVELS: Record<number, 'brute' | 'tireuse' | 'zone'> = {
   22: 'brute',
   26: 'brute',
   33: 'brute',
@@ -311,6 +313,12 @@ const SENTINEL_LEVELS: Record<number, 'brute' | 'tireuse'> = {
   35: 'tireuse',
   45: 'tireuse',
   54: 'tireuse',
+  52: 'zone',
+  58: 'zone',
+  61: 'zone',
+  64: 'zone',
+  67: 'zone',
+  69: 'zone',
 };
 /** Présences en dur (v1.23) : les quatre espèces v1.22 dans au moins un niveau de leur famille de chapitres,
  *  en plus des pools. dx = décalage depuis le centre de la salle, fz = fraction de la longueur (0 = entrée). */
@@ -495,6 +503,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 7) pool.push('aimant');
   if (wave >= 10) pool.push('carillon');
   if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone', 'belier', 'tisseur', 'bobine');
+  // Nouvelle espèce (v1.24) : Fondeur à la vague 11.
+  if (wave >= 11) pool.push('fondeur');
   return pool;
 }
 
@@ -517,6 +527,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'sosie') return wave >= 10 ? 3 : 2;
   if (type === 'aimant') return wave >= 10 ? 2 : 1;
   if (type === 'carillon') return wave >= 10 ? 2 : 0;
+  if (type === 'fondeur') return wave >= 14 ? 3 : 2;
   return 99;
 }
 
@@ -1203,8 +1214,8 @@ export class Game {
         </div>`;
   }
 
-  // Menu de sélection : 6 chapitres (le 5e, post-game, se débloque après 40 niveaux ; le 6e, final,
-  // après les 10 niveaux du Panthéon), 10 niveaux par chapitre, choix du bras de départ.
+  // Menu de sélection : 7 chapitres (le 5e, post-game, se débloque après 40 niveaux ; le 6e après les 10 niveaux
+  // du Panthéon ; le 7e, final, après les 10 niveaux de la Machine-Monde), 10 niveaux par chapitre, choix du bras de départ.
   private renderReady(): void {
     // Chapitre 5 verrouillé tant que les 40 niveaux de base ne sont pas terminés ; chapitre 6
     // verrouillé tant que le Panthéon (chapitre 5) n'est pas terminé.
@@ -1212,9 +1223,12 @@ export class Game {
     const ch5Done = LEVELS.filter((l) => l.chapter === PANTHEON_CHAPTER && this.progress[String(l.index)]).length;
     const pantheonCleared = ch5Done >= LEVELS_PER_CHAPTER;
     const ch6Done = LEVELS.filter((l) => l.chapter === MACHINE_CHAPTER && this.progress[String(l.index)]).length;
+    const machineCleared = ch6Done >= LEVELS_PER_CHAPTER;
+    const ch7Done = LEVELS.filter((l) => l.chapter === COPPER_CHAPTER && this.progress[String(l.index)]).length;
     let requested = this.readyChapter;
     if (requested === PANTHEON_CHAPTER && !baseCleared) requested = 0;
     if (requested === MACHINE_CHAPTER && !pantheonCleared) requested = baseCleared ? PANTHEON_CHAPTER : 0;
+    if (requested === COPPER_CHAPTER && !machineCleared) requested = pantheonCleared ? MACHINE_CHAPTER : baseCleared ? PANTHEON_CHAPTER : 0;
     const ch = CHAPTERS[requested] ?? CHAPTERS[0]!;
     const levels = LEVELS.filter((l) => l.chapter === ch.id);
     const baseDone = LEVELS.filter((l) => l.chapter < PANTHEON_CHAPTER && this.progress[String(l.index)]).length;
@@ -1322,7 +1336,7 @@ export class Game {
           <input class="rift-code-input arena-code-input" data-arena-code type="text" maxlength="24" placeholder="CODE D’ARÈNE" aria-label="Code court d’une arène à rejoindre" autocomplete="off" spellcheck="false">
           <button type="button" class="arm-chip arena-join" data-arena-join>▶ REJOINDRE PAR CODE</button>
           ${arenaLast ? `<button type="button" class="arm-chip arena-last" data-arena-last>REJOUER #${arenaLast}</button>` : ''}
-          <span class="arm-pick-hint">1 À 5 BOSS PARMI LES 60 · ORDRE LIBRE (↑ ↓) · MUTATEURS APPLIQUÉS (SCORE ×${mulTxt(arenaMul)}${arenaMutNames ? ` · ${arenaMutNames}` : ''}) · UNE VIE · SANS NG+ · PV +10 % PAR BOSS SUIVANT · MÊME CODE = MÊME ARÈNE (MÊME TIRAGE DES BOSS ALÉATOIRES) · MEILLEUR SCORE PAR CODE · CODE À PARTAGER EN FIN DE RUN</span>
+          <span class="arm-pick-hint">1 À 5 BOSS PARMI LES ${LEVEL_COUNT} · ORDRE LIBRE (↑ ↓) · MUTATEURS APPLIQUÉS (SCORE ×${mulTxt(arenaMul)}${arenaMutNames ? ` · ${arenaMutNames}` : ''}) · UNE VIE · SANS NG+ · PV +10 % PAR BOSS SUIVANT · MÊME CODE = MÊME ARÈNE (MÊME TIRAGE DES BOSS ALÉATOIRES) · MEILLEUR SCORE PAR CODE · CODE À PARTAGER EN FIN DE RUN</span>
         </div>`;
     const arenaBoard = (rows: ArenaRecord[], mutated: boolean): string => {
       const title = mutated
@@ -1398,6 +1412,7 @@ export class Game {
         <div class="hunt-badge${huntTitleTxt ? ' titled' : ''}"><span>✦</span> CARNET DE CHASSE ${huntDone}/${HUNT_OBJECTIVES.length}${huntTitleTxt ? ` · TITRE ÉQUIPÉ : ${huntTitleTxt}` : ' · OBJECTIFS ET TITRES À VOIR DANS LE MUSÉE'}</div>
         ${baseCleared && ch5Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge"><span>◆</span> CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON · ${ch5Done}/${LEVELS_PER_CHAPTER} NIVEAUX POST-GAME</div>` : ''}
         ${pantheonCleared && ch6Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge ch6-badge"><span>◆</span> CHAPITRE 6 DÉBLOQUÉ — LA MACHINE-MONDE · ${ch6Done}/${LEVELS_PER_CHAPTER} NIVEAUX FINAUX</div>` : ''}
+        ${machineCleared && ch7Done < LEVELS_PER_CHAPTER ? `<div class="ch5-badge ch6-badge ch7-badge"><span>◆</span> CHAPITRE 7 DÉBLOQUÉ — LA PORTE DE CUIVRE · ${ch7Done}/${LEVELS_PER_CHAPTER} NIVEAUX FINAUX</div>` : ''}
         <p class="menu-sub">CHOISIS UN NIVEAU — ÉNIGME, BOSS GARDIEN, PUIS PORTAIL</p>
         ${this.coopReadyHtml()}
         <p class="mirror-hint">◆ MIROIR — CHAQUE NIVEAU GARDE LE FANTÔME DE TON MEILLEUR TEMPS (POSITIONS ET ACTIONS) PAR CATÉGORIE (NORMAL, NG+, MUTATEURS) : IL SE REJOUE EN TRANSLUCIDE AVEC TON AVANCE OU TON RETARD EN SECONDES, SE MET À JOUR QUAND TU BATS TON TEMPS · BOUTON DANS LE HUD OU TOUCHE H POUR LE MASQUER · DUEL DANS LA PAUSE : LE FANTÔME DEVIENT UN RIVAL VISIBLE AVEC BARRE ±3 S ET ÉCARTS AUX PORTES · CHRONOS : TOP 3 DES TEMPS PAR NIVEAU ET REJEU DU FANTÔME D’UN RECORD.</p>
@@ -1409,11 +1424,15 @@ export class Game {
             if (c.id === MACHINE_CHAPTER && !pantheonCleared) {
               return `<button class="menu-tab ch5 ch6 locked" disabled aria-disabled="true" title="Termine les 10 niveaux du Panthéon pour débloquer La Machine-Monde.">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">🔒</span></button>`;
             }
-            return `<button class="menu-tab${c.id === PANTHEON_CHAPTER ? ' ch5' : ''}${c.id === MACHINE_CHAPTER ? ' ch5 ch6' : ''}${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${chapterDone(c.id)}/${LEVELS_PER_CHAPTER}</span></button>`;
+            if (c.id === COPPER_CHAPTER && !machineCleared) {
+              return `<button class="menu-tab ch5 ch6 ch7 locked" disabled aria-disabled="true" title="Termine les 10 niveaux de la Machine-Monde pour débloquer La Porte de Cuivre.">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">🔒</span></button>`;
+            }
+            return `<button class="menu-tab${c.id === PANTHEON_CHAPTER ? ' ch5' : ''}${c.id === MACHINE_CHAPTER ? ' ch5 ch6' : ''}${c.id === COPPER_CHAPTER ? ' ch5 ch6 ch7' : ''}${c.id === ch.id ? ' active' : ''}" data-ready-chapter="${c.id}">CHAPITRE ${c.id + 1} — ${c.name} <span class="tab-count">${chapterDone(c.id)}/${LEVELS_PER_CHAPTER}</span></button>`;
           }).join('')}
         </div>
         ${!baseCleared ? `<p class="ch5-lock">CHAPITRE 5 — LE PANTHÉON : débloqué après les 40 niveaux (${baseDone}/${BASE_LEVEL_COUNT} terminés).</p>` : ''}
         ${baseCleared && !pantheonCleared ? `<p class="ch5-lock ch6-lock">CHAPITRE 6 — LA MACHINE-MONDE : débloqué après les 10 niveaux du Panthéon (${ch5Done}/${LEVELS_PER_CHAPTER} terminés).</p>` : ''}
+        ${pantheonCleared && !machineCleared ? `<p class="ch5-lock ch6-lock ch7-lock">CHAPITRE 7 — LA PORTE DE CUIVRE : débloqué après les 10 niveaux de la Machine-Monde (${ch6Done}/${LEVELS_PER_CHAPTER} terminés).</p>` : ''}
         <div class="level-grid">
           ${levels
             .map((l) => {
@@ -1636,13 +1655,13 @@ export class Game {
           Le sang est le carburant : touche les ennemis pour survivre. Pas de pack de vie.<br>
           Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les ${secretTotal} crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
-          Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin. Le <b style="color:#5af0e0">CHAPITRE 6 — LA MACHINE-MONDE</b> s’ouvre ensuite après les 10 niveaux du Panthéon : dix niveaux de plus, dix boss (dont L’Horloger et le Cœur de la Machine-Monde), cinq crânes d’or seulement (dont le nouvel <b style="color:#ffd24a">engrenage doré</b>) et son ambiance CŒUR DE CUIVRE.<br>
+          Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin. Le <b style="color:#5af0e0">CHAPITRE 6 — LA MACHINE-MONDE</b> s’ouvre ensuite après les 10 niveaux du Panthéon : dix niveaux de plus, dix boss (dont L’Horloger et le Cœur de la Machine-Monde), cinq crânes d’or seulement (dont le nouvel <b style="color:#ffd24a">engrenage doré</b>) et son ambiance CŒUR DE CUIVRE. Le <b style="color:#ffb060">CHAPITRE 7 — LA PORTE DE CUIVRE</b>, dernier chapitre, s’ouvre après les 10 niveaux de la Machine-Monde : dix niveaux de cuivre et de passages, dix boss de 400 à 700 PV (dont deux nouveaux archétypes, le métamorphe et l’invocateur), cinq crânes d’or dont la <b style="color:#ffd24a">herse de cuivre</b>, la troisième sentinelle de zone et des dangers de courant.<br>
           Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-5, 0, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
           Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie), et leurs <b style="color:#ffd870">notes S, meilleurs temps de niveau et médailles du Boss Rush</b> sont aussi enregistrés à part, sans compter dans la complétion du musée. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
           La <b style="color:#b8ff6a">SURVIE À VAGUES</b> est un mode sans fin dans l’arène du Prélude : des vagues d’ennemis de plus en plus nombreuses et résistantes, un palier toutes les 3 vagues, des élites, un bonus par vague nettoyée, un score et un meilleur score enregistrés, un classement local et un écran de fin à la mort. Le <b style="color:#d8a8ff">BOSS SECRET — L’ÉCHO DU TRÔNE</b> se débloque seulement quand le musée est complet à 100 % : il s’affronte dans la nef dorée du Panthéon (mutateurs et NG+ sans effet) et a son propre écran de fin, ses victoires et son meilleur temps.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
           La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+. Trois paliers (<b style="color:#5ef0c8">PALIER I, II, III</b>) se choisissent avant le run : hostiles plus nombreux et plus résistants, boss renforcé, bonus et seuils de score distincts, relevés aux paliers II et III. La graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine et par palier.<br>
-          L’<b style="color:#ff8ac0">ARÈNE PERSONNALISÉE</b> laisse composer un enchaînement de 1 à 5 boss parmi les 60, dans l’ordre choisi (↑ ↓), avec des emplacements de boss aléatoires et des mutateurs : une seule vie, sans NG+, +10 % de PV par boss suivant. Un code court (ex. ${ARENA_EXAMPLE_CODE}) encode la graine, la séquence et les mutateurs ; il rejoue exactement la même arène, même tirage des boss aléatoires compris, et chaque code garde son <b style="color:#ff8ac0">meilleur score</b> avec un classement local.<br>
+          L’<b style="color:#ff8ac0">ARÈNE PERSONNALISÉE</b> laisse composer un enchaînement de 1 à 5 boss parmi les ${LEVEL_COUNT}, dans l’ordre choisi (↑ ↓), avec des emplacements de boss aléatoires et des mutateurs : une seule vie, sans NG+, +10 % de PV par boss suivant. Un code court (ex. ${ARENA_EXAMPLE_CODE}) encode la graine, la séquence et les mutateurs ; il rejoue exactement la même arène, même tirage des boss aléatoires compris, et chaque code garde son <b style="color:#ff8ac0">meilleur score</b> avec un classement local.<br>
           Le <b style="color:#ffe08a">CARNET DE CHASSE</b> suit 30 objectifs en jouant (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves…) : chaque objectif validé annonce sa récompense et débloque un <b style="color:#ffe08a">titre</b> à équiper, visible dans le menu et le musée.<br>
           Le <b style="color:#ffe08a">SANCTUAIRE</b> transforme les <b style="color:#ffe08a">éclats</b> gagnés en fin de run (selon le mode et le rang, jamais payants) en améliorations permanentes : vie maximale, recharge de parade, vitesse, gain d’éclats et une amélioration de dégâts par famille d’arme à feu, avec un plafond de niveau et une réinitialisation qui rend les éclats dépensés. Les <b style="color:#ff8ac0">arènes personnalisées</b> ont deux TOP 5 séparés : sans mutateurs et avec mutateurs.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
@@ -2040,7 +2059,7 @@ export class Game {
   }
 
   // Musée : compteurs, médailles séparées Rush / défi avec total commun, boss et crânes par chapitre,
-  // records et temps, et écran de complétion (100 % = 60 boss, 52 crânes, 60 niveaux, 8 médailles).
+  // records et temps, et écran de complétion (100 % = 70 boss, 57 crânes, 70 niveaux, 8 médailles).
   private renderMuseum(): void {
     const stats = this.museumCounts();
     const { seen, defeated } = this.museumSeenDefeated();
@@ -2108,9 +2127,9 @@ export class Game {
     const chSkulls = levels.filter((l) => this.hasSecret(l.index) && hasSkull(l.index)).length;
     const chCleared = levels.filter((l) => Boolean(this.progress[String(l.index)])).length;
     const checks = [
-      { ok: stats.defeated >= LEVEL_COUNT, label: 'BOSS VAINCUS', value: `${stats.defeated} / ${LEVEL_COUNT}`, hint: 'Vaincs les 60 boss (niveaux, Boss Rush ou défi du jour).' },
+      { ok: stats.defeated >= LEVEL_COUNT, label: 'BOSS VAINCUS', value: `${stats.defeated} / ${LEVEL_COUNT}`, hint: `Vaincs les ${LEVEL_COUNT} boss (niveaux, Boss Rush ou défi du jour).` },
       { ok: stats.skulls >= stats.skullTotal, label: 'CRÂNES D’OR', value: `${stats.skulls} / ${stats.skullTotal}`, hint: 'Ramasse les crânes cachés dans les niveaux.' },
-      { ok: stats.cleared >= LEVEL_COUNT, label: 'NIVEAUX TERMINÉS', value: `${stats.cleared} / ${LEVEL_COUNT}`, hint: 'Termine les 60 niveaux, chapitres 5 et 6 compris.' },
+      { ok: stats.cleared >= LEVEL_COUNT, label: 'NIVEAUX TERMINÉS', value: `${stats.cleared} / ${LEVEL_COUNT}`, hint: `Termine les ${LEVEL_COUNT} niveaux, tous chapitres compris.` },
       { ok: stats.rushMedals >= RUSH_MEDALS.length, label: 'MÉDAILLES BOSS RUSH', value: `${stats.rushMedals} / ${RUSH_MEDALS.length}`, hint: 'Atteins les paliers 2, 4, 6, 8 et 10 du Boss Rush.' },
       { ok: stats.dailyMedals >= DAILY_MEDALS.length, label: 'MÉDAILLES DÉFI DU JOUR', value: `${stats.dailyMedals} / ${DAILY_MEDALS.length}`, hint: 'Vaincs 1, 3 puis 5 boss sur 5 dans le défi du jour (un palier par boss : paliers 2, 4 et 6).' },
     ];
@@ -2130,7 +2149,7 @@ export class Game {
         </div>
         ${
           stats.complete
-            ? `<div class="mus-final-line"><span>★</span> 60 BOSS VAINCUS · ${stats.skullTotal} CRÂNES D’OR · ${stats.medals}/${stats.medalMax} MÉDAILLES · 60 NIVEAUX TERMINÉS <span>★</span></div>
+            ? `<div class="mus-final-line"><span>★</span> ${LEVEL_COUNT} BOSS VAINCUS · ${stats.skullTotal} CRÂNES D’OR · ${stats.medals}/${stats.medalMax} MÉDAILLES · ${LEVEL_COUNT} NIVEAUX TERMINÉS <span>★</span></div>
         <p class="menu-note">Collection parfaite : chaque boss, chaque crâne, chaque médaille du Boss Rush et du défi du jour, chaque niveau. Carrière : ${stats.kills} ennemis tués, ${stats.deaths} morts, ${stats.top} notes S ou P.</p>
         <div class="mus-secret${this.secret.won ? ' won' : ''}">
           <span class="rush-board-title">BOSS SECRET — L’ÉCHO DU TRÔNE · ${this.secret.won ? 'VAINCU' : 'DÉBLOQUÉ'}</span>
@@ -2653,7 +2672,7 @@ export class Game {
     }
     const levelSpawns = spawnsForLevel(level);
     this.spawnList(levelSpawns);
-    // MINI-BOSS (v1.22/v1.23) : une SENTINELLE (brute de mêlée ou tireuse) garde certaines salles des chapitres 3 à 6 (hors épreuve).
+    // MINI-BOSS (v1.22/v1.23/v1.24) : une SENTINELLE (brute de mêlée, tireuse ou zone) garde certaines salles des chapitres 3 à 7 (hors épreuve).
     const sentinelVariant = trial ? undefined : SENTINEL_LEVELS[level];
     if (sentinelVariant) {
       const pick = levelSpawns.length > 0 ? levelSpawns[Math.floor(levelSpawns.length / 2)] : null;
@@ -3534,6 +3553,7 @@ export class Game {
 
   private ngTitleFor(done: number): string {
     if (done >= LEVEL_COUNT) return 'EMPEREUR DE L’ABÎME +';
+    if (done >= 60) return 'SEIGNEUR DE LA PORTE +';
     if (done >= BASE_LEVEL_COUNT) return 'MAÎTRE DE L’ABÎME +';
     if (done >= 30) return 'SEIGNEUR DE L’ENFER +';
     if (done >= 20) return 'FLÉAU DU NOUVEAU JEU +';
@@ -3722,6 +3742,7 @@ export class Game {
     const secretsBefore = this.secretsFound();
     const baseBefore = this.baseCleared();
     const pantheonBefore = LEVELS.every((l) => l.chapter !== PANTHEON_CHAPTER || Boolean(this.progress[String(l.index)]));
+    const machineBefore = LEVELS.every((l) => l.chapter !== MACHINE_CHAPTER || Boolean(this.progress[String(l.index)]));
     const ngOn = this.ngActive();
     const shards = this.awardRunShards({ kind: ngOn ? 'ngplus' : 'level', grade });
     // Runs avec mutateurs : notes, meilleurs temps et crânes dans leur propre carte, séparée des records normaux
@@ -3775,11 +3796,21 @@ export class Game {
       this.hud.toast('CHAPITRE 6 DÉBLOQUÉ — LA MACHINE-MONDE', 4);
       this.audio.play('goldFanfare', { volume: 1, pitch: 1.2 });
     }
-    // 40e niveau NG+ : « MAÎTRE DE L'ABÎME + » ; 60e niveau NG+ : « EMPEREUR DE L'ABÎME + ».
+    // La Machine-Monde terminée (hors NG+) ouvre le chapitre 7 — La Porte de Cuivre.
+    const machineClearedNow = LEVELS.every((l) => l.chapter !== MACHINE_CHAPTER || Boolean(this.progress[String(l.index)]));
+    const ch7JustUnlocked = machineClearedNow && !machineBefore;
+    if (ch7JustUnlocked) {
+      this.hud.toast('CHAPITRE 7 DÉBLOQUÉ — LA PORTE DE CUIVRE', 4);
+      this.audio.play('goldFanfare', { volume: 1, pitch: 1.3 });
+    }
+    // 40e niveau NG+ : « MAÎTRE DE L'ABÎME + » ; 60e : « SEIGNEUR DE LA PORTE + » ; 70e : « EMPEREUR DE L'ABÎME + ».
     const ngDoneAfter = this.ngClearedCount();
     if (ngOn && ngDoneBefore < LEVEL_COUNT && ngDoneAfter >= LEVEL_COUNT) {
       this.hud.toast('EMPEREUR DE L’ABÎME + — NOUVEAU JEU + TERMINÉ', 4);
       this.audio.play('goldFanfare', { volume: 1, pitch: 0.85 });
+    } else if (ngOn && ngDoneBefore < 60 && ngDoneAfter >= 60) {
+      this.hud.toast('SEIGNEUR DE LA PORTE + — 60 NIVEAUX NG+ TERMINÉS', 4);
+      this.audio.play('goldFanfare', { volume: 1, pitch: 0.88 });
     } else if (ngOn && ngDoneBefore < BASE_LEVEL_COUNT && ngDoneAfter >= BASE_LEVEL_COUNT) {
       this.hud.toast('MAÎTRE DE L’ABÎME + — 40 NIVEAUX NG+ TERMINÉS', 4);
       this.audio.play('goldFanfare', { volume: 1, pitch: 0.9 });
@@ -3794,6 +3825,8 @@ export class Game {
       ...(withMutators ? { mutatorClears: 1 } : {}),
       ...(info.chapter === MACHINE_CHAPTER ? { machineClears: 1 } : {}),
       ...(info.chapter === MACHINE_CHAPTER && ngOn ? { machineNgClears: 1 } : {}),
+      ...(info.chapter === COPPER_CHAPTER ? { copperClears: 1 } : {}),
+      ...(info.chapter === COPPER_CHAPTER && ngOn ? { copperNgClears: 1 } : {}),
     });
     this.state = 'end';
     this.input.releaseLock();
@@ -3845,11 +3878,21 @@ export class Game {
     note += this.huntDoneNote(huntDone);
     const data: EndData = {
       kicker: isFinal
-        ? `LA MACHINE-MONDE SCELLÉE — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
+        ? info.chapter === COPPER_CHAPTER
+          ? `LA PORTE DE CUIVRE FRANCHIE — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
+          : `LA MACHINE-MONDE SCELLÉE — ${cleared}/${LEVEL_COUNT} NIVEAUX TERMINÉS`
         : `${info.code} — ${info.name} TERMINÉ${res.record ? (mutated ? ' · NOUVEAU RECORD MUTATEURS' : ' · NOUVEAU RECORD') : res.newSecret ? ' · CRÂNE D’OR ENREGISTRÉ' : ''}`,
-      title: isFinal ? (allDone ? 'TOUT L’ENFER EST À TOI.' : 'LA MACHINE-MONDE SE TAIT.') : 'LE NIVEAU EST À TOI.',
+      title: isFinal
+        ? allDone
+          ? 'TOUT L’ENFER EST À TOI.'
+          : info.chapter === COPPER_CHAPTER
+            ? 'LA PORTE DE CUIVRE EST OUVERTE.'
+            : 'LA MACHINE-MONDE SE TAIT.'
+        : 'LE NIVEAU EST À TOI.',
       final: isFinal,
-      unlock: ch6JustUnlocked
+      unlock: ch7JustUnlocked
+        ? 'CHAPITRE 7 DÉBLOQUÉ — LA PORTE DE CUIVRE : 10 NIVEAUX FINAUX'
+        : ch6JustUnlocked
         ? 'CHAPITRE 6 DÉBLOQUÉ — LA MACHINE-MONDE : 10 NIVEAUX FINAUX'
         : ch5JustUnlocked
           ? 'CHAPITRE 5 DÉBLOQUÉ — LE PANTHÉON : 10 NIVEAUX POST-GAME'
@@ -4480,6 +4523,8 @@ export class Game {
       ...(secret ? { secretWins: 1 } : {}),
       ...(this.bossDef.kind === 'horloge' ? { horlogeKills: 1 } : {}),
       ...(this.bossDef.kind === 'machine' ? { machineKills: 1 } : {}),
+      ...(this.bossDef.kind === 'metamorphe' ? { metamorpheKills: 1 } : {}),
+      ...(this.bossDef.kind === 'invocateur' ? { invocateurKills: 1 } : {}),
     });
     this.endTimer = -1;
     this.style.add(STYLE_GAIN.bossLevel);
@@ -4685,7 +4730,7 @@ export class Game {
     this.spawnRushBoss();
   }
 
-  // Boss du rang `idx` : parcourt les 60 boss du jeu (pas de 7, premier avec 60) ou, en défi du jour,
+  // Boss du rang `idx` : parcourt les 70 boss du jeu (pas de 7, premier avec 70) ou, en défi du jour,
   // les 5 boss tirés pour la date. PV = PV du boss × courbe de palier × courbe d'index × modificateur
   // (courbes partagées avec EnemyManager : linéaires jusqu'au palier 12, puis adoucies).
   private spawnRushBoss(): void {
@@ -4701,7 +4746,8 @@ export class Game {
     const prevTier = this.rush.tier;
     this.rush.tier = tier;
     this.enemies.setRushTier(diffTier, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
-    const levelIdx = daily ? (this.dailyPlan.bosses[idx] ?? idx) : (idx * 7) % LEVEL_COUNT;
+    // v1.24 : pas de 9, premier avec 70 (7 ne parcourait que 10 boss sur 70) → le cycle couvre les 70 boss, chapitre 7 compris.
+    const levelIdx = daily ? (this.dailyPlan.bosses[idx] ?? idx) : (idx * 9) % LEVEL_COUNT;
     this.rush.bossLevel = levelIdx;
     this.museumRecord('seen', levelIdx);
     const def = bossForLevel(levelIdx);
@@ -4767,6 +4813,8 @@ export class Game {
       ...(daily && this.rush.bosses >= DAILY_BOSS_COUNT ? { dailyClears: 1 } : {}),
       ...(this.bossDef.kind === 'horloge' ? { horlogeKills: 1 } : {}),
       ...(this.bossDef.kind === 'machine' ? { machineKills: 1 } : {}),
+      ...(this.bossDef.kind === 'metamorphe' ? { metamorpheKills: 1 } : {}),
+      ...(this.bossDef.kind === 'invocateur' ? { invocateurKills: 1 } : {}),
     });
     this.museumRecord('defeated', this.rush.bossLevel);
     this.bossDefeated = true;
@@ -5431,7 +5479,7 @@ export class Game {
     }
   }
 
-  // Boss de la graine : un des 60 boss, tiré par la graine, dans l'arène du Prélude.
+  // Boss de la graine : un des ${LEVEL_COUNT} boss, tiré par la graine, dans l'arène du Prélude.
   private spawnRiftBoss(): void {
     const plan = this.rift.plan;
     if (!plan) return;
@@ -5635,8 +5683,18 @@ export class Game {
 
   // ------------------------------------------------------------- SANCTUAIRE
   // Applique les bonus permanents du sanctuaire au joueur, aux armes et au résumé affiché dans la pause.
+  /** Vitesse de base du sanctuaire (avant champ de force de la sentinelle de zone). */
+  private sanctuarySpeedMul = 1;
+
+  /** v1.24 — Sentinelle zone : ralentit le joueur (×0,65) tant qu'il est dans un champ de force actif. */
+  private applyZoneFieldSpeed(): void {
+    const slow = this.enemies.zoneFieldSlow(this.player.pos.x, this.player.pos.z);
+    (this.player as unknown as { moveSpeedMul: number }).moveSpeedMul = this.sanctuarySpeedMul * slow;
+  }
+
   private applySanctuaryBonuses(): void {
     const eff = sanctuaryEffects(this.sanctuary.levels);
+    this.sanctuarySpeedMul = eff.speedMul;
     this.player.setSanctuaryBonuses(eff.maxHealthBonus, eff.speedMul);
     this.weapons.setSanctuaryBonuses(eff.weaponDamage, eff.parryCdMul);
     const lines = sanctuaryBonusLines(eff);
@@ -5655,7 +5713,7 @@ export class Game {
   }
 
   // ------------------------------------------------------ ARÈNE PERSONNALISÉE
-  // 1 à 5 boss parmi les 60, dans l'ordre choisi, avec mutateurs. Code court partageable :
+  // 1 à 5 boss parmi les 70, dans l'ordre choisi, avec mutateurs. Code court partageable :
   // même code = même arène (et même tirage des emplacements aléatoires). Une seule vie, sans NG+.
   private beginArena(rawCode?: string): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
@@ -5718,7 +5776,7 @@ export class Game {
     this.announceForcedWeapon(this.forcedName());
   }
 
-  // Boss de l'arène à l'index courant : l'un des 60 boss, dans l'ordre choisi (+10 % de PV par boss suivant).
+  // Boss de l'arène à l'index courant : l'un des 70 boss, dans l'ordre choisi (+10 % de PV par boss suivant).
   private spawnArenaBoss(): void {
     const run = this.arenaRun;
     const plan = run.plan;
@@ -5770,6 +5828,8 @@ export class Game {
       ...(this.bossParries === 0 ? { bossesNoParry: 1 } : {}),
       ...(this.bossDef.kind === 'horloge' ? { horlogeKills: 1 } : {}),
       ...(this.bossDef.kind === 'machine' ? { machineKills: 1 } : {}),
+      ...(this.bossDef.kind === 'metamorphe' ? { metamorpheKills: 1 } : {}),
+      ...(this.bossDef.kind === 'invocateur' ? { invocateurKills: 1 } : {}),
     });
     this.museumRecord('defeated', plan.bosses[run.index] ?? 0);
     this.bossDefeated = true;
@@ -6419,6 +6479,7 @@ export class Game {
       if (this.coop.active && this.coop.role === 'host') {
         this.deathTimer += dt;
         this.deathRoll += dt * 8;
+        this.applyZoneFieldSpeed();
         this.player.update(dt, this.elapsed);
         this.fx.update(dt);
         this.enemies.update(dt * 0.45);
@@ -6433,6 +6494,7 @@ export class Game {
       }
       this.deathTimer += dt;
       this.deathRoll += dt * 8;
+      this.applyZoneFieldSpeed();
       this.player.update(dt, this.elapsed);
       this.fx.update(dt);
       this.updateEnemiesFrozen(dt);
@@ -6445,6 +6507,7 @@ export class Game {
       return;
     }
 
+    this.applyZoneFieldSpeed();
     this.player.update(dt, this.elapsed);
     // Salle d'entraînement : le joueur ne peut pas mourir (aucun ennemi hostile).
     if (this.training) this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
@@ -6945,7 +7008,7 @@ export class Game {
       const hostMode = `
         <div class="coop-row">
           <span class="coop-label">MODE COOP À LANCER — 6 MODES</span>
-          ${modeBtn('campaign', 'CAMPAGNE — 60 NIVEAUX')}${modeBtn('survival', 'SURVIE À VAGUES')}${modeBtn('rush', 'BOSS RUSH')}${modeBtn('rift', 'FAILLE')}${modeBtn('daily', 'DÉFI DU JOUR')}${modeBtn('arena', 'ARÈNE PERSONNALISÉE')}
+          ${modeBtn('campaign', `CAMPAGNE — ${LEVEL_COUNT} NIVEAUX`)}${modeBtn('survival', 'SURVIE À VAGUES')}${modeBtn('rush', 'BOSS RUSH')}${modeBtn('rift', 'FAILLE')}${modeBtn('daily', 'DÉFI DU JOUR')}${modeBtn('arena', 'ARÈNE PERSONNALISÉE')}
           ${c.mode === 'rift' ? `<div class="coop-row"><span class="coop-label">FAILLE — CODE COURT IMPOSÉ À L’INVITÉ (VIDE = NOUVELLE GRAINE)</span><input class="coop-input" data-coop-rift-code type="text" maxlength="6" value="${esc(c.riftCode)}" placeholder="EX. K7M2QX" aria-label="Code court de la Faille" autocomplete="off" spellcheck="false">${tierBtn(1)}${tierBtn(2)}${tierBtn(3)}</div>` : ''}
           ${c.mode === 'arena' ? `<div class="coop-row"><span class="coop-label">ARÈNE — CODE D’ARÈNE IMPOSÉ À L’INVITÉ (VIDE = VOTRE ARÈNE DU GÉNÉRATEUR)</span><input class="coop-input" data-coop-arena-code type="text" maxlength="24" value="${esc(c.arenaCode)}" placeholder="EX. ${esc(ARENA_EXAMPLE_CODE)}" aria-label="Code d’arène" autocomplete="off" spellcheck="false"></div>` : ''}
           ${c.mode !== 'campaign' ? `<button type="button" class="arm-chip coop-chip coop-launch" data-coop-launch="${c.mode}">▶ ${launchLabel}</button>` : ''}
@@ -6976,7 +7039,7 @@ export class Game {
       <div class="arm-pick coop-pick">
         <span class="arm-pick-label">COOP — CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR & ARÈNE À DEUX (PAIR-À-PAIR DIRECT)</span>
         ${body}
-        <span class="arm-pick-hint">DEUX NAVIGATEURS SE RELIENT DIRECTEMENT (WEBRTC + STUN PUBLIC, CODES À S’ÉCHANGER, AUCUN SERVEUR NI BASE DE DONNÉES) · HÔTE SEUL FAIT AUTORITÉ · SIX MODES : CAMPAGNE (60 NIVEAUX), SURVIE À VAGUES SANS FIN, BOSS RUSH, FAILLE (MÊME GRAINE ET MÊME CODE COURT), DÉFI DU JOUR (MÊMES 5 BOSS ET MÊME MODIFICATEUR), ARÈNE PERSONNALISÉE (MÊME CODE D’ARÈNE, MÊMES BOSS ET MÊMES MODIFICATEURS) · ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION : 3 S À CÔTÉ DU JOUEUR AU SOL · SI L’HÔTE PART, LA PARTIE SE TERMINE SUR « HÔTE PARTI » (SCORE COURANT, RETOUR AU MENU) · RIEN NE S’ENREGISTRE EN COOP (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOQUAGE, NI CARNET, NI ÉCLATS, NI CLASSEMENT, NI CHRONOS, NI MEILLEUR CODE D’ARÈNE) · LE CODE CONTIENT VOS ADRESSES RÉSEAU LOCAL/PUBLIQUE · IL EXPIRE VITE : RECOMMENCEZ SI BESOIN · L’INVITÉ NE PEUT PAS HÉBERGER.</span>
+        <span class="arm-pick-hint">DEUX NAVIGATEURS SE RELIENT DIRECTEMENT (WEBRTC + STUN PUBLIC, CODES À S’ÉCHANGER, AUCUN SERVEUR NI BASE DE DONNÉES) · HÔTE SEUL FAIT AUTORITÉ · SIX MODES : CAMPAGNE (${LEVEL_COUNT} NIVEAUX), SURVIE À VAGUES SANS FIN, BOSS RUSH, FAILLE (MÊME GRAINE ET MÊME CODE COURT), DÉFI DU JOUR (MÊMES 5 BOSS ET MÊME MODIFICATEUR), ARÈNE PERSONNALISÉE (MÊME CODE D’ARÈNE, MÊMES BOSS ET MÊMES MODIFICATEURS) · ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION : 3 S À CÔTÉ DU JOUEUR AU SOL · SI L’HÔTE PART, LA PARTIE SE TERMINE SUR « HÔTE PARTI » (SCORE COURANT, RETOUR AU MENU) · RIEN NE S’ENREGISTRE EN COOP (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOQUAGE, NI CARNET, NI ÉCLATS, NI CLASSEMENT, NI CHRONOS, NI MEILLEUR CODE D’ARÈNE) · LE CODE CONTIENT VOS ADRESSES RÉSEAU LOCAL/PUBLIQUE · IL EXPIRE VITE : RECOMMENCEZ SI BESOIN · L’INVITÉ NE PEUT PAS HÉBERGER.</span>
       </div>
     `;
   }
@@ -7883,6 +7946,7 @@ export class Game {
     }
     const downed = this.coop.guestDowned;
     if (!downed) {
+      this.applyZoneFieldSpeed();
       this.player.update(dt, this.elapsed);
       this.weapons.update(dt);
       this.weapons.hitstop = 0;
@@ -7891,6 +7955,7 @@ export class Game {
       this.player.dead = true;
       this.deathTimer += dt;
       this.deathRoll += dt * 8;
+      this.applyZoneFieldSpeed();
       this.player.update(dt, this.elapsed);
     }
     this.enemies.updateRemote(dt);

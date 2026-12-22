@@ -49,6 +49,14 @@ export interface HuntCounters {
   carillonKills: number;
   /** SENTINELLE (mini-boss de salle, v1.22) vaincue. */
   sentinelleKills: number;
+  /** Niveaux de la Porte de Cuivre (chapitre 7, v1.24) terminés. */
+  copperClears: number;
+  /** Niveaux de la Porte de Cuivre terminés en Nouveau Jeu +. */
+  copperNgClears: number;
+  /** Boss métamorphe (chapitre 7) vaincu, en niveau, en Rush, en défi du jour ou en arène. */
+  metamorpheKills: number;
+  /** Boss invocateur (chapitre 7) vaincu, en niveau, en Rush, en défi du jour ou en arène. */
+  invocateurKills: number;
 }
 
 export type HuntCounterKey = keyof HuntCounters;
@@ -65,7 +73,7 @@ export interface HuntObjective {
   title: string;
 }
 
-/** 40 objectifs : armes, combat, niveaux, modes, Machine-Monde (v1.20) et nouvelles espèces + sentinelles (v1.22). */
+/** 45 objectifs : armes, combat, niveaux, modes, Machine-Monde (v1.20), nouvelles espèces + sentinelles (v1.22) et Porte de Cuivre (v1.24). */
 export const HUNT_OBJECTIVES: HuntObjective[] = [
   { id: 'rev50', name: 'GÂCHETTE D’OR', desc: 'Tuer 50 ennemis au revolver.', counter: 'revolverKills', target: 50, title: 'GÂCHETTE D’OR' },
   { id: 'shot30', name: 'SOUFFLEUR', desc: 'Tuer 30 ennemis au shotgun.', counter: 'shotgunKills', target: 30, title: 'SOUFFLEUR' },
@@ -108,7 +116,13 @@ export const HUNT_OBJECTIVES: HuntObjective[] = [
   { id: 'sosie5', name: 'SANS DOUBLURE', desc: 'Tuer 5 Sosies (chapitres 3-4).', counter: 'sosieKills', target: 5, title: 'SANS DOUBLURE' },
   { id: 'aimant4', name: 'BRISE-AIMANT', desc: 'Tuer 4 Aimants (chapitre 5).', counter: 'aimantKills', target: 4, title: 'BRISE-AIMANT' },
   { id: 'carillon4', name: 'CASSE-CARILLON', desc: 'Tuer 4 Carillons (chapitre 6).', counter: 'carillonKills', target: 4, title: 'CASSE-CARILLON' },
-  { id: 'sentinelle6', name: 'BRISE-SENTINELLE', desc: 'Vaincre 6 Sentinelles (mini-boss des salles, chapitres 3 à 6).', counter: 'sentinelleKills', target: 6, title: 'BRISE-SENTINELLE' },
+  { id: 'sentinelle6', name: 'BRISE-SENTINELLE', desc: 'Vaincre 6 Sentinelles (mini-boss des salles, chapitres 3 à 7).', counter: 'sentinelleKills', target: 6, title: 'BRISE-SENTINELLE' },
+  // Chapitre 7 — La Porte de Cuivre (v1.24) : niveaux, NG+ et les deux nouveaux archétypes de boss.
+  { id: 'porte1', name: 'PASSANT DE CUIVRE', desc: 'Terminer un niveau de la Porte de Cuivre.', counter: 'copperClears', target: 1, title: 'PASSANT DE CUIVRE' },
+  { id: 'porte10', name: 'MAÎTRE DES PORTES', desc: 'Terminer les 10 niveaux de la Porte de Cuivre.', counter: 'copperClears', target: 10, title: 'MAÎTRE DES PORTES' },
+  { id: 'porteNg1', name: 'CUIVRE DOUBLE', desc: 'Terminer un niveau de la Porte de Cuivre en Nouveau Jeu +.', counter: 'copperNgClears', target: 1, title: 'CUIVRE DOUBLE' },
+  { id: 'metamorphe1', name: 'BRISE-MÉTAMORPHE', desc: 'Vaincre un boss métamorphe (chapitre 7, Rush, défi du jour ou arène).', counter: 'metamorpheKills', target: 1, title: 'BRISE-MÉTAMORPHE' },
+  { id: 'invocateur1', name: 'SILENCE D’INVOCATEUR', desc: 'Vaincre un boss invocateur (chapitre 7, Rush, défi du jour ou arène).', counter: 'invocateurKills', target: 1, title: 'SILENCE D’INVOCATEUR' },
 ];
 
 export interface HuntSave {
@@ -158,6 +172,10 @@ export function emptyCounters(): HuntCounters {
     aimantKills: 0,
     carillonKills: 0,
     sentinelleKills: 0,
+    copperClears: 0,
+    copperNgClears: 0,
+    metamorpheKills: 0,
+    invocateurKills: 0,
   };
 }
 

@@ -2951,6 +2951,16 @@ kbd {
   color: #ffe08a;
 }
 
+/* Chapitre 7 — La Porte de Cuivre (v1.24) : même encart, liseré de cuivre. */
+.sim-abyss--copper {
+  margin-top: clamp(16px, 2vw, 24px);
+  border-color: rgba(217, 138, 74, 0.5);
+  background: linear-gradient(180deg, rgba(217, 138, 74, 0.1), rgba(18, 15, 13, 0.4) 42%);
+}
+.sim-abyss--copper .sim-abyss__code {
+  color: #e8a468;
+}
+
 .sim-abyss__head p {
   max-width: 78ch;
   margin-bottom: 12px;

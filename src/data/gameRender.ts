@@ -141,7 +141,7 @@ const pad2 = (value: number): string => String(value).padStart(2, '0');
 
 export interface RenderChapter {
   key: string;
-  /** Numéro du chapitre (01 à 06). */
+  /** Numéro du chapitre (01 à 07). */
   num: string;
   /** Titre de l'ambiance (CHAPTER_AMBIENCE). */
   title: string;
@@ -163,7 +163,7 @@ export interface RenderChapter {
   swatch: { fog: string; zenith: string; horizon: string; sun: string };
 }
 
-/** Les six ambiances par chapitre (CHAPTER_AMBIENCE) avec le nom de leur chapitre et leur palette. */
+/** Les sept ambiances par chapitre (CHAPTER_AMBIENCE, dont SEUIL DE CUIVRE au chapitre 7) avec le nom de leur chapitre et leur palette. */
 export const RENDER_CHAPTERS: RenderChapter[] = CHAPTER_AMBIENCE.map((amb, index) => {
   const chap = index + 1;
   return {

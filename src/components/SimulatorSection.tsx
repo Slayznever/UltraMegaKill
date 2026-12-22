@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { LEVEL_COUNT } from '../../game-src/src/game/levels';
 import {
   abyssLevels,
+  copperLevels,
   machineLevels,
   pantheonLevels,
   simAdds,
@@ -196,15 +197,40 @@ export function SimulatorSection() {
         <div className="sim-abyss__head">
           <h3 className="subhead">
             <span>LA MACHINE-MONDE : DIX NIVEAUX, DIX BOSS</span>
-            <span className="subhead__note">CHAPITRE 6 · FINAL</span>
+            <span className="subhead__note">CHAPITRE 6 · CRÉATION ORIGINALE</span>
           </h3>
           <p>
-            Débloqué après les dix niveaux du Panthéon, le chapitre 6 final raconte l&apos;horloge qui fait tourner
+            Débloqué après les dix niveaux du Panthéon, le chapitre 6 raconte l&apos;horloge qui fait tourner
             l&apos;enfer : ses rouages, ses chaudières et son Cœur. Ses dix niveaux ont chacun leur boss.
           </p>
         </div>
         <ol className="sim-abyss__list">
           {machineLevels.map((level) => (
+            <li key={level.code}>
+              <span className="sim-abyss__code">{level.code}</span>
+              <span className="sim-abyss__name">{level.name}</span>
+              <span className="sim-abyss__boss">{level.boss}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="sim-abyss sim-abyss--copper">
+        <div className="sim-abyss__head">
+          <h3 className="subhead">
+            <span>LA PORTE DE CUIVRE : DIX NIVEAUX, DIX BOSS</span>
+            <span className="subhead__note">CHAPITRE 7 · FINAL (v1.24)</span>
+          </h3>
+          <p>
+            Débloqué après les dix niveaux de la Machine-Monde, le septième et dernier chapitre mène au-delà des
+            rouages : un lieu de cuivre et de passages, fait de portiques, de herses et de serrures. Dix niveaux, dix
+            boss de 400 à 700 PV — dont le MÉTAMORPHE, qui change de phase à chaque palier de PV, et l&apos;INVOCATEUR,
+            qui ouvre des portes à renforts —, cinq crânes d&apos;or dont la herse de cuivre, le danger de courant et
+            l&apos;ambiance Seuil de cuivre.
+          </p>
+        </div>
+        <ol className="sim-abyss__list">
+          {copperLevels.map((level) => (
             <li key={level.code}>
               <span className="sim-abyss__code">{level.code}</span>
               <span className="sim-abyss__name">{level.name}</span>

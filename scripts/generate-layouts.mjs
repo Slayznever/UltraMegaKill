@@ -21,12 +21,13 @@ const LEVEL_TS = join(ROOT, 'game-src', 'src', 'game', 'level', 'level.ts');
 const OUT = join(ROOT, 'src', 'data', 'gameLayouts.ts');
 
 const THREE_NAMES = [
-  'AdditiveBlending', 'BoxGeometry', 'CanvasTexture', 'CircleGeometry', 'CylinderGeometry',
-  'DoubleSide', 'Group', 'IcosahedronGeometry', 'LinearFilter', 'Material', 'Mesh',
-  'MeshBasicMaterial', 'MeshLambertMaterial', 'MeshStandardMaterial', 'NormalBlending',
-  'Object3D', 'OctahedronGeometry', 'PlaneGeometry', 'PointLight', 'QuadraticBezierCurve3',
-  'RingGeometry', 'SRGBColorSpace', 'Scene', 'Sprite', 'SpriteMaterial', 'TorusGeometry',
-  'TubeGeometry', 'Vector3',
+  'AdditiveBlending', 'BoxGeometry', 'BufferAttribute', 'BufferGeometry', 'CanvasTexture', 'CircleGeometry',
+  'ConeGeometry', 'CylinderGeometry', 'DoubleSide', 'DynamicDrawUsage', 'Euler', 'Float32BufferAttribute', 'Group',
+  'IcosahedronGeometry', 'InstancedBufferAttribute', 'InstancedMesh', 'InterleavedBuffer', 'InterleavedBufferAttribute',
+  'LinearFilter', 'Material', 'Matrix4', 'Mesh', 'MeshBasicMaterial', 'MeshLambertMaterial', 'MeshStandardMaterial',
+  'NormalBlending', 'Object3D', 'OctahedronGeometry', 'PlaneGeometry', 'PointLight', 'QuadraticBezierCurve3',
+  'Quaternion', 'RingGeometry', 'SRGBColorSpace', 'Scene', 'Sprite', 'SpriteMaterial', 'TorusGeometry',
+  'TriangleFanDrawMode', 'TriangleStripDrawMode', 'TrianglesDrawMode', 'TubeGeometry', 'Vector3',
 ];
 
 const stub = THREE_NAMES.map(
@@ -65,7 +66,9 @@ await build({
       name: 'three-stub',
       setup(b) {
         b.onResolve({ filter: /^three$/ }, () => ({ path: 'three-stub', namespace: 'stub' }));
-        b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: stub, loader: 'js' }));
+        b.onResolve({ filter: /^three\/examples\/jsm\/utils\/BufferGeometryUtils\.js$/ }, () => ({ path: 'three-utils-stub', namespace: 'stub' }));
+        b.onLoad({ filter: /^three-stub$/, namespace: 'stub' }, () => ({ contents: stub, loader: 'js' }));
+        b.onLoad({ filter: /^three-utils-stub$/, namespace: 'stub' }, () => ({ contents: 'export function mergeGeometries(list) { return list && list[0]; }', loader: 'js' }));
       },
     },
   ],

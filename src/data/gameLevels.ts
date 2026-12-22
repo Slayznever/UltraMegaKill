@@ -1,4 +1,4 @@
-// Table des 60 niveaux du module de jeu : chapitres, noms, boss, temps cible de l'épreuve
+// Table des 70 niveaux du module de jeu : chapitres, noms, boss, temps cible de l'épreuve
 // Contre la montre et crâne d'or. Tout est lu dans game-src (levels.ts, bossRoster.ts,
 // challenges.ts) ; aucun nom ni seuil n'est recopié à la main ici.
 
@@ -22,6 +22,8 @@ export const BOSS_ARCHETYPE_LABELS: Record<BossKind, string> = {
   inquisiteur: 'INQUISITEUR',
   horloge: 'HORLOGER',
   machine: 'CŒUR DE LA MACHINE',
+  metamorphe: 'MÉTAMORPHE',
+  invocateur: 'INVOCATEUR',
 };
 
 export interface GameLevelSecret {
@@ -81,11 +83,13 @@ const SECRET_LABELS: Record<string, string> = {
   cage: 'Cage scellée (3 sceaux dorés)',
   caisse: 'Caisse dorée (3 tirs de revolver)',
   engrenage: 'Engrenage doré (3 sceaux dorés)',
+  porte: 'Herse de cuivre (3 sceaux dorés)',
 };
 
 // Le registre du Prélude et la nef du Panthéon sont les deux secrets historiques ;
 // les 45 zones procédurales des chapitres 1 à 5 cachent un crâne d'or dans une des quatre variantes ;
-// la Machine-Monde en cache cinq, dont un nouvel engrenage doré.
+// la Machine-Monde en cache cinq, dont un nouvel engrenage doré. La Porte de Cuivre en cache cinq
+// aussi, dont un nouveau type de secret : la herse de cuivre.
 function secretFor(index: number): GameLevelSecret {
   if (!levelHasSecret(index)) return { has: false, label: '—' };
   if (index === 0) return { has: true, label: 'Registre secret (couloir du Prélude)' };
@@ -163,7 +167,7 @@ for (const row of gameLevels as BuilderRow[]) {
   if (!sheet.chapters.includes(row.chapterName)) sheet.chapters.push(row.chapterName);
 }
 
-/** Les 60 fiches de boss du module (une par nom propre), dans l'ordre de la descente. */
+/** Les 70 fiches de boss du module (une par nom propre), dans l'ordre de la descente. */
 export const gameBosses: GameBossSheet[] = Array.from(bossMap.values());
 
 export const gameLevelStats = {

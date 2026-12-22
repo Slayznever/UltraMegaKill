@@ -1,4 +1,4 @@
-// Dangers de salle (v1.22) et performances de la QUALITÉ HAUT (v1.23) : valeurs lues dans
+// Dangers de salle (v1.22, septième type courant en v1.24) et performances de la QUALITÉ HAUT (v1.23) : valeurs lues dans
 // game-src/src/game/level/level.ts (HAZARD_BY_CHAPTER, HAZARD_RADIUS, HAZARD_PERIOD, HAZARD_WARN,
 // HAZARD_ACTIVE, chapterHazard, hazardZones), game-src/src/game/game.ts (updateHazards) et
 // game-src/src/game/levels.ts (CHAPTERS). Les mesures de temps de trame sont celles du rapport v1.23
@@ -17,7 +17,7 @@ export const HAZARD_TIMING = {
 };
 
 export interface HazardRow {
-  id: 'brulures' | 'broyeurs' | 'forges' | 'failles' | 'lames' | 'vapeur';
+  id: 'brulures' | 'broyeurs' | 'forges' | 'failles' | 'lames' | 'vapeur' | 'courant';
   name: string;
   chapterNum: string;
   chapterName: string;
@@ -33,9 +33,10 @@ const HAZARD_DEFS: { id: HazardRow['id']; name: string; radius: number; look: st
   { id: 'failles', name: 'FAILLES', radius: 2.2, look: 'Faille du vide turquoise au sol.' },
   { id: 'lames', name: 'LAMES', radius: 1.7, look: 'Lames dorées qui balaient la zone.' },
   { id: 'vapeur', name: 'VAPEUR', radius: 2.0, look: 'Jet de vapeur brûlante.' },
+  { id: 'courant', name: 'COURANT', radius: 2.1, look: 'Électrodes et arcs électriques de cuivre (v1.24) : le courant saute entre deux bornes de cuivre.' },
 ];
 
-/** Un type de danger par chapitre, dans l'ordre de CHAPTERS (HAZARD_BY_CHAPTER). */
+/** Un type de danger par chapitre (7 en v1.24), dans l'ordre de CHAPTERS (HAZARD_BY_CHAPTER). */
 export const HAZARD_ROWS: HazardRow[] = CHAPTERS.map((chapter, index) => {
   const def = HAZARD_DEFS[index]!;
   const num = String(index + 1).padStart(2, '0');
@@ -48,7 +49,7 @@ export const HAZARD_ROWS: HazardRow[] = CHAPTERS.map((chapter, index) => {
 });
 
 export const HAZARD_NOTE =
-  'Chaque danger suit un cycle : visible au repos, télégraphié 0,9 s pendant l’avertissement, actif 1,3 s (la zone blesse), puis repos 2,4 s (période 4,6 s). Une zone active inflige 7 dégâts au joueur toutes les 0,4 s (et au coéquipier en coop, côté hôte). En QUALITÉ BAS, les dangers sont éteints : les maillages lourds sont masqués, ils ne s’arment jamais et aucune zone n’est blessante ; une lampe à arc légère signale l’emplacement.';
+  'Un danger par chapitre, du Prélude à La Porte de Cuivre : brûlures, broyeurs, forges, failles, lames, vapeur et, au chapitre 7 (v1.24), le courant électrique de cuivre. Chaque danger suit un cycle : visible au repos, télégraphié 0,9 s pendant l’avertissement, actif 1,3 s (la zone blesse), puis repos 2,4 s (période 4,6 s). Une zone active inflige 7 dégâts au joueur toutes les 0,4 s (et au coéquipier en coop, côté hôte). En QUALITÉ BAS, les dangers sont éteints : les maillages lourds sont masqués, ils ne s’arment jamais et aucune zone n’est blessante ; une lampe à arc légère signale l’emplacement.';
 
 /** Mesures v1.23 de la QUALITÉ HAUT, rendu logiciel headless 1440×900 (pas un GPU réel). */
 export const RENDER_PERF = {
@@ -71,6 +72,8 @@ export const RENDER_PERF = {
   lowRange: '7,2 à 11,6 ms en BAS',
   caveat:
     'Mesure headless sur rendu logiciel en 1440×900 (médiane de 16 images après 4 images de chauffe) : ce n’est pas une mesure sur un GPU réel, les temps peuvent différer sur une carte graphique.',
+  note:
+    'Le chapitre 7 (v1.24) est conçu dans le même budget : son décor lourd (herses-rouages, portiques de cuivre, chaudières, tuyauteries fusionnées, halos et buses plafonnés) passe par les mêmes lots instanciés, les mêmes lampes plafonnées et le même culling, et il est masqué en QUALITÉ BAS. La qualité BAS reste inchangée.',
   changes:
     'Géométries statiques fusionnées par salle, rouages et cheminées de vapeur en InstancedMesh, seul le niveau actif est rendu, lampes locales limitées aux 3 plus proches du joueur en HAUT, halos, particules et buses plafonnés, culling par distance et par frustum ; aucun décor n’est retiré.',
 };

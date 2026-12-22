@@ -33,6 +33,7 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'sosie',
   'aimant',
   'carillon',
+  'fondeur',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -60,6 +61,7 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   sosie: 0x241a3c,
   aimant: 0x3a3010,
   carillon: 0x0a3a36,
+  fondeur: 0x3a2410,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,
 };
@@ -78,6 +80,8 @@ const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {
   inquisiteur: 0x3a2408,
   horloge: 0x0e3a34,
   machine: 0x3a1c0c,
+  metamorphe: 0x3a2018,
+  invocateur: 0x3a2410,
 };
 
 const dataUrls = new Map<EnemySpriteType, string>();
@@ -501,5 +505,7 @@ const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = [
   'inquisiteur',
   'horloge',
   'machine',
+  'metamorphe',
+  'invocateur',
 ];
 export const BOSS_SPRITE_TYPES: BossKind[] = ['boss', ...BOSS_SPRITE_KEYS];

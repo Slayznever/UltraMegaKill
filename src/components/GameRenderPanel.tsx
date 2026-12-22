@@ -29,7 +29,7 @@ export function GameRenderPanel() {
           Le module v{RENDER_VERSION} ajoute le réglage <b>{QUALITY_SETTING_LABEL}</b> (
           {RENDER_QUALITIES.map((q) => q.label).join(' / ')}) dans les options, mémorisé dans{' '}
           <code>{QUALITY_STORAGE_KEY}</code>, et une ambiance complète par chapitre. Les trois qualités, la chaîne de
-          post-traitement, l’étalonnage et les six ambiances ci-dessous sont lus dans{' '}
+          post-traitement, l’étalonnage et les sept ambiances ci-dessous sont lus dans{' '}
           <code>game-src/src/game/engine/renderData.ts</code> et <code>game-src/src/game/settings.ts</code>.
         </p>
       </div>
@@ -101,7 +101,7 @@ export function GameRenderPanel() {
       </p>
 
       <div className="grn-block" id="sim-rendu-dangers">
-        <p className="kicker">DANGERS DE SALLE — UN TYPE PAR CHAPITRE (v1.22)</p>
+        <p className="kicker">DANGERS DE SALLE — UN TYPE PAR CHAPITRE (v1.22, COURANT AU CHAPITRE 7 EN v1.24)</p>
         <h4 className="subhead">TÉLÉGRAPHIÉS, ACTIFS PUIS AU REPOS — ÉTEINTS EN QUALITÉ BAS</h4>
         <p className="grn-note">{HAZARD_NOTE}</p>
         <div className="gsn-table-wrap">
@@ -182,13 +182,14 @@ export function GameRenderPanel() {
 
       <div className="grn-block" id="sim-rendu-dispositions">
         <p className="kicker">DISPOSITIONS DE SALLE — {GAME_LAYOUTS.length} DISPOSITIONS</p>
-        <h4 className="subhead">UNE SALLE PROPRE À CHAQUE CHAPITRE 1 À 5, MACHINERIE CENTRALE EN 6-06</h4>
+        <h4 className="subhead">UNE SALLE PAR CHAPITRE : 1-03 À 5-10, MACHINERIE EN 6-06, PASSAGES ET HERSES DE CUIVRE AU 7</h4>
         <p className="grn-note">
           Chaque zone procédurale prend la disposition rendue par <code>roomLayoutFor</code> (lus dans{' '}
           <code>game-src/src/game/level/level.ts</code>, hors salle historique du slot 0) : salle ouverte, piliers, couloir
           central et galeries surélevées pour la base, puis une disposition dédiée par chapitre en v1.21 (CHICANE DES
-          CÂBLES, SALLE DES COFFRES, LIGNE DES FORGES, ÎLOTS SÉPARÉS, COLONNADE CENTRALE) et la MACHINERIE CENTRALE du
-          chapitre 6. Chacune change la couverture, les lignes de tir, les apparitions et les secrets.
+          CÂBLES, SALLE DES COFFRES, LIGNE DES FORGES, ÎLOTS SÉPARÉS, COLONNADE CENTRALE), la MACHINERIE CENTRALE du
+          chapitre 6 et, depuis la v1.24, les PASSAGES DE CUIVRE et les HERSES DE CUIVRE du chapitre 7. Chacune change la
+          couverture, les lignes de tir, les apparitions et les secrets.
         </p>
         <div className="gsn-table-wrap">
           <table className="gsn-table grn-table" id="render-layouts-table">
