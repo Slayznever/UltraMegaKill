@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the v1.11 hunt book, the FAILLE difficulty tiers and the mutator records.
+# Published for the v1.12 custom arena, the raised FAILLE II/III thresholds and the best score per arena code.
 name: Deploy GitHub Pages
 
 on:
