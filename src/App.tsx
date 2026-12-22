@@ -20,6 +20,7 @@ import { GameHuntBook } from './components/GameHuntBook';
 import { GameArenaReference } from './components/GameArenaReference';
 import { GameStyleSection } from './components/GameStyleSection';
 import { GameSanctuary } from './components/GameSanctuary';
+import { GameMirrorSection } from './components/GameMirrorSection';
 import { Footer } from './components/Footer';
 import { PlayTeaser } from './components/PlayTeaser';
 import { ToTop } from './components/ToTop';
@@ -159,6 +160,7 @@ export default function App() {
               <GameArenaReference />
               <GameStyleSection />
               <GameSanctuary />
+              <GameMirrorSection />
             </main>
           </div>
           <Footer />

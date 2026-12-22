@@ -6,6 +6,7 @@ import { arsenalFamilies } from './gameArsenal';
 import { gameBossDetails } from './gameBosses';
 import { SANCTUARY_UPGRADES, SHARD_MODES } from './gameSanctuary';
 import { STYLE_ACTIONS, STYLE_TIERS } from './gameStyle';
+import { MIRROR_ACTIONS, MIRROR_CATEGORIES, MIRROR_RECORD_FIELDS, MIRROR_STORAGE } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 
 /** Les 50 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
@@ -20,7 +21,16 @@ const gameBossExtra = gameBossDetails
 const styleExtra = [
   ...STYLE_TIERS.map((tier) => `${tier.name} ${tier.min} seuil rang`),
   ...STYLE_ACTIONS.map((action) => `${action.label} ${action.detail} ${action.points} points`),
-  'jauge de style style gauge points rangs combos combo décroissance retombée frénésie de sang sang au sol popups style add module partagé styleData weapons.ts armes parry knuckleblaster ricochet',
+  'jauge de style style gauge points rangs combos combo décroissance retombée frénésie de sang sang au sol popups style add module partagé styleData weapons.ts armes parry knuckleblaster ricochet popups de style popups d armes popup d arme popups d armes qui comptent 8 popups comptent désormais dans la jauge stylepopup awardstyle onstylegain',
+].join(' ');
+
+/** MIROIR : fantôme du meilleur temps, catégories, touche H, stockage plein et démo répondent à ces requêtes. */
+const mirrorExtra = [
+  ...MIRROR_CATEGORIES.map((category) => `${category.label} ${category.rule} ${category.store}`),
+  ...MIRROR_ACTIONS.map((action) => `${action.label} ${action.id} ${action.detail}`),
+  ...MIRROR_RECORD_FIELDS.map((field) => `${field.name} ${field.code} ${field.detail}`),
+  ...MIRROR_STORAGE.map((entry) => `${entry.role} ${entry.key} ${entry.detail}`),
+  'miroir mode miroir fantome fantomes ghost ghosts meilleur temps record fantome du meilleur temps avance retard en avance en retard egal hors trajectoire touche h touche H masquer afficher masquer le fantome afficher le fantome stockage plein stockage local sauvegarde non sauvegarde localstorage bloodisfuel.ghost.v1 bloodisfuel.mirror.v1 normal ng+ nouveau jeu plus mutateurs categories 20 echantillons par seconde 20 ech/s 300 secondes 50 ms bfg2 qkzhmg base64 enregistre enregistrement relecture rejoue replay demo fantome translucide anneau au sol couleur arme dash glissade ground slam tir en l air mort reinitialiser progression',
 ].join(' ');
 
 /** Sanctuaire : améliorations, coûts, éclats et calculatrice répondent à ces requêtes. */
@@ -215,6 +225,13 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     sub: "Les 10 améliorations permanentes du sanctuaire avec leurs coûts et effets lus dans game-src, le barème des éclats par mode et par rang, et la calculatrice du coût total jusqu'au niveau 5.",
     extra: sanctuaryExtra,
   },
+  {
+    id: 'miroir',
+    num: '18',
+    label: 'MIROIR',
+    sub: "Le mode MIROIR du simulateur, lu dans game-src : le fantôme du meilleur temps (ce qui est enregistré, 20 échantillons par seconde, 300 s maximum), les catégories normal / NG+ / mutateurs, la touche H, ce qui se passe quand le stockage est plein et une démo animée qui compare ta course à celle du fantôme.",
+    extra: mirrorExtra,
+  },
 ];
 
 /** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */
@@ -240,7 +257,7 @@ function makeItem(item: Omit<SearchItem, 'hay' | 'titleNorm' | 'titleCore'>, ext
   };
 }
 
-/** Everything the search can find: 18 sections, character sheets, boss sheets, dossiers and glossary terms. */
+/** Everything the search can find: 19 sections, character sheets, boss sheets, dossiers and glossary terms. */
 export const searchIndex: SearchItem[] = [
   ...SECTIONS.map((section) =>
     makeItem(

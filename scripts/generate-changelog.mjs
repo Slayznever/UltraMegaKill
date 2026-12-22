@@ -27,6 +27,28 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 22',
+    title: 'Section MIROIR, démo de fantôme, 36 gains lus dans styleData.ts et journal v1.14',
+    summary:
+      "Le guide fusionne la v1.14.0 et gagne une section MIROIR (18 // MIROIR, après SANCTUAIRE) : ce qui est enregistré dans le fantôme du meilleur temps (temps, position, visée, actions, famille d'arme), la fréquence de 20 échantillons par seconde sur 300 s maximum, les catégories normal / NG+ / mutateurs, la touche H et les boutons du HUD et de la pause, ce qui se passe quand le stockage est plein (fantôme gardé en mémoire pour la session, message « FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN) », codes illisibles ignorés), et une démo animée qui fait courir un joueur en retard, à égalité ou en avance sur un fantôme construit, encodé et relu par les vraies fonctions de mirror.ts (GhostRecorder, encodeGhost, decodeGhost, ghostFrameAt, MirrorTracker, mirrorDeltaInfo). La jauge de style lit désormais ses 36 gains et ses règles directement dans le module pur partagé game-src/src/game/style/styleData.ts, sans recopie, et signale que les 8 popups d'armes de weapons.ts comptent maintenant dans la jauge. La recherche couvre la 19e section MIROIR et les popups de style, l'impression de la nouvelle section est prise en charge, et le journal ajoute la vague 22, la v1.14 et le commit de publication manquant de la vague 21.",
+    subjects: [
+      'Add the MIROIR section, animated ghost demo and v1.14 journal',
+      'Publish the wave 22 content and the v1.14 journal to GitHub Pages',
+      'Fix wave 22 audit findings and complete the journal',
+      'Publish the wave 22 audit fixes and complete journal to GitHub Pages',
+    ],
+  },
+  {
+    tag: 'JEU V1.14',
+    title: 'Mode MIROIR, popups de style comptés et module styleData.ts partagé',
+    summary:
+      "Le module de jeu passe en v1.14 : le mode MIROIR équipe chaque niveau hors épreuve d'un fantôme du meilleur temps. Le parcours est échantillonné 20 fois par seconde (position, visée, actions dash / glissade / ground slam / tir / en l'air / mort et famille d'arme) pendant 300 s maximum, encodé en base64 au format BFG2 dans la sauvegarde locale bloodisfuel.ghost.v1 avec trois cartes séparées (normal, NG+, mutateurs), puis rejoué en silhouette translucide au lancement suivant. Le fantôme n'est remplacé que si le meilleur temps de la catégorie est battu ; l'écart est affiché en secondes (AVANCE, RETARD, ÉGAL, HORS TRAJECTOIRE, plafonné à 999 s). La touche H, le bouton du HUD ou celui de la pause le masquent ou l'affichent, et la préférence est gardée dans bloodisfuel.mirror.v1. Si le stockage est plein, le fantôme reste en mémoire pour la session et l'écran de fin affiche « FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN) ». Les huit popups de style de weapons.ts (ricochet, pump charge jump, chaîne électrique, aimant, explosion multiple, parry, knuckleblaster, boule de feu) passent par awardStyle() et ajoutent désormais leurs points à la jauge de style. Les rangs, seuils, constantes, règles et 36 gains vivent dans le module pur partagé game-src/src/game/style/styleData.ts, importé par StyleSystem, game.ts, weapons.ts et le guide.",
+    subjects: [
+      'Add the v1.14 MIROIR ghost, counted style popups and shared style data',
+      'Publish the v1.14 MIROIR wave and remove the temporary sync workflow',
+    ],
+  },
+  {
     tag: 'VAGUE 21',
     title: 'Jauge de style animée, 50 fiches de boss détaillées, sanctuaire et impression 390 px',
     summary:
@@ -296,7 +318,8 @@ const WAVES = [
  */
 const claimedSubjects = new Set(WAVES.flatMap((wave) => wave.subjects));
 const isNoise = (subject) =>
-  !claimedSubjects.has(subject) && (/^Sync:/i.test(subject) || /sync workflow/i.test(subject));
+  !claimedSubjects.has(subject) &&
+  (/^Sync:/i.test(subject) || /sync workflow/i.test(subject) || /^Temporarily sync/i.test(subject));
 const log = rawLog.filter((commit) => !isNoise(commit.subject));
 
 const bySubject = new Map(log.map((commit) => [commit.subject, commit]));

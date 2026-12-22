@@ -1294,3 +1294,85 @@
   .gsn-ranks li { padding: 1.2mm !important; border: 0.5pt solid #999 !important; background: none !important; }
   .gsn-ranks b, .gsn-ranks span { color: #111 !important; font-size: 8pt !important; }
 }
+
+/* ---------- 17. Mode MIROIR (vague 22) ---------- */
+@media print {
+  .gmi-section { margin-top: 6mm !important; padding-top: 4mm !important; border-top: 1pt solid #777 !important; }
+  .gmi__stats {
+    display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 1.5mm !important; margin: 2mm 0 !important;
+  }
+  .gmi__stats > div {
+    padding: 2mm !important; border: 0.6pt solid #999 !important; background: none !important; break-inside: avoid;
+  }
+  .gmi__stats dt { font-size: 6.5pt !important; color: #333 !important; }
+  .gmi__stats dd { font-size: 11pt !important; color: #111 !important; text-shadow: none !important; }
+  .gmi__stats dd small { font-size: 6pt !important; color: #444 !important; }
+  .gmi__grid, .gmi__split, .gmi-storage__grid { display: block !important; margin-top: 2mm !important; }
+  .gmi-categories-panel { margin-top: 2mm !important; }
+  .gmi-panel, .gmi-demo {
+    margin-top: 2mm !important; padding: 2.5mm !important; border: 0.6pt solid #999 !important;
+    background: none !important; break-inside: avoid;
+  }
+  .gmi-panel .kicker, .gmi-demo__head .kicker { color: #444 !important; }
+  .gmi-panel .subhead, .gmi-demo__head .subhead {
+    font-size: 7.5pt !important; color: #111 !important; line-height: 1.35 !important;
+  }
+  .gmi-subhead { margin-top: 2mm !important; font-size: 6.5pt !important; color: #111 !important; }
+  .gmi-lead, .gmi-note, .gmi-record dd, .gmi-cats p, .gmi-steps p, .gmi-facts p, .gmi-keys dd, .gmi-source {
+    font-size: 7pt !important; line-height: 1.4 !important; color: #222 !important;
+  }
+  .gmi-record, .gmi-actions, .gmi-cats, .gmi-steps, .gmi-facts, .gmi-keys { margin-top: 1.5mm !important; }
+  .gmi-record > div, .gmi-actions li, .gmi-cats li, .gmi-steps li, .gmi-facts li, .gmi-keys > div {
+    padding: 1.2mm 1.5mm !important; border: 0.5pt solid #999 !important; background: none !important;
+    break-inside: avoid;
+  }
+  .gmi-steps li { padding-left: 7mm !important; }
+  .gmi-record dt b, .gmi-actions b, .gmi-cats b, .gmi-steps b, .gmi-facts b, .gmi-keys dt b {
+    font-size: 7pt !important; color: #111 !important;
+  }
+  .gmi-record dt code, .gmi-cats code, .gmi-keys dt code, .gmi-actions span {
+    font-size: 6.2pt !important; color: #333 !important;
+  }
+  .gmi-actions,
+  .gmi-cats {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 1mm !important;
+  }
+  .gmi-steps, .gmi-facts, .gmi-keys { display: block !important; }
+  .gmi-cats li, .gmi-steps li, .gmi-facts li, .gmi-keys > div { margin-bottom: 1mm !important; }
+  .gmi-key { border: 0.6pt solid #555 !important; background: none !important; color: #111 !important; }
+  .gmi-demo__controls, .gmi-demo__chips { display: none !important; }
+  .gmi-demo__hud {
+    margin-top: 2mm !important; padding: 1.5mm 2mm !important; border: 0.6pt solid #999 !important;
+    border-left: 1.5pt solid #111 !important; background: none !important;
+  }
+  .gmi-demo__hud-main { font-size: 7.5pt !important; color: #111 !important; }
+  .gmi-demo__hud-sub { font-size: 6.5pt !important; color: #333 !important; }
+  .gmi-demo__stage {
+    width: 100% !important; max-width: 170mm !important; height: auto !important; max-height: 70mm !important;
+    margin: 1.5mm auto 0 !important; border: 0.6pt solid #999 !important; background: #fff !important;
+  }
+  .gmi-demo__lane { fill: #fff !important; stroke: #666 !important; }
+  .gmi-demo__grid { stroke: #ccc !important; }
+  .gmi-demo__line { stroke: #666 !important; }
+  .gmi-demo__path { stroke: #111 !important; opacity: 1 !important; }
+  .gmi-demo__stage [data-marker="ghost"] { opacity: 1 !important; }
+  .gmi-demo__stage [data-marker="ghost"] path,
+  .gmi-demo__stage [data-marker="ghost"] rect,
+  .gmi-demo__stage [data-marker="ghost"] circle { fill: #a9a9a9 !important; stroke: #111 !important; }
+  .gmi-demo__stage [data-marker="ghost"] path { fill-opacity: 0.85 !important; }
+  .gmi-demo__stage [data-marker="player"] path,
+  .gmi-demo__stage [data-marker="player"] rect,
+  .gmi-demo__stage [data-marker="player"] circle { fill: #555 !important; stroke: #111 !important; }
+  .gmi-demo__stage [data-marker="player"] path { fill-opacity: 0.9 !important; }
+  .gmi-demo__stage [data-marker="ghost"] ellipse,
+  .gmi-demo__stage [data-marker="player"] ellipse { fill: none !important; stroke: #111 !important; }
+  .gmi-demo__stage [data-marker] text { fill: #111 !important; }
+  .gmi-demo__legend { margin-top: 1.5mm !important; font-size: 6.5pt !important; color: #222 !important; }
+  .gmi-demo__dot.is-ghost { background: #777 !important; }
+  .gmi-demo__dot.is-player { background: #fff !important; border: 0.6pt solid #111 !important; }
+}
+
+@media print and (max-width: 560px) {
+  .gmi__stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

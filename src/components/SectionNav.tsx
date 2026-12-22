@@ -19,6 +19,7 @@ const sections = [
   { id: 'arenes-personnalisees', label: 'ARÈNES', num: '15' },
   { id: 'jauge-style', label: 'STYLE JEU', num: '16' },
   { id: 'sanctuaire', label: 'SANCTUAIRE', num: '17' },
+  { id: 'miroir', label: 'MIROIR', num: '18' },
 ];
 
 export function SectionNav() {

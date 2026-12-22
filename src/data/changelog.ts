@@ -18,11 +18,22 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.14",
+    title: "Mode MIROIR, popups de style comptés et module styleData.ts partagé",
+    summary: "Le module de jeu passe en v1.14 : le mode MIROIR équipe chaque niveau hors épreuve d'un fantôme du meilleur temps. Le parcours est échantillonné 20 fois par seconde (position, visée, actions dash / glissade / ground slam / tir / en l'air / mort et famille d'arme) pendant 300 s maximum, encodé en base64 au format BFG2 dans la sauvegarde locale bloodisfuel.ghost.v1 avec trois cartes séparées (normal, NG+, mutateurs), puis rejoué en silhouette translucide au lancement suivant. Le fantôme n'est remplacé que si le meilleur temps de la catégorie est battu ; l'écart est affiché en secondes (AVANCE, RETARD, ÉGAL, HORS TRAJECTOIRE, plafonné à 999 s). La touche H, le bouton du HUD ou celui de la pause le masquent ou l'affichent, et la préférence est gardée dans bloodisfuel.mirror.v1. Si le stockage est plein, le fantôme reste en mémoire pour la session et l'écran de fin affiche « FANTÔME MIROIR NON SAUVEGARDÉ (STOCKAGE PLEIN) ». Les huit popups de style de weapons.ts (ricochet, pump charge jump, chaîne électrique, aimant, explosion multiple, parry, knuckleblaster, boule de feu) passent par awardStyle() et ajoutent désormais leurs points à la jauge de style. Les rangs, seuils, constantes, règles et 36 gains vivent dans le module pur partagé game-src/src/game/style/styleData.ts, importé par StyleSystem, game.ts, weapons.ts et le guide.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "f46a8aa", date: "2026-12-22", subject: "Publish the v1.14 MIROIR wave and remove the temporary sync workflow" },
+      { hash: "452ce6d", date: "2026-12-22", subject: "Add the v1.14 MIROIR ghost, counted style popups and shared style data" },
+    ],
+  },
+  {
     tag: "VAGUE 21",
     title: "Jauge de style animée, 50 fiches de boss détaillées, sanctuaire et impression 390 px",
     summary: "Le guide fusionne la v1.13.0 et gagne deux sections : JAUGE DE STYLE (les 8 rangs et leurs seuils réels mesurés sur le StyleSystem de game-src, la montée, la décroissance après 2,4 s sans action, le plafond de 2 200 points, les 28 gains réels de style lus dans game.ts (bonus de kill agrégés dans styleGain puis passés à add()), les popups de weapons.ts signalés comme sans effet sur la jauge, et un aperçu animé qui exécute le vrai StyleSystem selon l'action choisie, avec frénésie ×2 sur les kills, pénalité de dégât ×0,72 et remise à zéro) et SANCTUAIRE (les 10 améliorations avec leurs coûts et effets lus dans sanctuary.ts, le barème des éclats par mode et par rang avec exemples calculés par shardBase() et shardGain(), et une calculatrice du coût total niveau 0 → 5 avec reste à payer selon le niveau actuel). Les 50 fiches de boss du module deviennent détaillées dans la table des 50 niveaux (nom, chapitre, niveau, PV, quatre motifs d'attaque et motif spécial de phase 2 lus par bossForLevel(), BOSS_DEFS et BOSS_SPECIALS), avec filtre par chapitre et liens depuis la table. L'impression à 390 px ne déborde plus (tableau de comparaison et titre du bestiaire), la recherche couvre les 18 sections, les noms des boss et les ligatures œ/æ, et le journal ajoute la v1.13 ainsi que le commit de publication manquant de la vague 20.",
     date: "2026-12-22",
     commits: [
+      { hash: "ca60199", date: "2026-12-22", subject: "Publish the wave 21 audit fixes and complete journal to GitHub Pages" },
       { hash: "b109454", date: "2026-12-22", subject: "Fix wave 21 audit findings and complete the journal" },
       { hash: "4d4da7d", date: "2026-12-22", subject: "Fix the GitHub Pages build by isolating pure boss data" },
       { hash: "53e087d", date: "2026-12-22", subject: "Publish the wave 21 content and the v1.13 journal to GitHub Pages" },
