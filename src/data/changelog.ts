@@ -23,6 +23,8 @@ export const changelog: ChangelogWave[] = [
     summary: "Le guide gagne une section Carnet de chasse : les 30 objectifs et les 30 titres lus dans game-src/src/game/hunt.ts, regroupés par thème, avec la façon de remplir chaque objectif, la progression lue dans la sauvegarde locale bloodisfuel.hunt.v1, le titre équipé et un bouton d'actualisation. Une page de référence des arènes personnalisées publiées par le jeu en v1.12 détaille le code court de 14 caractères (graine, nombre de boss, mutateurs, séquence), un décodeur local, les 50 boss sélectionnables, les 5 mutateurs, les règles et le barème de rang de l'arène. La recherche couvre le carnet, ses objectifs et ses titres ainsi que les arènes. Le calculateur de rang est découpé en modules plus petits (modèle pur, formulaire, résultat, référence) à comportement identique vérifié sur les mêmes cas, les formateurs nb, fr et fm sont centralisés, la carte du musée n'a plus de balise p dans son dl et l'impression des deux nouvelles sections est prise en charge.",
     date: "2026-12-22",
     commits: [
+      { hash: "88903af", date: "2026-12-22", subject: "Fix the empty hunt save message and clean wave 20 modules" },
+      { hash: "de0c135", date: "2026-12-22", subject: "Publish the wave 20 content and the v1.12 journal to GitHub Pages" },
       { hash: "10222c0", date: "2026-12-22", subject: "Add the hunt book, arena reference, calculator modules and audit fixes" },
     ],
   },

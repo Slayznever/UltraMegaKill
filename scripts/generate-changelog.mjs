@@ -34,6 +34,8 @@ const WAVES = [
     subjects: [
       'Add the hunt book, arena reference, calculator modules and audit fixes',
       'Publish the wave 20 content and the v1.12 journal to GitHub Pages',
+      'Fix the empty hunt save message and clean wave 20 modules',
+      'Publish the wave 20 audit fixes and complete journal to GitHub Pages',
     ],
   },
   {
