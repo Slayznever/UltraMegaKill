@@ -7,6 +7,7 @@ import {
   ENEMY_ROSTER_BY_TYPE,
   ENEMY_ROSTER_STATS,
   NEW_ENEMY_TYPES,
+  V118_ENEMY_TYPES,
   ROSTER_CHAPTER_NAMES,
   chaptersForEnemy,
   type EnemyRosterEntry,
@@ -18,6 +19,7 @@ export {
   ENEMY_ROSTER_BY_TYPE,
   ENEMY_ROSTER_STATS,
   NEW_ENEMY_TYPES,
+  V118_ENEMY_TYPES,
   ROSTER_CHAPTER_NAMES,
   chaptersForEnemy,
 };

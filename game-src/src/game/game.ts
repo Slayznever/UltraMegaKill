@@ -274,6 +274,20 @@ interface GameOptions {
 
 type GameState = 'ready' | 'playing' | 'paused' | 'end';
 
+/** Mode de manche COOP : campagne classique, Survie à vagues ou Boss Rush. */
+type CoopRunMode = 'campaign' | 'survival' | 'rush';
+
+/** Bilan d'une manche COOP terminée (overlay de fin, hôte et invité). */
+interface CoopFailInfo {
+  md: CoopRunMode;
+  score: number;
+  waves: number;
+  tier: number;
+  bosses: number;
+  kills: number;
+  time: number;
+}
+
 // Multiplicateur lisible pour l'indice du Nouveau Jeu + (1,6 → « 1,6 » ; 1,136 → « 1,14 »).
 const mulTxt = (v: number): string => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
 
@@ -335,6 +349,7 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
     { type: 'cerberus', x: 160, y: 0, z: -16, elite: true },
     { type: 'belier', x: 150, y: 0, z: -20 },
     { type: 'tisseur', x: 168, y: 0, z: -20 },
+    { type: 'bombardier', x: 168, y: 0, z: -12 },
   ],
   30: [
     { type: 'soldier', x: 2870, y: 0, z: -11 },
@@ -344,6 +359,7 @@ const HANDCRAFTED_SPAWNS: Record<number, WaveSpawn[]> = {
     { type: 'tisseur', x: 2871, y: 0, z: -19.5 },
     { type: 'belier', x: 2889, y: 0, z: -19.5 },
     { type: 'malicious', x: 2874, y: 3, z: -14.5 },
+    { type: 'lameur', x: 2892, y: 0, z: -14 },
   ],
 };
 
@@ -413,6 +429,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 4) pool.push('martyr', 'guepe');
   if (wave >= 5) pool.push('drone', 'soldier', 'sentry', 'schism');
   if (wave >= 6) pool.push('cerberus', 'malicious', 'streetcleaner', 'ballista', 'belier');
+  if (wave >= 5) pool.push('bombardier');
+  if (wave >= 7) pool.push('lameur');
   if (wave >= 8) pool.push('croise', 'cerberus', 'malicious', 'sentry', 'tisseur', 'ballista', 'martyr');
   if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone', 'belier', 'tisseur');
   return pool;
@@ -429,6 +447,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'ballista') return wave >= 9 ? 2 : wave >= 6 ? 1 : 0;
   if (type === 'belier') return wave >= 10 ? 2 : wave >= 6 ? 1 : 0;
   if (type === 'tisseur') return wave >= 10 ? 2 : wave >= 8 ? 1 : 0;
+  if (type === 'bombardier') return wave >= 9 ? 2 : wave >= 5 ? 1 : 0;
+  if (type === 'lameur') return wave >= 10 ? 2 : wave >= 7 ? 1 : 0;
   return 99;
 }
 
@@ -725,6 +745,8 @@ export class Game {
     hostHp: 100,
     hostMax: 100,
     reviveT: 0,
+    mode: 'campaign' as CoopRunMode,
+    fail: null as CoopFailInfo | null,
   };
   private coopPeer: CoopPeer | null = null;
   private coopGen = 0;
@@ -2517,7 +2539,8 @@ export class Game {
     this.resetRunCommon();
     this.coopSoloTainted = false;
     if (coopRun) {
-      // COOP : campagne classique uniquement — ni épreuve, ni chrono, ni NG+, ni mutateurs, ni miroir.
+      // COOP : ni épreuve, ni chrono, ni NG+, ni mutateurs, ni miroir.
+      this.coop.mode = 'campaign';
       this.trial = null;
       this.clearChronoMode();
       this.enemies.setNgPlus(false);
@@ -2528,7 +2551,7 @@ export class Game {
       this.forcedFamily = 0;
       this.weapons.lockFamily(null);
       this.clearMirror();
-      this.coopHostStart(level);
+      this.coopHostStart('campaign', level);
     } else {
       this.enemies.setCoopSoloMode();
       // Épreuve : défi à part, hors Nouveau Jeu + et hors mutateurs (arme imposée selon l'épreuve).
@@ -4435,6 +4458,7 @@ export class Game {
     if (this.state !== 'ready' && this.state !== 'end') return;
     if (this.coopLocked()) return;
     if (!this.baseCleared()) return;
+    if (this.coopAnyRun()) return;
     this.startArenaRun('BOSS RUSH — ARÈNE DU PRÉLUDE', 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.');
     this.rush.daily = false;
     this.enemies.setNgPlus(this.ngActive());
@@ -4591,6 +4615,8 @@ export class Game {
   // Les runs avec mutateurs alimentent leur propre record (mutScore, mutBosses, mutTier) : les records normaux restent justes.
   private saveRushScore(): void {
     if (this.rush.daily) return;
+    // COOP : rien ne s'enregistre (records, classements, médailles).
+    if (this.coopAnyRun()) return;
     const score = Math.round(this.points);
     if (score <= 0 && this.rush.bosses <= 0) return;
     const mutated = this.mutMult > 1;
@@ -4616,6 +4642,8 @@ export class Game {
   // décernées dès qu'un palier cap est atteint (une seule fois chacune).
   // `announce` affiche le toast et le son quand l'appelant ne le fait pas lui-même ; `tier` = palier de médaille.
   private grantRushMedals(announce: boolean, tier = this.rush.tier): string[] {
+    // COOP : aucune médaille ni sauvegarde de record.
+    if (this.coopAnyRun()) return [];
     const daily = this.rush.daily;
     const defs = daily ? DAILY_MEDALS : RUSH_MEDALS;
     // Runs avec mutateurs : leurs propres médailles (mutMedals), séparées des médailles normales.
@@ -4858,6 +4886,7 @@ export class Game {
   private beginSurvival(): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
     if (this.coopLocked()) return;
+    if (this.coopAnyRun()) return;
     this.startArenaRun('SURVIE — ARÈNE DU PRÉLUDE', 'SURVIE — SURVIS AUX VAGUES.');
     // La Survie réutilise la préparation de l'arène du Rush, mais sans boss ni état Rush.
     this.rush.active = false;
@@ -4921,6 +4950,8 @@ export class Game {
 
   // Enregistre le record de Survie en cours (classement normal ou classement mutateurs séparé).
   private saveSurvivalScore(): void {
+    // COOP : rien ne s'enregistre (records, classements, éclats).
+    if (this.coopAnyRun()) return;
     const score = Math.round(this.points);
     const cleared = this.surv.cleared;
     if (cleared <= 0) return;
@@ -6261,10 +6292,22 @@ export class Game {
       return;
     }
     if (this.surv.active) {
+      if (this.coopSoloTainted) {
+        this.surv.ending = true;
+        this.surv.between = -1;
+        this.coopShowOverlay('tainted-fail');
+        return;
+      }
       this.showSurvivalEnd();
       return;
     }
     if (this.rush.active) {
+      if (this.coopSoloTainted) {
+        this.rush.ending = true;
+        this.rush.between = -1;
+        this.coopShowOverlay('tainted-fail');
+        return;
+      }
       this.showRushEnd();
       return;
     }
@@ -6421,6 +6464,11 @@ export class Game {
   }
 
   // ================================================================== COOP v1.17
+  /** Vrai pendant une manche COOP (hôte ou invité) ou un run COOP continué en solo : rien ne s'enregistre. */
+  private coopAnyRun(): boolean {
+    return this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted;
+  }
+
   private coopEsc(s: string): string {
     return s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
   }
@@ -6463,6 +6511,7 @@ export class Game {
       this.audio.play('click', { volume: 0.8, pitch: 1.05 });
       if (act === 'replay') this.coopQuickRestart();
       else if (act === 'solo') this.coopContinueSolo();
+      else if (act === 'lobby') this.coopBackToLobby();
       else if (act === 'quit') {
         const inRun = this.coop.active || this.state === 'playing' || this.state === 'paused';
         this.coopLeave();
@@ -6550,6 +6599,7 @@ export class Game {
     this.coop.guestDowned = false;
     this.coop.hostDowned = false;
     this.coop.reviveT = 0;
+    this.coop.fail = null;
     this.coopEvents.length = 0;
     this.enemies.setPartner(null);
     this.coopClearAvatar();
@@ -6631,28 +6681,53 @@ export class Game {
         : c.role === 'host'
           ? 'PARTENAIRE DÉCONNECTÉ'
           : 'HÔTE DÉCONNECTÉ';
+      const modeBtn = (md: CoopRunMode, text: string): string =>
+        `<button type="button" class="arm-chip coop-chip coop-mode-chip${c.mode === md ? ' active' : ''}" data-coop-mode="${md}" aria-pressed="${c.mode === md ? 'true' : 'false'}">${text}</button>`;
+      const hostMode = `
+        <div class="coop-row">
+          <span class="coop-label">MODE COOP À LANCER</span>
+          ${modeBtn('campaign', 'CAMPAGNE — 50 NIVEAUX')}${modeBtn('survival', 'SURVIE À VAGUES')}${modeBtn('rush', 'BOSS RUSH')}
+          ${c.mode !== 'campaign' ? `<button type="button" class="arm-chip coop-chip coop-launch" data-coop-launch="${c.mode}">▶ ${c.mode === 'survival' ? 'LANCER LA SURVIE À VAGUES — COOP' : 'LANCER LE BOSS RUSH — COOP'}</button>` : ''}
+        </div>`;
+      const hint = online
+        ? c.role === 'host'
+          ? c.mode === 'campaign'
+            ? 'SESSION DIRECTE PAIR-À-PAIR (WEBRTC + STUN PUBLIC, SANS SERVEUR NI RELAIS). CHOISIS UN NIVEAU DE LA CAMPAGNE CLASSIQUE CI-DESSOUS POUR LANCER LA COOP À DEUX.'
+            : `SESSION DIRECTE PAIR-À-PAIR (WEBRTC + STUN PUBLIC, SANS SERVEUR NI RELAIS). ${c.mode === 'survival' ? 'LA SURVIE À VAGUES EST SANS FIN : TIENS LE PLUS DE VAGUES POSSIBLE À DEUX.' : 'LE BOSS RUSH ENCHAÎNE LES BOSS SANS FIN À DEUX : UN PALIER TOUTES LES 3 VICTOIRES.'} CLIQUE SUR LANCER POUR DÉMARRER.`
+          : 'EN ATTENTE — L’HÔTE CHOISIT LE MODE (CAMPAGNE, SURVIE OU BOSS RUSH) PUIS LANCE LA COOP. LA PARTIE DÉMARRERA SUR VOTRE ÉCRAN AUTOMATIQUEMENT.'
+        : 'LA SESSION EST TERMINÉE. QUITTEZ LA COOP POUR RECRÉER OU REJOINDRE UNE SESSION.';
       body = `
         ${chip(label, online ? 'online' : 'failed')}
-        <p class="coop-hint">${
-          online
-            ? c.role === 'host'
-              ? 'SESSION DIRECTE PAIR-À-PAIR (WEBRTC + STUN PUBLIC, SANS SERVEUR NI RELAIS). CHOISIS UN NIVEAU DE LA CAMPAGNE CLASSIQUE CI-DESSOUS POUR LANCER LA COOP À DEUX. ENNEMIS ET BOSS ×1,5 PV · RIEN NE S’ENREGISTRE.'
-              : 'EN ATTENTE — L’HÔTE CHOISIT LE NIVEAU ET LANCE LA COOP. LA PARTIE DÉMARRERA SUR VOTRE ÉCRAN AUTOMATIQUEMENT.'
-            : 'LA SESSION EST TERMINÉE. QUITTEZ LA COOP POUR RECRÉER OU REJOINDRE UNE SESSION.'
-        }</p>
+        <p class="coop-hint">${hint}</p>
+        ${online && c.role === 'host' ? hostMode : ''}
+        <p class="coop-hint">ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION 3 S À CÔTÉ · LES DEUX AU SOL = FIN DU RUN · RIEN NE S’ENREGISTRE (HORS CLASSEMENT).</p>
         <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
     }
     return `
       <div class="arm-pick coop-pick">
-        <span class="arm-pick-label">COOP — CAMPAGNE CLASSIQUE À DEUX (PAIR-À-PAIR DIRECT)</span>
+        <span class="arm-pick-label">COOP — CAMPAGNE, SURVIE & BOSS RUSH À DEUX (PAIR-À-PAIR DIRECT)</span>
         ${body}
-        <span class="arm-pick-hint">DEUX NAVIGATEURS SE RELIENT DIRECTEMENT (WEBRTC + STUN PUBLIC, CODES À S’ÉCHANGER, AUCUN SERVEUR NI BASE DE DONNÉES) · HÔTE SEUL FAIT AUTORITÉ · CAMPAGNE CLASSIQUE (50 NIVEAUX) UNIQUEMENT · ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION : 3 S À CÔTÉ DU JOUEUR AU SOL · RIEN NE S’ENREGISTRE EN COOP (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOQUAGE, NI CARNET, NI ÉCLATS) · LE CODE CONTIENT VOS ADRESSES RÉSEAU LOCAL/PUBLIQUE · IL EXPIRE VITE : RECOMMENCEZ SI BESOIN · L’INVITÉ NE PEUT PAS HÉBERGER.</span>
+        <span class="arm-pick-hint">DEUX NAVIGATEURS SE RELIENT DIRECTEMENT (WEBRTC + STUN PUBLIC, CODES À S’ÉCHANGER, AUCUN SERVEUR NI BASE DE DONNÉES) · HÔTE SEUL FAIT AUTORITÉ · TROIS MODES : CAMPAGNE (50 NIVEAUX), SURVIE À VAGUES SANS FIN, BOSS RUSH · ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION : 3 S À CÔTÉ DU JOUEUR AU SOL · RIEN NE S’ENREGISTRE EN COOP (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOQUAGE, NI CARNET, NI ÉCLATS, NI CLASSEMENT) · LE CODE CONTIENT VOS ADRESSES RÉSEAU LOCAL/PUBLIQUE · IL EXPIRE VITE : RECOMMENCEZ SI BESOIN · L’INVITÉ NE PEUT PAS HÉBERGER.</span>
       </div>
     `;
   }
 
   private coopWireReady(): void {
     const root = this.readyLayer;
+    root.querySelectorAll<HTMLElement>('[data-coop-mode]').forEach((el) =>
+      el.addEventListener('click', () => {
+        const md: CoopRunMode = el.dataset.coopMode === 'survival' ? 'survival' : el.dataset.coopMode === 'rush' ? 'rush' : 'campaign';
+        this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+        this.coop.mode = md;
+        if (this.state === 'ready') this.renderReady();
+      }),
+    );
+    root.querySelectorAll<HTMLElement>('[data-coop-launch]').forEach((el) =>
+      el.addEventListener('click', () => {
+        const md: CoopRunMode = el.dataset.coopLaunch === 'survival' ? 'survival' : el.dataset.coopLaunch === 'rush' ? 'rush' : 'campaign';
+        this.coopHostLaunch(md);
+      }),
+    );
     root.querySelectorAll<HTMLElement>('[data-coop-create]').forEach((el) => el.addEventListener('click', () => this.coopCreate()));
     root.querySelectorAll<HTMLElement>('[data-coop-join-btn]').forEach((el) => el.addEventListener('click', () => this.coopJoin()));
     root.querySelectorAll<HTMLElement>('[data-coop-accept]').forEach((el) => el.addEventListener('click', () => this.coopSubmitAnswer()));
@@ -6891,11 +6966,16 @@ export class Game {
     }
     if (this.coop.role === 'guest') {
       if (t === 'start') {
-        this.coopGuestStart(Number(msg.lv) || 0, String(msg.name ?? 'HÔTE'), String(msg.mn ?? ''));
+        const md: CoopRunMode = msg.md === 'survival' ? 'survival' : msg.md === 'rush' ? 'rush' : 'campaign';
+        this.coopGuestStart(md, Number(msg.lv) || 0, String(msg.name ?? 'HÔTE'), String(msg.mn ?? ''));
         return;
       }
       if (t === 's') {
         this.coopGuestSnapshot(msg);
+        return;
+      }
+      if (t === 'lobby') {
+        this.coopBackToLobby(false);
         return;
       }
     }
@@ -6994,11 +7074,13 @@ export class Game {
   }
 
   /** COOP hôte : prépare le niveau à deux (avant spawnList, pour que les ennemis aient ×1,5 PV). */
-  private coopHostStart(level: number): void {
+  private coopHostStart(mode: CoopRunMode, level: number): void {
     this.coop.active = true;
+    this.coop.mode = mode;
     this.coop.ended = false;
     this.coop.paused = false;
     this.coop.level = level;
+    this.coop.fail = null;
     this.coop.hostDowned = false;
     this.coop.guestDowned = false;
     this.coop.guestMax = 100;
@@ -7013,9 +7095,17 @@ export class Game {
     this.enemies.setCoopHostMode(1.5);
     // Avatar du coéquipier + vulnérabilité aux attaques ennemies.
     this.coopClearAvatar();
-    const start = LEVELS[level]?.start ?? START_POS;
+    let start: THREE.Vector3;
+    if (mode === 'campaign') {
+      start = LEVELS[level]?.start ?? START_POS;
+      this.coopMateYaw = this.player.yaw;
+    } else {
+      // Arène du Prélude (Survie / Boss Rush) : même point de départ que le joueur.
+      const arenaInfo = bossArenaForLevel(0);
+      start = new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY, arenaInfo.center.z + 5.5);
+      this.coopMateYaw = 0;
+    }
     this.coopMatePos.set(start.x + 1.3, start.y, start.z + 0.8);
-    this.coopMateYaw = this.player.yaw;
     this.coopMatePitch = 0;
     this.coopMateRecvAt = performance.now();
     this.coopMate = new CoopAvatar(0xffb060);
@@ -7026,9 +7116,9 @@ export class Game {
       pos: this.coopMatePos,
       onDamage: (amount, fromPos) => this.coopHostPartnerDamage(amount, fromPos),
     });
-    this.coopPeer?.send(JSON.stringify({ t: 'start', lv: level, name: this.coop.name, mn: this.coop.mateName }));
+    this.coopPeer?.send(JSON.stringify({ t: 'start', md: mode, lv: level, name: this.coop.name, mn: this.coop.mateName }));
     const info = LEVELS[level];
-    if (info) {
+    if (mode === 'campaign' && info) {
       this.hud.dialogue(
         `COOP — ${info.code} — ${info.name}`,
         `À DEUX AVEC ${this.coop.mateName || 'VOTRE COÉQUIPIER'} · ENNEMIS ET BOSS ×1,5 PV · AUCUN ENREGISTREMENT`,
@@ -7065,6 +7155,16 @@ export class Game {
       mn: this.coop.name,
       kl: this.kills,
       pt: Math.round(this.points),
+      sm: this.surv.active ? 1 : 0,
+      sw: this.surv.wave,
+      sc: this.surv.cleared,
+      st: this.surv.tier,
+      sb: Math.round(this.surv.between * 100) / 100,
+      rm: this.rush.active ? 1 : 0,
+      ri: this.rush.index,
+      rb: this.rush.bosses,
+      rt: this.rush.tier,
+      rbet: Math.round(this.rush.between * 100) / 100,
       ls: this.level.netState(),
       en: this.enemies.netSnapshotEnemies(),
       pr: this.enemies.netSnapshotProjectiles(),
@@ -7151,11 +7251,27 @@ export class Game {
     this.coop.reviveT = 0;
     this.audio.stopMusic();
     this.audio.play('enemyDie', { volume: 1, pitch: 0.5 });
+    const fail = this.coopFailInfo();
+    this.coop.fail = fail;
     if (this.coop.role === 'host') {
-      this.coopQueueEvent({ e: 'fail' });
+      this.coopQueueEvent({ e: 'fail', md: fail.md, sc: fail.score, wv: fail.waves, tr: fail.tier, bs: fail.bosses, tm: fail.time, ki: fail.kills });
       this.coopSendSnapshot(true);
     }
     this.coopShowOverlay('fail');
+  }
+
+  /** Bilan de la manche COOP en cours (score, vagues, palier, boss) pour les overlays de fin. */
+  private coopFailInfo(): CoopFailInfo {
+    const md = this.coop.mode;
+    return {
+      md,
+      score: Math.round(this.points),
+      waves: Math.max(0, this.surv.cleared),
+      tier: md === 'survival' ? Math.max(1, this.surv.tier) : md === 'rush' ? Math.max(1, this.rush.tier) : 1,
+      bosses: Math.max(0, this.rush.bosses),
+      kills: this.kills,
+      time: this.elapsed,
+    };
   }
 
   /** COOP hôte : niveau terminé (portail ou boss du Prélude) — écran de fin coop, aucun enregistrement. */
@@ -7178,16 +7294,25 @@ export class Game {
   }
 
   /** COOP invité : démarre le niveau choisi par l'hôte (le monde sera affiché depuis ses snapshots). */
-  private coopGuestStart(level: number, hostName: string, myName: string): void {
+  private coopGuestStart(mode: CoopRunMode, level: number, hostName: string, myName: string): void {
     if (this.coop.role !== 'guest' || !this.coopPeer) return;
-    const info = LEVELS[level] ?? LEVELS[0]!;
+    const info = LEVELS[mode === 'campaign' ? level : 0] ?? LEVELS[0]!;
     this.cancelCinematic();
     this.clearChronoMode();
     this.clearMirror();
     this.coop.active = true;
+    this.coop.mode = mode;
     this.coop.ended = false;
     this.coop.paused = false;
     this.coop.level = level;
+    this.coop.fail = null;
+    this.surv.active = false;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    this.rush.active = false;
+    this.rush.daily = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
     this.coop.guestMax = 100;
     this.coop.guestHp = 100;
     this.coop.hostHp = 100;
@@ -7259,16 +7384,29 @@ export class Game {
     this.currentLevel = level;
     this.readyChapter = info.chapter;
     this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
-    this.level.setActiveLevel(level);
+    this.level.setActiveLevel(info.index);
     this.enemies.clear();
-    this.player.reset(info.start.clone(), info.yaw);
+    const startPos =
+      mode === 'campaign'
+        ? info.start.clone()
+        : (() => {
+            const arenaInfo = bossArenaForLevel(0);
+            return new THREE.Vector3(arenaInfo.center.x, arenaInfo.groundY, arenaInfo.center.z + 5.5);
+          })();
+    const startYaw = mode === 'campaign' ? info.yaw : 0;
+    this.player.reset(startPos, startYaw);
     this.player.remote = true;
     this.player.maxHealth = 100;
     this.player.health = 100;
-    this.checkpointPos.copy(info.start);
-    this.checkpointYaw = info.yaw;
+    this.checkpointPos.copy(startPos);
+    this.checkpointYaw = startYaw;
     this.checkpointIndex = 0;
-    this.objective = `COOP — ${info.objective}`;
+    this.objective =
+      mode === 'campaign'
+        ? `COOP — ${info.objective}`
+        : mode === 'survival'
+          ? 'SURVIE — SURVIS AUX VAGUES.'
+          : 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.';
     this.weapons.reset();
     this.enemies.setCoopGuestMode((enemy, amount, infoHit) => {
       if (!this.coop.active || this.coop.role !== 'guest' || this.coop.paused || this.coop.ended || this.coop.guestDowned) return;
@@ -7285,9 +7423,9 @@ export class Game {
       );
     });
     this.coopClearAvatar();
-    this.coopMatePos.copy(info.start);
+    this.coopMatePos.copy(startPos);
     this.coopMate = new CoopAvatar(0x5ef0c8);
-    this.coopMate.reset(this.coopMatePos, info.yaw, this.coop.mateName);
+    this.coopMate.reset(this.coopMatePos, startYaw, this.coop.mateName);
     this.scene.add(this.coopMate.group);
     this.coopSnapTimer = 0;
     this.coopInputTimer = 0;
@@ -7300,8 +7438,15 @@ export class Game {
     void myName;
     this.coopHideOverlay();
     this.coopShowHudDom();
-    this.hud.toast(`COOP — ${info.code} — ${info.name} · AVEC ${this.coop.mateName} · HORS CLASSEMENT`, 3);
-    this.hud.dialogue(`COOP — ${info.code} — ${info.name}`, `À DEUX AVEC ${this.coop.mateName} · ENNEMIS ET BOSS ×1,5 PV · AUCUN ENREGISTREMENT · CLIQUEZ SUR L’ÉCRAN POUR VISER`, 2.4);
+    if (mode === 'campaign') {
+      this.hud.toast(`COOP — ${info.code} — ${info.name} · AVEC ${this.coop.mateName} · HORS CLASSEMENT`, 3);
+      this.hud.dialogue(`COOP — ${info.code} — ${info.name}`, `À DEUX AVEC ${this.coop.mateName} · ENNEMIS ET BOSS ×1,5 PV · AUCUN ENREGISTREMENT · CLIQUEZ SUR L’ÉCRAN POUR VISER`, 2.4);
+    } else {
+      const title = mode === 'survival' ? 'COOP — SURVIE À VAGUES' : 'COOP — BOSS RUSH';
+      this.hud.setLevelLabel(`${title} — ARÈNE DU PRÉLUDE`);
+      this.hud.toast(`${title} · AVEC ${this.coop.mateName} · HORS CLASSEMENT`, 3);
+      this.hud.dialogue(title, `À DEUX AVEC ${this.coop.mateName} · ENNEMIS ET BOSS ×1,5 PV · AUCUN ENREGISTREMENT · CLIQUEZ SUR L’ÉCRAN POUR VISER`, 2.4);
+    }
   }
 
   /** COOP invité : boucle locale (déplacement + tirs), affichage des snapshots de l'hôte. */
@@ -7375,6 +7520,28 @@ export class Game {
     c.ping = Math.max(0, Math.round(Number(msg.pg) || 0));
     this.kills = Math.max(0, Math.round(Number(msg.kl) || 0));
     this.points = Math.max(0, Number(msg.pt) || 0);
+    // Miroir local de l'état de la vague / du boss (HUD et overlays côté invité).
+    if (msg.sm === 1) {
+      this.surv.active = true;
+      this.surv.wave = Math.max(1, Math.round(Number(msg.sw) || 1));
+      this.surv.cleared = Math.max(0, Math.round(Number(msg.sc) || 0));
+      this.surv.tier = Math.max(1, Math.round(Number(msg.st) || 1));
+      this.surv.between = Number(msg.sb) || -1;
+      this.surv.ending = false;
+      this.rush.active = false;
+    } else if (msg.rm === 1) {
+      this.rush.active = true;
+      this.rush.daily = false;
+      this.rush.index = Math.max(0, Math.round(Number(msg.ri) || 0));
+      this.rush.bosses = Math.max(0, Math.round(Number(msg.rb) || 0));
+      this.rush.tier = Math.max(1, Math.round(Number(msg.rt) || 1));
+      this.rush.between = Number(msg.rbet) || -1;
+      this.rush.ending = false;
+      this.surv.active = false;
+    } else if (c.mode !== 'campaign') {
+      this.surv.active = false;
+      this.rush.active = false;
+    }
     const nowDowned = msg.gd === 1;
     const wasDowned = c.guestDowned;
     c.guestDowned = nowDowned;
@@ -7445,11 +7612,26 @@ export class Game {
       };
       this.level.applyNetState(this.coopGuestLastState);
     }
-    const ev = msg.ev as { e?: string; t?: number; k?: number; who?: string }[] | undefined;
+    const ev = msg.ev as
+      | { e?: string; t?: number; k?: number; who?: string; md?: string; sc?: number; wv?: number; tr?: number; bs?: number; tm?: number; ki?: number }[]
+      | undefined;
     if (Array.isArray(ev)) {
       for (const e of ev) {
         if (e.e === 'complete') this.coopGuestComplete(Number(e.t) || this.elapsed, Number(e.k) || 0);
-        else if (e.e === 'fail') this.coopGuestFail();
+        else if (e.e === 'fail') {
+          const md: CoopRunMode = e.md === 'survival' ? 'survival' : e.md === 'rush' ? 'rush' : 'campaign';
+          this.coop.mode = md;
+          this.coop.fail = {
+            md,
+            score: Math.max(0, Math.round(Number(e.sc) || 0)),
+            waves: Math.max(0, Math.round(Number(e.wv) || 0)),
+            tier: Math.max(1, Math.round(Number(e.tr) || 1)),
+            bosses: Math.max(0, Math.round(Number(e.bs) || 0)),
+            kills: Math.max(0, Math.round(Number(e.ki) || this.kills)),
+            time: Number(e.tm) || this.elapsed,
+          };
+          this.coopGuestFail();
+        }
         else if (e.e === 'hostup') this.hud.toast('VOTRE COÉQUIPIER EST RELEVÉ', 2);
         else if (e.e === 'down' && e.who === 'guest') this.hud.toast('VOUS ÊTES AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER', 3);
         else if (e.e === 'down' && e.who === 'host') this.hud.toast('VOTRE COÉQUIPIER EST AU SOL — RESTEZ À CÔTÉ DE LUI 3 S', 3);
@@ -7482,7 +7664,10 @@ export class Game {
   }
 
   /** Overlay COOP en jeu : fin de niveau, échec, coéquipier/hôte déconnecté. */
-  private coopShowOverlay(kind: 'complete' | 'fail' | 'mate-gone' | 'host-gone' | 'tainted-complete', extra?: { time?: number; kills?: number }): void {
+  private coopShowOverlay(
+    kind: 'complete' | 'fail' | 'mate-gone' | 'host-gone' | 'tainted-complete' | 'tainted-fail',
+    extra?: { time?: number; kills?: number },
+  ): void {
     const ov = this.coopOverlay;
     if (!ov) return;
     this.coopOverlayKind = kind;
@@ -7490,9 +7675,17 @@ export class Game {
     const esc = (s: string): string => this.coopEsc(s);
     const other = esc(c.mateName || (c.role === 'host' ? 'VOTRE COÉQUIPIER' : 'L’HÔTE'));
     const info = LEVELS[c.level] ?? LEVELS[0]!;
+    const f = this.coopFailInfo();
+    const twoLine =
+      f.md === 'survival'
+        ? `SURVIE — ${f.waves} VAGUE${f.waves > 1 ? 'S' : ''} TERMINÉE${f.waves > 1 ? 'S' : ''} · PALIER ${f.tier} · SCORE ${f.score}`
+        : f.md === 'rush'
+          ? `BOSS RUSH — ${f.bosses} BOSS VAINCU${f.bosses > 1 ? 'S' : ''} · PALIER ${f.tier} · SCORE ${f.score}`
+          : '';
+    const kickerTwo = f.md === 'survival' ? 'COOP — SURVIE À VAGUES' : 'COOP — BOSS RUSH';
     let html = '';
     const hostBtns = (replayLabel: string): string =>
-      `<div class="coop-ov-btns">${c.role === 'host' ? `<button class="menu-btn primary" data-coop-ov="replay">${replayLabel}</button>` : ''}<button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
+      `<div class="coop-ov-btns">${c.role === 'host' ? `<button class="menu-btn primary" data-coop-ov="replay">${replayLabel}</button><button class="menu-btn" data-coop-ov="lobby">↩ MENU COOP — CHANGER DE MODE</button>` : ''}<button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
     if (kind === 'complete') {
       const t = extra?.time ?? this.elapsed;
       const k = extra?.kills ?? this.kills;
@@ -7504,17 +7697,33 @@ export class Game {
         <p class="coop-ov-note">AUCUN ENREGISTREMENT EN COOP : NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOCAGE DE NIVEAU, NI CARNET DE CHASSE, NI ÉCLATS. VOS SAUVEGARDES SOLO RESTENT INTACTES.</p>
         ${hostBtns('▶ REJOUER CE NIVEAU — COOP')}`;
     } else if (kind === 'fail') {
-      html = `
+      const fm = this.coop.fail ?? f;
+      if (fm.md === 'survival' || fm.md === 'rush') {
+        const surv = fm.md === 'survival';
+        const line = surv
+          ? `SURVIE — ${fm.waves} VAGUE${fm.waves > 1 ? 'S' : ''} TERMINÉE${fm.waves > 1 ? 'S' : ''} · PALIER ${fm.tier} · SCORE ${fm.score}`
+          : `BOSS RUSH — ${fm.bosses} BOSS VAINCU${fm.bosses > 1 ? 'S' : ''} · PALIER ${fm.tier} · SCORE ${fm.score}`;
+        html = `
+        <p class="end-kicker">${surv ? 'COOP — SURVIE À VAGUES' : 'COOP — BOSS RUSH'} · HORS CLASSEMENT</p>
+        <h2>ÉQUIPE À TERRE</h2>
+        <p class="coop-ov-sub">${surv ? 'SURVIE' : 'BOSS RUSH'} — ARÈNE DU PRÉLUDE</p>
+        <p class="coop-ov-line">${line} · ${fm.kills} ÉLIMINATION${fm.kills > 1 ? 'S' : ''} · À DEUX AVEC ${other}</p>
+        <p class="coop-ov-note">LES DEUX JOUEURS SONT AU SOL — LE RUN S’ARRÊTE ICI. AUCUN ENREGISTREMENT EN COOP : LE CLASSEMENT, LES RECORDS, LES MÉDAILLES ET LES ÉCLATS DE CE MODE RESTENT CEUX DU SOLO.</p>
+        ${hostBtns(surv ? '↻ RELANCER LA SURVIE — COOP' : '↻ RELANCER LE BOSS RUSH — COOP')}`;
+      } else {
+        html = `
         <p class="end-kicker">COOP — CAMPAGNE CLASSIQUE · HORS CLASSEMENT</p>
         <h2>ÉQUIPE À TERRE</h2>
         <p class="coop-ov-sub">${esc(info.code)} — ${esc(info.name)}</p>
         <p class="coop-ov-line">LES DEUX JOUEURS SONT AU SOL — NIVEAU ÉCHOUÉ.</p>
         <p class="coop-ov-note">PERSONNE NE S’EST RELEVÉ À TEMPS : RESTEZ 3 S À CÔTÉ D’UN COÉQUIPIER AU SOL POUR LE RELEVER.</p>
         ${hostBtns('↻ RECOMMENCER LE NIVEAU — COOP')}`;
+      }
     } else if (kind === 'mate-gone') {
       html = `
         <p class="end-kicker">COOP — CONNEXION PERDUE</p>
         <h2>PARTENAIRE DÉCONNECTÉ</h2>
+        ${twoLine ? `<p class="coop-ov-sub">${twoLine}</p>` : ''}
         <p class="coop-ov-line">${other} A QUITTÉ LA SESSION (ONGLET FERMÉ, RÉSEAU COUPÉ OU DÉCONNEXION).</p>
         <p class="coop-ov-note">SANS RELAIS NI BASCULE D’HÔTE, LA COOP S’ARRÊTE ICI. EN SOLO, CE RUN RESTE HORS CLASSEMENT : AUCUN ENREGISTREMENT.</p>
         <div class="coop-ov-btns"><button class="menu-btn primary" data-coop-ov="solo">CONTINUER EN SOLO (HORS CLASSEMENT)</button><button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
@@ -7522,9 +7731,19 @@ export class Game {
       html = `
         <p class="end-kicker">COOP — CONNEXION PERDUE</p>
         <h2>HÔTE DÉCONNECTÉ</h2>
+        ${twoLine ? `<p class="coop-ov-sub">${twoLine}</p>` : ''}
         <p class="coop-ov-line">${other} A FERMÉ LA SESSION OU SON ONGLET. LA PARTIE COOP EST TERMINÉE.</p>
         <p class="coop-ov-note">LA SESSION EST HÉBERGÉE PAR L’HÔTE SEUL : ELLE NE SURVIT PAS À SA FERMETURE. RETROUVEZ LE MENU POUR RECRÉER UNE SESSION.</p>
         <div class="coop-ov-btns"><button class="menu-btn primary" data-coop-ov="quit">RETOUR AU MENU</button></div>`;
+    } else if (kind === 'tainted-fail') {
+      html = `
+        <p class="end-kicker">${kickerTwo} CONTINUÉE EN SOLO · HORS CLASSEMENT</p>
+        <h2>ÉQUIPE À TERRE</h2>
+        <p class="coop-ov-sub">${twoLine}</p>
+        <p class="coop-ov-line">${f.kills} ÉLIMINATION${f.kills > 1 ? 'S' : ''} · TEMPS ${esc(fmtTime(f.time))}</p>
+        <p class="coop-ov-note">CE RUN A ÉTÉ COMMENCÉ EN COOP : AUCUN ENREGISTREMENT (NI SCORE, NI RECORD, NI CLASSEMENT, NI MÉDAILLE, NI ÉCLAIR).</p>
+        <div class="coop-ov-btns"><button class="menu-btn primary" data-coop-ov="quit">RETOUR AU MENU</button></div>`;
+      this.coop.paused = true;
     } else {
       html = `
         <p class="end-kicker">COOP CONTINUÉE EN SOLO · HORS CLASSEMENT</p>
@@ -7581,7 +7800,8 @@ export class Game {
     let statusLine = '';
     const rv = Math.min(3, Math.max(0, c.reviveT));
     if (c.status === 'lost') statusLine = isHost ? 'PARTENAIRE DÉCONNECTÉ' : 'HÔTE DÉCONNECTÉ';
-    else if (c.ended) statusLine = this.coopOverlayKind === 'fail' ? 'ÉQUIPE À TERRE — NIVEAU ÉCHOUÉ' : 'NIVEAU TERMINÉ — HORS CLASSEMENT';
+    else if (c.ended && this.coopOverlayKind === 'fail') statusLine = c.mode === 'campaign' ? 'ÉQUIPE À TERRE — NIVEAU ÉCHOUÉ' : 'ÉQUIPE À TERRE — RUN TERMINÉ';
+    else if (c.ended) statusLine = c.mode === 'campaign' ? 'NIVEAU TERMINÉ — HORS CLASSEMENT' : 'RUN TERMINÉ — HORS CLASSEMENT';
     else if (rv > 0.05) statusLine = `RÉANIMATION ${rv.toFixed(1).replace('.', ',')} / 3 S — RESTEZ À CÔTÉ`;
     else if (c.guestDowned) statusLine = isHost ? 'RELEVEZ VOTRE COÉQUIPIER — 3 S À CÔTÉ DE LUI' : 'AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER';
     else if (c.hostDowned) statusLine = isHost ? 'AU SOL — VOTRE COÉQUIPIER DOIT VOUS RELEVER' : 'RELEVEZ L’HÔTE — 3 S À CÔTÉ DE LUI';
@@ -7631,7 +7851,7 @@ export class Game {
     }
   }
 
-  /** Hôte : relance le même niveau en coop depuis l'écran de fin (l'invité reçoit un nouveau départ). */
+  /** Hôte : relance la même manche en coop (campagne, Survie ou Boss Rush) depuis l'écran de fin. */
   private coopQuickRestart(): void {
     if (this.coop.role !== 'host' || !this.coopPeer?.isOpen) return;
     this.coopHideOverlay();
@@ -7644,7 +7864,119 @@ export class Game {
     this.cancelCinematic();
     this.input.releaseLock();
     this.state = 'ready';
-    this.begin(this.coop.level);
+    if (this.coop.mode === 'campaign') this.begin(this.coop.level);
+    else this.coopHostStartArena(this.coop.mode);
+  }
+
+  /** Retour au menu COOP sans quitter la session (changer de mode ou de niveau entre deux manches). */
+  private coopBackToLobby(notify = true): void {
+    if (this.coop.role === 'none') return;
+    this.coopHideOverlay();
+    this.hud.hideEnd();
+    this.hud.hideDeath();
+    this.hud.setPaused(false);
+    this.audio.setPaused(false);
+    this.audio.stopMusic();
+    this.cancelCinematic();
+    this.input.releaseLock();
+    this.coop.active = false;
+    this.coop.ended = false;
+    this.coop.paused = false;
+    this.coop.reviveT = 0;
+    this.coop.guestDowned = false;
+    this.coop.hostDowned = false;
+    this.coop.fail = null;
+    this.coopEvents.length = 0;
+    this.enemies.setPartner(null);
+    this.enemies.clear();
+    this.enemies.clearProjectiles();
+    this.player.dead = false;
+    this.player.remote = false;
+    this.surv.active = false;
+    this.surv.between = -1;
+    this.surv.ending = false;
+    this.rush.active = false;
+    this.rush.between = -1;
+    this.rush.ending = false;
+    this.levelCompleteTimer = -1;
+    this.pendingComplete = null;
+    this.endTimer = -1;
+    this.coopSoloTainted = false;
+    this.coopClearAvatar();
+    this.coopHudEl?.classList.add('hidden');
+    this.state = 'ready';
+    if (notify && this.coop.role === 'host') this.coopPeer?.send(JSON.stringify({ t: 'lobby' }));
+    if (this.state === 'ready') this.renderReady();
+  }
+
+  /** COOP hôte : lance le mode choisi dans le panneau COOP (campagne via un niveau, ou arène). */
+  private coopHostLaunch(mode: CoopRunMode, level = 0): void {
+    if (this.coop.role !== 'host' || this.coop.status !== 'connected' || !this.coopPeer?.isOpen) return;
+    if (this.state !== 'ready' && this.state !== 'end') return;
+    if (mode === 'campaign') {
+      this.begin(level);
+      return;
+    }
+    this.audio.play('click', { volume: 0.8, pitch: 1.1 });
+    this.coopHostStartArena(mode);
+  }
+
+  /** COOP hôte : démarre une manche en arène du Prélude (Survie à vagues ou Boss Rush) à deux, sans record. */
+  private coopHostStartArena(mode: 'survival' | 'rush'): void {
+    if (this.coop.role !== 'host' || this.coop.status !== 'connected' || !this.coopPeer?.isOpen) return;
+    this.coopHideOverlay();
+    this.coop.ended = false;
+    this.coop.paused = false;
+    this.hud.hideEnd();
+    this.hud.hideDeath();
+    this.hud.setPaused(false);
+    this.audio.setPaused(false);
+    this.cancelCinematic();
+    this.input.releaseLock();
+    this.state = 'ready';
+    if (mode === 'survival') {
+      this.startArenaRun('COOP — SURVIE À VAGUES', 'SURVIE — SURVIS AUX VAGUES.');
+      this.rush.active = false;
+      this.rush.daily = false;
+      this.enemies.setNgPlus(false);
+      this.enemies.setRushTier(1);
+      this.surv.active = true;
+      this.surv.wave = 0;
+      this.surv.cleared = 0;
+      this.surv.tier = 1;
+      this.surv.between = -1;
+      this.surv.ending = false;
+    } else {
+      this.startArenaRun('COOP — BOSS RUSH', 'BOSS RUSH — SURVIS ET ENCHAÎNE LES BOSS.');
+      this.rush.daily = false;
+      this.enemies.setNgPlus(false);
+      this.enemies.setRushTier(1);
+    }
+    // COOP : ni NG+, ni mutateurs, ni épreuve, ni chrono, ni miroir — aucun enregistrement.
+    this.enemies.setMutators(null);
+    this.runMutators = [];
+    this.mutMult = 1;
+    this.forcedFamily = 0;
+    this.weapons.lockFamily(null);
+    this.clearChronoMode();
+    this.clearMirror();
+    this.coopSoloTainted = false;
+    this.coopHostStart(mode, 0);
+    if (mode === 'survival') {
+      this.hud.dialogue(
+        'COOP — SURVIE À VAGUES',
+        `À DEUX AVEC ${this.coop.mateName || 'VOTRE COÉQUIPIER'} · VAGUES SANS FIN · ENNEMIS ×1,5 PV · AUCUN ENREGISTREMENT`,
+        2.4,
+      );
+      this.spawnSurvivalWave(1);
+    } else {
+      this.hud.dialogue(
+        'COOP — BOSS RUSH',
+        `À DEUX AVEC ${this.coop.mateName || 'VOTRE COÉQUIPIER'} · BOSS ×1,5 PV · AUCUN ENREGISTREMENT`,
+        2.4,
+      );
+      this.spawnRushBoss();
+    }
   }
 
   private updateCamera(dt: number): void {

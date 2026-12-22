@@ -813,6 +813,115 @@ const TISSEUR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- BOMBARDIER (v1.18)
+// Artilleur trapu : casque d'acier à visière orange, énorme mortier d'épaule incliné vers
+// le ciel, harnais de sangles, caisson d'obus dans le dos et bottes larges.
+const BOMBARDIER: Vox[] = (() => {
+  const steel = 0x8a7a62;
+  const steelDk = 0x4a4034;
+  const steelHi = 0xb8a488;
+  const cloth = 0x5a3a24;
+  const ember = 0xffb050;
+  const emberHi = 0xffe6a8;
+  const eye = 0xffd27a;
+  return [
+    // Bottes et jambes écartées.
+    ...dupX([
+      b(0.26, 0.1, 0.06, 0.34, 0.2, 0.5, steelDk),
+      b(0.26, 0.32, 0, 0.26, 0.34, 0.3, cloth),
+      b(0.26, 0.5, 0.1, 0.3, 0.18, 0.34, steelDk),
+    ]),
+    // Bassin, tablier de cuir et ceinture d'obus.
+    b(0, 0.68, 0, 0.74, 0.24, 0.46, cloth),
+    b(0, 0.6, 0.22, 0.4, 0.4, 0.08, steelDk),
+    b(0, 0.76, 0, 0.82, 0.1, 0.5, steelDk),
+    b(-0.26, 0.72, 0.24, 0.12, 0.22, 0.08, ember),
+    b(0.26, 0.72, 0.24, 0.12, 0.22, 0.08, ember),
+    // Torse incliné et plastron.
+    b(0, 1.0, 0.04, 0.84, 0.46, 0.54, steel),
+    b(0, 1.04, 0.28, 0.56, 0.34, 0.1, steelHi),
+    b(0, 0.98, 0.34, 0.3, 0.1, 0.04, ember, true),
+    // Sangles croisées.
+    b(-0.16, 1.02, 0.34, 0.08, 0.5, 0.05, cloth),
+    b(0.16, 1.02, 0.34, 0.08, 0.5, 0.05, cloth),
+    // Caisson d'obus dans le dos.
+    b(0, 1.16, -0.34, 0.62, 0.62, 0.3, steelDk),
+    b(-0.16, 1.56, -0.34, 0.14, 0.2, 0.14, ember),
+    b(0.06, 1.58, -0.34, 0.14, 0.24, 0.14, ember),
+    b(0.26, 1.54, -0.34, 0.14, 0.18, 0.14, ember),
+    // Épaulière gauche et bras qui tient le mortier.
+    ...dupX([
+      b(0.5, 1.22, 0.04, 0.26, 0.26, 0.4, steelDk),
+      b(0.56, 1.0, 0.22, 0.2, 0.36, 0.24, steel),
+      b(0.52, 0.84, 0.4, 0.2, 0.18, 0.2, steelDk),
+    ]),
+    // Mortier d'épaule : tube incliné vers le ciel, bouche béante et lueur.
+    b(0.2, 1.34, 0.06, 0.34, 0.34, 0.9, steelDk),
+    b(0.2, 1.5, -0.32, 0.4, 0.4, 0.4, steel),
+    b(0.2, 1.56, 0.38, 0.44, 0.44, 0.22, steelHi),
+    b(0.2, 1.56, 0.5, 0.3, 0.3, 0.06, ember, true),
+    b(0.2, 1.56, 0.54, 0.14, 0.14, 0.04, emberHi, true),
+    // Casque d'acier, visière et anse.
+    b(0, 1.42, 0.1, 0.44, 0.34, 0.42, steelDk),
+    b(0, 1.46, 0.3, 0.38, 0.2, 0.1, steel),
+    b(0, 1.42, 0.36, 0.3, 0.06, 0.04, eye, true),
+    b(0, 1.62, 0.1, 0.3, 0.08, 0.34, steelHi),
+    b(-0.14, 1.3, 0.34, 0.08, 0.14, 0.06, steelDk),
+    b(0.14, 1.3, 0.34, 0.08, 0.14, 0.06, steelDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LAMEUR (v1.18)
+// Assassin spectral : silhouette fine et voûtée, capuche violette, masque fendu, longue
+// écharpe déchirée et deux lames courbes qui luisent.
+const LAMEUR: Vox[] = (() => {
+  const cloak = 0x4a3470;
+  const cloakDk = 0x241838;
+  const cloakHi = 0x7a5ab0;
+  const bone = 0xd8ccd8;
+  const boneDk = 0x8a7a94;
+  const glow = 0xb48aff;
+  const glowHi = 0xf0e0ff;
+  const eye = 0xe8c8ff;
+  return [
+    // Jambes fines et pagnes effilés.
+    ...dupX([
+      b(0.18, 0.08, 0.06, 0.2, 0.16, 0.36, cloakDk),
+      b(0.18, 0.3, 0, 0.18, 0.32, 0.22, cloakDk),
+      b(0.2, 0.5, 0.06, 0.2, 0.28, 0.26, cloak),
+    ]),
+    // Écharpe et pans qui pendent derrière.
+    b(-0.24, 0.56, -0.2, 0.22, 0.5, 0.12, cloakDk),
+    b(0.24, 0.6, -0.22, 0.2, 0.56, 0.12, cloak),
+    b(0, 0.42, -0.26, 0.36, 0.3, 0.1, cloakDk),
+    // Torse penché en avant, plastron clair.
+    b(0, 0.9, 0.06, 0.56, 0.44, 0.4, cloak),
+    b(0, 0.94, 0.26, 0.34, 0.3, 0.08, cloakHi),
+    b(0, 0.86, 0.3, 0.14, 0.1, 0.04, glow, true),
+    // Épaulettes et capuche retombante.
+    ...dupX([
+      b(0.4, 1.08, 0.06, 0.24, 0.2, 0.34, cloakDk),
+      b(0.44, 1.16, 0.06, 0.16, 0.08, 0.26, cloakHi),
+    ]),
+    // Bras grêles et deux lames courbes.
+    ...dupX([
+      b(0.5, 0.9, 0.16, 0.14, 0.34, 0.16, cloakDk),
+      b(0.54, 0.7, 0.3, 0.12, 0.16, 0.14, boneDk),
+      b(0.56, 0.62, 0.46, 0.08, 0.2, 0.42, bone),
+      b(0.56, 0.56, 0.68, 0.06, 0.1, 0.22, glow, true),
+      b(0.56, 0.72, 0.4, 0.1, 0.08, 0.1, boneDk),
+    ]),
+    // Capuche pointue, masque fendu et yeux luisants.
+    b(0, 1.32, 0.1, 0.4, 0.34, 0.42, cloakDk),
+    b(0, 1.42, -0.08, 0.34, 0.28, 0.34, cloak),
+    b(0, 1.52, -0.24, 0.16, 0.22, 0.24, cloakDk),
+    b(0, 1.32, 0.3, 0.3, 0.3, 0.08, bone),
+    b(0, 1.26, 0.34, 0.06, 0.22, 0.04, cloakDk),
+    b(-0.09, 1.38, 0.35, 0.08, 0.06, 0.03, eye, true),
+    b(0.09, 1.38, 0.35, 0.08, 0.06, 0.03, eye, true),
+  ];
+})();
+
 // --------------------------------------------------------------- CIBLE
 // Cible d'entraînement : chevalet d'acier et panneau à anneaux rouge et blanc
 // dont le cœur doré marque la zone des tirs parfaits (tête).
@@ -854,6 +963,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   ballista: BALISTE,
   belier: BELIER,
   tisseur: TISSEUR,
+  bombardier: BOMBARDIER,
+  lameur: LAMEUR,
   target: TARGET,
 };
 

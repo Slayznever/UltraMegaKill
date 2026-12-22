@@ -25,7 +25,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: '50' },
   { label: 'CRÂNES D’OR', value: '47' },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
-  { label: 'NOUVEAUX TYPES v1.16', value: String(ENEMY_ROSTER_STATS.newcomers) },
+  { label: 'NOUVEAUX TYPES v1.16–v1.18', value: String(ENEMY_ROSTER_STATS.newcomers) },
   { label: 'DISPOSITIONS DE SALLE', value: '4' },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON' },
@@ -52,6 +52,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'COOP v1.18 : CAMPAGNE, SURVIE ET BOSS RUSH À DEUX, BOMBARDIER, LAMEUR ET INQUISITEUR',
+    detail:
+      "Le module de jeu passe en v1.18. La COOP (pair-à-pair direct WebRTC + STUN public, codes copiés-collés, hôte seul qui fait autorité) couvre désormais trois modes : la campagne classique (50 niveaux), la Survie à vagues sans fin et le Boss Rush. Le panneau COOP du menu laisse l’hôte choisir le mode puis lancer ; l’invité reçoit le départ, les vagues, le palier, le boss en cours et le score. Mêmes règles partout : ennemis et boss ×1,5 PV (y compris les boss du Rush), réanimation 3 s à côté du coéquipier au sol, les deux au sol = fin du run, et rien ne s’enregistre (hors classement : aucun musée, chrono, carnet, éclat, record, médaille ni classement de Survie ou de Rush). Les overlays de fin indiquent la vague terminée ou les boss vaincus, le palier atteint et le score à deux. Les options de test ?lag et ?coopfail ne s’activent plus qu’avec ?test=1. Contenu : deux nouvelles espèces — Bombardier (mortier : ses orbes enflammés tombent du plafond autour du joueur, parables) et Lameur (assassin qui se téléporte à portée de lame, frappe parayable puis se replie) — entrent dans les salles du Coffre à l’Abîme et dans la Survie ; un nouveau boss, l’Inquisiteur (SENTENCE DE FEU : croix d’orbes en pluie, doublée et téléportée en phase 2, anneaux VERDICT DE FEU en renfort), remplace le style de combat des niveaux 3-03 et 5-04 sans changer leurs noms, leurs fiches ni leurs phases 2.",
+  },
   {
     state: 'FAIT',
     name: 'RENDU 3D POUSSÉ, QUALITÉ BAS / MOYEN / HAUT, 5 NOUVELLES ESPÈCES ET 3 NOUVEAUX BOSS',

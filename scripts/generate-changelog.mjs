@@ -27,6 +27,13 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 27',
+    title: 'COOP étendue à la Survie et au Boss Rush, contenu v1.18 (Bombardier, Lameur, Inquisiteur) et guide COOP à jour',
+    summary:
+      "Le module de jeu passe en v1.18.0. La COOP (pair-à-pair direct WebRTC + STUN public, codes copiés-collés, hôte seul qui fait autorité) couvre trois modes : la campagne classique (50 niveaux), la Survie à vagues sans fin et le Boss Rush. Le panneau COOP du menu laisse l’hôte choisir le mode (CAMPAGNE — 50 NIVEAUX, SURVIE À VAGUES, BOSS RUSH) puis lancer ; l’invité reçoit le départ, les vagues, le compte à rebours, le palier, le boss en cours et le score. Mêmes règles partout : ennemis et boss ×1,5 PV (y compris les boss du Rush et les vagues de la Survie), réanimation 3 s à côté du coéquipier au sol, les deux au sol = fin du run, et rien ne s’enregistre (hors classement : ni score, ni musée, ni chrono, ni carnet, ni éclat, ni record, ni médaille, ni classement de Survie ou de Rush). Les overlays de fin indiquent la vague terminée ou les boss vaincus, le palier atteint et le score à deux ; la déconnexion en pleine manche affiche le même bilan. Les options de test ?lag et ?coopfail ne s’activent plus qu’avec le paramètre explicite ?test=1. Contenu : deux nouvelles espèces — Bombardier (mortier : ses orbes enflammés tombent du plafond autour du joueur, parables) et Lameur (assassin qui se téléporte à portée de lame, frappe parayable puis se replie) — avec modèles voxel, sons et placement dans les salles du Coffre à l’Abîme, les salles historiques 3-01 et 4-01 et la Survie ; un nouveau boss, l’Inquisiteur (SENTENCE DE FEU : croix d’orbes en pluie, doublée avec orbe central et téléportations entre chaque croix en phase 2, anneaux VERDICT DE FEU en renfort), remplace le style de combat des niveaux 3-03 et 5-04 sans changer leurs noms, leurs fiches ni leurs phases 2. La section COOP du guide gagne les modes disponibles et leurs règles de fin, la règle des paramètres de test, et le journal ajoute la vague 27.",
+    subjects: ['Add the v1.18 coop modes, new species and boss', 'Publish the v1.18 wave to GitHub Pages'],
+  },
+  {
     tag: 'VAGUE 26',
     title: 'Rendu 3D, QUALITÉ et ambiances par chapitre dans le simulateur, COOP vérifiée et journal v1.16 / v1.17',
     summary:

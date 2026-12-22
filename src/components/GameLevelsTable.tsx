@@ -308,7 +308,7 @@ export function GameLevelsTable() {
                     data-pattern={boss.pattern.id}
                     data-newcomer={boss.newcomer ? 'true' : 'false'}
                   >
-                    <h5>MOTIF PROPRE À L’ARCHÉTYPE{boss.newcomer ? ' — NOUVEAU v1.16' : ''}</h5>
+                    <h5>MOTIF PROPRE À L’ARCHÉTYPE{boss.newcomer ? ` — NOUVEAU ${boss.wave === 'v1.18' ? 'v1.18' : 'v1.16'}` : ''}</h5>
                     <p className="glv-boss-detail__phase-title">{boss.pattern.label}</p>
                     <p>{boss.pattern.summary}</p>
                     <p className="glv-boss-detail__quote">PHASE 2 : {boss.pattern.phase2}</p>

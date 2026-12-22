@@ -9,7 +9,7 @@ import {
   type BossDef,
   type BossSpecial,
 } from '../../game-src/src/game/bossData';
-import { NEW_BOSS_KINDS, type BossKind } from '../../game-src/src/game/bossRoster';
+import { NEW_BOSS_KINDS, V118_BOSS_KINDS, type BossKind } from '../../game-src/src/game/bossRoster';
 import { gameBosses, gameLevels } from './gameLevels';
 
 export interface GameBossAttacks {
@@ -75,8 +75,9 @@ export interface GameBossDetail {
     summary: string;
     phase2: string;
   };
-  /** Nouvel archétype de boss introduit en v1.16 (titan, oracle, duelliste). */
+  /** Nouvel archétype de boss (titan, oracle, duelliste en v1.16 ; inquisiteur en v1.18). */
   newcomer: boolean;
+  wave: 'v1.16' | 'v1.18' | null;
   guideBossId?: string;
 }
 
@@ -148,7 +149,14 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
     attacks: toAttacks(def),
     phase2,
     pattern: { id: pattern.pattern, label: pattern.label, summary: pattern.summary, phase2: pattern.phase2 },
-    newcomer: NEW_BOSS_KINDS.includes(def.kind as (typeof NEW_BOSS_KINDS)[number]),
+    newcomer:
+      NEW_BOSS_KINDS.includes(def.kind as (typeof NEW_BOSS_KINDS)[number]) ||
+      V118_BOSS_KINDS.includes(def.kind as (typeof V118_BOSS_KINDS)[number]),
+    wave: V118_BOSS_KINDS.includes(def.kind as (typeof V118_BOSS_KINDS)[number])
+      ? 'v1.18'
+      : NEW_BOSS_KINDS.includes(def.kind as (typeof NEW_BOSS_KINDS)[number])
+        ? 'v1.16'
+        : null,
     guideBossId: sheet.guideBossId,
   };
 });

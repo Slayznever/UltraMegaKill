@@ -14,24 +14,34 @@ export type BossKind =
   | 'secret'
   | 'titan'
   | 'oracle'
-  | 'duelliste';
+  | 'duelliste'
+  | 'inquisiteur';
 
 /** Les trois archétypes de boss ajoutés par la vague v1.16 (motifs d'attaque propres + phase 2). */
 export type NewBossKind = 'titan' | 'oracle' | 'duelliste';
 export const NEW_BOSS_KINDS: NewBossKind[] = ['titan', 'oracle', 'duelliste'];
+
+/** L'archétype de boss ajouté par la vague v1.18 (motif SENTENCE DE FEU + phase 2). */
+export type V118BossKind = 'inquisiteur';
+export const V118_BOSS_KINDS: V118BossKind[] = ['inquisiteur'];
 
 /**
  * Les 50 boss des niveaux 0..49 gardent leur nom et leur sous-titre ; seuls quelques
  * niveaux passent sur un nouvel archétype (v1.16) :
  *  7 → duelliste (LE BOURREAU), 17 → oracle (LE PONTIFE), 28 → titan (L’ENCLUME ROUGE),
  *  36 → oracle (L’HYMNE FUNÈBRE), 38 → duelliste (LE VEILLEUR), 47 → titan (LE GARDIEN DU TRÔNE).
+ * La v1.18 ajoute l'Inquisiteur (SENTENCE DE FEU) : 22 → inquisiteur (LE HAUT-FOURNEAU),
+ *  43 → inquisiteur (LA REINE DES ANGES).
  */
-export const BOSS_KIND_OVERRIDES: Record<number, NewBossKind> = {
+export type BossKindOverride = NewBossKind | V118BossKind;
+export const BOSS_KIND_OVERRIDES: Record<number, BossKindOverride> = {
   7: 'duelliste',
   17: 'oracle',
+  22: 'inquisiteur',
   28: 'titan',
   36: 'oracle',
   38: 'duelliste',
+  43: 'inquisiteur',
   47: 'titan',
 };
 
@@ -195,6 +205,7 @@ function bossIdentityBase(level: number): BossIdentity {
     titan: ['LE TITAN', 'IL PORTE LA VOÛTE'],
     oracle: ['L’ORACLE', 'SA LUMIÈRE JUGE'],
     duelliste: ['LE DUELLISTE', 'UNE LAME, UN SEUL COUP'],
+    inquisiteur: ['L’INQUISITEUR', 'SA SENTENCE TOMBE DU CIEL'],
   };
   const nm = table[idx % table.length] ?? fallback[kind];
   return {

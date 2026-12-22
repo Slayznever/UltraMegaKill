@@ -315,6 +315,8 @@ const MAX_PER_TYPE = {
   ballista: 4,
   belier: 3,
   tisseur: 3,
+  bombardier: 4,
+  lameur: 5,
   target: 6,
   boss: 1,
 } as Record<EnemyType, number>;
@@ -1724,6 +1726,12 @@ export class EnemyManager {
       case 'tisseur':
         this.aiTisseur(enemy, dt, dist);
         break;
+      case 'bombardier':
+        this.aiBombardier(enemy, dt, dist);
+        break;
+      case 'lameur':
+        this.aiLameur(enemy, dt, dist);
+        break;
       case 'target':
         this.aiTarget(enemy, dt);
         break;
@@ -2582,6 +2590,177 @@ export class EnemyManager {
     }
   }
 
+  // Bombardier (v1.18) : mortier vivant. Il garde ses distances, recule si le joueur approche,
+  // et sème des orbes qui tombent du plafond autour de la position visée (parables, retardées).
+  private aiBombardier(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.6;
+      enemy.parryWindow = false;
+      enemy.bobY = Math.sin(enemy.stateTime * 26) * 0.05;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.55) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.bobY = 0;
+        const spin = Math.random() * Math.PI * 2;
+        for (let i = 0; i < 3; i++) {
+          const a = spin + (i / 3) * Math.PI * 2;
+          const r = i === 0 ? 0 : 2.4;
+          const tx = this.player.pos.x + Math.cos(a) * r + this.player.vel.x * 0.25;
+          const tz = this.player.pos.z + Math.sin(a) * r + this.player.vel.z * 0.25;
+          this.spawnProjectile(
+            new THREE.Vector3(tx, this.player.pos.y + 16, tz),
+            new THREE.Vector3(0, -1, 0),
+            13,
+            13,
+            true,
+            'orb',
+            0,
+            0xffb050,
+            1.1,
+          );
+        }
+        this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.5 });
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    let dx = 0;
+    let dz = 0;
+    if (dist > 0.001) {
+      const ux = (this.player.pos.x - enemy.pos.x) / dist;
+      const uz = (this.player.pos.z - enemy.pos.z) / dist;
+      if (dist < 6) {
+        // Trop près : il recule en trottinant.
+        dx = -ux;
+        dz = -uz;
+      } else if (dist > 13) {
+        dx = ux;
+        dz = uz;
+      } else {
+        // À portée : il tourne autour du joueur.
+        dx = -uz * enemy.orbitDir;
+        dz = ux * enemy.orbitDir;
+      }
+    }
+    const spd = CFG.bombardier.speed * this.speedMul() * (dist < 6 ? 1.25 : 1);
+    const beforeX = enemy.pos.x;
+    const beforeZ = enemy.pos.z;
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, spd, dt);
+    if (dist < 6 && Math.hypot(enemy.pos.x - beforeX, enemy.pos.z - beforeZ) < spd * dt * 0.25) enemy.orbitDir *= -1;
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 5)) * 0.035;
+    if (enemy.attackCd <= 0 && dist < 26) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    }
+  }
+
+  // Lameur (v1.18) : assassin qui se téléporte. Il disparaît, réapparaît à portée de lame,
+  // arme sa frappe (parayable), puis se replie en se téléportant à nouveau.
+  private aiLameur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      this.facePlayer(enemy, dt, 14);
+      enemy.parryWindow = enemy.stateTime > 0.2;
+      enemy.telegraph = 0.5;
+      this.moveGround(enemy, 0, 0, 1.4, dt);
+      if (enemy.stateTime > 0.55) {
+        enemy.parryWindow = false;
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        if (dist < 3.6) {
+          this.damagePlayer(16, enemy);
+          this.audio.play('bone', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 1.5 });
+          this.fx.blood(
+            this.player.pos.clone().setY(this.player.pos.y + 1.2),
+            new THREE.Vector3(0, 0.4, 1).normalize(),
+            10,
+            5,
+          );
+        }
+        this.audio.play('sword', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.5 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.3) {
+        // Repli : il se téléporte à distance s'il trouve un point libre.
+        const ok = this.blinkEnemy(enemy, 9 + rand(0, 4), rand(0, Math.PI * 2));
+        enemy.state = ok ? 'recover' : 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.4);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.25) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    this.facePlayer(enemy, dt, 9);
+    const sep = this.separation(enemy);
+    if (enemy.attackCd <= 0 && dist > 2.6) {
+      // Frappe téléportée : il vise un point à 2,7 m du joueur, légèrement de biais.
+      const a = Math.atan2(enemy.pos.x - this.player.pos.x, enemy.pos.z - this.player.pos.z) + rand(-0.9, 0.9);
+      if (this.blinkEnemy(enemy, 2.7, a)) {
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        enemy.attackCd = 0.4;
+        return;
+      }
+    }
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    const k = dist > 2.4 ? 1 : dist < 1.6 ? -0.6 : 0;
+    this.moveGround(enemy, ux * k + sep.x, uz * k + sep.z, CFG.lameur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 9) * 0.03;
+  }
+
+  // Téléporte un ennemi sur un cercle autour du joueur (rayon, angle) si le point est libre.
+  private blinkEnemy(enemy: Enemy, radius: number, angle: number): boolean {
+    const px = this.player.pos.x + Math.sin(angle) * radius;
+    const pz = this.player.pos.z + Math.cos(angle) * radius;
+    const gy = this.world.groundAt(px, enemy.pos.y + 0.6, pz);
+    if (Math.abs(gy - enemy.pos.y) > 2.2) return false;
+    if (this.world.pointSolid(px, gy + 0.6, pz, enemy.radius)) return false;
+    this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.0), new THREE.Vector3(0, 1, 0), 12, 0xb48aff);
+    this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.2), 2.2);
+    enemy.pos.set(px, gy, pz);
+    enemy.velocityY = 0;
+    this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.0), new THREE.Vector3(0, 1, 0), 12, 0xb48aff);
+    this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.7 });
+    return true;
+  }
+
   private summonedAlive(enemy: Enemy): number {
     let n = 0;
     for (const e of this.list) if (e.alive && e.summonerId === enemy.id) n++;
@@ -2788,6 +2967,10 @@ export class EnemyManager {
     if (enemy.bossKind === 'oracle' && !enemy.specialActive && this.oraclePattern(enemy, def, dt)) {
       return;
     }
+    // Inquisiteur (v1.18) : sentence de feu (croix d'orbes en pluie retardée, doublée en phase 2).
+    if (enemy.bossKind === 'inquisiteur' && !enemy.specialActive && this.inquisiteurPattern(enemy, def, dt)) {
+      return;
+    }
     if (!enemy.specialActive && enemy.patternCd <= 0) {
       if (enemy.bossKind === 'titan') {
         // Frappe sismique : une en phase 1, deux en phase 2, trois en dernier souffle.
@@ -2920,6 +3103,73 @@ export class EnemyManager {
         this.audio.play('sword', { volume: 0.8, pitch: 0.7 });
       }
     }
+  }
+
+  // Sentence de feu de l'Inquisiteur (v1.18) : une croix d'orbes enflammés tombe du plafond
+  // autour de la position du joueur. En phase 2 : croix doublée avec orbe central, et le boss
+  // se téléporte entre chaque croix ; le motif d'anneaux (VERDICT DE FEU) vient en renfort.
+  private inquisiteurPattern(enemy: Enemy, def: BossDef, dt: number): boolean {
+    if (!enemy.patternActive) {
+      if (enemy.patternCd > 0 || enemy.state !== 'chase') return false;
+      enemy.patternActive = true;
+      enemy.patternPhase = 0;
+      enemy.patternT = 0;
+      enemy.patternCount = enemy.phase === 2 ? (enemy.enraged ? 3 : 2) : 1;
+      enemy.attackCd = Math.max(enemy.attackCd, 1.6);
+      enemy.telegraph = 0.7;
+      enemy.parryWindow = false;
+      this.fx.ring(enemy.pos.clone(), 4.6);
+      this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 20, def.volleyColor);
+      this.audio.play('bossSpecial', { volume: 0.95, pan: this.panFor(enemy.pos) });
+      this.hooks.onBossSpecial?.(BOSS_PATTERNS.inquisiteur.label);
+      return true;
+    }
+    enemy.parryWindow = false;
+    enemy.telegraph = 0.6;
+    const ground = this.bossGround(enemy);
+    enemy.pos.y = damp(enemy.pos.y, ground + def.hover + Math.sin(enemy.anim * 2.1) * 0.16, 5, dt);
+    enemy.yaw = Math.atan2(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+    enemy.patternT += dt;
+    const cast = 1.05 * this.bossRate();
+    if (enemy.patternT >= cast && enemy.patternCount > 0) {
+      enemy.patternT = 0;
+      enemy.patternCount--;
+      const px = this.player.pos.x;
+      const pz = this.player.pos.z;
+      const d = 2.4;
+      const pts: [number, number][] = [
+        [d, 0],
+        [-d, 0],
+        [0, d],
+        [0, -d],
+      ];
+      if (enemy.phase === 2) pts.push([0, 0]);
+      for (const [ox, oz] of pts) {
+        this.spawnProjectile(
+          new THREE.Vector3(px + ox, this.player.pos.y + 16, pz + oz),
+          new THREE.Vector3(0, -1, 0),
+          17,
+          11,
+          true,
+          'orb',
+          0,
+          def.volleyColor,
+          1.2,
+        );
+      }
+      this.fx.ring(new THREE.Vector3(px, this.player.pos.y + 0.2, pz), 4.2);
+      this.audio.play('sword', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 0.6 });
+      if (enemy.patternCount <= 0) {
+        enemy.patternActive = false;
+        enemy.patternCd = (enemy.phase === 2 ? 4.2 : 5.6) * this.bossRate();
+        enemy.attackCd = Math.max(enemy.attackCd, 0.7);
+        if (enemy.phase === 2) this.teleportBoss(enemy, def);
+      } else if (enemy.phase === 2) {
+        this.teleportBoss(enemy, def);
+        enemy.patternT = cast * 0.4;
+      }
+    }
+    return true;
   }
 
   // ---------------------------------------------------- motifs des nouveaux boss (v1.16)

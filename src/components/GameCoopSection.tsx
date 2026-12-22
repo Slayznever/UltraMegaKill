@@ -1,12 +1,14 @@
 import {
   COOP_CODE,
   COOP_KEY,
+  COOP_MODES,
   COOP_RULES,
   COOP_STATS,
   COOP_STATUS_LABELS,
   COOP_STEPS,
   COOP_SYNC,
   COOP_TESTS,
+  COOP_TESTS_NOTE,
   COOP_TRANSPORT,
   COOP_VERSION,
 } from '../data/gameCoop';
@@ -21,12 +23,12 @@ export function GameCoopSection() {
         kicker="19 // COOP"
         title={
           <>
-            LA CAMPAGNE À DEUX.
+            LA CAMPAGNE, LA SURVIE ET LE RUSH À DEUX.
             <br />
             <span className="is-blood">EN PAIR-À-PAIR DIRECT.</span>
           </>
         }
-        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Voici comment se connecter, les règles de la session, ce qui est synchronisé et les deux paramètres de test.`}
+        intro={`La COOP livrée avec la v${COOP_VERSION} : deux navigateurs se connectent directement par WebRTC (DataChannel) avec des serveurs STUN publics, sans serveur ni base de données à nous. Les codes d'invitation se copient et se collent à la main, l'hôte seul fait autorité, les ennemis et les boss ont ×${fr(COOP_STATS.hpMul)} points de vie, le coéquipier relève l'autre en ${COOP_STATS.reviveSeconds} s, et rien ne s'enregistre. Le menu COOP laisse choisir entre la campagne classique (${COOP_STATS.levels} niveaux), la Survie à vagues sans fin et le Boss Rush. Voici comment se connecter, les trois modes, les règles de la session, ce qui est synchronisé et les paramètres de test (actifs seulement avec ?test=1).`}
         tag="FAIT"
       />
 
@@ -38,6 +40,10 @@ export function GameCoopSection() {
         <div>
           <dt>NIVEAUX (CAMPAGNE CLASSIQUE)</dt>
           <dd>{COOP_STATS.levels}</dd>
+        </div>
+        <div>
+          <dt>MODES COOP</dt>
+          <dd data-value={COOP_STATS.modes}>{COOP_STATS.modes}</dd>
         </div>
         <div>
           <dt>ENNEMIS ET BOSS</dt>
@@ -78,6 +84,34 @@ export function GameCoopSection() {
               <p className="gsn-upgrade__desc">{step.text}</p>
             </article>
           ))}
+        </div>
+      </div>
+
+      <div className="gsn-shards" id="coop-modes">
+        <div className="gsn-shards__head">
+          <p className="kicker">TROIS MODES COOP · MÊMES RÈGLES</p>
+          <h3 className="subhead">CAMPAGNE CLASSIQUE, SURVIE À VAGUES ET BOSS RUSH</h3>
+        </div>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table" id="coop-modes-table">
+            <caption>Modes lançables depuis le panneau COOP du menu (l’hôte choisit et lance)</caption>
+            <thead>
+              <tr>
+                <th scope="col">MODE</th>
+                <th scope="col">RÈGLE</th>
+                <th scope="col">FIN DE MANCHE</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COOP_MODES.map((mode) => (
+                <tr key={mode.id} data-coop-mode={mode.id}>
+                  <th scope="row">{mode.name}</th>
+                  <td data-label="RÈGLE">{mode.rule}</td>
+                  <td data-label="FIN DE MANCHE">{mode.ending}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -182,7 +216,7 @@ export function GameCoopSection() {
                 <div>
                   <dt>DÉLAI</dt>
                   <dd>
-                    {COOP_TRANSPORT.connectTimeoutS} s ({COOP_TRANSPORT.failTimeoutS} s avec <code>?coopfail=1</code>)
+                    {COOP_TRANSPORT.connectTimeoutS} s ({COOP_TRANSPORT.failTimeoutS} s avec <code>?test=1&coopfail=1</code>)
                   </dd>
                 </div>
                 <div>
@@ -195,7 +229,7 @@ export function GameCoopSection() {
               </dl>
               <p className="gsn-note">
                 STUN : {COOP_TRANSPORT.stun.join(', ')}. Collecte des candidats ICE : {fr(COOP_TRANSPORT.gatherTimeoutS)} s (
-                {fr(COOP_TRANSPORT.gatherFailS)} s avec <code>?coopfail=1</code>).
+                {fr(COOP_TRANSPORT.gatherFailS)} s avec <code>?test=1&coopfail=1</code>).
               </p>
             </div>
             <div className="gsn-panel">
@@ -214,6 +248,7 @@ export function GameCoopSection() {
         <div className="gsn-shards__head">
           <p className="kicker">TESTER EN DEUX ONGLETS</p>
           <h3 className="subhead">DEUX PARAMÈTRES D’URL POUR SIMULER LA LATENCE OU L’ÉCHEC DE ROUTE</h3>
+          <p className="gsn-note">{COOP_TESTS_NOTE}</p>
         </div>
         <div className="gsn-table-wrap">
           <table className="gsn-table" id="coop-tests-table">
@@ -241,7 +276,7 @@ export function GameCoopSection() {
       <p className="gsn-source">
         Sources : <code>game-src/src/game/net/coopNet.ts</code> (codes <code>packCoopCode</code> / <code>unpackCoopCode</code>,{' '}
         <code>CoopPeer</code>, STUN public, délais), <code>game-src/src/game/net/avatar.ts</code> (avatar voxel),{' '}
-        <code>game-src/src/game/game.ts</code> (session hôte / invité, réanimation {COOP_STATS.reviveSeconds} s dans un rayon de{' '}
+        <code>game-src/src/game/game.ts</code> (session hôte / invité, modes campagne / Survie / Boss Rush, réanimation {COOP_STATS.reviveSeconds} s dans un rayon de{' '}
         {fr(COOP_STATS.reviveRadius)} m, relève à {Math.round(COOP_STATS.reviveFrac * 100)} %, HUD et overlays),{' '}
         <code>game-src/src/game/enemies/enemies.ts</code> et <code>level/level.ts</code> (instantanés, énigmes, portes). Nom du
         joueur mémorisé dans <code>{COOP_KEY}</code>.

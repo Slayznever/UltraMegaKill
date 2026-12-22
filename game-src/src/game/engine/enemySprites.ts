@@ -25,6 +25,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'ballista',
   'belier',
   'tisseur',
+  'bombardier',
+  'lameur',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -44,6 +46,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   ballista: 0x141e3a,
   belier: 0x2e1608,
   tisseur: 0x0a2440,
+  bombardier: 0x3a1e06,
+  lameur: 0x22103c,
   target: 0x2a1a08,
 };
 
@@ -58,6 +62,7 @@ const BOSS_GLOW: Record<Exclude<BossKind, 'boss'>, number> = {
   titan: 0x3a2410,
   oracle: 0x102a44,
   duelliste: 0x3a0e1c,
+  inquisiteur: 0x3a2408,
 };
 
 const dataUrls = new Map<EnemySpriteType, string>();
@@ -478,5 +483,6 @@ const BOSS_SPRITE_KEYS: Exclude<BossKind, 'boss'>[] = [
   'titan',
   'oracle',
   'duelliste',
+  'inquisiteur',
 ];
 export const BOSS_SPRITE_TYPES: BossKind[] = ['boss', ...BOSS_SPRITE_KEYS];

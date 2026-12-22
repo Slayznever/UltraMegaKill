@@ -3,6 +3,7 @@ import {
   ENEMY_ROSTER,
   ENEMY_ROSTER_STATS,
   NEW_ENEMY_TYPES,
+  V118_ENEMY_TYPES,
   ROSTER_SOURCE,
   rosterChapters,
   rosterSinceLabel,
@@ -14,8 +15,9 @@ import { audio } from '../lib/audio';
 type RosterFilter = 'all' | 'classic' | 'new';
 
 const NEW_NAMES = NEW_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V118_NAMES = V118_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 
-/** Bestiaire du module de jeu (v1.16) : les 15 espèces lues dans enemyRoster.ts, avec filtre. */
+/** Bestiaire du module de jeu (v1.16 et v1.18) : les 16 espèces lues dans enemyRoster.ts, avec filtre. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -38,13 +40,13 @@ export function GameRosterSection() {
         <h3 className="glv__title" id="gro-title">
           {ENEMY_ROSTER_STATS.total} ESPÈCES DANS LES SALLES.
           <br />
-          <span className="is-blood">{ENEMY_ROSTER_STATS.newcomers} NOUVELLES EN v1.16.</span>
+          <span className="is-blood">{ENEMY_ROSTER_STATS.newcomers} NOUVELLES DEPUIS LA v1.16.</span>
         </h3>
         <p className="glv__lead">
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
-          le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les nouvelles
-          espèces — {NEW_NAMES} — entrent progressivement dans les salles au fil des chapitres et dans les vagues de
-          la Survie.
+          le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
+          ajoutées en v1.16 — {NEW_NAMES} — et en v1.18 — {V118_NAMES} — entrent progressivement dans les salles au fil des
+          chapitres et dans les vagues de la Survie.
         </p>
       </div>
 
@@ -61,7 +63,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.18 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 
@@ -77,7 +79,7 @@ export function GameRosterSection() {
           >
             <div className="gro-card__top">
               <h4>{entry.name}</h4>
-              {entry.newcomer ? <span className="gro-card__badge">NOUVEAU · v1.16</span> : null}
+              {entry.newcomer ? <span className="gro-card__badge">NOUVEAU · {entry.wave ?? 'v1.16'}</span> : null}
             </div>
             <p className="gro-card__role">{entry.role}</p>
             <p className="gro-card__tag">{entry.tag}</p>

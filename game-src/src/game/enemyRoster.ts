@@ -1,6 +1,7 @@
 // Roster des espèces du module de jeu : module pur (sans three.js) partagé par le jeu
 // (stats, IA, fiche d'espèce, musée) et par le guide du site (roster, bestiaire du module).
-// Les 10 espèces historiques + 5 nouvelles espèces de la v1.16, chacune avec un rôle distinct.
+// Les 10 espèces historiques + 5 nouvelles espèces de la v1.16 + 2 nouvelles espèces de la v1.18,
+// chacune avec un rôle distinct.
 
 export type EnemyType =
   | 'filth'
@@ -18,6 +19,8 @@ export type EnemyType =
   | 'martyr'
   | 'guepe'
   | 'tisseur'
+  | 'bombardier'
+  | 'lameur'
   | 'target'
   | 'boss';
 
@@ -55,6 +58,8 @@ export interface EnemyRosterEntry {
   ranged: number;
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
+  /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
+  wave?: 'v1.16' | 'v1.18';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -260,6 +265,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x5a6a9a, corpseColor: 0x2e3854, heal: 22, points: 450, ranged: 20,
     newcomer: true,
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.18)
+  {
+    type: 'bombardier',
+    name: 'BOMBARDIER',
+    role: 'Mortier à retardement',
+    tag: 'BOMBARDIER — SES ORBES TOMBENT DU PLAFOND',
+    behavior: 'Garde ses distances, recule si tu approches et sème des orbes enflammés qui tombent du plafond autour de ta position après un court délai.',
+    counter: 'Bouge dès que les orbes apparaissent au-dessus de toi, ou renvoie-les à la parade : il recule vite mais encaisse peu au corps à corps.',
+    survivalWave: 5,
+    fromChapter: 1,
+    since: '2-08',
+    hp: 20, speed: 4.6, radius: 0.58, height: 2.05, headY: 1.8, headR: 0.34,
+    color: 0xc8783a, corpseColor: 0x6a3c1c, heal: 16, points: 330, ranged: 30,
+    newcomer: true, wave: 'v1.18',
+  },
+  {
+    type: 'lameur',
+    name: 'LAMEUR',
+    role: 'Assassin qui se téléporte',
+    tag: 'LAMEUR — IL FRAPPE DANS TON DOS',
+    behavior: 'Disparaît dans une gerbe d’étincelles et réapparaît à trois mètres de toi, lame levée ; sa frappe est parayable. Après l’attaque, il se replie en se téléportant.',
+    counter: 'Parade pendant son armement : la frappe renvoyée l’étourdit et il reste sans défense juste après.',
+    survivalWave: 7,
+    fromChapter: 2,
+    since: '3-05',
+    hp: 22, speed: 6.4, radius: 0.5, height: 1.95, headY: 1.68, headR: 0.3,
+    color: 0x7a5aa8, corpseColor: 0x38284e, heal: 18, points: 380, ranged: 0,
+    newcomer: true, wave: 'v1.18',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -270,8 +304,11 @@ export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = 
   {} as Record<RegularEnemyType, EnemyRosterEntry>,
 );
 
-/** Les 5 espèces ajoutées par la vague v1.16. */
+/** Les 7 espèces ajoutées par les vagues v1.16 et v1.18 (marquées `newcomer`). */
 export const NEW_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.newcomer).map((e) => e.type);
+
+/** Les 2 espèces ajoutées par la vague v1.18. */
+export const V118_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').map((e) => e.type);
 
 /** Libellés courts des chapitres pour le roster (0..4). */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON'] as const;
@@ -290,4 +327,5 @@ export const ENEMY_ROSTER_STATS = {
   total: ENEMY_ROSTER.length,
   classic: ENEMY_ROSTER.filter((e) => !e.newcomer).length,
   newcomers: ENEMY_ROSTER.filter((e) => e.newcomer).length,
+  v118: ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').length,
 };

@@ -26,8 +26,8 @@ import {
   mirrorHudText,
 } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
-import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, rosterChapters } from './gameRoster';
-import { COOP_CODE, COOP_KEY, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TRANSPORT } from './gameCoop';
+import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, rosterChapters } from './gameRoster';
+import { COOP_CODE, COOP_KEY, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import {
   QUALITY_DETECT_RULES,
   QUALITY_SETTING_LABEL,
@@ -58,10 +58,10 @@ const coopExtra = [
   'coop cooperative co-op a deux deux joueurs duo multijoueur multi-joueur pair a pair peer to peer p2p webrtc datachannel stun stun public sans serveur sans relais pas de relais turn hors classement rien enregistre aucun enregistrement pas de score pas de temps pas de musee pas de deblocage pas de carnet pas d eclats sauvegardes solo intactes',
   'code code d invitation code de reponse umk1o umk1a copier coller copier-coller coller validier reponse creer une session hote rejoindre invite nom du joueur bloodisfuel.coop.v1',
   `hote seul autorite hote pas de migration d hote x1,5 x1.5 1,5 pv ennemis et boss points de vie multiplier reanimation 3 s 3 secondes relever coequipier au sol 2,4 m 60 % equipe a terre echec du niveau relance relancer quitter`, 
-  `campagne classique 50 niveaux survie rush defi du jour faille arene epreuve ng+ mutateurs restent solo pause desactivee`, 
+  `campagne classique 50 niveaux survie a vagues sans fin boss rush trois modes mode coop choisir le mode lancer survie coope boss rush coope vague terminee palier atteint score a deux boss vaincus fin du run defi du jour faille arene epreuve ng+ mutateurs restent solo pause desactivee ${COOP_MODES.map((m) => `${m.name} ${m.rule} ${m.ending}`).join(' ')}`, 
   `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 30 s coequipier inactif en attente de son signal`, 
   `${COOP_TRANSPORT.failureMessage} ${COOP_TRANSPORT.channel} ${COOP_TRANSPORT.stun.join(' ')} timeouts 22 s 6 s 4,5 s 1,5 s candidates ice`, 
-  `test tester ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
+  `test tester ?test=1 ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec parametres ignores sans test=1 invisibles usage normal ${COOP_TESTS_NOTE} ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
   `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} coopnet.ts avatar.ts`, 
 ].join(' ');
 
@@ -74,20 +74,20 @@ const rosterExtra = [
     entry.behavior,
     entry.counter,
     `espèce ${entry.name}`,
-    entry.newcomer ? `nouveau type v1.16 ${entry.name}` : 'espèce historique',
+    entry.newcomer ? `nouveau type ${entry.wave ?? 'v1.16'} ${entry.name}` : 'espèce historique',
     `apparaît dès ${entry.since}`,
     `survie vague ${entry.survivalWave}`,
     ...rosterChapters(entry).map((name) => `chapitre ${name}`),
   ]),
-  'roster bestiaire du module especes ennemis du module types d ennemis 15 especes 10 historiques 5 nouvelles nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths ' +
-    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${NEW_ENEMY_TYPES.join(' ')} ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
+  'roster bestiaire du module especes ennemis du module types d ennemis 16 especes 10 historiques 7 nouvelles nouveaux mobs mobs nouveaux ennemis nouveaux types guepe martyr baliste belier tisseur bombardier lameur mortier orbes tombent du plafond assassin teleportation frappe dans ton dos volante orbitale explose mèche sniper faisceau chargeur etourdi invocateur voile absorbe fils filths ' +
+    `${ENEMY_ROSTER_STATS.total} especes ${ENEMY_ROSTER_STATS.newcomers} nouveautes ${ENEMY_ROSTER_STATS.v118} nouveautes v1.18 ${NEW_ENEMY_TYPES.join(' ')} ${V118_ENEMY_TYPES.join(' ')} ${ROSTER_CHAPTER_NAMES.join(' ')} enemyRoster.ts progression par chapitre palier de survie`,
 ].join(' ');
 
 /** Les 50 fiches de boss du module (PV, attaques, phase 2) : la section SIMULATEUR les contient. */
 const gameBossExtra = gameBossDetails
   .map(
     (boss) =>
-      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''} motif ${boss.pattern.label} ${boss.pattern.summary} ${boss.newcomer ? 'nouvel archetype nouveau boss v1.16' : ''}`,
+      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''} motif ${boss.pattern.label} ${boss.pattern.summary} ${boss.newcomer ? `nouvel archetype nouveau boss ${boss.wave ?? 'v1.16'}` : ''}`,
   )
   .join(' ');
 
@@ -318,7 +318,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'coop',
     num: '19',
     label: 'COOP',
-    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, hôte seul qui fait autorité, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, rien qui ne s'enregistre, campagne classique seule, éléments synchronisés et paramètres de test ?lag=150 et ?coopfail=1.",
+    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, trois modes (campagne classique, Survie à vagues sans fin, Boss Rush), hôte seul qui fait autorité, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, rien qui ne s'enregistre, éléments synchronisés et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
     extra: coopExtra,
   },
 ];
@@ -332,9 +332,9 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
   {
     id: 'sim-roster',
     meta: 'SECTION 02 · BESTIAIRE DU MODULE',
-    title: 'ROSTER — LES 15 ESPÈCES DU MODULE',
+    title: 'ROSTER — LES 16 ESPÈCES DU MODULE',
     rank: 'ROSTER ESPECES',
-    sub: "Les 15 espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les 5 nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur).",
+    sub: "Les 16 espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les 5 nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur) et les 2 de la v1.18 (Bombardier, Lameur).",
     extra: rosterExtra,
   },
   {

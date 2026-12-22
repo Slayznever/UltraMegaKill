@@ -1,6 +1,7 @@
-// Données de la COOP v1.17, vérifiées dans le module de jeu :
-// game-src/src/game/net/coopNet.ts (transport, codes, délais), net/avatar.ts (avatar voxel),
-// game.ts (session hôte / invité, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
+// Données de la COOP v1.17 / v1.18, vérifiées dans le module de jeu :
+// game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
+// net/avatar.ts (avatar voxel), game.ts (session hôte / invité, modes campagne / Survie / Boss Rush,
+// réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
 // Le guide ne recopie que des faits mesurés sur ces sources.
 
 import { GAME_VERSION } from '../../game-src/src/game/version';
@@ -11,15 +12,15 @@ export const COOP_KEY = 'bloodisfuel.coop.v1';
 export const COOP_STATS = {
   players: 2,
   levels: 50,
+  modes: 3,
   hpMul: 1.5,
   reviveSeconds: 3,
   reviveRadius: 2.4,
   reviveFrac: 0.6,
   guestMaxHp: 100,
   storedRecords: 0,
-  /** Ordre de grandeur mesuré sur un navigateur de bureau : la taille varie avec les candidats ICE. */
-  offerLength: 670,
-  answerLength: 670,
+  offerLength: 673,
+  answerLength: 676,
 };
 
 export const COOP_CODE = {
@@ -55,9 +56,30 @@ export const COOP_STATUS_LABELS: { id: string; label: string; when: string }[] =
   { id: 'offline', label: 'HORS LIGNE', when: 'aucune session ; les boutons CRÉER UNE SESSION — HÔTE et REJOINDRE — INVITÉ sont disponibles.' },
   { id: 'waiting', label: 'EN ATTENTE', when: 'l’hôte a créé la session : le code UMK1O… est prêt à copier, puis le code de réponse UMK1A… de l’invité se colle et se valide.' },
   { id: 'connecting', label: 'CONNEXION…', when: 'les deux codes sont échangés, les navigateurs cherchent une route directe (STUN public).' },
-  { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s.' },
-  { id: 'failed', label: 'ÉCHEC', when: 'aucune route directe trouvée dans le délai (22 s, ou 6 s avec ?coopfail=1) : message clair, retour HORS LIGNE.' },
-  { id: 'lost', label: 'PARTENAIRE DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 30 s : la session s’arrête.' },
+  { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors le mode coop (CAMPAGNE, SURVIE À VAGUES ou BOSS RUSH) et lance la manche.' },
+  { id: 'failed', label: 'ÉCHEC', when: 'aucune route directe trouvée dans le délai (22 s, ou 6 s avec ?test=1&coopfail=1) : message clair, retour HORS LIGNE.' },
+  { id: 'lost', label: 'PARTENAIRE DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 30 s : la session s’arrête, en pleine manche comme au menu.' },
+];
+
+export const COOP_MODES: { id: string; name: string; rule: string; ending: string }[] = [
+  {
+    id: 'campaign',
+    name: 'CAMPAGNE CLASSIQUE',
+    rule: 'L’hôte choisit un des 50 niveaux de la campagne classique dans la grille du menu. L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
+    ending: 'Portail ou boss franchi : écran NIVEAU TERMINÉ sur les deux écrans (temps, éliminations) ; les deux au sol : ÉQUIPE À TERRE.',
+  },
+  {
+    id: 'survival',
+    name: 'SURVIE À VAGUES',
+    rule: 'L’hôte clique sur LANCER LA SURVIE À VAGUES — COOP. Les vagues sans fin de la Survie arrivent dans l’arène du Prélude, avec les mêmes PV par vague qu’en solo, puis ×1,5 à deux ; un palier toutes les 3 vagues.',
+    ending: 'Les deux au sol : l’overlay indique la vague terminée, le palier atteint et le score à deux. Aucun classement, aucun record, aucun éclat.',
+  },
+  {
+    id: 'rush',
+    name: 'BOSS RUSH',
+    rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 7 des 50, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
+    ending: 'Les deux au sol : l’overlay indique le nombre de boss vaincus, le palier atteint et le score à deux. Aucune médaille, aucun record, aucun classement.',
+  },
 ];
 
 export const COOP_STEPS: { n: string; title: string; text: string }[] = [
@@ -78,48 +100,62 @@ export const COOP_STEPS: { n: string; title: string; text: string }[] = [
   },
   {
     n: '04',
-    title: 'LANCER UN NIVEAU',
-    text: 'L’hôte choisit un des 50 niveaux de la campagne classique. L’invité reçoit l’ordre de départ, la même salle, les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
+    title: 'CHOISIR UN MODE ET LANCER',
+    text: 'L’hôte choisit le mode dans le panneau COOP : CAMPAGNE — 50 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES ou BOSS RUSH (bouton ▶ LANCER). L’invité reçoit le départ et la manche démarre sur son écran.',
   },
 ];
 
 export const COOP_RULES: { title: string; text: string }[] = [
   {
     title: 'HÔTE SEUL FAIT AUTORITÉ',
-    text: 'L’hôte calcule les ennemis, le boss, les énigmes, les portes, le portail et les PV de l’invité. L’invité se déplace et tire localement, puis envoie ses dégâts ; l’hôte applique les vrais dégâts et renvoie l’état. Pas de migration d’hôte.',
+    text: 'L’hôte calcule les ennemis, le boss, les vagues, les énigmes, les portes, le portail et les PV de l’invité. L’invité se déplace et tire localement, puis envoie ses dégâts ; l’hôte applique les vrais dégâts et renvoie l’état (vague, palier, boss, score). Pas de migration d’hôte.',
+  },
+  {
+    title: 'TROIS MODES : CAMPAGNE, SURVIE, BOSS RUSH',
+    text: 'Le menu COOP laisse choisir entre les 50 niveaux de la campagne classique, la Survie à vagues sans fin et le Boss Rush. Les trois partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, rien d’enregistré.',
   },
   {
     title: 'ENNEMIS ET BOSS ×1,5 PV',
-    text: 'À deux, chaque ennemi et chaque boss a 1,5 fois ses points de vie solo (ex. 10 → 15 PV, 157 → 236 PV pour le boss de 1-02). Les seuils de phase et les motifs d’attaque ne changent pas.',
+    text: 'À deux, chaque ennemi et chaque boss a 1,5 fois ses points de vie solo (ex. 10 → 15 PV, 157 → 236 PV pour le boss de 1-02, boss du Rush ×1,5), y compris dans les vagues de la Survie. Les seuils de phase et les motifs d’attaque ne changent pas.',
   },
   {
     title: 'RÉANIMATION EN 3 S',
-    text: 'Un joueur à 0 PV tombe AU SOL. Son coéquipier doit rester à moins de 2,4 m pendant 3 s (barre et compte à rebours dans le bandeau COOP) : le joueur se relève avec 60 % de ses PV. S’éloigner fait reculer la jauge deux fois plus vite.',
+    text: 'Un joueur à 0 PV tombe AU SOL. Son coéquipier doit rester à moins de 2,4 m pendant 3 s (barre et compte à rebours dans le bandeau COOP) : le joueur se relève avec 60 % de ses PV. S’éloigner fait reculer la jauge deux fois plus vite. L’hôte au sol ralentit le monde (×0,45).',
   },
   {
-    title: 'LES DEUX AU SOL = ÉCHEC',
-    text: 'Si les deux joueurs sont au sol en même temps, le niveau échoue : ÉQUIPE À TERRE sur les deux écrans. L’hôte peut relancer le niveau pour les deux, ou quitter.',
+    title: 'LES DEUX AU SOL = FIN DU RUN',
+    text: 'Si les deux joueurs sont au sol en même temps, la manche s’arrête : ÉQUIPE À TERRE sur les deux écrans. En campagne, l’hôte peut relancer le niveau ; en Survie et en Boss Rush, l’overlay affiche la vague terminée ou les boss vaincus, le palier atteint et le score à deux, puis l’hôte relance le mode.',
   },
   {
-    title: 'RIEN NE S’ENREGISTRE',
-    text: 'Ni score, ni temps, ni musée, ni déblocage de niveau, ni carnet, ni éclats : la coop est marquée HORS CLASSEMENT et les sauvegardes personnelles restent celles du solo. Si l’hôte continue seul après le départ de l’invité, la manche reste hors classement.',
+    title: 'RIEN NE S’ENREGISTRE, HORS CLASSEMENT',
+    text: 'Ni score, ni temps, ni musée, ni déblocage de niveau, ni carnet, ni éclats, ni classement de Survie, ni record ni médaille de Boss Rush : la coop est marquée HORS CLASSEMENT et les sauvegardes personnelles restent celles du solo. Si l’hôte continue seul après le départ de l’invité, la manche reste hors classement (écran dédié, aucun enregistrement).',
   },
   {
-    title: 'CAMPAGNE CLASSIQUE SEULE',
-    text: 'La coop couvre les 50 niveaux de la campagne classique. Survie, Rush, défi du jour, FAILLE, arène personnalisée, épreuve, Nouveau Jeu + et mutateurs restent solo ; la pause est désactivée pendant une manche coop.',
+    title: 'LE RESTE RESTE SOLO',
+    text: 'Défi du jour, FAILLE, arène personnalisée, épreuve, Nouveau Jeu + et mutateurs restent solo, et la coop ne les applique pas (ni NG+, ni mutateurs, ni épreuve en mode COOP). La pause est désactivée pendant une manche coop.',
   },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
   { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte.' },
-  { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte.' },
-  { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité.' },
-  { what: 'NIVEAU', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie.' },
-  { what: 'JOUEURS (PV)', detail: 'PV de l’hôte et de l’invité, état AU SOL, réanimation, événements de fin de niveau ou d’échec.' },
+  { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
+  { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
+  { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations.' },
+  { what: 'JOUEURS (PV)', detail: 'PV de l’hôte et de l’invité, état AU SOL, réanimation, événements de fin de manche (niveau terminé, échec avec vague / palier / score, relance).' },
 ];
 
 export const COOP_TESTS: { param: string; effect: string }[] = [
-  { param: '?lag=150', effect: 'ajoute 150 ms de latence dans chaque sens sur le canal de données (ping affiché ≈ 300 ms aller-retour) pour tester la synchronisation.' },
-  { param: '?coopfail=1', effect: 'simule l’absence de route directe (aucun serveur STUN, délai de 6 s) pour vérifier le message ÉCHEC — ROUTE DIRECTE IMPOSSIBLE.' },
+  {
+    param: '?test=1&lag=150',
+    effect: 'ajoute 150 ms de latence dans chaque sens sur le canal de données (ping affiché ≈ 300 ms aller-retour) pour tester la synchronisation.',
+  },
+  {
+    param: '?test=1&coopfail=1',
+    effect: 'simule l’absence de route directe (aucun serveur STUN, délai de 6 s) pour vérifier le message ÉCHEC — ROUTE DIRECTE IMPOSSIBLE.',
+  },
 ];
+
+/** Sans `?test=1`, les paramètres lag et coopfail sont ignorés : rien ne change en usage normal. */
+export const COOP_TESTS_NOTE =
+  'Les deux options de test ne s’activent qu’avec le paramètre explicite ?test=1 ajouté à l’adresse du jeu (ex. …/game/?test=1&lag=150). Sans ?test=1, lag et coopfail sont ignorés : aucun effet en usage normal.';

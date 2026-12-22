@@ -283,15 +283,21 @@ export class CoopPeer {
   }
 }
 
-/** Lit les options de test dans l'URL : `?lag=150` (latence ajoutée en ms), `?coopfail=1` (route coupée). */
+/**
+ * Lit les options de test dans l'URL, uniquement avec le paramètre explicite `?test=1` :
+ * `?test=1&lag=150` (latence ajoutée en ms), `?test=1&coopfail=1` (route coupée).
+ * Sans `?test=1`, ces paramètres sont ignorés (aucun effet en usage normal).
+ */
 export function coopTestOptions(): { lagMs: number; failSim: boolean } {
   let lagMs = 0;
   let failSim = false;
   try {
     const p = new URLSearchParams(window.location.search);
-    const lag = Number(p.get('lag'));
-    if (Number.isFinite(lag) && lag > 0) lagMs = lag;
-    failSim = p.get('coopfail') === '1';
+    if (p.get('test') === '1') {
+      const lag = Number(p.get('lag'));
+      if (Number.isFinite(lag) && lag > 0) lagMs = lag;
+      failSim = p.get('coopfail') === '1';
+    }
   } catch {
     // ignore
   }

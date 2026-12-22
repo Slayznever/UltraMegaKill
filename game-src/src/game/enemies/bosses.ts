@@ -881,6 +881,7 @@ const BLUEPRINTS: Record<Exclude<BossKind, 'boss'>, () => BossBlueprint> = {
   titan: titanBlueprint,
   oracle: oracleBlueprint,
   duelliste: duellisteBlueprint,
+  inquisiteur: inquisiteurBlueprint,
 };
 
 // Aplatit un blueprint en liste de boîtes (pose de repos) pour le sprite.
@@ -895,6 +896,7 @@ export function bossSpriteYaw(kind: BossKind): number {
     case 'titan':
     case 'oracle':
     case 'duelliste':
+    case 'inquisiteur':
       return -0.5;
     default:
       return 0.52;
@@ -1349,6 +1351,116 @@ function duellisteBlueprint(): BossBlueprint {
   };
 }
 
+// ------------------------------------------------------------ INQUISITEUR (v1.18)
+// Juge d'ossements : longue robe pourpre à liserés d'or, mitre pointue à œil ardent,
+// lourd encensoir au bout d'une chaîne (arme) et grimoire ouvert à la main gauche.
+function inquisiteurBlueprint(): BossBlueprint {
+  const robe = 0x3a1e2a;
+  const robeDk = 0x1c0e16;
+  const robeHi = 0x6a2c40;
+  const gold = 0xd8a840;
+  const goldHi = 0xffe28a;
+  const ash = 0x9a8f84;
+  const ashDk = 0x4a4038;
+  const bone = 0xf0e6d0;
+  const glow = 0xffb24a;
+  const glowHi = 0xffeeb0;
+
+  const body: Vox[] = [
+    // Robe évasée et liserés d'or.
+    b(0, 0.14, 0, 1.36, 0.28, 0.94, robeDk),
+    b(0, 0.36, 0, 1.12, 0.34, 0.78, robe),
+    b(0, 0.62, 0, 0.92, 0.36, 0.64, robe),
+    b(0, 0.06, 0, 1.32, 0.1, 0.92, gold),
+    b(0, 0.52, 0.36, 0.72, 0.08, 0.08, gold),
+    // Étole et chaînes.
+    b(0, 1.06, 0.28, 0.3, 0.86, 0.08, gold),
+    b(-0.21, 1.2, 0.3, 0.06, 0.62, 0.05, goldHi),
+    b(0.21, 1.2, 0.3, 0.06, 0.62, 0.05, goldHi),
+    // Torse et plastron.
+    b(0, 1.26, 0, 0.98, 0.62, 0.6, robe),
+    b(0, 1.3, 0.28, 0.5, 0.44, 0.08, robeHi),
+    b(0, 1.34, 0.32, 0.18, 0.18, 0.04, glow, true),
+    // Grand col et épaulières.
+    b(0, 1.64, 0, 1.12, 0.2, 0.66, robeDk),
+    b(0, 1.74, 0, 0.8, 0.1, 0.5, gold),
+    ...dupX([
+      b(0.66, 1.5, 0, 0.3, 0.26, 0.48, robeDk),
+      b(0.68, 1.66, 0, 0.24, 0.1, 0.4, gold),
+      b(0.72, 1.86, 0, 0.14, 0.24, 0.14, glow, true),
+    ]),
+  ];
+
+  const head: VoxPart = {
+    pivot: [0, 1.72, 0.02],
+    parts: [
+      b(0, 0.04, 0, 0.32, 0.22, 0.32, robeDk),
+      // Masque d'ivoire et cagoule.
+      b(0, 0.4, 0, 0.52, 0.5, 0.5, ash),
+      b(0, 0.42, 0.24, 0.42, 0.34, 0.1, bone),
+      b(-0.14, 0.3, 0.3, 0.08, 0.2, 0.03, ashDk),
+      b(0.14, 0.3, 0.3, 0.08, 0.2, 0.03, ashDk),
+      // Mitre haute à pointe dorée.
+      b(0, 0.8, 0, 0.56, 0.3, 0.56, robeDk),
+      b(0, 0.66, 0, 0.6, 0.08, 0.6, gold),
+      b(0, 1.04, 0, 0.3, 0.26, 0.32, gold),
+      b(0, 1.22, 0, 0.12, 0.18, 0.14, glow, true),
+      // Œil unique ardent.
+      b(0, 0.46, 0.3, 0.16, 0.1, 0.04, glow, true),
+      b(0, 0.46, 0.32, 0.07, 0.06, 0.03, glowHi, true),
+    ],
+  };
+
+  const armLParts: Vox[] = [
+    b(-0.1, -0.22, 0.06, 0.3, 0.5, 0.34, robeDk),
+    b(-0.16, -0.6, 0.24, 0.24, 0.38, 0.24, robe),
+    b(-0.16, -0.8, 0.4, 0.2, 0.14, 0.2, bone),
+    // Grimoire ouvert.
+    b(-0.16, -0.86, 0.56, 0.36, 0.08, 0.3, robeHi),
+    b(-0.16, -0.8, 0.56, 0.32, 0.06, 0.26, bone),
+    b(-0.16, -0.78, 0.56, 0.08, 0.05, 0.22, glow, true),
+  ];
+  const armRParts: Vox[] = [
+    b(0.1, -0.22, 0.06, 0.3, 0.5, 0.34, robeDk),
+    b(0.16, -0.6, 0.24, 0.24, 0.4, 0.24, robe),
+    b(0.16, -0.84, 0.42, 0.2, 0.16, 0.2, bone),
+  ];
+  const weapon: VoxPart = {
+    pivot: [0.16, -0.86, 0.46],
+    parts: [
+      // Encensoir : chaîne, sphère ajourée et braise.
+      b(0, -0.16, 0.1, 0.07, 0.4, 0.07, gold),
+      b(0, -0.24, 0.12, 0.18, 0.08, 0.18, goldHi),
+      b(0, -0.42, 0.12, 0.36, 0.32, 0.36, gold),
+      b(0, -0.42, 0.12, 0.24, 0.2, 0.38, glow, true),
+      b(0, -0.6, 0.12, 0.14, 0.1, 0.14, goldHi),
+    ],
+  };
+
+  const spinners: SpinnerPart[] = [
+    {
+      pivot: [0, 0, 0],
+      axis: 'y',
+      speed: 0.8,
+      parts: [
+        b(-0.7, 2.2, 0, 0.36, 0.08, 0.08, glow, true),
+        b(0.7, 2.2, 0, 0.36, 0.08, 0.08, glow, true),
+        b(0, 2.2, -0.7, 0.08, 0.08, 0.36, glow, true),
+        b(0, 2.2, 0.7, 0.08, 0.08, 0.36, glow, true),
+      ],
+    },
+  ];
+
+  return {
+    body,
+    head,
+    armL: { pivot: [-0.66, 1.5, 0.04], parts: armLParts },
+    armR: { pivot: [0.66, 1.5, 0.04], parts: armRParts },
+    weapon,
+    spinners,
+  };
+}
+
 // ------------------------------------------------------ rig 3D articulé + animation
 
 export interface BossRig {
@@ -1693,6 +1805,22 @@ export function animateBossRig(rig: BossRig, o: BossRigAnim): void {
       if (rig.armL) {
         rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.8 : o.windup ? -0.5 : o.attack ? 0.75 : 0.1 + Math.sin(t * 1.7 + 1) * 0.06, 11, dt);
         rig.armL.rotation.z = -0.26;
+      }
+      break;
+    }
+    case 'inquisiteur': {
+      // Encensoir balancé au repos, levé haut en télégraphe puis abattu en attaque ; grimoire ouvert.
+      const swing = o.entrance ? -1.2 : o.windup ? -1.9 + Math.sin(t * 24) * 0.04 : o.attack ? 0.55 : -0.25 + Math.sin(t * 1.6) * 0.08;
+      if (rig.armR) {
+        rig.armR.rotation.x = dampAngle(rig.armR.rotation.x, swing, o.entrance ? 8 : 12, dt);
+        rig.armR.rotation.z = 0.16;
+      }
+      if (rig.weapon) {
+        rig.weapon.rotation.x = dampAngle(rig.weapon.rotation.x, o.windup ? 0.2 : o.attack ? -0.2 : Math.sin(t * 1.9) * 0.12, 10, dt);
+      }
+      if (rig.armL) {
+        rig.armL.rotation.x = dampAngle(rig.armL.rotation.x, o.entrance ? -0.8 : -0.55, 8, dt);
+        rig.armL.rotation.z = -0.24;
       }
       break;
     }

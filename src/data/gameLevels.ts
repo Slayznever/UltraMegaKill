@@ -19,6 +19,7 @@ export const BOSS_ARCHETYPE_LABELS: Record<BossKind, string> = {
   titan: 'TITAN',
   oracle: 'ORACLE',
   duelliste: 'DUELLISTE',
+  inquisiteur: 'INQUISITEUR',
 };
 
 export interface GameLevelSecret {

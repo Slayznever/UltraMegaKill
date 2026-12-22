@@ -406,6 +406,7 @@ export interface LevelSpawn {
 
 // Pools par chapitre et par palier (0..4) : les cinq nouveaux types (v1.16) entrent
 // progressivement — Guêpe et Martyr dès le Prélude, Baliste et Bélier au Coffre, Tisseur à la Fournaise.
+// Les deux espèces v1.18 : Bombardier au Coffre (2-08), Lameur à la Fournaise (3-05).
 const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'filth', 'stray', 'schism'],
@@ -417,30 +418,30 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'stray', 'schism', 'soldier', 'guepe', 'martyr'],
     ['stray', 'schism', 'streetcleaner', 'drone', 'sentry', 'guepe', 'ballista'],
-    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier'],
-    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista'],
-    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'martyr', 'guepe'],
+    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier', 'bombardier'],
+    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier'],
+    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'guepe', 'tisseur'],
-    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus', 'martyr', 'ballista', 'tisseur'],
-    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'tisseur'],
-    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'martyr'],
-    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'guepe'],
+    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus', 'martyr', 'ballista', 'bombardier', 'tisseur', 'lameur'],
+    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'bombardier', 'tisseur', 'lameur'],
+    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'bombardier', 'martyr', 'lameur'],
+    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'bombardier', 'lameur', 'guepe'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
     ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'ballista', 'belier', 'tisseur'],
     ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'tisseur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'martyr'],
-    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'guepe'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'bombardier', 'martyr', 'lameur'],
+    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe'],
   ],
   [
     ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr'],
     ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'tisseur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'guepe'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe'],
   ],
 ];
 

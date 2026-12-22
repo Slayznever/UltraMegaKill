@@ -562,6 +562,56 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     sparkColor: 0xff6a8a,
     sparkY: 1.8,
   },
+  inquisiteur: {
+    ...BASE,
+    kind: 'inquisiteur',
+    sprite: 'inquisiteur',
+    name: 'L’INQUISITEUR',
+    subtitle: 'SA SENTENCE TOMBE DU CIEL',
+    introLine: 'AGENOUILLE. LA SENTENCE EST DÉJÀ ÉCRITE.',
+    phase2Title: 'PHASE 2 — LE VERDICT S’EMBRASE',
+    phase2Line: 'TU AS PLAIDÉ COUPABLE. LE FEU TE RÉPONDRA.',
+    deathTitle: 'L’INQUISITEUR SE TAIT',
+    deathQuote: ['LA SENTENCE EST ANNULÉE.', 'LE CIEL SE FERME.', 'PERSONNE NE T’A JUGÉ.'],
+    hp: 170,
+    radius: 1.05,
+    height: 3.6,
+    hover: 1.1,
+    scale: 1.2,
+    speed: 3.8,
+    orbitRange: 11,
+    windup: 0.8,
+    parryWindow: 0.5,
+    attackDur: 0.5,
+    attackDamage: 20,
+    dashSpeed: 26,
+    attackCd1: 1.6,
+    attackCd2: 0.8,
+    volleyCount: 4,
+    volleySpread: 0.18,
+    volleySpeed: 22,
+    volleyDamage: 12,
+    volleyColor: 0xffb24a,
+    volleyKind: 'orb',
+    volleyScale: 1.1,
+    volleyCd1: 2.8,
+    volleyCd2: 1.7,
+    volleyChance: 0.4,
+    meleeChance: 0.8,
+    teleportR: 12,
+    teleportCd1: 2,
+    teleportCd2: 1,
+    rainKind: 'orb',
+    rainCount: 5,
+    rainSpeed: 11,
+    rainDamage: 20,
+    rainRadius: 6,
+    rainInterval: [3, 4.4],
+    auraColor: 0xffb24a,
+    auraRage: 0xff5024,
+    sparkColor: 0xffc060,
+    sparkY: 2,
+  },
   // Boss secret : l'Écho du Trône, gardien de la nef du Panthéon, invoqué seulement par un musée complet.
   secret: {
     ...BASE,
@@ -658,7 +708,7 @@ export interface BossSpecial {
 
 // Motif d'attaque propre aux nouveaux archétypes (v1.16). Les archétypes historiques
 // gardent leur assaut complet (ruée, volée, pluie) et sont classés « classic ».
-export type BossPattern = 'classic' | 'titan' | 'oracle' | 'duelliste';
+export type BossPattern = 'classic' | 'titan' | 'oracle' | 'duelliste' | 'inquisiteur';
 
 export interface BossPatternDef {
   pattern: BossPattern;
@@ -725,6 +775,13 @@ export const BOSS_PATTERNS: Record<BossKind, BossPatternDef> = {
     summary:
       'Saute sur ta position, retombe en onde de choc (anneau d’orbes au sol) et fait pleuvoir des blocs. Reste mobile : l’impact au sol est parryable de près.',
     phase2: 'Double frappe enchaînée, ondes plus larges et pluie de blocs continue.',
+  },
+  inquisiteur: {
+    pattern: 'inquisiteur',
+    label: 'SENTENCE DE FEU',
+    summary:
+      'Trace une croix d’orbes enflammés qui tombent du plafond autour de ta position ; les orbes sont parables. Bouge ou renvoie-les avant l’impact.',
+    phase2: 'Croix doublée avec orbe central et téléportation entre chaque croix ; anneaux de feu en renfort.',
   },
   oracle: {
     pattern: 'oracle',
@@ -876,6 +933,22 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
     hops: 0,
     cooldown: 8.5,
     enragedCooldown: 5.2,
+  },
+  inquisiteur: {
+    name: 'VERDICT DE FEU',
+    ring: 10,
+    waves: 2,
+    waveDelay: 0.34,
+    spin: 0.52,
+    speed: 12,
+    damage: 14,
+    kind: 'orb',
+    color: 0xffb24a,
+    scale: 1.1,
+    dash: 1,
+    hops: 1,
+    cooldown: 7.6,
+    enragedCooldown: 4.6,
   },
   oracle: {
     name: 'CERCLE DE LUMIÈRE',
