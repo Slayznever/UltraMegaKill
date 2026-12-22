@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the v1.14 MIROIR ghost, counted style popups and shared style data.
+# Published for the v1.15 MIROIR duel, door splits, chrono top-3 table and shared mirrorData.ts.
 name: Deploy GitHub Pages
 
 on:
