@@ -73,7 +73,7 @@ export const SENTINEL_VARIANTS: SentinelVariant[] = [
       {
         name: 'CHAMP DE FORCE',
         windup: '0,9 s',
-        text: 'Un cercle de 2,6 m s’allume 0,9 s au point verrouillé, puis reste actif 4 s : 6 dégâts toutes les 0,6 s et vitesse du joueur ×0,65 tant qu’il reste dedans. Deux champs actifs au plus, 1,8 à 2,6 s entre deux poses : il faut bouger. Aucun obstacle : le champ ne bloque ni les déplacements ni le portail, et il ne compte pas comme décor.',
+        text: 'Un cercle de 2,6 m s’allume 0,9 s au point verrouillé (la position du joueur, ramenée à 8 m au plus d’elle, si elle la voit à moins de 16 m), puis reste actif 4 s : 6 dégâts toutes les 0,6 s et vitesse du joueur ×0,65 tant qu’il reste dedans. Deux champs actifs au plus, 1,8 à 2,6 s entre deux poses : il faut bouger. Aucun obstacle : le champ ne bloque ni les déplacements ni le portail, et il ne compte pas comme décor. À sa mort : 4 éclats de sanctuaire, +40 PV ou crâne d’or selon la règle commune.',
       },
     ],
   },

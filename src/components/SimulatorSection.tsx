@@ -18,6 +18,8 @@ import {
 } from '../data/simulator';
 import { audio } from '../lib/audio';
 import { GameGradePanel } from './GameGradePanel';
+import { GameBossArchetypes } from './GameBossArchetypes';
+import { GameCopperChapter } from './GameCopperChapter';
 import { GameLevelsTable } from './GameLevelsTable';
 import { GameMuseumCard } from './GameMuseumCard';
 import { GameRenderPanel } from './GameRenderPanel';
@@ -119,6 +121,10 @@ export function SimulatorSection() {
       <GameMuseumCard />
 
       <GameLevelsTable />
+
+      <GameCopperChapter />
+
+      <GameBossArchetypes />
 
       <GameRosterSection />
 
@@ -224,7 +230,7 @@ export function SimulatorSection() {
           <p>
             Débloqué après les dix niveaux de la Machine-Monde, le septième et dernier chapitre mène au-delà des
             rouages : un lieu de cuivre et de passages, fait de portiques, de herses et de serrures. Dix niveaux, dix
-            boss de 400 à 700 PV — dont le MÉTAMORPHE, qui change de phase à chaque palier de PV, et l&apos;INVOCATEUR,
+            boss de 420 à 700 PV — dont le MÉTAMORPHE, qui change de phase à chaque palier de PV, et l&apos;INVOCATEUR,
             qui ouvre des portes à renforts —, cinq crânes d&apos;or dont la herse de cuivre, le danger de courant et
             l&apos;ambiance Seuil de cuivre.
           </p>

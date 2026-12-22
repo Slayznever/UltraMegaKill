@@ -8697,3 +8697,91 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
   .grn-pipe__step h5 { color: #111 !important; }
   .grn-chapter__swatches { display: none !important; }
 }
+
+/* ---------- VAGUE 31 : chapitre 7 La Porte de Cuivre, atlas, boss par archétype, perf v1.24 ---------- */
+.gcu, .gba { margin-top: 3.2rem; }
+.gcu .gsn-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.gcu-table { min-width: 720px; }
+.gcu[id], .gcu-atlas[id], .gcu-panel[id], .gba[id] { scroll-margin-top: calc(var(--top, 66px) + 14px); }
+.gcu__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; }
+.gcu__stats > div { min-width: 0; border: 1px solid var(--line); border-top: 2px solid #d98a4a; background: rgba(0, 0, 0, 0.22); padding: 9px 11px; }
+.gcu__stats dt { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em; color: #8e9aa6; }
+.gcu__stats dd { margin: 4px 0 0; font-family: var(--font-mono); font-size: 13px; color: #ffd08a; overflow-wrap: anywhere; }
+.gcu-layout { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.05em; color: #ffd08a; }
+.gcu-layout[data-layout="passages"] { color: #7dffc8; }
+.gcu-layout[data-layout="herses"] { color: #ffb050; }
+.gcu-tag { display: inline-block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.04em; padding: 0.14rem 0.42rem; border: 1px solid var(--line-strong); color: var(--bone); }
+.gcu-tag--skull { border-color: rgba(255, 210, 74, 0.65); color: #ffd870; }
+.gcu-tag--sentinel { border-color: rgba(125, 255, 200, 0.6); color: #8affd0; }
+.gcu-tag--none { color: #7d8790; }
+.gcu__panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.gcu-panel { min-width: 0; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); padding: 12px 13px; }
+.gcu-panel .subhead { margin: 6px 0 0; }
+.gcu__list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.gcu__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 7px 9px; border: 1px solid rgba(160, 172, 184, 0.16); background: rgba(0, 0, 0, 0.18); font-size: 11.5px; line-height: 1.45; color: var(--bone-dim); overflow-wrap: anywhere; }
+.gcu__list li b { color: #ffd08a; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; }
+.gcu__list li a { color: #ffd08a; text-decoration: none; border-bottom: 1px dotted rgba(255, 208, 138, 0.5); }
+.gcu__list li a:hover, .gcu__list li a:focus-visible { color: #fff; border-bottom-color: #fff; }
+.gcu__list li small { color: #8e9aa6; }
+.gcu__kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; margin: 10px 0 0; }
+.gcu__kv > div { min-width: 0; padding: 6px 8px; border: 1px solid rgba(160, 172, 184, 0.16); background: rgba(0, 0, 0, 0.18); }
+.gcu__kv dt { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.08em; color: #8e9aa6; }
+.gcu__kv dd { margin: 3px 0 0; font-family: var(--font-mono); font-size: 10px; color: #fff; overflow-wrap: anywhere; }
+.gcu-ambiance__swatches { display: flex; height: 12px; margin-top: 10px; border: 1px solid var(--line-strong); }
+.gcu-ambiance__swatches span { flex: 1 1 0; }
+.gcu-atlas { margin-top: 2.6rem; }
+.gcu-atlas__track { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.gcu-node { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-left: 3px solid var(--ch, #d98a4a); background: rgba(0, 0, 0, 0.24); padding: 10px 11px; }
+.gcu-node.has-skull { border-top-color: rgba(255, 210, 74, 0.55); }
+.gcu-node.has-sentinel { box-shadow: inset 0 0 0 1px rgba(125, 255, 200, 0.16); }
+.gcu-node__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.gcu-node__code { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: #ffd08a; }
+.gcu-node__n { font-family: var(--font-mono); font-size: 9px; color: #7d8790; }
+.gcu-node__name { font-size: 0.92rem; letter-spacing: 0.05em; color: #fff; }
+.gcu-node__sub { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.05em; color: #8e9aa6; }
+.gcu-node__layout { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.05em; color: #ffd08a; }
+.gcu-node__layout[data-layout="passages"] { color: #7dffc8; }
+.gcu-node__layout[data-layout="herses"] { color: #ffb050; }
+.gcu-node__boss { font-size: 10.5px; line-height: 1.4; color: var(--bone-dim); text-decoration: none; border-bottom: 1px dotted rgba(160, 172, 184, 0.4); }
+.gcu-node__boss:hover, .gcu-node__boss:focus-visible { color: #fff; border-bottom-color: #fff; }
+.gcu-node__marks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.gcu-node__down { position: absolute; right: -9px; bottom: 10px; z-index: 1; width: 16px; height: 16px; display: grid; place-items: center; font-size: 11px; color: #d98a4a; background: var(--bg, #0c0d0f); border: 1px solid var(--line-strong); border-radius: 50%; }
+.gcu-node__down--end { right: -12px; width: auto; padding: 0 6px; border-radius: 8px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.04em; color: #ffd08a; }
+.gcu-atlas__legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.gba__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
+.gba-group { min-width: 0; border: 1px solid var(--line); border-top: 2px solid var(--line-strong); background: rgba(0, 0, 0, 0.22); padding: 11px 12px; }
+.gba-group--new { border-top-color: #d98a4a; }
+.gba-group__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.gba-group__head h4 { margin: 0; font-size: 1rem; letter-spacing: 0.07em; color: #ffd08a; }
+.gba-group__count { font-family: var(--font-mono); font-size: 15px; color: #fff; border: 1px solid var(--line-strong); padding: 0 0.42rem; }
+.gba-group__pattern { margin: 7px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.gba-group__list { list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 4px; }
+.gba-group__list a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: baseline; gap: 7px; padding: 5px 7px; border: 1px solid rgba(160, 172, 184, 0.14); background: rgba(0, 0, 0, 0.18); text-decoration: none; color: var(--bone); font-size: 10.5px; }
+.gba-group__list a:hover, .gba-group__list a:focus-visible { border-color: #d98a4a; color: #fff; }
+.gba-boss__code { font-family: var(--font-mono); font-size: 8.5px; color: #8e9aa6; }
+.gba-group__list b { font-weight: 600; overflow-wrap: anywhere; }
+.gba-group__list small { font-family: var(--font-mono); font-size: 8.5px; color: #8e9aa6; white-space: nowrap; }
+.grn-v124 { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(217, 138, 74, 0.5); background: rgba(217, 138, 74, 0.07); }
+.grn-v124 h5 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.09em; color: #ffb070; }
+.grn-v124 p { margin: 6px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--bone-dim); overflow-wrap: anywhere; }
+@media (max-width: 1000px) {
+  .gcu__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gcu__panels { grid-template-columns: minmax(0, 1fr); }
+  .gcu-atlas__legend { grid-template-columns: minmax(0, 1fr); }
+  .gcu-atlas__track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gcu-node__down { right: 10px; bottom: -11px; transform: rotate(90deg); }
+  .gcu-node__down--end { transform: none; }
+}
+@media (max-width: 480px) {
+  .gcu-atlas__track { grid-template-columns: minmax(0, 1fr); }
+  .gcu__kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gba-group__list a { grid-template-columns: 34px minmax(0, 1fr); }
+  .gba-group__list small { grid-column: 2; }
+}
+@media print {
+  .gcu-panel, .gcu-node, .gba-group, .grn-v124 { break-inside: avoid; }
+  .gcu-node__down { display: none; }
+  .gcu__stats dt, .gcu__kv dt, .gcu-node__sub, .gba-boss__code, .gba-group__list small { color: #333 !important; }
+  .gcu__stats dd, .gcu__kv dd, .gcu-node__name, .gba-group__list a, .grn-v124 p { color: #111 !important; }
+  .gcu-ambiance__swatches { display: none !important; }
+}

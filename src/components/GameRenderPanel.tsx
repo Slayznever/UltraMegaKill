@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF } from '../data/gameHazards';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -178,6 +178,20 @@ export function GameRenderPanel() {
           {RENDER_PERF.changes} Comparatif : {RENDER_PERF.lowRange}. Ces chiffres viennent du rapport de la{' '}
           {RENDER_PERF.version} ; ils ne sont pas une promesse de fps sur une carte graphique réelle.
         </p>
+        <div className="grn-v124" id="render-perf-v124">
+          <h5>LECTURE v1.24 — CE QUI EST MESURÉ ET CE QUI NE L’EST PAS</h5>
+          <p>
+            <b>BUDGET HAUT : SOUS {RENDER_PERF_V124.highBudgetMs} MS.</b> {RENDER_PERF_V124.note}
+          </p>
+          <p data-bas-noisy="true">
+            <b>MÉDIANES BAS BRUITÉES :</b> {RENDER_PERF_V124.basNote}
+          </p>
+          <p>
+            <b>AUCUNE MESURE CHIFFRÉE v1.24 DANS game-src :</b> la v1.24 n’a pas livré de nouvelle campagne ; le chapitre 7
+            est vérifié par conception (mêmes lots instanciés, mêmes lampes plafonnées, même culling, décor lourd masqué
+            en BAS), pas par un nouveau tableau de temps de trame.
+          </p>
+        </div>
       </div>
 
       <div className="grn-block" id="sim-rendu-dispositions">
@@ -259,7 +273,7 @@ export function GameRenderPanel() {
       </div>
 
       <div className="grn-block" id="sim-rendu-ambiances">
-        <p className="kicker">AMBIANCES DES SIX CHAPITRES</p>
+        <p className="kicker">AMBIANCES DES {RENDER_CHAPTERS.length === 7 ? 'SEPT' : RENDER_CHAPTERS.length} CHAPITRES</p>
         <h4 className="subhead">LUMIÈRES, BROUILLARD, DÔME CÉLESTE, PMREM ET ÉTALONNAGE</h4>
         <p className="grn-note">
           Chaque niveau applique l’ambiance de son chapitre (<code>Math.floor(niveau / {RENDER_LEVELS_PER_CHAPTER})</code>

@@ -77,3 +77,21 @@ export const RENDER_PERF = {
   changes:
     'Géométries statiques fusionnées par salle, rouages et cheminées de vapeur en InstancedMesh, seul le niveau actif est rendu, lampes locales limitées aux 3 plus proches du joueur en HAUT, halos, particules et buses plafonnés, culling par distance et par frustum ; aucun décor n’est retiré.',
 };
+
+/**
+ * Lecture v1.24 : game-src ne contient AUCUNE nouvelle mesure chiffrée pour la v1.24.
+ * Le seul chiffre vérifiable reste la mesure v1.23 en HAUT (8,6 à 12,7 ms selon le chapitre, donc
+ * sous 13 ms), et la v1.24 est conçue dans ce même budget ; les médianes BAS de la v1.23
+ * (7,2 à 11,6 ms) varient d’un relevé à l’autre et sont bruitées : elles ne servent pas de repère.
+ */
+export const RENDER_PERF_V124 = {
+  version: 'v1.24',
+  /** Aucune campagne de mesure v1.24 n’a été livrée dans game-src. */
+  measured: false,
+  highBudgetMs: 13,
+  highReferenceRange: `${RENDER_PERF.afterMinMs} à ${RENDER_PERF.afterMaxMs} ms en HAUT (mesure v1.23)`,
+  basNoisy: true,
+  basNote: 'Les médianes en QUALITÉ BAS (7,2 à 11,6 ms à la v1.23) sont bruitées : elles changent trop d’un relevé à l’autre pour servir de chiffre de référence.',
+  note:
+    'La v1.24 n’a pas livré de nouvelle campagne de mesure : le repère reste le budget HAUT de la v1.23, sous 13 ms par niveau (8,6 à 12,7 ms selon le chapitre, rendu logiciel headless 1440×900, pas un GPU réel). Le chapitre 7 est conçu dans ce même budget (lots instanciés, lampes plafonnées, culling, décor lourd masqué en QUALITÉ BAS). Les médianes BAS sont bruitées et ne sont pas présentées comme une mesure fiable.',
+};

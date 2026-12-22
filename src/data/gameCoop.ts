@@ -5,13 +5,14 @@
 // Le guide ne recopie que des faits mesurés sur ces sources.
 
 import { GAME_VERSION } from '../../game-src/src/game/version';
+import { LEVEL_COUNT } from '../../game-src/src/game/levels';
 
 export const COOP_VERSION = GAME_VERSION;
 export const COOP_KEY = 'bloodisfuel.coop.v1';
 
 export const COOP_STATS = {
   players: 2,
-  levels: 60,
+  levels: LEVEL_COUNT,
   modes: 6,
   hostLeave: 'HÔTE PARTI',
   hpMul: 1.5,
@@ -166,6 +167,10 @@ export const COOP_RULES: { title: string; text: string }[] = [
 /** Limites connues de la COOP v1.24, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
+    title: 'CHAPITRE 7 — TESTÉ EN COOP CAMPAGNE SUR 7-05 (DEUX PAGES LOCALES)',
+    text: 'Le chapitre 7 LA PORTE DE CUIVRE a été joué en coop campagne sur le niveau 7-05 (LA SALLE DES SERRURES) avec la SENTINELLE ZONE, le danger COURANT et leurs télégraphes au sol : le champ de force de la ZONE (cercle d’alerte puis anneaux actifs) et le cycle du COURANT sont diffusés par l’hôte et dessinés chez l’invité, et les dégâts sont calculés par l’hôte pour les deux joueurs. C’est un test à deux pages sur la même machine (transport local), pas une liaison WebRTC entre deux ordinateurs.',
+  },
+  {
     title: 'DANGERS DE SALLE — BLESSENT LES DEUX JOUEURS, DÉGÂTS CALCULÉS PAR L’HÔTE',
     text: 'Les zones de danger (brûlures, broyeurs, forges, failles, lames, vapeur, et le courant de cuivre du chapitre 7 depuis la v1.24) sont visibles et télégraphiées des deux côtés, et elles blessent le joueur comme le coéquipier (7 dégâts toutes les 0,4 s dans une zone active). C’est l’hôte qui calcule les dégâts et les applique aux deux ; l’invité ne les calcule pas lui-même. Elles sont éteintes en QUALITÉ BAS chez chacun.',
   },
@@ -174,8 +179,8 @@ export const COOP_LIMITS: { title: string; text: string }[] = [
     text: 'Depuis la v1.23, l’invité dessine aussi les cercles d’alerte et anneaux de choc de la SENTINELLE (brute, TIREUSE et, depuis la v1.24, ZONE avec son cercle d’alerte et les anneaux de ses champs de force actifs), du CARILLON, du FOUISSEUR et de l’AIMANT, envoyés par l’hôte et affichés par un pool de 28 anneaux masqué en QUALITÉ BAS. La simulation et les dégâts restent ceux de l’hôte.',
   },
   {
-    title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — PAS ENCORE FAIT',
-    text: 'Les sessions à deux des v1.23 et v1.24 ont tourné avec un transport local (deux pages sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
+    title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — TOUJOURS PAS FAIT',
+    text: 'Les sessions à deux des v1.23 et v1.24 — y compris le test coop campagne du chapitre 7 sur 7-05 — ont tourné avec un transport local (deux pages sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
   },
 ];
 

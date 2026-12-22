@@ -43,7 +43,7 @@ export function PlayTeaser() {
           au sommet, avec ses secrets et son écran de fin. Le chapitre 6, La Machine-Monde, s'ouvre après les dix
           niveaux du Panthéon : dix niveaux et dix boss, jusqu'au Cœur de la Machine-Monde, avec {MACHINE_SKULLS} crânes
           d'or dont l'engrenage doré et l'ambiance Cœur de cuivre. Le chapitre 7 final, La Porte de Cuivre, s'ouvre après
-          les dix niveaux de la Machine-Monde : dix niveaux de cuivre et de passages, dix boss de 400 à 700 PV — dont le
+          les dix niveaux de la Machine-Monde : dix niveaux de cuivre et de passages, dix boss de 420 à 700 PV — dont le
           métamorphe, qui change de phase à chaque palier de PV, et l'invocateur, qui ouvre des portes à renforts —,
           {COPPER_SKULLS} crânes d'or dont la herse de cuivre et l'ambiance Seuil de cuivre. Le Défi du jour est ouvert à tous : cinq boss imposés et un
           modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres
