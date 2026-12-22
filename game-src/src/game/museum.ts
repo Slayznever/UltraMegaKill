@@ -7,9 +7,9 @@ import { LEVEL_COUNT } from './levels';
 export const MUSEUM_KEY = 'bloodisfuel.museum.v1';
 
 export interface MuseumState {
-  /** Index (0..49) des boss rencontrés au moins une fois (niveau, Rush ou défi du jour). */
+  /** Index (0..59) des boss rencontrés au moins une fois (niveau, Rush ou défi du jour). */
   seen: number[];
-  /** Index (0..49) des boss vaincus au moins une fois (niveau, Rush ou défi du jour). */
+  /** Index (0..59) des boss vaincus au moins une fois (niveau, Rush ou défi du jour). */
   defeated: number[];
   /** Ennemis tués (hors salle d'entraînement). */
   kills: number;

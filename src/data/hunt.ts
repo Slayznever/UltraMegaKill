@@ -1,7 +1,7 @@
 import { HUNT_OBJECTIVES, type HuntObjective } from '../../game-src/src/game/hunt';
 
 /** Groupes d'affichage du carnet : le jeu ne range pas les objectifs, le guide les regroupe par thème. */
-export type HuntGroupId = 'armes' | 'combat' | 'eliminations' | 'boss' | 'niveaux' | 'faille' | 'modes' | 'secrets';
+export type HuntGroupId = 'armes' | 'combat' | 'eliminations' | 'boss' | 'niveaux' | 'faille' | 'modes' | 'secrets' | 'machine';
 
 export interface HuntGroup {
   id: HuntGroupId;
@@ -18,9 +18,10 @@ export const HUNT_GROUPS: HuntGroup[] = [
   { id: 'faille', label: 'FAILLE', note: 'Secteurs et boss de la FAILLE, paliers compris.' },
   { id: 'modes', label: 'MODES', note: 'Boss Rush, Survie et Défi du jour.' },
   { id: 'secrets', label: 'SECRETS & ÉPREUVES', note: 'Boss secret et épreuves.' },
+  { id: 'machine', label: 'MACHINE-MONDE', note: 'Niveaux, NG+ et boss du chapitre 6.' },
 ];
 
-/** Rattachement des 30 identifiants du jeu à leur groupe d'affichage. */
+/** Rattachement des 35 identifiants du jeu à leur groupe d'affichage. */
 const GROUP_OF: Record<string, HuntGroupId> = {
   rev50: 'armes',
   shot30: 'armes',
@@ -52,13 +53,18 @@ const GROUP_OF: Record<string, HuntGroupId> = {
   daily1: 'modes',
   secret1: 'secrets',
   trial1: 'secrets',
+  machine1: 'machine',
+  machine10: 'machine',
+  machineNg1: 'machine',
+  horloge1: 'machine',
+  machineHeart1: 'machine',
 };
 
 export interface HuntObjectiveView extends HuntObjective {
   group: HuntGroupId;
 }
 
-/** Les 30 objectifs du carnet, lus dans game-src/src/game/hunt.ts et enrichis de leur groupe. */
+/** Les 35 objectifs du carnet, lus dans game-src/src/game/hunt.ts et enrichis de leur groupe. */
 export const huntObjectives: HuntObjectiveView[] = HUNT_OBJECTIVES.map((objective) => {
   const group = GROUP_OF[objective.id];
   if (!group) throw new Error(`Groupe manquant pour l’objectif du carnet : ${objective.id}`);
@@ -73,7 +79,7 @@ export interface HuntTitleView {
   group: HuntGroupId;
 }
 
-/** Les 30 titres débloqués par les objectifs, dans l'ordre du carnet du jeu. */
+/** Les 35 titres débloqués par les objectifs, dans l'ordre du carnet du jeu. */
 export const huntTitles: HuntTitleView[] = huntObjectives.map((objective, index) => ({
   index: index + 1,
   id: objective.id,

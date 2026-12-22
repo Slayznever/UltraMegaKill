@@ -59,7 +59,7 @@ export function GameHuntBook() {
             <span className="is-blood">TES TITRES.</span>
           </>
         }
-        intro="Les 30 objectifs et les 30 titres du carnet de chasse du simulateur, lus dans game-src/src/game/hunt.ts : le groupe de chaque objectif, la façon de le remplir et, si elle existe, ta progression lue dans la sauvegarde locale du navigateur (bloodisfuel.hunt.v1). Rien n’est envoyé."
+        intro={`Les ${huntObjectives.length} objectifs et les ${huntTitles.length} titres du carnet de chasse du simulateur, lus dans game-src/src/game/hunt.ts : le groupe de chaque objectif, la façon de le remplir et, si elle existe, ta progression lue dans la sauvegarde locale du navigateur (bloodisfuel.hunt.v1). Rien n’est envoyé.`}
         tag="FAIT"
       />
 
@@ -85,17 +85,17 @@ export function GameHuntBook() {
             TITRE ÉQUIPÉ : <b>{equippedTitle || 'AUCUN'}</b>
           </p>
           <p className={`gch__status${doneCount >= huntObjectives.length ? ' is-complete' : ''}`} id="hunt-status">
-            {doneCount >= huntObjectives.length ? 'CARNET COMPLET — 30/30 OBJECTIFS' : missingLabel}
+            {doneCount >= huntObjectives.length ? `CARNET COMPLET — ${huntObjectives.length}/${huntObjectives.length} OBJECTIFS` : missingLabel}
           </p>
           {noSave ? (
             <p className="gch__empty" id="hunt-empty">
-              Aucune sauvegarde du carnet trouvée dans ce navigateur : les 30 objectifs et les 30 titres sont
-              affichés à zéro tant que tu n’as pas joué.
+              Aucune sauvegarde du carnet trouvée dans ce navigateur : les {huntObjectives.length} objectifs et les{' '}
+              {huntTitles.length} titres sont affichés à zéro tant que tu n’as pas joué.
             </p>
           ) : emptySave ? (
             <p className="gch__empty" id="hunt-empty">
-              Sauvegarde du carnet trouvée, mais encore vide : les 30 objectifs et les 30 titres sont à zéro pour
-              l’instant.
+              Sauvegarde du carnet trouvée, mais encore vide : les {huntObjectives.length} objectifs et les{' '}
+              {huntTitles.length} titres sont à zéro pour l’instant.
             </p>
           ) : null}
           <button type="button" className="gms__refresh" id="hunt-refresh" onClick={() => refresh(true)}>
@@ -109,12 +109,12 @@ export function GameHuntBook() {
 
         <div className="gch__titles-panel">
           <div className="gch__panel-head">
-            <h3>LES 30 TITRES</h3>
+            <h3>LES {huntTitles.length} TITRES</h3>
             <span id="hunt-title-count">
               {titlesUnlocked}/{huntTitles.length} débloqués
             </span>
           </div>
-          <ul className="gch__titles" id="hunt-titles" aria-label="Les 30 titres du carnet de chasse">
+          <ul className="gch__titles" id="hunt-titles" aria-label={`Les ${huntTitles.length} titres du carnet de chasse`}>
             {huntTitles.map((item) => {
               const unlocked = doneSet.has(item.id);
               const equipped = save.title === item.id && unlocked;
@@ -199,7 +199,7 @@ export function GameHuntBook() {
 
       <p className="grk-source gch__source">
         Sources lues dans game-src : <code>hunt.ts</code> (HUNT_OBJECTIVES, HUNT_KEY, <code>loadHunt</code>,{' '}
-        <code>huntTitle</code> ; 30 objectifs et 30 titres) et <code>settings.ts</code> (clés{' '}
+        <code>huntTitle</code> ; {huntObjectives.length} objectifs et {huntTitles.length} titres) et <code>settings.ts</code> (clés{' '}
         <code>bloodisfuel.*</code>). Le carnet se remplit en jouant, hors salle d’entraînement ; chaque objectif
         validé débloque son titre à équiper dans le musée. Le groupe est un rangement d’affichage du guide : le jeu
         ne le stocke pas.

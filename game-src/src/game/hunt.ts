@@ -31,6 +31,14 @@ export interface HuntCounters {
   riftSealed: number;
   secretWins: number;
   trialsWon: number;
+  /** Niveaux de la Machine-Monde (chapitre 6) terminés. */
+  machineClears: number;
+  /** Niveaux de la Machine-Monde terminés en Nouveau Jeu +. */
+  machineNgClears: number;
+  /** L'Horloger (6-05) vaincu, en niveau, en Rush, en défi du jour ou en arène. */
+  horlogeKills: number;
+  /** Le Cœur de la Machine-Monde (6-10) vaincu, en niveau, en Rush, en défi du jour ou en arène. */
+  machineKills: number;
 }
 
 export type HuntCounterKey = keyof HuntCounters;
@@ -47,7 +55,7 @@ export interface HuntObjective {
   title: string;
 }
 
-/** 30 objectifs : armes, combat, niveaux, modes. */
+/** 35 objectifs : armes, combat, niveaux, modes et Machine-Monde (chapitre 6, v1.20). */
 export const HUNT_OBJECTIVES: HuntObjective[] = [
   { id: 'rev50', name: 'GÂCHETTE D’OR', desc: 'Tuer 50 ennemis au revolver.', counter: 'revolverKills', target: 50, title: 'GÂCHETTE D’OR' },
   { id: 'shot30', name: 'SOUFFLEUR', desc: 'Tuer 30 ennemis au shotgun.', counter: 'shotgunKills', target: 30, title: 'SOUFFLEUR' },
@@ -79,6 +87,12 @@ export const HUNT_OBJECTIVES: HuntObjective[] = [
   { id: 'daily1', name: 'CHASSEUR DU JOUR', desc: 'Terminer un défi du jour (5 boss sur 5).', counter: 'dailyClears', target: 1, title: 'CHASSEUR DU JOUR' },
   { id: 'secret1', name: 'MAÎTRE DU TRÔNE', desc: 'Vaincre le boss secret, l’Écho du Trône.', counter: 'secretWins', target: 1, title: 'MAÎTRE DU TRÔNE' },
   { id: 'trial1', name: 'ACIER TREMPÉ', desc: 'Réussir une épreuve.', counter: 'trialsWon', target: 1, title: 'ACIER TREMPÉ' },
+  // Chapitre 6 — La Machine-Monde (v1.20) : niveaux, NG+ et les deux boss propres au chapitre.
+  { id: 'machine1', name: 'MÉCANICIEN', desc: 'Terminer un niveau de la Machine-Monde.', counter: 'machineClears', target: 1, title: 'MÉCANICIEN' },
+  { id: 'machine10', name: 'MAÎTRE DES ROUAGES', desc: 'Terminer les 10 niveaux de la Machine-Monde.', counter: 'machineClears', target: 10, title: 'MAÎTRE DES ROUAGES' },
+  { id: 'machineNg1', name: 'ROUAGE DOUBLE', desc: 'Terminer un niveau de la Machine-Monde en Nouveau Jeu +.', counter: 'machineNgClears', target: 1, title: 'ROUAGE DOUBLE' },
+  { id: 'horloge1', name: 'BRISE-TEMPS', desc: 'Vaincre L’Horloger (6-05, Rush, défi du jour ou arène).', counter: 'horlogeKills', target: 1, title: 'BRISE-TEMPS' },
+  { id: 'machineHeart1', name: 'SILENCE DE CUIVRE', desc: 'Vaincre le Cœur de la Machine-Monde (6-10, Rush, défi du jour ou arène).', counter: 'machineKills', target: 1, title: 'SILENCE DE CUIVRE' },
 ];
 
 export interface HuntSave {
@@ -119,6 +133,10 @@ export function emptyCounters(): HuntCounters {
     riftSealed: 0,
     secretWins: 0,
     trialsWon: 0,
+    machineClears: 0,
+    machineNgClears: 0,
+    horlogeKills: 0,
+    machineKills: 0,
   };
 }
 

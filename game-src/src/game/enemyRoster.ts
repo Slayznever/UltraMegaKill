@@ -40,7 +40,7 @@ export interface EnemyRosterEntry {
   counter: string;
   /** Vague de la Survie où l'espèce rejoint le réservoir (0 = dès la vague 1). */
   survivalWave: number;
-  /** Chapitre (0..4) où l'espèce commence à apparaître dans les salles. */
+  /** Chapitre (0..5) où l'espèce commence à apparaître dans les salles. */
   fromChapter: number;
   /** Code du premier niveau d'apparition (repère d'affichage). */
   since: string;
@@ -310,10 +310,10 @@ export const NEW_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.
 /** Les 2 espèces ajoutées par la vague v1.18. */
 export const V118_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.18').map((e) => e.type);
 
-/** Libellés courts des chapitres pour le roster (0..4). */
-export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON'] as const;
+/** Libellés courts des chapitres pour le roster (0..5) : les six chapitres, Machine-Monde comprise. */
+export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE'] as const;
 
-/** Chapitres (0..4) où une espèce peut apparaître dans les salles : de fromChapter à 4. */
+/** Chapitres (0..5) où une espèce peut apparaître dans les salles : de fromChapter à 5. */
 export function chaptersForEnemy(type: RegularEnemyType): number[] {
   const entry = ENEMY_ROSTER_BY_TYPE[type];
   const from = entry ? entry.fromChapter : 0;

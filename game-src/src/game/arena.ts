@@ -1,24 +1,24 @@
-// Arène personnalisée : 1 à 5 boss parmi les 50, dans l'ordre choisi, avec mutateurs.
+// Arène personnalisée : 1 à 5 boss parmi les 60, dans l'ordre choisi, avec mutateurs.
 // Un code court de 14 caractères (base 32 de Crockford, groupé XXXX-XXXX-XXXX-XX) encode :
 //   - la graine (6 caractères, 30 bits) qui tire les emplacements « aléatoires » ;
 //   - le nombre de boss (1 caractère, 1 à 5) ;
 //   - le masque des mutateurs (1 caractère, 5 bits) ;
-//   - la séquence des boss (6 caractères, base 51 : 0..49 = niveau du boss, 50 = aléatoire).
+//   - la séquence des boss (6 caractères, base 61 : 0..59 = niveau du boss, 60 = aléatoire).
 // Aucun Math.random dans le décodage : même code = même arène, même tirage des boss aléatoires.
 import { bossIdentityForLevel } from './bossRoster';
 import { LEVEL_META, LEVEL_COUNT } from './levels';
 import { MUTATORS, type MutatorId } from './challenges';
 
 export const ARENA_MAX_BOSSES = 5;
-/** Valeur d'emplacement « boss aléatoire » (les niveaux de boss vont de 0 à 49). */
+/** Valeur d'emplacement « boss aléatoire » (les niveaux de boss vont de 0 à 59). */
 export const ARENA_WILDCARD = LEVEL_COUNT;
 export const ARENA_CODE_LEN = 14;
 export const ARENA_SEED_MAX = 2 ** 30;
 const ARENA_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const SLOT_BASE = ARENA_WILDCARD + 1; // 51
-const SLOT_PACK_MAX = SLOT_BASE ** ARENA_MAX_BOSSES; // 51^5
+const SLOT_BASE = ARENA_WILDCARD + 1; // 61
+const SLOT_PACK_MAX = SLOT_BASE ** ARENA_MAX_BOSSES; // 61^5
 
-/** Brouillon d'arène : graine, boss dans l'ordre (0..49 ou 50 = aléatoire) et mutateurs. */
+/** Brouillon d'arène : graine, boss dans l'ordre (0..59 ou 60 = aléatoire) et mutateurs. */
 export interface ArenaDraft {
   seed: number;
   slots: number[];
@@ -30,7 +30,7 @@ export interface ArenaPlan {
   code: string;
   seed: number;
   slots: number[];
-  /** Niveaux des boss dans l'ordre de l'arène (0..49). */
+  /** Niveaux des boss dans l'ordre de l'arène (0..59). */
   bosses: number[];
   mutators: MutatorId[];
   total: number;
@@ -43,7 +43,7 @@ export interface ArenaBossOption {
   chapter: number;
 }
 
-/** Les 50 boss sélectionnables (un par niveau), dans l'ordre de la campagne. */
+/** Les 60 boss sélectionnables (un par niveau), dans l'ordre de la campagne. */
 export const ARENA_BOSSES: ArenaBossOption[] = LEVEL_META.map((m) => ({
   level: m.index,
   code: m.code,
@@ -91,7 +91,7 @@ function formatArenaCode(raw: string): string {
   return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 14)}`;
 }
 
-/** Nettoie une liste d'emplacements : 5 maximum, valeurs 0..49 sans doublon, 50 = aléatoire. */
+/** Nettoie une liste d'emplacements : 5 maximum, valeurs 0..59 sans doublon, 60 = aléatoire. */
 export function sanitizeArenaSlots(raw: readonly unknown[]): number[] {
   const out: number[] = [];
   const used = new Set<number>();

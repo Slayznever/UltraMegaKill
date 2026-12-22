@@ -1567,7 +1567,7 @@ export class Game {
           La <b style="color:#b8ff6a">SURVIE À VAGUES</b> est un mode sans fin dans l’arène du Prélude : des vagues d’ennemis de plus en plus nombreuses et résistantes, un palier toutes les 3 vagues, des élites, un bonus par vague nettoyée, un score et un meilleur score enregistrés, un classement local et un écran de fin à la mort. Le <b style="color:#d8a8ff">BOSS SECRET — L’ÉCHO DU TRÔNE</b> se débloque seulement quand le musée est complet à 100 % : il s’affronte dans la nef dorée du Panthéon (mutateurs et NG+ sans effet) et a son propre écran de fin, ses victoires et son meilleur temps.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
           La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+. Trois paliers (<b style="color:#5ef0c8">PALIER I, II, III</b>) se choisissent avant le run : hostiles plus nombreux et plus résistants, boss renforcé, bonus et seuils de score distincts, relevés aux paliers II et III. La graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine et par palier.<br>
-          L’<b style="color:#ff8ac0">ARÈNE PERSONNALISÉE</b> laisse composer un enchaînement de 1 à 5 boss parmi les 50, dans l’ordre choisi (↑ ↓), avec des emplacements de boss aléatoires et des mutateurs : une seule vie, sans NG+, +10 % de PV par boss suivant. Un code court (ex. ${ARENA_EXAMPLE_CODE}) encode la graine, la séquence et les mutateurs ; il rejoue exactement la même arène, même tirage des boss aléatoires compris, et chaque code garde son <b style="color:#ff8ac0">meilleur score</b> avec un classement local.<br>
+          L’<b style="color:#ff8ac0">ARÈNE PERSONNALISÉE</b> laisse composer un enchaînement de 1 à 5 boss parmi les 60, dans l’ordre choisi (↑ ↓), avec des emplacements de boss aléatoires et des mutateurs : une seule vie, sans NG+, +10 % de PV par boss suivant. Un code court (ex. ${ARENA_EXAMPLE_CODE}) encode la graine, la séquence et les mutateurs ; il rejoue exactement la même arène, même tirage des boss aléatoires compris, et chaque code garde son <b style="color:#ff8ac0">meilleur score</b> avec un classement local.<br>
           Le <b style="color:#ffe08a">CARNET DE CHASSE</b> suit 30 objectifs en jouant (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves…) : chaque objectif validé annonce sa récompense et débloque un <b style="color:#ffe08a">titre</b> à équiper, visible dans le menu et le musée.<br>
           Le <b style="color:#ffe08a">SANCTUAIRE</b> transforme les <b style="color:#ffe08a">éclats</b> gagnés en fin de run (selon le mode et le rang, jamais payants) en améliorations permanentes : vie maximale, recharge de parade, vitesse, gain d’éclats et une amélioration de dégâts par famille d’arme à feu, avec un plafond de niveau et une réinitialisation qui rend les éclats dépensés. Les <b style="color:#ff8ac0">arènes personnalisées</b> ont deux TOP 5 séparés : sans mutateurs et avec mutateurs.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
@@ -1965,7 +1965,7 @@ export class Game {
   }
 
   // Musée : compteurs, médailles séparées Rush / défi avec total commun, boss et crânes par chapitre,
-  // records et temps, et écran de complétion (100 % = 50 boss, 47 crânes, 50 niveaux, 8 médailles).
+  // records et temps, et écran de complétion (100 % = 60 boss, 52 crânes, 60 niveaux, 8 médailles).
   private renderMuseum(): void {
     const stats = this.museumCounts();
     const { seen, defeated } = this.museumSeenDefeated();
@@ -3688,7 +3688,7 @@ export class Game {
       this.hud.toast('CHAPITRE 6 DÉBLOQUÉ — LA MACHINE-MONDE', 4);
       this.audio.play('goldFanfare', { volume: 1, pitch: 1.2 });
     }
-    // 40e niveau NG+ : « MAÎTRE DE L'ABÎME + » ; 50e niveau NG+ : « EMPEREUR DE L'ABÎME + ».
+    // 40e niveau NG+ : « MAÎTRE DE L'ABÎME + » ; 60e niveau NG+ : « EMPEREUR DE L'ABÎME + ».
     const ngDoneAfter = this.ngClearedCount();
     if (ngOn && ngDoneBefore < LEVEL_COUNT && ngDoneAfter >= LEVEL_COUNT) {
       this.hud.toast('EMPEREUR DE L’ABÎME + — NOUVEAU JEU + TERMINÉ', 4);
@@ -3705,6 +3705,8 @@ export class Game {
       ...(this.deaths === 0 && this.runDamageTaken <= 0.01 ? { flawlessLevels: 1 } : {}),
       ...(ngOn ? { ngClears: 1 } : {}),
       ...(withMutators ? { mutatorClears: 1 } : {}),
+      ...(info.chapter === MACHINE_CHAPTER ? { machineClears: 1 } : {}),
+      ...(info.chapter === MACHINE_CHAPTER && ngOn ? { machineNgClears: 1 } : {}),
     });
     this.state = 'end';
     this.input.releaseLock();
@@ -4320,6 +4322,8 @@ export class Game {
       bossKills: 1,
       ...(this.bossParries === 0 ? { bossesNoParry: 1 } : {}),
       ...(secret ? { secretWins: 1 } : {}),
+      ...(this.bossDef.kind === 'horloge' ? { horlogeKills: 1 } : {}),
+      ...(this.bossDef.kind === 'machine' ? { machineKills: 1 } : {}),
     });
     this.endTimer = -1;
     this.style.add(STYLE_GAIN.bossLevel);
@@ -4525,7 +4529,7 @@ export class Game {
     this.spawnRushBoss();
   }
 
-  // Boss du rang `idx` : parcourt les 50 boss du jeu (pas de 7, premier avec 50) ou, en défi du jour,
+  // Boss du rang `idx` : parcourt les 60 boss du jeu (pas de 7, premier avec 60) ou, en défi du jour,
   // les 5 boss tirés pour la date. PV = PV du boss × courbe de palier × courbe d'index × modificateur
   // (courbes partagées avec EnemyManager : linéaires jusqu'au palier 12, puis adoucies).
   private spawnRushBoss(): void {
@@ -4605,6 +4609,8 @@ export class Game {
       rushBosses: 1,
       ...(this.bossParries === 0 ? { bossesNoParry: 1 } : {}),
       ...(daily && this.rush.bosses >= DAILY_BOSS_COUNT ? { dailyClears: 1 } : {}),
+      ...(this.bossDef.kind === 'horloge' ? { horlogeKills: 1 } : {}),
+      ...(this.bossDef.kind === 'machine' ? { machineKills: 1 } : {}),
     });
     this.museumRecord('defeated', this.rush.bossLevel);
     this.bossDefeated = true;
@@ -5257,7 +5263,7 @@ export class Game {
     }
   }
 
-  // Boss de la graine : un des 50 boss, tiré par la graine, dans l'arène du Prélude.
+  // Boss de la graine : un des 60 boss, tiré par la graine, dans l'arène du Prélude.
   private spawnRiftBoss(): void {
     const plan = this.rift.plan;
     if (!plan) return;
@@ -5475,7 +5481,7 @@ export class Game {
   }
 
   // ------------------------------------------------------ ARÈNE PERSONNALISÉE
-  // 1 à 5 boss parmi les 50, dans l'ordre choisi, avec mutateurs. Code court partageable :
+  // 1 à 5 boss parmi les 60, dans l'ordre choisi, avec mutateurs. Code court partageable :
   // même code = même arène (et même tirage des emplacements aléatoires). Une seule vie, sans NG+.
   private beginArena(rawCode?: string): void {
     if (this.state !== 'ready' && this.state !== 'end') return;
@@ -5538,7 +5544,7 @@ export class Game {
     this.announceForcedWeapon(this.forcedName());
   }
 
-  // Boss de l'arène à l'index courant : l'un des 50 boss, dans l'ordre choisi (+10 % de PV par boss suivant).
+  // Boss de l'arène à l'index courant : l'un des 60 boss, dans l'ordre choisi (+10 % de PV par boss suivant).
   private spawnArenaBoss(): void {
     const run = this.arenaRun;
     const plan = run.plan;
@@ -5588,6 +5594,8 @@ export class Game {
     this.trackHunt({
       bossKills: 1,
       ...(this.bossParries === 0 ? { bossesNoParry: 1 } : {}),
+      ...(this.bossDef.kind === 'horloge' ? { horlogeKills: 1 } : {}),
+      ...(this.bossDef.kind === 'machine' ? { machineKills: 1 } : {}),
     });
     this.museumRecord('defeated', plan.bosses[run.index] ?? 0);
     this.bossDefeated = true;
@@ -8040,7 +8048,7 @@ export class Game {
   }
 
   private updatePost(dt: number): void {
-    // Chapitre courant (0..4) : ambiance, dôme et étalonnage suivent le niveau joué.
+    // Chapitre courant (0..5) : ambiance, dôme et étalonnage suivent le niveau joué.
     this.applyAmbience(Math.floor(Math.max(0, this.currentLevel) / LEVELS_PER_CHAPTER));
     const now = performance.now() / 1000;
     this.skyDome.update(now);

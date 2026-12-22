@@ -23,7 +23,6 @@ export const changelog: ChangelogWave[] = [
     summary: "Le guide documente la v1.19.0 : le tableau des niveaux passe à 60 entrées (6-01 à 6-10, de LA MACHINE-MONDE au CŒUR DE LA MACHINE), les fiches de boss passent à 60 (nouveaux archétypes L’HORLOGER et LE CŒUR DE LA MACHINE-MONDE, marqués v1.19, motifs AIGUILLES DU TEMPS et SURCHARGE, phases 2, PV de la courbe ×1,8 à ×2,25), les crânes d’or à 52 (cinq dans la Machine-Monde, dont l’engrenage doré, un niveau sur deux à partir de 6-02), le panneau RENDU 3D affiche les six ambiances (dont CŒUR DE CUIVRE : lumière cuivre et turquoise, brouillard, dôme étoilé, étalonnage), la section COOP indique 60 niveaux, et le simulateur raconte le chapitre 6 et ses deux nouveaux boss. Les compteurs globaux (60 niveaux, 60 boss, 52 crânes, 6 chapitres, 6 ambiances, 17 espèces, 14 motifs, 4 dispositions), le musée, les notes, les arènes, le bestiaire et la recherche (machine-monde, engrenage, aiguilles du temps, surcharge, cœur de cuivre, 6-01 à 6-10) lisent tous game-src. Le journal ajoute la vague 28 et l’entrée JEU V1.19.",
     date: "2026-12-22",
     commits: [
-      { hash: "4d27ac0", date: "2026-12-22", subject: "Keep the guide build free of game-src three imports" },
       { hash: "9b48aac", date: "2026-12-22", subject: "Complete the wave 28 Machine-Monde guide counters, search and bestiary" },
       { hash: "4e8cd8b", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
       { hash: "736bf03", date: "2026-12-22", subject: "Add the v1.19 Machine-Monde chapter" },

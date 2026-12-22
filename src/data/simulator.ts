@@ -71,6 +71,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'v1.20 : LE CHAPITRE 6 PARTOUT, CARNET À 35 OBJECTIFS, MACHINERIE, VAPEUR ET LAMPES À ARC',
+    detail:
+      "Le module de jeu passe en v1.20 et fait entrer la Machine-Monde partout où les anciens chapitres étaient pris en compte : les étiquettes de chapitres du bestiaire couvrent les six chapitres, notes S/A/B/C et chronos (top 3 par catégorie), Nouveau Jeu +, Boss Rush (60 boss en boucle), défi du jour (5 boss sur 60), arène personnalisée (base 61, 60 boss sélectionnables dont L’Horloger et le Cœur de la Machine-Monde), médailles, musée à 60 boss et 52 crânes. Le carnet de chasse passe à 35 objectifs et 35 titres avec cinq objectifs du chapitre 6 : MÉCANICIEN, MAÎTRE DES ROUAGES, ROUAGE DOUBLE (Machine-Monde en NG+) et les deux boss BRISE-TEMPS (L’Horloger) et SILENCE DE CUIVRE (le Cœur de la Machine-Monde). Côté 3D, deux nouveaux décors réutilisables (buse de vapeur à jet périodique, lampe à arc locale qui pulse) et une nouvelle disposition de salle, la MACHINERIE CENTRALE (bâti central à grand rouage, quatre socles à rouages, vapeur et lampe), rejoignent rouages et chaudières dans la halle 6-01 et les salles du chapitre 6 ; le mode BAS masque le décor lourd et garde les lampes.",
+  },
+  {
+    state: 'FAIT',
     name: 'CHAPITRE 6 v1.19 : LA MACHINE-MONDE, L’HORLOGER, LE CŒUR DE LA MACHINE-MONDE ET L’ENGRENAGE DORÉ',
     detail:
       "Le module de jeu passe en v1.19 avec un sixième chapitre complet, LA MACHINE-MONDE (niveaux 6-01 à 6-10), débloqué après les dix niveaux du Panthéon : dix boss inédits, dont deux nouveaux archétypes, L’HORLOGER (motif AIGUILLES DU TEMPS : deux puis quatre aiguilles de lames parables balaient l’arène en tour complet) et LE CŒUR DE LA MACHINE-MONDE (motif SURCHARGE : pulsations d’orbes en anneau et pluie ciblée). Cinq crânes d’or seulement, dont le nouvel engrenage doré à libérer de ses trois sceaux, une ambiance inédite CŒUR DE CUIVRE (lumière, brouillard, étoiles, étalonnage) et des salles retravaillées : rouages muraux qui tournent, chaudières de cuivre, plateau-rouage suspendu, éclairage local turquoise. La COOP couvre les 60 niveaux, et le guide suit : tableau des 60 niveaux, fiches des boss, ambiances, crânes et journal.",
@@ -157,7 +163,7 @@ export const simUpdates: SimUpdate[] = [
     state: 'FAIT',
     name: 'SALLES VARIÉES',
     detail:
-      "Chaque zone générée prend l'une de quatre dispositions — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets. Le nom de la salle s'affiche sur le carton d'entrée.",
+      "Chaque zone générée prend l'une de quatre dispositions — salle ouverte, piliers, couloir central, galeries surélevées — qui change la couverture, les lignes de tir, les apparitions et les secrets ; le chapitre 6 LA MACHINE-MONDE ajoute une cinquième disposition, la MACHINERIE CENTRALE (bâti central et quatre socles de rouage). Le nom de la salle s'affiche sur le carton d'entrée.",
   },
   {
     state: 'FAIT',
@@ -281,7 +287,7 @@ export const simAdds: string[] = [
   `${Object.keys(BOSS_PATTERNS).length} archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale… et, depuis la v1.16, ${BOSS_PATTERNS.titan.label}, ${BOSS_PATTERNS.oracle.label} et ${BOSS_PATTERNS.duelliste.label} ; en v1.18, ${BOSS_PATTERNS.inquisiteur.label} pour L’Inquisiteur ; en v1.19, ${BOSS_PATTERNS.horloge.label} pour L’Horloger et ${BOSS_PATTERNS.machine.label} pour le Cœur de la Machine-Monde) : anneaux parables, ruées, téléportations et balayages qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).`,
   `Les ${ENEMY_ROSTER_STATS.total} espèces d’ennemis (${ENEMY_ROSTER_STATS.classic} historiques et ${ENEMY_ROSTER_STATS.newcomers} arrivées en v1.16 et v1.18 : ${newcomerNames}) et les ${Object.keys(BOSS_PATTERNS).length} archétypes de boss — dont Titan, Oracle et Duelliste (v1.16), Inquisiteur (v1.18), Horloger et Cœur de la Machine-Monde (v1.19) — avec progression par chapitre, phase 2 propre et bestiaire du module mis à jour dans le guide.`,
   'Les élites : un ennemi renforcé par salle, deux dans l’Abîme et le Panthéon.',
-  'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
+  'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées et, au chapitre 6, machinerie centrale — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
   'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',
   'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5, un record de score noté de C à P, un classement local (top 5 global et top 3 par palier) et cinq médailles à gagner (paliers 2, 4, 6, 8 et 10).',
   'Le Défi du jour : cinq boss imposés et un modificateur par jour, avec série de jours, meilleur score du jour et ses propres médailles à gagner (bronze, argent, or aux paliers 2, 4 et 6 : 2e, 4e puis 5e boss). Les médailles du Rush et du Défi sont suivies séparément, avec un total commun affiché.',

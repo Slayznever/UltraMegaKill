@@ -132,7 +132,7 @@ const arsenalExtra = [
   'valeurs dégâts dégâts par seconde dps cadence portée recul soin',
 ].join(' ');
 
-/** Carnet de chasse : les 30 objectifs, les 30 titres et leurs groupes répondent à ces requêtes. */
+/** Carnet de chasse : les 35 objectifs, les 35 titres et leurs groupes répondent à ces requêtes. */
 const huntExtra = [
   ...huntObjectives.flatMap((objective) => [
     objective.id,
@@ -146,7 +146,7 @@ const huntExtra = [
   ]),
   ...HUNT_GROUPS.map((group) => `${group.label} ${group.note}`),
   ...huntTitles.map((title) => title.title),
-  'carnet de chasse carnet chasse objectifs titres titre sauvegarde progression 30 objectifs 30 titres recompense debloquer equiper equipe',
+  'carnet de chasse carnet chasse objectifs titres titre sauvegarde progression 35 objectifs 35 titres recompense debloquer equiper equipe machine-monde mecanicien maitre des rouages brise-temps silence de cuivre rouage double horloger coeur de la machine',
 ].join(' ');
 
 export type SearchKind = 'section' | 'perso' | 'boss' | 'dossier' | 'terme';
@@ -284,7 +284,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'carnet-chasse',
     num: '14',
     label: 'CARNET DE CHASSE',
-    sub: "Les 30 objectifs et les 30 titres du carnet de chasse du simulateur, lus dans game-src : groupe de chaque objectif, façon de le remplir et progression lue dans la sauvegarde locale.",
+    sub: "Les 35 objectifs et les 35 titres du carnet de chasse du simulateur, lus dans game-src : groupe de chaque objectif (dont les cinq du chapitre 6 LA MACHINE-MONDE), façon de le remplir et progression lue dans la sauvegarde locale.",
     extra: huntExtra,
   },
   {

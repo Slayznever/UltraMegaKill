@@ -235,13 +235,14 @@ export function proceduralParams(level: number): ProceduralParams {
 }
 
 // Disposition de la salle d'une zone procédurale : change le combat, pas seulement la déco.
-export type RoomLayout = 'standard' | 'piliers' | 'couloir' | 'galerie';
+export type RoomLayout = 'standard' | 'piliers' | 'couloir' | 'galerie' | 'machinerie';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
   piliers: 'PILIERS',
   couloir: 'COULOIR CENTRAL',
   galerie: 'GALERIES SURÉLEVÉES',
+  machinerie: 'MACHINERIE CENTRALE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -258,12 +259,26 @@ const LAYOUT_BAG: RoomLayout[] = [
   'galerie',
 ];
 
+// Sac de la Machine-Monde (chapitre 6, v1.20) : le même équilibre, plus une salle MACHINERIE
+// (bâti central et quatre socles de rouage) à la place d'une salle ouverte.
+const MACHINE_LAYOUT_BAG: RoomLayout[] = [
+  'standard',
+  'standard',
+  'piliers',
+  'piliers',
+  'couloir',
+  'couloir',
+  'galerie',
+  'galerie',
+  'machinerie',
+];
+
 export function roomLayoutFor(level: number): RoomLayout {
   const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
   const slot = level % LEVELS_PER_CHAPTER;
   if (slot === 0) return 'standard';
   const rng = mulberry32((chapter + 23) * 7919 + 3);
-  const bag = LAYOUT_BAG.slice();
+  const bag = (chapter === MACHINE_CHAPTER ? MACHINE_LAYOUT_BAG : LAYOUT_BAG).slice();
   for (let i = bag.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [bag[i], bag[j]] = [bag[j]!, bag[i]!];
@@ -300,6 +315,14 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       const cx = x + side * 2.3;
       blocks.push({ x: cx, z: -l * 0.3, sx: 0.6, sy: 1.15, sz: l * 0.2 });
       blocks.push({ x: cx, z: -l * 0.6, sx: 0.6, sy: 1.15, sz: l * 0.2 });
+    }
+  } else if (layout === 'machinerie') {
+    // Machinerie (chapitre 6) : un bâti central de 3,2 m (1,2 m de haut) autour duquel on tourne,
+    // et quatre socles de rouage sur les flancs : le centre de la salle devient un obstacle.
+    blocks.push({ x, z: -l * 0.45, sx: 3.2, sy: 1.2, sz: 3.2 });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * (w - 2.3), z: -l * 0.3 - 2.2, sx: 1.5, sy: 0.95, sz: 1.5 });
+      blocks.push({ x: x + side * (w - 2.3), z: -l * 0.3 + 2.2, sx: 1.5, sy: 0.95, sz: 1.5 });
     }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
@@ -595,6 +618,11 @@ export class Level {
   private conveyorBelts: THREE.Mesh[] = [];
   private time = 0;
   private spinners: { obj: THREE.Object3D; speed: number }[] = [];
+  /** Buses de vapeur (v1.20) : position, niveau propriétaire et cadence du jet. */
+  private steamJets: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
+  /** Lampes à arc (v1.20) : PointLight locale du niveau actif dont l'intensité pulse. */
+  private pulseLamps: { light: THREE.PointLight; base: number; speed: number; phase: number }[] = [];
+  private steamPos = new THREE.Vector3();
   private barrierWall: Box | null = null;
   private bossGateBox: Box | null = null;
   private bossGateMesh: THREE.Mesh | null = null;
@@ -1175,6 +1203,39 @@ export class Level {
     this.group.add(g);
     this.trackHeavy(g);
     this.addGlow(x, 2.3, z, glow, 3.4, 3.0, 0.2);
+  }
+
+  // Buse de vapeur (v1.20) : fût d'acier à collerette de cuivre, anneau turquoise et jet de vapeur
+  // périodique. Réutilisée dans la halle, la machinerie et les salles de la Machine-Monde. Aucune collision.
+  private steamStack(level: number, x: number, y: number, z: number, color: number, glow: number): void {
+    const g = new THREE.Group();
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.5, 8), this.surfaceMat('steel'));
+    pipe.position.y = 0.75;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 8), this.decoMat(color));
+    collar.position.y = 1.46;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.07, 8, 1, true), this.decoMat(glow, true));
+    ring.position.y = 1.58;
+    ring.userData.noShadow = true;
+    g.add(pipe, collar, ring);
+    g.position.set(x, y, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.addGlow(x, y + 1.66, z, glow, 2.2, 2.2, 0.24);
+    this.steamJets.push({ level, x, y: y + 1.7, z, timer: (this.steamJets.length % 5) * 0.4, period: 2.4 });
+  }
+
+  // Lampe à arc pulsante (v1.20) : PointLight locale animée, rattachée au niveau `level` (éteinte hors
+  // niveau actif, comme les lumières de zone). Mode BAS : la lumière reste allumée, le décor lourd est masqué.
+  private pulseLamp(level: number, x: number, y: number, z: number, color: number, intensity: number, distance: number, speed: number): void {
+    const l = new THREE.PointLight(color, intensity, distance, 1.7);
+    l.position.set(x, y, z);
+    l.visible = false;
+    this.group.add(l);
+    const list = this.procLights.get(level) ?? [];
+    list.push(l);
+    this.procLights.set(level, list);
+    this.pulseLamps.push({ light: l, base: intensity, speed, phase: x * 0.37 + z * 0.21 });
+    this.addGlow(x, y, z, color, 2.6, 2.6, 0.22);
   }
 
   // Colonne engagée contre un mur (base, fût octogonal, chapiteau, anneau néon).
@@ -2165,6 +2226,11 @@ export class Level {
       this.decoPipe(x - w + 0.7, h - 0.9, -l * 0.5, l - 3, 0.16, 'z');
       this.decoPipe(x + w - 0.7, h - 0.9, -l * 0.5, l - 3, 0.16, 'z');
       this.lightBar(x, 0.05, -l * 0.5, w * 1.4, 0.02, 0.1, 0x5af0e0, 0.45);
+      // v1.20 : buses de vapeur près des chaudières et deux lampes à arc (turquoise devant, cuivre au fond).
+      this.steamStack(info.index, x - w + 2.4, 0, -l + 2.5, 0xb86a30, 0x5af0e0);
+      this.steamStack(info.index, x + w - 2.4, 0, -l + 2.5, 0xb86a30, 0x5af0e0);
+      this.pulseLamp(info.index, x, Math.min(h - 1.6, 6.2), -l * 0.36, 0x5af0e0, 44, 26, 1.6);
+      this.pulseLamp(info.index, x, Math.min(h - 2.2, 5.4), -l * 0.76, 0xffa050, 36, 22, 1.1);
     }
 
     // Plateformes latérales surélevées (1 ou 2).
@@ -2286,6 +2352,20 @@ export class Level {
       else this.lightBar(b.x, b.sy + 0.03, b.z, 0.1, 0.05, b.sz * 0.72, theme.panel2, 0.75);
       this.floorBand(b.x - b.sx / 2 - 0.14, b.x + b.sx / 2 + 0.14, b.z - b.sz / 2 - 0.14, b.z + b.sz / 2 + 0.14, 'hazard');
     }
+    // Machinerie (chapitre 6, v1.20) : le bâti central porte un grand rouage horizontal, les quatre
+    // socles chacun un petit rouage, deux buses de vapeur flanquent le bâti et une lampe à arc pulse.
+    if (layout === 'machinerie') {
+      this.gearWheel(x, 1.28, -l * 0.45, 1.35, 0xe8a050, 'y', 0.7);
+      this.addGlow(x, 1.95, -l * 0.45, 0xffa050, 4.2, 2.8, 0.22);
+      for (const side of [-1, 1]) {
+        for (const zSide of [-1, 1]) {
+          this.gearWheel(x + side * (w - 2.3), 0.99, -l * 0.3 + zSide * 2.2, 0.5, side * zSide > 0 ? 0x5ad8cc : 0xe8a050, 'y', -side * zSide * 1.3);
+        }
+      }
+      this.steamStack(info.index, x - 2.75, 0, -l * 0.45 + 1.35, 0xb86a30, 0x5af0e0);
+      this.steamStack(info.index, x + 2.75, 0, -l * 0.45 + 1.35, 0xb86a30, 0x5af0e0);
+      this.pulseLamp(info.index, x, 3.8, -l * 0.45, 0x5af0e0, 46, 26, 1.8);
+    }
     const inLayout = (bx: number, bz: number, r: number): boolean => inLayoutBlocks(blocks, bx, bz, r);
 
     // Caisses et barils explosifs (jamais dans les blocs de la disposition).
@@ -2335,7 +2415,8 @@ export class Level {
     l2.position.set(x, 4, -l - 7);
     l2.visible = false;
     this.group.add(l2);
-    this.procLights.set(info.index, [l1, l2]);
+    // Les lampes à arc de la Machine-Monde (pulseLamp) sont déjà dans la liste : on les garde.
+    this.procLights.set(info.index, [...(this.procLights.get(info.index) ?? []), l1, l2]);
 
     // Chambre du portail.
     const ex = -l - 9;
@@ -3224,6 +3305,13 @@ export class Level {
     this.decoPipe(x + 13.3, 4.6, -15, 13, 0.16, 'z');
     this.decoPipe(x - 12.4, 3.8, -7.5, 6, 0.12, 'z');
     this.decoPipe(x + 12.4, 3.8, -22.5, 6, 0.12, 'z');
+    // v1.20 : buses de vapeur des chaudières et lampes à arc qui pulsent au-dessus de l'arène.
+    for (const [sx, sz] of [[-13.6, -2.6], [13.6, -2.6], [-13.6, -27.4], [13.6, -27.4]] as [number, number][]) {
+      this.steamStack(50, x + sx, 0, sz, 0xb86a30, TEAL);
+    }
+    this.pulseLamp(50, x, 9.0, -15, TEAL, 70, 34, 1.3);
+    this.pulseLamp(50, x - 9, 6.6, -9, COPPER, 40, 24, 1.7);
+    this.pulseLamp(50, x + 9, 6.6, -21, COPPER, 40, 24, 1.5);
 
     // Plateau-rouage suspendu au-dessus de l'arène.
     const crown = new THREE.Group();
@@ -3548,6 +3636,20 @@ export class Level {
     if (this.gate) this.gate.position.y = clamp(this.gate.position.y, 0, 6.5);
     if (this.bossGateMesh) this.bossGateMesh.position.y += 0;
     for (const spin of this.spinners) spin.obj.rotation.y += dt * spin.speed;
+    // Machine-Monde (v1.20) : jets de vapeur des buses du niveau actif et lampes à arc qui pulsent.
+    for (const jet of this.steamJets) {
+      if (jet.level !== this.activeLevel) continue;
+      jet.timer -= dt;
+      if (jet.timer <= 0) {
+        jet.timer = jet.period;
+        this.steamPos.set(jet.x, jet.y, jet.z);
+        this.fx.steam(this.steamPos, 1);
+      }
+    }
+    for (const lamp of this.pulseLamps) {
+      if (!lamp.light.visible) continue;
+      lamp.light.intensity = lamp.base * (0.72 + 0.28 * Math.sin(this.time * lamp.speed + lamp.phase));
+    }
 
     // Portails d'énigme : rotation et détection de sortie.
     const activePuzzle = this.puzzles.get(this.activeLevel);
@@ -3857,6 +3959,8 @@ export class Level {
     this.heavyDeco.length = 0;
     this.destructibles.length = 0;
     this.spinners.length = 0;
+    this.steamJets.length = 0;
+    this.pulseLamps.length = 0;
     this.collectibles.length = 0;
     this.checkpoints.length = 0;
     this.bloodZones.length = 0;

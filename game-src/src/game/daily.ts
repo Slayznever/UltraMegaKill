@@ -42,7 +42,7 @@ function hashText(text: string): number {
   return h >>> 0;
 }
 
-// Tirage déterministe du défi d'une date : 5 boss distincts parmi les 50 (chapitres 1 à 5) + un modificateur.
+// Tirage déterministe du défi d'une date : 5 boss distincts parmi les 60 (chapitres 1 à 6) + un modificateur.
 export function dailyPlanFor(key: string): DailyPlan {
   let seed = hashText(`bloodisfuel-daily-${key}`) || 1;
   const rnd = (): number => {
