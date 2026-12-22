@@ -27,6 +27,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 31',
+    title: 'Guide : bestiaire à 19 espèces (Mineur et Bobine), COOP à 6 modes et limites connues, dispositions de salle et QUALITÉ dans le RENDU',
+    summary:
+      "Le guide documente la v1.21.0. Le bestiaire affiche les 19 espèces lues dans enemyRoster.ts, dont les deux nouvelles de la v1.21 : le MINEUR (16 PV, 2-08, vague 5 de la Survie : mines de cuivre au sol qui s'arment puis explosent au contact) et la BOBINE (24 PV, 6-07, vague 9 : arc électrique continu tant que la cible reste à portée et en vue), avec le filtre NOUVEAUTÉS v1.16–v1.21 et le compteur d'espèces à 19 partout, recherche comprise. La section COOP reprend les six modes (campagne, Survie, Boss Rush, Faille, Défi du jour, Arène personnalisée), la règle HÔTE PARTI (pas de reprise d'hôte, écran HÔTE PARTI avec mode, code et score), et ajoute une ligne de limites connues : les mines du Mineur ne sont visibles que côté hôte et l'arme imposée de l'arène ne verrouille pas l'invité. Le panneau RENDU du simulateur gagne la table des 10 dispositions de salle avec leurs niveaux, lue dans level.ts par scripts/generate-layouts.mjs : CHICANE DES CÂBLES en 1-03, SALLE DES COFFRES en 2-10, LIGNE DES FORGES en 3-09, ÎLOTS SÉPARÉS en 4-07, COLONNADE CENTRALE en 5-10, MACHINERIE CENTRALE en 6-06, et une ligne sur le réglage QUALITÉ qui masque le décor lourd en BAS et l'affiche en HAUT. La recherche Ctrl+K trouve mineur, bobine, machine, chicane et colonnade. Le journal régénéré ajoute la vague 31.",
+    subjects: [
+      'Complete the v1.21 coop and decor wave',
+      'Publish the v1.21 wave to GitHub Pages',
+    ],
+  },
+  {
     tag: 'JEU V1.21',
     title: 'Coop à 6 modes, hôte parti, salles et décors des chapitres 1 à 5, Mineur et Bobine',
     summary:

@@ -17,8 +17,10 @@ import {
 import { CHAPTERS, LEVELS_PER_CHAPTER } from '../../game-src/src/game/levels';
 import { QUALITY_OPTIONS, SETTING_LABELS, STORAGE_KEY, detectDefaultQuality } from '../../game-src/src/game/settings';
 import { GAME_VERSION } from '../../game-src/src/game/version';
+import { GAME_LAYOUT_COUNT, GAME_LAYOUTS, GAME_LAYOUT_NAMES } from './gameLayouts';
 
 export { CHAPTER_AMBIENCE, DEFAULT_MOOD, POST_QUALITY, ambienceForChapter };
+export { GAME_LAYOUT_COUNT, GAME_LAYOUTS, GAME_LAYOUT_NAMES };
 export type { ChapterAmbience, PostMood, PostQuality, QualityLevel };
 
 /** Nombre affiché avec jusqu'à quatre décimales, virgule française (0,0009 ; 1,55). */

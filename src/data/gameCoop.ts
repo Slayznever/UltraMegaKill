@@ -163,6 +163,18 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
 ];
 
+/** Limites connues de la COOP v1.21, mesurées dans game.ts et enemies.ts. */
+export const COOP_LIMITS: { title: string; text: string }[] = [
+  {
+    title: 'MINES DU MINEUR — VISIBLES CÔTÉ HÔTE SEULEMENT',
+    text: 'Les mines de cuivre posées par le MINEUR sont simulées et affichées côté hôte seulement : elles ne figurent pas dans les instantanés envoyés à l’invité, qui ne les voit donc pas au sol. L’hôte reste seul juge des dégâts.',
+  },
+  {
+    title: 'ARME IMPOSÉE EN ARÈNE — NE VERROUILLE PAS L’INVITÉ',
+    text: 'En ARÈNE PERSONNALISÉE coop, les mutateurs du code d’arène (dont « arme imposée ») sont appliqués à la simulation de l’hôte ; le verrou d’arme n’est pas envoyé à l’invité, qui garde toutes ses armes.',
+  },
+];
+
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
   { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte.' },

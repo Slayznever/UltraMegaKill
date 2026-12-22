@@ -28,11 +28,12 @@ import {
 } from './gameMirror';
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, rosterChapters } from './gameRoster';
-import { COOP_CODE, COOP_KEY, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
+import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import {
   QUALITY_DETECT_RULES,
   QUALITY_SETTING_LABEL,
   QUALITY_STORAGE_KEY,
+  GAME_LAYOUTS,
   RENDER_CHAPTERS,
   RENDER_MOOD_ROWS,
   RENDER_PIPELINE,
@@ -51,6 +52,9 @@ const renderExtra = [
       `${ch.title} ambiance chapitre ${ch.chapterName} ${ch.codes} brouillard ${ch.fogDensity} etoiles ${ch.domeStars} exposition ${ch.exposure} bloom ${ch.bloom} seuil ${ch.bloomThreshold} contraste ${ch.contrast} saturation ${ch.saturation} vignette ${ch.vignette} grain ${ch.grain} scanlines ${ch.scan} aberration ${ch.aberration} dome celeste pmrem`,
   ),
   ...RENDER_PIPELINE.map((step) => `${step.title} ${step.text}`),
+  ...GAME_LAYOUTS.map(
+    (layout) => `disposition de salle ${layout.name} ${layout.id} niveaux ${layout.levels.join(' ')} chicane des cables salle des coffres ligne des forges ilots separes colonnade centrale machinerie centrale`, 
+  ),
   `rendu 3d qualite graphique reglage qualite bas moyen haut qualite basse qualite moyenne qualite haute detecter detection automatique mobile tablette pointeur grossier ${QUALITY_SETTING_LABEL} ${QUALITY_STORAGE_KEY} ${QUALITY_DETECT_RULES.join(' ')} post-traitement post traitement hdr cible flottante demi-flottant bloom bright pass flou gaussien separable aces tone mapping filmique gamma contraste saturation lift grain scanlines crt vignette aberration chromatique distorsion de chaleur anticrenelage fxaa msaa 4x msaa 4 ombres portees soleil directionnel reflets pbr pmrem environnement pbr ambiances ambiance par chapitre aube de rouille heure bleue coeur de braise neant violet aurore d ivoire coeur de cuivre machine-monde six ambiances dome celeste oculus chapitres renderdata.ts post.ts ambience.ts applyquality applyambience setquality nouveaux boss nouveaux archetypes nouveaux mobs nouvelles especes 5 nouvelles especes 3 nouveaux boss titan oracle duelliste`,
 ].join(' ');
 
@@ -63,10 +67,10 @@ const coopExtra = [
   `statuts ${COOP_STATUS_LABELS.map((s) => `${s.label} ${s.when}`).join(' ')} hors ligne en attente connexion connecte ping echec route directe impossible partenaire deconnecte hote deconnecte onglet ferme reseau coupe silence 30 s coequipier inactif en attente de son signal`, 
   `${COOP_TRANSPORT.failureMessage} ${COOP_TRANSPORT.channel} ${COOP_TRANSPORT.stun.join(' ')} timeouts 22 s 6 s 4,5 s 1,5 s candidates ice`, 
   `test tester ?test=1 ?lag=150 lag 150 ms latence simulee ping 300 ms ?coopfail=1 echec de route simule simulation d echec parametres ignores sans test=1 invisibles usage normal ${COOP_TESTS_NOTE} ${COOP_TESTS.map((t) => `${t.param} ${t.effect}`).join(' ')}`, 
-  `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} coopnet.ts avatar.ts`, 
+  `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} ${COOP_LIMITS.map((l) => `${l.title} ${l.text}`).join(' ')} limites connues coopnet.ts avatar.ts`, 
 ].join(' ');
 
-/** Bestiaire du module (v1.16 et v1.18) : les 17 espèces, leurs rôles, comportements et contres. */
+/** Bestiaire du module (v1.16, v1.18 et v1.21) : les 19 espèces, leurs rôles, comportements et contres. */
 const rosterExtra = [
   ...ENEMY_ROSTER.flatMap((entry) => [
     entry.name,
@@ -319,7 +323,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'coop',
     num: '19',
     label: 'COOP',
-    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
+    sub: "La COOP à deux joueurs en pair-à-pair direct (WebRTC + STUN public, codes copiés-collés) : connexion en quatre étapes, statuts du menu, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés, limites connues (mines du Mineur visibles côté hôte seulement, arme imposée qui ne verrouille pas l'invité en arène) et paramètres de test ?test=1&lag=150 et ?test=1&coopfail=1 (ignorés sans ?test=1).",
     extra: coopExtra,
   },
 ];
@@ -333,9 +337,9 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
   {
     id: 'sim-roster',
     meta: 'SECTION 02 · BESTIAIRE DU MODULE',
-    title: 'ROSTER — LES 17 ESPÈCES DU MODULE',
+    title: `ROSTER — LES ${ENEMY_ROSTER_STATS.total} ESPÈCES DU MODULE`,
     rank: 'ROSTER ESPECES',
-    sub: `Les ${ENEMY_ROSTER_STATS.total} espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les ${NEW_ENEMY_TYPES.length} nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur) et les ${V118_ENEMY_TYPES.length} de la v1.18 (Bombardier, Lameur). Les archétypes de boss de la v1.19 (Horloger, Cœur de la Machine-Monde) sont dans la grille des boss.`,
+    sub: `Les ${ENEMY_ROSTER_STATS.total} espèces du jeu maison lues dans enemyRoster.ts : rôle, comportement, contre, PV, vitesse, soin, points, chapitre d'apparition et vague de Survie, dont les ${NEW_ENEMY_TYPES.length} nouveautés de la v1.16 (Guêpe, Martyr, Baliste, Bélier, Tisseur), les ${V118_ENEMY_TYPES.length} de la v1.18 (Bombardier, Lameur) et les ${V121_ENEMY_TYPES.length} de la v1.21 (Mineur, Bobine). Les archétypes de boss de la v1.19 (Horloger, Cœur de la Machine-Monde) sont dans la grille des boss.`,
     extra: rosterExtra,
   },
   {

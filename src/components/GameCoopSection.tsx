@@ -1,6 +1,7 @@
 import {
   COOP_CODE,
   COOP_KEY,
+  COOP_LIMITS,
   COOP_MODES,
   COOP_RULES,
   COOP_STATS,
@@ -23,7 +24,7 @@ export function GameCoopSection() {
         kicker="19 // COOP"
         title={
           <>
-            LA CAMPAGNE, LA SURVIE ET LE RUSH À DEUX.
+            SIX MODES À DEUX.
             <br />
             <span className="is-blood">EN PAIR-À-PAIR DIRECT.</span>
           </>
@@ -246,6 +247,32 @@ export function GameCoopSection() {
         </div>
       </div>
 
+      <div className="gsn-shards" id="coop-limites">
+        <div className="gsn-shards__head">
+          <p className="kicker">LIMITES CONNUES DE LA COOP</p>
+          <h3 className="subhead">CE QUE LA v{COOP_VERSION} NE SYNCHRONISE PAS ENCORE</h3>
+        </div>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table" id="coop-limits-table">
+            <caption>Limites connues mesurées dans game-src (game.ts, enemies.ts)</caption>
+            <thead>
+              <tr>
+                <th scope="col">LIMITE</th>
+                <th scope="col">DÉTAIL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COOP_LIMITS.map((row) => (
+                <tr key={row.title}>
+                  <th scope="row">{row.title}</th>
+                  <td data-label="DÉTAIL">{row.text}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="gsn-shards" id="coop-tests">
         <div className="gsn-shards__head">
           <p className="kicker">TESTER EN DEUX ONGLETS</p>
@@ -278,7 +305,7 @@ export function GameCoopSection() {
       <p className="gsn-source">
         Sources : <code>game-src/src/game/net/coopNet.ts</code> (codes <code>packCoopCode</code> / <code>unpackCoopCode</code>,{' '}
         <code>CoopPeer</code>, STUN public, délais), <code>game-src/src/game/net/avatar.ts</code> (avatar voxel),{' '}
-        <code>game-src/src/game/game.ts</code> (session hôte / invité, modes campagne / Survie / Boss Rush, réanimation {COOP_STATS.reviveSeconds} s dans un rayon de{' '}
+        <code>game-src/src/game/game.ts</code> (session hôte / invité, modes campagne / Survie / Boss Rush / Faille / Défi du jour / Arène personnalisée, HÔTE PARTI, réanimation {COOP_STATS.reviveSeconds} s dans un rayon de{' '}
         {fr(COOP_STATS.reviveRadius)} m, relève à {Math.round(COOP_STATS.reviveFrac * 100)} %, HUD et overlays),{' '}
         <code>game-src/src/game/enemies/enemies.ts</code> et <code>level/level.ts</code> (instantanés, énigmes, portes). Nom du
         joueur mémorisé dans <code>{COOP_KEY}</code>.

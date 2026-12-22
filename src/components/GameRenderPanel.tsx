@@ -3,6 +3,7 @@ import {
   QUALITY_DETECT_RULES,
   QUALITY_SETTING_LABEL,
   QUALITY_STORAGE_KEY,
+  GAME_LAYOUTS,
   RENDER_CHAPTERS,
   RENDER_LEVELS_PER_CHAPTER,
   RENDER_MOOD_ROWS,
@@ -93,8 +94,41 @@ export function GameRenderPanel() {
       </div>
       <p className="grn-note">
         Détection automatique au premier lancement (<code>detectDefaultQuality</code>) : {QUALITY_DETECT_RULES.join(' ')} Le
-        réglage se change dans les options du jeu et reste mémorisé dans <code>{QUALITY_STORAGE_KEY}</code>.
+        réglage se change dans les options du jeu et reste mémorisé dans <code>{QUALITY_STORAGE_KEY}</code>. Pour le décor
+        lourd (arches, colonnes, câbles, bannières, débris, buses, rouages), le réglage <b>{QUALITY_SETTING_LABEL}</b> le
+        masque en <b>BAS</b> et l’affiche en <b>MOYEN</b> et <b>HAUT</b> ; les lampes restent.
       </p>
+
+      <div className="grn-block" id="sim-rendu-dispositions">
+        <p className="kicker">DISPOSITIONS DE SALLE — {GAME_LAYOUTS.length} DISPOSITIONS</p>
+        <h4 className="subhead">UNE SALLE PROPRE À CHAQUE CHAPITRE 1 À 5, MACHINERIE CENTRALE EN 6-06</h4>
+        <p className="grn-note">
+          Chaque zone procédurale prend la disposition rendue par <code>roomLayoutFor</code> (lus dans{' '}
+          <code>game-src/src/game/level/level.ts</code>, hors salle historique du slot 0) : salle ouverte, piliers, couloir
+          central et galeries surélevées pour la base, puis une disposition dédiée par chapitre en v1.21 (CHICANE DES
+          CÂBLES, SALLE DES COFFRES, LIGNE DES FORGES, ÎLOTS SÉPARÉS, COLONNADE CENTRALE) et la MACHINERIE CENTRALE du
+          chapitre 6. Chacune change la couverture, les lignes de tir, les apparitions et les secrets.
+        </p>
+        <div className="gsn-table-wrap">
+          <table className="gsn-table grn-table" id="render-layouts-table">
+            <caption>Dispositions de salle lues dans level.ts (ROOM_LAYOUT_NAMES, roomLayoutFor)</caption>
+            <thead>
+              <tr>
+                <th scope="col">DISPOSITION</th>
+                <th scope="col">NIVEAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              {GAME_LAYOUTS.map((layout) => (
+                <tr key={layout.id} data-layout={layout.id}>
+                  <th scope="row">{layout.name}</th>
+                  <td data-label="NIVEAUX">{layout.levels.join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div className="grn-block" id="sim-rendu-pipeline">
         <p className="kicker">LE POST-TRAITEMENT, PASSE PAR PASSE</p>

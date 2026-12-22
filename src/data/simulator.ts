@@ -11,6 +11,7 @@ import {
   levelHasSecret,
 } from '../../game-src/src/game/levels';
 import { DAILY_MEDALS, RUSH_MEDALS } from '../../game-src/src/game/settings';
+import { GAME_LAYOUT_COUNT } from './gameLayouts';
 
 /** Totaux lus dans game-src : aucun nombre n'est écrit à la main dans le guide. */
 export const simSecretTotal = LEVEL_META.filter((meta) => levelHasSecret(meta.index)).length;
@@ -42,8 +43,8 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: String(LEVEL_COUNT) },
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
-  { label: 'NOUVEAUX TYPES v1.16–v1.18', value: String(ENEMY_ROSTER_STATS.newcomers) },
-  { label: 'DISPOSITIONS DE SALLE', value: '10' },
+  { label: 'NOUVEAUX TYPES v1.16–v1.21', value: String(ENEMY_ROSTER_STATS.newcomers) },
+  { label: 'DISPOSITIONS DE SALLE', value: String(GAME_LAYOUT_COUNT) },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE' },
 ];

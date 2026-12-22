@@ -1,0 +1,144 @@
+// Table des dispositions de salle lue dans game-src/src/game/level/level.ts
+// (ROOM_LAYOUT_NAMES, roomLayoutFor, roomLayoutLabel, LEVEL_META) par scripts/generate-layouts.mjs.
+// Ne pas importer level.ts directement ici : il importe three, absent du build CI du guide.
+
+export interface GameLayout {
+  id: string;
+  name: string;
+  /** Codes des niveaux où roomLayoutFor rend cette disposition (hors salle historique du slot 0). */
+  levels: string[];
+}
+
+export const GAME_LAYOUT_NAMES: Record<string, string> = {
+  "standard": "SALLE OUVERTE",
+  "piliers": "PILIERS",
+  "couloir": "COULOIR CENTRAL",
+  "galerie": "GALERIES SURÉLEVÉES",
+  "machinerie": "MACHINERIE CENTRALE",
+  "cables": "CHICANE DES CÂBLES",
+  "coffres": "SALLE DES COFFRES",
+  "forges": "LIGNE DES FORGES",
+  "ilots": "ÎLOTS SÉPARÉS",
+  "colonnade": "COLONNADE CENTRALE"
+};
+
+export const GAME_LAYOUT_COUNT = 10;
+
+export const GAME_LAYOUTS: GameLayout[] = [
+  {
+    "id": "standard",
+    "name": "SALLE OUVERTE",
+    "levels": [
+      "1-02",
+      "1-09",
+      "2-04",
+      "2-05",
+      "3-05",
+      "3-10",
+      "4-04",
+      "4-05",
+      "5-06",
+      "5-09",
+      "6-03",
+      "6-09"
+    ]
+  },
+  {
+    "id": "piliers",
+    "name": "PILIERS",
+    "levels": [
+      "1-07",
+      "1-10",
+      "2-02",
+      "2-08",
+      "3-02",
+      "3-04",
+      "4-03",
+      "4-09",
+      "5-03",
+      "5-05",
+      "6-05",
+      "6-07"
+    ]
+  },
+  {
+    "id": "couloir",
+    "name": "COULOIR CENTRAL",
+    "levels": [
+      "1-06",
+      "1-08",
+      "2-06",
+      "2-09",
+      "3-03",
+      "3-06",
+      "4-02",
+      "4-06",
+      "5-02",
+      "5-04",
+      "6-02",
+      "6-08"
+    ]
+  },
+  {
+    "id": "galerie",
+    "name": "GALERIES SURÉLEVÉES",
+    "levels": [
+      "1-04",
+      "1-05",
+      "2-03",
+      "2-07",
+      "3-07",
+      "3-08",
+      "4-08",
+      "4-10",
+      "5-07",
+      "5-08",
+      "6-04",
+      "6-10"
+    ]
+  },
+  {
+    "id": "machinerie",
+    "name": "MACHINERIE CENTRALE",
+    "levels": [
+      "6-06"
+    ]
+  },
+  {
+    "id": "cables",
+    "name": "CHICANE DES CÂBLES",
+    "levels": [
+      "1-03"
+    ]
+  },
+  {
+    "id": "coffres",
+    "name": "SALLE DES COFFRES",
+    "levels": [
+      "2-10"
+    ]
+  },
+  {
+    "id": "forges",
+    "name": "LIGNE DES FORGES",
+    "levels": [
+      "3-09"
+    ]
+  },
+  {
+    "id": "ilots",
+    "name": "ÎLOTS SÉPARÉS",
+    "levels": [
+      "4-07"
+    ]
+  },
+  {
+    "id": "colonnade",
+    "name": "COLONNADE CENTRALE",
+    "levels": [
+      "5-10"
+    ]
+  }
+];
+
+export const GAME_LEVELS_PER_CHAPTER = 10;
