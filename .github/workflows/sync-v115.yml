@@ -28,7 +28,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          git reset -q HEAD -- .github/workflows/deploy.yml
+          git checkout -- .github/workflows/deploy.yml
           git status --short | head -40
-          if git diff --cached --name-only | grep '^\.github/workflows/' | grep -vqE '^\.github/workflows/(deploy\.yml|sync-v115\.yml)$'; then echo 'workflow file staged, abort'; exit 1; fi
+          if git diff --cached --name-only | grep '^\.github/workflows/' | grep -vq '^\.github/workflows/sync-v115\.yml$'; then echo 'unexpected workflow file staged, abort'; exit 1; fi
           git commit -m "Add the v1.15 wave: shared mirrorData.ts, DUEL against the ghost and CHRONOS top-3 records"
           git push origin HEAD:main
