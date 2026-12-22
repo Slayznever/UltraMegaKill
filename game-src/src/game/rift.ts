@@ -1,5 +1,16 @@
 import { bossForLevel, type BossDef } from './enemies/bosses';
 import type { EnemyType } from './enemies/enemies';
+import { riftTier, type RiftTier } from './riftRules';
+export {
+  RIFT_TIERS,
+  riftTier,
+  riftTierLabel,
+  riftTierHint,
+  riftGrade,
+  riftGradeNote,
+  type RiftTier,
+  type RiftTierDef,
+} from './riftRules';
 
 /**
  * Mode FAILLE : 3 secteurs puis un boss, entièrement générés à partir d'une graine de 30 bits.
@@ -56,6 +67,8 @@ export interface RiftSector {
 export interface RiftPlan {
   seed: number;
   code: string;
+  /** Palier de difficulté choisi avant le run (1 à 3). */
+  tier: RiftTier;
   sectors: RiftSector[];
   bossLevel: number;
   bossKind: BossDef['kind'];
@@ -125,9 +138,11 @@ export function randomRiftSeed(): number {
   return Math.floor(Math.random() * RIFT_SEED_MAX);
 }
 
-/** Génère la faille complète à partir de la graine : 3 secteurs (tous les chapitres) puis le boss tiré. */
-export function generateRift(seed: number): RiftPlan {
+/** Génère la faille complète à partir de la graine : 3 secteurs (tous les chapitres) puis le boss tiré.
+ *  Le palier (1 à 3) garde les mêmes types, noms et boss ; il renforce PV, effectifs et élites. */
+export function generateRift(seed: number, tier: number = 1): RiftPlan {
   const s = Math.max(0, Math.floor(seed)) % RIFT_SEED_MAX;
+  const tierDef = riftTier(tier);
   const rng = mulberry32((s ^ 0x9e3779b9) >>> 0);
   const order = shuffle(rng, RIFT_POOL);
   const names = shuffle(rng, RIFT_SECTOR_NAMES);
@@ -170,10 +185,48 @@ export function generateRift(seed: number): RiftPlan {
   }
   const bossLevel = Math.floor(rng() * 50);
   const def = bossForLevel(bossLevel);
-  const bossHpMul = Math.round((0.7 + rng() * 0.2) * 100) / 100;
+  let bossHpMul = Math.round((0.7 + rng() * 0.2) * 100) / 100;
+  // Paliers II et III : hostiles en plus (tirés après le boss pour ne pas changer la graine), PV renforcés, élites et boss.
+  if (tierDef.tier > 1) {
+    const enh = mulberry32((s ^ (0x51ed270b * tierDef.tier)) >>> 0);
+    for (let sec = 0; sec < sectors.length; sec++) {
+      const sector = sectors[sec]!;
+      const base = sector.enemies;
+      const total = base.length + tierDef.extra;
+      const extras: RiftEnemy[] = [];
+      let extraElites = 0;
+      for (let j = 0; j < tierDef.extra; j++) {
+        const idx = base.length + j;
+        const type = RIFT_POOL[Math.floor(enh() * RIFT_POOL.length)] ?? 'filth';
+        const hpMul = Math.round((0.85 + sec * 0.25 + enh() * 0.15) * tierDef.hpMul * 100) / 100;
+        let elite = false;
+        if (extraElites < tierDef.eliteBonus && enh() < 0.3 + sec * 0.1) {
+          elite = true;
+          extraElites++;
+        }
+        extras.push({
+          type,
+          elite,
+          hpMul,
+          ang: (idx / total) * Math.PI * 2 + sec * 0.6,
+          rad: 9.5 + (idx % 3) * 1.7,
+        });
+      }
+      sector.enemies = [
+        ...base.map((e, i) => ({
+          ...e,
+          hpMul: Math.round(e.hpMul * tierDef.hpMul * 100) / 100,
+          ang: (i / total) * Math.PI * 2 + sec * 0.6,
+        })),
+        ...extras,
+      ];
+    }
+    bossHpMul = Math.round(bossHpMul * tierDef.bossHpMul * 100) / 100;
+  }
   return {
     seed: s,
     code: riftSeedToCode(s),
+    tier: tierDef.tier,
     sectors,
     bossLevel,
     bossKind: def.kind,

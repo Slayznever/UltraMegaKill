@@ -26,9 +26,14 @@ export function survivalWaveBonus(wave: number): number {
   return 250 * wave + 150;
 }
 
-/** Bonus d'un secteur de FAILLE nettoyé (`sectorIndex` : 0, 1 ou 2). */
-export function riftSectorBonus(sectorIndex: number): number {
-  return 600 + 400 * (sectorIndex + 1);
+/** Bonus d'un secteur de FAILLE nettoyé (`sectorIndex` : 0, 1 ou 2), selon le multiplicateur du palier. */
+export function riftSectorBonus(sectorIndex: number, bonusMul = 1): number {
+  return Math.round((600 + 400 * (sectorIndex + 1)) * bonusMul);
+}
+
+/** Bonus du boss d'une FAILLE vaincue, selon le multiplicateur du palier. */
+export function riftBossBonus(bonusMul = 1): number {
+  return RIFT_BOSS_POINTS * bonusMul;
 }
 
 /** Arrondi d'un gain, comme awardPoints() dans game.ts. */

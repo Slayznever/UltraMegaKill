@@ -135,8 +135,8 @@ export interface EndData {
   secret?: boolean;
   /** Fin d'un run de FAILLE : écran dédié (turquoise), code court et graine à partager. */
   rift?: boolean;
-  /** Code court et graine de la faille jouée, affichés en grand pour être partagés. */
-  share?: { code: string; seed: number };
+  /** Code court, graine et palier de la faille jouée, affichés en grand pour être partagés. */
+  share?: { code: string; seed: number; tierLabel?: string };
 }
 
 export interface PauseCallbacks {
@@ -217,6 +217,8 @@ export class Hud {
   private quoteTimer = 0;
   private dialogTimer = 0;
   private toastTimer = 0;
+  /** Temps restant d'une annonce prioritaire (carnet de chasse) : stylePopup ne l'écrase pas. */
+  private toastPriority = 0;
   private tutorialTimer = 0;
   private pauseOpen = false;
   private settings: Settings;
@@ -477,9 +479,17 @@ export class Hud {
     this.toastEl.textContent = text;
     this.toastEl.style.color = '#d8d2c8';
     this.toastTimer = duration;
+    this.toastPriority = 0;
+  }
+
+  /** Annonce prioritaire (carnet de chasse) : les popups de style ne l'écrasent pas avant sa fin. */
+  toastPriorityAnnounce(text: string, duration = 1.8): void {
+    this.toast(text, duration);
+    this.toastPriority = duration;
   }
 
   stylePopup(text: string, points: number): void {
+    if (this.toastPriority > 0) return;
     this.toastEl.textContent = `${text} +${Math.round(points)}`;
     this.toastEl.style.color = '#ff5a4a';
     this.toastTimer = 1.5;
@@ -850,7 +860,7 @@ export class Hud {
         ${data.unlock ? `<div class="end-unlock"><span>◆</span> ${data.unlock} <span>◆</span></div>` : ''}
         ${
           data.share
-            ? `<div class="rift-share"><span>CODE COURT À PARTAGER</span><b>#${data.share.code}</b><em>GRAINE ${data.share.seed} — REJOINS LA MÊME FAILLE DEPUIS LE MENU</em></div>`
+            ? `<div class="rift-share"><span>CODE COURT À PARTAGER</span><b>#${data.share.code}</b><em>GRAINE ${data.share.seed}${data.share.tierLabel ? ` · ${data.share.tierLabel}` : ''} — REJOINS LA MÊME FAILLE DEPUIS LE MENU</em></div>`
             : ''
         }
         ${
@@ -1111,6 +1121,7 @@ export class Hud {
       this.speciesTimer = Math.min(0, this.speciesTimer + dt);
       if (this.speciesTimer === 0) this.showNextSpecies();
     }
+    if (this.toastPriority > 0) this.toastPriority = Math.max(0, this.toastPriority - dt);
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
       if (this.toastTimer <= 0) this.toastEl.textContent = '';

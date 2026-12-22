@@ -51,6 +51,12 @@ export interface SimUpdate {
 export const simUpdates: SimUpdate[] = [
   {
     state: 'FAIT',
+    name: 'CARNET DE CHASSE, FAILLE À PALIERS ET RECORDS MUTATEURS',
+    detail:
+      "Le carnet de chasse ajoute 30 objectifs suivis automatiquement pendant le jeu (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves...). Chaque objectif validé annonce sa récompense et débloque un titre à choisir parmi ceux obtenus ; le titre équipé s'affiche dans le menu, et le carnet complet est visible dans le musée avec sa sauvegarde locale séparée. La FAILLE propose trois paliers de difficulté (PALIER I, II, III) choisis avant le run, avec des seuils de score distincts et un meilleur score par graine et par palier. Un run Nouveau Jeu + avec mutateurs s'enregistre aussi dans la carte mutateurs, en plus du record NG+, et le record mutateur d'un niveau s'affiche en badge sur la carte du niveau.",
+  },
+  {
+    state: 'FAIT',
     name: 'FAILLE, RECOMMENCER LE RUN ET RECORDS SÉPARÉS',
     detail:
       "Le mode FAILLE génère trois secteurs puis un boss à partir d'une graine : les 10 espèces d'ennemis de tous les chapitres se répartissent sur les trois secteurs, avec élites et PV croissants, puis un des 50 boss est tiré par la graine. La graine est affichée en fin de run, un code court de 6 caractères (ex. K7M2QX) permet de rejouer exactement la même faille, et le meilleur score est enregistré par graine avec un classement local. Une seule vie, sans mutateurs ni Nouveau Jeu +. Les notes S, meilleurs temps de niveau, crânes et médailles du Boss Rush sont désormais séparés entre runs normaux et runs avec mutateurs, sans toucher à la complétion du musée. En pause du Boss Rush, du défi du jour, de la Survie, du boss secret et de la FAILLE, « RECOMMENCER LE RUN » relance le run en cours au lieu de quitter vers le site.",

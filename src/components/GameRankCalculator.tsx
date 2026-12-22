@@ -8,7 +8,14 @@ import {
 import { DAILY_MODS } from '../../game-src/src/game/dailyMods';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
 import { NG_PLUS, RUSH_GRADES, nextRushRank, rushGrade } from '../../game-src/src/game/ranking';
-import { SCORE_PRESETS, roundScoreGain, scoreGains, type ScorePreset } from '../../game-src/src/game/scoreRules';
+import { RIFT_TIERS, riftGrade, riftTier, riftTierHint } from '../../game-src/src/game/riftRules';
+import {
+  SCORE_PRESETS,
+  riftBossBonus,
+  roundScoreGain,
+  scoreGains,
+  type ScorePreset,
+} from '../../game-src/src/game/scoreRules';
 import { audio } from '../lib/audio';
 
 type Mode = 'rush' | 'survival' | 'daily' | 'rift';
@@ -24,7 +31,11 @@ const MODES: { id: Mode; label: string; note: string }[] = [
   { id: 'rush', label: 'BOSS RUSH', note: 'Mutateurs colonne Boss Rush · Nouveau Jeu + ×1,25.' },
   { id: 'survival', label: 'SURVIE', note: 'Mutateurs colonne Survie · Nouveau Jeu + ×1,25.' },
   { id: 'daily', label: 'DÉFI DU JOUR', note: 'Mutateurs et Nouveau Jeu + ignorés · modificateur du jour.' },
-  { id: 'rift', label: 'FAILLE', note: 'Score ×1 · sans mutateurs ni Nouveau Jeu + · rang rushGrade (v1.10).' },
+  {
+    id: 'rift',
+    label: 'FAILLE',
+    note: 'Score ×1 · sans mutateurs ni Nouveau Jeu + · paliers I à III : bonus de secteur et de boss et seuils de rang distincts (v1.11).',
+  },
 ];
 
 // Échelle croissante dérivée de RUSH_GRADES (game-src) : C en dessous de B, puis B, A, S, P.
@@ -35,6 +46,26 @@ const SCALE: { rank: string; min: number }[] = [
 
 const B_THRESHOLD = RUSH_GRADES.find(([rank]) => rank === 'B')?.[1] ?? 0;
 const P_THRESHOLD = RUSH_GRADES.find(([rank]) => rank === 'P')?.[1] ?? 0;
+
+interface NextRank {
+  rank: string;
+  min: number;
+  points: number;
+}
+
+/** Rang suivant en FAILLE : barème propre au palier choisi (riftThresholds dans game-src). */
+function nextRiftRank(score: number, thresholds: { b: number; a: number; s: number; p: number }): NextRank | null {
+  const ladder: [string, number][] = [
+    ['B', thresholds.b],
+    ['A', thresholds.a],
+    ['S', thresholds.s],
+    ['P', thresholds.p],
+  ];
+  for (const [rank, min] of ladder) {
+    if (score < min) return { rank, min, points: min - score };
+  }
+  return null;
+}
 
 const DEFAULT_GAINS: Omit<GainRow, 'id'>[] = [
   { label: 'BOSS DE NIVEAU', baseText: '5000' },
@@ -83,11 +114,28 @@ export function GameRankCalculator() {
   const [selected, setSelected] = useState<Set<MutatorId>>(() => new Set());
   const [ngPlus, setNgPlus] = useState(false);
   const [dailyModId, setDailyModId] = useState(DAILY_MODS[0]!.id);
+  const [riftTierId, setRiftTierId] = useState(1);
   const [gains, setGains] = useState<GainRow[]>(() => DEFAULT_GAINS.map((gain, index) => ({ id: index + 1, ...gain })));
   const [gainDraft, setGainDraft] = useState('');
   const nextGainId = useRef(DEFAULT_GAINS.length + 1);
 
   const modeInfo = MODES.find((item) => item.id === mode) ?? MODES[0]!;
+  const isRift = mode === 'rift';
+  const riftDef = riftTier(riftTierId);
+  const thresholds = isRift ? riftDef.thresholds : { b: B_THRESHOLD, a: thresholdFor('A'), s: thresholdFor('S'), p: P_THRESHOLD };
+  const scale: { rank: string; min: number }[] = isRift
+    ? [
+        { rank: 'C', min: 0 },
+        { rank: 'B', min: thresholds.b },
+        { rank: 'A', min: thresholds.a },
+        { rank: 'S', min: thresholds.s },
+        { rank: 'P', min: thresholds.p },
+      ]
+    : SCALE;
+  const bThreshold = thresholds.b;
+  const pThreshold = thresholds.p;
+  const thresholdOf = (letter: string): number =>
+    letter === 'B' ? thresholds.b : letter === 'A' ? thresholds.a : letter === 'S' ? thresholds.s : thresholds.p;
   const timeSeconds = parseTime(timeText);
   const timeDisplay = timeText.trim() === '' ? '—' : timeSeconds === null ? 'INVALIDE' : fmtTime(timeSeconds);
 
@@ -122,10 +170,10 @@ export function GameRankCalculator() {
   const finalScore = scoreKind === 'final' ? (parsedFinal ?? 0) : gainsScore.total;
   const singleRound = scoreKind === 'final' ? (parsedFinal ?? 0) : gainsScore.singleRound;
   const roundDiff = finalScore - singleRound;
-  const rank = ready ? rushGrade(finalScore) : null;
-  const next = ready ? nextRushRank(finalScore) : null;
+  const rank = ready ? (isRift ? riftGrade(finalScore, riftDef.tier) : rushGrade(finalScore)) : null;
+  const next = ready ? (isRift ? nextRiftRank(finalScore, thresholds) : nextRushRank(finalScore)) : null;
 
-  const lower = rank === null || rank === 'C' ? 0 : thresholdFor(rank);
+  const lower = rank === null || rank === 'C' ? 0 : thresholdOf(rank);
   const ratio = !ready
     ? 0
     : next === null
@@ -152,7 +200,7 @@ export function GameRankCalculator() {
 
   const multDetail =
     mode === 'rift'
-      ? 'Aucun multiplicateur en FAILLE : score ×1, sans mutateurs ni Nouveau Jeu +.'
+      ? `Aucun multiplicateur en FAILLE : score ×1, sans mutateurs ni Nouveau Jeu +. Palier ${riftDef.label.replace('PALIER ', '')} : bonus de secteur et de boss ×${fr(riftDef.bonusMul)} avant arrondi.`
       : scoreKind === 'final'
         ? `Score final saisi : ×1 appliqué (multiplicateurs configurés : ×${fm(configuredMult)}).`
         : activeDetails.length
@@ -164,9 +212,15 @@ export function GameRankCalculator() {
     setGains((previous) => [...previous, { id, label, baseText }]);
   };
 
+  // En FAILLE, le bonus du boss est déjà multiplié par le palier dans game.ts avant awardPoints().
+  const presetBase = (preset: ScorePreset): number =>
+    preset.id === 'rift' ? riftBossBonus(isRift ? riftDef.bonusMul : 1) : preset.base;
+  const presetLabel = (preset: ScorePreset): string =>
+    preset.id === 'rift' && isRift ? `${preset.label} · ${riftDef.label}` : preset.label;
+
   const addPreset = (preset: ScorePreset): void => {
     audio.click();
-    addGain(preset.label, String(preset.base));
+    addGain(presetLabel(preset), String(presetBase(preset)));
   };
 
   const addCustomGain = (): void => {
@@ -205,6 +259,7 @@ export function GameRankCalculator() {
     setSelected(new Set());
     setNgPlus(false);
     setDailyModId(DAILY_MODS[0]!.id);
+    setRiftTierId(1);
     setGainDraft('');
     setGains(DEFAULT_GAINS.map((gain) => ({ id: nextGainId.current++, ...gain })));
   };
@@ -223,9 +278,11 @@ export function GameRankCalculator() {
           comme dans <code>awardPoints()</code> (<code>roundScoreGain(base, multiplicateur)</code>), puis les
           points sont additionnés. Le rang obtenu (C, B, A, S ou P) et les points restants pour le rang suivant
           utilisent les vrais seuils de <code>game-src/src/game/ranking.ts</code> (<code>RUSH_GRADES</code> et{' '}
-          <code>rushGrade</code>), et les multiplicateurs réels des mutateurs (<code>challenges.ts</code>), du
-          Nouveau Jeu + (<code>NG_PLUS.score</code>) et du Défi du jour (<code>dailyMods.ts</code>). Le mode «
-          score final » reste disponible si tu connais déjà le score affiché à la fin du run.
+          <code>rushGrade</code>) et, en FAILLE, ceux de <code>riftRules.ts</code> (<code>RIFT_TIERS</code> et{' '}
+          <code>riftGrade</code> selon le palier I, II ou III), ainsi que les multiplicateurs réels des mutateurs
+          (<code>challenges.ts</code>), du Nouveau Jeu + (<code>NG_PLUS.score</code>) et du Défi du jour
+          (<code>dailyMods.ts</code>). Le mode « score final » reste disponible si tu connais déjà le score
+          affiché à la fin du run.
         </p>
       </div>
 
@@ -417,19 +474,23 @@ export function GameRankCalculator() {
               <div className="grk-presets">
                 <span className="grk-presets__label">AJOUTER UN GAIN DU JEU</span>
                 <div className="grk-presets__list" role="group" aria-label="Préréglages de gains du jeu">
-                  {SCORE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className="grk-preset"
-                      data-preset={preset.id}
-                      data-base={preset.base}
-                      onClick={() => addPreset(preset)}
-                    >
-                      <b>{preset.label}</b>
-                      <span>+{nb(preset.base)}</span>
-                    </button>
-                  ))}
+                  {SCORE_PRESETS.map((preset) => {
+                    const base = presetBase(preset);
+                    const label = presetLabel(preset);
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className="grk-preset"
+                        data-preset={preset.id}
+                        data-base={base}
+                        onClick={() => addPreset(preset)}
+                      >
+                        <b>{label}</b>
+                        <span>+{nb(base)}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -509,10 +570,30 @@ export function GameRankCalculator() {
               </label>
             </fieldset>
           ) : mode === 'rift' ? (
-            <p className="grk-hint">
-              La FAILLE joue sans mutateurs ni Nouveau Jeu + : le score saisi est déjà le score final (×1). Le
-              classement local garde le meilleur score par graine.
-            </p>
+            <div className="grk-field grk-field--select">
+              <label htmlFor="rank-rift-tier">PALIER DE LA FAILLE</label>
+              <select
+                id="rank-rift-tier"
+                name="rank-rift-tier"
+                value={riftTierId}
+                onChange={(event) => {
+                  setRiftTierId(Number(event.target.value));
+                  audio.click();
+                }}
+              >
+                {RIFT_TIERS.map((t) => (
+                  <option key={t.tier} value={t.tier}>
+                    {t.label} · bonus ×{fr(t.bonusMul)}
+                  </option>
+                ))}
+              </select>
+              <p className="grk-hint">
+                {riftTierHint(riftDef.tier)}. La FAILLE joue sans mutateurs ni Nouveau Jeu + (score ×1) : le palier
+                multiplie seulement les bonus de secteur et de boss avant arrondi (le préréglage BOSS FAILLE suit le
+                palier choisi) et fixe les seuils de rang. Le classement local garde le meilleur score par graine et
+                par palier.
+              </p>
+            </div>
           ) : null}
 
           {scoreKind === 'final' ? (
@@ -541,7 +622,10 @@ export function GameRankCalculator() {
             <>
               <div className="grk-result__top">
                 <div>
-                  <span className="grk-result__kicker">RANG OBTENU · {modeInfo.label}</span>
+                  <span className="grk-result__kicker">
+                    RANG OBTENU · {modeInfo.label}
+                    {isRift ? ` · ${riftDef.label}` : ''}
+                  </span>
                   <p className="grk-result__line">
                     {scoreKind === 'base' ? 'SCORE FINAL (SOMME DES GAINS ARRONDIS)' : 'SCORE FINAL'}{' '}
                     <b id="rank-final-score">{nb(finalScore)} PTS</b>
@@ -566,7 +650,7 @@ export function GameRankCalculator() {
                     <b>{next.rank}</b> <small>(SEUIL {nb(next.min)} PTS)</small>.
                   </>
                 ) : (
-                  <>RANG MAXIMAL ATTEINT — AUCUN RANG AU-DESSUS DE {nb(P_THRESHOLD)} PTS.</>
+                  <>RANG MAXIMAL ATTEINT — AUCUN RANG AU-DESSUS DE {nb(pThreshold)} PTS.</>
                 )}
               </p>
               <dl className="grk-recap">
@@ -580,7 +664,7 @@ export function GameRankCalculator() {
                 </div>
                 <div>
                   <dt>SEUIL DU RANG {rank}</dt>
-                  <dd>{rank === 'C' ? `MOINS DE ${nb(B_THRESHOLD)} PTS` : `≥ ${nb(thresholdFor(rank))} PTS`}</dd>
+                  <dd>{rank === 'C' ? `MOINS DE ${nb(bThreshold)} PTS` : `≥ ${nb(thresholdOf(rank))} PTS`}</dd>
                 </div>
                 {scoreKind === 'base' ? (
                   <div>
@@ -654,10 +738,10 @@ export function GameRankCalculator() {
         <div>
           <h4>ÉCHELLE DES RANGS</h4>
           <ol className="grk-scale" aria-label="Seuils de score des rangs">
-            {SCALE.map((item) => (
+            {scale.map((item) => (
               <li key={item.rank} className={rank === item.rank ? 'is-active' : ''}>
                 <b>{item.rank}</b>
-                <span>{item.rank === 'C' ? `MOINS DE ${nb(B_THRESHOLD)} PTS` : `≥ ${nb(item.min)} PTS`}</span>
+                <span>{item.rank === 'C' ? `MOINS DE ${nb(bThreshold)} PTS` : `≥ ${nb(item.min)} PTS`}</span>
               </li>
             ))}
           </ol>
@@ -665,9 +749,19 @@ export function GameRankCalculator() {
         <div className="grk-notes">
           <p>
             <b>FORMULE DU JEU</b> chaque gain = <code>round(gain de base × multiplicateur)</code>, score final =
-            somme de ces gains arrondis, puis rang = <code>rushGrade(score)</code> : C &lt;{' '}
-            {nb(B_THRESHOLD)} · B ≥ {nb(B_THRESHOLD)} · A ≥ {nb(thresholdFor('A'))} · S ≥{' '}
-            {nb(thresholdFor('S'))} · P ≥ {nb(P_THRESHOLD)} points.
+            somme de ces gains arrondis, puis rang ={' '}
+            {isRift ? (
+              <>
+                <code>riftGrade(score, palier)</code> — {riftDef.label} : C &lt; {nb(bThreshold)} · B ≥{' '}
+                {nb(thresholds.b)} · A ≥ {nb(thresholds.a)} · S ≥ {nb(thresholds.s)} · P ≥{' '}
+                {nb(thresholds.p)} points.
+              </>
+            ) : (
+              <>
+                <code>rushGrade(score)</code> : C &lt; {nb(bThreshold)} · B ≥ {nb(thresholds.b)} · A ≥{' '}
+                {nb(thresholds.a)} · S ≥ {nb(thresholds.s)} · P ≥ {nb(thresholds.p)} points.
+              </>
+            )}
           </p>
           <p>
             <b>ARRONDI PAR GAIN</b> le jeu arrondit chaque gain séparément dans <code>awardPoints()</code> et
@@ -689,10 +783,11 @@ export function GameRankCalculator() {
             (score ×1).
           </p>
           <p className="grk-source">
-            Valeurs lues dans game-src : <code>scoreRules.ts</code> (constantes des gains, bonus de palier, vague
-            et secteur, <code>roundScoreGain</code>), <code>ranking.ts</code> (RUSH_GRADES, rushGrade,
-            nextRushRank, NG_PLUS.score), <code>challenges.ts</code> (MUTATORS, mutatorMultiplier),{' '}
-            <code>dailyMods.ts</code> (DAILY_MODS). Le jeu et le guide partagent le même module d’arrondi.
+            Valeurs lues dans game-src : <code>scoreRules.ts</code> (constantes des gains, bonus de palier, vague,
+            secteur et boss de FAILLE, <code>roundScoreGain</code>), <code>ranking.ts</code> (RUSH_GRADES,
+            rushGrade, nextRushRank, NG_PLUS.score), <code>riftRules.ts</code> (RIFT_TIERS, riftTier, riftGrade),
+            <code>challenges.ts</code> (MUTATORS, mutatorMultiplier), <code>dailyMods.ts</code> (DAILY_MODS). Le
+            jeu et le guide partagent les mêmes modules d’arrondi et de paliers.
           </p>
         </div>
       </div>

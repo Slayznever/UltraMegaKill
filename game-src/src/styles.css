@@ -3791,3 +3791,180 @@ canvas.world {
     font-size: 22px;
   }
 }
+
+/* ============================================================ V13 — CARNET DE CHASSE, FAILLE À PALIERS, BADGE MUTATEURS */
+/* Carnet de chasse : badge du menu, panneau du musée, titres équipables. */
+.hunt-badge {
+  display: inline-block;
+  margin: 2px 0 10px;
+  padding: 5px 14px;
+  border: 1px solid #ffd870;
+  background: linear-gradient(90deg, rgba(48, 38, 8, 0.85), rgba(92, 70, 12, 0.9), rgba(48, 38, 8, 0.85));
+  color: #ffe08a;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 10px rgba(255, 210, 90, 0.6);
+  box-shadow: 0 0 20px rgba(255, 200, 70, 0.22);
+}
+.hunt-badge.titled {
+  border-color: #fff0b8;
+  color: #fff3c8;
+  box-shadow: 0 0 26px rgba(255, 200, 70, 0.38);
+}
+.hunt-badge span {
+  margin-right: 4px;
+}
+.hunt-chip {
+  border-color: rgba(255, 216, 112, 0.45);
+  color: #ffe08a;
+}
+.hunt-chip:hover {
+  background: rgba(255, 210, 74, 0.12);
+  border-color: #ffd870;
+}
+.lv-mut {
+  flex: 0 0 auto;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border: 1px solid #8a6a1e;
+  color: #ffd870;
+  background: rgba(90, 66, 8, 0.35);
+  letter-spacing: 0.04em;
+}
+.mus-hunt {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 216, 112, 0.32);
+  background: rgba(12, 12, 14, 0.72);
+  text-align: left;
+}
+.mus-hunt .rush-board-title {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffe08a;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+}
+.hunt-note {
+  margin: 4px 0 10px;
+}
+.hunt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+}
+.hunt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid #2a2d33;
+  background: rgba(18, 18, 22, 0.85);
+}
+.hunt-item.done {
+  border-color: rgba(255, 216, 112, 0.55);
+  background: linear-gradient(180deg, rgba(48, 36, 8, 0.55), rgba(18, 16, 12, 0.85));
+}
+.hunt-item.equipped {
+  box-shadow: 0 0 0 1px #ffd870, 0 0 18px rgba(255, 200, 70, 0.25);
+}
+.hunt-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.hunt-item-head b {
+  color: #e8e2d6;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.hunt-prog {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: #ffd870;
+}
+.hunt-item em {
+  font-style: normal;
+  font-size: 10px;
+  color: #9aa0a6;
+  line-height: 1.5;
+}
+.hunt-reward {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #8a7d5a;
+}
+.hunt-title-btn {
+  margin-top: 2px;
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 5px 8px;
+  background: rgba(40, 32, 10, 0.6);
+  border: 1px solid rgba(255, 216, 112, 0.45);
+  color: #ffe08a;
+  cursor: pointer;
+  text-align: left;
+  touch-action: manipulation;
+}
+.hunt-title-btn:hover {
+  background: rgba(255, 210, 74, 0.14);
+  border-color: #ffd870;
+}
+.hunt-title-btn.active {
+  background: linear-gradient(90deg, rgba(80, 58, 8, 0.9), rgba(40, 30, 6, 0.9));
+  border-color: #ffd870;
+  color: #fff3c8;
+}
+.hunt-untitle {
+  margin-top: 10px;
+}
+/* FAILLE : sélecteur de palier avant le run et classements par palier. */
+.rift-tiers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rift-tier-chip.active {
+  color: #d8fff8;
+  border-color: #5ef0c8;
+  background: linear-gradient(180deg, #0c3a34, #082420);
+  box-shadow: inset 3px 0 0 #5ef0c8;
+}
+.rush-board.rift-board-t2 {
+  border-color: rgba(142, 242, 255, 0.42);
+}
+.rush-board.rift-board-t2 .rush-board-title {
+  color: #8ef2ff;
+}
+.rush-board.rift-board-t3 {
+  border-color: rgba(255, 224, 138, 0.45);
+}
+.rush-board.rift-board-t3 .rush-board-title {
+  color: #ffe08a;
+}
+.rush-board.rift-board-t3 .rb-score {
+  color: #fff3c8;
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .hunt-chip,
+  .rift-tier-chip,
+  .hunt-untitle {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .hunt-title-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .hunt-grid {
+    grid-template-columns: 1fr;
+  }
+  .hunt-badge {
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+  }
+}
