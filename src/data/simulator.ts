@@ -1,6 +1,24 @@
 import { GAME_UPDATED, GAME_VERSION } from '../../game-src/src/game/version';
-import { ENEMY_ROSTER_STATS } from '../../game-src/src/game/enemyRoster';
-import { BOSS_SPECIALS } from '../../game-src/src/game/bossData';
+import { ENEMY_ROSTER, ENEMY_ROSTER_STATS } from '../../game-src/src/game/enemyRoster';
+import { BOSS_PATTERNS, BOSS_SPECIALS } from '../../game-src/src/game/bossData';
+import { bossIdentityForLevel } from '../../game-src/src/game/bossRoster';
+import {
+  CHAPTERS,
+  LEVEL_COUNT,
+  LEVELS_PER_CHAPTER,
+  LEVEL_META,
+  MACHINE_CHAPTER,
+  levelHasSecret,
+} from '../../game-src/src/game/levels';
+import { ROOM_LAYOUT_NAMES } from '../../game-src/src/game/level/level';
+import { DAILY_MEDALS, RUSH_MEDALS } from '../../game-src/src/game/settings';
+
+/** Totaux lus dans game-src : aucun nombre n'est écrit à la main dans le guide. */
+export const simSecretTotal = LEVEL_META.filter((meta) => levelHasSecret(meta.index)).length;
+const simMachineStart = MACHINE_CHAPTER * LEVELS_PER_CHAPTER;
+const newcomerNames = ENEMY_ROSTER.filter((entry) => entry.newcomer)
+  .map((entry) => entry.name)
+  .join(', ');
 
 export interface SimChapter {
   num: string;
@@ -20,15 +38,15 @@ export interface AbyssLevel {
 
 /** Figures read from the simulator source (game-src), not from ULTRAKILL. */
 export const simStats: { label: string; value: string }[] = [
-  { label: 'NIVEAUX', value: '50' },
-  { label: 'CHAPITRES', value: '5' },
-  { label: 'BOSS', value: '50' },
-  { label: 'CRÂNES D’OR', value: '47' },
+  { label: 'NIVEAUX', value: String(LEVEL_COUNT) },
+  { label: 'CHAPITRES', value: String(CHAPTERS.length) },
+  { label: 'BOSS', value: String(LEVEL_COUNT) },
+  { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
   { label: 'NOUVEAUX TYPES v1.16–v1.18', value: String(ENEMY_ROSTER_STATS.newcomers) },
-  { label: 'DISPOSITIONS DE SALLE', value: '4' },
+  { label: 'DISPOSITIONS DE SALLE', value: String(Object.keys(ROOM_LAYOUT_NAMES).length) },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
-  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON' },
+  { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE' },
 ];
 
 const MONTHS_FR = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
@@ -245,17 +263,32 @@ export const pantheonLevels: AbyssLevel[] = [
   { code: '5-10', name: 'L’ŒIL DE DIEU', boss: 'GABRIEL — L’ANGE AU SOMMET' },
 ];
 
+export const simMachineStartIndex = simMachineStart;
+
+/** Chapitre 6 — La Machine-Monde : niveaux 6-01 à 6-10 et leur boss, lus dans levels.ts et bossRoster.ts. */
+export const machineLevels: AbyssLevel[] = LEVEL_META.slice(simMachineStart).map((meta) => ({
+  code: meta.code,
+  name: meta.name,
+  boss: bossIdentityForLevel(meta.index).name,
+}));
+
+/** Première et dernière référence de niveau (1-01 → 6-10), lues dans LEVEL_META. */
+export const simChapterRange = {
+  first: LEVEL_META[0]?.code ?? '',
+  last: LEVEL_META[LEVEL_META.length - 1]?.code ?? '',
+};
+
 export const simAdds: string[] = [
-  'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées, plus un chapitre 5 post-game de dix niveaux (Le Panthéon), débloqué après les quarante niveaux.',
-  'Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé — cinquante en tout, dont les dix du Panthéon jusqu’à Gabriel.',
-  'Onze archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale… et depuis la v1.16 Frappe sismique, Décret radiant et Danse des lames) : anneaux parables, ruées, téléportations et balayages qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).',
-  'Les cinq nouvelles espèces de la v1.16 — Guêpe, Martyr, Baliste, Bélier et Tisseur — et les trois nouveaux archétypes de boss — Titan, Oracle et Duelliste — avec progression par chapitre, phase 2 propre et bestiaire du module mis à jour dans le guide.',
+  'Sa campagne : quatre chapitres de dix niveaux, soit quarante niveaux dont trente-six zones générées, plus un chapitre 5 post-game de dix niveaux (Le Panthéon), débloqué après les quarante niveaux, et un chapitre 6 final de dix niveaux (La Machine-Monde), débloqué après les dix niveaux du Panthéon.',
+  `Ses boss : un par niveau, à deux phases, avec un dernier souffle enragé — ${LEVEL_COUNT} en tout, dont les dix du Panthéon jusqu’à Gabriel et les dix de la Machine-Monde, du Grand Engrenage au Cœur de la Machine-Monde.`,
+  `${Object.keys(BOSS_PATTERNS).length} archétypes de boss, chacun avec son motif spécial de phase 2 (Croix céleste, Triple marteau, Essaim en spirale… et, depuis la v1.16, ${BOSS_PATTERNS.titan.label}, ${BOSS_PATTERNS.oracle.label} et ${BOSS_PATTERNS.duelliste.label} ; en v1.18, ${BOSS_PATTERNS.inquisiteur.label} pour L’Inquisiteur ; en v1.19, ${BOSS_PATTERNS.horloge.label} pour L’Horloger et ${BOSS_PATTERNS.machine.label} pour le Cœur de la Machine-Monde) : anneaux parables, ruées, téléportations et balayages qu’une parade au corps à corps interrompt en étourdissant le boss ; l’Abîme en décline six sous dix noms propres (Le Chœur des Noyés, Le Serpent des Abysses…).`,
+  `Les ${ENEMY_ROSTER_STATS.total} espèces d’ennemis (${ENEMY_ROSTER_STATS.classic} historiques et ${ENEMY_ROSTER_STATS.newcomers} arrivées en v1.16 et v1.18 : ${newcomerNames}) et les ${Object.keys(BOSS_PATTERNS).length} archétypes de boss — dont Titan, Oracle et Duelliste (v1.16), Inquisiteur (v1.18), Horloger et Cœur de la Machine-Monde (v1.19) — avec progression par chapitre, phase 2 propre et bestiaire du module mis à jour dans le guide.`,
   'Les élites : un ennemi renforcé par salle, deux dans l’Abîme et le Panthéon.',
   'Les salles variées — salle ouverte, piliers, couloir central, galeries surélevées — qui changent la couverture, les lignes de tir, les apparitions et les secrets, et les sceaux à activer dans l’ordre.',
   'Le Nouveau Jeu + : débloqué quand les quarante niveaux sont terminés, il donne aux ennemis et aux boss ×1,6 PV, ×1,3 dégâts, 12 % de vitesse en plus, une cadence de boss ×1,14, un score ×1,25, des anneaux en double couronne et des records NG+ séparés, avec cinq titres à conquérir.',
   'Le Boss Rush : l’arène de fin, ouverte elle aussi après les quarante niveaux — un enchaînement sans fin de boss, un palier de difficulté toutes les trois victoires, des anneaux en double couronne dès le palier 5, un record de score noté de C à P, un classement local (top 5 global et top 3 par palier) et cinq médailles à gagner (paliers 2, 4, 6, 8 et 10).',
   'Le Défi du jour : cinq boss imposés et un modificateur par jour, avec série de jours, meilleur score du jour et ses propres médailles à gagner (bronze, argent, or aux paliers 2, 4 et 6 : 2e, 4e puis 5e boss). Les médailles du Rush et du Défi sont suivies séparément, avec un total commun affiché.',
-  'Le musée : boss rencontrés et vaincus, crânes trouvés par chapitre, médailles, records et temps, compteurs de carrière et écran de complétion à 100 % (50 boss, 47 crânes, 50 niveaux, 8 médailles).',
+  `Le musée : boss rencontrés et vaincus, crânes trouvés par chapitre, médailles, records et temps, compteurs de carrière et écran de complétion à 100 % (${LEVEL_COUNT} boss, ${simSecretTotal} crânes, ${LEVEL_COUNT} niveaux, ${RUSH_MEDALS.length + DAILY_MEDALS.length} médailles).`,
   'La salle d’entraînement : trois cibles mobiles dans l’arène du Prélude, toutes les armes et tous les bras en main libre, sans score ni risque.',
   'Nouvelle arme — le canon à arcs ARC (touche 0) : TESLA enchaîne les éclairs sur les ennemis proches et se décharge autour de toi ; ORAGE frappe de loin et se ramifie en orage. Nouvel ennemi — le CROISÉ : son bouclier frontal bloque les tirs (cinq tirs le brisent) ; prends-le de flanc, au corps à corps, à la railcannon ou à l’explosif.',
   'Le confort : cibles tactiles agrandies, HUD mobile plus lisible et option « mouvements réduits » (secousses et animations coupées, aussi activée par la préférence système).',

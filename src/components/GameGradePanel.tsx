@@ -10,7 +10,7 @@ import {
   type GradeCriterionKey,
   type GradeLetter,
 } from '../../game-src/src/game/levelGrade';
-import { LEVEL_META, levelHasSecret } from '../../game-src/src/game/levels';
+import { LEVEL_COUNT, LEVEL_META, levelHasSecret } from '../../game-src/src/game/levels';
 import { STYLE_NAMES } from '../../game-src/src/game/style/style';
 import { audio } from '../lib/audio';
 
@@ -49,6 +49,11 @@ export function GameGradePanel() {
   const meta = LEVEL_META[level] ?? LEVEL_META[0]!;
   const isPrelude = level === 0;
   const hasSecret = levelHasSecret(level);
+  const lastLevelCode = LEVEL_META[LEVEL_META.length - 1]?.code ?? '';
+  const secretLevelCount = LEVEL_META.filter((item) => levelHasSecret(item.index)).length;
+  const noSecretCodes = LEVEL_META.filter((item) => !levelHasSecret(item.index))
+    .map((item) => item.code)
+    .join(', ');
   const timeThresholds = normalTimeThresholds(level);
   const result = useMemo(
     () =>
@@ -84,7 +89,7 @@ export function GameGradePanel() {
     ? `S 0 · A ≤ ${PRELUDE_GRADE_RULES.deaths.a} · B ≤ ${PRELUDE_GRADE_RULES.deaths.b} · C ≤ ${PRELUDE_GRADE_RULES.deaths.c} · D au-delà`
     : `S ${NORMAL_GRADE_RULES.deaths.s} · A ${NORMAL_GRADE_RULES.deaths.a} · B ${NORMAL_GRADE_RULES.deaths.b} · C ${NORMAL_GRADE_RULES.deaths.b + 1} ou plus`;
   const secretText = !hasSecret
-    ? 'Aucun secret dans ce niveau : 47 niveaux sur 50 en ont un.'
+    ? `Aucun secret dans ce niveau : ${secretLevelCount} niveaux sur ${LEVEL_COUNT} en ont un.`
     : skull
       ? `Trouvé (${secretLabel(level)}) : +1 secret au musée, aucun effet sur la note.`
       : `Non trouvé (${secretLabel(level)}) : n’entre pas dans la note, +1 secret au musée seulement.`;
@@ -151,7 +156,7 @@ export function GameGradePanel() {
         <p className="grk__lead glv__lead">
           Déplace les curseurs : le site applique la vraie formule de{' '}
           <code>game-src/src/game/levelGrade.ts</code>, partagée avec <code>game.ts</code>. Un niveau normal
-          (1-02 à 5-10) note le temps, les kills et les morts à poids égal. Le Prélude (1-01) ajoute le style
+          (1-02 à {lastLevelCode}) note le temps, les kills et les morts à poids égal. Le Prélude (1-01) ajoute le style
           et réserve le rang P aux quatre critères S avec zéro mort. Le crâne d’or n’entre jamais dans la
           note : il compte seulement comme secret du musée.
         </p>
@@ -392,8 +397,8 @@ export function GameGradePanel() {
             </li>
           )}
           <li>
-            <b>CRÂNE D’OR / SECRET · POIDS 0 :</b> n’entre jamais dans la note. Compte +1 secret au musée dans les
-            52 niveaux qui en ont un (1-01, 5-01, 45 crânes et 5 crânes de la Machine-Monde ; 2-01, 3-01, 4-01, 6-01 et un niveau sur deux du chapitre 6 n’en ont pas).
+            <b>CRÂNE D’OR / SECRET · POIDS 0 :</b> n’entre jamais dans la note. Compte +1 secret au musée dans les{' '}
+            {secretLevelCount} niveaux sur {LEVEL_COUNT} qui en ont un. Seuls {noSecretCodes} n’en ont pas.
           </li>
         </ul>
         <p className="ggr-source">

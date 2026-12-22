@@ -1,8 +1,11 @@
 import type { CSSProperties } from 'react';
+import { LEVEL_COUNT } from '../../game-src/src/game/levels';
 import {
   abyssLevels,
+  machineLevels,
   pantheonLevels,
   simAdds,
+  simChapterRange,
   simBorrows,
   simCanon,
   simCanonLinks,
@@ -80,8 +83,12 @@ export function SimulatorSection() {
       </ol>
 
       <h3 className="subhead">
-        <span>SIX CHAPITRES, SOIXANTE NIVEAUX</span>
-        <span className="subhead__note">1-01 → 6-10</span>
+        <span>
+          {simChapters.length} CHAPITRES, {LEVEL_COUNT} NIVEAUX
+        </span>
+        <span className="subhead__note">
+          {simChapterRange.first} → {simChapterRange.last}
+        </span>
       </h3>
       <div className="sim-chapters">
         {simChapters.map((chapter) => (
@@ -176,6 +183,28 @@ export function SimulatorSection() {
         </div>
         <ol className="sim-abyss__list">
           {pantheonLevels.map((level) => (
+            <li key={level.code}>
+              <span className="sim-abyss__code">{level.code}</span>
+              <span className="sim-abyss__name">{level.name}</span>
+              <span className="sim-abyss__boss">{level.boss}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="sim-abyss">
+        <div className="sim-abyss__head">
+          <h3 className="subhead">
+            <span>LA MACHINE-MONDE : DIX NIVEAUX, DIX BOSS</span>
+            <span className="subhead__note">CHAPITRE 6 · FINAL</span>
+          </h3>
+          <p>
+            Débloqué après les dix niveaux du Panthéon, le chapitre 6 final raconte l&apos;horloge qui fait tourner
+            l&apos;enfer : ses rouages, ses chaudières et son Cœur. Ses dix niveaux ont chacun leur boss.
+          </p>
+        </div>
+        <ol className="sim-abyss__list">
+          {machineLevels.map((level) => (
             <li key={level.code}>
               <span className="sim-abyss__code">{level.code}</span>
               <span className="sim-abyss__name">{level.name}</span>

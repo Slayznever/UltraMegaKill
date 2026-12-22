@@ -5,6 +5,7 @@ import {
   ARENA_EXAMPLE_CODE,
   ARENA_GRADE_THRESHOLDS,
   ARENA_MAX_BOSSES,
+  ARENA_WILDCARD,
 } from '../../game-src/src/game/arena';
 import { MUTATORS } from '../../game-src/src/game/challenges';
 import { CHAPTERS } from '../../game-src/src/game/levels';
@@ -36,6 +37,8 @@ export function GameArenaReference() {
   };
 
   const th = ARENA_GRADE_THRESHOLDS;
+  const firstBossCode = ARENA_BOSSES[0]?.code ?? '';
+  const lastBossCode = ARENA_BOSSES[ARENA_BOSSES.length - 1]?.code ?? '';
 
   return (
     <section id="arenes-personnalisees" className="guide-section arena-section" aria-labelledby="arenes-personnalisees-title">
@@ -49,7 +52,7 @@ export function GameArenaReference() {
             <span className="is-blood">UN CODE, TES BOSS.</span>
           </>
         }
-        intro="Le jeu publie une arène personnalisée : 1 à 5 boss parmi les 60, dans l’ordre choisi, avec des mutateurs. Un code court de 14 caractères encode la graine, la séquence et les mutateurs. Cette page de référence lit les règles, les 50 boss et les mutateurs dans game-src/src/game/arena.ts."
+        intro={`Le jeu publie une arène personnalisée : 1 à 5 boss parmi les ${ARENA_BOSSES.length}, dans l’ordre choisi, avec des mutateurs. Un code court de 14 caractères encode la graine, la séquence et les mutateurs. Cette page de référence lit les règles, les ${ARENA_BOSSES.length} boss et les mutateurs dans game-src/src/game/arena.ts.`}
         tag={available ? 'FAIT' : 'À VENIR'}
       />
 
@@ -110,7 +113,8 @@ export function GameArenaReference() {
                 <li>
                   <b>9–14 · SÉQUENCE</b>
                   <span>
-                    6 caractères en base 51 : 0 à 49 = niveau du boss (1-01 à 5-10), 50 = boss aléatoire.
+                    6 caractères en base {ARENA_WILDCARD + 1} : 0 à {ARENA_WILDCARD - 1} = niveau du boss (
+                    {firstBossCode} à {lastBossCode}), {ARENA_WILDCARD} = boss aléatoire.
                   </span>
                 </li>
               </ol>
@@ -253,7 +257,9 @@ export function GameArenaReference() {
             <div className="gar__panel">
               <h3 className="subhead">
                 <span>LES {ARENA_BOSSES.length} BOSS SÉLECTIONNABLES</span>
-                <span className="subhead__note">1-01 → 5-10</span>
+                <span className="subhead__note">
+                  {firstBossCode} → {lastBossCode}
+                </span>
               </h3>
               <div className="gar__bosses" id="arena-bosses">
                 {chapters.map(({ chapter, bosses }) => (

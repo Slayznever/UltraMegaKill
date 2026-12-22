@@ -74,7 +74,7 @@ export function GameLevelsTable() {
       <div className="glv__head">
         <p className="kicker">NIVEAUX // TABLE COMPLÈTE GAME-SRC</p>
         <h3 className="glv__title" id="glv-title">
-          50 NIVEAUX. 5 CHAPITRES.
+          {gameLevelStats.total} NIVEAUX. {gameLevelStats.chapters} CHAPITRES.
           <br />
           <span className="is-blood">UNE LIGNE PAR NIVEAU.</span>
         </h3>
@@ -189,7 +189,7 @@ export function GameLevelsTable() {
 
       <p className="glv-foot">
         {gameLevelStats.goldenSkulls} niveaux sur {gameLevelStats.total} comptent un secret pour le musée : le
-        registre secret du Prélude (1-01), la nef du Panthéon (5-01) et 50 crânes d’or (plateforme, nacelle en
+        registre secret du Prélude (1-01), la nef du Panthéon (5-01) et {gameLevelStats.goldenSkullItems} crânes d’or (plateforme, nacelle en
         hauteur, cage scellée par trois sceaux dorés, caisse dorée à briser ou engrenage doré à libérer). Seuls{' '}
         {gameLevelStats.withoutSkull.join(', ')} n’ont aucun secret. Le temps cible de l’épreuve Contre la
         montre est aussi le seuil du record S (110 s + 10 s par position dans le chapitre, de{' '}
@@ -308,7 +308,7 @@ export function GameLevelsTable() {
                     data-pattern={boss.pattern.id}
                     data-newcomer={boss.newcomer ? 'true' : 'false'}
                   >
-                    <h5>MOTIF PROPRE À L’ARCHÉTYPE{boss.newcomer ? ` — NOUVEAU ${boss.wave === 'v1.18' ? 'v1.18' : 'v1.16'}` : ''}</h5>
+                    <h5>MOTIF PROPRE À L’ARCHÉTYPE{boss.newcomer ? ` — NOUVEAU ${boss.wave ?? ''}` : ''}</h5>
                     <p className="glv-boss-detail__phase-title">{boss.pattern.label}</p>
                     <p>{boss.pattern.summary}</p>
                     <p className="glv-boss-detail__quote">PHASE 2 : {boss.pattern.phase2}</p>

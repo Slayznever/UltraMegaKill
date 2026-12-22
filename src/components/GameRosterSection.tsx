@@ -10,14 +10,20 @@ import {
   rosterSurvivalLabel,
   type EnemyRosterEntry,
 } from '../data/gameRoster';
+import { BOSS_DEFS, BOSS_PATTERNS } from '../../game-src/src/game/bossData';
+import { V119_BOSS_KINDS } from '../../game-src/src/game/bossRoster';
 import { audio } from '../lib/audio';
 
 type RosterFilter = 'all' | 'classic' | 'new';
 
-const NEW_NAMES = NEW_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V116_ENEMY_TYPES = NEW_ENEMY_TYPES.filter((type) => !V118_ENEMY_TYPES.includes(type));
+const V116_NAMES = V116_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V118_NAMES = V118_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V119_ARCHETYPES = V119_BOSS_KINDS.map(
+  (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
+).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16 et v1.18) : les 17 espèces lues dans enemyRoster.ts, avec filtre. */
+/** Bestiaire du module de jeu (v1.16 et v1.18) : les 17 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 sont signalés vers la grille des fiches. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -45,8 +51,9 @@ export function GameRosterSection() {
         <p className="glv__lead">
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
-          ajoutées en v1.16 — {NEW_NAMES} — et en v1.18 — {V118_NAMES} — entrent progressivement dans les salles au fil des
-          chapitres et dans les vagues de la Survie.
+          ajoutées en v1.16 — {V116_NAMES} — et en v1.18 — {V118_NAMES} — entrent progressivement dans les salles au fil des
+          chapitres et dans les vagues de la Survie. Les deux archétypes de boss de la v1.19 — {V119_ARCHETYPES} — ne sont
+          pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
       </div>
 

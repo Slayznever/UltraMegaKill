@@ -4,7 +4,7 @@
 
 import { bossIdentityForLevel, type BossKind } from '../../game-src/src/game/bossRoster';
 import { trialTargetTime } from '../../game-src/src/game/challenges';
-import { CHAPTERS, LEVEL_META, levelHasSecret, secretVariantFor } from '../../game-src/src/game/levels';
+import { CHAPTERS, LEVELS_PER_CHAPTER, LEVEL_META, levelHasSecret, secretVariantFor } from '../../game-src/src/game/levels';
 import { bosses } from './bosses';
 
 export const BOSS_ARCHETYPE_LABELS: Record<BossKind, string> = {
@@ -171,6 +171,8 @@ export const gameLevelStats = {
   chapters: CHAPTERS.length,
   bosses: gameBosses.length,
   goldenSkulls: gameLevels.filter((row) => row.secret.has).length,
+  /** Crânes d'or cachés (hors registre secret du Prélude 1-01 et nef du Panthéon 5-01). */
+  goldenSkullItems: gameLevels.filter((row) => row.secret.has && row.index % LEVELS_PER_CHAPTER !== 0).length,
   withoutSkull: gameLevels.filter((row) => !row.secret.has).map((row) => row.code),
   firstTarget: gameLevels[0]?.speedTarget ?? 0,
   lastTarget: gameLevels[gameLevels.length - 1]?.speedTarget ?? 0,

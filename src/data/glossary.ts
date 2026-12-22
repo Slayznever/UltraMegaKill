@@ -1,3 +1,4 @@
+import { CHAPTERS, LEVEL_COUNT } from '../../game-src/src/game/levels';
 import type { GlossaryEntry } from './types';
 
 export const glossaryCategories = ['Tous', 'HISTOIRE', 'MACHINES', 'ENFER', 'CIEL', 'MÉTA'] as const;
@@ -556,8 +557,7 @@ export const glossary: GlossaryEntry[] = [
     term: 'SIMULATEUR (LE)',
     category: 'MÉTA',
     tag: 'FAIT',
-    definition:
-      "Le jeu maison du site : un FPS original en six chapitres et soixante niveaux (dont Le Panthéon, chapitre post-game, et La Machine-Monde, chapitre final), avec ses boss, ses élites, ses crânes d'or, son Nouveau Jeu +, son Boss Rush et son Défi du jour. Il cite ULTRAKILL sans compléter son canon.",
+    definition: `Le jeu maison du site : un FPS original en ${CHAPTERS.length} chapitres et ${LEVEL_COUNT} niveaux (dont Le Panthéon, chapitre post-game, et La Machine-Monde, chapitre final), avec ses boss, ses élites, ses crânes d'or, son Nouveau Jeu +, son Boss Rush et son Défi du jour. Il cite ULTRAKILL sans compléter son canon.`,
     to: '#simulateur',
     toLabel: 'LE SIMULATEUR',
   },

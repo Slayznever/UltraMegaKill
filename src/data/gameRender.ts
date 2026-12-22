@@ -139,7 +139,7 @@ const pad2 = (value: number): string => String(value).padStart(2, '0');
 
 export interface RenderChapter {
   key: string;
-  /** Numéro du chapitre (01 à 05). */
+  /** Numéro du chapitre (01 à 06). */
   num: string;
   /** Titre de l'ambiance (CHAPTER_AMBIENCE). */
   title: string;

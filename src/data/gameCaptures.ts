@@ -1,6 +1,8 @@
 // Captures réelles du module de jeu (BLOOD IS FUEL), prises en 1440×900 puis
 // converties en WebP. Chaque capture porte son titre, sa légende et son texte alternatif.
 
+import { CHAPTERS, LEVELS_PER_CHAPTER } from '../../game-src/src/game/levels';
+
 export interface GameCapture {
   id: string;
   src: string;
@@ -14,9 +16,8 @@ export const GAME_CAPTURES: GameCapture[] = [
     id: 'menu',
     src: 'img/captures/menu.webp',
     title: 'MENU DES NIVEAUX',
-    legend:
-      'Le menu du module : 6 chapitres de 10 niveaux, médailles Boss Rush, défi du jour, salle d’entraînement, mutateurs, épreuves et choix du bras (1 · FEEDBACKER, 2 · KNUCKLEBLASTER, 3 · WHIPLASH).',
-    alt: 'Menu des niveaux de BLOOD IS FUEL : onglets des six chapitres, grille des niveaux 1-01 à 1-10, boutons défi du jour, musée et salle d’entraînement, choix du bras et mutateurs.',
+    legend: `Le menu du module : ${CHAPTERS.length} chapitres de ${LEVELS_PER_CHAPTER} niveaux, médailles Boss Rush, défi du jour, salle d’entraînement, mutateurs, épreuves et choix du bras (1 · FEEDBACKER, 2 · KNUCKLEBLASTER, 3 · WHIPLASH).`,
+    alt: `Menu des niveaux de BLOOD IS FUEL : onglets des ${CHAPTERS.length} chapitres, grille des niveaux 1-01 à 1-10, boutons défi du jour, musée et salle d’entraînement, choix du bras et mutateurs.`,
   },
   {
     id: 'prelude',

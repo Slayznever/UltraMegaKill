@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
-import { LEVEL_COUNT } from '../../game-src/src/game/levels';
+import { LEVELS_PER_CHAPTER, LEVEL_COUNT, LEVEL_META, levelHasSecret } from '../../game-src/src/game/levels';
 import { loadMuseum } from '../../game-src/src/game/museum';
 import { computeMuseumSummary, type MuseumSummary } from '../../game-src/src/game/museumProgress';
 import {
@@ -26,6 +26,11 @@ function readMuseumSummary(): MuseumSummary {
     daily: loadDaily(),
   });
 }
+
+/** Crânes d'or cachés hors registre secret (1-01) et nef du Panthéon (5-01). */
+const SKULL_ITEM_COUNT = LEVEL_META.filter(
+  (meta) => levelHasSecret(meta.index) && meta.index % LEVELS_PER_CHAPTER !== 0,
+).length;
 
 const ratioPct = (value: number, total: number): number =>
   total > 0 ? Math.max(0, Math.min(100, Math.round((value / total) * 100))) : 0;
@@ -76,7 +81,7 @@ export function GameMuseumCard() {
       label: 'CRÂNES / SECRETS',
       value: summary.skulls,
       total: summary.skullTotal,
-      hint: '1-01, 5-01 et 50 crânes',
+      hint: `1-01, 5-01 et ${SKULL_ITEM_COUNT} crânes`,
     },
     {
       id: 'levels',
@@ -175,7 +180,7 @@ export function GameMuseumCard() {
             <dd id="museum-stat-skulls">
               {summary.skulls}<small>/{summary.skullTotal}</small>
             </dd>
-            <dd className="gms__sub">47 niveaux à secret</dd>
+            <dd className="gms__sub">{summary.skullTotal} niveaux à secret</dd>
           </div>
           <div className="gms__stat">
             <dt>MÉDAILLES</dt>
@@ -296,8 +301,9 @@ export function GameMuseumCard() {
       </div>
 
       <p className="grk-source gms__source">
-        Formule identique à <code>museumCounts()</code> : moyenne des cinq ratios (boss vaincus / 60, crânes / 52,
-        niveaux terminés / 60, médailles Rush / 5, médailles Défi / 3), arrondie au pourcentage entier et
+        Formule identique à <code>museumCounts()</code> : moyenne des cinq ratios (boss vaincus / {LEVEL_COUNT}, crânes /{' '}
+        {summary.skullTotal}, niveaux terminés / {LEVEL_COUNT}, médailles Rush / {RUSH_MEDALS.length}, médailles Défi /{' '}
+        {DAILY_MEDALS.length}), arrondie au pourcentage entier et
         plafonnée à 99 % tant que les cinq objectifs ne sont pas remplis — 100 % seulement si tout est complet.
         Les records normaux comptent pour les niveaux terminés, les rangs S/P et le meilleur temps ; les records
         Nouveau Jeu + et mutateurs comptent pour les boss vaincus et les secrets, comme dans <code>game.ts</code>.
