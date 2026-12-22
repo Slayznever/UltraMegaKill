@@ -1,5 +1,5 @@
 # Builds the guide and the game, then publishes both to GitHub Pages.
-# Published for the wave survival, the secret boss and the random forced-weapon draw.
+# Published for the v1.10 FAILLE mode, the pause restart run and the separated mutator records.
 name: Deploy GitHub Pages
 
 on:
