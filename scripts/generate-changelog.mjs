@@ -34,6 +34,7 @@ const WAVES = [
     subjects: [
       'Add the style gauge, detailed boss sheets, sanctuary reference and v1.13 journal',
       'Publish the wave 21 content and the v1.13 journal to GitHub Pages',
+      'Fix the GitHub Pages build by isolating pure boss data',
       'Fix wave 21 audit findings and complete the journal',
       'Publish the wave 21 audit fixes and complete journal to GitHub Pages',
     ],

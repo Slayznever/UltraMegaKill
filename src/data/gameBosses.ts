@@ -1,8 +1,8 @@
 // Fiches détaillées des 50 boss du module de jeu : nom, chapitre, niveau, PV,
-// motifs d'attaque et phase 2. Tout est lu dans game-src (bosses.ts, bossRoster.ts,
+// motifs d'attaque et phase 2. Tout est lu dans game-src (bossData.ts, bossRoster.ts,
 // levels.ts) via bossForLevel(), BOSS_SPECIALS et gameBosses ; rien n'est recopié.
 
-import { bossForLevel, BOSS_SPECIALS, type BossDef, type BossSpecial } from '../../game-src/src/game/enemies/bosses';
+import { bossForLevel, BOSS_SPECIALS, type BossDef, type BossSpecial } from '../../game-src/src/game/bossData';
 import type { BossKind } from '../../game-src/src/game/bossRoster';
 import { gameBosses, gameLevels } from './gameLevels';
 

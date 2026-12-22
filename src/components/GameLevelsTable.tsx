@@ -83,7 +83,7 @@ export function GameLevelsTable() {
           est construite depuis <code>game-src/src/game/levels.ts</code> (chapitres et noms),{' '}
           <code>bossRoster.ts</code> (identité des 50 boss), <code>challenges.ts</code> (
           <code>trialTargetTime</code>) et <code>levelHasSecret</code> / <code>secretVariantFor</code> pour
-          les secrets, <code>bosses.ts</code> pour les fiches détaillées des 50 boss (PV, attaques, phase 2).
+          les secrets, <code>bossData.ts</code> pour les fiches détaillées des 50 boss (PV, attaques, phase 2).
           Filtre par chapitre et ouvre la fiche détaillée d’un boss.
         </p>
       </div>
@@ -404,7 +404,7 @@ export function GameLevelsTable() {
                   ) : (
                     <span className="glv-boss-sheet__note">
                       Boss du module de jeu, hors canon ULTRAKILL : sa fiche est celle-ci. Données lues dans{' '}
-                      <code>bosses.ts</code> (<code>BOSS_DEFS</code>, <code>BOSS_SPECIALS</code>,{' '}
+                      <code>bossData.ts</code> (<code>BOSS_DEFS</code>, <code>BOSS_SPECIALS</code>,{' '}
                       <code>bossForLevel()</code>) et <code>levels.ts</code>.
                     </span>
                   )}
