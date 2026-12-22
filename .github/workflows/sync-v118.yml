@@ -1,0 +1,44 @@
+name: sync-v118
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Apply v1.18 source patch
+        run: |
+          curl -fsSL https://dpaste.com/GFE4UHP6Y.txt -o /tmp/v118.patch
+          git apply --whitespace=nowarn /tmp/v118.patch
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A -- . ':(exclude).github/workflows/sync-v118.yml'
+          git commit -q -m "Add the v1.18 coop modes, new species and boss" -m "Coop now covers Survival and Boss Rush with the same host-authoritative rules, the test params need ?test=1, and the Bombardier, Lameur and Inquisiteur join the bestiary and boss roster; the guide COOP section is updated." -m "Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+      - name: Build the guide and publish
+        run: |
+          npm ci
+          node scripts/generate-changelog.mjs
+          npm run build
+          git add -A dist src/data/changelog.ts
+          git commit -q -m "Publish the v1.18 wave to GitHub Pages" -m "Rebuild the guide with the VAGUE 27 journal and the new COOP modes." -m "Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+      - name: Complete the journal and remove the sync workflow
+        run: |
+          node scripts/generate-changelog.mjs
+          npm run build
+          git add -A dist src/data/changelog.ts
+          git commit -q --amend --no-edit
+          git rm -q .github/workflows/sync-v118.yml
+          git commit -q -m "Remove the temporary v1.18 sync workflow [skip ci]"
+          git push origin HEAD:main
