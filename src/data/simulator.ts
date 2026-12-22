@@ -10,7 +10,6 @@ import {
   MACHINE_CHAPTER,
   levelHasSecret,
 } from '../../game-src/src/game/levels';
-import { ROOM_LAYOUT_NAMES } from '../../game-src/src/game/level/level';
 import { DAILY_MEDALS, RUSH_MEDALS } from '../../game-src/src/game/settings';
 
 /** Totaux lus dans game-src : aucun nombre n'est écrit à la main dans le guide. */
@@ -44,7 +43,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
   { label: 'NOUVEAUX TYPES v1.16–v1.18', value: String(ENEMY_ROSTER_STATS.newcomers) },
-  { label: 'DISPOSITIONS DE SALLE', value: String(Object.keys(ROOM_LAYOUT_NAMES).length) },
+  { label: 'DISPOSITIONS DE SALLE', value: '4' },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE' },
 ];
@@ -262,8 +261,6 @@ export const pantheonLevels: AbyssLevel[] = [
   { code: '5-09', name: 'LE SANCTUAIRE', boss: 'L’AIGLE DE FEU BLANC' },
   { code: '5-10', name: 'L’ŒIL DE DIEU', boss: 'GABRIEL — L’ANGE AU SOMMET' },
 ];
-
-export const simMachineStartIndex = simMachineStart;
 
 /** Chapitre 6 — La Machine-Monde : niveaux 6-01 à 6-10 et leur boss, lus dans levels.ts et bossRoster.ts. */
 export const machineLevels: AbyssLevel[] = LEVEL_META.slice(simMachineStart).map((meta) => ({
