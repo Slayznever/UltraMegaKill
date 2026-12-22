@@ -18,6 +18,16 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.21",
+    title: "Coop à 6 modes, hôte parti, salles et décors des chapitres 1 à 5, Mineur et Bobine",
+    summary: "Le module de jeu passe en v1.21.0. La COOP couvre désormais six modes : CAMPAGNE, SURVIE À VAGUES, BOSS RUSH, FAILLE (l'hôte impose la graine et le code court, mêmes secteurs et même boss pour les deux), DÉFI DU JOUR (mêmes 5 boss et même modificateur imposés par l'hôte) et ARÈNE PERSONNALISÉE (même code d'arène, mêmes boss et mêmes modificateurs) ; hôte autoritaire, ennemis et boss ×1,5 PV, réanimation 3 s, bandeau et overlays de fin avec mode, graine ou code, et toujours aucun enregistrement (classements, musée, chronos et meilleur code d'arène restent solo). Bascule d'hôte : sans relais TURN ni état partagé, la partie se termine proprement des deux côtés sur « HÔTE PARTI » avec le score courant et le retour au menu pour relancer une session. Les chapitres 1 à 5 reçoivent chacun une nouvelle disposition de salle (CHICANE DES CÂBLES en 1-03, SALLE DES COFFRES en 2-10, LIGNE DES FORGES en 3-09, ÎLOTS SÉPARÉS en 4-07, COLONNADE CENTRALE en 5-10) et un habillage propre à leur ambiance avec buses de vapeur, lampes à arc et rouages ; le mode BAS masque le décor lourd. Deux nouvelles espèces rejoignent le bestiaire (19 espèces) : le MINEUR (dès le Coffre, 2-08) qui sème des mines de cuivre au sol qui explosent au contact du joueur, du coéquipier ou des ennemis, et la BOBINE (Machine-Monde, 6-07) qui accroche un arc électrique continu tant que le joueur reste dans sa ligne de vue. Le guide et le journal suivent (coop 6 modes, hôte parti, nouvelles salles, 19 espèces, recherche et journal).",
+    date: "2026-12-22",
+    commits: [
+      { hash: "0c592a1", date: "2026-12-22", subject: "Publish the v1.21 wave to GitHub Pages" },
+      { hash: "16e9f8b", date: "2026-12-22", subject: "Complete the v1.21 coop and decor wave" },
+    ],
+  },
+  {
     tag: "JEU V1.20",
     title: "Machine-Monde partout : NG+, Boss Rush, arène, défi du jour, chronos, carnet à 35 objectifs, machinerie, vapeur et lampes à arc",
     summary: "Le module de jeu passe en v1.20.0 et fait entrer le chapitre 6 LA MACHINE-MONDE partout où les anciens chapitres étaient pris en compte : ROSTER_CHAPTER_NAMES couvre les six chapitres (LA MACHINE-MONDE en plus), avec notes S/A/B/C et chronos du chapitre 6 (top 3 par catégorie, normal / NG+ / mutateurs), Nouveau Jeu + du chapitre 6 (records NG+ séparés, titres et toast des 60 niveaux NG+), Boss Rush (60 boss en boucle, L’Horloger et le Cœur de la Machine-Monde compris), défi du jour (5 boss tirés parmi 60), arène personnalisée (code en base 61, 60 boss sélectionnables, L’Horloger et le Cœur de la Machine-Monde testés), médailles Rush et défi, musée à 60 boss et 52 crânes, et carnet de chasse à 35 objectifs et 35 titres avec cinq objectifs du chapitre 6 : MÉCANICIEN, MAÎTRE DES ROUAGES, ROUAGE DOUBLE (Machine-Monde en NG+) et BRISE-TEMPS (L’Horloger) et SILENCE DE CUIVRE (le Cœur de la Machine-Monde). Côté 3D, la Machine-Monde gagne deux décors réutilisables — la buse de vapeur à jet périodique et la lampe à arc locale qui pulse — et une nouvelle disposition de salle, la MACHINERIE CENTRALE (bâti central à grand rouage, quatre socles à rouages, deux buses de vapeur et une lampe à arc), dans la halle 6-01 et les salles du chapitre 6 ; le mode BAS masque le décor lourd et garde les lumières. Le guide et le journal suivent (carnet à 35 objectifs, machinerie, vapeur, lampes à arc, recherche et journal).",
@@ -447,4 +457,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 44, from: "2026-12-14", to: "2026-12-22" };
+export const changelogOlder = { count: 46, from: "2026-12-14", to: "2026-12-22" };
