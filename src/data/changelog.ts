@@ -18,22 +18,23 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "VAGUE 28",
+    title: "Guide : chapitre 6 LA MACHINE-MONDE, 60 niveaux, 60 boss, 52 crânes, ambiance CŒUR DE CUIVRE et journal",
+    summary: "Le guide documente la v1.19.0 : le tableau des niveaux passe à 60 entrées (6-01 à 6-10, de LA MACHINE-MONDE au CŒUR DE LA MACHINE), les fiches de boss passent à 60 (nouveaux archétypes L’HORLOGER et LE CŒUR DE LA MACHINE-MONDE, marqués v1.19, motifs AIGUILLES DU TEMPS et SURCHARGE, phases 2, PV de la courbe ×1,8 à ×2,25), les crânes d’or à 52 (cinq dans la Machine-Monde, dont l’engrenage doré, un niveau sur deux à partir de 6-02), le panneau RENDU 3D affiche les six ambiances (dont CŒUR DE CUIVRE : lumière cuivre et turquoise, brouillard, dôme étoilé, étalonnage), la section COOP indique 60 niveaux, et le simulateur raconte le chapitre 6 et ses deux nouveaux boss. Les compteurs globaux (60 niveaux, 60 boss, 52 crânes, 6 chapitres, 6 ambiances, 17 espèces, 14 motifs, 4 dispositions), le musée, les notes, les arènes, le bestiaire et la recherche (machine-monde, engrenage, aiguilles du temps, surcharge, cœur de cuivre, 6-01 à 6-10) lisent tous game-src. Le journal ajoute la vague 28 et l’entrée JEU V1.19.",
+    date: "2026-12-22",
+    commits: [
+      { hash: "9b48aac", date: "2026-12-22", subject: "Complete the wave 28 Machine-Monde guide counters, search and bestiary" },
+      { hash: "4e8cd8b", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
+      { hash: "736bf03", date: "2026-12-22", subject: "Add the v1.19 Machine-Monde chapter" },
+    ],
+  },
+  {
     tag: "JEU V1.19",
     title: "Chapitre 6 LA MACHINE-MONDE (10 niveaux, 10 boss), L’Horloger, le Cœur de la Machine-Monde et l’engrenage doré",
     summary: "Le module de jeu passe en v1.19.0 et ajoute un sixième chapitre complet après LE PANTHÉON : LA MACHINE-MONDE (THE WORLD-ENGINE), débloqué quand les dix niveaux du Panthéon sont terminés. Dix niveaux numérotés 6-01 à 6-10 (LA MACHINE-MONDE, LES GRANDS ROUAGES, LA CHAUDIÈRE, LE CONVOYEUR CÉLESTE, L’HORLOGE MÈRE, LE CARILLON, LE PILON, LA DYNAMO, LE VERROU, LE CŒUR DE LA MACHINE), chacun avec son boss, sa phase 2 et son motif spécial, plus dur que le Panthéon (PV ×1,8 à ×2,25 sur la même courbe d’archétypes). Dix boss nommés : LE GRAND ENGRENAGE, LE FORGERON DES ÂMES, LA CHAUDIÈRE, L’AILE DE CUIVRE, L’HORLOGER, LE CHŒUR DES ROUAGES, LE PILON, LA REINE-DYNAMO, LE GRAND VERROU et LE CŒUR DE LA MACHINE-MONDE, avec deux nouveaux archétypes : L’HORLOGER (motif AIGUILLES DU TEMPS : deux aiguilles opposées, quatre en phase 2, balaient l’arène de lames parables sur un tour complet, télégraphe d’abord, balayages enchaînés avec téléportation en phase 2) et LE CŒUR DE LA MACHINE-MONDE (motif SURCHARGE : pulsations d’orbes en anneau autour du boss et pluie ciblée autour du joueur, télégraphe puis pulsations, téléportation entre chaque pulsation en phase 2), chacun avec son modèle voxel, son rig 3D animé et sa fiche. Cinq nouveaux crânes d’or cachés dans le chapitre (6-02, 6-04, 6-06, 6-08, 6-10), un par variante : plateforme, nacelle en hauteur, cage à sceaux, caisse dorée et le nouvel ENGRENAGE DORÉ (un rouage d’or posé au sol près du mur du fond, libéré par trois sceaux à abattre). Nouvelle ambiance CŒUR DE CUIVRE dans CHAPTER_AMBIENCE (lumière ambiante et hémisphérique cuivre/turquoise, brouillard, dôme étoilé, PMREM et étalonnage) appliquée aux dix niveaux. Salles plus travaillées : halle des rouages historique (niveau 6-01) avec grands rouages muraux qui tournent, chaudières de cuivre, plateau-rouage suspendu, sol en acier et éclairage local turquoise, et salles procédurales du chapitre enrichies avec les deux nouveaux décors réutilisables (rouage, chaudière), densité d’ennemis et croisés renforcés. La COOP campagne couvre les 60 niveaux ; le guide suit (tableau des 60 niveaux, 60 fiches de boss, ambiances des six chapitres, crânes, nouvelles espèces de boss, recherche et journal).",
     date: "2026-12-22",
     commits: [
-      { hash: "44c7073", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
-      { hash: "736bf03", date: "2026-12-22", subject: "Add the v1.19 Machine-Monde chapter" },
-    ],
-  },
-  {
-    tag: "VAGUE 28",
-    title: "Guide : chapitre 6 LA MACHINE-MONDE, 60 niveaux, 60 boss, 52 crânes, ambiance CŒUR DE CUIVRE et journal",
-    summary: "Le guide documente la v1.19.0 : le tableau des niveaux passe à 60 entrées (6-01 à 6-10, de LA MACHINE-MONDE au CŒUR DE LA MACHINE), les fiches de boss passent à 60 (nouveaux archétypes L’HORLOGER et LE CŒUR DE LA MACHINE-MONDE, marqués v1.19, motifs AIGUILLES DU TEMPS et SURCHARGE, phases 2, PV de la courbe ×1,8 à ×2,25), les crânes d’or à 52 (cinq dans la Machine-Monde, dont l’engrenage doré, un niveau sur deux à partir de 6-02), le panneau RENDU 3D affiche les six ambiances (dont CŒUR DE CUIVRE : lumière cuivre et turquoise, brouillard, dôme étoilé, étalonnage), la section COOP indique 60 niveaux, et le simulateur raconte le chapitre 6 et ses deux nouveaux boss. Le journal ajoute la vague 28 et l’entrée JEU V1.19.",
-    date: "2026-12-22",
-    commits: [
-      { hash: "44c7073", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
+      { hash: "4e8cd8b", date: "2026-12-22", subject: "Publish the v1.19 wave to GitHub Pages" },
       { hash: "736bf03", date: "2026-12-22", subject: "Add the v1.19 Machine-Monde chapter" },
     ],
   },
