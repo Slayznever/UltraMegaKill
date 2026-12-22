@@ -1,0 +1,57 @@
+name: sync-v122
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Apply v1.22 patch
+        run: |
+          curl -fsSL https://dpaste.com/FENLDPY95.txt -o /tmp/v122.patch
+          git apply --whitespace=nowarn /tmp/v122.patch
+      - name: Commit source
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A -- . ':(exclude)dist'
+          git commit -m "Complete the v1.22 bestiary and rooms wave" -m "🤖 Generated with Freebuff
+
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+      - name: Install
+        run: |
+          npm ci
+          (cd game-src && npm ci)
+      - name: Build and publish
+        run: |
+          node scripts/generate-changelog.mjs
+          (cd game-src && npm run build)
+          rm -rf dist/game && cp -R game-src/dist dist/game
+          npm run build
+          git add -A dist src/data/changelog.ts
+          git commit -m "Publish the v1.22 wave to GitHub Pages" -m "🤖 Generated with Freebuff
+
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          node scripts/generate-changelog.mjs
+          (cd game-src && npm run build)
+          rm -rf dist/game && cp -R game-src/dist dist/game
+          npm run build
+          git add -A dist src/data/changelog.ts
+          git commit --amend --no-edit
+          git rm -q .github/workflows/sync-v122.yml
+          git commit -m "[skip ci] Remove temporary v1.22 sync workflow" -m "🤖 Generated with Freebuff
+
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
