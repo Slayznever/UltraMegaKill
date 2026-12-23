@@ -227,7 +227,7 @@ export function GameRosterSection() {
           herse synchronisée). Source : <code>{ROOM_BOSS_SOURCE}</code>.
         </p>
         <div className="gsn-table-wrap">
-          <table className="gsn-table" id="roster-room-bosses-table">
+          <table className="gsn-table grn-room-table" id="roster-room-bosses-table">
             <caption>Boss de salle lus dans ROOM_BOSSES (bossData.ts)</caption>
             <thead>
               <tr>

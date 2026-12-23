@@ -286,7 +286,7 @@ export function GameRenderPanel() {
           </p>
           {RENDER_PERF_V126.levels.length > 0 ? (
             <div className="gsn-table-wrap">
-              <table className="gsn-table grn-table" id="render-perf-v126-table">
+              <table className="gsn-table grn-table grn-perf-v126-table" id="render-perf-v126-table">
                 <caption>
                   Temps de trame v1.26 en ms (médiane / p95) et appels de dessin, Apple M4 Pro, ANGLE Metal (GPU
                   matériel), 1440×900

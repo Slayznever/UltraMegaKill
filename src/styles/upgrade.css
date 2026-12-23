@@ -8849,3 +8849,12 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
   .grn-alert { border-color: #999 !important; background: #fff !important; }
   .gcu-ambiance__swatches { display: none !important; }
 }
+
+/* v1.26 — les tableaux à texte long (boss de salle, temps de trame v1.26) gardent une largeur
+   lisible : le conteneur .gsn-table-wrap défile horizontalement au lieu d'écraser les colonnes. */
+.grn-room-table { min-width: 940px; }
+.grn-perf-v126-table { min-width: 760px; }
+@media (max-width: 640px) {
+  .grn-room-table { min-width: 820px; }
+  .grn-perf-v126-table { min-width: 640px; }
+}
