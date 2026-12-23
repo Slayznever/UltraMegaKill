@@ -8859,3 +8859,35 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
   .grn-room-table { min-width: 820px; }
   .grn-perf-v126-table { min-width: 640px; }
 }
+
+/* v1.26 : section BOSS DE SALLE, tableau avant/après et décor de cuivre du chapitre 7. */
+.grb__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.grb-card { min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.grb-card__head { display: flex; align-items: flex-start; gap: 10px; }
+.grb-card__num { font-family: var(--font-mono); font-size: 11px; color: #ffb070; border: 1px solid rgba(217, 138, 74, 0.5); padding: 2px 5px; }
+.grb-card__head h4 { margin: 0; font-size: 1.05rem; letter-spacing: 0.06em; color: #ffd08a; }
+.grb-card__sub { margin: 3px 0 0; font-family: var(--font-mono); font-size: 9px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.grb-card__head .gro-card__badge { margin-left: auto; flex: none; }
+.grb-card__stats { margin: 0; }
+.grb-card__summary { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--bone-dim); overflow-wrap: anywhere; }
+.grb-card__attacks { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.grb-card__attacks li { font-size: 11px; line-height: 1.5; color: var(--bone-dim); overflow-wrap: anywhere; }
+.grb-card__attacks b { color: #fff; font-weight: 600; }
+.grb-card__links { margin: auto 0 0; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.05em; color: var(--muted); }
+.grb-card__links a { color: #ffb070; text-decoration: none; border-bottom: 1px dotted rgba(217, 138, 74, 0.5); }
+.grb-card__links a:hover, .grb-card__links a:focus-visible { color: #fff; border-bottom-color: #fff; }
+.grb-mechanics { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.grb-mechanic { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); }
+.grb-mechanic__n { font-family: var(--font-mono); font-size: 10px; color: #ffb070; }
+.grb-mechanic__kicker { margin: 0; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em; color: #ffb070; }
+.grb-mechanic h5 { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.04em; color: #fff; }
+.grb-mechanic p:last-child { margin: 4px 0 0; font-size: 11px; line-height: 1.55; color: var(--bone-dim); overflow-wrap: anywhere; }
+.gba-group__list li[data-room-boss] a { border-color: rgba(217, 138, 74, 0.45); }
+@media (max-width: 1000px) {
+  .grb__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .grb-card, .grb-mechanic { break-inside: avoid; }
+  .grb-card__sub, .grb-card__links, .grb-mechanic__kicker, .grb-mechanic__n { color: #333 !important; }
+  .grb-card__head h4, .grb-card__summary, .grb-card__attacks b, .grb-mechanic h5, .grb-mechanic p:last-child { color: #111 !important; }
+}

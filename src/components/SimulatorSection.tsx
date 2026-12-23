@@ -19,6 +19,7 @@ import {
 import { audio } from '../lib/audio';
 import { GameGradePanel } from './GameGradePanel';
 import { GameBossArchetypes } from './GameBossArchetypes';
+import { GameRoomBosses } from './GameRoomBosses';
 import { GameCopperChapter } from './GameCopperChapter';
 import { GameLevelsTable } from './GameLevelsTable';
 import { GameMuseumCard } from './GameMuseumCard';
@@ -125,6 +126,8 @@ export function SimulatorSection() {
       <GameCopperChapter />
 
       <GameBossArchetypes />
+
+      <GameRoomBosses />
 
       <GameRosterSection />
 

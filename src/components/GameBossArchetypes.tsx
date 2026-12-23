@@ -8,6 +8,8 @@ import {
   BOSS_ATTACK_TYPES_NOTE,
   type BossAttackTypeGroup,
 } from '../data/gameBossArchetypes';
+import { ATTACK_TYPE_LABELS } from '../data/gameBossArchetypes';
+import { ROOM_BOSSES, roomBossLevelCode } from '../data/gameRoomBosses';
 import { audio } from '../lib/audio';
 
 /** Filtre de type d'attaque : « tous » ou l'un des six types résumé de bossData.ts. */
@@ -15,7 +17,7 @@ type TypeFilter = 'all' | BossAttackTypeGroup['type'];
 
 const pct = (value: number): string => `${Math.round(value * 100)} %`;
 
-/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss triés sur attackType puis kind. */
+/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss de niveau + les 4 boss de salle (v1.26) triés sur attackType puis kind. */
 export function GameBossArchetypes() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const shownGroups = BOSS_ATTACK_TYPE_GROUPS.filter(
@@ -30,19 +32,24 @@ export function GameBossArchetypes() {
   return (
     <div className="gba" id="sim-boss-archetypes" role="region" aria-labelledby="gba-title">
       <div className="glv__head">
-        <p className="kicker">BOSS PAR TYPE D’ATTAQUE // LES {BOSS_ATTACK_TYPE_STATS.bosses} BOSS DU MODULE</p>
+        <p className="kicker">BOSS PAR TYPE D’ATTAQUE // {BOSS_ATTACK_TYPE_STATS.levelBosses} BOSS DE NIVEAU + {BOSS_ATTACK_TYPE_STATS.roomBosses} BOSS DE SALLE = {BOSS_ATTACK_TYPE_STATS.bosses} BOSS</p>
         <h3 className="glv__title" id="gba-title">
           {BOSS_ATTACK_TYPE_STATS.bosses} BOSS, UN TYPE RÉEL CHACUN.
           <br />
           <span className="is-blood">{ATTACK_TYPES.length} TYPES, UN TRI HONNÊTE.</span>
         </h3>
         <p className="glv__lead">
-          Tri des {BOSS_ATTACK_TYPE_STATS.bosses} boss sur leur champ <code>attackType</code> lu dans{' '}
-          <code>bossData.ts</code> (v1.25) : {ATTACK_TYPES.filter((type) => type !== 'mixte').map((type) => `${type} ${BOSS_ATTACK_TYPE_STATS.counts[type]}`).join(' · ')} · mixte{' '}
+          Tri des {BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau et des {BOSS_ATTACK_TYPE_STATS.roomBosses} boss de salle
+          (v1.26) sur leur champ <code>attackType</code> lu dans <code>bossData.ts</code> :{' '}
+          {ATTACK_TYPES.filter((type) => type !== 'mixte').map((type) => `${type} ${BOSS_ATTACK_TYPE_STATS.counts[type]}`).join(' · ')} · mixte{' '}
           {BOSS_ATTACK_TYPE_STATS.counts.mixte}. Le type d’attaque vient du code de combat du boss (boucle commune, motif
-          propre de l’archétype, phase 2, invocations), pas de son apparence. Chaque nom ouvre la fiche détaillée du
-          boss (PV, attaques, phase 2, type d’attaque) dans la table des niveaux ; le musée du jeu affiche le même
-          libellé sous le nom de chaque boss rencontré.
+          propre de l’archétype, phase 2, invocations, ou pour les boss de salle leur attaque propre : mêlée, tir, zone,
+          contrôle), pas de son apparence. Chaque nom de boss de niveau ouvre la fiche détaillée (PV, attaques, phase 2,
+          type d’attaque) dans la table des niveaux ; chaque boss de salle ouvre sa fiche dans la section{' '}
+          <a href="#sim-boss-room" onClick={() => audio.click()}>
+            BOSS DE SALLE
+          </a>
+          . Le musée du jeu affiche le même libellé sous le nom de chaque boss rencontré.
         </p>
         <p className="grn-note" id="boss-archetype-note">
           <b>TYPE D’ATTAQUE :</b> {BOSS_ATTACK_TYPES_NOTE}
@@ -80,17 +87,27 @@ export function GameBossArchetypes() {
       </div>
 
       <p className="grn-note" id="gba-type-controle">
-        <b>CONTRÔLE :</b> aucun boss n’a « Contrôle » comme type résumé ({BOSS_ATTACK_TYPE_STATS.controleAsMain} boss) : la
-        téléportation autour du joueur est un complément exécuté par les {BOSS_ATTACK_TYPE_STATS.categoryCounts.controle}{' '}
-        boss, elle apparaît dans leurs catégories secondaires ci-dessous. La zone est le type résumé de{' '}
-        {BOSS_ATTACK_TYPE_STATS.counts.zone} boss, l’invocation celui de {BOSS_ATTACK_TYPE_STATS.counts.invocation} (les
-        trois Invocateurs du chapitre 7).
+        <b>CONTRÔLE :</b> dans les {BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau seuls, aucun n’a « Contrôle » comme
+        type résumé ({BOSS_ATTACK_TYPE_STATS.levelControleAsMain} boss) : la téléportation autour du joueur y est un
+        complément exécuté chez les {BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau ({BOSS_ATTACK_TYPE_STATS.levelCategoryCounts.controle}{' '}
+        boss), elle apparaît dans leurs catégories secondaires. Avec les boss de salle, « Contrôle » devient le type résumé de{' '}
+        {BOSS_ATTACK_TYPE_STATS.counts.controle} boss : LE LIEN (7-06). La zone est le type résumé de{' '}
+        {BOSS_ATTACK_TYPE_STATS.counts.zone} boss (dont LA FORGE 6-07), l’invocation celui de{' '}
+        {BOSS_ATTACK_TYPE_STATS.counts.invocation} (les trois Invocateurs du chapitre 7).
       </p>
 
       <dl className="gcu__stats" aria-label="Les boss par type d’attaque en chiffres">
         <div>
-          <dt>BOSS</dt>
+          <dt>BOSS (NIVEAU + SALLE)</dt>
           <dd data-stat="bosses">{BOSS_ATTACK_TYPE_STATS.bosses}</dd>
+        </div>
+        <div>
+          <dt>BOSS DE NIVEAU</dt>
+          <dd data-stat="level-bosses">{BOSS_ATTACK_TYPE_STATS.levelBosses}</dd>
+        </div>
+        <div>
+          <dt>BOSS DE SALLE</dt>
+          <dd data-stat="room-bosses">{BOSS_ATTACK_TYPE_STATS.roomBosses}</dd>
         </div>
         <div>
           <dt>TIR</dt>
@@ -117,7 +134,7 @@ export function GameBossArchetypes() {
           <dd data-stat="mixte">{BOSS_ATTACK_TYPE_STATS.counts.mixte}</dd>
         </div>
       </dl>
-      <p className="grn-note" id="gba-type-sum" data-type-sum={BOSS_ATTACK_TYPE_STATS.sum}>
+      <p className="grn-note" id="gba-type-sum" data-type-sum={BOSS_ATTACK_TYPE_STATS.sum} data-level-sum={BOSS_ATTACK_TYPE_STATS.levelBosses} data-room-sum={BOSS_ATTACK_TYPE_STATS.roomBosses}>
         <b>SOMME :</b>{' '}
         {ATTACK_TYPES.map(
           (type) =>
@@ -125,7 +142,21 @@ export function GameBossArchetypes() {
               BOSS_ATTACK_TYPE_STATS.counts[type]
             }`,
         ).join(' + ')}{' '}
-        = {BOSS_ATTACK_TYPE_STATS.sum} boss.
+        = {BOSS_ATTACK_TYPE_STATS.sum} boss ({BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau +{' '}
+        {BOSS_ATTACK_TYPE_STATS.roomBosses} boss de salle).
+      </p>
+      <p className="grn-note" id="gba-type-room-sum" data-room-type-sum="true">
+        <b>BOSS DE SALLE AJOUTÉS :</b>{' '}
+        {ATTACK_TYPES.filter((type) => BOSS_ATTACK_TYPE_STATS.roomCounts[type] > 0)
+          .map((type) => {
+            const names = ROOM_BOSSES.filter((def) => def.attackType === type)
+              .map((def) => `${def.name} ${roomBossLevelCode(def.level)}`)
+              .join(', ');
+            return `${ATTACK_TYPE_LABELS[type].toLowerCase()} ${BOSS_ATTACK_TYPE_STATS.roomCounts[type]} (${names})`;
+          })
+          .join(' · ')}
+        . Les {BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau gardent leurs comptes d’origine (
+        {ATTACK_TYPES.map((type) => `${ATTACK_TYPE_LABELS[type].toLowerCase()} ${BOSS_ATTACK_TYPE_STATS.levelCounts[type]}`).join(' · ')}).
       </p>
 
       <div className="gba__grid" id="sim-boss-types-grid">
@@ -157,6 +188,18 @@ export function GameBossArchetypes() {
                   </a>
                 </li>
               ))}
+              {group.roomBosses.map((def) => (
+                <li key={`room-${def.id}`} data-boss={`room-${def.id}`} data-room-boss={def.id} data-attack-type={def.attackType}>
+                  <a href={`#sim-room-boss-${def.id}`} title={def.attackSummary}>
+                    <span className="gba-boss__code">{roomBossLevelCode(def.level)}</span>
+                    <b>{def.name}</b>
+                    <small>
+                      {def.hp} PV · BOSS DE SALLE · {def.attackTypes.map((type) => ATTACK_TYPE_LABELS[type]).join(', ')}
+                      <span className="gba-boss__odds">Récompense : {def.rewardText}</span>
+                    </small>
+                  </a>
+                </li>
+              ))}
             </ul>
           </article>
         ))}
@@ -165,7 +208,7 @@ export function GameBossArchetypes() {
       <div className="glv__head" style={{ marginTop: '2.2rem' }}>
         <p className="kicker">
           ANCIEN CLASSEMENT PAR ARCHÉTYPE — LECTURE COMPLÉMENTAIRE, PAS LE TYPE D’ATTAQUE // LES{' '}
-          {BOSS_ARCHETYPE_STATS.bosses} BOSS DU MODULE
+          {BOSS_ARCHETYPE_STATS.bosses} BOSS DE NIVEAU DU MODULE
         </p>
         <h4 className="subhead" id="gba-archetypes-title">
           {BOSS_ARCHETYPE_STATS.kinds} ARCHÉTYPES RÉELS — {BOSS_ARCHETYPE_STATS.metamorphs} MÉTAMORPHE,{' '}
@@ -175,9 +218,10 @@ export function GameBossArchetypes() {
           Ce n’est pas le même tri que ci-dessus : l’ancien classement par archétype lit le champ <code>kind</code> de{' '}
           <code>bossRoster.ts</code> ({BOSS_ARCHETYPE_STATS.kinds} archétypes, dont {BOSS_ARCHETYPE_STATS.metamorphs}{' '}
           MÉTAMORPHE et {BOSS_ARCHETYPE_STATS.invokers} INVOCATEUR au chapitre 7), qui dit l’identité du boss et son
-          motif propre de phase 2. Le type d’attaque (<code>attackType</code>, <code>bossData.ts</code>) est une donnée
-          distincte : il dit comment le boss attaque réellement en combat (tir, mêlée, zone, invocation, contrôle ou
-          mixte).
+          motif propre de phase 2 ; il ne couvre que les {BOSS_ARCHETYPE_STATS.bosses} boss de niveau, pas les{' '}
+          {BOSS_ATTACK_TYPE_STATS.roomBosses} boss de salle. Le type d’attaque (<code>attackType</code>,{' '}
+          <code>bossData.ts</code>) est une donnée distincte, renseignée pour les 70 boss de niveau et les 4 boss de
+          salle : il dit comment le boss attaque réellement en combat (tir, mêlée, zone, invocation, contrôle ou mixte).
         </p>
       </div>
 

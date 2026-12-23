@@ -191,7 +191,30 @@ export const COPPER_AMBIENCE = (() => {
   };
 })();
 
-/** La 24e espèce : le FONDEUR (enemyRoster.ts), apparu avec La Porte de Cuivre. */
+/** Décor de cuivre enrichi de la v1.26 (level.ts, buildProceduralZone, chapitre 7 uniquement). */
+export const COPPER_DECOR_V126 = {
+  version: 'v1.26',
+  where: 'salles procédurales du chapitre 7 (7-02 à 7-10 ; la salle historique 7-01 garde son propre décor de portiques)',
+  looks: 3,
+  lookRule: 'trois lectures de salle selon (index du niveau) % 3 : plaques de cuivre étagées, chaînes et câbles dorés ou vert-de-gris',
+  slabsPerSide: 3,
+  slabHeight: '1,4 + 0,9 × rang, plafonné à hauteur − 1,4 m',
+  slabLengthM: 2.6,
+  slabWidthM: '0,55 m (0,9 m pour la lecture 2)',
+  chainsPerSide: '3 chaînes de 4 à 6 anneaux (2 chaînes pour la lecture 1)',
+  cables: '3 câbles de cuivre (0xb87038) ; 2 câbles vert-de-gris (0x7dffc8) en plus hors lecture 2',
+  dustGlows: 6,
+  dust: 'six lueurs dorées en suspension (0xffcf90) entre 2,6 m et le plafond',
+  lightBars: 'barres de lumière 0xffb050 ou 0x7dffc8 sur les plaques, halo au plafond',
+  merge: 'tous les volumes passent par solid() ou cable() puis par mergeStaticGeometry : fusion statique par matériau et par drapeau d’ombre au build de la salle ; les câbles sont du décor lourd, masqués en QUALITÉ BAS',
+  calls: 'moins de 10 appels de dessin ajoutés selon RENDER_PERF_V126.fix',
+  caveat:
+    'La scène 3D n’a pas pu être contrôlée à l’image dans le navigateur de test : le décor de cuivre enrichi et son rendu sont décrits depuis level.ts et post.ts, pas depuis une capture d’écran du jeu. À voir à la main dans le jeu.',
+  text:
+    'Depuis la v1.26, les salles procédurales de La Porte de Cuivre (7-02 à 7-10) reçoivent un décor de cuivre enrichi et fusionné : sur chaque paroi latérale, trois plaques de cuivre étagées (largeur 0,55 m, 0,9 m pour la troisième lecture, hauteur 1,4 + 0,9 × rang plafonnée à hauteur − 1,4 m, longueur 2,6 m) portent une barre de lumière cuivre ou vert-de-gris ; des chaînes de 4 à 6 anneaux pendent du plafond ; trois câbles de cuivre (deux vert-de-gris en plus hors troisième lecture) traversent la salle ; six poussières dorées en suspension et un halo complètent l’ensemble. Trois lectures de salle se succèdent selon index % 3. Tout passe par solid()/cable() et par la fusion statique du décor par matériau et par drapeau d’ombre (mergeStaticGeometry) ; les câbles comptent dans le décor lourd, masqué en QUALITÉ BAS. Ce décor ajoute moins de 10 appels de dessin.',
+};
+
+/** La 24e espèce : le FONDEUR (enemyRoster.ts), apparu avec La Porte de Cuivre ; 28 espèces en v1.26. */
 export const COPPER_FONDEUR = ENEMY_ROSTER.find((entry) => entry.type === 'fondeur')!;
 
 /** Les trois sentinelles et tous leurs niveaux (game.ts SENTINEL_LEVELS), pour la légende de l'atlas. */

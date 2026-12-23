@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import {
   COPPER_AMBIENCE,
   COPPER_CHAPTER_INFO,
+  COPPER_DECOR_V126,
   COPPER_FONDEUR,
   COPPER_HAZARD,
   COPPER_HIDDEN_ROOM,
@@ -50,7 +51,7 @@ export function GameCopperChapter() {
   return (
     <div className="gcu" id="sim-porte-cuivre" role="region" aria-labelledby="gcu-title">
       <div className="glv__head">
-        <p className="kicker">CHAPITRE 7 // LA PORTE DE CUIVRE — GAME-SRC v1.25</p>
+        <p className="kicker">CHAPITRE 7 // LA PORTE DE CUIVRE — GAME-SRC v1.26</p>
         <h3 className="glv__title" id="gcu-title">
           {COPPER_STATS.levels} NIVEAUX. {COPPER_STATS.bosses} BOSS.
           <br />
@@ -60,7 +61,8 @@ export function GameCopperChapter() {
           Le septième chapitre du module, débloqué après les dix niveaux de la Machine-Monde : niveaux 7-01 à 7-10,
           dix boss de {COPPER_STATS.hpMin} à {COPPER_STATS.hpMax} PV, {COPPER_STATS.metamorphs} métamorphes,{' '}
           {COPPER_STATS.invokers} invocateurs, {COPPER_STATS.skulls} crânes d’or, la sentinelle ZONE dans{' '}
-          {COPPER_STATS.sentinels} salles, le danger COURANT et l’ambiance {COPPER_AMBIENCE.title}. Tout est lu dans{' '}
+          {COPPER_STATS.sentinels} salles, le danger COURANT, l’ambiance {COPPER_AMBIENCE.title} et, depuis la v1.26, un décor de
+          cuivre enrichi et fusionné (plaques, chaînes, câbles, poussière dorée). Tout est lu dans{' '}
           <code>levels.ts</code>, <code>bossRoster.ts</code>, <code>bossData.ts</code>,{' '}
           <code>level/level.ts</code> (dispositions), <code>enemyRoster.ts</code>, <code>engine/renderData.ts</code> et{' '}
           <code>game.ts</code>.
@@ -273,6 +275,54 @@ export function GameCopperChapter() {
           </p>
         </article>
 
+        <article className="gcu-panel" id="copper-decor" data-copper-decor="v1.26">
+          <p className="kicker">DÉCOR DU CHAPITRE 7 — CUIVRE ENRICHI ET FUSIONNÉ (v1.26)</p>
+          <h4 className="subhead">TROIS PLAQUES, DES CHAÎNES, DES CÂBLES, DE LA POUSSIÈRE DORÉE — TROIS LECTURES DE SALLE</h4>
+          <p className="grn-note">{COPPER_DECOR_V126.text}</p>
+          <dl className="gcu__kv">
+            <div>
+              <dt>OÙ</dt>
+              <dd>{COPPER_DECOR_V126.where}</dd>
+            </div>
+            <div>
+              <dt>LECTURES</dt>
+              <dd>{COPPER_DECOR_V126.looks} ({COPPER_DECOR_V126.lookRule})</dd>
+            </div>
+            <div>
+              <dt>PLAQUES</dt>
+              <dd>
+                {COPPER_DECOR_V126.slabsPerSide} par paroi · largeur {COPPER_DECOR_V126.slabWidthM} · hauteur {COPPER_DECOR_V126.slabHeight} ·
+                longueur {renderNumber(COPPER_DECOR_V126.slabLengthM)} m
+              </dd>
+            </div>
+            <div>
+              <dt>CHAÎNES</dt>
+              <dd>{COPPER_DECOR_V126.chainsPerSide}</dd>
+            </div>
+            <div>
+              <dt>CÂBLES</dt>
+              <dd>{COPPER_DECOR_V126.cables}</dd>
+            </div>
+            <div>
+              <dt>POUSSIÈRE</dt>
+              <dd>
+                {COPPER_DECOR_V126.dustGlows} lueurs dorées ({COPPER_DECOR_V126.dust})
+              </dd>
+            </div>
+            <div>
+              <dt>FUSION</dt>
+              <dd>{COPPER_DECOR_V126.merge}</dd>
+            </div>
+            <div>
+              <dt>APPELS</dt>
+              <dd>{COPPER_DECOR_V126.calls}</dd>
+            </div>
+          </dl>
+          <p className="grn-alert" data-scene-caveat="not-checked-in-browser">
+            <b>SCÈNE 3D NON CONTRÔLÉE À L’IMAGE DANS LE NAVIGATEUR DE TEST :</b> {COPPER_DECOR_V126.caveat}
+          </p>
+        </article>
+
         <article className="gcu-panel" id="copper-ambiance">
           <p className="kicker">AMBIANCE — {COPPER_AMBIENCE.title}</p>
           <h4 className="subhead">SEPTIÈME AMBIANCE DU JEU (CHAPTER_AMBIENCE[6])</h4>
@@ -312,7 +362,7 @@ export function GameCopperChapter() {
         </article>
 
         <article className="gcu-panel" id="copper-fondeur">
-          <p className="kicker">24e ESPÈCE — {COPPER_FONDEUR.name}</p>
+          <p className="kicker">24e ESPÈCE (28 ESPÈCES EN v1.26) — {COPPER_FONDEUR.name}</p>
           <h4 className="subhead">{COPPER_FONDEUR.hp} PV, {COPPER_FONDEUR.points} POINTS, DÈS {COPPER_FONDEUR.since}</h4>
           <p className="grn-note">{COPPER_FONDEUR.behavior}</p>
           <p className="grn-note">

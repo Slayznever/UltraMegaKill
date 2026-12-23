@@ -18,7 +18,6 @@ import { BOSS_DEFS, BOSS_PATTERNS } from '../../game-src/src/game/bossData';
 import { V119_BOSS_KINDS } from '../../game-src/src/game/bossRoster';
 import { audio } from '../lib/audio';
 import { SENTINEL_NOTE, SENTINEL_SOURCE, SENTINEL_STATS, SENTINEL_VARIANTS } from '../data/gameSentinels';
-import { ATTACK_TYPE_LABELS, ROOM_BOSSES, ROOM_BOSS_SOURCE, roomBossLevelCode } from '../data/gameRoomBosses';
 
 type RosterFilter = 'all' | 'classic' | 'new';
 
@@ -64,6 +63,14 @@ export function GameRosterSection() {
           ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} — et en v1.26 — {V126_NAMES} — entrent progressivement dans les
           salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 7, et les quatre BOSS DE SALLE de la v1.26 ne sont pas des espèces du roster : ils ne sont pas comptés dans les {ENEMY_ROSTER_STATS.total}. Il en existe trois types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL), la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS) et, depuis la v1.24, la SENTINELLE ZONE (6-03, 6-09, 7-02, 7-05, 7-08, 7-10) : elle télégraphie puis pose un champ de force temporaire de 2,6 m qui blesse et ralentit sans jamais bloquer le portail. Les trois portent une barre de vie nommée, des attaques télégraphiées, donnent 4 éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les archétypes de boss de la v1.19 — {V119_ARCHETYPES} — et de la v1.24 — le MÉTAMORPHE et l’INVOCATEUR — ne sont
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
+        </p>
+        <p className="grn-note">
+          Les quatre BOSS DE SALLE de la v1.26 (LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07 et LE LIEN 7-06) ne
+          sont pas des espèces du roster : ils ont leur propre section,{' '}
+          <a href="#sim-boss-room" onClick={() => audio.click()}>
+            BOSS DE SALLE — LA SALLE QUI SE FERME
+          </a>
+          , avec la herse, les récompenses, la mort et le musée.
         </p>
       </div>
 
@@ -216,61 +223,6 @@ export function GameRosterSection() {
         </div>
       </div>
 
-      <div className="grn-block" id="roster-room-bosses">
-        <p className="kicker">BOSS DE SALLE (v1.26) // HORS BESTIAIRE</p>
-        <h4 className="subhead">QUATRE GARDIENS COURTS, UN PAR CHAPITRE 4 À 7</h4>
-        <p className="grn-note">
-          Chaque boss de salle garde une salle intermédiaire d’un niveau : quand le joueur avance devant la herse, la
-          porte tombe et le gardien surgit ; à sa mort la herse se relève et la récompense est donnée (soin, munitions ou
-          crâne d’or). 250 à 350 PV, attaques télégraphiées, type d’attaque rempli dans <code>bossData.ts</code>, compté
-          au musée (section BOSS DE SALLE, 0/4 à 4/4) et diffusé en coop (variante, nom, PV, télégraphes au sol et
-          herse synchronisée). Source : <code>{ROOM_BOSS_SOURCE}</code>.
-        </p>
-        <div className="gsn-table-wrap">
-          <table className="gsn-table grn-room-table" id="roster-room-bosses-table">
-            <caption>Boss de salle lus dans ROOM_BOSSES (bossData.ts)</caption>
-            <thead>
-              <tr>
-                <th scope="col">BOSS</th>
-                <th scope="col">NIVEAU</th>
-                <th scope="col">PV</th>
-                <th scope="col">TYPE</th>
-                <th scope="col">ATTAQUES TÉLÉGRAPHIÉES</th>
-                <th scope="col">RÉCOMPENSE</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROOM_BOSSES.map((def) => (
-                <tr key={def.id} data-room-boss={def.id}>
-                  <th scope="row">
-                    {def.name} <span className="gro-card__badge">v1.26</span>
-                    <br />
-                    <small>{def.subtitle}</small>
-                  </th>
-                  <td data-label="NIVEAU">{roomBossLevelCode(def.level)}</td>
-                  <td data-label="PV">{def.hp}</td>
-                  <td data-label="TYPE">
-                    {ATTACK_TYPE_LABELS[def.attackType]} <small>({def.attackTypes.map((t) => ATTACK_TYPE_LABELS[t]).join(', ')})</small>
-                  </td>
-                  <td data-label="ATTAQUES">
-                    <ul className="gro-card__line">
-                      {def.attacks.map((attack) => (
-                        <li key={attack.name}>
-                          <b>
-                            {attack.name} — télégraphe {attack.windup} s, {attack.damage} dégâts
-                          </b>{' '}
-                          <span>{attack.text}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                  <td data-label="RÉCOMPENSE">{def.rewardText}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </div>
   );
 }

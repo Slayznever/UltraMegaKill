@@ -1,0 +1,162 @@
+import {
+  ATTACK_TYPE_LABELS,
+  ROOM_BOSSES,
+  ROOM_BOSS_MECHANICS,
+  ROOM_BOSS_SOURCE,
+  ROOM_BOSS_STATS,
+  roomBossChapterName,
+  roomBossLevelCode,
+} from '../data/gameRoomBosses';
+import { audio } from '../lib/audio';
+
+/** Boss de salle (v1.26) : les quatre gardiens de salle, la herse, la mort et le musée. */
+export function GameRoomBosses() {
+  return (
+    <div className="grb" id="sim-boss-room" role="region" aria-labelledby="grb-title">
+      <div className="glv__head">
+        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
+        <h3 className="glv__title" id="grb-title">
+          {ROOM_BOSS_STATS.count} GARDIENS DE {ROOM_BOSS_STATS.hpRangeMin} À {ROOM_BOSS_STATS.hpRangeMax} PV.
+          <br />
+          <span className="is-blood">UNE HERSE, UNE RÉCOMPENSE.</span>
+        </h3>
+        <p className="glv__lead">
+          En plus du boss de fin de niveau, quatre niveaux — un par chapitre, du chapitre 4 au chapitre 7 — ferment une
+          salle intermédiaire avec une herse et font surgir un gardien court : LE BRISEUR en 4-05 (mêlée, {ROOM_BOSSES[0].hp} PV),
+          L’ŒIL DE SALLE en 5-09 (tir, {ROOM_BOSSES[1].hp} PV), LA FORGE en 6-07 (zone, {ROOM_BOSSES[2].hp} PV) et LE LIEN
+          en 7-06 (contrôle, {ROOM_BOSSES[3].hp} PV). Ils ne sont pas des espèces du bestiaire (les 28 espèces restent
+          seules dans <code>enemyRoster.ts</code>), mais ils comptent au musée et dans la page « boss par type d’attaque » :
+          {ROOM_BOSS_STATS.levelBosses} boss de niveau + {ROOM_BOSS_STATS.count} boss de salle = {ROOM_BOSS_STATS.totalBosses}{' '}
+          boss. Tout est lu dans <code>{ROOM_BOSS_SOURCE}</code>.
+        </p>
+      </div>
+
+      <dl className="gcu__stats grb__stats" aria-label="Les boss de salle en chiffres">
+        <div>
+          <dt>BOSS DE SALLE</dt>
+          <dd data-stat="room-bosses">{ROOM_BOSS_STATS.count}</dd>
+        </div>
+        <div>
+          <dt>PV RÉELS</dt>
+          <dd data-stat="room-hp">
+            {ROOM_BOSS_STATS.hpMin} → {ROOM_BOSS_STATS.hpMax}
+          </dd>
+        </div>
+        <div>
+          <dt>PLAGE ANNONCÉE</dt>
+          <dd data-stat="room-hp-range">
+            {ROOM_BOSS_STATS.hpRangeMin} à {ROOM_BOSS_STATS.hpRangeMax} PV
+          </dd>
+        </div>
+        <div>
+          <dt>CHAPITRES</dt>
+          <dd data-stat="room-chapters">{ROOM_BOSS_STATS.chapterCodes}</dd>
+        </div>
+        <div>
+          <dt>MUSÉE</dt>
+          <dd data-stat="room-museum">0/{ROOM_BOSS_STATS.museumTotal} → {ROOM_BOSS_STATS.museumTotal}/{ROOM_BOSS_STATS.museumTotal} VAINCUS</dd>
+        </div>
+        <div>
+          <dt>PAGE TYPES</dt>
+          <dd data-stat="room-type-total">{ROOM_BOSS_STATS.levelBosses} + {ROOM_BOSS_STATS.count} = {ROOM_BOSS_STATS.totalBosses} BOSS</dd>
+        </div>
+      </dl>
+
+      <div className="grb__grid" id="room-bosses-grid">
+        {ROOM_BOSSES.map((def, index) => {
+          const levelCode = roomBossLevelCode(def.level);
+          return (
+            <article
+              key={def.id}
+              className="grb-card gcu-panel"
+              id={`sim-room-boss-${def.id}`}
+              data-room-boss={def.id}
+              data-level={levelCode}
+              data-chapter={def.chapter + 1}
+              data-hp={def.hp}
+              data-attack-type={def.attackType}
+            >
+              <header className="grb-card__head">
+                <span className="grb-card__num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h4>{def.name}</h4>
+                  <p className="grb-card__sub">
+                    {def.subtitle} · chapitre {def.chapter + 1} {roomBossChapterName(def)} · niveau {levelCode}
+                  </p>
+                </div>
+                <span className="gro-card__badge">v1.26</span>
+              </header>
+              <dl className="gro-card__stats grb-card__stats">
+                <div>
+                  <dt>PV</dt>
+                  <dd>{def.hp}</dd>
+                </div>
+                <div>
+                  <dt>NIVEAU</dt>
+                  <dd>{levelCode}</dd>
+                </div>
+                <div>
+                  <dt>TYPE D’ATTAQUE</dt>
+                  <dd>{ATTACK_TYPE_LABELS[def.attackType]}</dd>
+                </div>
+                <div>
+                  <dt>CATÉGORIES</dt>
+                  <dd>{def.attackTypes.map((type) => ATTACK_TYPE_LABELS[type]).join(', ')}</dd>
+                </div>
+                <div>
+                  <dt>RÉCOMPENSE</dt>
+                  <dd>{def.rewardText}</dd>
+                </div>
+                <div>
+                  <dt>HERSE</dt>
+                  <dd>zDoor = −0,34 × longueur</dd>
+                </div>
+              </dl>
+              <p className="grb-card__summary">{def.attackSummary}</p>
+              <ul className="grb-card__attacks">
+                {def.attacks.map((attack) => (
+                  <li key={attack.name}>
+                    <b>
+                      {attack.name} — télégraphe {attack.windup} s, {attack.damage} dégâts
+                    </b>{' '}
+                    <span>{attack.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="grb-card__links">
+                <a href={`#sim-room-boss-${def.id}`} onClick={() => audio.click()}>
+                  FICHE BOSS DE SALLE
+                </a>{' '}
+                ·{' '}
+                <a href="#sim-boss-types" onClick={() => audio.click()}>
+                  PAGE BOSS PAR TYPE D’ATTAQUE
+                </a>
+              </p>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="grn-block" id="room-boss-herse">
+        <p className="kicker">LA MÉCANIQUE DE LA SALLE — HERSE, MORT, RÉCOMPENSE ET MUSÉE</p>
+        <h4 className="subhead">LA HERSE TOMBE, LE GARDIEN TOMBE, LA HERSE SE RELÈVE</h4>
+        <ol className="grb-mechanics">
+          {ROOM_BOSS_MECHANICS.map((row, index) => (
+            <li key={row.id} className="grb-mechanic" data-room-mechanic={row.id}>
+              <span className="grb-mechanic__n" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <p className="grb-mechanic__kicker">{row.kicker}</p>
+                <h5>{row.title}</h5>
+                <p>{row.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}

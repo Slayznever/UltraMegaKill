@@ -162,11 +162,12 @@ export const RENDER_PERF_V125 = {
 };
 /**
  * Lecture v1.26 : où partait le temps de trame et ce qui a été corrigé.
- * Chiffres relevés sur la même machine (Apple M4 Pro, ANGLE Metal, 1440×900) avec le lecteur
+ * Chiffres relevés dans le navigateur de test (Apple M4 Pro, ANGLE Metal, 1440×900) avec le lecteur
  * bf.profile(16, 6) (update + render, gl.finish, médiane et p95 sur 16 images après 6 de chauffe)
  * et les compteurs renderer.info (appels de dessin, triangles). « Avant » = build v1.25.0,
  * « après » = build v1.26.0. MOYEN non relevé : la recompilation des shaders à chaque
  * changement de qualité prenait plusieurs dizaines de secondes dans le navigateur cloud.
+ * Rendu logiciel dans le navigateur de test, pas une mesure sur un GPU réel.
  */
 export interface PerfV126Row {
   code: string;
@@ -183,14 +184,18 @@ export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,
   highBudgetMs: 13,
+  /** La qualité MOYEN n’a pas été relevée dans la campagne v1.26. */
+  mediumMeasured: false,
+  /** Pas une mesure sur un GPU réel : relevé de rendu logiciel dans le navigateur de test. */
+  gpuCaveat: 'RENDU LOGICIEL, PAS UN GPU RÉEL : ces temps viennent du navigateur de test, pas d’une mesure de carte graphique.',
   cause:
     'Avant la v1.26, le temps partait dans le nombre d’appels de dessin, pas dans les pixels : environ 25 µs par appel sur ce poste, et un CPU à 95 % pendant que le GPU attendait. En HAUT, 7-05 lançait 516 appels de dessin (dont 488 pour la scène) et 172 k triangles pour 13 à 16 ms de médiane, 4-03 537 appels pour 17,0 ms, 1-03 542 appels pour 12,6 ms (p95 17,1 ms). Trois causes : le décor statique de chaque salle était dessiné objet par objet (un appel par caisse, barre, tuyau, même matériau) ; chaque arme était un assemblage de 60 à 90 pièces séparées tenues à la main ; et chaque type d’ennemi gardait son lot instancié dessiné même sans une seule instance (28 types × corps + lueur + cadavres, environ 100 appels par niveau sans un ennemi à l’écran). S’y ajoutaient le dôme de ciel peint avant la scène (ordre de rendu −10) et, au chapitre 7, les halos et le décor de cuivre ajoutés par la v1.26.',
   fix:
     'Trois coupes, sans retirer un seul objet du décor : (1) fusion statique par matériau et par drapeau d’ombre (level.ts, mergeStaticGeometry) : tout le décor fixe d’une salle devient une poignée de gros maillons, les herses de salle et le décor animé restent séparés ; (2) armes compressées par matériau (engine/weaponModels.ts, compressWeaponParts) : chaque arme passe de plusieurs dizaines de pièces à quelques maillons, même transformation ; (3) lots d’ennemis masqués quand ils sont vides (enemies.ts, TypeVisuals.update : corps, lueur et cadavres ne sont visibles que si le type a des ennemis vivants ou des cadavres). Le dôme de ciel passe après la scène (ordre 10). Le nouveau décor du chapitre 7 (plaques de cuivre, chaînes, câbles, poussière) est fusionné ou suivi dans le décor lourd, masqué en BAS : il ajoute moins de 10 appels. Résultat en HAUT : 1-03 542 → 230 appels, 4-03 537 → 218, 6-06 677 → 305, 7-05 516 → 258, et 172 k → 68 k triangles sur 7-05 (les gros maillons ne sont plus coupés par le frustum objet par objet).',
   protocol:
-    'bf.profile(16, 6) dans le jeu servi localement (bundle v1.26.0), navigateur Chromium du cloud sur Apple M4 Pro, ANGLE Metal (GPU matériel), fenêtre 1440×900, boucle rAF coupée, pas fixe 1/60 s, temps autour de update + render avec gl.finish(), médiane et p95 sur 16 images mesurées après 6 images de chauffe, sans recharger le niveau. Appels et triangles lus sur renderer.info.render après la trame.',
+    'bf.profile(16, 6) dans le jeu servi localement (bundle v1.26.0), navigateur Chromium du cloud sur Apple M4 Pro, ANGLE Metal, fenêtre 1440×900, boucle rAF coupée, pas fixe 1/60 s, temps autour de update + render avec gl.finish(), médiane et p95 sur 16 images mesurées après 6 images de chauffe, sans recharger le niveau. Appels et triangles lus sur renderer.info.render après la trame. Rendu logiciel dans le navigateur de test, pas un GPU réel.',
   caveat:
-    'Médianes sous 13 ms en HAUT sur les quatre niveaux, mais le p95 ne passe sous 13 ms que sur 6-06 : 1-03, 4-03 et 7-05 gardent une à deux images lentes isolées (14,7 à 18,2 ms), dont le p95 de update monte à 8,7 ms sur 7-05 : ce sont des pics de la boucle de jeu (ramasse-miettes, allocations), pas des appels de dessin, et ils existaient déjà avant la v1.26. MOYEN n’a pas été relevé (voir plus haut). Même constat en BAS : médianes de 5,5 à 8,6 ms, avec une image isolée à 20 ms sur 4-03.',
+    'Médianes sous 13 ms en HAUT sur les quatre niveaux, mais le p95 ne passe sous 13 ms que sur 6-06 : 1-03, 4-03 et 7-05 gardent une à deux images lentes isolées (14,7 à 18,2 ms), dont le p95 de update monte à 8,7 ms sur 7-05 : ce sont des pics de la boucle de jeu (ramasse-miettes, allocations), pas des appels de dessin, et ils existaient déjà avant la v1.26. La qualité MOYEN n’a pas été relevée (voir plus haut). Même constat en BAS : médianes de 5,5 à 8,6 ms, avec une image isolée à 20 ms sur 4-03. La source ne donne pas de relevé « avant » en BAS : le tableau compare donc l’avant/après en HAUT et donne l’après en BAS. Tout cela reste du rendu logiciel, pas un GPU réel.',
   levels: [
     {
       code: '1-03',

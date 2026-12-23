@@ -284,21 +284,29 @@ export function GameRenderPanel() {
           <p>
             <b>PROTOCOLE :</b> {RENDER_PERF_V126.protocol}
           </p>
+          <p className="grn-alert" data-perf-v126-medium={RENDER_PERF_V126.mediumMeasured ? 'measured' : 'not-measured'} data-perf-v126-mode="logiciel">
+            <b>QUALITÉ MOYEN : NON RELEVÉE.</b> La campagne v1.26 n’a relevé que le HAUT et le BAS (la recompilation
+            des shaders à chaque changement de qualité prenait plusieurs dizaines de secondes dans le navigateur de
+            test). <b>RENDU LOGICIEL, PAS UN GPU RÉEL :</b> ces chiffres viennent du navigateur de test, pas d’une
+            mesure sur une carte graphique.
+          </p>
           {RENDER_PERF_V126.levels.length > 0 ? (
             <div className="gsn-table-wrap">
               <table className="gsn-table grn-table grn-perf-v126-table" id="render-perf-v126-table">
                 <caption>
-                  Temps de trame v1.26 en ms (médiane / p95) et appels de dessin, Apple M4 Pro, ANGLE Metal (GPU
-                  matériel), 1440×900
+                  Temps de trame v1.26 en ms (médiane / p95) et appels de dessin, navigateur de test, 1440×900 — rendu
+                  logiciel, pas un GPU réel. Avant = build v1.25.0, après = build v1.26.0 ; la source ne donne pas de
+                  relevé « avant » en BAS.
                 </caption>
                 <thead>
                   <tr>
                     <th scope="col">NIVEAU</th>
-                    <th scope="col">HAUT AVANT (v1.25)</th>
-                    <th scope="col">HAUT APRÈS (v1.26)</th>
-                    <th scope="col">HAUT APPELS / TRIANGLES</th>
-                    <th scope="col">BAS APRÈS (v1.26)</th>
-                    <th scope="col">BAS APPELS</th>
+                    <th scope="col">HAUT AVANT (v1.25) MÉD. / P95</th>
+                    <th scope="col">HAUT AVANT APPELS</th>
+                    <th scope="col">HAUT APRÈS (v1.26) MÉD. / P95</th>
+                    <th scope="col">HAUT APRÈS APPELS / TRIANGLES</th>
+                    <th scope="col">BAS APRÈS (v1.26) MÉD. / P95</th>
+                    <th scope="col">BAS APRÈS APPELS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -306,19 +314,22 @@ export function GameRenderPanel() {
                     <tr key={row.code} data-level={row.code}>
                       <th scope="row">{row.code}</th>
                       <td data-label="HAUT AVANT">
-                        {row.before.median === null ? '—' : `\u00a0${renderNumber(row.before.median)} ms`}
-                        {row.before.p95 !== null ? ` / ${renderNumber(row.before.p95)} ms` : ''}
+                        {(row.before.median === null ? '—' : `${renderNumber(row.before.median)} ms`) +
+                          (row.before.p95 !== null ? ` / ${renderNumber(row.before.p95)} ms` : ' / —')}
+                      </td>
+                      <td data-label="HAUT AVANT APPELS">
+                        {row.before.calls === null ? '—' : `${row.before.calls} appels`}
                       </td>
                       <td data-label="HAUT APRÈS">
                         {renderNumber(row.after.high.median)} ms / {renderNumber(row.after.high.p95)} ms
                       </td>
-                      <td data-label="APPELS">
+                      <td data-label="HAUT APRÈS APPELS">
                         {row.after.high.calls} appels · {Math.round(row.after.high.tris / 1000)} k triangles
                       </td>
                       <td data-label="BAS APRÈS">
                         {renderNumber(row.after.low.median)} ms / {renderNumber(row.after.low.p95)} ms
                       </td>
-                      <td data-label="APPELS BAS">{row.after.low.calls} appels</td>
+                      <td data-label="BAS APRÈS APPELS">{row.after.low.calls} appels</td>
                     </tr>
                   ))}
                 </tbody>
@@ -329,7 +340,7 @@ export function GameRenderPanel() {
             {RENDER_PERF_V126.note}
           </p>
           <p className="grn-note" data-perf-v126-caveat="true">
-            {RENDER_PERF_V126.caveat}
+            {RENDER_PERF_V126.caveat} {RENDER_PERF_V126.gpuCaveat}
           </p>
         </div>
       </div>

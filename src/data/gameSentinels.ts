@@ -1,7 +1,7 @@
 // SENTINELLES (mini-boss de salle, v1.22, v1.23 et v1.24) : chiffres lus dans
 // game-src/src/game/enemies/enemies.ts (CFG.sentinelle, aiSentinelle, aiSentinelleTireuse, aiSentinelleZone) et
 // game-src/src/game/game.ts (SENTINEL_LEVELS, onSentinelleKilled, carnet de chasse).
-// enemyRoster.ts le confirme : la SENTINELLE n'est pas une espèce du bestiaire (hors des 24).
+// enemyRoster.ts le confirme : la SENTINELLE n'est pas une espèce du bestiaire (hors des 28 en v1.26).
 
 export const SENTINEL_SOURCE = 'game-src/src/game/enemies/enemies.ts';
 
@@ -80,4 +80,4 @@ export const SENTINEL_VARIANTS: SentinelVariant[] = [
 ];
 
 export const SENTINEL_NOTE =
-  'Les sentinelles sont des mini-boss de salle des chapitres 3 à 7, et non des boss de fin de niveau. Elles ne remplacent pas le boss, ne bloquent pas le portail et ne comptent pas dans les 24 espèces du bestiaire ; elles comptent bien au carnet de chasse (objectif BRISE-SENTINELLE : en vaincre 6, compteur des sentinelles suivi par le jeu). À leur mort : 4 éclats de sanctuaire, une chance de crâne d’or (35 % si le niveau en cache un), sinon un soin de +40 PV, et les points d’une élite. Depuis la v1.24, il existe trois types : la brute de mêlée, la TIREUSE à distance et la ZONE, qui pose un champ de force temporaire sans jamais bloquer le portail. En coop, la récompense passe HORS CLASSEMENT (soin +40 PV, aucun éclat ni crâne), les trois types sont diffusés aux deux joueurs et leurs télégraphes au sol sont dessinés chez l’invité (ZONE comprise : cercle d’alerte puis anneaux des champs actifs).';
+  'Les sentinelles sont des mini-boss de salle des chapitres 3 à 7, et non des boss de fin de niveau. Elles ne remplacent pas le boss, ne bloquent pas le portail et ne comptent pas dans les 28 espèces du bestiaire (v1.26) ; elles comptent bien au carnet de chasse (objectif BRISE-SENTINELLE : en vaincre 6, compteur des sentinelles suivi par le jeu). À leur mort : 4 éclats de sanctuaire, une chance de crâne d’or (35 % si le niveau en cache un), sinon un soin de +40 PV, et les points d’une élite. Depuis la v1.24, il existe trois types : la brute de mêlée, la TIREUSE à distance et la ZONE, qui pose un champ de force temporaire sans jamais bloquer le portail. En coop, la récompense passe HORS CLASSEMENT (soin +40 PV, aucun éclat ni crâne), les trois types sont diffusés aux deux joueurs et leurs télégraphes au sol sont dessinés chez l’invité (ZONE comprise : cercle d’alerte puis anneaux des champs actifs).';

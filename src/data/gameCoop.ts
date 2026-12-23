@@ -1,4 +1,4 @@
-// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23 / v1.24 / v1.25, vérifiées dans le module de jeu :
+// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23 / v1.24 / v1.25 / v1.26, vérifiées dans le module de jeu :
 // game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
 // net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
 // Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
@@ -164,8 +164,12 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
 ];
 
-/** Limites connues de la COOP v1.25, mesurées dans game.ts et enemies.ts. */
+/** Limites connues de la COOP v1.26, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
+  {
+    title: 'SESSION v1.26 — BOSS DE SALLE ET NOUVELLES ESPÈCES : VÉRIFIÉS EN SIMULATION DANS LA PAGE (ÉTAT DE SALLE, HERSE, CRÉATION DU BOSS CHEZ L’INVITÉ)',
+    text: 'Ce qui a vraiment été vérifié pour la v1.26 : en simulation dans la page, pas dans une vraie session WebRTC à deux machines. L’état de salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState (la herse se ferme et s’ouvre chez lui comme chez l’hôte) ; le boss de salle (type « salle ») est créé chez l’invité avec sa variante, son nom et ses PV, et ses attaques télégraphiées sont diffusées ; les quatre nouvelles espèces (HARPON, PENDU, RICOCHEUR, PAVIOS) sont diffusées par l’hôte comme les autres ennemis. Il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
+  },
   {
     title: 'SESSION v1.25 — DEUX ONGLETS, HÔTE EN 7-01, INVITÉ AVEC LE LANCE-CUIVRE, SESSION « LOST » APRÈS LES PAUSES DU SCRIPT',
     text: 'Ce qui a vraiment tourné pour la v1.25 : une session à deux onglets dans le même navigateur, avec le transport local de test (pas une liaison WebRTC entre deux machines). L’hôte a lancé le niveau 7-01 LE SEUIL DE CUIVRE, l’invité est entré avec la sixième arme, le LANCE-CUIVRE (touche 6, trois modes FER CHAUD, COULÉE, MARÉE DE FONTE), et la session est tombée en « lost » (PARTENAIRE DÉCONNECTÉ) après les pauses du script de test. C’est un test de transport local ; le vrai pair-à-pair WebRTC entre deux machines n’a toujours pas été fait.',
@@ -188,16 +192,16 @@ export const COOP_LIMITS: { title: string; text: string }[] = [
   },
   {
     title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — TOUJOURS PAS FAIT',
-    text: 'Les sessions à deux des v1.23, v1.24 et v1.25 — y compris le test coop campagne du chapitre 7 sur 7-05 et la session v1.25 à deux onglets (hôte en 7-01, invité avec le LANCE-CUIVRE, session tombée en lost après les pauses du script) — ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
+    text: 'Les sessions à deux des v1.23, v1.24 et v1.25 — y compris le test coop campagne du chapitre 7 sur 7-05 et la session v1.25 à deux onglets (hôte en 7-01, invité avec le LANCE-CUIVRE, session tombée en lost après les pauses du script) — ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Pour la v1.26, les boss de salle et les quatre nouvelles espèces ont seulement été vérifiés en simulation dans la page (état de salle, herse, création du boss chez l’invité) : aucune vraie session WebRTC entre deux machines n’a été faite. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
   },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
-  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON) et l’espèce v1.24 (FONDEUR) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute, TIREUSE et ZONE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (masqués en QUALITÉ BAS).' },
-  { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris).' },
+  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON), l’espèce v1.24 (FONDEUR) et les quatre espèces v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute, TIREUSE et ZONE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (masqués en QUALITÉ BAS).' },
+  { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris). Depuis la v1.26, le boss de salle (type « salle ») est créé chez l’invité avec sa variante (briseur, oeil, forge, lien), son nom et ses PV.' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris).' },
-  { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },
+  { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie, et depuis la v1.26 état de salle du boss de salle (roomDoorClosed : la herse se ferme et s’ouvre chez l’invité) ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },
   { what: 'JOUEURS (PV)', detail: 'PV de l’hôte et de l’invité, état AU SOL, réanimation, événements de fin de manche (niveau terminé, échec avec vague / palier / score, relance).' },
 ];
 
