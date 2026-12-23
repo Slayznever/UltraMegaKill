@@ -8852,6 +8852,7 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
 
 /* v1.26 — les tableaux à texte long (boss de salle, temps de trame v1.26) gardent une largeur
    lisible : le conteneur .gsn-table-wrap défile horizontalement au lieu d'écraser les colonnes. */
+.gsn-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .grn-room-table { min-width: 940px; }
 .grn-perf-v126-table { min-width: 760px; }
 @media (max-width: 640px) {
