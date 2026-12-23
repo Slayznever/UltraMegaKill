@@ -54,6 +54,9 @@ export interface HudWeaponInfo {
   cooldown: number;
   rail: number;
   ammo: number;
+  /** Nombre de munitions entières (LANCE-CUIVRE : fers restants) et nombre de points à afficher. */
+  ammoCount?: number;
+  ammoDots?: number;
   desc: string;
 }
 
@@ -338,11 +341,12 @@ export class Hud {
           <span data-wheel-item="2">3 · NAILGUN</span>
           <span data-wheel-item="3">4 · RAILCANNON</span>
           <span data-wheel-item="4">5 · ROCKET</span>
+          <span data-wheel-item="6">6 · LANCE-CUIVRE</span>
           <span data-wheel-item="5">0 · ARC</span>
-          <span data-wheel-item="6">6 · BRAS — POING</span>
+          <span data-wheel-item="7">B · BRAS — POING</span>
         </div>
         <div class="wheel-current" data-wheel-current></div>
-        <div class="wheel-hint">MOLETTE : CHANGER D’ARME · RAPPUIE SUR 1-5 / 0 / 6 : MODE SUIVANT · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
+        <div class="wheel-hint">MOLETTE : CHANGER D’ARME · RAPPUIE SUR 1-5 / 6 / 0 / B : MODE SUIVANT · 7-9 BRAS DIRECT · X BRAS SUIVANT</div>
       </div>
       <div class="hud-dialog" data-dialog></div>
       <div class="hud-species" data-species>
@@ -465,13 +469,14 @@ export class Hud {
       [keyLabel(b.slam, layout), 'SLAM'],
       [keyLabel(b.arm, layout), 'POING / PARRY'],
       [keyLabel(b.whiplash, layout), 'WHIPLASH'],
-      ['6', 'BRAS / POING'],
+      ['B', 'BRAS / POING'],
       ['7-9', 'BRAS DIRECT'],
       ['X', 'BRAS SUIVANT'],
       ['1-5', 'ARMES'],
+      ['6', 'LANCE-CUIVRE'],
       ['0', 'ARC — CANON À ÉCLAIRS'],
       ['MOLETTE', 'CHANGER D’ARME'],
-      ['1-5 / 0 / 6 ×2', 'MODE SUIVANT'],
+      ['1-5 / 6 / 0 / B ×2', 'MODE SUIVANT'],
       [keyLabel(b.variant, layout), 'MODE SUIVANT'],
       [keyLabel(b.wheel, layout) + ' MAINT.', 'ROUE'],
       ['CLIC D.', 'ALT'],
@@ -749,7 +754,7 @@ export class Hud {
             .join('')}
         </div>
         <p class="menu-note">SOURIS = viser · CLIC GAUCHE = tir / coup de poing · CLIC DROIT = tir alternatif · MOLETTE = changer d’arme.<br>
-        Rappuie sur 1-5, 0 (ARC) ou 6 (bras) = mode suivant de l’arme tenue · R = mode suivant · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
+        Rappuie sur 1-5, 6 (LANCE-CUIVRE), 0 (ARC) ou B (bras) = mode suivant de l’arme tenue · R = mode suivant · 7-9 = bras direct · X = bras suivant · F = frapper ou parry · E = whiplash.<br>
         Le ground slam est aussi disponible avec CTRL en l’air. Espace : saut puis double saut. Échap : pause · H : masquer ou afficher le fantôme du mode MIROIR.</p>
       `;
     } else {
@@ -1189,8 +1194,9 @@ export class Hud {
     }
     this.armEl.classList.toggle('active', state.weapon.familyName === 'BRAS');
     const ammoRatio = state.weapon.familyName === 'RAILCANNON' ? state.weapon.rail : state.weapon.ammo;
-    const dots = state.weapon.familyName === 'RAILCANNON' || state.weapon.familyName === 'BRAS' ? 1 : 5;
-    const fullDots = Math.ceil(ammoRatio * dots);
+    const dots = state.weapon.ammoDots ?? (state.weapon.familyName === 'RAILCANNON' || state.weapon.familyName === 'BRAS' ? 1 : 5);
+    const fullDots =
+      state.weapon.ammoCount !== undefined ? Math.max(0, Math.min(dots, state.weapon.ammoCount)) : Math.ceil(ammoRatio * dots);
     let ammoHtml = '';
     for (let i = 0; i < dots; i++) ammoHtml += `<span class="ammo-dot ${i < fullDots ? 'full' : ''}"></span>`;
     if (this.ammoEl.innerHTML !== ammoHtml) this.ammoEl.innerHTML = ammoHtml;

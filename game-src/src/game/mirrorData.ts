@@ -168,7 +168,7 @@ export const MIRROR_RIVAL_COLORS = {
 
 export type MirrorGhostPalette = typeof MIRROR_GHOST_COLORS | typeof MIRROR_RIVAL_COLORS;
 
-/** Couleurs de l'arme tenue par le fantôme, par famille (0..5) ; l'indice 6 = bras. */
+/** Couleurs de l'arme tenue par le fantôme, par famille (0..6) ; l'indice 7 = bras. */
 export const MIRROR_FAMILY_COLORS: string[] = [
   '#ff6a5a',
   '#ffb050',
@@ -176,6 +176,7 @@ export const MIRROR_FAMILY_COLORS: string[] = [
   '#7ad8ff',
   '#ff8a3a',
   '#b08cff',
+  '#e0904a',
   '#ffc8b0',
 ];
 

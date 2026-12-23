@@ -1,14 +1,48 @@
-// Catalogue de l'arsenal : 6 familles d'armes (dont l'ARC, touche 0), 3 bras,
-// constantes et valeurs de référence affichées par le guide.
+// Catalogue de l'arsenal : 7 familles d'armes à feu (dont l'ARC, touche 0, et le
+// LANCE-CUIVRE, touche 6), 3 bras (touche B), constantes et valeurs de référence
+// affichées par le guide.
 // Module pur : aucun import de three ni du moteur, importable tel quel par le site.
 
 export const RAIL_CHARGE_TIME = 16;
-/** 6e famille d'armes : canon à arcs (touche 0, molette). */
+/** Canon à arcs (touche 0, molette). */
 export const ARC_FAMILY = 5;
-/** Famille des bras (touche 6, 7-9, X). */
-export const ARM_FAMILY = 6;
+/** Lance-cuivre du chapitre 7 (touche 6, molette) : 6e arme à feu, 7e famille. */
+export const COPPER_FAMILY = 6;
+/** Famille des bras (touche B, 7-9, X). */
+export const ARM_FAMILY = 7;
 export const PUNCH_TIME = 0.34;
-export const WEAPON_FAMILY_COUNT = 7;
+export const WEAPON_FAMILY_COUNT = 8;
+
+// ------------------------------------------------------------ LANCE-CUIVRE
+/** Munitions du lance-cuivre : réserve de fers, rechargée automatiquement. */
+export const COPPER_AMMO_MAX = 6;
+/** Délai entre deux fers rechargés. */
+export const COPPER_RELOAD_TIME = 1.1;
+/** FER CHAUD : cadence et dégâts du tir simple. */
+export const COPPER_FER_COOLDOWN = 0.3;
+export const COPPER_FER_DAMAGE = 7;
+export const COPPER_FER_RANGE = 60;
+/** FER CHAUD (alt) : double fer en éventail. */
+export const COPPER_DOUBLE_COOLDOWN = 0.55;
+export const COPPER_DOUBLE_DAMAGE = 5;
+/** COULÉE : durée de charge pleine, dégâts par cible, cibles percées, portée, coût. */
+export const COPPER_CHARGE_TIME = 0.85;
+export const COPPER_COULEE_DAMAGE = 16;
+export const COPPER_COULEE_PIERCE = 5;
+export const COPPER_COULEE_RANGE = 80;
+export const COPPER_COULEE_COOLDOWN = 0.6;
+export const COPPER_COULEE_COST = 2;
+/** COULÉE (alt) : fer froid rapide. */
+export const COPPER_FROID_COOLDOWN = 0.4;
+export const COPPER_FROID_DAMAGE = 4;
+/** MARÉE DE FONTE : glob en cloche, explosion d'impact et flaque de cuivre fondu. */
+export const COPPER_MAREE_COOLDOWN = 0.9;
+export const COPPER_MAREE_SPEED = 24;
+export const COPPER_MAREE_BURST_DAMAGE = 11;
+export const COPPER_MAREE_BURST_RADIUS = 3.2;
+export const COPPER_MAREE_ZONE_RADIUS = 3.4;
+export const COPPER_MAREE_ZONE_TIME = 4.2;
+export const COPPER_MAREE_ZONE_DPS = 4.2;
 
 export interface WeaponFamily {
   id: string;
@@ -19,27 +53,30 @@ export interface WeaponFamily {
   code: string;
 }
 
-/** Familles dans l'ordre des touches : 1-5, puis 0 (ARC) et 6 (bras). */
+/** Familles dans l'ordre des touches : 1-5, puis 6 (LANCE-CUIVRE), 0 (ARC) et B (bras). */
 export const FAMILIES: WeaponFamily[] = [
   { id: 'revolver', index: 0, name: 'REVOLVER', key: '1', code: 'Digit1' },
   { id: 'shotgun', index: 1, name: 'SHOTGUN', key: '2', code: 'Digit2' },
   { id: 'nailgun', index: 2, name: 'NAILGUN', key: '3', code: 'Digit3' },
   { id: 'railcannon', index: 3, name: 'RAILCANNON', key: '4', code: 'Digit4' },
   { id: 'rocket', index: 4, name: 'ROCKET LAUNCHER', key: '5', code: 'Digit5' },
+  { id: 'copper', index: COPPER_FAMILY, name: 'LANCE-CUIVRE', key: '6', code: 'Digit6' },
   { id: 'arc', index: ARC_FAMILY, name: 'ARC', key: '0', code: 'Digit0' },
-  { id: 'arms', index: ARM_FAMILY, name: 'BRAS', key: '6', code: 'Digit6' },
+  { id: 'arms', index: ARM_FAMILY, name: 'BRAS', key: 'B', code: 'KeyB' },
 ];
 
-export const FAMILY_NAMES: string[] = FAMILIES.map((family) => family.name);
+/** Noms des familles rangés par indice de famille (0..6 armes à feu, 7 bras). */
+export const FAMILY_NAMES: string[] = [...FAMILIES].sort((a, b) => a.index - b.index).map((family) => family.name);
 
 /** Touches de choix direct des bras (7, 8, 9) et de défilement (X). */
 export const ARM_DIRECT_CODES = ['Digit7', 'Digit8', 'Digit9'] as const;
 export const ARM_NEXT_CODE = 'KeyX';
 
-/** Familles d'armes à feu (hors bras), dans l'ordre des touches 1-5 et 0 : sert au tirage au sort de « arme imposée ». */
-export const WEAPON_FAMILY_NAMES: readonly string[] = FAMILIES.filter(
-  (family) => family.index !== ARM_FAMILY,
-).map((family) => family.name);
+/** Familles d'armes à feu (hors bras), rangées par indice 0..6 : sert au tirage au sort de « arme imposée ». */
+export const WEAPON_FAMILY_NAMES: readonly string[] = [...FAMILIES]
+  .filter((family) => family.index !== ARM_FAMILY)
+  .sort((a, b) => a.index - b.index)
+  .map((family) => family.name);
 
 /** Nom lisible d'une famille d'arme (0..5), ou « ARME » si l'indice est hors liste. */
 export function weaponFamilyName(family: number): string {
@@ -72,6 +109,11 @@ export interface WeaponActionTarget {
   arcNova(): void;
   arcBolt(): void;
   arcStorm(): void;
+  copperSlug(): void;
+  copperDouble(): void;
+  copperCouleeCharge(): void;
+  copperFroid(): void;
+  copperLob(): void;
 }
 
 export type WeaponFireFn = (w: WeaponActionTarget) => void;
@@ -443,5 +485,67 @@ export const WEAPONS: WeaponDef[] = [
     alt: (w) => w.arcStorm(),
     primary: ['Éclair 13 dégâts · 44 m', '1 saut (10 m) · ×0,6 par saut'],
     altFacts: ['Éclair 9 dégâts · 40 m', '6 sauts (12 m) · ×0,8 par saut'],
+  },
+  // ----------------------------------------------------------- LANCE-CUIVRE
+  {
+    family: COPPER_FAMILY,
+    familyName: 'LANCE-CUIVRE',
+    slug: 'fer-chaud',
+    name: 'FER CHAUD',
+    color: 0xe0904a,
+    cooldown: COPPER_FER_COOLDOWN,
+    altCooldown: COPPER_DOUBLE_COOLDOWN,
+    desc: 'TIR SIMPLE : UN FER DE CUIVRE CHAUFFÉ, SEC ET PRÉCIS. ALT : DOUBLE FER EN ÉVENTAIL.',
+    fire: (w) => w.copperSlug(),
+    alt: (w) => w.copperDouble(),
+    primary: [
+      `Fer ${COPPER_FER_DAMAGE} dégâts · portée ${COPPER_FER_RANGE} m · cadence ${COPPER_FER_COOLDOWN} s`,
+      `Réserve : ${COPPER_AMMO_MAX} fers · +1 toutes les ${COPPER_RELOAD_TIME} s`,
+      'Recul sec : poussée −1,1 m/s, canon qui relève',
+    ],
+    altFacts: [
+      `Double fer ${COPPER_DOUBLE_DAMAGE} + ${COPPER_DOUBLE_DAMAGE} dégâts en éventail · consomme 2 fers`,
+      `Recharge ${COPPER_DOUBLE_COOLDOWN} s`,
+    ],
+  },
+  {
+    family: COPPER_FAMILY,
+    familyName: 'LANCE-CUIVRE',
+    slug: 'coulee',
+    name: 'COULÉE',
+    color: 0xffb050,
+    cooldown: COPPER_COULEE_COOLDOWN,
+    altCooldown: COPPER_FROID_COOLDOWN,
+    desc: 'MAINTIENS LE CLIC : LE CANON CHAUFFE. RELÂCHE : UN FER SURCHAUFFÉ QUI PERCE. ALT : FER FROID RAPIDE.',
+    fire: (w) => w.copperCouleeCharge(),
+    alt: (w) => w.copperFroid(),
+    primary: [
+      `Charge ${COPPER_CHARGE_TIME} s · pleine charge : ${COPPER_COULEE_DAMAGE} dégâts par cible`,
+      `Perce jusqu’à ${COPPER_COULEE_PIERCE} ennemis · portée ${COPPER_COULEE_RANGE} m`,
+      `Consomme ${COPPER_COULEE_COST} fers · relâché tôt : dégâts au prorata (minimum 30 %)`,
+      'Recul violent : poussée −4,2 m/s, secousse 0,55',
+    ],
+    altFacts: [
+      `Fer froid ${COPPER_FROID_DAMAGE} dégâts · portée ${COPPER_FER_RANGE} m · consomme 1 fer`,
+      `Recharge ${COPPER_FROID_COOLDOWN} s`,
+    ],
+  },
+  {
+    family: COPPER_FAMILY,
+    familyName: 'LANCE-CUIVRE',
+    slug: 'maree',
+    name: 'MARÉE DE FONTE',
+    color: 0xff7a3a,
+    cooldown: COPPER_MAREE_COOLDOWN,
+    altCooldown: 0.4,
+    desc: 'MODE ZONE : UN GLOB DE CUIVRE FONDU PART EN CLOCHE, ÉCLATE ET LAISSE UNE FLAQUE QUI BRÛLE.',
+    fire: (w) => w.copperLob(),
+    alt: () => undefined,
+    primary: [
+      `Glob : explosion ${COPPER_MAREE_BURST_DAMAGE} dégâts · rayon ${COPPER_MAREE_BURST_RADIUS} m · vitesse ${COPPER_MAREE_SPEED} m/s`,
+      `Flaque de cuivre fondu : rayon ${COPPER_MAREE_ZONE_RADIUS} m · ${COPPER_MAREE_ZONE_TIME} s · ${COPPER_MAREE_ZONE_DPS} dégâts/s`,
+      'Consomme 1 fer · recul mou, sans poussée',
+    ],
+    altFacts: [],
   },
 ];

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEve
 import { CHAPTERS } from '../../game-src/src/game/levels';
 import { fmtTime } from '../../game-src/src/game/engine/mathx';
 import { gameBossDetails, gameBossChapters, gameBossStats, type GameBossDetail } from '../data/gameBosses';
+import { BOSS_ATTACK_TYPE_GROUPS } from '../data/gameBossArchetypes';
+import type { AttackType } from '../../game-src/src/game/bossData';
 import { gameLevels, gameLevelStats } from '../data/gameLevels';
 import { audio } from '../lib/audio';
 import { fr } from '../lib/format';
@@ -17,6 +19,8 @@ export function GameLevelsTable() {
   const [openBoss, setOpenBoss] = useState<string | null>(null);
   const [bossListOpen, setBossListOpen] = useState(false);
   const [bossChapter, setBossChapter] = useState<ChapterFilter>('all');
+  /** Filtre par type d'attaque réel (attackType de bossData.ts, v1.25). */
+  const [bossType, setBossType] = useState<'all' | AttackType>('all');
   const fichesRef = useRef<HTMLDetailsElement | null>(null);
 
   const rows = useMemo(
@@ -26,15 +30,23 @@ export function GameLevelsTable() {
   const shownSkulls = rows.filter((row) => row.secret.has).length;
   const chapterLabel = chapter === 'all' ? null : CHAPTERS.find((item) => item.id === chapter)?.name;
   const shownBosses = useMemo(
-    () => gameBossDetails.filter((boss) => bossChapter === 'all' || boss.chapterId === bossChapter),
-    [bossChapter],
+    () =>
+      gameBossDetails.filter(
+        (boss) =>
+          (bossChapter === 'all' || boss.chapterId === bossChapter) &&
+          (bossType === 'all' || boss.attackType === bossType),
+      ),
+    [bossChapter, bossType],
   );
   const bossChapterLabel = bossChapter === 'all' ? null : gameBossChapters.find((item) => item.id === bossChapter)?.name;
+  const bossTypeLabel =
+    bossType === 'all' ? null : BOSS_ATTACK_TYPE_GROUPS.find((group) => group.type === bossType)?.label.toUpperCase() ?? null;
 
   const openSheet = (slug: string, scroll = true): void => {
     setOpenBoss(slug);
     setBossListOpen(true);
     setBossChapter('all');
+    setBossType('all');
     if (fichesRef.current) fichesRef.current.open = true;
     if (!scroll) return;
     window.setTimeout(() => {
@@ -83,8 +95,9 @@ export function GameLevelsTable() {
           est construite depuis <code>game-src/src/game/levels.ts</code> (chapitres et noms),{' '}
           <code>bossRoster.ts</code> (identité des {gameLevelStats.bosses} boss), <code>challenges.ts</code> (
           <code>trialTargetTime</code>) et <code>levelHasSecret</code> / <code>secretVariantFor</code> pour
-          les secrets, <code>bossData.ts</code> pour les fiches détaillées des {gameLevelStats.bosses} boss (PV, attaques, phase 2).
-          Filtre par chapitre et ouvre la fiche détaillée d’un boss.
+          les secrets, <code>bossData.ts</code> pour les fiches détaillées des {gameLevelStats.bosses} boss (PV, type
+          d’attaque réel, attaques, phase 2). Filtre par chapitre et par type d’attaque, et ouvre la fiche détaillée
+          d’un boss.
         </p>
       </div>
 
@@ -238,9 +251,40 @@ export function GameLevelsTable() {
               </button>
             ))}
           </div>
+          <div className="filters filters--small" role="group" aria-label="Filtrer les fiches de boss par type d’attaque">
+            <button
+              type="button"
+              data-boss-type="all"
+              aria-pressed={bossType === 'all'}
+              className={bossType === 'all' ? 'is-active' : ''}
+              onClick={() => {
+                setBossType('all');
+                audio.click();
+              }}
+            >
+              TOUS TYPES <span>{gameBossStats.total}</span>
+            </button>
+            {BOSS_ATTACK_TYPE_GROUPS.map((group) => (
+              <button
+                key={group.type}
+                type="button"
+                data-boss-type={group.type}
+                aria-pressed={bossType === group.type}
+                className={bossType === group.type ? 'is-active' : ''}
+                title={group.hint}
+                onClick={() => {
+                  setBossType(group.type);
+                  audio.click();
+                }}
+              >
+                {group.label.toUpperCase()} <span>{group.count}</span>
+              </button>
+            ))}
+          </div>
           <p className="result-count" id="glv-boss-count" aria-live="polite">
             {shownBosses.length} BOSS AFFICHÉ{shownBosses.length > 1 ? 'S' : ''} ·{' '}
-            {bossChapterLabel ?? 'TOUS CHAPITRES'} · {gameBossStats.withPhase2} PHASE 2
+            {bossChapterLabel ?? 'TOUS CHAPITRES'} · {bossTypeLabel ? `${bossTypeLabel} · ` : ''}
+            {gameBossStats.withPhase2} PHASE 2
           </p>
         </div>
         <div className="glv-boss-grid">
@@ -272,7 +316,10 @@ export function GameLevelsTable() {
                 <summary>
                   <b>{boss.name}</b>
                   <small>
-                    {boss.levelCode} · {boss.hp} PV
+                    {boss.levelCode} · {boss.hp} PV ·{' '}
+                    <span className="glv-boss-type" data-attack-type={boss.attackType}>
+                      {boss.attackTypeLabel.toUpperCase()}
+                    </span>
                   </small>
                 </summary>
                 <div className="glv-boss-sheet__body">
@@ -301,7 +348,17 @@ export function GameLevelsTable() {
                         {boss.levelCode} — {boss.levelName} <small>{boss.levelSubtitle}</small>
                       </dd>
                     </div>
+                    <div>
+                      <dt>TYPE D’ATTAQUE</dt>
+                      <dd data-attack-type={boss.attackType}>
+                        <b className="glv-boss-type">{boss.attackTypeLabel.toUpperCase()}</b>{' '}
+                        <small>catégories réelles : {boss.attackTypeLabels.join(' · ')}</small>
+                      </dd>
+                    </div>
                   </dl>
+                  <p className="glv-boss-sheet__sub" data-attack-summary>
+                    {boss.attackSummary}
+                  </p>
 
                   <div
                     className="glv-boss-detail__phase glv-boss-detail__pattern"

@@ -44,13 +44,19 @@ export const familyNotes: Record<string, GameFamilyNote> = {
     tagline: "Le lance-roquettes gère les groupes, propulse V1 et laisse des zones dangereuses derrière lui.",
     search: 'rocket launcher',
   },
+  copper: {
+    keys: 'TOUCHE 6 · RAPPUYER OU R : MODE SUIVANT',
+    tagline:
+      "Le LANCE-CUIVRE est l’arme de cuivre du chapitre 7 : trois modes pour trois gestes — un fer sec, une coulée qui perce, une marée qui brûle le sol. Débloqué dans la salle cachée du 7-01, il reste verrouillé en campagne tant que tu ne l’as pas ramassé ; en Arène, Survie, FAILLE, Boss Rush, défi du jour et coop, il est offert d’office.",
+    search: 'lance-cuivre',
+  },
   arc: {
     keys: 'TOUCHE 0 · RAPPUYER OU R : MODE SUIVANT',
     tagline: "L’ARC envoie la foudre sans munitions : courte portée en chaîne avec TESLA, longue portée avec ORAGE.",
     search: 'arc tesla orage',
   },
   arms: {
-    keys: 'TOUCHE 6 · 7 FEEDBACKER · 8 KNUCKLEBLASTER · 9 WHIPLASH · X : BRAS SUIVANT',
+    keys: 'TOUCHE B · 7 FEEDBACKER · 8 KNUCKLEBLASTER · 9 WHIPLASH · X : BRAS SUIVANT',
     tagline: "Trois bras : un pour survivre, un pour frapper fort, un pour se déplacer.",
     search: 'bras',
   },
@@ -142,6 +148,19 @@ export const modeNotes: Record<string, GameModeNote> = {
   'arc-orage': {
     role: "La foudre longue portée, et un orage ramifié pour les groupes.",
     how: "Abats les cibles isolées avec l’éclair principal, puis tire l’alternatif au centre d’un groupe pour un orage qui saute de cible en cible.",
+  },
+  // ----------------------------------------------------------- LANCE-CUIVRE
+  'copper-fer-chaud': {
+    role: "Le tir simple du LANCE-CUIVRE : un fer de cuivre chauffé, sec et précis, qui pousse au recul.",
+    how: "Clic gauche pour un fer, ou alt pour un DOUBLE FER en éventail sur un groupe proche. C’est le mode à économiser : la réserve de six fers remonte d’un fer toutes les 1,1 s, même arme rangée.",
+  },
+  'copper-coulee': {
+    role: "Le tir chargé qui perce : un fer surchauffé qui traverse jusqu’à cinq ennemis alignés, avec un recul violent.",
+    how: "Maintiens le clic gauche pour chauffer le canon (charge pleine en 0,85 s), puis relâche pour la coulée : elle perce la file et pousse V1 vers l’arrière. Relâchée trop tôt, elle frappe moins fort ; le FER FROID alternatif dépanne sans charger.",
+  },
+  'copper-maree': {
+    role: "Le mode de zone : un glob de cuivre fondu qui éclate à l’impact et laisse une flaque brûlante au sol.",
+    how: "Tire en cloche sur un groupe ou une porte d’apparition : l’explosion touche large, puis la flaque de cuivre fondu continue de blesser plusieurs secondes. Elle ne touche que les ennemis.",
   },
   // ----------------------------------------------------------------- BRAS
   'arms-feedbacker': {

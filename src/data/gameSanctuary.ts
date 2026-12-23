@@ -1,5 +1,6 @@
-// Données du SANCTUAIRE lues dans game-src/src/game/sanctuary.ts : les 10 améliorations,
-// leurs coûts et effets, le barème d'éclats et des exemples calculés par les fonctions du jeu.
+// Données du SANCTUAIRE lues dans game-src/src/game/sanctuary.ts : les 11 améliorations
+// (dont LANCE-CUIVRE — DÉGÂTS depuis la v1.25), leurs coûts et effets, le barème d'éclats
+// et des exemples calculés par les fonctions du jeu.
 
 import {
   SHARD_MODE_BASE,

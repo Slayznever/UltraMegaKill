@@ -27,6 +27,29 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
 /** Newest wave first. Every subject must exist in git log. */
 const WAVES = [
   {
+    tag: 'VAGUE 35',
+    title: 'Guide : LANCE-CUIVRE (touche 6, trois modes, salle cachée du 7-01), BRAS sur B, type d’attaque réel des 70 boss et filtre, correctif de la qualité BAS, journal v1.25',
+    summary:
+      "Le guide suit la v1.25.0. ARSENAL : une nouvelle famille, le LANCE-CUIVRE (touche 6, septième famille d’armes à feu, famille 6 de catalog.ts), avec ses trois modes lus dans le catalogue — FER CHAUD (7 dégâts, tête ×2, 60 m, cadence 0,30 s, recul sec ; alternatif DOUBLE FER 5 + 5 dégâts, 2 fers), COULÉE (clic maintenu 0,85 s, relâchement : rayon qui perce jusqu’à 5 ennemis à 16 dégâts par cible, 80 m, recul violent, 2 fers ; alternatif FER FROID 4 dégâts) et MARÉE DE FONTE (glob en cloche, explosion 11 dégâts sur 3,2 m, flaque de cuivre fondu 3,4 m pendant 4,2 s à 4,2 dégâts/s) —, sa réserve de 6 fers rechargée d’un fer toutes les 1,1 s, le déblocage dans la salle cachée du 7-01 (porte basse de 1,8 m dans le mur du fond du sas, socle à x+5,2 / z 20,5, ramassage à moins de 1,9 m, sauvegarde bloodisfuel.copper.v1, verrouillé en campagne avant le ramassage, offert d’office en Arène, Survie, FAILLE, Boss Rush, défi du jour, entraînement et coop) et le changement de touche : 6 = LANCE-CUIVRE, B = BRAS (7/8/9 bras direct, X bras suivant, F frapper). Toutes les commandes, la roue des armes, les mutateurs (arme imposée sur 7 familles), le sanctuaire (11 améliorations avec LANCE-CUIVRE — DÉGÂTS), le miroir (8 couleurs, 6 = LANCE-CUIVRE, 7 = bras) et le panneau chapitre 7 sont à jour. BOSS : bossData.ts porte désormais le type d’attaque réel de chaque boss (attackType, attackTypes, attackSummary, bossAttackOdds, bossAttackTypeCounts) ; la section 02 trie et filtre les 70 boss sur ce type — tir 38, mêlée 10, zone 2 (les deux inquisiteurs), invocation 3 (les invocateurs du chapitre 7), mixte 17, contrôle 0 en type résumé (téléportation exécutée par les 70) —, affiche le type sur chaque fiche et le résumé d’attaque, et garde les 15 archétypes en lecture complémentaire ; le musée du jeu affiche le même libellé sous le nom de chaque boss rencontré. RENDU : le correctif v1.25 du coût fixe qui rendait la qualité BAS plus lourde que HAUT est expliqué (plafond de lampes et de halos pour toutes les qualités : 3 / 3 / 2 lampes et 18 / 12 / 8 halos en HAUT / MOYEN / BAS, contre toutes les lampes du niveau et 24 halos en MOYEN / BAS avant) avec le tableau de mesures v1.25 (1-03, 4-03, 6-06, 7-05 en HAUT, MOYEN et BAS, médiane et p95, rendu logiciel headless 1440×900, pas un GPU réel). Le journal régénéré ajoute la vague 35 et l’entrée JEU V1.25.",
+    subjects: [
+      'Complete the v1.25 copper launcher wave',
+      'Publish the v1.25 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.25 sync workflow',
+    ],
+    patterns: [/wave 35/i, /v1\.25.*guide/i],
+  },
+  {
+    tag: 'JEU V1.25',
+    title: 'LANCE-CUIVRE (6e arme à feu, touche 6, trois modes) et salle cachée du 7-01, BRAS sur B, type d’attaque réel des 70 boss dans le musée, qualité BAS corrigée',
+    summary:
+      "Le module de jeu passe en v1.25.0. LANCE-CUIVRE : le chapitre 7 reçoit une nouvelle famille d’armes à feu (touche 6, famille 6 de catalog.ts), un lance-cuivre à trois modes que l’on fait défiler en rappuyant sur 6 : FER CHAUD (fer de cuivre chauffé, 7 dégâts, tête ×2, 60 m, cadence 0,30 s, recul sec et poussée −1,1 m/s ; alternatif DOUBLE FER 5 + 5 dégâts en éventail, 2 fers, 0,55 s), COULÉE (clic gauche maintenu : charge 0,85 s, le canon chauffe ; au relâchement, un fer surchauffé perce jusqu’à 5 ennemis à 16 dégâts par cible, 80 m, tête ×2, recul violent −4,2 m/s et secousse 0,55, 2 fers ; relâché tôt : dégâts au prorata, minimum 30 % ; alternatif FER FROID 4 dégâts) et MARÉE DE FONTE (glob de cuivre fondu en cloche, 24 m/s, gravité ; explosion 11 dégâts sur 3,2 m puis flaque de cuivre fondu sur 3,4 m pendant 4,2 s à 4,2 dégâts/s ; recul mou, 1 fer, 0,9 s). Réserve de 6 fers rechargée d’un fer toutes les 1,1 s en continu, affichée en six points dans le HUD ; vide : clic sec et toast « LANCE-CUIVRE — EN RECHARGE ». Trois modèles 3D distincts, six sons de cuivre, source de dégâts 'copper'. BRAS passe de la touche 6 à la touche B (7, 8, 9 = bras direct, X = bras suivant, F = frapper/parer inchangés) ; la roue des armes affiche « 6 · LANCE-CUIVRE » et « B · BRAS — POING ». ACQUISITION : salle cachée du 7-01 LE SEUIL DE CUIVRE — le mur du fond du sas (z = 17) est percé d’une porte basse de 1,8 m (x+1,6 à x+3,4) vers une chambre de cuivre (x+1,8 à x+8,5, z 17 à 23,5) où le LANCE-CUIVRE flotte sur un socle à (x+5,2 ; 20,5), ramassable au contact à moins de 1,9 m : toast « LANCE-CUIVRE DÉBLOQUÉ — TOUCHE 6 », dialogue des trois modes, +500 points, anneau et étincelles, et l’arme s’équipe ; déblocage définitif sauvegardé (bloodisfuel.copper.v1) ; en campagne non débloquée, la touche 6 affiche « LANCE-CUIVRE VERROUILLÉ — SALLE CACHÉE DU 7-01 » ; l’arme est offerte d’office en Arène (Rush, défi du jour, arène personnalisée), Survie, FAILLE, boss secret, salle d’entraînement et coop (hôte et invité) ; l’arme imposée aléatoire tire sur 7 familles (0..6). Sanctuaire : LANCE-CUIVRE — DÉGÂTS (+6 % par niveau, 11 améliorations). MIROIR : 8 couleurs de famille. TYPE D’ATTAQUE DES 70 BOSS : bossData.ts porte pour chaque boss attackType (tir, mêlée, zone, invocation, contrôle, mixte), attackTypes (toutes les catégories réellement exécutées, triées, jamais mixte), attackSummary (phrase courte avec les vrais nombres) et bossAttackOdds ; répartition : tir 38, mêlée 10, zone 2 (inquisiteurs), invocation 3 (invocateurs du chapitre 7), mixte 17, contrôle 0 en type résumé (téléportation chez les 70) ; le musée du jeu affiche le type sous le nom de chaque boss rencontré (badge .mus-boss-type) et la phrase en infobulle. PERFORMANCE BAS : le plafond de lampes et de halos vaut pour toutes les qualités (3 / 3 / 2 lampes allumées, les plus proches, et 18 / 12 / 8 halos coupés à 30 / 26 / 20 m en HAUT / MOYEN / BAS) ; avant, MOYEN et BAS allumaient toutes les lampes du niveau actif (14 lampes visibles en MOYEN et en BAS contre 11 en HAUT sur 7-05 : le plafond de 3 ne s’appliquait qu’en HAUT) et 24 halos, soit plus que HAUT : un coût fixe par fragment qui ne baissait pas avec la qualité. Aucun dégât, PV ou seuil de niveau existant n’est modifié ; le Boss Rush garde son ordre (un boss sur 9, les 70 boss).",
+    subjects: [
+      'Complete the v1.25 copper launcher wave',
+      'Publish the v1.25 wave to GitHub Pages',
+    ],
+    patterns: [/^Complete the v1\.25 (?!.*guide)/i, /^Publish the v1\.25 wave/i, /^\[skip ci\] Remove temporary v1\.25/i],
+  },
+  {
     tag: 'VAGUE 31',
     title: 'Guide : chapitre 7 La Porte de Cuivre (10 niveaux, 10 boss, 3 métamorphes, 3 invocateurs), atlas de la descente, boss par archétype, sentinelle zone, performance v1.24, coop 7-05 et journal renuméroté',
     summary:
@@ -535,6 +558,16 @@ for (const wave of WAVES) {
     }
     used.add(commit.hash);
     commits.push(commit);
+  }
+  // Optional patterns claim commits whose exact subject was not known in advance
+  // (for example a guide-chat commit named freely for this wave).
+  for (const pattern of wave.patterns ?? []) {
+    for (const commit of log) {
+      if (used.has(commit.hash) || commits.includes(commit)) continue;
+      if (!pattern.test(commit.subject)) continue;
+      used.add(commit.hash);
+      commits.push(commit);
+    }
   }
   if (!commits.length) continue;
   // Keep git order (newest first), regardless of the order inside `subjects`.

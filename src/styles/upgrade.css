@@ -25,6 +25,7 @@
   --w-blue: #6ab8f2;
   --w-green: #86d873;
   --w-red: #ff5d5d;
+  --w-copper: #e0904a;
 }
 
 html {
@@ -477,6 +478,9 @@ kbd {
 .variant-pill--red {
   --pill: var(--w-red);
 }
+.variant-pill--copper {
+  --pill: var(--w-copper);
+}
 
 .color-dot--blue {
   background: var(--w-blue);
@@ -486,6 +490,9 @@ kbd {
 }
 .color-dot--red {
   background: var(--w-red);
+}
+.color-dot--copper {
+  background: var(--w-copper);
 }
 
 /* simulator data strip */
@@ -5770,6 +5777,37 @@ html.reading #guide-main .journal__commits li {
   margin-right: 6px;
   color: var(--gold);
   letter-spacing: 0.14em;
+}
+
+/* v1.25 : note LANCE-CUIVRE (déblocage, touche 6, BRAS sur B) sous les commandes de l'arsenal. */
+.garm__note {
+  margin: 10px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid #e0904a;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.garm__note b {
+  margin-right: 6px;
+  color: #ffb050;
+  letter-spacing: 0.14em;
+}
+
+/* v1.25 : badge du type d'attaque réel d'un boss (bossData.ts), fiche et fiche détaillée. */
+.glv-boss-type {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid #5a4a2a;
+  background: rgba(60, 42, 16, 0.55);
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #ffcf8a;
+  white-space: nowrap;
 }
 
 .garm__grid {

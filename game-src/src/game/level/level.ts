@@ -61,6 +61,8 @@ export interface LevelHooks {
   onPuzzleProgress: (level: number, active: number, total: number, reset: boolean) => void;
   onPuzzleSolved: (level: number) => void;
   onLevelComplete: (level: number) => void;
+  /** Arme ramassée sur son socle (v1.25 : le LANCE-CUIVRE dans la salle cachée du 7-01). */
+  onWeaponPickup: (weapon: 'copper') => void;
 }
 
 export interface Checkpoint {
@@ -784,6 +786,9 @@ export class Level {
   private secretObject: THREE.Group | null = null;
   private secretFound = false;
   private collectibles: Collectible[] = [];
+  /** Socle du LANCE-CUIVRE (v1.25) : salle cachée du 7-01. */
+  private pickup: { level: number; pos: THREE.Vector3; mesh: THREE.Group; taken: boolean } | null = null;
+  private copperOwned = false;
   private quoteFired = false;
   private room1Fired = false;
   private room2Fired = false;
@@ -1567,8 +1572,12 @@ export class Level {
     cands.length = 0;
     if (proc) for (const l of proc) cands.push(l);
     if (stat) for (const l of stat) cands.push(l);
-    if (this.quality === 'high') {
-      // Trois lampes les plus proches du joueur (les autres sont éteintes, sans changer le nombre de lampes construites).
+    const q = this.quality;
+    // v1.25 : plafond de lampes pour TOUTES les qualités (3 / 3 / 2 en HAUT / MOYEN / BAS). Avant, MOYEN et
+    // BAS allumaient toutes les lampes du niveau (11 à 14 de plus) : coût fixe par fragment qui rendait BAS
+    // plus lourd que HAUT en rendu logiciel.
+    const lightCap = q === 'high' ? 3 : q === 'medium' ? 3 : 2;
+    if (lightCap < cands.length) {
       const best: THREE.PointLight[] = [];
       const bestD: number[] = [];
       for (const l of cands) {
@@ -1576,13 +1585,12 @@ export class Level {
         const dy = l.position.y - playerPos.y;
         const dz = l.position.z - playerPos.z;
         const d = dx * dx + dy * dy + dz * dz;
-        if (best.length < 3) {
+        if (best.length < lightCap) {
           best.push(l);
           bestD.push(d);
         } else {
           let w = 0;
-          if (bestD[1]! > bestD[w]!) w = 1;
-          if (bestD[2]! > bestD[w]!) w = 2;
+          for (let i = 1; i < bestD.length; i++) if (bestD[i]! > bestD[w]!) w = i;
           if (d < bestD[w]!) {
             best[w] = l;
             bestD[w] = d;
@@ -1596,11 +1604,11 @@ export class Level {
     } else {
       for (const l of cands) if (!l.visible) l.visible = true;
     }
-    // Halos additifs : niveau actif seulement, coupés par distance et plafonnés (18 en HAUT, 24 sinon).
+    // Halos additifs : niveau actif seulement, coupés par distance et plafonnés (18 / 12 / 8 en HAUT / MOYEN / BAS).
     const hi = this.quality === 'high';
-    const maxD = hi ? 30 : 36;
+    const maxD = q === 'high' ? 30 : q === 'medium' ? 26 : 20;
     const maxD2 = maxD * maxD;
-    const cap = hi ? 18 : 24;
+    const cap = q === 'high' ? 18 : q === 'medium' ? 12 : 8;
     const pick = this.glowPick;
     pick.length = 0;
     for (const g of this.glows) {
@@ -4387,7 +4395,9 @@ export class Level {
     this.ceiling(x - 4, x + 4, 0, 17, 4.6);
     this.wallX(x - 4, 0, 17, 0, 4.6, 'steel');
     this.wallX(x + 4, 0, 17, 0, 4.6, 'steel');
-    this.wallZ(17, x - 4, x + 4, 0, 4.6, 'steel');
+    // Mur du fond percé d'une porte basse (x+1,6 .. x+3,4) vers la salle cachée du LANCE-CUIVRE (v1.25).
+    this.wallZ(17, x - 4, x + 1.6, 0, 4.6, 'steel');
+    this.wallZ(17, x + 3.4, x + 8.5, 0, 4.6, 'steel');
     this.wallZ(0, x - 4, x - 2.5, 0, 4.6, 'steel');
     this.wallZ(0, x + 2.5, x + 4, 0, 4.6, 'steel');
     this.light(new THREE.Vector3(x, 3.8, 8), COPPER_HI, 24, 16);
@@ -4608,7 +4618,71 @@ export class Level {
     this.lightBar(x, 5.9, -29.03, 6.0, 0.08, 0.08, VERD);
     this.addGlow(x, 3.3, -29.1, VERD, 5.6, 4.4, 0.26);
     for (let i = 0; i < 6; i++) this.steamVents.push(new THREE.Vector3(x + rand(-12, 12), 0.1, rand(-28, -2)));
+
+    // Salle cachée derrière le sas : petite chambre de cuivre et socle du LANCE-CUIVRE (v1.25).
+    // Aucun baril ni caisse ici : la chambre ne touche ni aux sceaux ni à la porte scellée ni au portail.
+    this.floor(x + 1.8, x + 8.5, 17, 23.5, 0, 'steel');
+    this.ceiling(x + 1.8, x + 8.5, 17, 23.5, 4.6, 'steel');
+    this.wallX(x + 1.8, 17, 23.5, 0, 4.6, 'steel');
+    this.wallX(x + 8.5, 17, 23.5, 0, 4.6, 'steel');
+    this.wallZ(23.5, x + 1.8, x + 8.5, 0, 4.6, 'steel');
+    this.light(new THREE.Vector3(x + 5.2, 3.7, 20.5), COPPER, 22, 13);
+    this.light(new THREE.Vector3(x + 2.6, 2.2, 17.4), COPPER_HI, 10, 7);
+    this.ribsAtX(x + 2.12, 17.6, 23.2, 0, 4.35, 2.4, 'steel');
+    this.ribsAtX(x + 8.18, 17.6, 23.2, 0, 4.35, 2.4, 'steel');
+    this.floorBand(x + 4.0, x + 6.4, 19.3, 21.7, 'hazard');
+    this.floorBand(x + 1.8, x + 8.5, 17.05, 17.45, 'hazard');
+    this.decoPipe(x + 5.2, 4.15, 20.5, 6.2, 0.12, 'z');
+    this.gearWheel(x + 8.2, 2.8, 20.5, 0.8, COPPER_HI, 'x', 0.9);
+    this.pedestal(x + 5.2, 20.5, COPPER_HI, 'steel');
+    this.spawnCopperPickup(x + 5.2, 2.12, 20.5);
     this.addCheckpoint(new THREE.Vector3(x, 0, 3.4), 0, 0, false);
+  }
+
+  // LANCE-CUIVRE posé sur le socle de la salle cachée : canon de cuivre, bobines et lueur de fonte.
+  private spawnCopperPickup(x: number, y: number, z: number): void {
+    const g = new THREE.Group();
+    const cu = this.decoMat(0xe0904a);
+    const hi = this.decoMat(0xffd08a, true);
+    const dark = this.decoMat(0x2a2622);
+    const add = (
+      sx: number,
+      sy: number,
+      sz: number,
+      px: number,
+      py: number,
+      pz: number,
+      mat: THREE.Material,
+      rx = 0,
+      rz = 0,
+    ): void => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+      m.position.set(px, py, pz);
+      m.rotation.x = rx;
+      m.rotation.z = rz;
+      g.add(m);
+    };
+    add(0.62, 0.12, 0.14, 0, 0.06, 0, cu);
+    add(0.2, 0.17, 0.19, 0.24, 0, 0, dark);
+    add(0.1, 0.22, 0.22, -0.34, 0.02, 0, hi);
+    add(0.05, 0.24, 0.24, 0.02, 0.06, 0, cu);
+    add(0.05, 0.24, 0.24, 0.13, 0.06, 0, hi);
+    add(0.16, 0.34, 0.1, 0.14, -0.2, 0, dark, 0, -0.28);
+    g.position.set(x, y, z);
+    g.rotation.y = -0.5;
+    g.visible = false;
+    this.group.add(g);
+    this.addGlow(x, y + 0.06, z, 0xffb050, 3.6, 3.6, 0.4);
+    this.pickup = { level: 60, pos: new THREE.Vector3(x, y, z), mesh: g, taken: false };
+  }
+
+  /** Le joueur possède déjà le LANCE-CUIVRE (sauvegarde ou mode qui l'offre) : le socle du 7-01 est vide. */
+  setCopperOwned(owned: boolean): void {
+    this.copperOwned = owned;
+    if (this.pickup) {
+      this.pickup.taken = owned;
+      if (owned) this.pickup.mesh.visible = false;
+    }
   }
 
   private addPuzzleSwitch(puzzle: PuzzleState, index: number, pos: THREE.Vector3, color: number): void {
@@ -4831,6 +4905,26 @@ export class Level {
         c.taken = true;
         c.mesh.visible = false;
         this.hooks.onCollectible(c.level);
+      }
+    }
+    // Socle du LANCE-CUIVRE (v1.25) : l'arme flotte au-dessus du piédestal et se ramasse au contact.
+    if (this.pickup) {
+      const on = this.pickup.level === this.activeLevel && !this.pickup.taken && !this.copperOwned;
+      if (on) {
+        this.pickup.mesh.rotation.y += dt * 1.1;
+        this.pickup.mesh.position.y = this.pickup.pos.y + Math.sin(this.time * 1.6) * 0.09;
+        this.pickup.mesh.visible = true;
+        // Ramassage au contact : distance au sol (l'arme flotte au-dessus du socle, à 2,1 m du sol).
+        const ddx = playerPos.x - this.pickup.pos.x;
+        const ddz = playerPos.z - this.pickup.pos.z;
+        if (Math.hypot(ddx, ddz) < 1.9 && Math.abs(playerPos.y - (this.pickup.pos.y - 2.12)) < 2.5) {
+          this.pickup.taken = true;
+          this.pickup.mesh.visible = false;
+          this.copperOwned = true;
+          this.hooks.onWeaponPickup('copper');
+        }
+      } else {
+        this.pickup.mesh.visible = false;
       }
     }
     if (this.gate) this.gate.position.y = clamp(this.gate.position.y, 0, 6.5);
@@ -5259,6 +5353,8 @@ export class Level {
     this.hazards.length = 0;
     this.smokeVents.length = 0;
     this.collectibles.length = 0;
+    this.pickup = null;
+    this.copperOwned = false;
     this.checkpoints.length = 0;
     this.bloodZones.length = 0;
     this.bloodPlanes.length = 0;

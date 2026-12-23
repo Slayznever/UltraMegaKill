@@ -3,6 +3,13 @@
 // Module sans état : lecture et écriture défensives de localStorage, fonctions pures.
 
 import { LEVEL_COUNT } from './levels';
+import {
+  ATTACK_TYPE_LABELS,
+  bossAttackInfo,
+  bossForLevel,
+  type AttackType,
+  type BossAttackInfo,
+} from './bossData';
 
 export const MUSEUM_KEY = 'bloodisfuel.museum.v1';
 
@@ -69,3 +76,58 @@ export function markBossDefeated(state: MuseumState, level: number): MuseumState
   if (seen === state.seen && defeated === state.defeated) return state;
   return { ...state, seen, defeated };
 }
+
+// ------------------------------------------------------- type d'attaque (v1.25)
+// Fiche du musée pour un boss de niveau : le type d'attaque lu dans bossData.ts (BOSS_DEFS via
+// bossForLevel) est exposé tel quel, sans recalcul côté HUD. Le musée n'affiche le type et la
+// phrase d'attaque que pour un boss déjà rencontré (état « seen » ou « defeated »).
+
+export interface MuseumBossAttack {
+  level: number;
+  name: string;
+  /** Type résumé : tir, melee, zone, invocation, controle ou mixte. */
+  attackType: AttackType;
+  /** Libellé affichable du type résumé (« Tir », « Mêlée », ..., « Mixte »). */
+  attackLabel: string;
+  /** Catégories réellement exécutées en combat, de la plus importante à la moins importante. */
+  attackTypes: AttackType[];
+  /** Libellés affichables des catégories, dans le même ordre. */
+  attackTypeLabels: string[];
+  /** Phrase courte : ce que le boss fait réellement en combat. */
+  attackSummary: string;
+  /** Détail complet (probabilités de la boucle commune comprises). */
+  info: BossAttackInfo;
+}
+
+/** Fiche d'attaque du boss d'un niveau (0..69) pour le musée. */
+export function museumBossAttack(level: number): MuseumBossAttack {
+  const lvl = Math.max(0, Math.min(LEVEL_COUNT - 1, Math.floor(level)));
+  const def = bossForLevel(lvl);
+  const info = bossAttackInfo(def.kind);
+  return {
+    level: lvl,
+    name: def.name,
+    attackType: info.attackType,
+    attackLabel: info.attackLabel,
+    attackTypes: info.attackTypes,
+    attackTypeLabels: info.attackTypeLabels,
+    attackSummary: info.attackSummary,
+    info,
+  };
+}
+
+/** Les 70 fiches d'attaque des boss de niveau, dans l'ordre de la descente. */
+export function museumBossAttacks(): MuseumBossAttack[] {
+  const out: MuseumBossAttack[] = [];
+  for (let level = 0; level < LEVEL_COUNT; level++) out.push(museumBossAttack(level));
+  return out;
+}
+
+/** Nombre de boss par type d'attaque résumé (musée, guide). */
+export function museumAttackTypeCounts(): Record<AttackType, number> {
+  const counts: Record<AttackType, number> = { tir: 0, melee: 0, zone: 0, invocation: 0, controle: 0, mixte: 0 };
+  for (const entry of museumBossAttacks()) counts[entry.attackType]++;
+  return counts;
+}
+
+export const MUSEUM_ATTACK_LABELS = ATTACK_TYPE_LABELS;

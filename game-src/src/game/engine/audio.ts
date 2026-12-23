@@ -43,7 +43,13 @@ export type SfxName =
   | 'buzz'
   | 'summon'
   | 'bossSlam'
-  | 'beam';
+  | 'beam'
+  | 'copperFire'
+  | 'copperDouble'
+  | 'copperCharge'
+  | 'copperRelease'
+  | 'copperLob'
+  | 'copperSplat';
 
 export interface SfxOptions {
   volume?: number;
@@ -397,6 +403,62 @@ export class AudioEngine {
         // Oracle : rayon balayé (scie qui tourne et descend).
         this.tone(1500 * pitch, 420 * pitch, 0.32, 'sawtooth', 0.16 * vol, pan, 0.01);
         this.noiseBurst(0.28, 4200, 0.2 * vol, 'bandpass', 3, pan, 1200);
+        break;
+      // -------------------------------------------- LANCE-CUIVRE (v1.25)
+      case 'copperFire':
+        // Fer chaud : claquement métallique sec, plus grave et plus cuivré qu'un revolver.
+        this.noiseBurst(0.09, 1900 * pitch, 0.55 * vol, 'bandpass', 1.8, pan, 520);
+        this.tone(260 * pitch, 92, 0.1, 'square', 0.32 * vol, pan);
+        this.tone(1680 * pitch, 1240 * pitch, 0.16, 'triangle', 0.16 * vol, pan, 0.002);
+        break;
+      case 'copperDouble':
+        // Double fer : deux départs décalés, plus larges et plus lourds.
+        this.noiseBurst(0.13, 1700 * pitch, 0.7 * vol, 'bandpass', 1.5, pan, 420);
+        this.tone(220 * pitch, 70, 0.16, 'square', 0.4 * vol, pan);
+        this.tone(1500 * pitch, 1100 * pitch, 0.2, 'triangle', 0.18 * vol, pan, 0.002);
+        this.tone(1320 * pitch, 980 * pitch, 0.2, 'triangle', 0.12 * vol, pan, 0.03);
+        break;
+      case 'copperCharge': {
+        // Coulée : le canon chauffe, la note monte lentement puis tient.
+        if (!this.ctx) return;
+        const out = this.env(0.95, 0.2 * vol, 0.08);
+        if (!out) return;
+        const dest = this.panned(out, pan);
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110 * pitch, t);
+        osc.frequency.exponentialRampToValueAtTime(460 * pitch, t + 0.85);
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.Q.value = 4;
+        f.frequency.setValueAtTime(380, t);
+        f.frequency.exponentialRampToValueAtTime(1800, t + 0.85);
+        osc.connect(f);
+        f.connect(dest);
+        osc.start(t);
+        osc.stop(t + 0.95);
+        this.noiseBurst(0.85, 2800, 0.14 * vol, 'highpass', 1.5, pan, 5200);
+        break;
+      }
+      case 'copperRelease':
+        // Coulée : détonation lourde, souffle long, sifflement de métal surchauffé.
+        this.noiseBurst(0.5, 1500, 0.85 * vol, 'lowpass', 0.8, pan, 110);
+        this.tone(86 * pitch, 30, 0.55, 'sine', 0.95 * vol, pan);
+        this.tone(420 * pitch, 110, 0.3, 'sawtooth', 0.22 * vol, pan);
+        this.tone(2600 * pitch, 1700 * pitch, 0.4, 'triangle', 0.1 * vol, pan, 0.01);
+        break;
+      case 'copperLob':
+        // Marée de fonte : toux sourde et creuse qui envoie le glob.
+        this.tone(150 * pitch, 58, 0.22, 'sine', 0.5 * vol, pan);
+        this.noiseBurst(0.2, 520, 0.42 * vol, 'lowpass', 1.3, pan, 180);
+        this.tone(340 * pitch, 190, 0.12, 'triangle', 0.1 * vol, pan);
+        break;
+      case 'copperSplat':
+        // Marée de fonte : éclaboussure de métal fondu et grésillement de la flaque.
+        this.noiseBurst(0.42, 1100, 0.7 * vol, 'lowpass', 0.9, pan, 160);
+        this.tone(120 * pitch, 44, 0.3, 'sine', 0.6 * vol, pan);
+        this.noiseBurst(0.9, 3600, 0.22 * vol, 'highpass', 1.2, pan, 6200);
+        break;
         break;
     }
     void this.lastListenerTime;

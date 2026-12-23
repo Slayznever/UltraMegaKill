@@ -98,6 +98,8 @@ import {
 import {
   loadSettings,
   loadProgress,
+  loadCopperUnlocked,
+  saveCopperUnlocked,
   loadNgPlus,
   saveNgPlus,
   loadNgProgress,
@@ -245,6 +247,7 @@ import {
   loadMuseum,
   markBossDefeated,
   markBossSeen,
+  museumBossAttack,
   saveMuseum,
   type MuseumState,
 } from './museum';
@@ -637,6 +640,8 @@ export class Game {
   private travelTime = 0;
   private wheelOpen = false;
   private readyChapter = 0;
+  /** LANCE-CUIVRE ramassé dans la salle cachée du 7-01 (déblocage permanent sauvegardé). */
+  private copperSaved = loadCopperUnlocked();
   private progress: ProgressMap = loadProgress();
   /** Records des runs avec mutateurs (hors NG+) : notes, meilleurs temps et crânes séparés des records normaux. */
   private mutProgress: ProgressMap = loadMutProgress();
@@ -1068,6 +1073,7 @@ export class Game {
       onPuzzleProgress: (level, active, total, reset) => { if (!this.levelHooksOff()) this.onPuzzleProgress(level, active, total, reset); },
       onPuzzleSolved: (level) => { if (!this.levelHooksOff()) this.onPuzzleSolved(level); },
       onLevelComplete: (level) => { if (!this.levelHooksOff()) this.onLevelComplete(level); },
+      onWeaponPickup: (weapon) => { if (!this.levelHooksOff()) this.onWeaponPickup(weapon); },
     });
     // Première application de la qualité graphique et de l'ambiance du chapitre 0.
     this.ambienceChapter = -1;
@@ -1462,7 +1468,7 @@ export class Game {
         <div class="arm-pick rush-pick">
           <span class="arm-pick-label">APRÈS LA FIN</span>
           <button class="arm-chip rush-chip" data-ready-rush>◆ BOSS RUSH — LANCER</button>
-          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · RECORD MUTATEURS (SÉPARÉ) : ${rushMutTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · MÉDAILLES RUSH MUTATEURS ${rushMutMedals}/${RUSH_MEDALS.length} (SÉPARÉES) · ${forcedArmed ? 'ARME IMPOSÉE : TIRÉE AU SORT AU DÉPART' : 'CHANGE D’ARME LIBRE (1-5 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)} · CLASSEMENT MUTATEURS SÉPARÉ` : ''}</span>
+          <span class="arm-pick-hint">RECORD : ${rushBestTxt} · RECORD MUTATEURS (SÉPARÉ) : ${rushMutTxt} · MÉDAILLES RUSH ${rushMedals}/${RUSH_MEDALS.length} · MÉDAILLES RUSH MUTATEURS ${rushMutMedals}/${RUSH_MEDALS.length} (SÉPARÉES) · ${forcedArmed ? 'ARME IMPOSÉE : TIRÉE AU SORT AU DÉPART' : 'CHANGE D’ARME LIBRE (1-6 · 0 · MOLETTE · V)'}${ngOn ? ' · NG+ APPLIQUÉ' : ''}${mutMulRush > 1 ? ` · MUTATEURS ×${mulTxt(mutMulRush)} · CLASSEMENT MUTATEURS SÉPARÉ` : ''}</span>
         </div>
         ${
           this.rushBest.runs.length > 0
@@ -1656,8 +1662,8 @@ export class Game {
           Chaque zone procédurale cache un <b style="color:#ffd24a">crâne d’or</b> (★) : +1000 points et un record. Il est sur une plateforme, sur une nacelle en hauteur, dans une cage scellée par trois <b style="color:#ffd24a">sceaux dorés</b> à abattre, ou dans une <b style="color:#ffd24a">caisse dorée</b> à briser. Les ${secretTotal} crânes réunis donnent le titre <b style="color:#ffd24a">CHASSEUR D’OR</b>. Les ennemis <b style="color:#d9a8ff">élites</b> violets valent ×2 points. La <b style="color:#ff6a5a">frénésie de sang</b> double style et points pendant 12 s.<br>
           Les salles procédurales varient : <b style="color:#d8d2c8">piliers</b>, <b style="color:#d8d2c8">couloir central</b> ou <b style="color:#d8d2c8">galeries surélevées</b>. En phase 2, chaque boss lance son <b style="color:#ff9a70">motif spécial</b>.<br>
           Les 40 niveaux terminés débloquent le <b style="color:#ffb060">BOSS RUSH</b> (enchaînement sans fin de boss : paliers de difficulté, score enregistré, <b style="color:#ffb060">médailles</b> aux paliers 2 à 10, <b style="color:#ffb060">classement local</b> : top 5 global et top 3 par palier), le <b style="color:#ff9a70">NOUVEAU JEU +</b> (ennemis et boss renforcés, anneaux en <b style="color:#ff9a70">double couronne</b>, score ×1,25, titres de l’Abîme + et records NG+ séparés) et le <b style="color:#ffe08a">CHAPITRE 5 — LE PANTHÉON</b> : dix niveaux post-game dans une cathédrale d’ivoire et d’or, leurs dix boss (jusqu’à Gabriel, l’Ange au sommet), dix crânes d’or et son propre écran de fin. Le <b style="color:#5af0e0">CHAPITRE 6 — LA MACHINE-MONDE</b> s’ouvre ensuite après les 10 niveaux du Panthéon : dix niveaux de plus, dix boss (dont L’Horloger et le Cœur de la Machine-Monde), cinq crânes d’or seulement (dont le nouvel <b style="color:#ffd24a">engrenage doré</b>) et son ambiance CŒUR DE CUIVRE. Le <b style="color:#ffb060">CHAPITRE 7 — LA PORTE DE CUIVRE</b>, dernier chapitre, s’ouvre après les 10 niveaux de la Machine-Monde : dix niveaux de cuivre et de passages, dix boss de 400 à 700 PV (dont deux nouveaux archétypes, le métamorphe et l’invocateur), cinq crânes d’or dont la <b style="color:#ffd24a">herse de cuivre</b>, la troisième sentinelle de zone et des dangers de courant.<br>
-          Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-5, 0, molette, V pour la roue, 6-9, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
-          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie), et leurs <b style="color:#ffd870">notes S, meilleurs temps de niveau et médailles du Boss Rush</b> sont aussi enregistrés à part, sans compter dans la complétion du musée. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
+          Le <b style="color:#ffb060">DÉFI DU JOUR</b> est ouvert à tous : cinq boss imposés et un modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres <b style="color:#ffb060">médailles</b> (bronze, argent, or : un boss vaincu = un palier). Les médailles du <b style="color:#ffb060">Boss Rush</b> et celles du <b style="color:#ffb060">défi du jour</b> sont suivies séparément ; le menu affiche leur <b style="color:#ffb060">total commun</b>. L’arme et le bras se changent à tout moment (1-6, 0, molette, V pour la roue, B et 7-9 pour les bras, X), <b style="color:#ffb060">Boss Rush et défi du jour compris</b>.<br>
+          Les <b style="color:#ffd870">mutateurs de difficulté</b> (pas de soin, ennemis rapides, boss enragés, arme imposée, une seule vie) se combinent avant un niveau, le Boss Rush ou la Survie : leur <b style="color:#ffd870">multiplicateur de score</b> s’affiche et se mémorise. « Arme imposée » tire au sort une famille d’arme au départ (revolver, shotgun, nailgun, railcannon, lance-roquettes, LANCE-CUIVRE ou ARC), annoncée à l’écran, puis la verrouille. Les runs avec mutateurs ont leur <b style="color:#ffd870">propre classement</b>, séparé des runs normaux (Boss Rush et Survie), et leurs <b style="color:#ffd870">notes S, meilleurs temps de niveau et médailles du Boss Rush</b> sont aussi enregistrés à part, sans compter dans la complétion du musée. Les <b style="color:#7ae8ff">épreuves</b> (sans être touché, contre la montre, corps à corps uniquement) sont trois défis à part, avec réussite et écran de fin dédiés. Chaque niveau enregistre son <b style="color:#ffd870">meilleur temps</b>, affiché à la fin du niveau et dans le musée.<br>
           La <b style="color:#b8ff6a">SURVIE À VAGUES</b> est un mode sans fin dans l’arène du Prélude : des vagues d’ennemis de plus en plus nombreuses et résistantes, un palier toutes les 3 vagues, des élites, un bonus par vague nettoyée, un score et un meilleur score enregistrés, un classement local et un écran de fin à la mort. Le <b style="color:#d8a8ff">BOSS SECRET — L’ÉCHO DU TRÔNE</b> se débloque seulement quand le musée est complet à 100 % : il s’affronte dans la nef dorée du Panthéon (mutateurs et NG+ sans effet) et a son propre écran de fin, ses victoires et son meilleur temps.<br>
           Nouveau : le <b style="color:#7ae8ff">CANON À ARCS</b> (touche <b style="color:#7ae8ff">0</b>, ou molette) — <b style="color:#7ae8ff">TESLA</b> enchaîne les éclairs sur les ennemis proches, <b style="color:#c8a0ff">ORAGE</b> frappe de loin et se ramifie. Le <b style="color:#ffb060">CROISÉ</b> avance derrière un bouclier frontal : les tirs de face sont bloqués (5 tirs le brisent), frappe-le de flanc, au corps à corps, à la railcannon ou à l’explosif. Le <b style="color:#7ae8ff">MUSÉE</b> réunit boss rencontrés et vaincus, crânes par chapitre, médailles, records et temps, avec un écran de complétion. La <b style="color:#7ae8ff">SALLE D’ENTRAÎNEMENT</b> propose des cibles mobiles et toutes les armes sans score ni risque.<br>
           La <b style="color:#5ef0c8">FAILLE</b> génère trois secteurs et un boss à partir d’une graine : ennemis de tous les chapitres, boss tiré par la graine, une seule vie, sans mutateurs ni NG+. Trois paliers (<b style="color:#5ef0c8">PALIER I, II, III</b>) se choisissent avant le run : hostiles plus nombreux et plus résistants, boss renforcé, bonus et seuils de score distincts, relevés aux paliers II et III. La graine et un code court à partager (ex. K7M2QX) s’affichent en fin de run, avec le meilleur score par graine et par palier.<br>
@@ -1665,7 +1671,7 @@ export class Game {
           Le <b style="color:#ffe08a">CARNET DE CHASSE</b> suit 30 objectifs en jouant (éliminations par arme, niveaux sans dégât, parades, boss sans parade, secteurs de FAILLE, Boss Rush, Survie, défi du jour, épreuves…) : chaque objectif validé annonce sa récompense et débloque un <b style="color:#ffe08a">titre</b> à équiper, visible dans le menu et le musée.<br>
           Le <b style="color:#ffe08a">SANCTUAIRE</b> transforme les <b style="color:#ffe08a">éclats</b> gagnés en fin de run (selon le mode et le rang, jamais payants) en améliorations permanentes : vie maximale, recharge de parade, vitesse, gain d’éclats et une amélioration de dégâts par famille d’arme à feu, avec un plafond de niveau et une réinitialisation qui rend les éclats dépensés. Les <b style="color:#ff8ac0">arènes personnalisées</b> ont deux TOP 5 séparés : sans mutateurs et avec mutateurs.<br>
           <b style="color:#d8d2c8">${moveKeys}</b> bouger · <b style="color:#d8d2c8">SOURIS</b> viser · <b style="color:#d8d2c8">CLIC G.</b> tirer / frapper · <b style="color:#d8d2c8">ESPACE</b> sauter ×2 · <b style="color:#d8d2c8">MAJ</b> dash · <b style="color:#d8d2c8">CTRL</b> glisser · <b style="color:#d8d2c8">F</b> poing/parry · <b style="color:#d8d2c8">E</b> whiplash<br>
-          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 0 / 6</b> mode suivant · <b style="color:#d8d2c8">6</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
+          <b style="color:#d8d2c8">1-5</b> armes · <b style="color:#d8d2c8">6</b> lance-cuivre (débloqué dans la salle cachée du 7-01 ; offert en Arène, Survie, FAILLE, Rush, défi et coop) · <b style="color:#d8d2c8">0</b> arc (canon à éclairs) · <b style="color:#d8d2c8">MOLETTE</b> changer d’arme · <b style="color:#d8d2c8">RAPPUIE SUR 1-5 / 6 / 0 / B</b> mode suivant · <b style="color:#d8d2c8">B</b> bras (poing) · <b style="color:#d8d2c8">7-9</b> bras direct · <b style="color:#d8d2c8">X</b> bras suivant · <b style="color:#d8d2c8">R</b> mode suivant<br>
           Le pointeur est verrouillé pendant le jeu. ÉCHAP met en pause.
         </p>
       </div>
@@ -2112,12 +2118,16 @@ export class Game {
     const bossCards = levels
       .map((l) => {
         const def = bossForLevel(l.index);
+        const atk = museumBossAttack(l.index);
         const isSeen = seen.has(l.index);
         const isDef = defeated.has(l.index);
         const state = isDef ? 'defeated' : isSeen ? 'seen' : 'unknown';
-        return `<figure class="mus-boss ${state}" title="${isSeen ? `${def.name} — ${def.subtitle}` : 'Boss pas encore rencontré'}">
+        const title = isSeen
+          ? `${def.name} — ${def.subtitle} · Type d’attaque : ${atk.attackLabel} (${atk.attackTypeLabels.join(', ')}) — ${atk.attackSummary}`
+          : 'Boss pas encore rencontré';
+        return `<figure class="mus-boss ${state}" title="${title.replace(/"/g, '&quot;')}">
           <img src="${getEnemySpriteDataURL(def.sprite)}" alt="${isSeen ? def.name : 'Boss inconnu'}" width="64" height="96" loading="lazy">
-          <figcaption><span class="mus-boss-code">${l.code}</span><b>${isSeen ? def.name : '???'}</b><em>${isDef ? 'VAINCU' : isSeen ? 'RENCONTRÉ' : 'INCONNU'}</em></figcaption>
+          <figcaption><span class="mus-boss-code">${l.code}</span><b>${isSeen ? def.name : '???'}</b>${isSeen ? `<span class="mus-boss-type">${atk.attackLabel.toUpperCase()}</span>` : ''}<em>${isDef ? 'VAINCU' : isSeen ? 'RENCONTRÉ' : 'INCONNU'}</em></figcaption>
         </figure>`;
       })
       .join('');
@@ -2345,6 +2355,7 @@ export class Game {
     this.rush.active = false;
     this.training = true;
     this.weapons.freeMode = true;
+    this.weapons.copperUnlocked = true;
     this.hud.setTraining(true);
     this.enemies.setNgPlus(false);
     this.enemies.setRushTier(1);
@@ -2644,6 +2655,9 @@ export class Game {
     this.objective = info.objective;
     this.resetRunCommon();
     this.coopSoloTainted = false;
+    // LANCE-CUIVRE : en campagne, seulement s'il a été ramassé en 7-01 ; toujours offert en coop.
+    this.weapons.copperUnlocked = coopRun || this.copperSaved;
+    this.level.setCopperOwned(this.weapons.copperUnlocked);
     if (coopRun) {
       // COOP : ni épreuve, ni chrono, ni NG+, ni mutateurs, ni miroir.
       this.coop.mode = 'campaign';
@@ -3466,6 +3480,27 @@ export class Game {
   // Tous les crânes d'or du jeu sont réunis (récompense « CHASSEUR D'OR » : toast, menu, écran de fin).
   private goldenHunter(extra = 0): boolean {
     return this.secretsFound() + extra >= this.secretLevelCount();
+  }
+
+  // LANCE-CUIVRE ramassé sur le socle de la salle cachée du 7-01 (v1.25) : déblocage permanent.
+  private onWeaponPickup(weapon: 'copper'): void {
+    if (this.rush.active || this.training) return;
+    if (weapon !== 'copper') return;
+    if (this.copperSaved) {
+      this.weapons.unlockCopper(true);
+      this.hud.toast('LANCE-CUIVRE — DÉJÀ EN TA POSSESSION', 2);
+      return;
+    }
+    this.copperSaved = true;
+    saveCopperUnlocked(true);
+    this.weapons.unlockCopper(true);
+    this.hud.toast('LANCE-CUIVRE DÉBLOQUÉ — TOUCHE 6', 3.2);
+    this.hud.dialogue('LANCE-CUIVRE', 'TROIS MODES : FER CHAUD · COULÉE (CHARGÉ, PERCE) · MARÉE DE FONTE (ZONE) · RAPPUIE SUR 6', 3);
+    this.audio.play('pickup', { volume: 1, pitch: 0.9 });
+    this.audio.play('goldSeal', { volume: 0.7, pitch: 1.1 });
+    this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.2, this.player.pos.z), 3.2);
+    this.fx.sparks(this.player.pos.clone().setY(this.player.pos.y + 1.4), new THREE.Vector3(0, 1, 0), 22, 0xffb050);
+    this.awardPoints(500);
   }
 
   // Crâne d'or ramassé sur la plateforme secrète d'une zone procédurale.
@@ -4675,6 +4710,9 @@ export class Game {
     this.nextFrenzyAt = 22 + Math.random() * 10;
     this.objective = objective;
     this.resetRunCommon();
+    // Arène, Survie, FAILLE, Boss Rush et défi du jour : toutes les armes sont offertes, LANCE-CUIVRE compris.
+    this.weapons.copperUnlocked = true;
+    this.level.setCopperOwned(true);
     this.rush.active = true;
     this.rush.index = 0;
     this.rush.tier = 1;
@@ -4700,7 +4738,7 @@ export class Game {
     const forced = this.forcedName();
     const rushTip = forced
       ? `ARME IMPOSÉE : ${forced} VERROUILLÉ · BRAS LIBRE (F)`
-      : 'CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)';
+      : 'CHANGE D’ARME À TOUT MOMENT (1-6 · 0 · MOLETTE · V)';
     const mutHint =
       this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${this.mutNamesShort()}) · CLASSEMENT MUTATEURS SÉPARÉ` : '';
     this.hud.dialogue('BOSS RUSH', `PALIER TOUTES LES 3 VICTOIRES · ${rushTip}${mutHint}`, 2.8);
@@ -4726,7 +4764,7 @@ export class Game {
     this.enemies.setNgPlus(false);
     this.enemies.setRushTier(1, this.rushMods.speed !== 1 ? { speed: this.rushMods.speed } : undefined);
     this.applyRunModifiers('daily');
-    this.hud.dialogue(`DÉFI DU JOUR N°${this.dailyPlan.number}`, `${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · CHANGE D’ARME À TOUT MOMENT (1-5 · MOLETTE · V)`, 2.6);
+    this.hud.dialogue(`DÉFI DU JOUR N°${this.dailyPlan.number}`, `${this.dailyPlan.mod.name} · ${DAILY_BOSS_COUNT} BOSS · CHANGE D’ARME À TOUT MOMENT (1-6 · 0 · MOLETTE · V)`, 2.6);
     this.spawnRushBoss();
   }
 
@@ -5143,7 +5181,7 @@ export class Game {
     this.surv.ending = false;
     const forced = this.forcedName();
     const mutHint = this.mutMult > 1 ? ` · MUTATEURS ×${mulTxt(this.mutMult)} (${this.mutNamesShort()}) · CLASSEMENT MUTATEURS SÉPARÉ` : '';
-    const armTip = forced ? `ARME IMPOSÉE : ${forced} VERROUILLÉ · BRAS LIBRE (F)` : 'CHANGE D’ARME (1-5 · MOLETTE · V)';
+    const armTip = forced ? `ARME IMPOSÉE : ${forced} VERROUILLÉ · BRAS LIBRE (F)` : 'CHANGE D’ARME (1-6 · 0 · MOLETTE · V)';
     this.hud.dialogue('SURVIE À VAGUES', `VAGUES SANS FIN · PALIER TOUTES LES 3 VAGUES · ${armTip}${mutHint}`, 2.8);
     this.spawnSurvivalWave(1);
     // Annonce après le toast de la première vague : sinon elle serait écrasée dans la même image.
@@ -6024,6 +6062,7 @@ export class Game {
     this.nextFrenzyAt = 20 + Math.random() * 10;
     this.objective = `BOSS SECRET — ${def.name} — TUE-LE`;
     this.resetRunCommon();
+    this.weapons.copperUnlocked = true;
     this.secretFight = true;
     this.enemies.setNgPlus(false);
     this.enemies.setRushTier(1);
@@ -7879,6 +7918,9 @@ export class Game {
                 ? 'DÉFI DU JOUR — SURVIS ET ENCHAÎNE LES 5 BOSS.'
                 : 'ARÈNE PERSONNALISÉE — TUE LES BOSS DANS L’ORDRE.';
     this.weapons.reset();
+    // Coop : le LANCE-CUIVRE est offert d'office, comme dans les modes d'arène.
+    this.weapons.copperUnlocked = true;
+    this.level.setCopperOwned(true);
     this.enemies.setCoopGuestMode((enemy, amount, infoHit) => {
       if (!this.coop.active || this.coop.role !== 'guest' || this.coop.paused || this.coop.ended || this.coop.guestDowned) return;
       this.coopPeer?.send(

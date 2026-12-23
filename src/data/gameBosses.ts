@@ -3,9 +3,13 @@
 // levels.ts) via bossForLevel(), BOSS_SPECIALS et gameBosses ; rien n'est recopié.
 
 import {
+  ATTACK_TYPE_LABELS,
+  bossAttackOdds,
   bossForLevel,
   bossPattern,
   BOSS_SPECIALS,
+  type AttackType,
+  type BossAttackOdds,
   type BossDef,
   type BossSpecial,
 } from '../../game-src/src/game/bossData';
@@ -66,6 +70,17 @@ export interface GameBossDetail {
   chapterSubtitle: string;
   chapterColor: string;
   hp: number;
+  /** Type d'attaque résumé lu dans bossData.ts (v1.25) : tir, mêlée, zone, invocation, contrôle ou mixte. */
+  attackType: AttackType;
+  /** Libellé affichable du type résumé (« Tir », « Mêlée », ..., « Mixte »). */
+  attackTypeLabel: string;
+  /** Toutes les catégories d'attaque réellement exécutées en jeu, triées de la plus importante à la moins importante (jamais « mixte »). */
+  attackTypes: AttackType[];
+  attackTypeLabels: string[];
+  /** Phrase courte : ce que le boss fait vraiment en combat (nombres réels). */
+  attackSummary: string;
+  /** Probabilités de la boucle commune d'attaque (tir / mêlée / contrôle). */
+  attackOdds: BossAttackOdds;
   attacks: GameBossAttacks;
   phase2: GameBossPhase2 | null;
   /** Motif d'attaque propre à l'archétype (FRAPPE SISMIQUE, DÉCRET RADIANT, DANSE DES LAMES...). */
@@ -131,6 +146,7 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
     def.phase2Title && def.phase2Line && special
       ? { title: def.phase2Title, line: def.phase2Line, special }
       : null;
+  const attackTypes = [...def.attackTypes];
   return {
     slug: sheet.slug,
     name: def.name,
@@ -146,6 +162,12 @@ export const gameBossDetails: GameBossDetail[] = gameBosses.map((sheet) => {
     chapterSubtitle: row.chapterSubtitle,
     chapterColor: row.chapterColor,
     hp: def.hp,
+    attackType: def.attackType,
+    attackTypeLabel: ATTACK_TYPE_LABELS[def.attackType],
+    attackTypes,
+    attackTypeLabels: attackTypes.map((type) => ATTACK_TYPE_LABELS[type]),
+    attackSummary: def.attackSummary,
+    attackOdds: bossAttackOdds(def.kind),
     attacks: toAttacks(def),
     phase2,
     pattern: { id: pattern.pattern, label: pattern.label, summary: pattern.summary, phase2: pattern.phase2 },

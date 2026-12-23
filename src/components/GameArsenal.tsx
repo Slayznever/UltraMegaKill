@@ -48,9 +48,17 @@ export function GameArsenal() {
           style ; celles-ci disent ce que le jeu calcule réellement.
         </p>
         <p className="garm__keys">
-          <b>COMMANDES</b> Touches 1 à 5 : familles · 0 : ARC · 6 : bras (7, 8, 9 pour choisir directement) ·
-          rappuyer sur la touche ou R : mode suivant · X : bras suivant · molette : famille suivante · F : bras
-          et parade · E : whiplash.
+          <b>COMMANDES</b> Touches 1 à 5 : familles · 6 : LANCE-CUIVRE · 0 : ARC · B : bras (7, 8, 9 pour
+          choisir directement) · rappuyer sur la touche ou R : mode suivant · X : bras suivant · molette :
+          famille suivante · F : bras et parade · E : whiplash. La roue des armes (V maintenu) affiche « 6 ·
+          LANCE-CUIVRE » et « B · BRAS — POING ».
+        </p>
+        <p className="garm__note">
+          <b>LANCE-CUIVRE :</b> septième famille d’armes à feu (touche 6), trois modes (FER CHAUD, COULÉE, MARÉE DE
+          FONTE) et sa propre réserve de six fers. Il se ramasse dans la salle cachée du 7-01 LE SEUIL DE CUIVRE :
+          tant qu’il n’est pas débloqué en campagne, la touche 6 affiche « LANCE-CUIVRE VERROUILLÉ — SALLE CACHÉE DU
+          7-01 ». En Arène, Survie, FAILLE, Boss Rush, défi du jour, salle d’entraînement et coop, il est offert
+          d’office. Depuis la v1.25, BRAS passe sur la touche B ; 7, 8, 9 choisissent toujours un bras directement.
         </p>
       </div>
 
@@ -198,8 +206,9 @@ export function GameArsenal() {
             </li>
             <li>
               <b>ARME IMPOSÉE</b> une famille d’arme tirée au sort au départ du run ({MUTATOR_EFFECTS.forcedFamilyCount}{' '}
-              familles : revolver, shotgun, nailgun, railcannon, lance-roquettes ou ARC), annoncée à l’écran et
-              verrouillée ; seul le bras (F) reste libre.
+              familles : revolver, shotgun, nailgun, railcannon, lance-roquettes, ARC ou LANCE-CUIVRE), annoncée à
+              l’écran et verrouillée ; seul le bras (F) reste libre. Si le LANCE-CUIVRE est tiré, il est débloqué pour
+              la partie.
             </li>
             <li>
               <b>UNE SEULE VIE</b> aucun multiplicateur en Boss Rush : le Rush se joue déjà avec une seule vie.

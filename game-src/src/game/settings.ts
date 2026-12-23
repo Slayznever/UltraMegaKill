@@ -397,6 +397,26 @@ function saveMap(key: string, progress: ProgressMap): void {
   }
 }
 
+/** LANCE-CUIVRE ramassé dans la salle cachée du 7-01 (déblocage permanent, clé locale propre). */
+const COPPER_KEY = 'bloodisfuel.copper.v1';
+
+export function loadCopperUnlocked(): boolean {
+  try {
+    return localStorage.getItem(COPPER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveCopperUnlocked(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(COPPER_KEY, '1');
+    else localStorage.removeItem(COPPER_KEY);
+  } catch {
+    // Stockage plein ou bloqué : le déblocage reste en mémoire.
+  }
+}
+
 export function loadProgress(): ProgressMap {
   return loadMap(PROGRESS_KEY);
 }

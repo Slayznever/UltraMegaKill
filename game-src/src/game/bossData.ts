@@ -6,7 +6,95 @@ import { BASE_BOSS_IDENTITY, bossIdentityForLevel, type BossKind } from './bossR
 export type { BossKind };
 export type BossSpriteKey = BossKind;
 
+// --------------------------------------------------------------------------- v1.25
+// TYPE D'ATTAQUE DES BOSS (champ `attackType` / `attackTypes` / `attackSummary`, ajouté en v1.25).
+//
+// Ce n'est PAS l'archétype (`kind`, 16 valeurs, qui dit à quoi ressemble le boss et quel motif lui
+// est attaché). C'est la façon dont le boss attaque réellement en jeu, lue dans son code de combat
+// (enemies/enemies.ts) : boucle commune `aiBoss` + motif propre du kind + motif spécial de phase 2.
+//
+// Ce que fait la boucle commune `aiBoss` (enemies.ts) pour TOUS les kinds, à chaque décision d'attaque :
+//   - tirage < volleyChance                 → volée de projectiles parables (TIR) ;
+//   - tirage < volleyChance + (1-volleyChance) × meleeChance ET joueur à moins de 9 m
+//                                           → ruée au contact (MÊLÉE) ;
+//   - sinon (le reste du tirage, y compris la bande mêlée quand le joueur est à 9 m ou plus)
+//                                           → téléportation orbitale autour du joueur (CONTRÔLE).
+// En phase 2 (PV ≤ 50 %), tous les kinds ajoutent : la pluie de projectiles autour du joueur
+// (`rain*`, ZONE), le motif d'anneaux de BOSS_SPECIALS (TIR), ses sauts (`hops`, CONTRÔLE) et ses
+// ruées enchaînées (`dash`, MÊLÉE) quand ils sont non nuls.
+// Motifs propres : titan = FRAPPE SISMIQUE (impact de zone + anneau d'orbes + pluie de blocs),
+// inquisiteur = SENTENCE DE FEU (croix d'orbes qui tombent du plafond, ZONE), oracle = DÉCRET RADIANT
+// (flux d'éclats, TIR), duelliste = DANSE DES LAMES (ruées enchaînées, MÊLÉE), horloge = AIGUILLES DU
+// TEMPS (lames projetées le long des aiguilles, TIR), machine = SURCHARGE (anneau d'orbes + pluie
+// ciblée), metamorphe = MUE (pluie d'orbes verrouillée + anneau d'orbes selon le palier de PV),
+// invocateur = APPEL DES PORTES (renforts, INVOCATION).
+//
+// Règles de remplissage :
+//   - `attackTypes` liste TOUTES les catégories réellement exécutées par le boss, de la plus
+//     importante à la moins importante ; « mixte » n'y figure jamais. « controle » y figure pour
+//     chaque boss : la téléportation orbitale est dans la boucle commune (part du tirage laissée
+//     par volleyChance et meleeChance, de 5 % à 14 % selon l'archétype, davantage pour ceux qui se
+//     téléportent aussi dans leur motif).
+//   - `attackType` est la catégorie dominante. Pour les archétypes « classic » (boss, warden, hive,
+//     choir, miser, crucible, wyrm, secret), elle est lue sur les probabilités exactes de la boucle
+//     commune (`bossAttackOdds`) : une catégorie est dominante si elle pèse au moins la moitié du
+//     tirage ET au moins 1,4 fois la catégorie suivante ; sinon le boss est « mixte ».
+//     Pour les archétypes à motif propre (v1.16+), le motif est la signature : inquisiteur → zone
+//     (SENTENCE DE FEU), invocateur → invocation (APPEL DES PORTES), duelliste → melee (DANSE DES
+//     LAMES), oracle → tir (DÉCRET RADIANT), horloge → tir (AIGUILLES DU TEMPS) ; titan (ruées +
+//     FRAPPE SISMIQUE de zone), machine (ruées + SURCHARGE tir/zone) et metamorphe (ruées/volées +
+//     MUE) mêlent deux familles lourdes → mixte. Aucun boss n'a « controle » pour type dominant :
+//     tous se téléportent, aucun n'en fait son attaque principale.
+//   - `attackSummary` dit en une phrase ce que le boss fait vraiment (nombres lus dans bossData.ts et
+//     enemies.ts).
+//   - `bossAttackOdds(kind)` donne les probabilités exactes de la boucle commune (tir / mêlée / contrôle).
+
+export type AttackType = 'tir' | 'melee' | 'zone' | 'invocation' | 'controle' | 'mixte';
+
+/** Les six valeurs de type d'attaque, dans l'ordre d'affichage du guide et du musée. */
+export const ATTACK_TYPES: readonly AttackType[] = ['tir', 'melee', 'zone', 'invocation', 'controle', 'mixte'];
+
+/** Libellés affichables d'un type d'attaque. */
+export const ATTACK_TYPE_LABELS: Record<AttackType, string> = {
+  tir: 'Tir',
+  melee: 'Mêlée',
+  zone: 'Zone',
+  invocation: 'Invocation',
+  controle: 'Contrôle',
+  mixte: 'Mixte',
+};
+
+/** Une phrase par type : ce que la catégorie recouvre dans le code de combat. */
+export const ATTACK_TYPE_HINTS: Record<AttackType, string> = {
+  tir: 'Volées de projectiles parables lancées à distance (orbes, lames, éclats).',
+  melee: 'Ruées et coups au contact (la ruée touche sous 9 m).',
+  zone: 'Projectiles qui tombent du plafond autour du joueur, pluie de phase 2 ou impact au sol : la zone est dangereuse.',
+  invocation: 'Appelle des renforts dans la salle (portes de cuivre de l’Invocateur).',
+  controle: 'Se téléporte autour du joueur pour changer d’angle.',
+  mixte: 'Combine plusieurs façons d’attaquer sans qu’une seule domine.',
+};
+
+/** Explication d'une phrase du champ, pour le guide. */
+export const ATTACK_TYPE_NOTE =
+  'Le type d’attaque dit comment un boss attaque réellement en combat (tir, mêlée, zone, invocation, contrôle ou mixte), d’après son code de combat, et non son apparence : la boucle commune de tous les boss mêle volées, ruées et téléportations, le motif propre de l’archétype et la phase 2 décident de la dominante.';
+
+/** Probabilités exactes de la boucle d'attaque commune d'un archétype. */
+export interface BossAttackOdds {
+  /** Probabilité (0..1) qu'une décision d'attaque soit une volée de projectiles (tir) : `volleyChance`. */
+  tir: number;
+  /** Probabilité d'une ruée (mêlée) : `(1 − volleyChance) × meleeChance`, seulement si le joueur est à moins de 9 m. */
+  melee: number;
+  /** Probabilité d'une téléportation orbitale (contrôle) : le reste du tirage (plus la bande mêlée au-delà de 9 m). */
+  controle: number;
+}
+
 export interface BossDef {
+  /** Type d'attaque lisible (v1.25) : catégorie dominante, ou « mixte » si plusieurs familles pèsent autant. */
+  attackType: AttackType;
+  /** Catégories réellement exécutées en combat, de la plus importante à la moins importante. Jamais « mixte ». */
+  attackTypes: AttackType[];
+  /** Phrase courte : ce que le boss fait réellement en combat (attaques et nombres issus du code). */
+  attackSummary: string;
   kind: BossKind;
   sprite: BossSpriteKey;
   name: string;
@@ -59,7 +147,7 @@ export interface BossDef {
   sparkY: number;
 }
 
-const BASE: Omit<BossDef, 'kind' | 'sprite' | 'name' | 'subtitle' | 'introLine' | 'phase2Title' | 'phase2Line' | 'deathTitle' | 'deathQuote' | 'hp' | 'radius' | 'height' | 'hover' | 'scale' | 'auraColor' | 'auraRage' | 'sparkColor' | 'sparkY'> = {
+const BASE: Omit<BossDef, 'attackType' | 'attackTypes' | 'attackSummary' | 'kind' | 'sprite' | 'name' | 'subtitle' | 'introLine' | 'phase2Title' | 'phase2Line' | 'deathTitle' | 'deathQuote' | 'hp' | 'radius' | 'height' | 'hover' | 'scale' | 'auraColor' | 'auraRage' | 'sparkColor' | 'sparkY'> = {
   speed: 4,
   orbitRange: 12,
   windup: 0.8,
@@ -97,6 +185,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'boss',
     sprite: 'boss',
+    attackType: 'mixte',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'Volées de 3 épées, ruées au contact et pluie de 5 épées en phase 2 ; CROIX CÉLESTE : deux anneaux de 8 épées puis une ruée.',
     name: BASE_BOSS_IDENTITY.name,
     subtitle: BASE_BOSS_IDENTITY.subtitle,
     introLine: 'TOI. LA CHOSE QUI SAIGNE ENCORE.',
@@ -118,6 +209,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'warden',
     sprite: 'warden',
+    attackType: 'melee',
+    attackTypes: ['melee', 'tir', 'zone', 'controle'],
+    attackSummary: 'Ruées de marteau à 25 dégâts, un orbe lourd et pluie de 3 projectiles ; TRIPLE MARTEAU : anneau de 6 orbes et deux ruées.',
     name: 'LE GARDIEN',
     subtitle: 'MARTEAU DU SEUIL',
     introLine: 'LE SEUIL EST FERMÉ. TU NE PASSERAS PAS.',
@@ -168,6 +262,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'hive',
     sprite: 'hive',
+    attackType: 'tir',
+    attackTypes: ['tir', 'zone', 'melee', 'controle'],
+    attackSummary: 'Volées de 5 orbes en éventail, ruées et pluie de 7 projectiles ; ESSAIM EN SPIRALE : quatre anneaux tournants et un saut.',
     name: 'LA MÈRE DES LARVES',
     subtitle: 'LE NID RAMPE',
     introLine: 'VIENS, PETIT. LA RUCHÉE A FAIM.',
@@ -218,6 +315,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'choir',
     sprite: 'choir',
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'Volées rapides de 3 lames, ruées et pluie de 4 épées ; CHŒUR EN CERCLES : doubles anneaux de 12 lames.',
     name: 'LE CHŒUR DORÉ',
     subtitle: 'CHANTEUR DES VOÛTES',
     introLine: 'TA VOIX N’EST QU’UN CRI. NOUS, NOUS CHANTONS.',
@@ -266,6 +366,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'miser',
     sprite: 'miser',
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'Orbes d’or par 5 en éventail, ruées et pluie de 6 pièces ; PLUIE D’OR : triples anneaux tournants et deux sauts.',
     name: 'L’AVARE',
     subtitle: 'IL COMPTE CHAQUE GOUTTE',
     introLine: 'TON SANG FERA UN BON DÉPÔT.',
@@ -316,6 +419,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'crucible',
     sprite: 'crucible',
+    attackType: 'mixte',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'Grosses orbes de feu par 3, ruées lourdes à 26 dégâts et pluie de 5 scories ; COURONNE DE FEU : doubles anneaux de 14 flammes.',
     name: 'LE CREUSET',
     subtitle: 'CŒUR DE FONTE',
     introLine: 'ENTRE. LE FOUR EST CHAUD.',
@@ -366,6 +472,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'wyrm',
     sprite: 'wyrm',
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'Volées de 5 lames rapides, longues ruées à 38 m/s et pluie ardente de 6 projectiles ; MORSURES D’ABÎME : doubles anneaux et un saut.',
     name: 'LE WYRM DE BRAISE',
     subtitle: 'SERPENT DES CHEMINÉES',
     introLine: 'LA CHEMINÉE EXHALE. MOI, JE BRÛLE.',
@@ -416,6 +525,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'titan',
     sprite: 'titan',
+    attackType: 'mixte',
+    attackTypes: ['melee', 'zone', 'tir', 'controle'],
+    attackSummary: 'FRAPPE SISMIQUE : saute sur ta position, impact de zone, anneau de 14 orbes au sol et pluie de blocs ; ruées lourdes à 30 dégâts entre deux frappes.',
     name: 'LE TITAN',
     subtitle: 'IL PORTE LA VOÛTE',
     introLine: 'LA PIERRE PLIE. LA VOÛTE CRAQUE. VIENS.',
@@ -466,6 +578,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'oracle',
     sprite: 'oracle',
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'DÉCRET RADIANT : rayon rotatif qui balaie l’arène d’un flux d’éclats parables, doublé en phase 2 ; volées de 4 lames et téléportations.',
     name: 'L’ORACLE',
     subtitle: 'SA LUMIÈRE JUGE',
     introLine: 'JE CONNAIS DÉJÀ LA FIN DE CE COMBAT.',
@@ -516,6 +631,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'duelliste',
     sprite: 'duelliste',
+    attackType: 'melee',
+    attackTypes: ['melee', 'tir', 'zone', 'controle'],
+    attackSummary: 'DANSE DES LAMES : trois ruées enchaînées (cinq en phase 2) puis éventail de lames parables ; volées de 3 lames et téléportations.',
     name: 'LE DUELLISTE',
     subtitle: 'UNE LAME, UN SEUL COUP',
     introLine: 'SALUT. EN GARDE. NE CLIGNE PAS DES YEUX.',
@@ -566,6 +684,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'inquisiteur',
     sprite: 'inquisiteur',
+    attackType: 'zone',
+    attackTypes: ['zone', 'melee', 'tir', 'controle'],
+    attackSummary: 'SENTENCE DE FEU : croix d’orbes enflammés qui tombent autour de toi (doublée en phase 2) ; ruées à 20 dégâts et volées de 4 orbes entre deux sentences.',
     name: 'L’INQUISITEUR',
     subtitle: 'SA SENTENCE TOMBE DU CIEL',
     introLine: 'AGENOUILLE. LA SENTENCE EST DÉJÀ ÉCRITE.',
@@ -617,6 +738,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'horloge',
     sprite: 'horloge',
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'AIGUILLES DU TEMPS : deux aiguilles opposées (quatre en phase 2) qui balaient l’arène de lames parables ; volées de 4 lames et téléportations.',
     name: 'L’HORLOGER',
     subtitle: 'IL REMONTE LE TEMPS À L’ENVERS',
     introLine: 'TON HEURE EST FIXÉE. JE NE FAIS QUE LA COMPTER.',
@@ -667,6 +791,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'machine',
     sprite: 'machine',
+    attackType: 'mixte',
+    attackTypes: ['tir', 'zone', 'melee', 'controle'],
+    attackSummary: 'SURCHARGE : deux à quatre pulsations d’un anneau de 12 à 14 orbes et d’une pluie ciblée d’orbes, avec téléportations en phase 2 ; ruées et volées entre deux.',
     name: 'LE CŒUR DE LA MACHINE-MONDE',
     subtitle: 'LE MOTEUR DE TOUT',
     introLine: 'CHAQUE COUP QUE TU PORTES, JE LE COMPTE. CHAQUE BATTEMENT EST UNE DETTE.',
@@ -718,6 +845,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'secret',
     sprite: 'secret',
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'Volées denses de 6 orbes, ruées très rapides à 40 m/s et pluie de 8 orbes ; COURONNE D’ABÎME : triples anneaux croisés, ruées et saut.',
     name: 'L’ÉCHO DU TRÔNE',
     subtitle: 'LE DERNIER SECRET DE L’ENFER',
     introLine: 'TU AS TOUT VU. TOUT RAMENÉ. IL NE RESTAIT QUE MOI.',
@@ -770,6 +900,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'metamorphe',
     sprite: 'metamorphe',
+    attackType: 'mixte',
+    attackTypes: ['tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'MUE à chaque palier de PV : pluie d’orbes verrouillée au sol puis anneau de 10 à 14 orbes tournants ; ruées, volées de 4 orbes et téléportations.',
     name: 'LE MÉTAMORPHE',
     subtitle: 'CHAQUE BLESSURE CHANGE DE VISAGE',
     introLine: 'FRAPPE-MOI. JE TE MONTRERAI CE QUE JE DEVIENS.',
@@ -821,6 +954,9 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     ...BASE,
     kind: 'invocateur',
     sprite: 'invocateur',
+    attackType: 'invocation',
+    attackTypes: ['invocation', 'tir', 'melee', 'zone', 'controle'],
+    attackSummary: 'APPEL DES PORTES : ouvre des portes de cuivre et appelle jusqu’à six renforts (fondeurs, drone, lameur) ; volées de 5 orbes, ruées et pluie de 5 orbes.',
     name: 'L’INVOCATEUR',
     subtitle: 'IL OUVRE LA PORTE À SES CHIENS',
     introLine: 'LA SALLE EST À MOI. CHAQUE PORTE QUE J’OUVRE CRAQUE UN PEU PLUS FORT.',
@@ -882,6 +1018,61 @@ export function bossForLevel(level: number): BossDef {
     subtitle: identity.subtitle,
     hp: Math.round(base.hp * identity.mul),
   };
+}
+
+// ------------------------------------------------------- type d'attaque (v1.25)
+// Probabilités exactes de la boucle d'attaque commune (aiBoss, enemies.ts) pour un archétype.
+// Le tirage de la boucle fait : volée si tirage < volleyChance ; sinon ruée si le tirage reste sous
+// volleyChance + (1 − volleyChance) × meleeChance ET que le joueur est à moins de 9 m ; sinon
+// téléportation orbitale. `controle` est donc le reste du tirage.
+export function bossAttackOdds(kind: BossKind): BossAttackOdds {
+  const def = BOSS_DEFS[kind];
+  const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
+  const tir = clamp01(def.volleyChance);
+  const melee = (1 - tir) * clamp01(def.meleeChance);
+  return { tir, melee, controle: Math.max(0, 1 - tir - melee) };
+}
+
+/** Fiche d'attaque prête à afficher (musée, carnet, guide) pour un archétype de boss. */
+export interface BossAttackInfo {
+  kind: BossKind;
+  /** Type résumé : tir, melee, zone, invocation, controle ou mixte. */
+  attackType: AttackType;
+  /** Libellé affichable du type résumé (« Tir », « Mêlée », ..., « Mixte »). */
+  attackLabel: string;
+  /** Catégories réellement exécutées, de la plus importante à la moins importante (jamais « mixte »). */
+  attackTypes: AttackType[];
+  /** Libellés affichables des catégories, dans le même ordre. */
+  attackTypeLabels: string[];
+  /** Phrase courte : ce que le boss fait réellement en combat. */
+  attackSummary: string;
+  /** Probabilités de la boucle commune (tir / mêlée / contrôle). */
+  odds: BossAttackOdds;
+}
+
+export function bossAttackInfo(kind: BossKind): BossAttackInfo {
+  const def = BOSS_DEFS[kind];
+  return {
+    kind,
+    attackType: def.attackType,
+    attackLabel: ATTACK_TYPE_LABELS[def.attackType],
+    attackTypes: [...def.attackTypes],
+    attackTypeLabels: def.attackTypes.map((type) => ATTACK_TYPE_LABELS[type]),
+    attackSummary: def.attackSummary,
+    odds: bossAttackOdds(kind),
+  };
+}
+
+/** Fiche d'attaque du boss d'un niveau (0..69) : même contenu, lu via bossForLevel(level). */
+export function bossAttackInfoForLevel(level: number): BossAttackInfo {
+  return bossAttackInfo(bossForLevel(level).kind);
+}
+
+/** Nombre de boss par type d'attaque résumé (70 niveaux + boss secret à part), pour le guide. */
+export function bossAttackTypeCounts(levelCount = 70): Record<AttackType, number> {
+  const counts: Record<AttackType, number> = { tir: 0, melee: 0, zone: 0, invocation: 0, controle: 0, mixte: 0 };
+  for (let level = 0; level < levelCount; level++) counts[bossForLevel(level).attackType]++;
+  return counts;
 }
 
 // Motif spécial de phase 2, propre à chaque archétype : anneau(s) de projectiles

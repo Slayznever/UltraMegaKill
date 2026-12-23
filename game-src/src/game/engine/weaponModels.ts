@@ -2441,6 +2441,152 @@ function buildArc(
   };
 }
 
+// ------------------------------------------------------------- LANCE-CUIVRE
+// Lance-cuivre du chapitre 7 (v1.25) : lanceur trapu en cuivre et acier sombre.
+// FER CHAUD (0) : canon fin et long, frein de bouche net. COULÉE (1) : canon lourd,
+// grosses bobines et chambre incandescente qui enfle avec la charge. MARÉE (2) :
+// mortier court et large, gueule évasée, marmite de cuivre fondu sur le flanc.
+function buildCopper(
+  root: THREE.Group,
+  mats: Mats,
+  variant: number,
+  glow: (v: number) => void,
+): BuilderImpl {
+  const fer = variant === 0;
+  const coulee = variant === 1;
+  const maree = variant === 2;
+  const r = maree ? 0.078 : coulee ? 0.062 : 0.05;
+  const len = maree ? 0.28 : coulee ? 0.6 : 0.46;
+  const yB = 0.05;
+  const zFront = -len - 0.06;
+  const slide = new THREE.Group();
+  root.add(slide);
+  // Canon de cuivre (profil tourné) : culasse plus large, fût, renfort de bouche.
+  lathe(
+    slide,
+    mats.accent,
+    [
+      [r * 1.12, 0],
+      [r * 1.18, 0.03],
+      [r, 0.07],
+      [r * 0.96, len - 0.07],
+      [r * 1.14, len - 0.04],
+      [r * 1.14, len],
+      [r * 0.86, len],
+    ],
+    12,
+    0,
+    yB,
+    zFront + len + 0.06,
+    'z',
+  );
+  // Ame sombre et lueur de fonte à la bouche.
+  cyl(slide, mats.black, r * 0.78, r * 0.78, 0.02, 12, 0, yB, zFront + 0.02, 'z');
+  ring(slide, mats.accentGlow, r * 0.86, 0.009, 0, yB, zFront + 0.006, 'z', 16, 4);
+  // Bandeaux de cuivre clair sur le fût.
+  const bands = maree ? [-0.16] : coulee ? [-0.14, -0.3, -0.46] : [-0.12, -0.26];
+  for (const bz of bands) {
+    cyl(slide, mats.lightSteel, r + 0.008, r + 0.008, 0.035, 12, 0, yB, bz, 'z');
+  }
+  // Carcasse : boîtier sombre, plaque de cuivre, rail supérieur.
+  ebox(root, mats.darkSteel, 0.13, 0.14, 0.3, 0, 0.015, 0.09, 0.016);
+  ebox(root, mats.accentDark, 0.134, 0.06, 0.18, 0, 0.06, 0.08, 0.008);
+  ebox(root, mats.steel, 0.07, 0.03, 0.34, 0, yB + r + 0.02, -len * 0.3, 0.008);
+  ebox(root, mats.darkSteel, 0.06, 0.04, len * 0.62, 0, yB - r - 0.012, -len * 0.34, 0.01);
+  ebox(root, mats.accent, 0.074, 0.018, 0.1, 0, yB - r - 0.026, -len * 0.42, 0.004);
+  // Levier d'armement et tuyau de trop-plein sur le flanc gauche.
+  cyl(root, mats.lightSteel, 0.012, 0.012, 0.16, 6, -0.055, 0.075, 0.04, 'z');
+  cyl(root, mats.accentDark, 0.016, 0.016, 0.2, 8, 0.075, -0.035, -0.05, 'z');
+  // Poignée, pontet, détente.
+  const trigger = addGrip(root, mats, 0.075, -0.085, 0.068, 0.172);
+  ebox(root, mats.rubber, 0.11, 0.14, 0.03, 0, -0.02, 0.255, 0.008);
+
+  let orb: THREE.Mesh | null = null;
+  let pot: THREE.Mesh | null = null;
+  if (fer) {
+    // Frein de bouche à deux fentes et guidon de cuivre.
+    ebox(slide, mats.accent, 0.085, 0.07, 0.09, 0, yB, zFront - 0.03, 0.01);
+    box(slide, mats.black, 0.09, 0.012, 0.024, 0, yB + 0.02, zFront - 0.035);
+    box(slide, mats.black, 0.09, 0.012, 0.024, 0, yB - 0.02, zFront - 0.035);
+    ebox(slide, mats.lightSteel, 0.018, 0.04, 0.05, 0, yB + r + 0.035, zFront + 0.1, 0.004);
+    ebox(root, mats.accentGlow, 0.012, 0.014, 0.16, -0.068, yB + 0.02, -0.14, 0.003);
+  } else if (coulee) {
+    // Grosses bobines de cuivre le long du canon et chambre incandescente à l'arrière.
+    for (let i = 0; i < 5; i++) {
+      const z = -0.14 - i * 0.085;
+      ring(slide, i % 2 === 0 ? mats.accentGlow : mats.accent, r + 0.022, 0.016, 0, yB, z, 'z', 16, 6);
+    }
+    cyl(slide, mats.darkSteel, r * 1.5, r * 1.5, 0.12, 12, 0, yB, 0.0, 'z');
+    ring(slide, mats.lightSteel, r * 1.52, 0.012, 0, yB, -0.055, 'z', 16, 5);
+    orb = ball(slide, mats.accentGlow, 0.046, 0, yB + 0.135, 0.02, 1);
+    ebox(slide, mats.accentDark, 0.05, 0.07, 0.2, 0, yB + 0.1, -0.08, 0.008);
+    ebox(slide, mats.accent, 0.09, 0.08, 0.06, 0, yB, zFront - 0.02, 0.01);
+    ebox(root, mats.accentGlow, 0.012, 0.014, 0.26, -0.068, yB + 0.02, -0.2, 0.003);
+    ebox(root, mats.accentGlow, 0.012, 0.014, 0.26, 0.068, yB + 0.02, -0.2, 0.003);
+  } else {
+    // MARÉE DE FONTE : gueule de mortier évasée et marmite de cuivre fondu sur le flanc.
+    lathe(
+      slide,
+      mats.lightSteel,
+      [
+        [r * 1.02, 0],
+        [r * 1.1, 0.012],
+        [r * 1.62, 0.085],
+        [r * 1.66, 0.1],
+        [r * 1.6, 0.108],
+        [r * 1.2, 0.108],
+        [r * 1.04, 0.02],
+      ],
+      14,
+      0,
+      yB,
+      zFront + 0.02,
+      'z',
+    );
+    ring(slide, mats.accentGlow, r * 1.42, 0.012, 0, yB, zFront + 0.0, 'z', 18, 5);
+    cyl(slide, mats.black, r * 1.24, r * 1.24, 0.016, 14, 0, yB, zFront + 0.03, 'z');
+    // Marmite : sphère de cuivre fondu cerclée d'acier, visible côté caméra.
+    pot = ball(root, mats.accentGlow, 0.085, -0.105, 0.06, -0.1, 1);
+    ring(root, mats.darkSteel, 0.087, 0.014, -0.105, 0.06, -0.1, 'x', 14, 5);
+    ring(root, mats.steel, 0.087, 0.01, -0.105, 0.06, -0.1, 'y', 14, 4);
+    cyl(root, mats.accentDark, 0.022, 0.022, 0.16, 8, -0.1, 0.14, -0.09, 'y');
+    ebox(root, mats.accent, 0.05, 0.05, 0.14, -0.07, 0.06, -0.02, 0.008);
+    ebox(root, mats.accentGlow, 0.012, 0.014, 0.14, 0.068, 0.02, -0.12, 0.003);
+  }
+
+  addHand(root, mats, new THREE.Vector3(0, -0.15, 0.1));
+
+  return {
+    muzzle: new THREE.Vector3(0, yB, zFront - 0.06),
+    flashScale: maree ? 1.5 : coulee ? 1.75 : 1.2,
+    flashColor: 0xffb050,
+    onFire: () => {
+      glow(2.6);
+    },
+    update: (s, age) => {
+      const kick = age < 0.4 ? Math.max(0, 1 - age / 0.3) : 0;
+      slide.position.z = kick * (coulee ? 0.07 : maree ? 0.045 : 0.04);
+      trigger.rotation.x = -0.26 * Math.min(1, age / 0.03) * (1 - Math.min(1, Math.max(0, (age - 0.12) / 0.08)));
+      const ch = Math.max(0, Math.min(1, s.charge));
+      if (orb) {
+        orb.scale.setScalar(0.85 + ch * 0.75 + Math.sin(s.time * 18) * 0.06 * (0.4 + ch));
+      }
+      if (pot) {
+        pot.scale.setScalar(1 + Math.sin(s.time * 7) * 0.06 + Math.max(0, 1 - age / 0.12) * 0.2);
+      }
+      glow(
+        0.96 +
+          Math.sin(s.time * 7.5) * 0.1 +
+          Math.max(0, 1 - age / 0.12) * 1.4 +
+          Math.min(0.55, s.recoil * 0.42) +
+          (coulee ? ch * 1.9 + (ch > 0.02 ? Math.sin(s.time * 34) * 0.12 * ch : 0) : 0) +
+          (maree ? 0.2 + Math.sin(s.time * 11) * 0.08 : 0) +
+          (fer ? 0.08 + Math.sin(s.time * 5.2) * 0.04 : 0),
+      );
+    },
+  };
+}
+
 // ---------------------------------------------------------------- FABRIQUE
 export function createWeaponModel(family: number, variant: number, accent: number): WeaponModelRig {
   const mats = makeMats(accent);
@@ -2468,6 +2614,9 @@ export function createWeaponModel(family: number, variant: number, accent: numbe
       break;
     case 5:
       impl = buildArc(root, mats, variant, accentGlow);
+      break;
+    case 6:
+      impl = buildCopper(root, mats, variant, accentGlow);
       break;
     default:
       impl = buildRevolver(root, mats, 0, accentGlow);

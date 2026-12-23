@@ -17,13 +17,14 @@ export type UpgradeId =
   | 'nailgun'
   | 'railcannon'
   | 'rocket'
-  | 'arc';
+  | 'arc'
+  | 'copper';
 
 export interface UpgradeDef {
   id: UpgradeId;
   name: string;
   desc: string;
-  /** Famille d'arme améliorée (0..5) ; absent pour les améliorations générales. */
+  /** Famille d'arme améliorée (0..6) ; absent pour les améliorations générales. */
   weaponFamily?: number;
 }
 
@@ -39,6 +40,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'railcannon', name: 'RAILCANNON — DÉGÂTS', desc: 'Dégâts de la railcannon +6 % par niveau.', weaponFamily: 3 },
   { id: 'rocket', name: 'ROCKET LAUNCHER — DÉGÂTS', desc: 'Dégâts du rocket launcher +6 % par niveau.', weaponFamily: 4 },
   { id: 'arc', name: 'ARC — DÉGÂTS', desc: 'Dégâts du canon à arcs +6 % par niveau.', weaponFamily: 5 },
+  { id: 'copper', name: 'LANCE-CUIVRE — DÉGÂTS', desc: 'Dégâts du lance-cuivre +6 % par niveau.', weaponFamily: 6 },
 ];
 
 /** Sauvegarde locale du sanctuaire : éclats disponibles, total gagné et niveaux achetés. */
@@ -149,7 +151,7 @@ export interface SanctuaryEffects {
 /** Effets cumulés des améliorations achetées. */
 export function sanctuaryEffects(levels: Partial<Record<UpgradeId, number>>): SanctuaryEffects {
   const lv = (id: UpgradeId): number => upgradeLevel(levels, id);
-  const weaponDamage = [1, 1, 1, 1, 1, 1, 1];
+  const weaponDamage = [1, 1, 1, 1, 1, 1, 1, 1];
   for (const u of UPGRADES) {
     if (u.weaponFamily !== undefined) weaponDamage[u.weaponFamily] = 1 + 0.06 * lv(u.id);
   }
@@ -193,7 +195,7 @@ export function sanctuaryBonusLines(effects: SanctuaryEffects): string[] {
   if (speed > 0) lines.push(`VITESSE +${speed} %`);
   const shards = Math.round((effects.shardMul - 1) * 100);
   if (shards > 0) lines.push(`ÉCLATS +${shards} %`);
-  for (let f = 0; f < 6; f++) {
+  for (let f = 0; f < 7; f++) {
     const dmg = Math.round(((effects.weaponDamage[f] ?? 1) - 1) * 100);
     if (dmg > 0) lines.push(`${FAMILY_NAMES[f] ?? 'ARME'} +${dmg} %`);
   }

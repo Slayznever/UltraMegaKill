@@ -1,54 +1,157 @@
+import { useState } from 'react';
 import {
+  ATTACK_TYPES,
   BOSS_ARCHETYPE_GROUPS,
   BOSS_ARCHETYPE_STATS,
+  BOSS_ATTACK_TYPE_GROUPS,
+  BOSS_ATTACK_TYPE_STATS,
   BOSS_ATTACK_TYPES_NOTE,
+  type BossAttackTypeGroup,
 } from '../data/gameBossArchetypes';
 import { audio } from '../lib/audio';
 
-/** Boss par archétype : les 70 boss triés par `kind` réel, avec compte et lien vers la fiche. */
+/** Filtre de type d'attaque : « tous » ou l'un des six types résumé de bossData.ts. */
+type TypeFilter = 'all' | BossAttackTypeGroup['type'];
+
+/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss triés sur attackType puis kind. */
 export function GameBossArchetypes() {
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const shownGroups = BOSS_ATTACK_TYPE_GROUPS.filter(
+    (group) => (typeFilter === 'all' || group.type === typeFilter) && group.count > 0,
+  );
+  const shownCount = shownGroups.reduce((sum, group) => sum + group.count, 0);
+
   return (
     <div className="gba" id="sim-boss-archetypes" role="region" aria-labelledby="gba-title">
       <div className="glv__head">
-        <p className="kicker">BOSS PAR ARCHÉTYPE // LES {BOSS_ARCHETYPE_STATS.bosses} BOSS DU MODULE</p>
+        <p className="kicker">BOSS PAR TYPE D’ATTAQUE // LES {BOSS_ATTACK_TYPE_STATS.bosses} BOSS DU MODULE</p>
         <h3 className="glv__title" id="gba-title">
-          {BOSS_ARCHETYPE_STATS.kinds} ARCHÉTYPES RÉELS.
+          {BOSS_ATTACK_TYPE_STATS.bosses} BOSS, UN TYPE RÉEL CHACUN.
           <br />
-          <span className="is-blood">{BOSS_ARCHETYPE_STATS.bosses} BOSS, UN PAR NIVEAU.</span>
+          <span className="is-blood">{BOSS_ATTACK_TYPE_GROUPS.filter((group) => group.count > 0).length} TYPES, UN TRI HONNÊTE.</span>
         </h3>
         <p className="glv__lead">
-          Tri des {BOSS_ARCHETYPE_STATS.bosses} boss par leur champ <code>kind</code> lu dans{' '}
-          <code>bossRoster.ts</code> et <code>bossData.ts</code> : {BOSS_ARCHETYPE_STATS.metamorphs} MÉTAMORPHE
-          (chapitre 7), {BOSS_ARCHETYPE_STATS.invokers} INVOCATEUR (chapitre 7), et les archétypes historiques du
-          module. Chaque nom ouvre la fiche détaillée du boss (PV, attaques, phase 2) dans la table des niveaux.
+          Tri des {BOSS_ATTACK_TYPE_STATS.bosses} boss sur leur champ <code>attackType</code> lu dans{' '}
+          <code>bossData.ts</code> (v1.25) : {ATTACK_TYPES.filter((type) => type !== 'mixte').map((type) => `${type} ${BOSS_ATTACK_TYPE_STATS.counts[type]}`).join(' · ')} · mixte{' '}
+          {BOSS_ATTACK_TYPE_STATS.counts.mixte}. Le type d’attaque vient du code de combat du boss (boucle commune, motif
+          propre de l’archétype, phase 2, invocations), pas de son apparence. Chaque nom ouvre la fiche détaillée du
+          boss (PV, attaques, phase 2, type d’attaque) dans la table des niveaux ; le musée du jeu affiche le même
+          libellé sous le nom de chaque boss rencontré.
         </p>
         <p className="grn-note" id="boss-archetype-note">
-          <b>DONNÉE ABSENTE, PAS DEVINÉE :</b> {BOSS_ATTACK_TYPES_NOTE}
+          <b>TYPE D’ATTAQUE :</b> {BOSS_ATTACK_TYPES_NOTE}
         </p>
       </div>
 
-      <dl className="gcu__stats" aria-label="Les boss par archétype en chiffres">
+      <div className="glv-boss-tools" id="sim-boss-types">
+        <div className="filters filters--small" role="group" aria-label="Filtrer les boss par type d’attaque">
+          <button
+            type="button"
+            data-boss-type="all"
+            aria-pressed={typeFilter === 'all'}
+            className={typeFilter === 'all' ? 'is-active' : ''}
+            onClick={() => setTypeFilter('all')}
+          >
+            TOUS <span>{BOSS_ATTACK_TYPE_STATS.bosses}</span>
+          </button>
+          {BOSS_ATTACK_TYPE_GROUPS.map((group) => (
+            <button
+              key={group.type}
+              type="button"
+              data-boss-type={group.type}
+              aria-pressed={typeFilter === group.type}
+              className={typeFilter === group.type ? 'is-active' : ''}
+              onClick={() => setTypeFilter(group.type)}
+            >
+              {group.label.toUpperCase()} <span>{group.count}</span>
+            </button>
+          ))}
+        </div>
+        <p className="result-count" id="gba-type-count" aria-live="polite">
+          {shownCount} BOSS AFFICHÉ{shownCount > 1 ? 'S' : ''} ·{' '}
+          {typeFilter === 'all' ? 'TOUS TYPES' : `${shownGroups[0]?.label.toUpperCase() ?? ''} COMME TYPE RÉSUMÉ`}
+        </p>
+      </div>
+
+      <p className="grn-note" id="gba-type-controle">
+        <b>CONTRÔLE :</b> aucun boss n’a « Contrôle » comme type résumé ({BOSS_ATTACK_TYPE_STATS.controleAsMain} boss) : la
+        téléportation autour du joueur est un complément exécuté par les {BOSS_ATTACK_TYPE_STATS.categoryCounts.controle}{' '}
+        boss, elle apparaît dans leurs catégories secondaires ci-dessous. La zone est le type résumé de{' '}
+        {BOSS_ATTACK_TYPE_STATS.counts.zone} boss, l’invocation celui de {BOSS_ATTACK_TYPE_STATS.counts.invocation} (les
+        trois Invocateurs du chapitre 7).
+      </p>
+
+      <dl className="gcu__stats" aria-label="Les boss par type d’attaque en chiffres">
         <div>
           <dt>BOSS</dt>
-          <dd data-stat="bosses">{BOSS_ARCHETYPE_STATS.bosses}</dd>
+          <dd data-stat="bosses">{BOSS_ATTACK_TYPE_STATS.bosses}</dd>
         </div>
         <div>
-          <dt>ARCHÉTYPES</dt>
-          <dd data-stat="kinds">{BOSS_ARCHETYPE_STATS.kinds}</dd>
+          <dt>TIR</dt>
+          <dd data-stat="tir">{BOSS_ATTACK_TYPE_STATS.counts.tir}</dd>
         </div>
         <div>
-          <dt>MÉTAMORPHE</dt>
-          <dd data-stat="metamorphes">{BOSS_ARCHETYPE_STATS.metamorphs}</dd>
+          <dt>MÊLÉE</dt>
+          <dd data-stat="melee">{BOSS_ATTACK_TYPE_STATS.counts.melee}</dd>
         </div>
         <div>
-          <dt>INVOCATEUR</dt>
-          <dd data-stat="invocateurs">{BOSS_ARCHETYPE_STATS.invokers}</dd>
+          <dt>ZONE</dt>
+          <dd data-stat="zone">{BOSS_ATTACK_TYPE_STATS.counts.zone}</dd>
         </div>
         <div>
-          <dt>TIR / MÊLÉE / ZONE</dt>
-          <dd data-stat="missing">NON RENSEIGNÉ DANS GAME-SRC</dd>
+          <dt>INVOCATION</dt>
+          <dd data-stat="invocation">{BOSS_ATTACK_TYPE_STATS.counts.invocation}</dd>
+        </div>
+        <div>
+          <dt>MIXTE</dt>
+          <dd data-stat="mixte">{BOSS_ATTACK_TYPE_STATS.counts.mixte}</dd>
         </div>
       </dl>
+
+      <div className="gba__grid" id="sim-boss-types-grid">
+        {shownGroups.map((group) => (
+          <article
+            key={group.type}
+            className={`gba-group${group.type === 'invocation' || group.type === 'zone' ? ' gba-group--new' : ''}`}
+            data-attack-type={group.type}
+            data-count={group.count}
+          >
+            <header className="gba-group__head">
+              <h4>{group.label.toUpperCase()}</h4>
+              <span className="gba-group__count">{group.count}</span>
+            </header>
+            <p className="gba-group__pattern">{group.hint}</p>
+            <ul className="gba-group__list">
+              {group.bosses.map((boss) => (
+                <li key={boss.slug} data-boss={boss.slug} data-attack-type={boss.attackType}>
+                  <a href={`#sim-boss-${boss.slug}`} title={boss.attackSummary}>
+                    <span className="gba-boss__code">{boss.levelCode}</span>
+                    <b>{boss.name}</b>
+                    <small>
+                      {boss.hp} PV · {boss.attackTypeLabel} · {boss.attackTypeLabels.join(', ')}
+                    </small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <div className="glv__head" style={{ marginTop: '2.2rem' }}>
+        <p className="kicker">BOSS PAR ARCHÉTYPE // LES {BOSS_ARCHETYPE_STATS.bosses} BOSS DU MODULE</p>
+        <h4 className="subhead" id="gba-archetypes-title">
+          {BOSS_ARCHETYPE_STATS.kinds} ARCHÉTYPES RÉELS — {BOSS_ARCHETYPE_STATS.metamorphs} MÉTAMORPHE,{' '}
+          {BOSS_ARCHETYPE_STATS.invokers} INVOCATEUR
+        </h4>
+        <p className="grn-note">
+          Lecture complémentaire : le champ <code>kind</code> de <code>bossRoster.ts</code> ({BOSS_ARCHETYPE_STATS.kinds}{' '}
+          archétypes, dont {BOSS_ARCHETYPE_STATS.metamorphs} MÉTAMORPHE et {BOSS_ARCHETYPE_STATS.invokers} INVOCATEUR au
+          chapitre 7) dit quel motif propre de phase 2 le boss possède ; le type d’attaque ci-dessus dit, lui, comment il
+          attaque réellement. Un même archétype garde le même type d’attaque (les 16 lignes de bossData.ts le portent
+          chacune).
+        </p>
+      </div>
 
       <div className="gba__grid">
         {BOSS_ARCHETYPE_GROUPS.map((group) => (
@@ -66,14 +169,13 @@ export function GameBossArchetypes() {
               {group.patternLabel} — {group.patternSummary}
             </p>
             <ul className="gba-group__list">
-              {group.bosses.map((boss, index) => (
+              {group.bosses.map((boss) => (
                 <li key={boss.slug} data-boss={boss.slug}>
                   <a href={`#sim-boss-${boss.slug}`} onClick={() => audio.click()}>
                     <span className="gba-boss__code">{boss.levelCode}</span>
                     <b>{boss.name}</b>
                     <small>
-                      {boss.hp} PV
-                      {index === 0 && group.count > 1 ? '' : ''}
+                      {boss.hp} PV · {boss.attackTypeLabel}
                     </small>
                   </a>
                 </li>

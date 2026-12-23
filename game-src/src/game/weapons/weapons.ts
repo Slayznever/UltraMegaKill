@@ -22,6 +22,25 @@ import {
   ARM_FAMILY,
   ARM_NEXT_CODE,
   ARMS,
+  COPPER_AMMO_MAX,
+  COPPER_CHARGE_TIME,
+  COPPER_COULEE_COOLDOWN,
+  COPPER_COULEE_COST,
+  COPPER_COULEE_DAMAGE,
+  COPPER_COULEE_PIERCE,
+  COPPER_COULEE_RANGE,
+  COPPER_DOUBLE_DAMAGE,
+  COPPER_FAMILY,
+  COPPER_FER_DAMAGE,
+  COPPER_FER_RANGE,
+  COPPER_FROID_DAMAGE,
+  COPPER_MAREE_BURST_DAMAGE,
+  COPPER_MAREE_BURST_RADIUS,
+  COPPER_MAREE_SPEED,
+  COPPER_MAREE_ZONE_DPS,
+  COPPER_MAREE_ZONE_RADIUS,
+  COPPER_MAREE_ZONE_TIME,
+  COPPER_RELOAD_TIME,
   FAMILIES,
   FAMILY_NAMES,
   PUNCH_TIME,
@@ -35,7 +54,7 @@ import {
 
 interface PProj {
   active: boolean;
-  kind: 'rocket' | 'grenade' | 'saw' | 'cannonball' | 'ricochet' | 'screw';
+  kind: 'rocket' | 'grenade' | 'saw' | 'cannonball' | 'ricochet' | 'screw' | 'copper';
   pos: THREE.Vector3;
   vel: THREE.Vector3;
   life: number;
@@ -68,6 +87,8 @@ interface FireZone {
   pos: THREE.Vector3;
   life: number;
   radius: number;
+  /** 'fire' = flaque du Firestarter ; 'copper' = flaque de cuivre fondu du LANCE-CUIVRE (MARÉE DE FONTE). */
+  kind: 'fire' | 'copper';
   mesh: THREE.Mesh;
 }
 
@@ -83,13 +104,23 @@ export class Weapons {
   shotPulse = 0;
   railCharge = RAIL_CHARGE_TIME;
   family = 0;
-  variant = [0, 0, 0, 0, 0, 0];
+  variant = [0, 0, 0, 0, 0, 0, 0];
   arm = 0;
   familyNames = [...FAMILY_NAMES];
   /** Salle d'entraînement : arme libre (railcannon toujours prête, pas de surchauffe). */
   freeMode = false;
-  /** Sanctuaire : multiplicateur de dégâts par famille d'arme (0..5 ; 6 = bras, toujours 1). */
-  private familyDamage: number[] = [1, 1, 1, 1, 1, 1, 1];
+  /** LANCE-CUIVRE débloqué (ramassé en 7-01, ou offert d'office en Arène, Survie, FAILLE, Rush, défi et coop). */
+  copperUnlocked = false;
+  /** Réserve de fers du LANCE-CUIVRE (0..COPPER_AMMO_MAX), rechargée automatiquement. */
+  copperAmmo = COPPER_AMMO_MAX;
+  /** Temps écoulé vers le prochain fer rechargé. */
+  private copperReload = 0;
+  /** COULÉE : canon en train de chauffer (clic maintenu). */
+  copperCharging = false;
+  /** COULÉE : charge accumulée, de 0 à COPPER_CHARGE_TIME. */
+  copperCharge = 0;
+  /** Sanctuaire : multiplicateur de dégâts par famille d'arme (0..6 ; 7 = bras, toujours 1). */
+  private familyDamage: number[] = [1, 1, 1, 1, 1, 1, 1, 1];
   /** Sanctuaire : multiplicateur de recharge de la parade et des bras (1 = base). */
   private parryCdMul = 1;
 
@@ -230,7 +261,7 @@ export class Weapons {
       mesh.rotation.x = -Math.PI / 2;
       mesh.visible = false;
       scene.add(mesh);
-      this.zones.push({ active: false, pos: new THREE.Vector3(), life: 0, radius: 3, mesh });
+      this.zones.push({ active: false, pos: new THREE.Vector3(), life: 0, radius: 3, kind: 'fire', mesh });
     }
 
     // Rayons (railcannon, jackhammer).
@@ -264,6 +295,8 @@ export class Weapons {
     cooldown: number;
     rail: number;
     ammo: number;
+    ammoCount?: number;
+    ammoDots?: number;
     desc: string;
   } {
     if (this.family === ARM_FAMILY) {
@@ -285,9 +318,30 @@ export class Weapons {
       color: w.color,
       cooldown: this.fireTimer <= 0 ? 0 : clamp(this.fireTimer / w.cooldown, 0, 1),
       rail: this.family === 3 ? clamp(this.railCharge / RAIL_CHARGE_TIME, 0, 1) : 1,
-      ammo: this.family === 2 ? clamp(1 - this.heat / 100, 0, 1) : this.family === 4 ? 1 : 1,
+      ammo:
+        this.family === COPPER_FAMILY
+          ? clamp(this.copperAmmo / COPPER_AMMO_MAX, 0, 1)
+          : this.family === 2
+            ? clamp(1 - this.heat / 100, 0, 1)
+            : 1,
+      ammoCount: this.family === COPPER_FAMILY ? Math.floor(this.copperAmmo + 1e-6) : undefined,
+      ammoDots: this.family === COPPER_FAMILY ? COPPER_AMMO_MAX : undefined,
       desc: w.desc,
     };
+  }
+
+  /** Débloque le LANCE-CUIVRE pour la partie en cours (ramassage en 7-01 ; la sauvegarde est gérée par Game). */
+  unlockCopper(equip = false): void {
+    this.copperUnlocked = true;
+    if (equip) {
+      this.variant[COPPER_FAMILY] = 0;
+      this.setFamily(COPPER_FAMILY);
+    }
+  }
+
+  /** Vrai si la famille peut être équipée (le LANCE-CUIVRE exige d'être débloqué). */
+  familyAllowed(family: number): boolean {
+    return family !== COPPER_FAMILY || this.copperUnlocked;
   }
 
   /** Arme verrouillée pour la partie (mutateur « arme imposée » ou épreuve « corps à corps ») ; null = libre. */
@@ -297,6 +351,8 @@ export class Weapons {
   lockFamily(family: number | null): void {
     this.lockedFamily = family;
     if (family === null) return;
+    // Arme imposée sur le LANCE-CUIVRE : le tirage au sort vaut déblocage pour la partie.
+    if (family === COPPER_FAMILY) this.copperUnlocked = true;
     this.setFamily(family);
   }
 
@@ -317,9 +373,15 @@ export class Weapons {
   setFamily(family: number): void {
     if (this.lockedFamily !== null && family !== this.lockedFamily) return;
     if (family < 0 || family > ARM_FAMILY || family === this.family) return;
+    if (family === COPPER_FAMILY && !this.copperUnlocked) {
+      this.audio.play('click', { volume: 0.6, pitch: 0.5 });
+      this.hud.toast('LANCE-CUIVRE VERROUILLÉ — SALLE CACHÉE DU 7-01', 2.4);
+      return;
+    }
     this.family = family;
     this.switchAnim = 1;
     this.punchTimer = 0;
+    this.cancelCopperCharge();
     if (family === ARM_FAMILY) {
       this.fireTimer = 0;
       this.altTimer = 0;
@@ -341,8 +403,12 @@ export class Weapons {
   cycleFamily(dir: number): void {
     if (this.lockedFamily !== null) return;
     const count = ARM_FAMILY + 1;
-    const next = (((this.family + dir) % count) + count) % count;
-    if (next !== this.family) this.setFamily(next);
+    for (let i = 1; i < count; i++) {
+      const next = (((this.family + dir * i) % count) + count) % count;
+      if (!this.familyAllowed(next)) continue;
+      if (next !== this.family) this.setFamily(next);
+      return;
+    }
   }
 
   // Libellé court de l'arme tenue (roue d'armes, toasts).
@@ -362,6 +428,7 @@ export class Weapons {
     const next = (cur + dir + famWeapons.length) % famWeapons.length;
     this.variant[this.family] = next;
     this.switchAnim = 1;
+    this.cancelCopperCharge();
     this.buildModel(this.family);
     this.audio.play('click', { volume: 0.5, pitch: 1.2 });
     const w = this.weapon;
@@ -423,6 +490,10 @@ export class Weapons {
     this.punchTimer = 0;
     this.switchAnim = 0;
     this.recoilAnim = 0;
+    this.copperAmmo = COPPER_AMMO_MAX;
+    this.copperReload = 0;
+    this.copperCharging = false;
+    this.copperCharge = 0;
     if (this.armSprite) {
       this.armSprite.position.copy(this.armBase);
       this.armSprite.scale.set(this.armBaseScale.x, this.armBaseScale.y, 1);
@@ -524,7 +595,7 @@ export class Weapons {
   }
 
   private buildModel(family: number): void {
-    if (family < 0 || family > ARC_FAMILY) return;
+    if (family < 0 || family > COPPER_FAMILY) return;
     const variant = this.variant[family] ?? 0;
     const key = `${family}:${variant}`;
     let rig = this.models.get(key);
@@ -567,8 +638,20 @@ export class Weapons {
       }
     }
 
+    // LANCE-CUIVRE : la réserve de fers se recharge seule, arme tenue ou non.
+    if (this.copperAmmo < COPPER_AMMO_MAX) {
+      this.copperReload += dt;
+      while (this.copperReload >= COPPER_RELOAD_TIME && this.copperAmmo < COPPER_AMMO_MAX) {
+        this.copperReload -= COPPER_RELOAD_TIME;
+        this.copperAmmo++;
+      }
+      if (this.copperAmmo >= COPPER_AMMO_MAX) this.copperReload = 0;
+    } else {
+      this.copperReload = 0;
+    }
+
     // Entrées armes et bras, dans l'ordre des touches du catalogue.
-    // 1-5 / 0 / 6 : arme directe ; rappuyer sur la touche de l'arme tenue = mode suivant.
+    // 1-5 / 6 (LANCE-CUIVRE) / 0 (ARC) / B (BRAS) : arme directe ; rappuyer sur la touche de l'arme tenue = mode suivant.
     for (const family of FAMILIES) {
       if (!this.input.pressedCode(family.code)) continue;
       if (this.family === family.index) this.cycleVariant(1);
@@ -584,10 +667,19 @@ export class Weapons {
     if (this.input.pressed('variant')) this.cycleVariant(1);
     if (this.input.pressedCode(ARM_NEXT_CODE)) this.setArm(this.arm + 1);
 
+    const copperCoulee = this.family === COPPER_FAMILY && (this.variant[COPPER_FAMILY] ?? 0) === 1;
     if (this.family === ARM_FAMILY) {
       // En mode bras, clic gauche / droit : coups de poing (maintien = coups répétés).
       if (this.input.firePressed || this.input.altPressed) this.useArm();
       else if ((this.input.fireDown || this.input.altDown) && this.armCooldown <= 0) this.useArm();
+    } else if (copperCoulee) {
+      // COULÉE : le clic gauche maintenu fait chauffer le canon ; le relâchement tire le fer surchauffé.
+      if (this.input.firePressed) this.copperCouleeCharge();
+      if (this.copperCharging) {
+        if (this.input.fireDown) this.copperCharge = Math.min(COPPER_CHARGE_TIME, this.copperCharge + dt);
+        else this.releaseCopperCharge();
+      }
+      if (this.input.altPressed) this.tryFire(true);
     } else {
       if (this.input.firePressed || (this.input.fireDown && this.weapon.cooldown < 0.09)) this.tryFire(false);
       if (this.input.altPressed || (this.input.altDown && this.weapon.altCooldown < 0.1)) this.tryFire(true);
@@ -615,9 +707,27 @@ export class Weapons {
     this.onStyleGain?.(points);
   }
 
+  /** Coût en fers d'un tir du LANCE-CUIVRE (le mode COULÉE ne passe pas par tryFire pour son tir chargé). */
+  private copperCost(isAlt: boolean): number {
+    if (this.family !== COPPER_FAMILY) return 0;
+    const mode = this.variant[COPPER_FAMILY] ?? 0;
+    if (mode === 0) return isAlt ? 2 : 1;
+    if (mode === 1) return isAlt ? 1 : 0;
+    return isAlt ? 0 : 1;
+  }
+
   private tryFire(isAlt: boolean): void {
     if (this.family === ARM_FAMILY) return;
     const w = this.weapon;
+    if (this.family === COPPER_FAMILY) {
+      const cost = this.copperCost(isAlt);
+      if (cost > 0 && this.copperAmmo < cost) {
+        this.audio.play('click', { volume: 0.5, pitch: 0.55 });
+        this.hud.toast('LANCE-CUIVRE — EN RECHARGE');
+        return;
+      }
+      this.copperAmmo -= cost;
+    }
     if (isAlt) {
       if (this.altTimer > 0) return;
       this.altTimer = w.altCooldown;
@@ -637,10 +747,10 @@ export class Weapons {
     }
     this.fireTimer = w.cooldown;
     this.shotPulse++;
-    const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35, 1.05];
+    const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35, 1.05, 1.25];
     this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
     w.fire(this);
-    const kickPower = [1, 1.15, 0.75, 1.35, 1.25, 1.1][this.family] ?? 1;
+    const kickPower = [1, 1.15, 0.75, 1.35, 1.25, 1.1, 1.2][this.family] ?? 1;
     this.activeRig?.fire(kickPower * (this.family === 0 && this.variant[0] === 3 ? 1.15 : 1));
   }
 
@@ -691,8 +801,12 @@ export class Weapons {
         time: this.time,
         dt,
         recoil: this.recoilAnim,
-        heat: clamp(this.heat / 100, 0, 1),
-        charge: clamp(this.railCharge / RAIL_CHARGE_TIME, 0, 1),
+        heat:
+          this.family === COPPER_FAMILY ? clamp(1 - this.copperAmmo / COPPER_AMMO_MAX, 0, 1) : clamp(this.heat / 100, 0, 1),
+        charge:
+          this.family === COPPER_FAMILY
+            ? clamp(this.copperCharge / COPPER_CHARGE_TIME, 0, 1)
+            : clamp(this.railCharge / RAIL_CHARGE_TIME, 0, 1),
       });
     }
 
@@ -737,7 +851,7 @@ export class Weapons {
     spread: number,
     range: number,
     source: DamageSource,
-    opts: { pierce?: boolean; knockback?: number; healOnHit?: number; tracer?: boolean } = {},
+    opts: { pierce?: boolean; knockback?: number; healOnHit?: number; tracer?: boolean; tracerColor?: number } = {},
   ): void {
     damage *= this.famDmg();
     const origin = this.eye;
@@ -767,7 +881,7 @@ export class Weapons {
       if (maxDist <= 0.05) break;
     }
     const end = wall && hits === 0 ? wall.point : origin.clone().addScaledVector(dir, hits > 0 ? Math.min(wall ? wall.t : range, range) : range);
-    if (opts.tracer !== false) this.fx.tracer(this.muzzle, end);
+    if (opts.tracer !== false) this.fx.tracer(this.muzzle, end, opts.tracerColor);
     if (wall) {
       this.fx.sparks(wall.point, wall.normal, 3, 0xffd0a0);
       if (wall.box.hp > 0) this.onWorldHit?.(wall.box, wall.point, damage);
@@ -1412,6 +1526,15 @@ freezeRocket(): void {
             p.vel.lerp(desired, 1 - Math.exp(-6 * dt));
           }
         }
+        if (p.kind === 'copper') {
+          // Glob de cuivre fondu : retombe en cloche et laisse une traînée d'étincelles.
+          p.vel.y -= 20 * dt;
+          p.trail += dt;
+          if (p.trail > 0.045) {
+            p.trail = 0;
+            this.fx.sparks(p.pos.clone(), new THREE.Vector3(0, 1, 0), 2, 0xffb050);
+          }
+        }
         // Collision murs.
         const step = this.tmp.copy(p.vel).multiplyScalar(dt);
         const dist = step.length();
@@ -1470,6 +1593,11 @@ freezeRocket(): void {
     index: number,
     enemyId = -1,
   ): void {
+    if (p.kind === 'copper') {
+      this.explodeCopper(point);
+      p.active = false;
+      return;
+    }
     if (p.kind === 'saw') {
       p.bounces--;
       if (p.bounces < 0) {
@@ -1546,15 +1674,17 @@ freezeRocket(): void {
     if (fire) this.spawnFireZone(pos, radius * 0.8);
   }
 
-  private spawnFireZone(pos: THREE.Vector3, radius: number): void {
+  private spawnFireZone(pos: THREE.Vector3, radius: number, kind: 'fire' | 'copper' = 'fire'): void {
     const zone = this.zones.find((z) => !z.active) ?? this.zones[0]!;
     zone.active = true;
-    zone.life = 5;
+    zone.kind = kind;
+    zone.life = kind === 'copper' ? COPPER_MAREE_ZONE_TIME : 5;
     zone.radius = radius;
     const ground = this.world.groundAt(pos.x, pos.y + 0.5, pos.z);
     zone.pos.set(pos.x, ground + 0.03, pos.z);
     zone.mesh.position.copy(zone.pos);
     zone.mesh.scale.setScalar(radius);
+    (zone.mesh.material as THREE.MeshBasicMaterial).color.setHex(kind === 'copper' ? 0xff7a30 : 0xff5a1e);
     zone.mesh.visible = true;
   }
 
@@ -1568,13 +1698,14 @@ freezeRocket(): void {
         continue;
       }
       (z.mesh.material as THREE.MeshBasicMaterial).opacity = 0.25 + Math.sin(this.time * 12) * 0.1;
-      this.enemies.damageArea(z.pos, z.radius, 3.2 * dt * this.famDmg(4), {
+      const copperZone = z.kind === 'copper';
+      this.enemies.damageArea(z.pos, z.radius, (copperZone ? COPPER_MAREE_ZONE_DPS : 3.2) * dt * this.famDmg(copperZone ? COPPER_FAMILY : 4), {
         point: z.pos.clone().setY(z.pos.y + 0.4),
         dir: new THREE.Vector3(0, 1, 0),
         headshot: false,
-        source: 'fire',
+        source: copperZone ? 'copper' : 'fire',
       });
-      if (Math.random() < dt * 20) this.fx.sparks(z.pos.clone(), new THREE.Vector3(0, 1, 0), 1, 0xff6a20);
+      if (Math.random() < dt * 20) this.fx.sparks(z.pos.clone(), new THREE.Vector3(0, 1, 0), 1, copperZone ? 0xffb050 : 0xff6a20);
     }
   }
 
@@ -1628,6 +1759,167 @@ freezeRocket(): void {
       (b.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, b.life / b.maxLife);
       if (b.life <= 0) b.mesh.visible = false;
     }
+  }
+
+  // ----------------------------------------------------------- LANCE-CUIVRE
+  private cancelCopperCharge(): void {
+    this.copperCharging = false;
+    this.copperCharge = 0;
+  }
+
+  private copperEmpty(): void {
+    this.audio.play('click', { volume: 0.5, pitch: 0.55 });
+    this.hud.toast('LANCE-CUIVRE — EN RECHARGE');
+  }
+
+  // FER CHAUD (mode 1) : fer de cuivre chauffé, sec et précis, recul net vers l'arrière.
+  copperSlug(): void {
+    this.audio.play('copperFire', { volume: 0.95, pitch: rand(0.97, 1.04) });
+    this.fx.flash(this.muzzle, 0.5, 0xffb050);
+    const dir = this.player.forward(this.tmp);
+    this.fx.casing(this.muzzle, dir, 1.35);
+    this.player.addRecoil(0.026, rand(-0.004, 0.004), 0.05);
+    this.player.addShake(0.07);
+    this.player.vel.addScaledVector(dir, -1.1);
+    this.hitscan(COPPER_FER_DAMAGE, 0.004, COPPER_FER_RANGE, 'copper', { knockback: 3, tracerColor: 0xffb050 });
+  }
+
+  // FER CHAUD (alt) : double fer en éventail.
+  copperDouble(): void {
+    this.audio.play('copperDouble', { volume: 1, pitch: rand(0.95, 1.05) });
+    this.fx.flash(this.muzzle, 0.65, 0xffb050);
+    const dir = this.player.forward(this.tmp);
+    this.fx.casing(this.muzzle, dir, 1.2);
+    this.fx.casing(this.muzzle, dir, 1.45);
+    this.player.addRecoil(0.05, rand(-0.008, 0.008), 0.09);
+    this.player.addShake(0.16);
+    this.player.vel.addScaledVector(dir, -2.2);
+    this.hitscan(COPPER_DOUBLE_DAMAGE, 0.03, COPPER_FER_RANGE, 'copper', { knockback: 2, tracerColor: 0xffb050 });
+    this.hitscan(COPPER_DOUBLE_DAMAGE, 0.03, COPPER_FER_RANGE, 'copper', { knockback: 2, tracerColor: 0xffc070 });
+  }
+
+  // COULÉE (mode 2) : début de charge (clic gauche maintenu).
+  copperCouleeCharge(): void {
+    if (this.copperCharging || this.fireTimer > 0) return;
+    if (this.copperAmmo < COPPER_COULEE_COST) {
+      this.copperEmpty();
+      return;
+    }
+    this.copperCharging = true;
+    this.copperCharge = 0;
+    this.audio.play('copperCharge', { volume: 0.8, pitch: 1 });
+  }
+
+  // COULÉE : relâchement du clic, le tir part au prorata de la charge (minimum 30 %).
+  private releaseCopperCharge(): void {
+    const ratio = clamp(this.copperCharge / COPPER_CHARGE_TIME, 0.3, 1);
+    this.copperCharging = false;
+    this.copperCharge = 0;
+    if (this.copperAmmo < COPPER_COULEE_COST) {
+      this.copperEmpty();
+      return;
+    }
+    this.copperAmmo -= COPPER_COULEE_COST;
+    this.fireTimer = COPPER_COULEE_COOLDOWN;
+    this.shotPulse++;
+    this.recoilAnim = Math.min(1.6, this.recoilAnim + 1.3);
+    this.copperCouleeShot(ratio);
+    this.activeRig?.fire(1.2 + ratio * 0.4);
+  }
+
+  private copperCouleeShot(ratio: number): void {
+    this.audio.play('copperRelease', { volume: 1, pitch: 0.9 + ratio * 0.2 });
+    this.fx.flash(this.muzzle, 0.7 + ratio * 0.5, 0xffc060);
+    const origin = this.eye;
+    const dir = this.dir;
+    this.aim(origin, dir, 0.001);
+    const wall = this.world.raycast(origin, dir, COPPER_COULEE_RANGE);
+    let maxDist = wall ? wall.t : COPPER_COULEE_RANGE;
+    const exclude = new Set<number>();
+    const dmg = COPPER_COULEE_DAMAGE * ratio * this.famDmg();
+    const end = origin.clone().addScaledVector(dir, maxDist);
+    let hitAny = false;
+    for (let i = 0; i < COPPER_COULEE_PIERCE; i++) {
+      const hit = this.enemies.raycastEnemy(origin, dir, maxDist, exclude);
+      if (!hit) break;
+      hit.enemy.takeDamage(dmg, { point: hit.point, dir: dir.clone(), headshot: hit.headshot, source: 'copper' });
+      this.damageAt(hit.point, dmg, hit.headshot, 'copper');
+      this.fx.blood(hit.point, dir, 10 + Math.round(ratio * 10), 6);
+      this.fx.sparks(hit.point, dir.clone().negate(), 8, 0xffb050);
+      // v1.25 : le rayon PERCE — on garde la portée du mur et on exclut seulement les cibles déjà touchées
+      // (avant, maxDist était réduit à la première cible, donc aucune cible suivante n'était touchée).
+      exclude.add(hit.enemy.id);
+      hitAny = true;
+    }
+    const tip = end;
+    this.beam(this.muzzle, end, 0xffc070, 0.28, 0.05 + ratio * 0.06);
+    this.fx.tracer(this.muzzle, tip, 0xffd080, 0.22, 0.04 + ratio * 0.04);
+    if (wall) this.fx.sparks(wall.point, wall.normal, 10, 0xffb050);
+    this.hud.hitmarker(hitAny);
+    // Recul violent : le canon repousse V1 vers l'arrière.
+    this.player.addRecoil(0.05 + ratio * 0.035, rand(-0.006, 0.006), 0.12 + ratio * 0.06);
+    this.player.addShake(0.3 + ratio * 0.25);
+    this.player.vel.addScaledVector(dir, -(2.2 + ratio * 2));
+  }
+
+  // COULÉE (alt) : fer froid, rapide et faible.
+  copperFroid(): void {
+    this.audio.play('copperFire', { volume: 0.6, pitch: 1.35 });
+    this.fx.flash(this.muzzle, 0.3, 0xffc070);
+    const dir = this.player.forward(this.tmp);
+    this.fx.casing(this.muzzle, dir, 1.1);
+    this.player.addRecoil(0.015, rand(-0.003, 0.003), 0.03);
+    this.hitscan(COPPER_FROID_DAMAGE, 0.006, COPPER_FER_RANGE, 'copper', { knockback: 1.5, tracerColor: 0xffc070 });
+  }
+
+  // MARÉE DE FONTE (mode 3) : glob de cuivre fondu en cloche, explosion et flaque au sol.
+  copperLob(): void {
+    this.audio.play('copperLob', { volume: 0.9, pitch: rand(0.95, 1.05) });
+    this.fx.flash(this.muzzle, 0.45, 0xff8a3a);
+    const dir = this.player.forward(this.tmp);
+    const origin = this.player.eyePosition(this.tmp2).addScaledVector(dir, 0.6);
+    this.spawnCopperGlob(origin, dir.clone().multiplyScalar(COPPER_MAREE_SPEED).add(new THREE.Vector3(0, 4.0, 0)));
+    this.player.addRecoil(0.022, rand(-0.004, 0.004), 0.035);
+    this.player.addShake(0.12);
+  }
+
+  private spawnCopperGlob(pos: THREE.Vector3, vel: THREE.Vector3): void {
+    let slot = this.projectiles.find((p) => !p.active);
+    if (!slot) slot = this.projectiles[0]!;
+    slot.active = true;
+    slot.kind = 'copper';
+    slot.pos.copy(pos);
+    slot.vel.copy(vel);
+    slot.damage = COPPER_MAREE_BURST_DAMAGE * this.famDmg();
+    slot.family = COPPER_FAMILY;
+    slot.radius = 0.32;
+    slot.bounces = 0;
+    slot.life = 6;
+    slot.frozen = false;
+    slot.freezeTimer = 0;
+    slot.stuck = false;
+    slot.stuckEnemy = -1;
+    slot.spin = 0;
+    slot.scale = 0.34;
+    slot.color = 0xff8a3a;
+    slot.trail = 0;
+  }
+
+  private explodeCopper(pos: THREE.Vector3): void {
+    this.audio.play('copperSplat', { volume: 1, pitch: rand(0.92, 1.08) });
+    this.audio.play('explosion', { volume: 0.45, pitch: 1.35 });
+    this.fx.ring(pos, COPPER_MAREE_BURST_RADIUS);
+    this.fx.sparks(pos, new THREE.Vector3(0, 1, 0), 18, 0xffb050);
+    this.fx.steam(pos, 8);
+    this.fx.light(pos, 0xff8a3a, 46, 0.36, 14);
+    this.player.addShake(0.2);
+    this.enemies.damageArea(pos, COPPER_MAREE_BURST_RADIUS, COPPER_MAREE_BURST_DAMAGE * this.famDmg(), {
+      point: pos.clone(),
+      dir: new THREE.Vector3(0, 1, 0),
+      headshot: false,
+      source: 'copper',
+    });
+    this.spawnFireZone(pos, COPPER_MAREE_ZONE_RADIUS, 'copper');
   }
 
   // -------------------------------------------------------------------- ARM
@@ -1774,6 +2066,7 @@ export {
   ARMS,
   ARM_FAMILY,
   ARC_FAMILY,
+  COPPER_FAMILY,
   WEAPON_FAMILY_COUNT,
   WEAPON_FAMILY_NAMES,
   weaponFamilyName,

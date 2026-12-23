@@ -4,6 +4,7 @@ import {
   COPPER_CHAPTER_INFO,
   COPPER_FONDEUR,
   COPPER_HAZARD,
+  COPPER_HIDDEN_ROOM,
   COPPER_INVOCATEUR,
   COPPER_INVOCATEUR_RULE,
   COPPER_LEVELS,
@@ -49,7 +50,7 @@ export function GameCopperChapter() {
   return (
     <div className="gcu" id="sim-porte-cuivre" role="region" aria-labelledby="gcu-title">
       <div className="glv__head">
-        <p className="kicker">CHAPITRE 7 // LA PORTE DE CUIVRE — GAME-SRC v1.24</p>
+        <p className="kicker">CHAPITRE 7 // LA PORTE DE CUIVRE — GAME-SRC v1.25</p>
         <h3 className="glv__title" id="gcu-title">
           {COPPER_STATS.levels} NIVEAUX. {COPPER_STATS.bosses} BOSS.
           <br />
@@ -170,6 +171,19 @@ export function GameCopperChapter() {
       </div>
 
       <div className="gcu__panels">
+        <article className="gcu-panel" id="copper-lance-cuivre">
+          <p className="kicker">SALLE CACHÉE DU 7-01 — LE LANCE-CUIVRE (v1.25, TOUCHE 6)</p>
+          <h4 className="subhead">
+            UNE PORTE BASSE DE {renderNumber(COPPER_HIDDEN_ROOM.doorWidth)} M DANS LE MUR DU FOND DU SAS
+          </h4>
+          <p className="grn-note">{COPPER_HIDDEN_ROOM.text}</p>
+          <p className="grn-note">{COPPER_HIDDEN_ROOM.unlockText}</p>
+          <p className="grn-note">
+            Arme : trois modes (FER CHAUD, COULÉE, MARÉE DE FONTE), six fers rechargés d’un fer toutes les 1,1 s ;
+            valeurs exactes dans l’<a href="#arme-copper" onClick={() => audio.click()}>arsenal du jeu, famille LANCE-CUIVRE</a>.
+          </p>
+        </article>
+
         <article className="gcu-panel" id="copper-metamorphes">
           <p className="kicker">LES {COPPER_STATS.metamorphs} MÉTAMORPHES — MUE</p>
           <h4 className="subhead">CHANGEMENT DE PHASE À 75 %, 50 % ET 25 % DES PV</h4>

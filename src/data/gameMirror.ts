@@ -252,7 +252,7 @@ export const MIRROR_RECORD_FIELDS = [
   {
     name: 'ARME',
     code: 'fam',
-    detail: `Famille d’arme tenue (0 à 5, 6 = bras) : colore l’arme du fantôme. ${MIRROR_FAMILY_NAMES.filter((name) => name !== 'BRAS').join(', ')}.`,
+    detail: `Famille d’arme tenue (0 à 7 ; 7 = bras, 6 = LANCE-CUIVRE depuis la v1.25) : colore l’arme du fantôme. ${MIRROR_FAMILY_NAMES.filter((name) => name !== 'BRAS').join(', ')}, puis BRAS.`,
   },
 ] as const;
 

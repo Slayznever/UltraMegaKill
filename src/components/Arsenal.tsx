@@ -91,12 +91,12 @@ export function Arsenal() {
         kicker="03 // L'ARSENAL"
         title={
           <>
-            23 VARIANTES.
+            26 VARIANTES.
             <br />
             <span className="is-blood">UNE SEULE MAIN.</span>
           </>
         }
-        intro="Six familles d'armes — cinq de trois variantes, plus le canon à arcs ARC et ses deux modes Tesla et Orage —, trois bras et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre. Plus bas, l'arsenal du jeu suit les 7 familles de game-src (les six familles d'armes et les bras), leurs 23 modes réels, les mutateurs et les épreuves ; c'est lui qui fait foi pour les noms et les valeurs."
+        intro="Sept familles d'armes à feu — revolver, shotgun, nailgun, railcannon, lance-roquettes, canon à arcs ARC (touche 0) et le LANCE-CUIVRE du chapitre 7 (touche 6, trois modes) —, trois bras (touche B) et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre. Plus bas, l'arsenal du jeu suit les 8 familles de game-src (les sept familles d'armes à feu et les bras), leurs 26 modes réels, les mutateurs et les épreuves ; c'est lui qui fait foi pour les noms et les valeurs."
         tag="FAIT"
       />
 

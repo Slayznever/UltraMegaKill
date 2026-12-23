@@ -75,11 +75,11 @@ export const MUTATOR_EFFECTS = {
   enragedBossRate: 0.86,
   /** « Boss enragés » : fraction de PV en phase 2 où le boss s'enrage (0,2 par défaut). */
   enragedAt: 0.55,
-  /** « Arme imposée » : nombre de familles d'armes dans le tirage (0 = revolver … 5 = ARC). */
-  forcedFamilyCount: 6,
+  /** « Arme imposée » : nombre de familles d'armes dans le tirage (0 = revolver … 5 = ARC, 6 = LANCE-CUIVRE). */
+  forcedFamilyCount: 7,
 } as const;
 
-// Tirage au sort de la famille d'arme imposée (0..5) : effectué au début de chaque partie.
+// Tirage au sort de la famille d'arme imposée (0..6) : effectué au début de chaque partie.
 export function rollForcedFamily(rng: () => number = Math.random): number {
   return Math.min(MUTATOR_EFFECTS.forcedFamilyCount - 1, Math.max(0, Math.floor(rng() * MUTATOR_EFFECTS.forcedFamilyCount)));
 }

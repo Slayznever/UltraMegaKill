@@ -95,3 +95,66 @@ export const RENDER_PERF_V124 = {
   note:
     'La v1.24 n’a pas livré de nouvelle campagne de mesure : le repère reste le budget HAUT de la v1.23, sous 13 ms par niveau (8,6 à 12,7 ms selon le chapitre, rendu logiciel headless 1440×900, pas un GPU réel). Le chapitre 7 est conçu dans ce même budget (lots instanciés, lampes plafonnées, culling, décor lourd masqué en QUALITÉ BAS). Les médianes BAS sont bruitées et ne sont pas présentées comme une mesure fiable.',
 };
+
+/**
+ * Lecture v1.25 : correctif du coût fixe qui rendait la QUALITÉ BAS plus lourde que HAUT.
+ * Source : level.ts updateLightAndGlowBudget (plafond de lampes et de halos pour toutes les qualités).
+ * Les chiffres (RENDER_PERF_V125.levels) sont remplis par la campagne de mesure v1.25 (headless 1440×900,
+ * rendu logiciel, pas un GPU réel) ; tant que levels est vide, le guide n’affiche pas de tableau.
+ */
+export interface PerfV125Row {
+  code: string;
+  /** Temps de trame en ms : médiane et p95 (même unité, même protocole pour les trois qualités). */
+  high: { median: number; p95: number };
+  medium: { median: number; p95: number };
+  low: { median: number; p95: number };
+}
+
+export const RENDER_PERF_V125 = {
+  version: 'v1.25',
+  /** true quand la campagne de mesure v1.25 est remplie ci-dessous. */
+  measured: true,
+  /** Lampes locales allumées au plus, dans le niveau actif (HAUT / MOYEN / BAS), les plus proches du joueur. */
+  lampCaps: { high: 3, medium: 3, low: 2 },
+  /** Halos additifs affichés au plus (HAUT / MOYEN / BAS). */
+  glowCaps: { high: 18, medium: 12, low: 8 },
+  /** Distance maximale (m) d’un halo (HAUT / MOYEN / BAS). */
+  glowDistances: { high: 30, medium: 26, low: 20 },
+  cause:
+    'Avant la v1.25, seuls les HAUT passaient par le budget de lampes : en MOYEN et en BAS, updateLightAndGlowBudget allumait toutes les lampes du niveau actif (mesuré sur 7-05 : 14 lampes visibles en MOYEN et en BAS contre 11 en HAUT, le plafond de 3 ne s’appliquant qu’en HAUT) et plus de halos qu’en HAUT (24 au lieu de 18, coupés à 36 m au lieu de 30). Chaque fragment de chaque matériau éclairait donc plus de lampes en BAS qu’en HAUT, avec en plus des halos additifs plus nombreux à recouvrir l’écran : un coût fixe par fragment qui ne baissait pas avec la qualité et pouvait rendre les médianes BAS plus hautes que les HAUT.',
+  fix:
+    'Le plafond de lampes et de halos vaut désormais pour toutes les qualités : 3 / 3 / 2 lampes allumées (les plus proches du joueur) et 18 / 12 / 8 halos (coupés à 30 / 26 / 20 m) en HAUT / MOYEN / BAS. Le décor lourd reste masqué en BAS, le rendu interne reste à 0,55 en BAS (ni bloom, ni MSAA, FXAA), les particules à 0,5 et les lumières dynamiques éteintes. L’aspect du jeu change seulement par moins de lampes lointaines allumées en BAS.',
+  protocol:
+    'Mesure headless en 1440×900, sur rendu logiciel (pas un GPU réel) : la scène est laissée en jeu, boucle d’animation coupée, images simulées à pas fixe (1/60 s), temps mesuré autour de update + render (performance.now), médiane et p95 sur 24 à 30 images mesurées après chauffe (4 à 8 images), sur les niveaux 1-03, 4-03, 6-06 et 7-05 en HAUT, MOYEN et BAS. La qualité change sans recharger le niveau. 1-03 est relevé au boot à froid (24 images par qualité) ; 4-03, 6-06 et 7-05 sont relevés dans la même session (30 images par qualité).',
+  caveat:
+    'Rendu logiciel headless : ce ne sont pas des chiffres de fps sur une carte graphique réelle, ni des mesures de GPU ; le processeur et le pilote logiciel dominent. La machine est partagée et le bruit est important (une même case a donné 7,6 ms puis 17,6 ms selon le passage). Dans cette campagne, le budget HAUT sous 13 ms n’est atteint que sur 1-03 : 4-03, 6-06 et 7-05 dépassent 13 ms en HAUT, un réglage que le correctif v1.25 ne modifie pas. En BAS, la médiane est sous HAUT sur 1-03, 4-03 et 7-05, et du même ordre sur 6-06.',
+  highBudgetMs: 13,
+  levels: [
+    {
+      code: '1-03',
+      high: { median: 12.3, p95: 20.2 },
+      medium: { median: 12.1, p95: 23.0 },
+      low: { median: 8.9, p95: 21.6 },
+    },
+    {
+      code: '4-03',
+      high: { median: 38.8, p95: 53.0 },
+      medium: { median: 21.0, p95: 38.9 },
+      low: { median: 14.3, p95: 36.2 },
+    },
+    {
+      code: '6-06',
+      high: { median: 21.7, p95: 58.8 },
+      medium: { median: 36.5, p95: 46.8 },
+      low: { median: 21.3, p95: 44.4 },
+    },
+    {
+      code: '7-05',
+      high: { median: 31.7, p95: 57.7 },
+      medium: { median: 21.9, p95: 52.0 },
+      low: { median: 20.9, p95: 44.5 },
+    },
+  ] as PerfV125Row[],
+  note:
+    'Qualité BAS : la cause du « BAS plus lourd que HAUT » était un plafond de lampes et de halos appliqué au seul HAUT. Depuis la v1.25, BAS allume 2 lampes et 8 halos au plus, MOYEN 3 lampes et 12 halos, HAUT 3 lampes et 18 halos. Travail par image mesuré en BAS contre HAUT : 1-03 10 lampes, 32 halos et 479 appels de dessin contre 11, 42 et 623 (166 k triangles contre 174 k) ; 4-03 484 appels contre 638 ; 6-06 677 contre 886 ; 7-05 483 contre 653.',
+};

@@ -58,7 +58,7 @@ const unit = (value: number, suffix: string): string =>
 const sentence = (label: string): string => label.charAt(0) + label.slice(1).toLowerCase();
 
 const familyKey = (id: string): string => FAMILIES.find((family) => family.id === id)?.key ?? '';
-const tapKeysLabel = `${FAMILIES[0]!.key}–${FAMILIES[4]!.key} / ${familyKey('arc')} / ${familyKey('arms')} ×2`;
+const tapKeysLabel = `${FAMILIES[0]!.key}–${FAMILIES[4]!.key} / ${familyKey('copper')} / ${familyKey('arc')} / ${familyKey('arms')} ×2`;
 
 const sliderDef = (id: SettingSliderDef['id']): SettingSliderDef => {
   const def = SETTINGS_SLIDERS.find((slider) => slider.id === id);
@@ -98,7 +98,12 @@ const familyEntries: ControlEntry[] = FAMILIES.map((family) => {
       inputs: [family.code],
     };
   }
-  const intro = family.id === 'arc' ? 'Canon à éclairs (6e famille).' : `Famille ${family.index + 1}.`;
+  const intro =
+    family.id === 'arc'
+      ? 'Canon à éclairs.'
+      : family.id === 'copper'
+        ? 'Lance-cuivre du chapitre 7 (6e arme à feu). Verrouillé en campagne jusqu’à la salle cachée du 7-01 ; offert en Arène, Survie, FAILLE, Boss Rush, défi du jour et coop.'
+        : `Famille ${family.index + 1}.`;
   return {
     id: `family-${family.id}`,
     category: 'armes',
@@ -229,7 +234,7 @@ export const ALL_CONTROLS: ControlEntry[] = [
     key: action('variant'),
     label: 'Mode suivant',
     detail:
-      'Passe au mode suivant de la famille équipée. Raccourci équivalent : rappuyer sur la touche de l’arme tenue (1–5, 0 ou 6).',
+      'Passe au mode suivant de la famille équipée. Raccourci équivalent : rappuyer sur la touche de l’arme tenue (1–5, 6, 0 ou B).',
     inputs: [bindings.variant],
   },
   {

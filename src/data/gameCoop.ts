@@ -1,4 +1,4 @@
-// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23 / v1.24, vérifiées dans le module de jeu :
+// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23 / v1.24 / v1.25, vérifiées dans le module de jeu :
 // game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
 // net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
 // Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
@@ -164,8 +164,12 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
 ];
 
-/** Limites connues de la COOP v1.24, mesurées dans game.ts et enemies.ts. */
+/** Limites connues de la COOP v1.25, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
+  {
+    title: 'LANCE-CUIVRE EN COOP — OFFERT D’OFFICE AUX DEUX JOUEURS (v1.25)',
+    text: 'Depuis la v1.25, le LANCE-CUIVRE (touche 6, trois modes FER CHAUD, COULÉE, MARÉE DE FONTE) est offert d’office en coop, à l’hôte comme à l’invité, sans avoir à le ramasser en 7-01 : chaque joueur l’équipe avec sa touche 6 et BRAS passe sur la touche B (7, 8, 9 = bras direct, X = bras suivant, F = frapper/parer). Comme les autres armes à feu, l’invité tire localement et envoie ses touches (dégâts, explosion de la MARÉE et flaque de cuivre fondu comprises) ; l’hôte reste seul juge des PV des ennemis.',
+  },
   {
     title: 'CHAPITRE 7 — TESTÉ EN COOP CAMPAGNE SUR 7-05 (DEUX PAGES LOCALES)',
     text: 'Le chapitre 7 LA PORTE DE CUIVRE a été joué en coop campagne sur le niveau 7-05 (LA SALLE DES SERRURES) avec la SENTINELLE ZONE, le danger COURANT et leurs télégraphes au sol : le champ de force de la ZONE (cercle d’alerte puis anneaux actifs) et le cycle du COURANT sont diffusés par l’hôte et dessinés chez l’invité, et les dégâts sont calculés par l’hôte pour les deux joueurs. C’est un test à deux pages sur la même machine (transport local), pas une liaison WebRTC entre deux ordinateurs.',

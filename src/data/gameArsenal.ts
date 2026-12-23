@@ -21,7 +21,7 @@ export interface GameArsenalFamily {
   modes: GameArsenalMode[];
 }
 
-/** Les 7 familles et leurs modes, dans l'ordre des touches du jeu (1-5, 0, 6). */
+/** Les 8 familles et leurs modes (7 armes à feu + les bras), dans l'ordre des touches du jeu : 1-5, 6 (LANCE-CUIVRE), 0 (ARC), B (BRAS). */
 export const arsenalFamilies: GameArsenalFamily[] = FAMILIES.map((family) => {
   const modes: GameArsenalMode[] = WEAPONS.filter((weapon) => weapon.family === family.index).map(
     (weapon) => ({

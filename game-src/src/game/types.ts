@@ -17,7 +17,8 @@ export type DamageSource =
   | 'saw'
   | 'fire'
   | 'arc'
-  | 'coin';
+  | 'coin'
+  | 'copper';
 
 export interface HitInfo {
   point: THREE.Vector3;

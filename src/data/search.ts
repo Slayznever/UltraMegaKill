@@ -29,7 +29,8 @@ import {
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, V124_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
-import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124 } from './gameHazards';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125 } from './gameHazards';
+import { BOSS_ATTACK_TYPE_STATS, BOSS_ATTACK_TYPES_NOTE } from './gameBossArchetypes';
 import { SENTINEL_NOTE, SENTINEL_STATS, SENTINEL_VARIANTS } from './gameSentinels';
 import { BOSS_ARCHETYPE_GROUPS, BOSS_ARCHETYPE_STATS } from './gameBossArchetypes';
 import {
@@ -64,6 +65,7 @@ const renderExtra = [
   ),
   `dangers de salle danger de salle pieges plaque au sol ${HAZARD_NOTE} qualities qualite bas eteints eteint desactives desactivees masques en bas lampe a arc`, 
   `performance qualite haut temps de trame fps ms ${RENDER_PERF.version} ${RENDER_PERF.beforeMinMs} a ${RENDER_PERF.beforeMaxMs} ms ${RENDER_PERF.afterMinMs} a ${RENDER_PERF.afterMaxMs} ms ${RENDER_PERF.resolution} rendu logiciel headless pas un gpu reel mediane ${RENDER_PERF.levels.map((row) => `${row.code} ${row.ms} ms`).join(' ')} ${RENDER_PERF.lowRange} ${RENDER_PERF.changes} ${RENDER_PERF.caveat} v1.24 budget haut sous ${RENDER_PERF_V124.highBudgetMs} ms aucune mesure chiffree v1.24 medianes bas bruitees bruitees ${RENDER_PERF_V124.basNote} ${RENDER_PERF_V124.note}`,
+  `performance qualite bas plus lourde que haut correctif v1.25 ${RENDER_PERF_V125.version} ${RENDER_PERF_V125.cause} ${RENDER_PERF_V125.fix} ${RENDER_PERF_V125.note} plafond lampes ${RENDER_PERF_V125.lampCaps.high} ${RENDER_PERF_V125.lampCaps.medium} ${RENDER_PERF_V125.lampCaps.low} halos ${RENDER_PERF_V125.glowCaps.high} ${RENDER_PERF_V125.glowCaps.medium} ${RENDER_PERF_V125.glowCaps.low} ${RENDER_PERF_V125.protocol} ${RENDER_PERF_V125.caveat} ${RENDER_PERF_V125.levels.map((row) => `${row.code} haut ${row.high.median} ms p95 ${row.high.p95} moyen ${row.medium.median} ms p95 ${row.medium.p95} bas ${row.low.median} ms p95 ${row.low.p95}`).join(' ')}`,
   `rendu 3d qualite graphique reglage qualite bas moyen haut qualite basse qualite moyenne qualite haute detecter detection automatique mobile tablette pointeur grossier ${QUALITY_SETTING_LABEL} ${QUALITY_STORAGE_KEY} ${QUALITY_DETECT_RULES.join(' ')} post-traitement post traitement hdr cible flottante demi-flottant bloom bright pass flou gaussien separable aces tone mapping filmique gamma contraste saturation lift grain scanlines crt vignette aberration chromatique distorsion de chaleur anticrenelage fxaa msaa 4x msaa 4 ombres portees soleil directionnel reflets pbr pmrem environnement pbr ambiances ambiance par chapitre aube de rouille heure bleue coeur de braise neant violet aurore d ivoire coeur de cuivre machine-monde seuil de cuivre porte de cuivre sept ambiances dome celeste oculus chapitres renderdata.ts post.ts ambience.ts applyquality applyambience setquality nouveaux boss nouveaux archetypes nouveaux mobs nouvelles especes 5 nouvelles especes 3 nouveaux boss titan oracle duelliste`,
 ].join(' ');
 
@@ -101,7 +103,7 @@ const rosterExtra = [
 const gameBossExtra = gameBossDetails
   .map(
     (boss) =>
-      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''} motif ${boss.pattern.label} ${boss.pattern.summary} ${boss.newcomer ? `nouvel archetype nouveau boss ${boss.wave ?? 'v1.16'}` : ''}`,
+      `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.chapterName} ${boss.archetype} type d attaque ${boss.attackType} ${boss.attackTypeLabel} categories ${boss.attackTypes.join(' ')} ${boss.attackTypeLabels.join(' ')} ${boss.attackSummary} fiche boss ${boss.phase2?.title ?? ''} ${boss.phase2?.special.name ?? ''} motif ${boss.pattern.label} ${boss.pattern.summary} ${boss.newcomer ? `nouvel archetype nouveau boss ${boss.wave ?? 'v1.16'}` : ''}`,
   )
   .join(' ');
 
@@ -140,6 +142,7 @@ const arsenalExtra = [
     family.name,
     ...family.modes.flatMap((mode) => [mode.name, mode.desc, ...mode.primary, ...mode.alt]),
   ]),
+  'lance-cuivre lance cuivre cuivre fer chaud fer-chaud coulee coulée coulée de cuivre maree marée de fonte mode zone flaque de cuivre fondu glob six fers reserve reserve de fers 6 points touche 6 touche 6 lance-cuivre touche b bras sur b salle cachee salle cachée salle cachée du 7-01 7-01 seuil de cuivre socle debloque debloquée verrouille verrouillé en recharge fermer',
   'mutateurs mutateur difficulté options',
   'épreuves épreuve défis défi sans être touché contre la montre corps à corps temps cible records',
   'valeurs dégâts dégâts par seconde dps cadence portée recul soin',
@@ -228,7 +231,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'arsenal',
     num: '03',
     label: 'ARSENAL',
-    sub: "Sept familles d'armes du jeu (revolver, shotgun, nailgun, railcannon, rocket launcher, ARC, bras), leurs 23 modes avec les valeurs réelles de game-src, les mutateurs de difficulté et les épreuves avec leurs temps cibles ; puis les variantes et statistiques du simulateur.",
+    sub: "Huit familles du jeu : sept familles d'armes à feu (revolver 1, shotgun 2, nailgun 3, railcannon 4, rocket launcher 5, LANCE-CUIVRE 6, ARC 0) et les bras (touche B, 7-8-9 pour choisir un bras, X pour le bras suivant), leurs 26 modes avec les valeurs réelles de game-src, les mutateurs de difficulté et les épreuves avec leurs temps cibles ; puis les variantes et statistiques du simulateur. Le LANCE-CUIVRE (touche 6, chapitre 7) a trois modes : FER CHAUD, COULÉE et MARÉE DE FONTE ; il se ramasse dans la salle cachée du 7-01 et reste verrouillé en campagne avant ce ramassage.",
     extra: `${arsenalExtra}`,
   },
   {
@@ -318,7 +321,7 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'sanctuaire',
     num: '17',
     label: 'SANCTUAIRE',
-    sub: "Les 10 améliorations permanentes du sanctuaire avec leurs coûts et effets lus dans game-src, le barème des éclats par mode et par rang, et la calculatrice du coût total jusqu'au niveau 5.",
+    sub: `Les ${SANCTUARY_UPGRADES.length} améliorations permanentes du sanctuaire (dont LANCE-CUIVRE — DÉGÂTS, nouvelle en v1.25) avec leurs coûts et effets lus dans game-src, le barème des éclats par mode et par rang, et la calculatrice du coût total jusqu'au niveau 5.`,
     extra: sanctuaryExtra,
   },
   {
@@ -358,24 +361,24 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     rank: 'PORTE DE CUIVRE CHAPITRE 7 ATLAS',
     sub: `Le septième chapitre lu dans game-src : dix niveaux 7-01 à 7-10, dix boss de 420 à 700 PV (Métamorphe à 75 %, 50 % et 25 % des PV, Invocateur et ses portes de cuivre), cinq crânes d'or dont la herse de cuivre (secret « porte », niveau 7-08), le danger COURANT (2,1 m, cycle 0,9 s / 1,3 s / 2,4 s, 7 dégâts toutes les 0,4 s), l'ambiance SEUIL DE CUIVRE et l'atlas de la descente : dispositions PASSAGES DE CUIVRE et HERSES DE CUIVRE, cinq crânes et emplacements des trois sentinelles (ZONE en 7-02, 7-05, 7-08 et 7-10).`,
     extra:
-      'porte de cuivre chapitre 7 ch7 seuil de cuivre 7-01 7-02 7-03 7-04 7-05 7-06 7-07 7-08 7-09 7-10 atlas descente schema carte passages de cuivre herses de cuivre cinq cranes cinq crânes herse de cuivre porte secret courant 2,1 m 75 % 50 % 25 % metamorphe mue invocateur appel des portes fondeur 24e espece sentinelle zone sentinelles 7-05 7-02 7-08 7-10 420 700 pv seuil de cuivre',
+      'porte de cuivre chapitre 7 ch7 seuil de cuivre 7-01 7-02 7-03 7-04 7-05 7-06 7-07 7-08 7-09 7-10 atlas descente schema carte passages de cuivre herses de cuivre cinq cranes cinq crânes herse de cuivre porte secret courant 2,1 m 75 % 50 % 25 % metamorphe mue invocateur appel des portes fondeur 24e espece sentinelle zone sentinelles 7-05 7-02 7-08 7-10 420 700 pv seuil de cuivre lance-cuivre lance cuivre salle cachee salle cachée du 7-01 touche 6 trois modes fer chaud coulee coulée maree marée de fonte socle',
   },
   {
     id: 'sim-boss-archetypes',
-    meta: 'SECTION 02 · BOSS PAR ARCHÉTYPE',
-    title: 'BOSS PAR ARCHÉTYPE — LES 70 BOSS TRIÉS',
-    rank: 'BOSS PAR ARCHETYPE ARCHETYPES',
-    sub: `Les ${BOSS_ARCHETYPE_STATS.bosses} boss triés par leur archétype réel (champ kind de bossRoster.ts) : ${BOSS_ARCHETYPE_STATS.metamorphs} MÉTAMORPHE, ${BOSS_ARCHETYPE_STATS.invokers} INVOCATEUR, gardien, mère des larves, chœur, avare, creuset, wyrm, ange, titan, oracle, duelliste, inquisiteur, horloger, cœur de la machine, chacun avec son nombre et un lien vers sa fiche. Note honnête : game-src ne classe pas les boss en tir, mêlée ou zone ; chaque boss a les trois attaques chiffrées (ruée, volée, pluie).`,
+    meta: 'SECTION 02 · BOSS PAR TYPE D’ATTAQUE',
+    title: 'BOSS PAR TYPE D’ATTAQUE — LES 70 BOSS TRIÉS',
+    rank: 'BOSS PAR TYPE ATTAQUE ARCHETYPE ARCHETYPES',
+    sub: `Les ${BOSS_ATTACK_TYPE_STATS.bosses} boss triés sur leur type d’attaque réel lu dans bossData.ts (champ attackType, v1.25) : tir ${BOSS_ATTACK_TYPE_STATS.counts.tir}, mêlée ${BOSS_ATTACK_TYPE_STATS.counts.melee}, zone ${BOSS_ATTACK_TYPE_STATS.counts.zone}, invocation ${BOSS_ATTACK_TYPE_STATS.counts.invocation}, mixte ${BOSS_ATTACK_TYPE_STATS.counts.mixte}, contrôle ${BOSS_ATTACK_TYPE_STATS.counts.controle} en type résumé (la téléportation est un complément chez les ${BOSS_ATTACK_TYPE_STATS.categoryCounts.controle} boss), avec filtre par type et la phrase d’attaque réelle de chaque boss ; puis, en lecture complémentaire, les ${BOSS_ARCHETYPE_STATS.kinds} archétypes (champ kind de bossRoster.ts). ${BOSS_ATTACK_TYPES_NOTE}`,
     extra:
-      'boss par archetype archetype archetypes tri 70 boss 70 metamorph 3 metamorphes invocateur 3 invocateurs tir melee zone donnee absente non renseigne gardien mere des larves choeur avare creuset wyrm ange titan oracle duelliste inquisiteur horloger coeur de la machine croix celeste frappe sismique decret radiant danse des lames sentence de feu aiguilles du temps surcharge mue appel des portes ' +
-      BOSS_ARCHETYPE_GROUPS.map((group) => `${group.label} ${group.kind} ${group.count} ${group.bosses.map((boss) => `${boss.name} ${boss.levelCode} ${boss.hp} pv`).join(' ')}`).join(' '),
+      'boss par type d attaque type d attaque attacktype attacktypes tri 70 boss 70 filtre tir melee melee zone invocation controle controle mixte mixte type resume categories reelles teleportation 38 10 2 3 17 gardien mere des larves choeur avare creuset wyrm ange titan oracle duelliste inquisiteur horloger coeur de la machine croix celeste frappe sismique decret radiant danse des lames sentence de feu aiguilles du temps surcharge mue appel des portes boss par archetype archetype archetypes metamorph 3 metamorphes invocateur 3 invocateurs ' +
+      BOSS_ARCHETYPE_GROUPS.map((group) => `${group.label} ${group.kind} ${group.count} ${group.bosses.map((boss) => `${boss.name} ${boss.levelCode} ${boss.hp} pv ${boss.attackType} ${boss.attackTypeLabel} ${boss.attackSummary}`).join(' ')}`).join(' '),
   },
   {
     id: 'sim-rendu',
     meta: 'SECTION 02 · RENDU & QUALITÉ',
     title: 'QUALITÉ GRAPHIQUE, POST-TRAITEMENT ET AMBIANCES',
     rank: 'QUALITE RENDU AMBIANCE',
-    sub: `Les trois qualités BAS / MOYEN / HAUT lues dans renderData.ts et settings.ts (rendu interne, bloom, MSAA / FXAA, ombres, reflets, particules), la chaîne de post-traitement HDR jusqu'au tone mapping filmique ACES (bloom séparable, étalonnage, FXAA), les paramètres PostMood et les ${RENDER_CHAPTERS.length} ambiances par chapitre, dont CŒUR DE CUIVRE (LA MACHINE-MONDE) et SEUIL DE CUIVRE (LA PORTE DE CUIVRE, v1.24). S'y ajoutent les ${HAZARD_ROWS.length} dangers de salle (un par chapitre : brûlures, broyeurs, forges, failles, lames, vapeur, courant de cuivre au chapitre 7), télégraphiés puis actifs et éteints en QUALITÉ BAS, et la performance : mesure v1.23 en HAUT de ${RENDER_PERF.beforeMinMs} à ${RENDER_PERF.beforeMaxMs} ms avant à ${RENDER_PERF.afterMinMs} à ${RENDER_PERF.afterMaxMs} ms selon le chapitre sur rendu logiciel ${RENDER_PERF.resolution} (headless, pas un GPU réel) ; pour la v1.24, budget HAUT sous ${RENDER_PERF_V124.highBudgetMs} ms, aucune mesure chiffrée v1.24 dans game-src et médianes BAS bruitées.`,
+    sub: `Les trois qualités BAS / MOYEN / HAUT lues dans renderData.ts et settings.ts (rendu interne, bloom, MSAA / FXAA, ombres, reflets, particules), la chaîne de post-traitement HDR jusqu'au tone mapping filmique ACES (bloom séparable, étalonnage, FXAA), les paramètres PostMood et les ${RENDER_CHAPTERS.length} ambiances par chapitre, dont CŒUR DE CUIVRE (LA MACHINE-MONDE) et SEUIL DE CUIVRE (LA PORTE DE CUIVRE, v1.24). S'y ajoutent les ${HAZARD_ROWS.length} dangers de salle (un par chapitre : brûlures, broyeurs, forges, failles, lames, vapeur, courant de cuivre au chapitre 7), télégraphiés puis actifs et éteints en QUALITÉ BAS, et la performance : mesure v1.23 en HAUT de ${RENDER_PERF.beforeMinMs} à ${RENDER_PERF.beforeMaxMs} ms avant à ${RENDER_PERF.afterMinMs} à ${RENDER_PERF.afterMaxMs} ms selon le chapitre sur rendu logiciel ${RENDER_PERF.resolution} (headless, pas un GPU réel) ; pour la v1.24, budget HAUT sous ${RENDER_PERF_V124.highBudgetMs} ms et médianes BAS bruitées ; pour la v1.25, le correctif qui plafonne lampes et halos en MOYEN et en BAS (3 / 3 / 2 lampes, 18 / 12 / 8 halos) et les mesures v1.25 en HAUT, MOYEN et BAS (médiane et p95) sur 1-03, 4-03, 6-06 et 7-05, rendu logiciel headless.`,
     extra: renderExtra,
   },
   {

@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124 } from '../data/gameHazards';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -190,6 +190,66 @@ export function GameRenderPanel() {
             <b>AUCUNE MESURE CHIFFRÉE v1.24 DANS game-src :</b> la v1.24 n’a pas livré de nouvelle campagne ; le chapitre 7
             est vérifié par conception (mêmes lots instanciés, mêmes lampes plafonnées, même culling, décor lourd masqué
             en BAS), pas par un nouveau tableau de temps de trame.
+          </p>
+        </div>
+        <div className="grn-v124" id="render-perf-v125">
+          <h5>LECTURE v1.25 — POURQUOI LA QUALITÉ BAS ÉTAIT PLUS LOURDE QUE LA HAUT</h5>
+          <p data-bas-fix="true">
+            <b>LA CAUSE :</b> {RENDER_PERF_V125.cause}
+          </p>
+          <p>
+            <b>LE CORRECTIF :</b> {RENDER_PERF_V125.fix}
+          </p>
+          <p>
+            <b>PLAFONDS v1.25 :</b> lampes {RENDER_PERF_V125.lampCaps.high} / {RENDER_PERF_V125.lampCaps.medium} /{' '}
+            {RENDER_PERF_V125.lampCaps.low} · halos {RENDER_PERF_V125.glowCaps.high} / {RENDER_PERF_V125.glowCaps.medium} /{' '}
+            {RENDER_PERF_V125.glowCaps.low} · distance des halos {RENDER_PERF_V125.glowDistances.high} /{' '}
+            {RENDER_PERF_V125.glowDistances.medium} / {RENDER_PERF_V125.glowDistances.low} m (HAUT / MOYEN / BAS).
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V125.protocol} {RENDER_PERF_V125.caveat}
+          </p>
+          {RENDER_PERF_V125.levels.length > 0 ? (
+            <div className="gsn-table-wrap">
+              <table className="gsn-table grn-table" id="render-perf-v125-table">
+                <caption>
+                  Temps de trame v1.25 en ms (médiane / p95) en HAUT, MOYEN et BAS, rendu logiciel headless{' '}
+                  {RENDER_PERF.resolution}, pas un GPU réel
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">NIVEAU</th>
+                    <th scope="col">HAUT MÉDIANE / P95</th>
+                    <th scope="col">MOYEN MÉDIANE / P95</th>
+                    <th scope="col">BAS MÉDIANE / P95</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {RENDER_PERF_V125.levels.map((row) => (
+                    <tr key={row.code} data-level={row.code}>
+                      <th scope="row">{row.code}</th>
+                      <td data-label="HAUT">
+                        {renderNumber(row.high.median)} ms / {renderNumber(row.high.p95)} ms
+                      </td>
+                      <td data-label="MOYEN">
+                        {renderNumber(row.medium.median)} ms / {renderNumber(row.medium.p95)} ms
+                      </td>
+                      <td data-label="BAS">
+                        {renderNumber(row.low.median)} ms / {renderNumber(row.low.p95)} ms
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="grn-note" data-perf-v125-pending="true">
+              Tableau de mesures v1.25 (1-03, 4-03, 6-06, 7-05 · HAUT / MOYEN / BAS · médiane et p95) : campagne en cours,
+              chiffres à publier au prochain relevé.
+            </p>
+          )}
+          <p className="grn-note" data-perf-v125-note="true">
+            {RENDER_PERF_V125.note}
           </p>
         </div>
       </div>

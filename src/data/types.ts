@@ -21,7 +21,7 @@ export interface Technique {
 export interface WeaponVariant {
   id: string;
   name: string;
-  color: 'blue' | 'green' | 'red';
+  color: 'blue' | 'green' | 'red' | 'copper';
   colorLabel: string;
   primary: string;
   alt: string;

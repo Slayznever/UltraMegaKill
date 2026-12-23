@@ -48,12 +48,12 @@ export function GameSanctuary() {
         kicker="17 // SANCTUAIRE"
         title={
           <>
-            DIX AMÉLIORATIONS.
+            ONZE AMÉLIORATIONS.
             <br />
             <span className="is-blood">DES ÉCLATS GAGNÉS EN JOUANT.</span>
           </>
         }
-        intro="Le sanctuaire du simulateur, lu dans game-src/src/game/sanctuary.ts : les 10 améliorations permanentes avec leurs coûts et leurs effets exacts, le barème des éclats par mode et par rang, et une calculatrice du coût total pour monter une amélioration au niveau 5. Les éclats se gagnent uniquement en jouant."
+        intro="Le sanctuaire du simulateur, lu dans game-src/src/game/sanctuary.ts : les 11 améliorations permanentes avec leurs coûts et leurs effets exacts (dont LANCE-CUIVRE — DÉGÂTS, nouvelle en v1.25), le barème des éclats par mode et par rang, et une calculatrice du coût total pour monter une amélioration au niveau 5. Les éclats se gagnent uniquement en jouant."
         tag="FAIT"
       />
 
@@ -78,7 +78,7 @@ export function GameSanctuary() {
 
       <div className="gsn-upgrades" id="sanctuary-upgrades">
         <div className="gsn-upgrades__head">
-          <p className="kicker">LES 10 AMÉLIORATIONS</p>
+          <p className="kicker">LES 11 AMÉLIORATIONS</p>
           <h3 className="subhead">
             COÛTS ET EFFETS LUS DANS <code>sanctuary.ts</code>
           </h3>
@@ -156,7 +156,7 @@ export function GameSanctuary() {
           </fieldset>
 
           <p className="gsn-calc__hint">
-            Le coût total niveau 0 → 5 est le même pour les 10 améliorations :{' '}
+            Le coût total niveau 0 → 5 est le même pour les {SANCTUARY_STATS.count} améliorations :{' '}
             <code>{SANCTUARY_COSTS.join(' + ')} = {calc.total}</code>. Choisis ton niveau actuel pour voir ce
             qu’il reste à payer.
           </p>

@@ -3179,6 +3179,21 @@ canvas.world {
   letter-spacing: 0.2em;
   color: #7f6a63;
 }
+/* v1.25 : type d'attaque réel du boss (lu dans bossData.ts), affiché pour un boss rencontré. */
+.mus-boss-type {
+  align-self: flex-start;
+  padding: 1px 4px;
+  border: 1px solid #5a4a2a;
+  background: rgba(60, 42, 16, 0.55);
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  color: #e8b47a;
+  white-space: nowrap;
+}
+.mus-boss.defeated .mus-boss-type {
+  border-color: #ffd870;
+  color: #ffd87a;
+}
 .mus-boss.unknown {
   border-style: dashed;
   background: rgba(8, 8, 10, 0.6);

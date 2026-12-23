@@ -1,6 +1,7 @@
-// Chapitre 7 — LA PORTE DE CUIVRE (v1.24) : niveaux 7-01 à 7-10, dix boss et leurs PV,
-// trois métamorphes, trois invocateurs, cinq crânes, dispositions de salle, sentinelles,
-// danger COURANT, ambiance SEUIL DE CUIVRE et secret HERSE DE CUIVRE.
+// Chapitre 7 — LA PORTE DE CUIVRE (v1.24, salle cachée du LANCE-CUIVRE en v1.25) : niveaux 7-01 à 7-10,
+// dix boss et leurs PV, trois métamorphes, trois invocateurs, cinq crânes, dispositions de salle,
+// sentinelles, danger COURANT, ambiance SEUIL DE CUIVRE, secret HERSE DE CUIVRE et salle cachée
+// du 7-01 où se ramasse le LANCE-CUIVRE (touche 6).
 // Tout est lu dans game-src (levels.ts, bossRoster.ts, bossData.ts, engine/renderData.ts,
 // game.ts SENTINEL_LEVELS, level/level.ts, enemyRoster.ts) ; rien n'est recopié à la main.
 // Le fichier level.ts importe three : seules les données pures sont importées ici, et la
@@ -104,6 +105,22 @@ export const COPPER_STATS = {
   sentinels: COPPER_SENTINEL_LEVELS.length,
   hpMin: COPPER_HP_MIN,
   hpMax: COPPER_HP_MAX,
+};
+
+/** Salle cachée du 7-01 LE SEUIL DE CUIVRE et socle du LANCE-CUIVRE (level.ts buildCopperGate, spawnCopperPickup). */
+export const COPPER_HIDDEN_ROOM = {
+  levelCode: '7-01',
+  /** Ouverture percée dans le mur du fond du sas (z = 17) : de x+1,6 à x+3,4, soit 1,8 m. */
+  doorFromTo: [1.6, 3.4] as [number, number],
+  doorWidth: 1.8,
+  chamber: { xFrom: 1.8, xTo: 8.5, zFrom: 17, zTo: 23.5, height: 4.6 },
+  pedestal: { dx: 5.2, z: 20.5, y: 2.12 },
+  pickupRadius: 1.9,
+  saveKey: 'bloodisfuel.copper.v1',
+  text:
+    'La salle cachée du 7-01 LE SEUIL DE CUIVRE : le mur du fond du sas (z = 17) est percé d’une porte basse de 1,8 m (entre x+1,6 et x+3,4) qui ouvre sur une petite chambre de cuivre (x+1,8 à x+8,5, z 17 à 23,5, hauteur 4,6 m). Le LANCE-CUIVRE flotte au-dessus d’un socle de cuivre à 2,12 m (x+5,2 ; z 20,5) ; il se ramasse au contact, à moins de 1,9 m. Rien n’est ajouté dans la halle des sceaux, la porte scellée ni la chambre du portail : la chambre ne touche ni aux sceaux ni au portail.',
+  unlockText:
+    'Au ramassage : toast « LANCE-CUIVRE DÉBLOQUÉ — TOUCHE 6 », dialogue des trois modes, +500 points, anneau et étincelles cuivre, et l’arme s’équipe. Le déblocage est définitif (sauvegarde locale bloodisfuel.copper.v1) : le socle reste vide ensuite et un second passage affiche « LANCE-CUIVRE — DÉJÀ EN TA POSSESSION ». Tant que l’arme n’est pas ramassée en campagne, la touche 6 (et la molette) n’équipe pas le LANCE-CUIVRE et affiche « LANCE-CUIVRE VERROUILLÉ — SALLE CACHÉE DU 7-01 ». Elle est en revanche offerte d’office en Arène (Rush, défi du jour, arène personnalisée), Survie, FAILLE, boss secret, salle d’entraînement et coop (hôte et invité), et l’arme imposée aléatoire peut la tirer (7 familles d’armes à feu depuis la v1.25).',
 };
 
 /** Seuils de PV où le MÉTAMORPHE change de palier (enemies.ts, bossTier). */

@@ -4,6 +4,7 @@ const ACCENTS: Record<string, string> = {
   blue: '#6ab8f2',
   green: '#86d873',
   red: '#ff5d5d',
+  copper: '#e0904a',
 };
 
 export function accentFor(color: string) {
