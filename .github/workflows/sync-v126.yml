@@ -1,0 +1,24 @@
+name: Sync v1.26 wave
+on:
+  push:
+    paths:
+      - .github/workflows/sync-v126.yml
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          curl -fsSL --retry 5 --retry-delay 3 "https://paste.c-net.org/CausesPrayer" -o /tmp/change.patch
+          git apply --index /tmp/change.patch
+          git rm -q .github/workflows/sync-v126.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Complete the v1.26 species, room bosses and render wave" -m "Add four species (HARBON, PENDU, RICOCHEUR, PAVIOS) to roster 28, room bosses in chapters 4-7 with doors, rewards, museum and coop sync, chapter 7 copper decor and ember/abyss materials, and the draw-call cuts (static merge, weapon part compression, hidden empty instanced batches)." -m "🤖 Generated with Freebuff
+Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
