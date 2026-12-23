@@ -1,25 +1,77 @@
-name: Sync v1.26 wave
+# Temporary workflow: applies the v1.26 source patch, commits it, regenerates the journal from
+# the real commits, builds the guide and the game, publishes both to main, then removes itself.
+name: Sync v1.26 source and publish
+
 on:
-  push:
-    paths:
-      - .github/workflows/sync-v126.yml
+  workflow_dispatch:
+
 permissions:
   contents: write
+
+concurrency:
+  group: v126-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main with full history
+        uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
-      - name: Apply patch
+
+      - name: Apply the v1.26 source patch
         run: |
-          curl -fsSL --retry 5 --retry-delay 3 -A "curl/8.0" "https://tmpfiles.org/dl/1797995683.dbfa349cff1df125/wrAC4uJV0fCt/tmp-v126-patcha.txt" -o /tmp/change.patch
-          wc -c /tmp/change.patch
-          git apply --index /tmp/change.patch
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-delay 3 -A "curl/8.0" -o /tmp/v126.patch "https://tmpfiles.org/dl/1797995921.fa524a1fa912cd74/wcAl4QJkbyyR/tmp-v126-patcha.txt"
+          wc -c /tmp/v126.patch
+          git apply --whitespace=nowarn /tmp/v126.patch
+          git status --short | head -60
+
+      - name: Commit the v1.26 source
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A -- . ':(exclude)dist' ':(exclude)src/data/changelog.ts' ':(exclude).github/workflows/sync-v126.yml'
+          git diff --cached --quiet || git commit -q -m "Complete the v1.26 species, room bosses and render wave"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build the guide (journal regenerated from the real commits)
+        run: |
+          set -euo pipefail
+          npm ci
+          node scripts/generate-changelog.mjs
+          npm run build
+
+      - name: Build the game
+        working-directory: game-src
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Publish the guide and the game, then remove the temporary workflow
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          rm -rf dist/game
+          mkdir -p dist/game
+          cp -R game-src/dist/. dist/game/
+          test -f dist/game/index.html
+          grep -q "LE BRISEUR" dist/game/assets/game-*.js
+          grep -q "VAGUE 36" dist/assets/index-*.js
+          git add dist src/data/changelog.ts scripts/generate-changelog.mjs
+          git commit -q -m "Publish the v1.26 wave to GitHub Pages"
           git rm -q .github/workflows/sync-v126.yml
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Complete the v1.26 species, room bosses and render wave" -m "Add four species (HARPON, PENDU, RICOCHEUR, PAVIOS) to roster 28, room bosses in chapters 4-7 with doors, rewards, museum and coop sync, chapter 7 copper decor and ember/abyss materials, and the draw-call cuts (static merge, weapon part compression, hidden empty instanced batches)." -m "🤖 Generated with Freebuff
-Co-Authored-By: Freebuff <noreply@freebuff.com>"
-          git push
+          git commit -q -m "[skip ci] Remove temporary v1.26 sync workflow"
+          git push origin HEAD:main
+          git log --oneline -5
