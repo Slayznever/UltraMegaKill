@@ -82,8 +82,10 @@ export function GameGallery() {
         </h3>
         <p className="gcap__lead">
           Captures prises directement dans le jeu en ligne, en 1440×900, sans retouche : le menu des
-          niveaux, deux vues du niveau 1-01, la salle d’entraînement, le menu pause et les sas d’entrée
-          colorés des chapitres 1, 2 et 3 (v1.29). Clique sur une vignette pour l’agrandir, lire sa
+          niveaux, deux vues du niveau 1-01, la salle d’entraînement, le menu pause, les sas d’entrée
+          colorés des chapitres 1, 2 et 3 (v1.29) et les vues de près du décor 3D des chapitres 1, 2
+          et 3 (v1.30 : côtes de pierre et gueule du Prélude, porte de coffre du Coffre, bouches de
+          four et grilles de la Fournaise). Clique sur une vignette pour l’agrandir, lire sa
           légende et passer à la suivante avec les flèches du clavier.
         </p>
       </div>

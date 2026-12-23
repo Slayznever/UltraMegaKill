@@ -43,20 +43,18 @@ const WAVES = [
       'Publish the v1.30 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.30 sync workflow',
     ],
-    pendingSubjects: ['Publish the v1.30 wave to GitHub Pages', '[skip ci] Remove temporary v1.30 sync workflow'],
     patterns: [/v1\.30.*(guide|journal)/i],
   },
   {
-    tag: 'VAGUE 40',
+    tag: 'VAGUE 37',
     title:
-      'Guide : v1.30.0 — LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE (1-07, 2-04), captures du décor 3D de près',
+      'Guide : v1.30.0 — LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE (1-07, 2-04), 77 boss par type d’attaque, captures du décor 3D de près (12 images)',
     summary:
-      "Le guide suit la v1.30.0. BOSS DE SALLE (7 au total, chapitres 1 à 7) : LE BRASIER en 1-09, 260 PV, type zone — FLAMBÉE en ligne (12 m sur 2,2 m, 12 dégâts, télégraphe 0,8 s) et BRAISES (trois cercles verrouillés, orbes parables, 10 dégâts, télégraphe 0,9 s) —, avec herse, soin +40 PV, musée sur 7 et coop. DISPOSITIONS (13 au total) : MÂCHOIRES DE PIERRE en 1-07 et 2-04, sept crocs de pierre bas en quinconce avec pointe de basalte et lueur de braise. RENDU : nouveau bloc v1.30 (côtes et mâchoire du PRÉLUDE retouchées, captures de près des chapitres 1, 2 et 3). CHIFFRES : 36 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+      "Le guide suit la v1.30.0. BOSS DE SALLE (7 au total, chapitres 1 à 7) : LE BRASIER en 1-09, 260 PV, type zone — FLAMBÉE (télégraphe 0,8 s, trait de 12 m puis feu de 12 m sur 2,2 m de large, 12 dégâts) et BRAISES (télégraphe 0,9 s, trois cercles verrouillés, orbes de feu parables, 10 dégâts) —, avec herse, soin +40 PV, musée 0/7 à 7/7 et coop ; la page des types d’attaque passe de 76 à 77 boss (70 de niveau + 7 de salle). DISPOSITIONS (13 au total) : MÂCHOIRES DE PIERRE en 1-07 et 2-04, deux rangées de crocs de pierre bas en quinconce (quatre puis trois), pointe de basalte, lueur de braise et bandes de danger. RENDU : nouveau bloc v1.30 (côtes et mâchoire du PRÉLUDE retouchées, captures de près des chapitres 1, 2 et 3). CAPTURES : trois vues ajoutées à la galerie (12 images) — côtes de pierre et gueule en 1-03 LE CONVOYEUR, porte de coffre en 2-05 ARCHIVES FROIDES, bouches de four et grilles en 3-04 SOUFFLET 03. CHIFFRES : 36 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel). JOURNAL : la vague 37 suit la vague 36 sans trou ; l’étiquette erronée du chat jeu pour cette vague est corrigée en VAGUE 37.",
     subjects: [
       'Complete the v1.30 room boss, layout and captures',
       'Publish the v1.30 wave to GitHub Pages',
     ],
-    pendingSubjects: ['Publish the v1.30 wave to GitHub Pages'],
   },
   {
     tag: 'JEU V1.29',

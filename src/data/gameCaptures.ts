@@ -76,6 +76,30 @@ export const GAME_CAPTURES: GameCapture[] = [
     alt: 'Sas d’entrée orange braise du chapitre 3 LA FOURNAISE : couloir de tôle rouge, liserés orange au sol et enseigne LA FOURNAISE au fond, revolver PIERCER au premier plan.',
   },
   {
+    id: 'v130-ch1-prelude',
+    src: 'img/captures/v130-ch1-prelude.webp',
+    title: 'CÔTES ET GUEULE — CHAPITRE 1, 1-03 LE CONVOYEUR',
+    legend:
+      'Vue de près du décor 3D du chapitre 1 LE PRÉLUDE (v1.30) : côtes de pierre rougeoyantes en arcs empilés le long des deux parois, gueule aux sept crocs au-dessus du passage du fond, bande de danger et engrenage au sol, revolver PIERCER au premier plan.',
+    alt: 'Salle rouge du chapitre 1 LE PRÉLUDE en 1-03 : côtes de pierre en blocs empilés sur les deux parois, gueule aux crocs blancs au-dessus du passage au fond, bande de danger jaune et revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v130-ch2-coffre',
+    src: 'img/captures/v130-ch2-coffre.webp',
+    title: 'PORTE DE COFFRE — CHAPITRE 2, 2-05 ARCHIVES FROIDES',
+    legend:
+      'Vue de près du décor 3D du chapitre 2 LE COFFRE (v1.30) : porte de coffre monumentale au fond (disque d’acier, bague et barres de laiton, molette), casiers muraux et lueurs d’or, lingots au sol et faisceau de lumière bleu froid qui tombe du plafond.',
+    alt: 'Salle bleutée du chapitre 2 LE COFFRE en 2-05 : porte de coffre ronde en acier et laiton au fond, casiers le long des parois, lingots au sol, faisceau bleu froid et revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v130-ch3-fournaise',
+    src: 'img/captures/v130-ch3-fournaise.webp',
+    title: 'BOUCHES DE FOUR ET GRILLES — CHAPITRE 3, 3-04 SOUFFLET 03',
+    legend:
+      'Vue de près du décor 3D du chapitre 3 LA FOURNAISE (v1.30) : parois à veines de braise, bouche de four allumée et sa grille orange sur la droite, bande de danger au pied du mur, sol de lave et piliers de la salle, revolver PIERCER au premier plan.',
+    alt: 'Salle du chapitre 3 LA FOURNAISE en 3-04 : parois couvertes de veines de braise, bouche de four à grille orange allumée sur le mur droit, sol de lave, piliers et revolver PIERCER au premier plan.',
+  },
+  {
     id: 'commandes',
     src: 'img/captures/commandes.webp',
     title: 'COMMANDES EN PAUSE',
