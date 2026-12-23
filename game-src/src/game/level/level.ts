@@ -1368,6 +1368,10 @@ export class Level {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
     mesh.position.set(x, y, z);
     mesh.userData.noShadow = true;
+    // v1.35 : les barres lumineuses immobiles d'un même niveau sont fusionnées par teinte et opacité
+    // dans mergeStaticGeometry (un seul appel de dessin par famille au lieu d'un par barre).
+    mesh.userData.lightBar = `${color}|${opacity}`;
+    mesh.userData.lvl = this.buildLevel;
     this.group.add(mesh);
     return mesh;
   }
@@ -2926,12 +2930,14 @@ export class Level {
       const mat = o.material as THREE.Material;
       const kind = matKind.get(mat) ?? null;
       const deco = (mat.userData as { deco?: boolean }).deco === true;
-      if (kind === null && !deco) return;
+      const lbTag = (o.userData as { lightBar?: string }).lightBar;
+      if (kind === null && !deco && lbTag === undefined) return;
       const root = rootOf(o);
       const heavy = root !== this.group;
       const lvl = heavy ? Number(root.userData.lvl ?? 0) : Number((o.userData as { lvl?: number }).lvl ?? -1);
       const cast = heavy ? (o.userData as { noShadow?: boolean }).noShadow !== true : kind !== null && (o.userData as { solidCast?: boolean }).solidCast === true;
-      const key = `${root.uuid}|${lvl}|${mat.uuid}|${cast ? 1 : 0}|${kind ?? 'd'}`;
+      // v1.35 : barres lumineuses (matériau propre à chaque barre) → un lot par niveau, teinte et opacité.
+      const key = lbTag !== undefined && kind === null && !deco && !heavy ? `lb|${lvl}|${lbTag}` : `${root.uuid}|${lvl}|${mat.uuid}|${cast ? 1 : 0}|${kind ?? 'd'}`;
       let b = buckets.get(key);
       if (!b) {
         b = { root, mat, kind, cast, lvl, meshes: [] };

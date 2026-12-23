@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, RENDER_PERF_V135, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -519,6 +519,79 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V134.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v135">
+          <h5>LECTURE v1.35 — TRAME DE LA SALLE 6-06 EN QUALITÉ HAUTE : BARRES LUMINEUSES FUSIONNÉES PAR TEINTE ET OPACITÉ, CARTE D’OMBRE CUITE UNE FOIS, DÉCOR INCHANGÉ</h5>
+          <p>
+            <b>SALLE :</b> {DESIGN_V135.salle}
+          </p>
+          <p>
+            <b>CHANGEMENT :</b> {DESIGN_V135.change}
+          </p>
+          <p>
+            <b>PISTES :</b> {DESIGN_V135.pistes}
+          </p>
+          <p>
+            <b>RENDU :</b> {DESIGN_V135.rendu}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v135-table">
+              <caption>
+                Trame HAUTE (ms, médiane / p95), appels de dessin et triangles avant / après, Chromium 158 du cloud
+                (chaîne gl ANGLE Metal Apple M4 Pro, pas un GPU physique), canvas et rendu interne 1440×900, profile(16, 6), boucle rAF coupée
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.32 MÉD. / P95</th>
+                  <th scope="col">HAUT v1.34 REMESURÉ</th>
+                  <th scope="col">HAUT v1.35 MÉD. / P95</th>
+                  <th scope="col">APPELS v1.32 → v1.35</th>
+                  <th scope="col">TRIANGLES v1.32 → v1.35</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V135.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.32">
+                      {renderNumber(row.v132.median)} ms / {renderNumber(row.v132.p95)} ms
+                    </td>
+                    <td data-label="v1.34">
+                      {row.v134 ? `${renderNumber(row.v134.median)} ms / ${renderNumber(row.v134.p95)} ms` : 'non remesuré'}
+                    </td>
+                    <td data-label="v1.35">
+                      {row.v135 ? (row.v135.median !== null && row.v135.p95 !== null ? `${renderNumber(row.v135.median)} ms / ${renderNumber(row.v135.p95)} ms` : 'non retenu (hôte saturé)') : 'non remesuré'}
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v132.calls} → {row.v135 ? row.v135.calls : '—'}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {Math.round(row.v132.tris / 1000)} k → {row.v135 ? `${Math.round(row.v135.tris / 1000)} k` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V135.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V135.protocol}
+          </p>
+          <p className="grn-note" data-perf-v135-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V135.before.v132} {RENDER_PERF_V135.before.v134}
+          </p>
+          <p className="grn-note" data-perf-v135-note="true">
+            {RENDER_PERF_V135.note}
+          </p>
+          <p className="grn-note" data-perf-v135-caveat="true">
+            {RENDER_PERF_V135.caveat}
           </p>
         </div>
         <div className="grn-v124" id="render-perf-v132">

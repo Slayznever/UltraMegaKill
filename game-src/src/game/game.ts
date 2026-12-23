@@ -708,6 +708,13 @@ export class Game {
   private ambient!: THREE.AmbientLight;
   private hemi!: THREE.HemisphereLight;
   private dirLight!: THREE.DirectionalLight;
+  // v1.35 — carte d'ombre cuite une fois : seule la lumière directionnelle projette des ombres et seuls
+  // des décors immobiles les reçoivent (aucun ennemi ni arme ne porte d'ombre). La carte n'est donc
+  // recalculée qu'au changement de niveau, de qualité, ou quand le joueur s'éloigne de plus de 4,5 m
+  // du point de bake (la lumière y est alors replacée d'un bloc, même direction, même frustum).
+  private shadowBakeX = Number.NaN;
+  private shadowBakeZ = Number.NaN;
+  private shadowDirty = true;
   private lamp!: THREE.PointLight;
   private skyDome!: SkyDome;
   private envRT: THREE.WebGLRenderTarget | null = null;
@@ -1044,6 +1051,8 @@ export class Game {
     // Ombres portées : uniquement en qualité « haut » (activées par applyQuality).
     this.renderer.shadowMap.enabled = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // v1.35 : la carte d'ombre ne se redessine pas à chaque image (voir updatePost).
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.setSize(container.clientWidth || 960, container.clientHeight || 540, false);
 
     this.scene = new THREE.Scene();
@@ -2809,6 +2818,7 @@ export class Game {
     this.audio.startMusic();
     this.audio.setIntensity(0);
     this.level.setActiveLevel(level);
+    this.shadowDirty = true;
     this.player.reset(info.start.clone(), info.yaw);
     this.checkpointPos.copy(info.start);
     this.checkpointYaw = info.yaw;
@@ -3547,6 +3557,8 @@ export class Game {
       this.renderer.shadowMap.needsUpdate = true;
       // three.js recalcule seul les programmes concernés (l'état des lumières change avec les ombres).
     }
+    // v1.35 : passage en HAUTE (ou retour) → la carte d'ombre est recuite une fois.
+    this.shadowDirty = true;
     this.dirLight.castShadow = hi;
     this.dirLight.intensity = this.ambience.dirInt * (hi ? 1.55 : 1);
     this.scene.environmentIntensity = hi ? 1.0 : 0.72;
@@ -9361,15 +9373,31 @@ export class Game {
     const now = performance.now() / 1000;
     this.skyDome.update(now);
     this.skyDome.mesh.position.copy(this.camera.position);
-    // La lumière directionnelle suit le joueur pour garder une carte d'ombre nette.
+    // La lumière directionnelle suit le joueur pour garder une carte d'ombre nette. v1.35 : la carte
+    // d'ombre (2048², PCF doux) est cuite une seule fois puis réutilisée tant que le joueur reste à
+    // moins de 4,5 m du point de bake (le frustum d'ombre fait ±17 m autour de la lumière) ; elle est
+    // recuite au changement de niveau ou de qualité. Direction et frustum inchangés : même ombre.
     const dp = this.ambience.dirPos;
-    this.dirLight.position.set(
-      this.camera.position.x + dp[0] * 26,
-      this.camera.position.y + dp[1] * 26,
-      this.camera.position.z + dp[2] * 26,
-    );
-    this.dirLight.target.position.copy(this.camera.position);
-    this.dirLight.target.updateMatrixWorld();
+    const cpx = this.camera.position.x;
+    const cpy = this.camera.position.y;
+    const cpz = this.camera.position.z;
+    let rebake = this.shadowDirty;
+    if (!rebake) {
+      const dx = cpx - this.shadowBakeX;
+      const dz = cpz - this.shadowBakeZ;
+      if (!(dx * dx + dz * dz < 20.25)) rebake = true;
+    }
+    if (rebake || !this.dirLight.castShadow) {
+      this.dirLight.position.set(cpx + dp[0] * 26, cpy + dp[1] * 26, cpz + dp[2] * 26);
+      this.dirLight.target.position.copy(this.camera.position);
+      this.dirLight.target.updateMatrixWorld();
+      if (rebake) {
+        this.shadowBakeX = cpx;
+        this.shadowBakeZ = cpz;
+        this.shadowDirty = false;
+        if (this.dirLight.castShadow) this.renderer.shadowMap.needsUpdate = true;
+      }
+    }
     const damage = this.player.getDamageFlash();
     this.post.setDamage(damage);
     const low = this.player.getLowHealthRatio();

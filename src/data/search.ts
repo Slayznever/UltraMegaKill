@@ -57,6 +57,7 @@ const renderExtra = [
       `${ch.title} ambiance chapitre ${ch.chapterName} ${ch.codes} brouillard ${ch.fogDensity} etoiles ${ch.domeStars} exposition ${ch.exposure} bloom ${ch.bloom} seuil ${ch.bloomThreshold} contraste ${ch.contrast} saturation ${ch.saturation} vignette ${ch.vignette} grain ${ch.grain} scanlines ${ch.scan} aberration ${ch.aberration} dome celeste pmrem`,
   ),
   ...RENDER_PIPELINE.map((step) => `${step.title} ${step.text}`),
+  'trame v1.35 performance salle 6-06 haute budget 13 ms barres lumineuses fusionnees par niveau teinte opacite un appel par famille carte d ombre cuite une fois recuite tous les 4,5 m 4-03 5-06 6-06 7-05 328 277 appels 84 232 76 468 triangles 49 29 programmes post-traitement 0,2 ms bloom 0,1 ms composition fxaa passe de scene decor inchange',
   ...GAME_LAYOUTS.map(
     (layout) => `disposition de salle ${layout.name} ${layout.id} niveaux ${layout.levels.join(' ')} chicane des cables salle des coffres ligne des forges ilots separes colonnade centrale machinerie centrale passages de cuivre herses de cuivre porte de cuivre`, 
   ),

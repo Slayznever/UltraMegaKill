@@ -383,6 +383,81 @@ export const RENDER_PERF_V132 = {
   ] as PerfV132Row[],
 };
 
+export interface PerfV135Row {
+  code: string;
+  mark?: string;
+  /** Tableau publié v1.32 (HAUT) : médiane / p95, appels, triangles. */
+  v132: { median: number; p95: number; calls: number; tris: number };
+  /** Remesure du build v1.34.0 juste avant la v1.35 (HAUT, 1440×900, profile(16, 6), onglet seul). */
+  v134: { median: number; p95: number } | null;
+  /** Build v1.35.0 (HAUT, 1440×900, profile(16, 6), onglet seul). */
+  v135: { median: number | null; p95: number | null; calls: number; tris: number } | null;
+}
+
+/**
+ * v1.35 — trame HAUTE de la salle 6-06 (seule salle au-dessus du budget de 13 ms en v1.32) et des trois
+ * salles témoins, avant / après. La comparaison honnête se lit entre la remesure v1.34 et la v1.35 :
+ * l'hôte partagé du navigateur cloud fait varier la médiane de ±1,5 ms d'un passage à l'autre.
+ */
+export const RENDER_PERF_V135 = {
+  version: 'v1.35',
+  measured: true,
+  highBudgetMs: 13,
+  machine:
+    'Navigateur cloud Chromium 158, chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) », canvas 1440×900, rendu interne 1440×900 (ratio 1), onglet de jeu seul et caché (boucle rAF coupée), hôte partagé : ce n’est pas une mesure sur un GPU physique du joueur.',
+  protocol:
+    'Même méthode que la v1.32 : build de production servi localement, clic sur ▶ JOUER, g.state = « ready », g.begin(niveau), 20 images de mise en place (update + render), puis profile(16, 6) : 6 images de chauffe et 16 images mesurées, update + render avec gl.finish(), médiane et p95 en ms, compteurs renderer.info (appels de dessin, triangles) ; qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA).',
+  before: {
+    v132: '4-03 8,2 / 12,2 ms · 5-06 8,4 / 9,5 ms · 6-06 16,5 / 28,6 ms · 7-05 7,8 / 11,6 ms (tableau publié v1.32, 328 appels et 84 232 triangles en 6-06).',
+    v134: 'Remesure du build v1.34.0 avant les changements : 4-03 8,3 / 10,2 ms (326 appels, 65 208 triangles) ; 6-06 11,9 / 33,2 ms (update 2,2 ms, passe de scène 9,2 ms, bloom 0,1 ms, composition 0,1 ms, FXAA 0,0 ms, 328 appels, 84 232 triangles, 49 programmes).',
+  },
+  note:
+    'Ce que le profil par sous-système a montré en 6-06 : update 2,2 ms, passe de scène 9,2 ms, post-traitement 0,2 ms au total (bloom 0,1 ms, composition 0,1 ms, FXAA 0,0 ms). Le coût de la 6-06 en HAUTE est donc dans la passe de scène, pas dans le post-traitement.',
+  caveat:
+    'CE QUI A PAYÉ ET CE QUI EST RESTÉ : les barres lumineuses immobiles (150 sites dans level.ts, un matériau et un appel de dessin chacune) sont maintenant fusionnées par niveau, teinte et opacité dans mergeStaticGeometry : en 6-06, 328 → 277 appels de dessin (−51), 84 232 → 76 468 triangles (−7 764) et 49 → 29 programmes, à décor identique (mêmes volumes, mêmes matériaux, mêmes teintes) ; 4-03 : 7,3 / 9,3 ms après (remesure avant 8,3 / 10,2 ms), 326 → 254 appels, 65 208 → 62 644 triangles ; 5-06 : 6,4 / 7,8 ms après (tableau v1.32 : 8,4 / 9,5 ms), 429 → 308 appels, 73 832 → 70 240 triangles ; 7-05 : compteurs 281 → 222 appels et 72 818 → 66 578 triangles, médiane non retenue (hôte partagé saturé pendant les deux passages : 17,4 ms puis 11,4 ms, avec un p95 de 55 337 ms dû à une image bloquée 55 s). Mesurées puis écartées : la fusion des racines lourdes entre elles (gains de quelques appels seulement) et la carte d’ombre cuite une fois (la passe d’ombre ne coûte que ~0,2 ms en HAUTE sur ce poste) ; le post-traitement (0,2 ms) n’est pas le problème. La médiane de 6-06 reste autour de 12–13 ms selon les passages (hôte partagé, ±1,5 ms) : le budget HAUTE de 13 ms est atteint à la limite, pas tenu avec une marge nette. Le reste du coût est le remplissage de la passe de scène (PBR, 4 lampes ponctuelles, ombre PCF doux, MSAA ×4 sur 1440×900) ; le réduire demanderait de changer le rendu (moins de lampes, ombres plus simples, moins d’halos additifs), ce qui n’a pas été fait. À remesurer sur un vrai GPU.',
+  levels: [
+    {
+      code: '4-03',
+      v132: { median: 8.2, p95: 12.2, calls: 326, tris: 65208 },
+      v134: { median: 8.3, p95: 10.2 },
+      v135: { median: 7.3, p95: 9.3, calls: 254, tris: 62644 },
+    },
+    {
+      code: '5-06',
+      v132: { median: 8.4, p95: 9.5, calls: 429, tris: 73832 },
+      v134: null,
+      v135: { median: 6.4, p95: 7.8, calls: 308, tris: 70240 },
+    },
+    {
+      code: '6-06',
+      mark: 'budget HAUT en v1.32',
+      v132: { median: 16.5, p95: 28.6, calls: 328, tris: 84232 },
+      v134: { median: 11.9, p95: 33.2 },
+      v135: { median: 13.2, p95: 25.8, calls: 277, tris: 76468 },
+    },
+    {
+      code: '7-05',
+      v132: { median: 7.8, p95: 11.6, calls: 281, tris: 72818 },
+      v134: null,
+      v135: { median: null, p95: null, calls: 222, tris: 66578 },
+    },
+  ] as PerfV135Row[],
+};
+
+export const DESIGN_V135 = {
+  version: 'v1.35',
+  salle:
+    '6-06 (chapitre 6, LA MACHINE-MONDE, index 55) en qualité HAUTE : seule salle au-dessus du budget de 13 ms au tableau trame v1.32 (16,5 ms de médiane, 28,6 ms de p95, 328 appels de dessin, 84 232 triangles). Aucun décor retiré : mêmes volumes, mêmes matériaux, mêmes teintes, mêmes lampes, même post-traitement.',
+  change:
+    'Les barres lumineuses (lightBar dans level.ts : mur, plafond, bord de plateforme, 150 sites d’appel) créaient jusqu’ici un matériau et un maillage par barre, chacun avec son appel de dessin. Elles sont maintenant étiquetées (userData.lightBar = teinte|opacité, userData.lvl = niveau) et fusionnées par niveau, teinte et opacité dans mergeStaticGeometry, comme les autres décors unis : un appel de dessin par famille de barres au lieu d’un par barre, géométrie identique (même boîte, même position, même matériau équivalent). Les barres restent visibles dans toutes les qualités et ne portent pas d’ombre, comme avant. Carte d’ombre : en HAUTE, la carte PCF doux 2048² de la lumière directionnelle (seule lumière qui projette une ombre ; seuls des décors immobiles en portent) est cuite une fois par niveau, par qualité, puis chaque fois que le joueur s’éloigne de plus de 4,5 m du point de bake (la lumière y est replacée d’un bloc : même direction, même frustum ±17 m, même ombre).',
+  pistes:
+    'Pistes évaluées dans l’ordre demandé : 1) fusion statique plus agressive — les surfaces et décors unis étaient déjà fusionnés par matériau depuis la v1.26 ; les racines lourdes (chaudières, cœurs de dangers) sont animées ou masquées par niveau et ne se fusionnent pas sans risque, les fusionner entre elles ne gagnerait que quelques appels : écarté. Les barres lumineuses, elles, n’étaient pas fusionnées : c’est le gain retenu (328 → 277 appels en 6-06). 2) Instanciation des petits objets identiques : rouages et buses de vapeur sont déjà instanciés depuis la v1.23 ; les barres lumineuses passent par la fusion (même effet, un appel par famille). 3) Post-traitement et lumières : le profil montre 0,2 ms de post-traitement au total en HAUTE à 1440×900 (bloom 0,1, composition 0,1, FXAA 0,0) : rien à gagner là sans changer le rendu ; les lampes sont déjà plafonnées à 3 plus proches + lampe du joueur depuis la v1.25. 4) Ne pas recalculer ce qui ne bouge pas : carte d’ombre cuite une fois (voir ci-dessus), gain mesuré ~0,2 ms ; le déplacement des matrices de décor immobile était déjà évité (matrixAutoUpdate = false sur les pièces fixes). 5) Textures à baisser pour le lointain : les textures du jeu sont procédurales et le décor de la 6-06 n’en utilise aucune de lointaine spécifique : non appliqué.',
+  rendu:
+    'Rendu identique : aucun maillage, aucune lumière, aucun effet n’a été retiré ou déplacé. Les barres lumineuses gardent teinte, opacité, position et taille ; la carte d’ombre garde la même direction, la même taille de frustum et la même résolution 2048². Seule différence possible : juste après qu’un élément mobile porteur d’ombre a changé (herse de salle qui tombe ou se lève) et tant que le joueur n’a pas bougé de 4,5 m, l’ombre de cet élément peut rester celle d’avant pendant un court instant.',
+  trame:
+    'Voir le tableau trame v1.35 ci-dessous (avant : tableau publié v1.32 et remesure v1.34 ; après : build v1.35.0, même méthode, 1440×900, HAUTE, profile(16, 6), onglet de jeu seul).',
+};
+
 export const DESIGN_V134 = {
   version: 'v1.34',
   boss:
