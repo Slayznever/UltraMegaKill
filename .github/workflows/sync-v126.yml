@@ -25,7 +25,8 @@ jobs:
       - name: Apply the v1.26 source patch
         run: |
           set -euo pipefail
-          curl -fsSL --retry 4 --retry-delay 3 -A "curl/8.0" -o /tmp/v126.patch "https://tmpfiles.org/dl/1797995921.fa524a1fa912cd74/wcAl4QJkbyyR/tmp-v126-patcha.txt"
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 600 -A "curl/8.0" -o /tmp/v126.patch.gz "https://b8d0d7aab65028.app.lhr.life/v126-patch.gz"
+          gunzip -c /tmp/v126.patch.gz > /tmp/v126.patch
           wc -c /tmp/v126.patch
           git apply --whitespace=nowarn /tmp/v126.patch
           git status --short | head -60
