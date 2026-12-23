@@ -87,15 +87,25 @@ export interface BossSpawnOpts {
 // Les espèces, leurs stats et leurs fiches vivent dans enemyRoster.ts (source unique).
 /** v1.23 / v1.24 — Trois sentinelles (mini-boss de salle, hors bestiaire) : la brute de mêlée, la tireuse à distance et celle de zone (champ de force temporaire). */
 export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
-/** v1.26 — Quatre boss de salle (chapitres 4 à 7) : BRISEUR (mêlée), ŒIL (tir), FORGE (zone), LIEN (contrôle). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien';
+/** v1.26 — Quatre boss de salle (chapitres 4 à 7) : BRISEUR (mêlée), ŒIL (tir), FORGE (zone), LIEN (contrôle).
+ *  v1.27 — Deux de plus, chapitres 2 et 3 : VERROU (mêlée simple) et VEILLEUR (tir). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
   oeil: 'ŒIL DE SALLE',
   forge: 'FORGE',
   lien: 'LIEN',
+  verrou: 'VERROU',
+  veilleur: 'VEILLEUR',
 };
+/** v1.27 — Variante de boss de salle ↔ numéro de snapshot coop (1..6). */
+export function roomBossVariantCode(v: RoomBossVariant): number {
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : 6;
+}
+export function roomBossVariantFromCode(code: number): RoomBossVariant {
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : 'briseur';
+}
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
@@ -402,18 +412,25 @@ class TypeVisuals {
   private tireuseGlow = new THREE.Color(1.9, 1.1, 0.5);
   private zoneBody = new THREE.Color(0.62, 1.45, 1.2);
   private zoneGlow = new THREE.Color(0.78, 1.95, 1.55);
+  /** v1.27 — NOCTURNE : corps presque noir et lueur soufflée (elle se fond dans sa propre nuit). */
+  private nocturneBody = new THREE.Color(0.05, 0.05, 0.08);
+  private nocturneGlow = new THREE.Color(0.1, 0.1, 0.14);
 
   private salleBodyTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.55, 0.5, 0.42),
     oeil: new THREE.Color(1.3, 0.72, 1.75),
     forge: new THREE.Color(1.65, 1.0, 0.45),
     lien: new THREE.Color(0.5, 0.95, 1.5),
+    verrou: new THREE.Color(1.6, 1.05, 0.5),
+    veilleur: new THREE.Color(1.15, 0.62, 1.8),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
     oeil: new THREE.Color(1.6, 0.9, 2.2),
     forge: new THREE.Color(2.0, 1.25, 0.55),
     lien: new THREE.Color(0.65, 1.2, 1.9),
+    verrou: new THREE.Color(2.0, 1.3, 0.6),
+    veilleur: new THREE.Color(1.45, 0.8, 2.3),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -534,8 +551,23 @@ class TypeVisuals {
       p.set(enemy.pos.x, enemy.pos.y + enemy.bobY + lift * grow, enemy.pos.z);
       e.set(tiltX, enemy.yaw, tiltZ, 'YXZ');
       q.setFromEuler(e);
-      const salleBulk = enemy.type === 'salle' ? (enemy.variant === 'briseur' ? 1.32 : enemy.variant === 'oeil' ? 0.95 : enemy.variant === 'forge' ? 1.15 : 1.05) : 1;
-      const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1) * salleBulk;
+      const salleBulk =
+        enemy.type === 'salle'
+          ? enemy.variant === 'briseur'
+            ? 1.32
+            : enemy.variant === 'oeil'
+              ? 0.95
+              : enemy.variant === 'forge'
+                ? 1.15
+                : enemy.variant === 'verrou'
+                  ? 1.12
+                  : enemy.variant === 'veilleur'
+                    ? 1.0
+                    : 1.05
+          : 1;
+      // v1.27 — GÉMEAU : les moitiés séparées sont plus petites que la bête entière.
+      const gemeauBulk = enemy.type === 'gemeau' && enemy.gen === 1 ? 0.72 : 1;
+      const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1) * salleBulk * gemeauBulk;
       scale.setScalar(grow * bulk);
       m.compose(p, q, scale);
       this.body.setMatrixAt(slot, m);
@@ -546,8 +578,33 @@ class TypeVisuals {
       const tireuse = enemy.type === 'sentinelle' && enemy.variant === 'tireuse' && !enemy.elite;
       const zone = enemy.type === 'sentinelle' && enemy.variant === 'zone' && !enemy.elite;
       const salle = enemy.type === 'salle' && !enemy.elite;
-      const bodyCol = hit ? this.flash : enemy.elite ? this.eliteBody : tireuse ? this.tireuseBody : zone ? this.zoneBody : salle ? this.salleBody(enemy.variant as RoomBossVariant) : this.white;
-      const glowCol = hit ? this.flash : enemy.elite ? this.eliteGlow : tireuse ? this.tireuseGlow : zone ? this.zoneGlow : salle ? this.salleGlow(enemy.variant as RoomBossVariant) : this.white;
+      const noct = enemy.type === 'nocturne' && !enemy.elite;
+      const bodyCol = hit
+        ? this.flash
+        : enemy.elite
+          ? this.eliteBody
+          : noct
+            ? this.nocturneBody
+            : tireuse
+              ? this.tireuseBody
+              : zone
+                ? this.zoneBody
+                : salle
+                  ? this.salleBody(enemy.variant as RoomBossVariant)
+                  : this.white;
+      const glowCol = hit
+        ? this.flash
+        : enemy.elite
+          ? this.eliteGlow
+          : noct
+            ? this.nocturneGlow
+            : tireuse
+              ? this.tireuseGlow
+              : zone
+                ? this.zoneGlow
+                : salle
+                  ? this.salleGlow(enemy.variant as RoomBossVariant)
+                  : this.white;
       this.body.setColorAt(slot, bodyCol);
       this.glow.setColorAt(slot, glowCol);
       colorDirty = true;
@@ -669,8 +726,10 @@ export class Enemy implements EnemyLike {
   slamCount = 0;
   leapFrom = new THREE.Vector3();
   leapTo = new THREE.Vector3();
-  /** v1.22 — Sosie : génération de dédoublement (0 = peut se dédoubler, 1 = déjà dédoublé). */
+  /** v1.22 — Sosie : génération de dédoublement (0 = peut se dédoubler, 1 = déjà dédoublé). v1.27 : 1 = moitié de GÉMEAU. */
   gen = 0;
+  /** v1.27 — GÉMEAU : moitié liée (même compte de vie, mort simultanée). */
+  link: Enemy | null = null;
   /** v1.22 — Sentinelle : prochaine attaque (0 = frappe sismique, 1 = salve en éventail). */
   nextAtk = 0;
   /** v1.23 — Sentinelle : variante (brute de mêlée ou tireuse à distance). v1.26 : variante de boss de salle. */
@@ -752,6 +811,8 @@ export class Enemy implements EnemyLike {
       this.bossName = opts?.name ?? ROOM_BOSS_NAMES[(this.variant as RoomBossVariant)] ?? CFG.salle.name;
       this.specialCd = 2.5;
     }
+    if (this.type === 'ouvreur') this.attackCd = rand(1.6, 2.4);
+    if (this.type === 'nocturne' || this.type === 'ouvreur') this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     if (this.type === 'pendu') this.bobY = 0;
   }
 
@@ -907,6 +968,15 @@ export class Enemy implements EnemyLike {
     }
     // Martyr : le moindre dégât allume la mèche.
     if (this.type === 'martyr' && !this.fused) this.manager.lightMartyrFuse(this);
+    // GÉMEAU (v1.27) : les deux moitiés partagent un seul compte de vie — les dégâts portés à l'une
+    // retombent sur l'autre, et si l'une tombe, l'autre tombe avec elle.
+    if (this.type === 'gemeau' && this.gen === 1 && this.link && this.link.alive && info.linked !== true) {
+      this.link.hp = Math.max(0, this.link.hp - dmg);
+      this.link.hitFlash = 0.09;
+      this.link.lastSource = info.source;
+      this.manager.fx.blood(this.link.headPos, info.dir, 5, 5);
+      if (this.link.hp <= 0) this.link.die({ ...info, point: this.link.headPos, dir: info.dir, linked: true });
+    }
     this.hp -= dmg;
     this.hitFlash = 0.09;
     this.lastSource = info.source;
@@ -917,7 +987,15 @@ export class Enemy implements EnemyLike {
       this.manager.fx.gib(info.point, info.dir, 2, 4);
     }
     this.manager.fx.blood(info.point, info.dir, info.headshot ? 14 : 7, 6);
-    if (this.hp <= 0) this.die(info);
+    if (this.hp <= 0) {
+      this.die(info);
+      return;
+    }
+    // ÉPINE (v1.27) : chaque touche au corps à corps déclenche sa couronne de pointes (si elle survit).
+    if (this.type === 'epine' && info.source === 'melee' && this.guardCd <= 0) {
+      this.guardCd = 0.35;
+      this.manager.epineRetaliate(this);
+    }
   }
 
   applyKnockback(dir: THREE.Vector3, force: number): void {
@@ -945,6 +1023,15 @@ export class Enemy implements EnemyLike {
     // sosies mineurs (7 PV) ; l'explosion, la railcannon et la tête l'empêchent de se dédoubler.
     if (this.type === 'sosie' && this.gen === 0 && info.source !== 'explosion' && info.source !== 'rail' && !info.headshot) {
       this.manager.queueSplit(this.pos.x, this.pos.y, this.pos.z, this.yaw);
+    }
+    // GÉMEAU (v1.27) : la bête entière se fend en deux moitiés liées ; une moitié qui tombe entraîne l'autre.
+    if (this.type === 'gemeau') {
+      if (this.gen === 0) {
+        this.manager.queueGemeauSplit(this.pos.x, this.pos.y, this.pos.z, this.yaw);
+      } else if (this.link && this.link.alive && info.linked !== true) {
+        this.link.hp = 0;
+        this.link.die({ ...info, point: this.link.headPos, dir: info.dir, linked: true });
+      }
     }
     this.manager.onEnemyKilled(this, info);
     // Martyr : s'il meurt avant la fin de la mèche, il explose quand même (et entraîne les autres).
@@ -1092,6 +1179,8 @@ export class EnemyManager {
   private zoneGeo: THREE.RingGeometry | null = null;
   /** File d'attente de dédoublement (Sosie, v1.22), traitée après la boucle d'IA. */
   private splitQueue: { x: number; y: number; z: number; yaw: number }[] = [];
+  /** v1.27 — GÉMEAU : séparations en deux moitiés liées en attente. */
+  private gemeauQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
   private remoteProjTargets: { x: number; y: number; z: number; active: boolean }[] = [];
 
@@ -1301,11 +1390,13 @@ export class EnemyManager {
       // v1.23 — Sentinelle tireuse : la variante est recopiée pour le nom et la teinte côté invité (1 = tireuse, 2 = zone).
       if (e.type === 'sentinelle' && e.variant === 'tireuse') o.v = 1;
       else if (e.type === 'sentinelle' && e.variant === 'zone') o.v = 2;
-      // v1.26 — Boss de salle : variante (1 briseur, 2 œil, 3 forge, 4 lien) et nom pour l'invité.
+      // v1.26 — Boss de salle : variante (1 briseur, 2 œil, 3 forge, 4 lien ; v1.27 : 5 verrou, 6 veilleur) et nom pour l'invité.
       if (e.type === 'salle') {
-        o.v = e.variant === 'briseur' ? 1 : e.variant === 'oeil' ? 2 : e.variant === 'forge' ? 3 : 4;
+        o.v = roomBossVariantCode(e.variant as RoomBossVariant);
         o.n = e.bossName;
       }
+      // v1.27 — GÉMEAU : une moitié séparée (gen 1) est signalée pour le rendu réduit côté invité.
+      if (e.type === 'gemeau' && e.gen === 1) o.g = 1;
       // v1.23 — COOP : anneaux de télégraphe et ondes au sol en cours (0 à 3 par ennemi).
       const tg = this.groundRings(e);
       const wr = waveRings.get(e.id);
@@ -1409,10 +1500,11 @@ export class EnemyManager {
       opts.hp = s.m;
     }
     if (s.t === 'salle' && s.v) {
-      opts.variant = s.v === 1 ? 'briseur' : s.v === 2 ? 'oeil' : s.v === 3 ? 'forge' : 'lien';
+      opts.variant = roomBossVariantFromCode(s.v);
       opts.name = s.n;
     }
     const enemy = new Enemy(s.i, s.t, new THREE.Vector3(s.x, s.y, s.z), this, opts);
+    if (s.t === 'gemeau' && s.g === 1) enemy.gen = 1;
     enemy.hp = s.h;
     enemy.maxHp = s.m;
     enemy.yaw = s.w;
@@ -1503,12 +1595,13 @@ export class EnemyManager {
         e.variant = 'zone';
         e.bossName = SENTINELLE_ZONE_NAME;
       }
-      // v1.26 — Boss de salle : variante et nom côté invité.
+      // v1.26 — Boss de salle : variante et nom côté invité (v1.27 : 5 verrou, 6 veilleur).
       if (e.type === 'salle' && s.v) {
-        const v: RoomBossVariant = s.v === 1 ? 'briseur' : s.v === 2 ? 'oeil' : s.v === 3 ? 'forge' : 'lien';
+        const v: RoomBossVariant = roomBossVariantFromCode(s.v);
         if (e.variant !== v) e.variant = v;
         e.bossName = s.n ?? ROOM_BOSS_NAMES[v];
       }
+      if (e.type === 'gemeau') e.gen = s.g === 1 ? 1 : 0;
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
         e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 4).map((r) => r.slice(0, 5));
@@ -1967,6 +2060,7 @@ export class EnemyManager {
     this.updateWaves(dt);
     this.updateZoneFields(dt);
     this.processSplits();
+    this.processGemeauSplits();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
     }
@@ -2164,6 +2258,18 @@ export class EnemyManager {
         break;
       case 'pavios':
         this.aiPavios(enemy, dt, dist);
+        break;
+      case 'gemeau':
+        this.aiGemeau(enemy, dt, dist);
+        break;
+      case 'ouvreur':
+        this.aiOuvreur(enemy, dt, dist);
+        break;
+      case 'epine':
+        this.aiEpine(enemy, dt, dist);
+        break;
+      case 'nocturne':
+        this.aiNocturne(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -3805,8 +3911,276 @@ export class EnemyManager {
     }
   }
 
-  // BOSS DE SALLE (v1.26) : quatre gardiens courts (250 à 350 PV), un par chapitre 4 à 7, chacun avec
-  // son type d'attaque : BRISEUR (mêlée), ŒIL (tir), FORGE (zone), LIEN (contrôle).
+  // GÉMEAU (v1.27) : la bête entière avance et frappe d'un coup de couture parryable ; à sa mort elle
+  // se fend en deux moitiés liées (voir die / processGemeauSplits), plus petites et plus vives.
+  private aiGemeau(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    const half = enemy.gen === 1;
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.stateTime > 0.24;
+      enemy.telegraph = 0.5;
+      this.moveGround(enemy, 0, 0, 0.4, dt);
+      if (dist < 2.8 && enemy.stateTime > 0.5) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        this.damagePlayer(half ? 6 : 9, enemy);
+        this.audio.play('bone', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: half ? 1.3 : 1.0 });
+        this.fx.blood(this.player.pos.clone().setY(this.player.pos.y + 1.1), new THREE.Vector3(0, 0.5, 0).normalize(), 6, 4);
+      } else if (enemy.stateTime > 0.85) {
+        enemy.state = 'chase';
+        enemy.parryWindow = false;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.22) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.0, 1.6);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, ux + sep.x * 0.6, uz + sep.z * 0.6, CFG.gemeau.speed * (half ? 1.15 : 1), dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 8)) * 0.04;
+    if (dist < 2.7 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: half ? 1.35 : 1.15 });
+    }
+  }
+
+  // OUVREUR (v1.27) : garde 10 à 16 m, télégraphie 0,9 s un cercle violet à 4 m de lui, ouvre un portail
+  // 0,9 s d'où sort une bestiole (FILTH, STRAY ou GUÊPE), puis se replie. Deux bestioles vivantes au
+  // plus à la fois, trois par OUVREUR ; il ne bouge pas pendant le canal.
+  private aiOuvreur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 4);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.volley.length === 0) {
+        const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+        const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+        let px = enemy.pos.x + ux * 4;
+        let pz = enemy.pos.z + uz * 4;
+        if (this.world.pointSolid(px, enemy.pos.y + 0.8, pz, 0.5)) {
+          px = enemy.pos.x + ux * 2.2;
+          pz = enemy.pos.z + uz * 2.2;
+        }
+        enemy.lockX = px;
+        enemy.lockZ = pz;
+        enemy.volley.push(px, pz);
+        this.audio.play('charge', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.5 });
+      }
+      const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.2, enemy.lockZ);
+      this.fx.tracer(
+        new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.2, enemy.pos.z),
+        new THREE.Vector3(enemy.lockX, gy + 0.9, enemy.lockZ),
+        0xb88aff,
+        0.08,
+        0.07,
+      );
+      if (enemy.stateTime >= 0.9) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.15, enemy.lockZ), 1.8);
+        this.fx.sparks(new THREE.Vector3(enemy.lockX, gy + 0.9, enemy.lockZ), new THREE.Vector3(0, 1, 0), 12, 0xb88aff);
+        this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.55 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.2, enemy.lockZ);
+      if (Math.floor(enemy.stateTime * 10) !== Math.floor((enemy.stateTime - dt) * 10)) {
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.15, enemy.lockZ), 1.7);
+      }
+      if (enemy.dashCombo === 0 && enemy.stateTime >= 0.9) {
+        enemy.dashCombo = 1;
+        const alive = this.summonedAlive(enemy);
+        if (alive < 2 && enemy.patternCount < 3) {
+          const kinds: EnemyType[] = ['filth', 'stray', 'guepe'];
+          const kind = kinds[(enemy.id + enemy.patternCount) % kinds.length]!;
+          const child = this.spawn(kind, new THREE.Vector3(enemy.lockX, gy, enemy.lockZ));
+          child.summonerId = enemy.id;
+          enemy.patternCount += 1;
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.4, enemy.lockZ), 2.2);
+          this.fx.steam(new THREE.Vector3(enemy.lockX, gy + 0.6, enemy.lockZ), 5);
+        }
+        enemy.volley.length = 0;
+      }
+      if (enemy.stateTime > 1.25) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(4.5, 5.5);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      const sep = this.separation(enemy);
+      const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+      const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+      this.moveGround(enemy, -ux + sep.x * 0.6, -uz + sep.z * 0.6, CFG.ouvreur.speed * 0.8, dt);
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 16) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 10) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.ouvreur.speed, dt);
+    enemy.bobY = 0.06 + Math.sin(enemy.anim * 2.4) * 0.05;
+    if (
+      enemy.attackCd <= 0 &&
+      dist < 26 &&
+      this.canSee(enemy) &&
+      enemy.patternCount < 3 &&
+      this.summonedAlive(enemy) < 2
+    ) {
+      enemy.volley.length = 0;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
+  // ÉPINE (v1.27) : fonce et mord (télégraphe 0,5 s, 9 dégâts dans 2,9 m, parryable). Sa riposte au corps
+  // à corps vit dans takeDamage / epineRetaliate.
+  private aiEpine(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 9);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.stateTime > 0.24;
+      enemy.telegraph = 0.5;
+      this.moveGround(enemy, 0, 0, 0.4, dt);
+      if (dist < 2.9 && enemy.stateTime > 0.5) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        this.damagePlayer(9, enemy);
+        this.audio.play('bone', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.2 });
+      } else if (enemy.stateTime > 0.85) {
+        enemy.state = 'chase';
+        enemy.parryWindow = false;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.24) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.0, 1.5);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, ux + sep.x * 0.6, uz + sep.z * 0.6, CFG.epine.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 10)) * 0.05;
+    if (dist < 2.8 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.45 });
+    }
+  }
+
+  // NOCTURNE (v1.27) : chasseuse rapide qui frappe d'un coup de serpe parryable (télégraphe 0,45 s, 9
+  // dégâts dans 2,4 m). La nuit qu'elle projette (rayon 8 m) est appliquée par game.ts via darknessAt().
+  private aiNocturne(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 9);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.stateTime > 0.2;
+      enemy.telegraph = 0.45;
+      this.moveGround(enemy, 0, 0, 0.5, dt);
+      if (dist < 2.4 && enemy.stateTime > 0.45) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        this.damagePlayer(9, enemy);
+        this.audio.play('bone', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.55 });
+      } else if (enemy.stateTime > 0.75) {
+        enemy.state = 'chase';
+        enemy.parryWindow = false;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.2) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.9, 1.4);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    const px = -uz * enemy.orbitDir;
+    const pz = ux * enemy.orbitDir;
+    const strafe = dist < 4 ? 0.4 : 0.18;
+    this.moveGround(enemy, ux + px * strafe + sep.x * 0.6, uz + pz * strafe + sep.z * 0.6, CFG.nocturne.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 9)) * 0.03;
+    if (dist < 2.3 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('charge', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.65 });
+    }
+  }
+
+  // BOSS DE SALLE (v1.26, étendu v1.27) : six gardiens courts, un par chapitre 2 à 7, chacun avec son
+  // type d'attaque : VERROU et BRISEUR (mêlée), VEILLEUR et ŒIL (tir), FORGE (zone), LIEN (contrôle).
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -3819,7 +4193,174 @@ export class EnemyManager {
     if (enemy.variant === 'briseur') this.aiSalleBriseur(enemy, dt, dist);
     else if (enemy.variant === 'oeil') this.aiSalleOeil(enemy, dt, dist);
     else if (enemy.variant === 'forge') this.aiSalleForge(enemy, dt, dist);
-    else this.aiSalleLien(enemy, dt, dist);
+    else if (enemy.variant === 'lien') this.aiSalleLien(enemy, dt, dist);
+    else if (enemy.variant === 'verrou') this.aiSalleVerrou(enemy, dt, dist);
+    else this.aiSalleVeilleur(enemy, dt, dist);
+  }
+
+  // VERROU (chapitre 2, mêlée simple et lisible) : FRAPPE (télégraphe 0,8 s, 12 dégâts dans 3,4 m) et
+  // CHARGE (télégraphe 0,6 s, 9 m à 12 m/s, 12 dégâts au contact).
+  private aiSalleVerrou(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.6);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const windup = enemy.nextAtk === 0 ? 0.8 : 0.6;
+      if (enemy.nextAtk === 1) {
+        this.fx.tracer(
+          new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z),
+          new THREE.Vector3(enemy.pos.x + Math.sin(enemy.yaw) * 9, enemy.pos.y + 1.0, enemy.pos.z + Math.cos(enemy.yaw) * 9),
+          0xffa040,
+          0.1,
+          0.12,
+        );
+      }
+      if (enemy.stateTime >= windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.patternT = 0;
+        enemy.dashCombo = 0;
+        if (enemy.nextAtk === 0) {
+          if (dist < 3.4) this.damagePlayer(12, enemy);
+          this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.2, enemy.pos.z), 3.5);
+          this.player.addShake(0.25);
+          this.audio.play('slam', { volume: 0.7, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        } else {
+          this.audio.play('slam', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.05 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.nextAtk === 1 && enemy.patternT < 9 && enemy.dashCombo === 0) {
+        const fx = Math.sin(enemy.yaw);
+        const fz = Math.cos(enemy.yaw);
+        const step = 12 * dt;
+        enemy.patternT += step;
+        const beforeX = enemy.pos.x;
+        const beforeZ = enemy.pos.z;
+        this.moveGround(enemy, fx, fz, 12, dt);
+        if (Math.hypot(enemy.pos.x - beforeX, enemy.pos.z - beforeZ) < step * 0.4) enemy.patternT = 99;
+        if (dist < 2.2) {
+          enemy.dashCombo = 1;
+          this.damagePlayer(12, enemy);
+        }
+        return;
+      }
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = enemy.nextAtk === 0 ? rand(1.4, 1.9) : rand(1.9, 2.5);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const nx = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const nz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, nx + sep.x, nz + sep.z, CFG.salle.speed, dt);
+    if (enemy.attackCd <= 0) {
+      if (dist < 3.6) {
+        enemy.nextAtk = 0;
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.65 });
+      } else if (dist < 12) {
+        enemy.nextAtk = 1;
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.55 });
+      }
+    }
+  }
+
+  // VEILLEUR (chapitre 3, tir) : TRIO de trois orbes parables (télégraphe 0,7 s, 7 dégâts chacune) et
+  // REGARD perçant (télégraphe 0,85 s, orbe rapide 18 m/s, 12 dégâts, parable).
+  private aiSalleVeilleur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 4);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.nextAtk === 1) {
+        this.fx.tracer(
+          new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.6, enemy.pos.z),
+          this.player.pos.clone().setY(this.player.pos.y + 1.0),
+          0xd08aff,
+          0.1,
+          0.07,
+        );
+      }
+      const windup = enemy.nextAtk === 0 ? 0.7 : 0.85;
+      if (enemy.stateTime >= windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.6, enemy.pos.z);
+        if (enemy.nextAtk === 0) {
+          const base = Math.atan2(this.player.pos.x - origin.x, this.player.pos.z - origin.z);
+          for (let i = -1; i <= 1; i++) {
+            const a = base + i * 0.2;
+            const dir = new THREE.Vector3(Math.sin(a), 0.04 - Math.abs(i) * 0.02, Math.cos(a)).normalize();
+            this.spawnProjectile(origin.clone(), dir, 7, 13, true, 'orb', 0, 0xd08aff, 1.1);
+          }
+          this.audio.play('shotgun', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        } else {
+          const dir = new THREE.Vector3(
+            this.player.pos.x - origin.x,
+            this.player.pos.y + 1.0 - origin.y,
+            this.player.pos.z - origin.z,
+          ).normalize();
+          this.spawnProjectile(origin.clone(), dir, 12, 18, true, 'orb', 0, 0xb46cff, 1.25);
+          this.audio.play('railFire', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.45 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.6, 2.2);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 7) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.55;
+      dz = ux * enemy.orbitDir * 0.55;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.8, dt);
+    enemy.bobY = 0.2 + Math.sin(enemy.anim * 2.5) * 0.08;
+    if (enemy.attackCd <= 0 && dist < 20 && this.canSee(enemy)) {
+      enemy.nextAtk = Math.random() < 0.6 ? 0 : 1;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.75 });
+    }
   }
 
   // BRISEUR (chapitre 4, mêlée) : FENDRE (télégraphe 0,7 s, 14 dégâts dans 3,2 m) et RUÉE (0,55 s,
@@ -4884,8 +5425,38 @@ export class EnemyManager {
       }
       return out;
     }
+    // v1.27 — Télégraphes des nouvelles espèces : GÉMEAU, ÉPINE, NOCTURNE et le portail de l'OUVREUR.
+    if (e.type === 'gemeau' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.3 + Math.min(1, e.stateTime / 0.5) * 1.2), 0xff8ae0]);
+      return out;
+    }
+    if (e.type === 'epine' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.4 + Math.min(1, e.stateTime / 0.5) * 1.5), 0xffe070]);
+      return out;
+    }
+    if (e.type === 'nocturne' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.45) * 1.3), 0xc8d8ff]);
+      return out;
+    }
+    if (e.type === 'ouvreur') {
+      if ((e.state === 'windup' || e.state === 'attack') && e.volley.length >= 2) {
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.2, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.2 + Math.min(1, e.stateTime / 0.9) * 0.6), 0xb88aff]);
+      }
+      return out;
+    }
     if (e.type === 'salle') {
-      if (e.variant === 'briseur' && e.state === 'windup') {
+      if (e.variant === 'verrou' && e.state === 'windup') {
+        out.push([
+          r2(e.pos.x),
+          r2(e.pos.y + 0.1),
+          r2(e.pos.z),
+          r2(e.nextAtk === 0 ? 1.8 + Math.min(1, e.stateTime / 0.8) * 1.6 : 1.4),
+          e.nextAtk === 0 ? 0xffb050 : 0xff8a3a,
+        ]);
+      } else if (e.variant === 'veilleur' && e.state === 'windup') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.85) * 1.2), 0xb46cff]);
+      } else if (e.variant === 'briseur' && e.state === 'windup') {
         out.push([
           r2(e.pos.x),
           r2(e.pos.y + 0.1),
@@ -5036,6 +5607,72 @@ export class EnemyManager {
   /** Sosie : met un dédoublement en attente (traité après la boucle d'IA). */
   queueSplit(x: number, y: number, z: number, yaw: number): void {
     this.splitQueue.push({ x, y, z, yaw });
+  }
+
+  /** v1.27 — GÉMEAU : met une séparation en deux moitiés liées en attente (traitée après la boucle d'IA). */
+  queueGemeauSplit(x: number, y: number, z: number, yaw: number): void {
+    this.gemeauQueue.push({ x, y, z, yaw });
+  }
+
+  // GÉMEAU : deux moitiés (12 PV chacune) de part et d'autre du point de mort, liées par `link` : tout
+  // dégât porté à l'une retombe sur l'autre et la mort de l'une entraîne celle de l'autre.
+  private processGemeauSplits(): void {
+    if (this.netGuest || this.gemeauQueue.length === 0) return;
+    const q = this.gemeauQueue.splice(0, this.gemeauQueue.length);
+    for (const s of q) {
+      const halves: Enemy[] = [];
+      for (const side of [-1, 1]) {
+        const sx = s.x + Math.cos(s.yaw) * side * 0.9;
+        const sz = s.z - Math.sin(s.yaw) * side * 0.9;
+        const gy = this.world.groundAt(sx, s.y + 0.6, sz);
+        const half = this.spawn('gemeau', new THREE.Vector3(sx, gy, sz), false);
+        half.gen = 1;
+        half.hp = 12;
+        half.maxHp = 12;
+        half.radius = CFG.gemeau.radius * 0.8;
+        half.height = CFG.gemeau.height * 0.8;
+        half.attackCd = rand(0.5, 1.0);
+        halves.push(half);
+        this.fx.ring(new THREE.Vector3(sx, gy + 0.3, sz), 1.2);
+        this.fx.steam(new THREE.Vector3(sx, gy + 0.6, sz), 4);
+      }
+      if (halves[0] && halves[1]) {
+        halves[0].link = halves[1];
+        halves[1].link = halves[0];
+      }
+    }
+  }
+
+  /** v1.27 — ÉPINE : couronne de pointes de 3,2 m qui riposte à chaque touche au corps à corps (8 dégâts à moins de 3,4 m). */
+  epineRetaliate(enemy: Enemy): void {
+    if (this.netGuest) return;
+    this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.15), 3.2);
+    this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 0.9), new THREE.Vector3(0, 1, 0), 14, 0xffe070);
+    this.fx.steam(enemy.pos.clone().setY(enemy.pos.y + 0.7), 6);
+    this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.5 });
+    const d = this.playerDist(enemy);
+    if (d < 3.4) {
+      const dx = this.player.pos.x - enemy.pos.x;
+      const dz = this.player.pos.z - enemy.pos.z;
+      const len = Math.hypot(dx, dz) || 1;
+      this.damagePlayer(8, enemy);
+      this.player.vel.x += (dx / len) * 6;
+      this.player.vel.z += (dz / len) * 6;
+    }
+    const p = this.partner;
+    if (p && p.alive() && p.pos.distanceTo(enemy.pos) < 3.4) p.onDamage(8 * this.dmgMul(), enemy.pos.clone());
+  }
+
+  /** v1.27 — NOCTURNE : obscurité (0..1) autour d'un point. 1 à moins de 3 m, 0 au-delà de 8 m d'une NOCTURNE vivante. */
+  darknessAt(pos: THREE.Vector3): number {
+    let k = 0;
+    for (const e of this.list) {
+      if (!e.alive || e.type !== 'nocturne') continue;
+      const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z);
+      if (d >= 8) continue;
+      k = Math.max(k, clamp(1 - (d - 3) / 5, 0, 1));
+    }
+    return k;
   }
 
   // Dédoublement du Sosie : deux sosies mineurs (7 PV) de part et d'autre du point de mort.
@@ -6773,6 +7410,7 @@ export class EnemyManager {
     this.clearWaves();
     this.clearZoneFields();
     this.splitQueue.length = 0;
+    this.gemeauQueue.length = 0;
     this.disposeBoss();
     if (this.laser) {
       this.scene.remove(this.laser.mesh);

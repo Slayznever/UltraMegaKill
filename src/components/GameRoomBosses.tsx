@@ -9,22 +9,23 @@ import {
 } from '../data/gameRoomBosses';
 import { audio } from '../lib/audio';
 
-/** Boss de salle (v1.26) : les quatre gardiens de salle, la herse, la mort et le musée. */
+/** Boss de salle (v1.26–v1.27) : les six gardiens de salle, la herse, la mort et le musée. */
 export function GameRoomBosses() {
   return (
     <div className="grb" id="sim-boss-room" role="region" aria-labelledby="grb-title">
       <div className="glv__head">
-        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
+        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.27) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
         <h3 className="glv__title" id="grb-title">
           {ROOM_BOSS_STATS.count} GARDIENS DE {ROOM_BOSS_STATS.hpRangeMin} À {ROOM_BOSS_STATS.hpRangeMax} PV.
           <br />
           <span className="is-blood">UNE HERSE, UNE RÉCOMPENSE.</span>
         </h3>
         <p className="glv__lead">
-          En plus du boss de fin de niveau, quatre niveaux — un par chapitre, du chapitre 4 au chapitre 7 — ferment une
-          salle intermédiaire avec une herse et font surgir un gardien court : LE BRISEUR en 4-05 (mêlée, {ROOM_BOSSES[0].hp} PV),
+          En plus du boss de fin de niveau, six niveaux — un par chapitre, du chapitre 2 au chapitre 7 — ferment une
+          salle intermédiaire avec une herse et font surgir un gardien court : LE VERROU en 2-07 (mêlée, {ROOM_BOSSES[4].hp} PV),
+          LE VEILLEUR en 3-09 (tir, {ROOM_BOSSES[5].hp} PV), LE BRISEUR en 4-05 (mêlée, {ROOM_BOSSES[0].hp} PV),
           L’ŒIL DE SALLE en 5-09 (tir, {ROOM_BOSSES[1].hp} PV), LA FORGE en 6-07 (zone, {ROOM_BOSSES[2].hp} PV) et LE LIEN
-          en 7-06 (contrôle, {ROOM_BOSSES[3].hp} PV). Ils ne sont pas des espèces du bestiaire (les 28 espèces restent
+          en 7-06 (contrôle, {ROOM_BOSSES[3].hp} PV). Ils ne sont pas des espèces du bestiaire (les 32 espèces restent
           seules dans <code>enemyRoster.ts</code>), mais ils comptent au musée et dans la page « boss par type d’attaque » :
           {ROOM_BOSS_STATS.levelBosses} boss de niveau + {ROOM_BOSS_STATS.count} boss de salle = {ROOM_BOSS_STATS.totalBosses}{' '}
           boss. Tout est lu dans <code>{ROOM_BOSS_SOURCE}</code>.
@@ -86,7 +87,7 @@ export function GameRoomBosses() {
                     {def.subtitle} · chapitre {def.chapter + 1} {roomBossChapterName(def)} · niveau {levelCode}
                   </p>
                 </div>
-                <span className="gro-card__badge">v1.26</span>
+                <span className="gro-card__badge">{def.level < 30 ? 'v1.27' : 'v1.26'}</span>
               </header>
               <dl className="gro-card__stats grb-card__stats">
                 <div>

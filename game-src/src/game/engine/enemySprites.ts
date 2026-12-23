@@ -38,6 +38,10 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'pendu',
   'ricocheur',
   'pavios',
+  'gemeau',
+  'ouvreur',
+  'epine',
+  'nocturne',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -70,6 +74,10 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   pendu: 0x30340c,
   ricocheur: 0x083a2c,
   pavios: 0x161c26,
+  gemeau: 0x3a1434,
+  ouvreur: 0x24143c,
+  epine: 0x3a3210,
+  nocturne: 0x0a0a14,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

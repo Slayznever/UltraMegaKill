@@ -180,6 +180,80 @@ export interface PerfV126Row {
   };
 }
 
+/**
+ * Lecture v1.27 : qualité MOYEN relevée, passe 3D sur Le Coffre (chapitre 2) et La Fournaise (chapitre 3),
+ * captures WebGL réparées. « Avant » = build v1.26.0 re-mesuré dans les mêmes conditions (même poste, même
+ * fenêtre 1440×900, boucle rAF coupée, bf.profile(16, 6)).
+ */
+export interface PerfV127Row {
+  code: string;
+  /** Repère éventuel de la ligne (passe 3D). */
+  mark?: string;
+  before: {
+    high: { median: number; p95: number; calls: number };
+    medium: { median: number; p95: number; calls: number };
+    low: { median: number; p95: number; calls: number };
+  };
+  after: {
+    high: { median: number; p95: number; calls: number; tris: number };
+    medium: { median: number; p95: number; calls: number; tris: number };
+    low: { median: number; p95: number; calls: number; tris: number };
+  };
+}
+
+export const RENDER_PERF_V127 = {
+  version: 'v1.27',
+  measured: true,
+  highBudgetMs: 13,
+  capture:
+    'Le contexte WebGL est créé avec preserveDrawingBuffer: true et Game.captureFrame() rend la trame, attend gl.finish() puis lit canvas.toDataURL(). Les captures ne sortent plus noires : la scène 3D est visible sur 7-01, 7-05, la salle de 6-06 et un niveau ancien (2-05).',
+  medium:
+    'MOYEN relevé pour la première fois sur 1-03, 4-03, 6-06 et 7-05, dans les mêmes conditions que HAUT et BAS (même poste, 1440×900, bf.profile(16, 6)).',
+  design:
+    'Passe 3D sur deux chapitres anciens : le chapitre 2 LE COFFRE (casiers et porte de coffre, puits de lumière froide, reflets d’or sur les lingots) et le chapitre 3 LA FOURNAISE (gueules de four, tuyauteries, coulées de braise au sol, hotte) ; nouveaux matériaux SURFACE_PBR (tuile, braise) et lumière qui raconte quelque chose (froid du coffre contre rouge des fours). Tout le décor ajouté est fusionné ou suivi dans le décor lourd, masqué en BAS.',
+  protocol:
+    'bf.profile(16, 6) dans le jeu servi localement (bundle v1.27.0), navigateur Chromium du cloud sur Apple M4 Pro, ANGLE Metal en RENDU LOGICIEL (pas un GPU réel), canvas 1440×900, boucle rAF coupée (jeu en pause), pas fixe 1/60 s, temps autour de update + render avec gl.finish(), médiane et p95 sur 16 images mesurées après 6 images de chauffe. Avant = bundle v1.26.0 re-mesuré de la même façon.',
+  note:
+    'HAUT (mediane / p95, appels, triangles) : 1-03 7,7 ms / 10,6 ms, 245 appels, 66 k triangles ; 4-03 12,1 ms / 24,8 ms, 250 appels, 59 k ; 6-06 14,0 ms / 6093 ms, 331 appels, 84 k ; 7-05 12,1 ms / 3420 ms, 281 appels, 70 k ; 2-05 9,5 ms, 277 appels ; 3-05 7,9 ms, 277 appels. MOYEN : 1-03 5,2 ms / 6,8 ms, 212 appels ; 4-03 7,8 ms / 8,7 ms, 220 appels ; 6-06 12,4 ms / 24,8 ms, 292 appels ; 7-05 7,2 ms / 11,5 ms, 240 appels ; 2-05 6,8 ms ; 3-05 5,5 ms. BAS : 1-03 6,5 ms / 8,7 ms, 155 appels ; 4-03 7,4 ms / 18,2 ms, 156 appels ; 6-06 5,3 ms / 9,0 ms, 225 appels ; 7-05 9,8 ms / 21,6 ms, 157 appels ; 2-05 7,4 ms ; 3-05 8,6 ms. Avant (v1.26.0 re-mesure le meme jour, HAUT / MOYEN / BAS, mediane) : 1-03 16,9 / 13,2 / 8,7 ; 4-03 12,7 / 12,4 / 8,4 ; 6-06 20,0 / 13,6 / 9,5 ; 7-05 10,7 / 11,8 / 9,9 ; 2-05 11,2 / 11,9 / 8,2 ; 3-05 7,5 / 6,2 / 6,7.',
+  caveat:
+    'RENDU LOGICIEL, PAS UN GPU RÉEL : relevé sur le Chromium du cloud (Apple M4 Pro, ANGLE Metal logiciel, 1440×900) avec la boucle rAF coupée. L\'hôte partagé était nettement plus chargé que lors du relevé v1.26 : quelques images isolées ont bloqué plusieurs secondes (p95 à 3 400 ms sur 7-05 et 2-05, 6 093 ms sur 6-06, 20 780 ms sur 2-05 en MOYEN, d\'où des p95 inutilisables) et les médianes « avant » re-mesurées en v1.26 sont plus hautes que celles publiées (1-03 16,9 ms contre 10,3 ms). Conclusion honnête : 4-03 et 7-05 tiennent le budget HAUT sous 13 ms (12,1 ms), 6-06 reste à 14,0 ms, au-dessus du budget, sans que l\'on puisse dire si c\'est l\'hôte ou les 4 nouvelles espèces (331 appels contre 305 en v1.26) ; le MOYEN est entre les deux sauf sur 6-06 (12,4 ms) ; la passe 3D de 2-05 et 3-05 ne dépasse pas 12 ms en HAUT et leur décor lourd reste masqué en BAS.',
+  levels: [
+    {
+      code: '1-03',
+      before: { high: { median: 16.9, p95: 26.5, calls: 222 }, medium: { median: 13.2, p95: 21.3, calls: 189 }, low: { median: 8.7, p95: 18.2, calls: 129 } },
+      after: { high: { median: 7.7, p95: 10.6, calls: 245, tris: 66038 }, medium: { median: 5.2, p95: 6.8, calls: 212, tris: 61912 }, low: { median: 6.5, p95: 8.7, calls: 155, tris: 57132 } },
+    },
+    {
+      code: '4-03',
+      before: { high: { median: 12.7, p95: 27.4, calls: 218 }, medium: { median: 12.4, p95: 35.2, calls: 188 }, low: { median: 8.4, p95: 18.2, calls: 123 } },
+      after: { high: { median: 12.1, p95: 24.8, calls: 250, tris: 58944 }, medium: { median: 7.8, p95: 8.7, calls: 220, tris: 56346 }, low: { median: 7.4, p95: 18.2, calls: 156, tris: 52316 } },
+    },
+    {
+      code: '6-06',
+      before: { high: { median: 20.0, p95: 41.4, calls: 300 }, medium: { median: 13.6, p95: 35.2, calls: 264 }, low: { median: 9.5, p95: 12.3, calls: 198 } },
+      after: { high: { median: 14.0, p95: 6092.6, calls: 331, tris: 84340 }, medium: { median: 12.4, p95: 24.8, calls: 292, tris: 76310 }, low: { median: 5.3, p95: 9.0, calls: 225, tris: 68408 } },
+    },
+    {
+      code: '7-05',
+      before: { high: { median: 10.7, p95: 24.7, calls: 253 }, medium: { median: 11.8, p95: 30.3, calls: 214 }, low: { median: 9.9, p95: 16.9, calls: 131 } },
+      after: { high: { median: 12.1, p95: 3420.3, calls: 281, tris: 70274 }, medium: { median: 7.2, p95: 11.5, calls: 240, tris: 63970 }, low: { median: 9.8, p95: 21.6, calls: 157, tris: 56124 } },
+    },
+    {
+      code: '2-05',
+      mark: 'passe 3D',
+      before: { high: { median: 11.2, p95: 24.4, calls: 226 }, medium: { median: 11.9, p95: 32.0, calls: 196 }, low: { median: 8.2, p95: 14.6, calls: 114 } },
+      after: { high: { median: 9.5, p95: 3434.0, calls: 277, tris: 60520 }, medium: { median: 6.8, p95: 20780.2, calls: 239, tris: 57588 }, low: { median: 7.4, p95: 9.4, calls: 151, tris: 52406 } },
+    },
+    {
+      code: '3-05',
+      mark: 'passe 3D',
+      before: { high: { median: 7.5, p95: 15.4, calls: 204 }, medium: { median: 6.2, p95: 8.6, calls: 177 }, low: { median: 6.7, p95: 10.3, calls: 114 } },
+      after: { high: { median: 7.9, p95: 3952.1, calls: 277, tris: 56926 }, medium: { median: 5.5, p95: 17.8, calls: 242, tris: 54414 }, low: { median: 8.6, p95: 12.7, calls: 159, tris: 50112 } },
+    },
+  ] as PerfV127Row[],
+
+};
+
 export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,

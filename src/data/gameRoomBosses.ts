@@ -1,4 +1,4 @@
-// Boss de salle (v1.26) : lus dans game-src/src/game/bossData.ts (ROOM_BOSSES), joués par
+// Boss de salle (v1.26–v1.27) : lus dans game-src/src/game/bossData.ts (ROOM_BOSSES), joués par
 // enemies.ts (type 'salle', aiSalle) et affichés par game.ts (updateRoomBoss / onRoomBossKilled).
 // La herse est construite par level/level.ts (setRoomDoorClosed), le musée par museum.ts
 // (markRoomBoss / museumRoomBosses) et la coop diffuse roomDoorClosed dans netState.
@@ -24,13 +24,13 @@ export function roomBossChapterName(def: RoomBossDef): string {
 /** Chiffres communs aux quatre boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
-  /** La plage annoncée par bossData.ts (« gardiens courts, 250 à 350 PV »). */
-  hpRangeMin: 250,
+  /** La plage annoncée : six gardiens courts, de 190 à 350 PV. */
+  hpRangeMin: 190,
   hpRangeMax: 350,
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
-  chapterCodes: 'chapitres 4 à 7',
+  chapterCodes: 'chapitres 2 à 7',
   /** Points de base du type 'salle' dans enemies.ts CFG.salle (awardPoints garde max(500, points)). */
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
@@ -56,7 +56,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'emplacement',
     kicker: 'UNE HERSE PAR NIVEAU CONCERNÉ',
     title: 'LA SALLE INTERMÉDIAIRE VA DE zDoor = −0,34 × LONGUEUR À L’ENTRÉE',
-    text: 'Quatre niveaux seulement ont une salle de boss de salle : 4-05 (LE BRISEUR), 5-09 (L’ŒIL DE SALLE), 6-07 (LA FORGE) et 7-06 (LE LIEN). Dans level/level.ts, roomBossForLevel(index) construit à zDoor = −0,34 × longueur de la salle une herse d’acier (solid « room-gate ») de 2 × largeur − 0,8 m, haute de hauteur − 0,9 m et épaisse de 0,5 m. Elle naît invisible et traversable (boîte de collision désactivée) : la salle reste ouverte tant que le joueur n’y entre pas.',
+    text: 'Six niveaux ont une salle de boss de salle : 2-07 (LE VERROU), 3-09 (LE VEILLEUR), 4-05 (LE BRISEUR), 5-09 (L’ŒIL DE SALLE), 6-07 (LA FORGE) et 7-06 (LE LIEN). Dans level/level.ts, roomBossForLevel(index) construit à zDoor = −0,34 × longueur de la salle une herse d’acier (solid « room-gate ») de 2 × largeur − 0,8 m, haute de hauteur − 0,9 m et épaisse de 0,5 m. Elle naît invisible et traversable (boîte de collision désactivée) : la salle reste ouverte tant que le joueur n’y entre pas.',
   },
   {
     id: 'fermeture',

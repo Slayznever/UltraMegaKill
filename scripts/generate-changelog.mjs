@@ -33,6 +33,30 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'JEU V1.27',
+    title:
+      'Quatre espèces (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) et bestiaire à 32, deux boss de salle aux chapitres 2 et 3, passe 3D sur Le Coffre et La Fournaise, qualité MOYEN mesurée, captures WebGL réparées',
+    summary:
+      "Le module de jeu passe en v1.27.0. CAPTURE : le contexte WebGL garde son tampon de dessin le temps de la capture (preserveDrawingBuffer) et Game.captureFrame() rend la trame, attend gl.finish() puis lit canvas.toDataURL() ; les captures montrent la scène 3D. ESPÈCES : le roster passe de 28 à 32 — GÉMEAU (30 PV, dès 6-02 ; à sa mort il se dédouble en deux moitiés liées de 12 PV : toucher l'une blesse l'autre, tuer l'une tue l'autre), OUVREUR (34 PV, dès 6-03 ; télégraphie 0,9 s, ouvre un portail pendant 0,9 s et fait sortir un FILTH, un STRAY ou une GUÊPE — deux invocations vivantes au plus, trois par vie), ÉPINE (26 PV, dès 6-05 ; ruée à 9 dégâts ; chaque coup de mêlée porté sur elle déclenche une riposte à 8 dégâts dans 3,4 m, recharge 0,35 s ; les tirs ne la déclenchent pas) et NOCTURNE (22 PV, dès 6-07 ; 9 dégâts ; son aura de 8 m éteint la lumière autour d'elle jusqu'à 78 %) —, toutes dans les viviers des chapitres 6 et 7 et en Survie à partir de la vague 14. BOSS DE SALLE : deux gardiens de plus dans bossData.ts (ROOM_BOSSES), un par chapitre 2 et 3 — LE VERROU 2-07 (190 PV, mêlée, munitions) et LE VEILLEUR 3-09 (210 PV, tir, soin) —, même herse, même récompense, musée 0/6 à 6/6, variantes coop 5 et 6. DESIGN : passe 3D sur le chapitre 2 LE COFFRE et le chapitre 3 LA FOURNAISE (nouvelles pièces de décor, matériaux SURFACE_PBR retravaillés, lumière froide du coffre contre braise des fours), décor lourd masqué en BAS et mesuré avant/après. PERFORMANCE : qualité MOYEN relevée sur 1-03, 4-03, 6-06 et 7-05 (médiane, p95, appels), tableau complet HAUT / MOYEN / BAS, avant/après de la passe 3D.",
+    subjects: [
+      'Complete the v1.27 species, room bosses and 3D wave',
+      'Publish the v1.27 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.27 sync workflow',
+    ],
+    patterns: [/v1\.27.*(guide|journal)/i],
+  },
+  {
+    tag: 'VAGUE 37',
+    title:
+      'Guide : v1.27.0 — GÉMEAU, OUVREUR, ÉPINE et NOCTURNE (32 espèces), six boss de salle, qualité MOYEN mesurée, passe 3D Le Coffre / La Fournaise, captures où la 3D est visible',
+    summary:
+      "Le guide suit la v1.27.0. ROSTER (32 espèces) : quatre bestioles décrites avec leurs PV, leur télégraphe, leurs dégâts et leurs niveaux exacts — GÉMEAU (30 PV, se dédouble en deux moitiés liées de 12 PV qui doivent mourir ensemble), OUVREUR (34 PV, portail de 0,9 s qui fait sortir un FILTH, un STRAY ou une GUÊPE), ÉPINE (26 PV, riposte 8 dégâts à chaque coup de mêlée, 3,4 m), NOCTURNE (22 PV, aura de 8 m qui éteint la lumière jusqu'à 78 %) —, placées dans les chapitres 6 et 7 et en Survie à partir de la vague 14. BOSS DE SALLE : six gardiens lus dans bossData.ts (LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, plus LE VERROU 2-07, mêlée, 190 PV, munitions, et LE VEILLEUR 3-09, tir, 210 PV, soin), herse, récompenses et musée 0/6. RENDU : tableau complet HAUT / MOYEN / BAS (médiane, p95, appels) sur 1-03, 4-03, 6-06 et 7-05, avant/après de la passe 3D sur 2-05 et 3-05, et capture WebGL réparée (preserveDrawingBuffer + captureFrame). Le journal régénéré ajoute la vague 37 et l’entrée JEU V1.27.",
+    subjects: [
+      'Complete the v1.27 species, room bosses and 3D wave',
+      'Publish the v1.27 wave to GitHub Pages',
+    ],
+  },
+  {
     tag: 'VAGUE 33',
     title:
       'Guide : v1.26.0 — bestiaire à 28 espèces (HARPON, PENDU, RICOCHEUR, PAVIOS), section boss de salle (herse, récompense, mort, musée), 74 boss par type d’attaque, performance des appels de dessin et décor de cuivre du chapitre 7',

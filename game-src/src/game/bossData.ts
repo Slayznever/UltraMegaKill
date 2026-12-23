@@ -1488,11 +1488,12 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
   },
 };
 
-// ================================================================ BOSS DE SALLE (v1.26)
-// Quatre gardiens courts (250 à 350 PV) qui ferment une salle intermédiaire dans un niveau de chaque
-// chapitre 4 à 7 : une herse tombe, le boss tombe, la herse se relève et la récompense est donnée.
+// ================================================================ BOSS DE SALLE (v1.26, étendu v1.27)
+// Six gardiens courts qui ferment une salle intermédiaire dans un niveau de chaque chapitre 2 à 7 :
+// une herse tombe, le boss tombe, la herse se relève et la récompense est donnée. La v1.27 ajoute
+// LE VERROU (chapitre 2, mêlée simple et lisible) et LE VEILLEUR (chapitre 3, tir).
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1585,6 +1586,41 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'ATTRACTION', windup: 0.7, damage: 4, text: 'Cercle d’alerte de 14 m, tire le joueur vers lui à 5,2 m/s pendant 1 s (4 dégâts par 0,5 s) ; le dash ou un mur rompt l’attraction.' },
       { name: 'ORBES', windup: 0.5, damage: 8, text: 'Trois orbes en éventail, parables.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.27 : la herse arrive dès le début du jeu (chapitres 2 et 3)
+  {
+    id: 'verrou',
+    name: 'LE VERROU',
+    subtitle: 'Gardien du Coffre',
+    chapter: 1,
+    level: 16,
+    hp: 190,
+    attackType: 'melee',
+    attackTypes: ['melee', 'zone'],
+    attackSummary: 'FRAPPE au contact (télégraphe 0,8 s, 12 dégâts dans 3,4 m) et CHARGE en ligne droite (0,6 s, 12 dégâts).',
+    attacks: [
+      { name: 'FRAPPE', windup: 0.8, damage: 12, text: 'Coup de verrou circulaire de 3,4 m autour de lui ; recule ou saute.' },
+      { name: 'CHARGE', windup: 0.6, damage: 12, text: 'Charge de 9 m à 12 m/s dans l’axe verrouillé (trait rouge) ; s’arrête au mur.' },
+    ],
+    reward: 'munitions',
+    rewardText: 'Recharge complète des armes à feu',
+  },
+  {
+    id: 'veilleur',
+    name: 'LE VEILLEUR',
+    subtitle: 'Œil de l’Abîme',
+    chapter: 2,
+    level: 28,
+    hp: 210,
+    attackType: 'tir',
+    attackTypes: ['tir', 'zone'],
+    attackSummary: 'TRIO de trois orbes parables (0,7 s, 7 dégâts chacune) et REGARD perçant (0,85 s, orbe rapide 18 m/s, 12 dégâts).',
+    attacks: [
+      { name: 'TRIO', windup: 0.7, damage: 7, text: 'Trois orbes en éventail, parables.' },
+      { name: 'REGARD', windup: 0.85, damage: 12, text: 'Orbe rapide à 18 m/s dans l’axe du trait rouge, parable.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

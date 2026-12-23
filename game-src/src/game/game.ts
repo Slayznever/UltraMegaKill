@@ -345,15 +345,38 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
     { type: 'aimant', dx: 0, fz: 0.42 },
     { type: 'pendu', dx: 3.4, fz: 0.58 },
   ],
-  54: [{ type: 'pavios', dx: 0, fz: 0.44 }],
+  54: [
+    { type: 'pavios', dx: 0, fz: 0.44 },
+    { type: 'epine', dx: -2.8, fz: 0.2 },
+  ],
   55: [{ type: 'harpon', dx: -3.2, fz: 0.36 }],
   57: [
     { type: 'carillon', dx: 0, fz: 0.42 },
     { type: 'pendu', dx: 3.2, fz: 0.56 },
+    { type: 'ouvreur', dx: -3.2, fz: 0.3 },
   ],
-  62: [{ type: 'ricocheur', dx: -3, fz: 0.38 }],
-  66: [{ type: 'pavios', dx: 0, fz: 0.46 }],
-  68: [{ type: 'pendu', dx: 3, fz: 0.5 }],
+  62: [
+    { type: 'ricocheur', dx: -3, fz: 0.38 },
+    { type: 'nocturne', dx: 2.8, fz: 0.5 },
+  ],
+  66: [
+    { type: 'pavios', dx: 0, fz: 0.46 },
+    { type: 'epine', dx: 3, fz: 0.28 },
+  ],
+  68: [
+    { type: 'pendu', dx: 3, fz: 0.5 },
+    { type: 'gemeau', dx: -2.8, fz: 0.36 },
+    { type: 'nocturne', dx: 2.8, fz: 0.62 },
+  ],
+  // v1.27 : les quatre nouvelles espèces, en dur dans les chapitres 6 et 7 (complète les présences v1.26).
+  51: [
+    { type: 'gemeau', dx: -3, fz: 0.34 },
+    { type: 'gemeau', dx: 3.2, fz: 0.52 },
+  ],
+  52: [{ type: 'ouvreur', dx: 0, fz: 0.44 }],
+  56: [{ type: 'nocturne', dx: 3, fz: 0.42 }],
+  63: [{ type: 'epine', dx: 2.8, fz: 0.42 }],
+  65: [{ type: 'ouvreur', dx: 3, fz: 0.44 }],
 };
 /** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
 const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
@@ -527,6 +550,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 11) pool.push('fondeur');
   // Nouvelles espèces (v1.26) : RICOCHEUR, HARPON, PENDU et PAVIOS rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('ricocheur', 'harpon', 'pendu', 'pavios');
+  // Nouvelles espèces (v1.27) : GÉMEAU, OUVREUR, ÉPINE et NOCTURNE rejoignent la Survie à la vague 14.
+  if (wave >= 14) pool.push('gemeau', 'ouvreur', 'epine', 'nocturne');
   return pool;
 }
 
@@ -554,6 +579,10 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'aimant') return wave >= 10 ? 2 : 1;
   if (type === 'carillon') return wave >= 10 ? 2 : 0;
   if (type === 'fondeur') return wave >= 14 ? 3 : 2;
+  if (type === 'gemeau') return wave >= 16 ? 3 : 2;
+  if (type === 'ouvreur') return wave >= 16 ? 2 : 1;
+  if (type === 'epine') return wave >= 16 ? 3 : 2;
+  if (type === 'nocturne') return wave >= 16 ? 3 : 2;
   return 99;
 }
 
@@ -911,7 +940,9 @@ export class Game {
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
     container.appendChild(this.canvas);
-    const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    // v1.27 — preserveDrawingBuffer : le tampon de dessin reste lisible après l'image, pour une capture
+    // fidèle du canvas WebGL (captureFrame / window.__bfCapture) sans écran noir.
+    const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     if (!gl) {
       this.canvas.remove();
       throw new Error('WebGL2 n’est pas disponible sur ce navigateur ou cette carte graphique.');
@@ -922,6 +953,7 @@ export class Game {
       antialias: false,
       powerPreference: 'high-performance',
       alpha: false,
+      preserveDrawingBuffer: true,
     });
     this.renderer.setPixelRatio(1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1232,6 +1264,8 @@ export class Game {
     this.updateCareer();
     // Point d'entrée de débogage (F3) : inspection d'état sans exposer d'API réseau.
     (window as unknown as { __bfGame?: Game }).__bfGame = this;
+    // v1.27 — Capture réelle du canvas WebGL (image complète relue juste après le rendu).
+    (window as unknown as { __bfCapture?: () => string }).__bfCapture = () => this.captureFrame();
   }
 
   // Classement local par palier : les 3 meilleurs runs de chaque palier atteint (du plus haut au plus bas).
@@ -2299,7 +2333,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · UN PAR CHAPITRE 4 À 7</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.27) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · UN PAR CHAPITRE 2 À 7</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -9118,7 +9152,28 @@ export class Game {
       this.post.setLowHealth(this.player.getLowHealthRatio());
       if (!this.level) this.post.setHeat(0);
     }
+    // v1.27 — NOCTURNE : la lumière s'éteint autour d'elle (jusqu'à −78 % à moins de 3 m, nulle à 8 m).
+    // Les intensités de base sont relues dans l'ambiance du chapitre et la qualité courante.
+    const dark = this.level && this.state === 'playing' ? this.enemies.darknessAt(this.player.pos) : 0;
+    const lk = 1 - 0.78 * dark;
+    const amb = this.ambience;
+    this.ambient.intensity = amb.ambientInt * lk;
+    this.hemi.intensity = amb.hemiInt * lk;
+    this.dirLight.intensity = amb.dirInt * (this.settings.quality === 'high' ? 1.55 : 1) * lk;
+    this.lamp.intensity = amb.lampInt * lk;
     this.post.render(this.scene, this.camera, performance.now() / 1000);
+  }
+
+  /**
+   * v1.27 — Capture fidèle du canvas WebGL : force une image complète (rendu + gl.finish), puis relit le
+   * tampon de dessin conservé (preserveDrawingBuffer) et renvoie un PNG en data URL. C'est ce que fait
+   * window.__bfCapture() ; les captures d'écran de page montrent aussi la scène 3D grâce à ce tampon.
+   */
+  captureFrame(): string {
+    this.render();
+    const gl = this.renderer.getContext();
+    gl.finish();
+    return this.canvas.toDataURL('image/png');
   }
 
   /**

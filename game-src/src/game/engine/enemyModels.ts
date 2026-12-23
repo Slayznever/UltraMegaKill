@@ -1451,6 +1451,161 @@ const PAVIOS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- GÉMEAU (v1.27)
+// Créature fendue en deux : moitié gauche rose chaude, moitié droite violette, couture luisante au centre.
+const GEMEAU: Vox[] = (() => {
+  const leftA = 0xd870a8;
+  const leftB = 0x8a3468;
+  const rightA = 0x8e5ae0;
+  const rightB = 0x4a2a86;
+  const seam = 0xffd8f4;
+  const eye = 0xffe8ff;
+  return [
+    // Jambes et pieds : une par moitié.
+    b(-0.22, 0.14, 0.04, 0.24, 0.28, 0.36, leftB),
+    b(-0.22, 0.5, 0, 0.2, 0.48, 0.22, leftA),
+    b(0.22, 0.14, 0.04, 0.24, 0.28, 0.36, rightB),
+    b(0.22, 0.5, 0, 0.2, 0.48, 0.22, rightA),
+    // Bassin et torse, coupés net au milieu par la couture.
+    b(-0.2, 0.92, 0, 0.42, 0.34, 0.38, leftA),
+    b(0.2, 0.92, 0, 0.42, 0.34, 0.38, rightA),
+    b(-0.2, 1.28, 0.02, 0.4, 0.44, 0.34, leftA),
+    b(0.2, 1.28, 0.02, 0.4, 0.44, 0.34, rightA),
+    b(-0.2, 1.3, 0.2, 0.28, 0.3, 0.06, leftB),
+    b(0.2, 1.3, 0.2, 0.28, 0.3, 0.06, rightB),
+    b(0, 1.28, 0.02, 0.07, 0.9, 0.3, seam, true),
+    b(0, 0.9, 0.04, 0.07, 0.34, 0.4, seam, true),
+    // Bras griffus.
+    b(-0.48, 1.26, 0.1, 0.2, 0.46, 0.22, leftB),
+    b(-0.5, 1.0, 0.24, 0.18, 0.2, 0.2, leftA),
+    b(0.48, 1.26, 0.1, 0.2, 0.46, 0.22, rightB),
+    b(0.5, 1.0, 0.24, 0.18, 0.2, 0.2, rightA),
+    // Deux demi-têtes accolées.
+    b(-0.16, 1.72, 0.02, 0.32, 0.3, 0.34, leftA),
+    b(0.16, 1.72, 0.02, 0.32, 0.3, 0.34, rightA),
+    b(0, 1.72, 0.02, 0.05, 0.34, 0.32, seam, true),
+    b(-0.12, 1.76, 0.2, 0.08, 0.07, 0.03, eye, true),
+    b(0.12, 1.76, 0.2, 0.08, 0.07, 0.03, eye, true),
+    b(-0.26, 1.9, 0.02, 0.08, 0.2, 0.1, leftB),
+    b(0.26, 1.9, 0.02, 0.08, 0.2, 0.1, rightB),
+  ];
+})();
+
+// --------------------------------------------------------------- OUVREUR (v1.27)
+// Gardien de portail : grande robe violette, capuche, anneau-portail lumineux sur la poitrine.
+const OUVREUR: Vox[] = (() => {
+  const robe = 0x4a3280;
+  const robeHi = 0x7a5ac8;
+  const dark = 0x231a40;
+  const rim = 0xc8a8ff;
+  const portal = 0xb88aff;
+  const eye = 0xe8d8ff;
+  return [
+    // Robe évasée jusqu'au sol.
+    b(0, 0.22, 0, 0.86, 0.44, 0.78, dark),
+    b(0, 0.62, 0, 0.72, 0.48, 0.62, robe),
+    b(0, 1.08, 0, 0.62, 0.5, 0.5, robe),
+    b(0, 1.36, 0, 0.8, 0.28, 0.56, robeHi),
+    // Anneau-portail sur la poitrine et cœur lumineux.
+    b(0, 1.16, 0.28, 0.44, 0.44, 0.08, rim),
+    b(0, 1.16, 0.34, 0.26, 0.26, 0.06, portal, true),
+    b(0, 1.16, 0.38, 0.12, 0.12, 0.04, 0xffffff, true),
+    // Manches et mains tendues vers le portail.
+    b(-0.48, 1.22, 0.16, 0.22, 0.5, 0.24, robe),
+    b(-0.5, 0.96, 0.32, 0.18, 0.2, 0.22, robeHi),
+    b(0.48, 1.22, 0.16, 0.22, 0.5, 0.24, robe),
+    b(0.5, 0.96, 0.32, 0.18, 0.2, 0.22, robeHi),
+    // Capuche et visage d'ombre.
+    b(0, 1.62, 0, 0.4, 0.2, 0.36, dark),
+    b(0, 1.86, 0.02, 0.52, 0.44, 0.48, robeHi),
+    b(0, 1.84, 0.22, 0.36, 0.3, 0.12, dark),
+    b(-0.09, 1.86, 0.28, 0.08, 0.07, 0.03, eye, true),
+    b(0.09, 1.86, 0.28, 0.08, 0.07, 0.03, eye, true),
+    b(-0.2, 2.12, 0.0, 0.1, 0.2, 0.12, rim),
+    b(0.2, 2.12, 0.0, 0.1, 0.2, 0.12, rim),
+    b(0, 2.2, 0.0, 0.1, 0.24, 0.12, rim),
+  ];
+})();
+
+// --------------------------------------------------------------- ÉPINE (v1.27)
+// Bête basse hérissée de longues épines osseuses, tête enfoncée dans un collet de pointes.
+const EPINE: Vox[] = (() => {
+  const hide = 0x7a6a2a;
+  const hideDk = 0x453a14;
+  const hideHi = 0xb09a44;
+  const bone = 0xe0d4a8;
+  const tip = 0xfff0c0;
+  const eye = 0xffd84a;
+  return [
+    ...dupX([
+      b(0.3, 0.16, 0, 0.28, 0.32, 0.42, hideDk),
+      b(0.32, 0.48, 0.06, 0.22, 0.4, 0.26, hide),
+    ]),
+    b(0, 0.72, -0.04, 0.78, 0.5, 0.92, hide),
+    b(0, 0.66, 0.28, 0.6, 0.36, 0.4, hideHi),
+    b(0, 0.86, 0.42, 0.44, 0.36, 0.36, hideHi),
+    b(0, 0.78, 0.66, 0.3, 0.16, 0.14, hideDk),
+    b(-0.1, 0.92, 0.62, 0.07, 0.07, 0.04, eye, true),
+    b(0.1, 0.92, 0.62, 0.07, 0.07, 0.04, eye, true),
+    // Épines dorsales et latérales.
+    b(0, 1.16, -0.2, 0.16, 0.5, 0.16, bone),
+    b(0, 1.44, -0.2, 0.08, 0.2, 0.08, tip, true),
+    b(0, 1.1, 0.08, 0.14, 0.42, 0.14, bone),
+    b(0, 1.36, 0.08, 0.07, 0.16, 0.07, tip, true),
+    b(0, 1.06, -0.5, 0.14, 0.42, 0.14, bone),
+    b(0, 1.32, -0.5, 0.07, 0.16, 0.07, tip, true),
+    ...dupX([
+      b(0.5, 0.92, -0.2, 0.44, 0.14, 0.14, bone),
+      b(0.76, 0.94, -0.2, 0.16, 0.07, 0.07, tip, true),
+      b(0.46, 0.82, 0.16, 0.4, 0.13, 0.13, bone),
+      b(0.7, 0.84, 0.16, 0.16, 0.07, 0.07, tip, true),
+      b(0.4, 0.68, -0.44, 0.16, 0.42, 0.16, bone),
+      b(0.42, 0.94, -0.44, 0.08, 0.16, 0.08, tip, true),
+    ]),
+    b(0, 0.5, -0.6, 0.14, 0.2, 0.34, hideDk),
+    b(0, 0.44, -0.82, 0.1, 0.12, 0.16, bone),
+  ];
+})();
+
+// --------------------------------------------------------------- NOCTURNE (v1.27)
+// Chasseuse encapuchonnée presque noire : cape déchirée, serpe, deux yeux pâles qui sont sa seule lueur.
+const NOCTURNE: Vox[] = (() => {
+  const clo = 0x1c1c2a;
+  const cloDk = 0x0e0e16;
+  const cloHi = 0x32324a;
+  const metal = 0x6a6a84;
+  const eye = 0xe8f0ff;
+  return [
+    ...dupX([
+      b(0.2, 0.12, 0.04, 0.24, 0.26, 0.36, cloDk),
+      b(0.2, 0.46, 0, 0.2, 0.44, 0.22, clo),
+    ]),
+    // Cape qui traîne derrière.
+    b(0, 0.7, -0.24, 0.72, 0.9, 0.24, cloDk),
+    b(0, 0.5, -0.34, 0.5, 0.5, 0.16, clo),
+    b(-0.2, 0.34, -0.3, 0.18, 0.3, 0.14, cloDk),
+    b(0.22, 0.3, -0.32, 0.18, 0.34, 0.14, cloDk),
+    // Torse étroit, col montant.
+    b(0, 1.0, 0, 0.5, 0.42, 0.34, clo),
+    b(0, 1.3, 0.02, 0.44, 0.24, 0.34, cloHi),
+    b(0, 1.46, 0.02, 0.5, 0.2, 0.4, cloDk),
+    // Capuche pointue et visage d'ombre.
+    b(0, 1.66, 0.02, 0.42, 0.28, 0.38, clo),
+    b(0, 1.86, 0.0, 0.34, 0.18, 0.32, cloHi),
+    b(0, 1.6, 0.22, 0.28, 0.2, 0.08, cloDk),
+    b(-0.075, 1.72, 0.22, 0.07, 0.05, 0.03, eye, true),
+    b(0.075, 1.72, 0.22, 0.07, 0.05, 0.03, eye, true),
+    // Bras et serpe.
+    b(-0.34, 1.14, 0.1, 0.18, 0.44, 0.2, cloDk),
+    b(-0.36, 0.92, 0.2, 0.16, 0.18, 0.2, clo),
+    b(0.34, 1.14, 0.12, 0.18, 0.42, 0.2, cloDk),
+    b(0.36, 0.94, 0.26, 0.16, 0.18, 0.2, clo),
+    b(0.36, 0.86, 0.44, 0.08, 0.08, 0.5, metal),
+    b(0.36, 0.96, 0.7, 0.36, 0.14, 0.08, metal),
+    b(0.36, 1.06, 0.62, 0.2, 0.1, 0.08, cloHi),
+  ];
+})();
+
 // --------------------------------------------------------------- SALLE (v1.26)
 // Boss de salle générique (hors bestiaire, teinté par variante : BRISEUR, ŒIL, FORGE, LIEN).
 const SALLE: Vox[] = (() => {
@@ -1518,6 +1673,10 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   pendu: PENDU,
   ricocheur: RICOCHEUR,
   pavios: PAVIOS,
+  gemeau: GEMEAU,
+  ouvreur: OUVREUR,
+  epine: EPINE,
+  nocturne: NOCTURNE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

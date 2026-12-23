@@ -85,8 +85,10 @@ const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; bump: num
   blood: { rough: 0.22, metal: 0.12, bump: 0.0, env: 0.95 },
   hazard: { rough: 0.58, metal: 0.28, bump: 0.02, env: 0.55 },
   // v1.26 — La Fournaise : braise plus profonde et plus réfléchissante (relief accentué, teinte inchangée).
-  ember: { rough: 0.64, metal: 0.32, bump: 0.075, env: 0.6 },
-  tile: { rough: 0.36, metal: 0.58, bump: 0.03, env: 0.95 },
+  // v1.27 — braise encore plus chaude et plus contrastée : rugosité basse, relief et reflets rehaussés.
+  ember: { rough: 0.58, metal: 0.38, bump: 0.088, env: 0.7 },
+  // v1.27 — Le Coffre : carrelage d'acier plus poli et plus métallique (reflets bleu froid), relief creusé.
+  tile: { rough: 0.3, metal: 0.66, bump: 0.04, env: 1.05 },
   // v1.26 — L'Abîme : pierre sombre plus polie, reflets violets plus nets (métallicité et relief rehaussés).
   abyss: { rough: 0.2, metal: 0.72, bump: 0.055, env: 1.12 },
   brass: { rough: 0.26, metal: 0.95, bump: 0.025, env: 1.25 },
@@ -640,12 +642,21 @@ const CHAPTER_POOLS: EnemyType[][][] = [
     ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'pavios'],
     ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'pavios', 'harpon'],
   ],
+  // LA MACHINE-MONDE (chapitre 6) : v1.27 ajoute GÉMEAU et OUVREUR (dès 6-02/6-03), ÉPINE (dès 6-05), NOCTURNE (dès 6-07).
   [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'ouvreur', 'epine'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'gemeau', 'nocturne'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'ouvreur', 'epine', 'gemeau'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne'],
+  ],
+  // LA PORTE DE CUIVRE (chapitre 7) : les quatre espèces v1.27 dans tous les paliers.
+  [
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'epine', 'nocturne'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'ouvreur', 'epine', 'nocturne'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'gemeau', 'nocturne', 'epine'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne'],
   ],
 ];
 
@@ -3224,6 +3235,126 @@ export class Level {
       this.steamStack(info.index, x + w - 2.4, 0, -l + 2.5, 0xb87038, 0xffb050);
       this.pulseLamp(info.index, x, Math.min(h - 1.6, 6.2), -l * 0.36, 0xffb050, 44, 26, 1.3);
       this.pulseLamp(info.index, x, Math.min(h - 2.2, 5.4), -l * 0.74, 0x7dffc8, 38, 24, 1.7);
+    }
+
+    // v1.27 — PASSE DE DESIGN, LE COFFRE (chapitre 2) : le dépôt-fort. Casiers muraux étagés en acier
+    // et laiton le long des deux parois, porte de coffre monumentale au fond, lingots épars au sol.
+    // La lumière raconte la convoitise : un faisceau froid bleu tombe du plafond sur la nef, des lueurs
+    // d'or chaudes s'accrochent aux casiers. Aucune collision ajoutée (collide = false) ; le décor lourd
+    // (porte, faisceau) passe par trackHeavy et disparaît en qualité BAS ; les volumes simples sont
+    // fusionnés par matériau au build (mergeStaticGeometry).
+    if (ch === 1) {
+      const zDoor = -l * 0.34;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const vz = -l * (0.1 + i * 0.2);
+          if (Math.abs(vz - zDoor) < 2.4) continue;
+          if (inLayoutBlocks(blocks, x + side * (w - 0.7), vz, 0.9)) continue;
+          const vh = 1.5 + (i % 2) * 0.65;
+          this.solid(x + side * (w - 0.55), 0, vz, 1.0, vh, 2.6, 'steel', false);
+          this.solid(x + side * (w - 1.1), 0, vz, 0.16, vh * 0.92, 2.2, 'brass', false);
+          this.solid(x + side * (w - 0.95), vh, vz, 0.5, 0.14, 2.8, 'steel', false);
+          this.lightBar(x + side * (w - 1.2), vh * 0.72, vz + 0.5, 0.06, 0.1, 0.3, 0xffd24a, 0.85);
+          this.addGlow(x + side * (w - 1.32), vh * 0.7, vz, 0xffc83a, 1.6, 1.6, 0.16);
+        }
+      }
+      // Porte de coffre monumentale au fond : disque d'acier, bague et barres de laiton, poignée à molette.
+      const doorY = Math.min(4.4, Math.max(2.6, h - 3.2));
+      const doorZ = -l + 0.44;
+      const vg = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.34, 28), this.decoMat(0x4a5560));
+      disc.rotation.x = Math.PI / 2;
+      disc.position.set(x, doorY, doorZ);
+      vg.add(disc);
+      const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.17, 8, 28), this.decoMat(0xc8a04a));
+      bezel.position.set(x, doorY, doorZ + 0.24);
+      vg.add(bezel);
+      for (let i = 0; i < 3; i++) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.16), this.decoMat(0x9aa4b2));
+        bar.position.set(x, doorY + (i - 1) * 0.62, doorZ + 0.3);
+        bar.rotation.z = i === 1 ? 0 : (i === 0 ? 1 : -1) * 0.5;
+        vg.add(bar);
+      }
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 12), this.decoMat(0xc8a04a));
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(x, doorY, doorZ + 0.4);
+      vg.add(wheel);
+      this.group.add(vg);
+      this.trackHeavy(vg);
+      this.addGlow(x, doorY, doorZ + 0.6, 0xffd870, 5.4, 5.4, 0.16);
+      // Faisceau froid bleu du plafond sur le centre de la nef (la lumière du dépôt).
+      this.lightShaft(x, -l * 0.5, h, 1.0, 3.4, 0x6ac8ff);
+      this.addGlow(x, h - 0.3, -l * 0.5, 0x5ac8ff, 7.5, 2.4, 0.16);
+      // Lingots épars près des murs (aucune collision, décor bas).
+      for (let i = 0; i < 5; i++) {
+        const sx = x + (i % 2 === 0 ? -1 : 1) * (w - 2.5 - (i % 3) * 0.55);
+        const sz = -l * (0.2 + i * 0.15) + (rng() - 0.5) * 1.2;
+        if (Math.abs(sz - zDoor) < 2.6 || inLayoutBlocks(blocks, sx, sz, 0.8)) continue;
+        for (let k = 0; k < 2; k++) {
+          this.solid(sx + k * 0.34, 0, sz, 0.62, 0.2, 0.26, 'brass', false);
+          this.solid(sx + k * 0.34, 0.2, sz, 0.5, 0.18, 0.22, 'brass', false);
+        }
+        this.addGlow(sx, 0.5, sz, 0xffd24a, 1.4, 1.2, 0.18);
+      }
+      // Liserés : froid bleu au linteau d'entrée, or chaud le long des casiers.
+      this.lightBar(x, h - 0.55, -l * 0.02, w * 1.1, 0.05, 0.08, 0x5ac8ff, 0.5);
+      this.lightBar(x - w + 0.36, 1.1, -l * 0.5, 0.07, 0.06, l * 0.7, 0x5ac8ff, 0.35);
+      this.lightBar(x + w - 0.36, 1.1, -l * 0.5, 0.07, 0.06, l * 0.7, 0xffd24a, 0.35);
+    }
+
+    // v1.27 — PASSE DE DESIGN, LA FOURNAISE (chapitre 3) : gueules de four le long des parois (hottes
+    // sombres, grilles embrasées, halos chauds), conduits de fonte verticaux, coulée de braise au sol qui
+    // trace le chemin jusqu'à la herse, hotte au fond. La lumière vient d'en bas : elle monte des gueules
+    // et des liserés au sol au lieu de tomber du plafond. Aucune collision ajoutée ; gueules en décor lourd.
+    if (ch === 2) {
+      const zDoor = -l * 0.34;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 2; i++) {
+          const fz = -l * (0.22 + i * 0.4);
+          if (Math.abs(fz - zDoor) < 2.6) continue;
+          if (inLayoutBlocks(blocks, x + side * (w - 0.8), fz, 1.3)) continue;
+          const fg = new THREE.Group();
+          const mx = x + side * (w - 0.42);
+          const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.3, 2.6), this.decoMat(0x2a2220));
+          mouth.position.set(mx, 1.15, fz);
+          fg.add(mouth);
+          const grate = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 1.9), this.decoMat(0xff7a30, true));
+          grate.position.set(mx - side * 0.38, 1.05, fz);
+          grate.userData.noShadow = true;
+          fg.add(grate);
+          const hood = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.34, 3.0), this.decoMat(0x6a5a50));
+          hood.position.set(mx - side * 0.12, 2.46, fz);
+          fg.add(hood);
+          this.group.add(fg);
+          this.trackHeavy(fg);
+          this.addGlow(mx - side * 0.86, 1.1, fz, 0xff7a30, 3.2, 2.6, 0.24);
+          this.floorBand(x + side * (w - 1.7), x + side * (w - 0.9), fz - 1.2, fz + 1.2, 'hazard');
+        }
+        // Conduits de fonte verticaux le long de chaque paroi.
+        for (let k = 0; k < 2; k++) {
+          const pz = -l * (0.14 + k * 0.48 + (side > 0 ? 0.06 : 0));
+          if (Math.abs(pz - zDoor) < 2.2 || inLayoutBlocks(blocks, x + side * (w - 0.9), pz, 0.8)) continue;
+          this.decoPipe(x + side * (w - 0.9), 0.4 + (h - 1.0) * 0.5, pz, h - 1.0, 0.13, 'y');
+          this.lightBar(x + side * (w - 0.86), 2.2, pz, 0.05, 0.7, 0.05, 0xff8a3a, 0.55);
+          this.addGlow(x + side * (w - 1.02), 2.3, pz, 0xff7030, 1.4, 2.0, 0.14);
+        }
+      }
+      // Coulée de braise au centre du sol : deux liserés qui serpentent jusqu'à la herse.
+      for (let s = 0; s < 6; s++) {
+        const cz = -l * (0.08 + s * 0.105);
+        if (Math.abs(cz - zDoor) < 1.6 || inLayoutBlocks(blocks, x, cz, 1.0)) continue;
+        const wob = Math.sin(s * 1.7 + info.index) * Math.min(1.4, w * 0.12);
+        this.lightBar(x + wob - 0.22, 0.04, cz, 0.07, 0.02, l * 0.08, 0xff7a30, 0.5);
+        this.lightBar(x + wob + 0.22, 0.04, cz, 0.07, 0.02, l * 0.08, 0xffb050, 0.42);
+        if (s % 2 === 0) this.addGlow(x + wob, 0.35, cz, 0xff7a30, 1.6, 1.0, 0.14);
+      }
+      // Hotte de cheminée au-dessus de la nef, près du fond : volume sombre + gueule embrasée.
+      this.solid(x, Math.min(h - 1.4, 5.2), -l * 0.86, Math.min(3.4, w * 0.6), 1.2, 1.4, 'steel', false);
+      this.lightBar(x, Math.min(h - 1.4, 5.2) - 0.06, -l * 0.86 + 0.72, Math.min(2.6, w * 0.44), 0.08, 0.06, 0xff9a3a, 0.8);
+      this.addGlow(x, Math.min(h - 1.4, 5.2), -l * 0.86 + 0.9, 0xff8a3a, 4.4, 2.2, 0.2);
+      // Braise montante au pied des murs.
+      this.lightBar(x - w + 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff6a28, 0.4);
+      this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff6a28, 0.4);
     }
 
     // Plateformes latérales surélevées (1 ou 2).

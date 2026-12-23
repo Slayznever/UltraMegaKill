@@ -27,6 +27,8 @@ export interface HitInfo {
   source: DamageSource;
   /** Soin immédiat quand on touche (créature de sang). */
   healOnHit?: number;
+  /** v1.27 — Dégât répercuté sur la moitié liée d'un GÉMEAU (évite la récursion). */
+  linked?: boolean;
 }
 
 export interface EnemyLike {

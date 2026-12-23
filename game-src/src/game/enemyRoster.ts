@@ -2,8 +2,9 @@
 // (stats, IA, fiche d'espèce, musée) et par le guide du site (roster, bestiaire du module).
 // Les 10 espèces historiques + 5 nouvelles espèces de la v1.16 + 2 nouvelles espèces de la v1.18
 // + 2 nouvelles espèces de la v1.21 (MINEUR et BOBINE) + 4 nouvelles espèces de la v1.22
-// (FOUISSEUR, SOSIE, AIMANT, CARILLON) + 1 nouvelle espèce de la v1.24 (FONDEUR, La Porte de Cuivre),
-// chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// (FOUISSEUR, SOSIE, AIMANT, CARILLON) + 1 nouvelle espèce de la v1.24 (FONDEUR, La Porte de Cuivre)
+// + 4 nouvelles espèces de la v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) + 4 nouvelles espèces de la
+// v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -35,6 +36,10 @@ export type EnemyType =
   | 'pendu'
   | 'ricocheur'
   | 'pavios'
+  | 'gemeau'
+  | 'ouvreur'
+  | 'epine'
+  | 'nocturne'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -75,7 +80,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -467,6 +472,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x7a8496, corpseColor: 0x3a4250, heal: 22, points: 460, ranged: 0,
     newcomer: true, wave: 'v1.26',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.27)
+  {
+    type: 'gemeau',
+    name: 'GÉMEAU',
+    role: 'Dédoublement lié',
+    tag: 'GÉMEAU — DEUX MOITIÉS, UNE SEULE MORT',
+    behavior: 'Créature fendue des chapitres 6 et 7 : elle avance et frappe d’un coup de couture parryable (télégraphe 0,5 s, 9 dégâts dans 2,8 m). À sa mort, elle se sépare en deux moitiés (12 PV chacune) qui partagent un seul compte de vie : tout dégât porté à l’une retombe aussitôt sur l’autre, et elles tombent ensemble. Chacune frappe au contact (6 dégâts).',
+    counter: 'Un tir ou une explosion au centre de la bête (les deux moitiés partagent les dégâts) ; une fois séparées, une seule moitié à abattre suffit à tuer les deux, mais chacune peut te frapper.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 30, speed: 5.2, radius: 0.55, height: 1.95, headY: 1.66, headR: 0.32,
+    color: 0xc86ad8, corpseColor: 0x5e2c6a, heal: 20, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.27',
+  },
+  {
+    type: 'ouvreur',
+    name: 'OUVREUR',
+    role: 'Portail : fait sortir une bestiole',
+    tag: 'OUVREUR — SON PORTAIL VOMIT UNE AUTRE BÊTE',
+    behavior: 'Invocateur-des-portes des chapitres 6 et 7 : il garde 10 à 16 m, télégraphie 0,9 s (cercle violet au sol à 4 m de lui), puis ouvre un portail pendant 0,9 s d’où sort une bestiole tirée au sort (FILTH, STRAY ou GUÊPE). Il referme, recule, et recommence après 4,5 à 5,5 s ; jamais plus de deux bestioles vivantes à la fois et trois par OUVREUR.',
+    counter: 'Abats-le avant que le portail ne s’ouvre, ou pendant qu’il canalise (il ne bouge pas) ; une explosion au niveau du cercle nettoie la bestiole qui en sort.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-03',
+    hp: 34, speed: 3.2, radius: 0.62, height: 2.15, headY: 1.88, headR: 0.36,
+    color: 0x8a5ad8, corpseColor: 0x3e2a66, heal: 22, points: 520, ranged: 20,
+    newcomer: true, wave: 'v1.27',
+  },
+  {
+    type: 'epine',
+    name: 'ÉPINE',
+    role: 'Riposte au corps à corps',
+    tag: 'ÉPINE — CHAQUE COUP AU CORPS LA FAIT ÉCLATER',
+    behavior: 'Bête hérissée des chapitres 6 et 7 : elle fonce et mord (télégraphe 0,5 s, 9 dégâts dans 2,9 m, parryable). Chaque fois qu’on la touche au corps à corps (poing, parade, mêlée), elle éclate en une couronne de pointes de 3,2 m : 8 dégâts si tu restes à moins de 3,4 m. Les tirs, explosions et la railcannon ne déclenchent rien.',
+    counter: 'Tire-la à distance ou dash hors de sa couronne après ton coup de poing ; ne l’enchaîne pas au corps à corps sans reculer d’un pas.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-05',
+    hp: 26, speed: 4.8, radius: 0.55, height: 1.85, headY: 1.6, headR: 0.32,
+    color: 0xb8a03a, corpseColor: 0x4e4418, heal: 18, points: 450, ranged: 0,
+    newcomer: true, wave: 'v1.27',
+  },
+  {
+    type: 'nocturne',
+    name: 'NOCTURNE',
+    role: 'Éteint la lumière autour d’elle',
+    tag: 'NOCTURNE — ELLE SOUFFLE TA LAMPE',
+    behavior: 'Chasseuse des chapitres 6 et 7 : elle avance vite et frappe d’un coup de serpe parryable (télégraphe 0,45 s, 9 dégâts dans 2,4 m). Tant qu’elle vit, la lumière s’éteint autour d’elle (rayon 8 m) : lampe, soleil et ambiance baissent jusqu’à 78 % et son corps devient une silhouette noire sans lueur. Plus tu t’approches, plus tu la perds de vue ; seuls ses télégraphes restent visibles.',
+    counter: 'Garde-la à distance et repère-la à ses yeux pâles avant que la nuit ne tombe ; dash à travers elle pour la faire sortir de ta lampe, ou éclaire-la d’une explosion.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-07',
+    hp: 22, speed: 5.8, radius: 0.52, height: 1.92, headY: 1.66, headR: 0.3,
+    color: 0x2a2a3c, corpseColor: 0x14141e, heal: 16, points: 470, ranged: 0,
+    newcomer: true, wave: 'v1.27',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -495,6 +557,9 @@ export const V124_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.26 — Les quatre espèces ajoutées par la vague v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS). */
 export const V126_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.26').map((e) => e.type);
 
+/** v1.27 — Les quatre espèces ajoutées par la vague v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE). */
+export const V127_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.27').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -517,4 +582,5 @@ export const ENEMY_ROSTER_STATS = {
   v122: ENEMY_ROSTER.filter((e) => e.wave === 'v1.22').length,
   v124: ENEMY_ROSTER.filter((e) => e.wave === 'v1.24').length,
   v126: ENEMY_ROSTER.filter((e) => e.wave === 'v1.26').length,
+  v127: ENEMY_ROSTER.filter((e) => e.wave === 'v1.27').length,
 };

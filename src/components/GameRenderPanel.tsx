@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from '../data/gameHazards';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -341,6 +341,82 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v126-caveat="true">
             {RENDER_PERF_V126.caveat} {RENDER_PERF_V126.gpuCaveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="render-perf-v127">
+          <h5>LECTURE v1.27 — QUALITÉ MOYEN, PASSE 3D SUR DEUX CHAPITRES, CAPTURES RÉPARÉES</h5>
+          <p>
+            <b>CAPTURE :</b> {RENDER_PERF_V127.capture}
+          </p>
+          <p>
+            <b>MOYEN :</b> {RENDER_PERF_V127.medium}
+          </p>
+          <p>
+            <b>PASSE 3D :</b> {RENDER_PERF_V127.design}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V127.protocol}
+          </p>
+          {RENDER_PERF_V127.levels.length > 0 ? (
+            <div className="gsn-table-wrap">
+              <table className="gsn-table grn-table grn-perf-v127-table" id="render-perf-v127-table">
+                <caption>
+                  Temps de trame v1.27 en ms (médiane / p95) et appels de dessin, Chromium du cloud, ANGLE Metal en
+                  rendu logiciel (pas un GPU réel), 1440×900. Avant = build v1.26.0 re-mesuré dans les mêmes conditions
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">NIVEAU</th>
+                    <th scope="col">HAUT AVANT (v1.26)</th>
+                    <th scope="col">HAUT APRÈS (v1.27)</th>
+                    <th scope="col">MOYEN AVANT (v1.26)</th>
+                    <th scope="col">MOYEN APRÈS (v1.27)</th>
+                    <th scope="col">BAS AVANT (v1.26)</th>
+                    <th scope="col">BAS APRÈS (v1.27)</th>
+                    <th scope="col">APPELS H / M / B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {RENDER_PERF_V127.levels.map((row) => (
+                    <tr key={row.code} data-level={row.code}>
+                      <th scope="row">
+                        {row.code}
+                        {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                      </th>
+                      <td data-label="HAUT AVANT">
+                        {renderNumber(row.before.high.median)} ms / {renderNumber(row.before.high.p95)} ms
+                      </td>
+                      <td data-label="HAUT APRÈS">
+                        {renderNumber(row.after.high.median)} ms / {renderNumber(row.after.high.p95)} ms
+                      </td>
+                      <td data-label="MOYEN AVANT">
+                        {renderNumber(row.before.medium.median)} ms / {renderNumber(row.before.medium.p95)} ms
+                      </td>
+                      <td data-label="MOYEN APRÈS">
+                        {renderNumber(row.after.medium.median)} ms / {renderNumber(row.after.medium.p95)} ms
+                      </td>
+                      <td data-label="BAS AVANT">
+                        {renderNumber(row.before.low.median)} ms / {renderNumber(row.before.low.p95)} ms
+                      </td>
+                      <td data-label="BAS APRÈS">
+                        {renderNumber(row.after.low.median)} ms / {renderNumber(row.after.low.p95)} ms
+                      </td>
+                      <td data-label="APPELS">
+                        {row.after.high.calls} / {row.after.medium.calls} / {row.after.low.calls}
+                        <br />
+                        <small>{Math.round(row.after.high.tris / 1000)} k triangles en HAUT</small>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+          <p className="grn-note" data-perf-v127-note="true">
+            {RENDER_PERF_V127.note}
+          </p>
+          <p className="grn-note" data-perf-v127-caveat="true">
+            {RENDER_PERF_V127.caveat}
           </p>
         </div>
       </div>
