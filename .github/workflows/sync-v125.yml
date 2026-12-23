@@ -1,0 +1,77 @@
+# Temporary workflow: applies the v1.25 source patch from a verified paste, commits it,
+# regenerates the journal from the real commits, builds the guide and the game, publishes
+# both to main, then removes itself. Deleted by its own last commit.
+name: Sync v1.25 source and publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v125-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply the v1.25 source patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-delay 3 -o /tmp/v125.patch https://paste.c-net.org/BluntmanSettles
+          echo "e0a3b4e1edd4cad7ef2d7e41ec2e1a462ebe80b3087abfd4dc41722163e5731a  /tmp/v125.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/v125.patch
+          git status --short | head -60
+
+      - name: Commit the v1.25 source
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A -- . ':(exclude)dist' ':(exclude)src/data/changelog.ts'
+          git diff --cached --quiet || git commit -q -m "Complete the v1.25 copper launcher wave"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build the guide (journal regenerated from the real commits)
+        run: |
+          set -euo pipefail
+          npm ci
+          node scripts/generate-changelog.mjs
+          npm run build
+
+      - name: Build the game
+        working-directory: game-src
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Publish the guide and the game, then remove the temporary workflow
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          rm -rf dist/game
+          mkdir -p dist/game
+          cp -R game-src/dist/. dist/game/
+          test -f dist/game/index.html
+          grep -q "LANCE-CUIVRE" dist/game/assets/game-*.js
+          git add dist src/data/changelog.ts
+          git commit -q -m "Publish the v1.25 wave to GitHub Pages"
+          git rm -q .github/workflows/sync-v125.yml
+          git commit -q -m "[skip ci] Remove temporary v1.25 sync workflow"
+          git push origin HEAD:main
+          git log --oneline -5
