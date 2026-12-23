@@ -33,6 +33,36 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'JEU V1.33',
+    title:
+      'COOP : entrée refaite de zéro — code court UMK-XXXX, signalisation automatique par le courtier public PeerJS, un seul chemin CRÉER / REJOINDRE, mode choisi par l’hôte après la connexion',
+    summary:
+      "Le module de jeu passe en v1.33.0. COOP — ENTRÉE REFAIE DE ZÉRO : au lieu des deux textes techniques à copier-coller (codes UMK1O / UMK1A), le jeu n’a plus qu’un seul chemin : page d’accueil → bouton ▶ JOUER EN COOP → écran COOP avec deux gros boutons, ◆ CRÉER UNE PARTIE et ▶ REJOINDRE UNE PARTIE. L’hôte reçoit un code court de 4 caractères sur 32 (sans I, L, O, 0 ni 1), affiché en très gros UMK-XXXX (ex. UMK-4F7K), un bouton ⧉ COPIER LE CODE et l’état EN ATTENTE DU COÉQUIPIER… qui se met à jour tout seul dès que l’invité a rejoint ; l’invité n’a qu’un seul champ (majuscules automatiques, espaces, tirets en trop et collage complet acceptés, Entrée valide) et un seul bouton ▶ REJOINDRE. SIGNALISATION : automatique par le courtier public PeerJS (0.peerjs.com, gratuit, sans inscription) — l’hôte réserve l’identifiant umk-xxxx, l’invité retrouve l’hôte avec le même code, plus aucun texte technique à copier —, avec trois serveurs STUN publics (stun.l.google.com:19302, stun1.l.google.com:19302, stun.cloudflare.com:3478) et le WebRTC DataChannel fiable pour le jeu ; aucun relais TURN. Délais : 18 s (6 s avec ?test=1&coopfail=1). ÉCHECS : phrases claires avec action (RÉESSAYER, vérifier le code, essayer un autre réseau ou couper le VPN), jamais de message technique — code incomplet, aucune partie trouvée, délai dépassé, route impossible, service de connexion injoignable. MODE : on ne choisit plus le mode avant la connexion ; une fois connecté, le salon laisse l’hôte choisir parmi les 6 modes (CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR, ARÈNE) et l’invité voit le mode choisi. ANCIEN PARCOURS RETIRÉ : codes UMK1O / UMK1A, bouton MENU COOP en double et entrées mortes supprimés ; l’ancien gros panneau coop est remplacé par un unique bouton ◆ JOUER EN COOP dans le menu des niveaux ; les options de test (lag, coopfail et désormais local) restent derrière ?test=1. Un ancien code de partie ne fonctionne plus, et c’est voulu. VÉRIFIÉ DANS LE NAVIGATEUR CLOUD : signalisation PeerJS réelle sans ?test=1 (code créé, hôte trouvé par le code tapé « umk - xxxx » en minuscules avec espaces et tiret en trop puis Entrée, échec ICE clair dans cette machine — candidats .local mDNS seulement, aucun TURN) ; parcours complet et partie jouée en transport local de test explicite ?test=1&local=1 (deux onglets, jamais actif en usage normal) — salon connecté, mode CAMPAGNE, niveau 1-01 puis 1-02 lancés, instantanés reçus par l’invité, fin de salle NIVEAU TERMINÉ — 1-02 — LES CENDRES sur les deux écrans. La liaison WebRTC directe entre deux vraies machines reste à confirmer. CAPTURES : deux vues ajoutées à la galerie (créer avec le code UMK-6PDY visible, rejoindre). Aucun chiffre d’équilibrage modifié.",
+    subjects: [
+      'Rewrite the v1.33 coop entry with automatic join',
+      'Complete the wave 40 v1.33 guide update and captures',
+    ],
+    pendingSubjects: [
+      'Rewrite the v1.33 coop entry with automatic join',
+      'Complete the wave 40 v1.33 guide update and captures',
+    ],
+  },
+  {
+    tag: 'VAGUE 40',
+    title:
+      'Guide : v1.33.0 — COOP réécrite (code court UMK-XXXX, signalisation PeerJS automatique, un champ pour rejoindre, 6 modes après connexion), phrases d’échec claires, options de test ?test=1&local=1, captures créer et rejoindre',
+    summary:
+      "Le guide suit la v1.33.0. COOP réécrite : le parcours écran par écran (JOUER EN COOP, CRÉER UNE PARTIE avec code court UMK-XXXX en très gros, COPIER, EN ATTENTE DU COÉQUIPIER…, REJOINDRE avec un seul champ et Entrée, choix du mode par l’hôte après la connexion), le code court (4 caractères sur 32, normalisation des minuscules, espaces et tirets), la connexion (courtier public PeerJS 0.peerjs.com, trois STUN publics, WebRTC DataChannel, aucun TURN, délais 18 s / 6 s, phrases d’échec exactes), les états affichés, les 6 modes, la hiérarchie et les limites connues — dont la vérité du test : signalisation PeerJS réelle vérifiée, route directe ICE non établie dans la machine de cloud, partie validée en transport local de test ?test=1&local=1, liaison entre deux vraies machines encore à confirmer. CAPTURES : créer (code UMK-6PDY) et rejoindre. Le tableau des options de test gagne ?test=1&local=1. Les chiffres d’équilibrage restent ceux des sections dédiées.",
+    subjects: [
+      'Rewrite the v1.33 coop entry with automatic join',
+      'Complete the wave 40 v1.33 guide update and captures',
+    ],
+    pendingSubjects: [
+      'Rewrite the v1.33 coop entry with automatic join',
+      'Complete the wave 40 v1.33 guide update and captures',
+    ],
+  },
+  {
     tag: 'JEU V1.32',
     title:
       'COOP : orbes en cloche du JETEUR et mines du MINEUR diffusées à l’invité, REMPART et VENTOUSE (40 espèces) dans les chapitres 5 à 7 et en Survie dès la vague 12, mesure de trame HAUT / MOYEN / BAS sur 4-03, 5-06, 6-06 et 7-05',

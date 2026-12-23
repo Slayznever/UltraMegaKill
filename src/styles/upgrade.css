@@ -8891,3 +8891,11 @@ html.reading #guide-main .grk-notes p, html.reading #guide-main .glv-foot {
   .grb-card__sub, .grb-card__links, .grb-mechanic__kicker, .grb-mechanic__n { color: #333 !important; }
   .grb-card__head h4, .grb-card__summary, .grb-card__attacks b, .grb-mechanic h5, .grb-mechanic p:last-child { color: #111 !important; }
 }
+
+/* v1.33 : tableaux de la section COOP — ne débordent jamais de leur colonne, même à 390 px */
+.coop-table th, .coop-table td { overflow-wrap: anywhere; word-break: break-word; }
+.coop-table code { overflow-wrap: anywhere; word-break: break-all; }
+@media (max-width: 640px) {
+  .coop-table { table-layout: fixed; width: 100%; }
+  .coop-table th, .coop-table td { padding-left: .4rem; padding-right: .4rem; }
+}

@@ -45,7 +45,7 @@ function SectionNav({ section, onNavigate }: { section: Section; onNavigate: (s:
   );
 }
 
-function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
+function Landing({ onPlay, onCoop }: { onPlay: () => void; onCoop: () => void }): JSX.Element {
   return (
     <div className="landing">
       <div className="landing-bg" aria-hidden="true">
@@ -68,6 +68,9 @@ function Landing({ onPlay }: { onPlay: () => void }): JSX.Element {
         <div className="landing-actions">
           <button type="button" className="btn btn-primary" onClick={onPlay}>
             ▶ JOUER
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={onCoop}>
+            ▶ JOUER EN COOP
           </button>
           <button
             type="button"
@@ -131,10 +134,12 @@ function GameMount({
   onExit,
   onLore,
   onRestart,
+  initialCoop,
 }: {
   onExit: () => void;
   onLore: () => void;
   onRestart: () => void;
+  initialCoop: boolean;
 }): JSX.Element {
   const hostRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +157,7 @@ function GameMount({
         if (!alive) return;
         setLoading(false);
         try {
-          game = new mod.Game(host, { onExit, onLore, onRestart });
+          game = new mod.Game(host, { onExit, onLore, onRestart, coop: initialCoop });
           game.start();
         } catch (err) {
           const message = err instanceof Error ? err.message : 'Erreur inconnue';
@@ -170,7 +175,7 @@ function GameMount({
       game?.dispose();
       game = null;
     };
-  }, [onExit, onLore, onRestart]);
+  }, [onExit, onLore, onRestart, initialCoop]);
 
   return (
     <div className="game-shell">
@@ -193,6 +198,7 @@ export default function App(): JSX.Element {
   const [view, setView] = useState<View>('home');
   const [section, setSection] = useState<Section>('jeu');
   const [runId, setRunId] = useState(0);
+  const [coopIntent, setCoopIntent] = useState(false);
 
   useEffect(() => {
     const jeu = document.getElementById('jeu');
@@ -247,13 +253,14 @@ export default function App(): JSX.Element {
       <main>
         <section id="jeu" className="jeu">
           {view === 'home' ? (
-            <Landing onPlay={() => setView('game')} />
+            <Landing onPlay={() => { setCoopIntent(false); setView('game'); }} onCoop={() => { setCoopIntent(true); setView('game'); }} />
           ) : (
             <GameMount
               key={runId}
               onExit={exitGame}
               onLore={goLore}
               onRestart={restart}
+              initialCoop={coopIntent}
             />
           )}
         </section>

@@ -4472,3 +4472,53 @@ canvas.world {
   .coop-ov .menu-btn { flex: 1 1 100%; min-height: 46px; }
   .arm-pick.coop-pick { padding: 10px 8px; }
 }
+
+/* v1.33 — écran d'entrée COOP : créer / rejoindre / salon */
+.coop-pick-entry { border-color: #2f6f7a; }
+.coop-pick .coop-open-btn { min-height: 46px; padding: 10px 18px; font-size: 13px; font-weight: 700; border-color: #8ffbe0; color: #06120f; background: #5ef0c8; letter-spacing: 0.1em; }
+.coop-pick .coop-open-btn:hover { background: #8ffbe0; color: #06120f; }
+.coop-entry { position: absolute; inset: 0; z-index: 12; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: clamp(16px, 5vh, 48px) clamp(12px, 4vw, 24px) 28px; background: radial-gradient(70% 60% at 50% 0%, rgba(18, 84, 86, 0.4), transparent 70%), #06080b; font-family: var(--mono); text-transform: uppercase; }
+.coop-entry.hidden { display: none; }
+.ce-box { width: min(680px, 100%); margin: auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+.ce-kicker { margin: 0; font-size: 11px; letter-spacing: 0.2em; color: #7ae8d8; }
+.ce-box h2 { margin: 0; font-size: clamp(28px, 6vw, 54px); line-height: 1; color: #f2fffb; letter-spacing: 0.02em; }
+.ce-sub { margin: 0; font-size: 12px; line-height: 1.6; letter-spacing: 0.08em; color: #b9d6d4; }
+.ce-label { margin: 6px 0 0; font-size: 11px; letter-spacing: 0.18em; color: #8fd8cc; text-align: left; }
+.ce-help { margin: 0; font-size: 11px; line-height: 1.7; letter-spacing: 0.06em; color: #9db4bc; }
+.ce-big-btns { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.ce-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 72px; padding: 16px 18px; font-family: var(--mono); font-size: clamp(16px, 2.6vw, 20px); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e8fbf6; background: #101a1e; border: 2px solid #2f6f7a; cursor: pointer; }
+.ce-big small { font-size: 10px; font-weight: 400; letter-spacing: 0.12em; color: #8fa9b0; }
+.ce-big:hover, .ce-big:focus-visible { border-color: #5ef0c8; color: #fff; outline: none; }
+.ce-big.ce-primary { border-color: #3fb8a0; color: #f2fffb; background: linear-gradient(180deg, #14443f, #0b2523); box-shadow: inset 4px 0 0 #5ef0c8; }
+.ce-big.ce-primary:hover, .ce-big.ce-primary:focus-visible { background: linear-gradient(180deg, #1a5a53, #0e302d); }
+.ce-copy { min-height: 56px; }
+.ce-link { align-self: center; min-height: 44px; padding: 10px 14px; background: none; border: none; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: #9ab6bc; text-transform: uppercase; cursor: pointer; }
+.ce-link:hover, .ce-link:focus-visible { color: #fff; outline: none; text-decoration: underline; }
+.ce-code-big { padding: 14px 10px; font-family: var(--mono); font-size: clamp(44px, 11vw, 92px); font-weight: 700; letter-spacing: clamp(2px, 1.2vw, 10px); line-height: 1; color: #06120f; background: #5ef0c8; border: 2px solid #8ffbe0; user-select: all; word-break: break-all; }
+.ce-input { width: 100%; min-height: 64px; padding: 12px 14px; font-family: var(--mono); font-size: clamp(22px, 5vw, 34px); font-weight: 700; letter-spacing: 0.14em; text-align: center; text-transform: uppercase; color: #f2fffb; background: #0b1216; border: 2px solid #2f6f7a; }
+.ce-input::placeholder { color: #3f636c; }
+.ce-input:focus { outline: none; border-color: #5ef0c8; }
+.ce-input-s { max-width: 260px; margin: 0 auto; min-height: 54px; font-size: 24px; }
+.ce-err { margin: 0; padding: 10px 12px; font-size: 12px; line-height: 1.6; letter-spacing: 0.06em; color: #ffb0a0; background: #1c0c0e; border: 1px solid #8f2a2e; text-align: left; }
+.ce-status { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 14px; font-size: 13px; letter-spacing: 0.14em; border: 1px solid #3a4650; color: #ffd24a; background: #141005; }
+.ce-status.online { color: #7dffb0; border-color: #2f9a5c; background: #0c1c12; }
+.ce-spinner { width: 16px; height: 16px; border: 2px solid #8a6a1f; border-top-color: #ffd24a; border-radius: 50%; animation: ce-spin 0.9s linear infinite; flex: 0 0 auto; }
+@keyframes ce-spin { to { transform: rotate(360deg); } }
+.ce-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ce-mode { min-height: 52px; padding: 10px 6px; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #cfe6e2; background: #101a1e; border: 2px solid #2b4a52; cursor: pointer; text-transform: uppercase; }
+.ce-mode:hover, .ce-mode:focus-visible { border-color: #5ef0c8; color: #fff; outline: none; }
+.ce-mode.active { border-color: #5ef0c8; color: #06120f; background: #5ef0c8; }
+.ce-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ce-tab { min-height: 44px; padding: 8px 12px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: #cfe6e2; background: #101a1e; border: 1px solid #2b4a52; cursor: pointer; text-transform: uppercase; }
+.ce-tab.active { border-color: #5ef0c8; color: #06120f; background: #5ef0c8; font-weight: 700; }
+.ce-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ce-level { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px; text-align: left; font-family: var(--mono); font-size: 11px; color: #d6ece8; background: #101a1e; border: 1px solid #2b4a52; cursor: pointer; text-transform: uppercase; }
+.ce-level b { color: #5ef0c8; font-size: 13px; letter-spacing: 0.06em; flex: 0 0 auto; }
+.ce-level span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-level:hover, .ce-level:focus-visible { border-color: #5ef0c8; color: #fff; outline: none; }
+@media (max-width: 640px) {
+  .ce-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ce-levels { grid-template-columns: 1fr; }
+  .ce-big { min-height: 76px; }
+  .coop-pick .coop-open-btn { width: 100%; min-height: 50px; font-size: 13px; }
+}

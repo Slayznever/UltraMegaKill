@@ -1,6 +1,7 @@
-// Données de la COOP v1.17 / v1.18 / v1.21 / v1.22 / v1.23 / v1.24 / v1.25 / v1.26, vérifiées dans le module de jeu :
-// game-src/src/game/net/coopNet.ts (transport, codes, délais, options de test),
-// net/avatar.ts (avatar voxel), game.ts (session hôte / invité, 6 modes : campagne, Survie, Boss Rush,
+// Données de la COOP v1.33 (entrée réécrite : un code court, signalisation automatique par le courtier
+// public PeerJS, WebRTC direct pour le jeu), vérifiées dans le module de jeu :
+// game-src/src/game/net/coopNet.ts (codes, courtier PeerJS, STUN, délais, options de test),
+// net/avatar.ts (avatar voxel), game.ts (écran d'entrée, salon, 6 modes : campagne, Survie, Boss Rush,
 // Faille, Défi du jour, Arène personnalisée, hôte parti, réanimation, HUD, overlays, stockage bloodisfuel.coop.v1).
 // Le guide ne recopie que des faits mesurés sur ces sources.
 
@@ -21,83 +22,94 @@ export const COOP_STATS = {
   reviveFrac: 0.6,
   guestMaxHp: 100,
   storedRecords: 0,
-  offerLength: 673,
-  answerLength: 676,
+  codeLength: 4,
+  codeAlphabet: 32,
+  codesPerSession: 32 ** 4,
 };
 
 export const COOP_CODE = {
-  offerPrefix: 'UMK1O',
-  answerPrefix: 'UMK1A',
-  format: 'JSON { t, s } → deflate-raw → base64url (repli : JSON brut)',
-  hint: 'Les codes contiennent les adresses réseau locales et publiques des deux navigateurs : à échanger seulement avec son coéquipier, ils expirent avec la session.',
+  prefix: 'UMK-',
+  length: 4,
+  example: 'UMK-4F7K',
+  alphabet: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+  peerPrefix: 'umk-',
+  format: '4 caractères tirés dans un alphabet de 32 (sans I, L, O, 0 ni 1), affichés UMK-XXXX ; identifiant PeerJS de l’hôte : umk-xxxx (minuscules)',
+  accepted: 'minuscules, majuscules, espaces, tirets en trop, préfixe UMK ou collage complet ; la touche Entrée valide',
 };
 
 export const COOP_TRANSPORT = {
   channel: 'WebRTC DataChannel (ordonné, fiable)',
-  signaling: 'manuel : copier / coller des deux codes, aucun serveur de signalisation à nous',
+  signaling:
+    'automatique : courtier public PeerJS (serveur 0.peerjs.com, gratuit, sans inscription) — l’hôte réserve umk-xxxx, l’invité retrouve l’hôte avec le même code, aucun texte technique à copier',
+  host: '0.peerjs.com',
+  key: 'peerjs (clé publique par défaut)',
   stun: [
     'stun:stun.l.google.com:19302',
     'stun:stun1.l.google.com:19302',
     'stun:stun.cloudflare.com:3478',
   ],
   relay: 'aucun relais TURN',
-  connectTimeoutS: 22,
+  joinTimeoutS: 18,
   failTimeoutS: 6,
-  gatherTimeoutS: 4.5,
-  gatherFailS: 1.5,
-  failureMessage:
-    "ÉCHEC — ROUTE DIRECTE IMPOSSIBLE ENTRE LES DEUX NAVIGATEURS (STUN PUBLIC SEUL, AUCUN RELAIS). VÉRIFIEZ VOTRE RÉSEAU (VPN, PARE-FEU) OU ESSAYEZ UN AUTRE RÉSEAU / PARTAGE DE CONNEXION.",
+  localTestTimeoutS: 6,
+  failureMessages: [
+    'AUCUNE PARTIE TROUVÉE AVEC CE CODE — VÉRIFIE LE CODE AUPRÈS DE TON COÉQUIPIER, PUIS RÉESSAIE.',
+    'LA CONNEXION A PRIS TROP DE TEMPS — VÉRIFIE LE CODE AUPRÈS DE TON COÉQUIPIER, PUIS RÉESSAIE. SI ÇA BLOQUE ENCORE, ESSAIE UN AUTRE RÉSEAU (OU COUPE LE VPN).',
+    'LA CONNEXION ENTRE VOS DEUX NAVIGATEURS A ÉCHOUÉ — VÉRIFIE QUE TON COÉQUIPIER EST TOUJOURS SUR LE SALON, PUIS RÉESSAIE. SI ÇA BLOQUE ENCORE, ESSAIE UN AUTRE RÉSEAU (OU COUPE LE VPN).',
+    'IMPOSSIBLE DE CONTACTER LE SERVICE DE CONNEXION — VÉRIFIE TA CONNEXION INTERNET, PUIS RÉESSAIE.',
+    'CODE INCOMPLET — IL FAUT 4 CARACTÈRES APRÈS UMK- (EXEMPLE : UMK-4F7K).',
+  ],
   closeMessage:
-    'PARTENAIRE DÉCONNECTÉ — X A QUITTÉ LA SESSION (ONGLET FERMÉ, RÉSEAU COUPÉ OU DÉCONNEXION). SANS RELAIS NI MIGRATION D’HÔTE, LA SESSION S’ARRÊTE ICI.',
+    'COÉQUIPIER DÉCONNECTÉ — L’AUTRE JOUEUR A QUITTÉ LA PARTIE (ONGLET FERMÉ, RÉSEAU COUPÉ OU DÉCONNEXION). SANS RELAIS NI MIGRATION D’HÔTE, LA SESSION S’ARRÊTE ICI.',
   silenceS: 30,
   staleHostS: 5,
   staleGuestS: 4,
 };
 
 export const COOP_STATUS_LABELS: { id: string; label: string; when: string }[] = [
-  { id: 'offline', label: 'HORS LIGNE', when: 'aucune session ; les boutons CRÉER UNE SESSION — HÔTE et REJOINDRE — INVITÉ sont disponibles.' },
-  { id: 'waiting', label: 'EN ATTENTE', when: 'l’hôte a créé la session : le code UMK1O… est prêt à copier, puis le code de réponse UMK1A… de l’invité se colle et se valide.' },
-  { id: 'connecting', label: 'CONNEXION…', when: 'les deux codes sont échangés, les navigateurs cherchent une route directe (STUN public).' },
-  { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors l’un des 6 modes coop (CAMPAGNE, SURVIE À VAGUES, BOSS RUSH, FAILLE, DÉFI DU JOUR ou ARÈNE PERSONNALISÉE) et lance la manche.' },
-  { id: 'failed', label: 'ÉCHEC', when: 'aucune route directe trouvée dans le délai (22 s, ou 6 s avec ?test=1&coopfail=1) : message clair, retour HORS LIGNE.' },
-  { id: 'lost', label: 'PARTENAIRE DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 10 s : la session s’arrête, en pleine manche comme au menu.' },
+  { id: 'creating', label: 'CRÉATION DE LA PARTIE…', when: 'l’hôte vient de cliquer sur ◆ CRÉER UNE PARTIE ; le code court est réservé sur le courtier public.' },
+  { id: 'waiting', label: 'EN ATTENTE DU COÉQUIPIER…', when: 'le code UMK-XXXX est affiché en très gros avec le bouton ⧉ COPIER LE CODE ; l’écran passe tout seul au salon dès que l’invité a rejoint.' },
+  { id: 'connecting', label: 'CONNEXION…', when: 'l’invité a validé le code ; le navigateur retrouve l’hôte et ouvre le canal WebRTC direct.' },
+  { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors le mode parmi les 6 et lance la manche ; l’invité voit le mode choisi.' },
+  { id: 'failed', label: 'ÉCHEC', when: 'code introuvable, délai dépassé (18 s, ou 6 s avec ?test=1&coopfail=1) ou route directe impossible : phrase claire avec RÉESSAYER, vérifier le code, essayer un autre réseau ou couper le VPN.' },
+  { id: 'lost', label: 'COÉQUIPIER DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 10 s : la session s’arrête, en pleine manche comme au salon.' },
 ];
 
 export const COOP_MODES: { id: string; name: string; rule: string; ending: string }[] = [
   {
     id: 'campaign',
-    name: 'CAMPAGNE CLASSIQUE',
-    rule: 'L’hôte choisit un des 70 niveaux de la campagne classique dans la grille du menu (chapitre 7 compris). L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
+    name: 'CAMPAGNE',
+    rule: 'L’hôte clique sur CAMPAGNE, choisit le chapitre (CH. 1 à 7) puis un niveau de la grille du salon (70 niveaux, chapitre 7 compris). L’invité reçoit l’ordre de départ, la même salle et les mêmes ennemis ; un clic sur l’écran donne la visée à l’invité.',
     ending: 'Portail ou boss franchi : écran NIVEAU TERMINÉ sur les deux écrans (temps, éliminations, nom du coéquipier) ; les deux au sol : ÉQUIPE À TERRE.',
   },
   {
     id: 'survival',
-    name: 'SURVIE À VAGUES',
-    rule: 'L’hôte clique sur LANCER LA SURVIE À VAGUES — COOP. Les vagues sans fin de la Survie arrivent dans l’arène du Prélude, avec les mêmes PV par vague qu’en solo, puis ×1,5 à deux ; un palier toutes les 3 vagues.',
+    name: 'SURVIE',
+    rule: 'L’hôte choisit SURVIE puis clique sur ▶ LANCER LA SURVIE — COOP. Les vagues sans fin de la Survie arrivent dans l’arène du Prélude, avec les mêmes PV par vague qu’en solo, puis ×1,5 à deux ; un palier toutes les 3 vagues.',
     ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — vague terminée, palier atteint, score à deux et éliminations. Aucun classement, aucun record, aucun éclat.',
   },
   {
     id: 'rush',
     name: 'BOSS RUSH',
-    rule: 'L’hôte clique sur LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 9 des 70, tous les chapitres compris, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
+    rule: 'L’hôte choisit BOSS RUSH puis clique sur ▶ LANCER LE BOSS RUSH — COOP. Les boss du Rush s’enchaînent sans fin dans l’arène du Prélude (un boss sur 9 des 70, tous les chapitres compris, palier toutes les 3 victoires), PV du Rush ×1,5 à deux.',
     ending: 'Les deux au sol : overlay ÉQUIPE À TERRE sur les deux écrans — boss vaincus, palier atteint, score à deux et éliminations. Aucune médaille, aucun record, aucun classement.',
   },
   {
     id: 'rift',
     name: 'FAILLE',
-    rule: 'L’hôte choisit FAILLE, saisit un code court de 6 caractères (ex. K7M2QX ; vide = nouvelle graine) et un palier I, II ou III, puis lance. L’hôte impose la graine et le code court : l’invité joue exactement la même Faille (mêmes 3 secteurs, mêmes ennemis tirés par la graine, même boss). Une vie, sans mutateurs, ennemis ×1,5 PV.',
+    rule: 'L’hôte choisit FAILLE, saisit un code court de 6 caractères (ex. K7M2QX ; vide = nouvelle graine) et un palier I, II ou III, puis clique sur ▶ LANCER LA FAILLE — COOP. L’hôte impose la graine et le code court : l’invité joue exactement la même Faille (mêmes 3 secteurs, mêmes ennemis tirés par la graine, même boss). Une vie, sans mutateurs, ennemis ×1,5 PV.',
     ending: 'Boss de la graine vaincu : overlay RUN TERMINÉ (FAILLE #code, palier, secteurs, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun record de graine, aucune faille enregistrée, aucun éclat.',
   },
   {
     id: 'daily',
     name: 'DÉFI DU JOUR',
-    rule: 'L’hôte clique sur LANCER LE DÉFI DU JOUR — COOP. Le tirage du jour est imposé aux deux joueurs : mêmes 5 boss parmi les 70 et même modificateur (vitesse, PV, etc.) que le défi solo du jour, PV des boss ×1,5 à deux.',
+    rule: 'L’hôte choisit DÉFI DU JOUR puis clique sur ▶ LANCER LE DÉFI DU JOUR — COOP. Le tirage du jour est imposé aux deux joueurs : mêmes 5 boss parmi les 70 et même modificateur (vitesse, PV, etc.) que le défi solo du jour, PV des boss ×1,5 à deux.',
     ending: '5e boss vaincu : overlay RUN TERMINÉ (DÉFI DU JOUR N°…, modificateur, boss vaincus, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun meilleur du jour, aucune série, aucune médaille, aucun éclat.',
   },
   {
     id: 'arena',
     name: 'ARÈNE PERSONNALISÉE',
-    rule: 'L’hôte choisit ARÈNE PERSONNALISÉE, colle un code d’arène (ex. code à 14 caractères) ou laisse vide pour utiliser son arène en cours de préparation dans le générateur, puis lance. Le code d’arène impose aux deux joueurs les mêmes 1 à 5 boss dans le même ordre et les mêmes modificateurs ; les mutateurs s’appliquent à la simulation de l’hôte.',
+    rule: 'L’hôte choisit ARÈNE, colle un code d’arène (ex. code à 14 caractères) ou laisse vide pour utiliser son arène en cours de préparation dans le générateur, puis clique sur ▶ LANCER L’ARÈNE — COOP. Le code d’arène impose aux deux joueurs les mêmes 1 à 5 boss dans le même ordre et les mêmes modificateurs ; les mutateurs s’appliquent à la simulation de l’hôte.',
     ending: 'Dernier boss vaincu : overlay RUN TERMINÉ (ARÈNE #code, boss vaincus, score) ; les deux au sol : ÉQUIPE À TERRE. Aucun record d’arène, aucun meilleur code d’arène, aucun éclat.',
   },
 ];
@@ -105,23 +117,23 @@ export const COOP_MODES: { id: string; name: string; rule: string; ending: strin
 export const COOP_STEPS: { n: string; title: string; text: string }[] = [
   {
     n: '01',
-    title: 'L’HÔTE CRÉE LA SESSION',
-    text: 'Menu COOP → nom du joueur (mémorisé dans bloodisfuel.coop.v1) → CRÉER UNE SESSION — HÔTE. Le statut passe à EN ATTENTE et le code d’invitation UMK1O… s’affiche.',
+    title: 'JOUER EN COOP',
+    text: 'Sur la page d’accueil du jeu, un clic sur ▶ JOUER EN COOP (à côté de ▶ JOUER) ouvre l’écran COOP : deux gros boutons, ◆ CRÉER UNE PARTIE et ▶ REJOINDRE UNE PARTIE, et rien d’autre. Pas de nom à saisir, pas de mode à choisir, aucun réglage.',
   },
   {
     n: '02',
-    title: 'L’INVITÉ COLLE LE CODE',
-    text: 'L’invité colle le code UMK1O… dans REJOINDRE, puis REJOINDRE — INVITÉ. Son navigateur prépare le code de réponse UMK1A… à renvoyer à l’hôte.',
+    title: 'L’HÔTE CRÉE UNE PARTIE',
+    text: '◆ CRÉER UNE PARTIE réserve un code court de 4 caractères sur le courtier public PeerJS et l’affiche en très gros, UMK-XXXX (ex. UMK-4F7K), avec le bouton ⧉ COPIER LE CODE et l’état EN ATTENTE DU COÉQUIPIER… qui se met à jour tout seul dès que l’autre arrive. Le code est la seule chose à transmettre.',
   },
   {
     n: '03',
-    title: 'L’HÔTE VALIDE LA RÉPONSE',
-    text: 'L’hôte colle le code UMK1A… et clique VALIDER LA RÉPONSE. Statut CONNEXION… le temps de trouver la route directe, puis CONNECTÉ avec le ping.',
+    title: 'L’INVITÉ REJOINT AVEC LE CODE',
+    text: '▶ REJOINDRE UNE PARTIE ouvre un seul champ : l’invité colle ou tape le code, un seul bouton ▶ REJOINDRE, la touche Entrée valide. Le champ passe en majuscules et accepte les espaces, les tirets en trop et un collage complet (umk - 4f7k, UMK-4F7K ou 4F7K donnent le même code). L’état affiche CONNEXION… puis CONNECTÉ : la signalisation est automatique, il n’y a plus aucun code à recopier.',
   },
   {
     n: '04',
-    title: 'CHOISIR UN MODE ET LANCER',
-    text: 'L’hôte choisit parmi les 6 modes dans le panneau COOP : CAMPAGNE — 70 NIVEAUX (puis un niveau dans la grille), SURVIE À VAGUES, BOSS RUSH, FAILLE (code court + palier), DÉFI DU JOUR ou ARÈNE PERSONNALISÉE (code d’arène), puis bouton ▶ LANCER. L’invité reçoit le départ et la manche démarre sur son écran. Après une manche, l’overlay de fin permet de relancer ou de revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE, sans refaire les codes.',
+    title: 'L’HÔTE CHOISIT LE MODE APRÈS LA CONNEXION',
+    text: 'Une fois connecté, le salon affiche à l’hôte les 6 modes : CAMPAGNE (chapitres et niveaux), SURVIE, BOSS RUSH, FAILLE (code court + palier), DÉFI DU JOUR et ARÈNE (code d’arène). L’invité voit le mode choisi et attend ; l’hôte lance la manche et elle démarre sur les deux écrans. Après une manche, l’overlay de fin propose de relancer ou ↩ SALON COOP — CHANGER DE MODE, sans refaire le code.',
   },
 ];
 
@@ -132,7 +144,7 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'SIX MODES : CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR, ARÈNE',
-    text: 'Le menu COOP laisse choisir parmi 6 modes : les 70 niveaux de la campagne classique, la Survie à vagues sans fin, le Boss Rush, la FAILLE (même graine et même code court imposés par l’hôte), le DÉFI DU JOUR (mêmes 5 boss et même modificateur du jour) et l’ARÈNE PERSONNALISÉE (même code d’arène, mêmes boss et mêmes modificateurs). Les six partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, bandeau et overlays de fin avec le mode et la graine ou le code, rien d’enregistré.',
+    text: 'Le salon COOP laisse choisir à l’hôte, après la connexion, parmi 6 modes : les 70 niveaux de la campagne classique, la Survie à vagues sans fin, le Boss Rush, la FAILLE (même graine et même code court imposés par l’hôte), le DÉFI DU JOUR (mêmes 5 boss et même modificateur du jour) et l’ARÈNE PERSONNALISÉE (même code d’arène, mêmes boss et mêmes modificateurs). Les six partagent les mêmes règles : hôte seul, ×1,5 PV, relève en 3 s, échec quand les deux sont au sol, bandeau et overlays de fin avec le mode et la graine ou le code, rien d’enregistré.',
   },
   {
     title: 'HÔTE PARTI : FIN DE PARTIE PROPRE, SANS BASCULE',
@@ -152,7 +164,7 @@ export const COOP_RULES: { title: string; text: string }[] = [
   },
   {
     title: 'RELANCER OU CHANGER DE MODE SANS QUITTER LA SESSION',
-    text: 'L’overlay de fin propose à l’hôte deux boutons en plus de QUITTER LA COOP : relancer la même manche (▶ REJOUER CE NIVEAU — COOP, ↻ RECOMMENCER LE NIVEAU — COOP, ↻ RELANCER LA SURVIE — COOP, ↻ RELANCER LE BOSS RUSH — COOP, ↻ RELANCER LA FAILLE — COOP, ↻ RELANCER LE DÉFI DU JOUR — COOP ou ↻ RELANCER L’ARÈNE — COOP, avec le même code de Faille, le même défi du jour ou le même code d’arène) ou revenir au menu COOP avec ↩ MENU COOP — CHANGER DE MODE. Le retour au menu garde la session ouverte et prévient l’invité : l’hôte choisit parmi les 6 modes ou un autre niveau sans refaire les codes. L’invité ne voit que QUITTER LA COOP.',
+    text: 'L’overlay de fin propose à l’hôte deux boutons en plus de QUITTER LA COOP : relancer la même manche (▶ REJOUER CE NIVEAU — COOP, ↻ RECOMMENCER LE NIVEAU — COOP, ↻ RELANCER LA SURVIE — COOP, ↻ RELANCER LE BOSS RUSH — COOP, ↻ RELANCER LA FAILLE — COOP, ↻ RELANCER LE DÉFI DU JOUR — COOP ou ↻ RELANCER L’ARÈNE — COOP, avec le même code de Faille, le même défi du jour ou le même code d’arène) ou revenir au salon avec ↩ SALON COOP — CHANGER DE MODE. Le retour au salon garde la session ouverte et prévient l’invité : l’hôte choisit parmi les 6 modes ou un autre niveau sans refaire le code. L’invité ne voit que QUITTER LA COOP.',
   },
   {
     title: 'RIEN NE S’ENREGISTRE, HORS CLASSEMENT',
@@ -162,29 +174,25 @@ export const COOP_RULES: { title: string; text: string }[] = [
     title: 'LE RESTE RESTE SOLO',
     text: 'Épreuve, Nouveau Jeu +, chronos, musée, médailles, records et meilleur code d’arène restent solo ; la coop n’applique ni NG+ ni épreuve. En ARÈNE PERSONNALISÉE coop, les mutateurs du code d’arène sont appliqués à la simulation de l’hôte (mêmes règles pour les deux joueurs) ; en DÉFI DU JOUR coop, le modificateur du jour s’applique de la même façon. La pause est désactivée pendant une manche coop.',
   },
-  {
-    title: 'ORBES EN CLOCHE DU JETEUR — DIFFUSÉES À L’INVITÉ DEPUIS LA v1.32',
-    text: 'Dans enemies.ts, l’orbe en cloche du JETEUR vit dans sa propre réserve (lobs) et non dans projectiles. Depuis la v1.32, l’hôte envoie dans chaque snapshot (champ lb de coopSendSnapshot) la position de chaque orbe en vol avec son altitude et sa cible au sol (x, y, z, cible x, cible z, rayon) ; l’invité les recrée dans le même pool (netApplyLobs), les interpole à chaque image (netUpdateLobsRemote) et dessine le cercle d’impact au sol (0xffe08a, rayon 2,2 m) dans un petit pool d’anneaux masqué en QUALITÉ BAS. Vérifié à deux pages de navigateur sur la même machine (hôte en 4-02, invité) : l’orbe de l’invité est visible et descend (altitude 2,39 m puis 2,30 m), le cercle d’impact est dessiné à 0,1 m du sol avec le rayon 2,2 m, puis orbe et cercle disparaissent dès que l’hôte n’a plus d’orbe en vol. Les dégâts restent calculés par l’hôte (12 dans 2,2 m) pour le joueur comme pour le coéquipier. Les mines du MINEUR étaient déjà diffusées (champ ms, netSnapshotMines / netApplyMines) et ont été vérifiées de la même façon à deux pages : la mine posée par l’hôte est visible chez l’invité.',
-  },
 ];
 
-/** Limites connues de la COOP v1.32, mesurées dans game.ts et enemies.ts. */
+/** Limites connues de la COOP v1.33, mesurées dans game.ts, coopNet.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
-    title: 'SESSION v1.26 — BOSS DE SALLE ET NOUVELLES ESPÈCES : VÉRIFIÉS EN SIMULATION DANS LA PAGE (ÉTAT DE SALLE, HERSE, CRÉATION DU BOSS CHEZ L’INVITÉ)',
-    text: 'Ce qui a vraiment été vérifié pour la v1.26 : en simulation dans la page, pas dans une vraie session WebRTC à deux machines. L’état de salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState (la herse se ferme et s’ouvre chez lui comme chez l’hôte) ; le boss de salle (type « salle ») est créé chez l’invité avec sa variante, son nom et ses PV, et ses attaques télégraphiées sont diffusées ; les quatre nouvelles espèces (HARPON, PENDU, RICOCHEUR, PAVIOS) sont diffusées par l’hôte comme les autres ennemis. Il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
+    title: 'v1.33 — SIGNALISATION PUBLIQUE VÉRIFIÉE, ROUTE DIRECTE WEBRTC NON ÉTABLIE DANS LA MACHINE DE TEST',
+    text: 'Ce qui a été vérifié pour la v1.33 dans le navigateur cloud, sans ?test=1 : une page ouvre ▶ JOUER EN COOP, clique sur ◆ CRÉER UNE PARTIE et obtient un code UMK-XXXX affiché en très gros avec l’état EN ATTENTE DU COÉQUIPIER… ; le courtier public PeerJS répond (0.peerjs.com) et réserve l’identifiant umk-xxxx. Une seconde page saisit le code en minuscules avec des espaces et un tiret en trop, la touche Entrée valide : elle ne reçoit pas « AUCUNE PARTIE TROUVÉE » (l’hôte est bien trouvé sur le courtier), puis la négociation ICE échoue dans cette machine (candidats .local mDNS seulement, aucun relais TURN) et l’écran affiche la phrase claire « LA CONNEXION A PRIS TROP DE TEMPS — VÉRIFIE LE CODE… ». La connexion WebRTC directe entre deux vraies machines n’a donc pas pu être établie ici ; elle reste à confirmer chez soi avec un coéquipier. Le reste du parcours (salon, modes, partie, fin de salle) a été vérifié avec deux onglets du même navigateur et le transport local de test explicite ?test=1&local=1, jamais actif en usage normal.',
   },
   {
-    title: 'SESSION v1.25 — DEUX ONGLETS, HÔTE EN 7-01, INVITÉ AVEC LE LANCE-CUIVRE, SESSION « LOST » APRÈS LES PAUSES DU SCRIPT',
-    text: 'Ce qui a vraiment tourné pour la v1.25 : une session à deux onglets dans le même navigateur, avec le transport local de test (pas une liaison WebRTC entre deux machines). L’hôte a lancé le niveau 7-01 LE SEUIL DE CUIVRE, l’invité est entré avec la sixième arme, le LANCE-CUIVRE (touche 6, trois modes FER CHAUD, COULÉE, MARÉE DE FONTE), et la session est tombée en « lost » (PARTENAIRE DÉCONNECTÉ) après les pauses du script de test. C’est un test de transport local ; le vrai pair-à-pair WebRTC entre deux machines n’a toujours pas été fait.',
+    title: 'LIAISON LOCALE DE TEST ?test=1&local=1 — DEUX ONGLETS, PAS UNE VRAIE CONNEXION',
+    text: 'Pour vérifier le parcours complet dans une machine de test sans route WebRTC, l’option explicite ?test=1&local=1 remplace le transport par une liaison locale entre deux onglets du même navigateur (BroadcastChannel). Elle n’est lue que si ?test=1 est présent : sans ces paramètres, le jeu utilise uniquement PeerJS + WebRTC + STUN public. Vérifié ainsi : code UMK-XXXX créé, invité qui tape « umk - xxxx » en minuscules avec espaces et tiret en trop puis Entrée, salon connecté des deux côtés, mode CAMPAGNE affiché chez l’invité, lancement du niveau 1-01 puis 1-02, instantanés reçus par l’invité, fin de salle (NIVEAU TERMINÉ — 1-02 — LES CENDRES) affichée sur les deux écrans.',
+  },
+  {
+    title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — TOUJOURS PAS FAIT',
+    text: 'Les sessions à deux des v1.23 à la v1.32 ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), jamais avec une vraie liaison WebRTC entre deux ordinateurs. Depuis la v1.33, la signalisation passe par le courtier public PeerJS (un code court tapé, plus de texte technique à copier) et le canal de jeu reste un WebRTC DataChannel avec serveurs STUN publics, sans relais TURN. Dans la machine de test, seule la signalisation a pu être vérifiée de bout en bout ; la route directe ICE a échoué (mDNS .local seulement, aucun TURN). À vérifier chez soi avec un coéquipier avant de compter dessus.',
   },
   {
     title: 'LANCE-CUIVRE EN COOP — OFFERT D’OFFICE AUX DEUX JOUEURS (v1.25)',
     text: 'Depuis la v1.25, le LANCE-CUIVRE (touche 6, trois modes FER CHAUD, COULÉE, MARÉE DE FONTE) est offert d’office en coop, à l’hôte comme à l’invité, sans avoir à le ramasser en 7-01 : chaque joueur l’équipe avec sa touche 6 et BRAS passe sur la touche B (7, 8, 9 = bras direct, X = bras suivant, F = frapper/parer). Comme les autres armes à feu, l’invité tire localement et envoie ses touches (dégâts, explosion de la MARÉE et flaque de cuivre fondu comprises) ; l’hôte reste seul juge des PV des ennemis.',
-  },
-  {
-    title: 'CHAPITRE 7 — TESTÉ EN COOP CAMPAGNE SUR 7-05 (DEUX PAGES LOCALES)',
-    text: 'Le chapitre 7 LA PORTE DE CUIVRE a été joué en coop campagne sur le niveau 7-05 (LA SALLE DES SERRURES) avec la SENTINELLE ZONE, le danger COURANT et leurs télégraphes au sol : le champ de force de la ZONE (cercle d’alerte puis anneaux actifs) et le cycle du COURANT sont diffusés par l’hôte et dessinés chez l’invité, et les dégâts sont calculés par l’hôte pour les deux joueurs. C’est un test à deux pages sur la même machine (transport local), pas une liaison WebRTC entre deux ordinateurs.',
   },
   {
     title: 'DANGERS DE SALLE — BLESSENT LES DEUX JOUEURS, DÉGÂTS CALCULÉS PAR L’HÔTE',
@@ -194,19 +202,16 @@ export const COOP_LIMITS: { title: string; text: string }[] = [
     title: 'TÉLÉGRAPHES AU SOL — DESSINÉS CHEZ L’INVITÉ, DÉGÂTS CÔTÉ HÔTE',
     text: 'Depuis la v1.23, l’invité dessine aussi les cercles d’alerte et anneaux de choc de la SENTINELLE (brute, TIREUSE et, depuis la v1.24, ZONE avec son cercle d’alerte et les anneaux de ses champs de force actifs), du CARILLON, du FOUISSEUR et de l’AIMANT, envoyés par l’hôte et affichés par un pool de 28 anneaux masqué en QUALITÉ BAS. La simulation et les dégâts restent ceux de l’hôte.',
   },
-  {
-    title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — TOUJOURS PAS FAIT',
-    text: 'Les sessions à deux des v1.23, v1.24 et v1.25 — y compris le test coop campagne du chapitre 7 sur 7-05 et la session v1.25 à deux onglets (hôte en 7-01, invité avec le LANCE-CUIVRE, session tombée en lost après les pauses du script) — ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Pour la v1.26, les boss de salle et les quatre nouvelles espèces ont seulement été vérifiés en simulation dans la page (état de salle, herse, création du boss chez l’invité) : aucune vraie session WebRTC entre deux machines n’a été faite. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
-  },
 ];
 
 export const COOP_SYNC: { what: string; detail: string }[] = [
   { what: 'JOUEURS', detail: 'position, visée, déplacement de l’invité affichés par un avatar voxel chez l’hôte ; position de l’hôte envoyée à l’invité.' },
-  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON), l’espèce v1.24 (FONDEUR) et les quatre espèces v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute, TIREUSE et ZONE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (masqués en QUALITÉ BAS).' },
+  { what: 'ENNEMIS', detail: 'liste, types, points de vie (×1,5), états et suppression ; l’invité interpole l’affichage, les morts viennent de l’hôte. Les mines du MINEUR et l’arc de la BOBINE sont recopiés vers l’invité (v1.22). Les quatre espèces de la v1.22 (FOUISSEUR, SOSIE, AIMANT, CARILLON), l’espèce v1.24 (FONDEUR), les quatre espèces v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) et les deux espèces v1.32 (REMPART, VENTOUSE) sont diffusées par l’hôte, et les télégraphes au sol des sentinelles (brute, TIREUSE et ZONE), du CARILLON, du FOUISSEUR et de l’AIMANT sont dessinés chez l’invité (masqués en QUALITÉ BAS).' },
   { what: 'BOSS', detail: 'PV, nom, phases et mort ; le bandeau de boss de l’invité suit celui de l’hôte (boss du Rush enchaînés compris). Depuis la v1.26, le boss de salle (type « salle ») est créé chez l’invité avec sa variante (briseur, oeil, forge, lien), son nom et ses PV.' },
   { what: 'PROJECTILES', detail: 'projectiles ennemis et tirs du partenaire recopiés côté invité (orbes du Bombardier et de l’Inquisiteur compris). Depuis la v1.32, les orbes en cloche du JETEUR sont recopiées avec leur altitude et leur cible au sol (champ lb du snapshot) : l’invité voit l’orbe voler et son cercle d’impact au sol (masqué en QUALITÉ BAS).' },
   { what: 'NIVEAU ET MODES', detail: 'interrupteurs et énigme résolue, porte de boss, fermeture d’arène, mort du boss, portail de sortie, et depuis la v1.26 état de salle du boss de salle (roomDoorClosed : la herse se ferme et s’ouvre chez l’invité) ; en Survie et en Boss Rush : vague, compte à rebours entre vagues, palier, boss en cours, score et éliminations ; en FAILLE : code court, palier, secteur, phase boss ; en DÉFI DU JOUR : numéro du jour, modificateur, boss vaincus ; en ARÈNE : code d’arène, boss vaincus et ordre.' },
   { what: 'JOUEURS (PV)', detail: 'PV de l’hôte et de l’invité, état AU SOL, réanimation, événements de fin de manche (niveau terminé, échec avec vague / palier / score, relance).' },
+  { what: 'SALON (v1.33)', detail: 'la connexion (CONNECTÉ), le nom des deux joueurs et le mode choisi par l’hôte (campagne, survie, boss rush, faille, défi du jour, arène, avec code court, palier ou code d’arène) sont envoyés à l’invité dès qu’ils changent.' },
 ];
 
 export const COOP_TESTS: { param: string; effect: string }[] = [
@@ -216,10 +221,14 @@ export const COOP_TESTS: { param: string; effect: string }[] = [
   },
   {
     param: '?test=1&coopfail=1',
-    effect: 'simule l’absence de route directe (aucun serveur STUN, délai de 6 s) pour vérifier le message ÉCHEC — ROUTE DIRECTE IMPOSSIBLE.',
+    effect: 'simule l’absence de route directe (aucun serveur STUN, délai de 6 s) pour vérifier la phrase claire d’échec et le bouton RÉESSAYER.',
+  },
+  {
+    param: '?test=1&local=1',
+    effect: 'liaison locale entre deux onglets du même navigateur (BroadcastChannel) à la place de WebRTC : sert seulement à vérifier le parcours et la synchronisation dans une machine de test sans route directe.',
   },
 ];
 
-/** Sans `?test=1`, les paramètres lag et coopfail sont ignorés : rien ne change en usage normal. */
+/** Sans `?test=1`, les paramètres lag, coopfail et local sont ignorés : rien ne change en usage normal. */
 export const COOP_TESTS_NOTE =
-  'Les deux options de test ne s’activent qu’avec le paramètre explicite ?test=1 ajouté à l’adresse du jeu (ex. …/game/?test=1&lag=150). Sans ?test=1, lag et coopfail sont ignorés : aucun effet en usage normal.';
+  'Les trois options de test ne s’activent qu’avec le paramètre explicite ?test=1 ajouté à l’adresse du jeu (ex. …/game/?test=1&lag=150). Sans ?test=1, lag, coopfail et local sont ignorés : aucun effet en usage normal.';

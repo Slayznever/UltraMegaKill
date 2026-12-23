@@ -139,4 +139,20 @@ export const GAME_CAPTURES: GameCapture[] = [
       'L’onglet COMMANDES du menu pause : les 14 actions remappables (W, S, A, D, ESPACE, MAJ G, CTRL G, C, F, E, R, V, ÉCHAP, TAB) et la note des raccourcis souris et armes.',
     alt: 'Onglet COMMANDES du menu pause : grille des 14 actions remappables avec leur touche et note des raccourcis souris, armes et bras.',
   },
+  {
+    id: 'v133-coop-creer',
+    src: 'img/captures/v133-coop-creer.webp',
+    title: 'COOP v1.33 — CRÉER UNE PARTIE (CODE UMK-6PDY)',
+    legend:
+      'L’écran CRÉER UNE PARTIE de la coop v1.33 sur mobile étroit : le code court UMK-6PDY affiché en très gros, le bouton ⧉ COPIER LE CODE et l’état EN ATTENTE DU COÉQUIPIER… qui se met à jour tout seul dès que l’invité a rejoint.',
+    alt: 'Écran COOP de BLOOD IS FUEL v1.33, écran CRÉER UNE PARTIE : gros code UMK-6PDY au centre, bouton COPIER LE CODE et message EN ATTENTE DU COÉQUIPIER, boutons RETOUR et ANNULER en bas.',
+  },
+  {
+    id: 'v133-coop-rejoindre',
+    src: 'img/captures/v133-coop-rejoindre.webp',
+    title: 'COOP v1.33 — REJOINDRE UNE PARTIE',
+    legend:
+      'L’écran REJOINDRE UNE PARTIE de la coop v1.33 : un seul champ (majuscules automatiques, espaces et tirets acceptés, Entrée valide), un seul bouton ▶ REJOINDRE et le rappel du format UMK-4F7K.',
+    alt: 'Écran COOP de BLOOD IS FUEL v1.33, écran REJOINDRE UNE PARTIE : titre ENTRER LE CODE, champ unique de saisie du code, bouton REJOINDRE et exemple UMK-4F7K.',
+  },
 ];

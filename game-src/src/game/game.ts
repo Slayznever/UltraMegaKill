@@ -15,7 +15,7 @@ import { Weapons, ARM_FAMILY, weaponFamilyName } from './weapons/weapons';
 import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushSoft, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
 import { ATTACK_TYPE_LABELS, ROOM_BOSSES, roomBossForLevel, type RoomBossDef } from './bossData';
-import { CoopPeer, coopTestOptions, type CoopCloseReason } from './net/coopNet';
+import { CoopPeer, CoopSignalError, coopTestOptions, generateCoopCode, coopPeerId, normalizeCoopCode, type CoopCloseReason } from './net/coopNet';
 import { CoopAvatar } from './net/avatar';
 import type { EnemyModelType } from './engine/enemyModels';
 import { ENEMY_TAGS } from './engine/enemyModels';
@@ -279,6 +279,8 @@ interface GameOptions {
   onExit: () => void;
   onLore: () => void;
   onRestart: () => void;
+  /** v1.33 — ouvert depuis « JOUER EN COOP » du menu principal : l'écran d'entrée COOP s'ouvre au démarrage. */
+  coop?: boolean;
 }
 
 type GameState = 'ready' | 'playing' | 'paused' | 'end';
@@ -953,10 +955,14 @@ export class Game {
     name: 'PION',
     mateName: '',
     error: '',
-    offerCode: '',
-    answerCode: '',
-    joinCode: '',
-    replyCode: '',
+    /** Code de la partie : UMK-XXXX (hôte : code affiché ; invité : code normalisé en cours de connexion). */
+    code: '',
+    /** Contenu brut du champ REJOINDRE (conservé entre deux essais). */
+    joinInput: '',
+    /** Origine du dernier échec (pour le bouton RÉESSAYER). */
+    failedFrom: '' as '' | 'create' | 'join',
+    /** Écran de l'entrée COOP quand aucune partie n'est ouverte. */
+    entryView: 'home' as 'home' | 'join',
     ping: 0,
     paused: false,
     ended: false,
@@ -995,6 +1001,10 @@ export class Game {
   private coopLastSnapAt = 0;
   private coopOverlay: HTMLElement | null = null;
   private coopHudEl: HTMLElement | null = null;
+  /** v1.33 — écran d'entrée COOP (créer / rejoindre / salon), par-dessus le menu principal. */
+  private coopEntryEl: HTMLElement | null = null;
+  private coopEntryOpen = false;
+  private coopReadyChapter = 0;
   private coopOverlayKind = '';
   private coopSoloTainted = false;
   private readonly coopFar = new THREE.Vector3(0, -9999, 0);
@@ -2657,6 +2667,8 @@ export class Game {
       this.input.endFrame();
     };
     this.raf = requestAnimationFrame(loop);
+      // v1.33 — ouvert depuis « JOUER EN COOP » du menu principal : l'écran d'entrée s'affiche tout de suite.
+    if (this.opts.coop && this.state === 'ready' && !this.coopEntryOpen) this.openCoopEntry('home');
   }
 
   // Modes dans l'arène (Survie, boss secret) ou salle d'entraînement : les déclencheurs du décor
@@ -7081,6 +7093,42 @@ export class Game {
     hud.className = 'coop-hud hidden';
     container.appendChild(hud);
     this.coopHudEl = hud;
+    const entry = document.createElement('div');
+    entry.className = 'coop-entry hidden';
+    container.appendChild(entry);
+    this.coopEntryEl = entry;
+    entry.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest<HTMLElement>('[data-ce], [data-ce-mode], [data-ce-chapter], [data-ce-level], [data-ce-tier]');
+      if (btn) this.coopEntryAction(btn);
+    });
+    entry.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement | null;
+      if (!t) return;
+      if (t.matches('[data-ce-code]')) {
+        const up = t.value.toUpperCase();
+        if (up !== t.value) t.value = up;
+        this.coop.joinInput = up;
+      } else if (t.matches('[data-ce-rift-code]')) {
+        const v = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (v !== t.value) t.value = v;
+        this.coop.riftCode = v;
+        this.coopSendMode();
+      } else if (t.matches('[data-ce-arena-code]')) {
+        const v = t.value.toUpperCase().trim().slice(0, 24);
+        if (v !== t.value) t.value = v;
+        this.coop.arenaCode = v;
+        this.coopSendMode();
+      }
+    });
+    entry.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const t = e.target as HTMLElement | null;
+      if (t && t.matches('[data-ce-code]')) {
+        e.preventDefault();
+        this.coopJoin();
+      }
+    });
     const ov = document.createElement('div');
     ov.className = 'coop-overlay hidden';
     container.appendChild(ov);
@@ -7143,7 +7191,7 @@ export class Game {
           if (gen === this.coopGen) this.coopOnClose(reason);
         },
       },
-      { lagMs: opts.lagMs, failSim: opts.failSim },
+      { lagMs: opts.lagMs, failSim: opts.failSim, local: opts.local },
     );
     this.coopPeer = peer;
     return peer;
@@ -7169,10 +7217,10 @@ export class Game {
     this.coop.role = 'none';
     this.coop.status = 'idle';
     this.coop.error = '';
-    this.coop.offerCode = '';
-    this.coop.answerCode = '';
-    this.coop.joinCode = '';
-    this.coop.replyCode = '';
+    this.coop.code = '';
+    this.coop.joinInput = '';
+    this.coop.failedFrom = '';
+    this.coop.entryView = 'home';
     this.coop.ping = 0;
     this.coop.active = false;
     this.coop.paused = false;
@@ -7186,6 +7234,7 @@ export class Game {
     this.enemies.setPartner(null);
     this.coopClearAvatar();
     this.coopHideOverlay();
+    this.hideCoopEntry();
     this.coopHudEl?.classList.add('hidden');
     this.player.remote = false;
     this.hud.setPaused(false);
@@ -7199,192 +7248,318 @@ export class Game {
     if (this.state === 'ready') this.renderReady();
   }
 
-  /** Section COOP du menu prêt (création / invitation / réponses / états). */
+  /** v1.33 — bouton unique dans le menu principal : toute l'entrée COOP vit dans l'écran dédié. */
   private coopReadyHtml(): string {
-    const c = this.coop;
-    const esc = (s: string): string => this.coopEsc(s);
-    const chip = (label: string, cls: string): string => `<span class="coop-status ${cls}">${label}</span>`;
-    let body = '';
-    if (c.role === 'none' && (c.status === 'idle' || c.status === 'failed')) {
-      body = `
-        ${chip('HORS LIGNE', 'offline')}
-        <div class="coop-row">
-          <label class="coop-label" for="coop-name">VOTRE NOM</label>
-          <input class="coop-input" id="coop-name" data-coop-name type="text" maxlength="14" value="${esc(c.name)}" placeholder="PION" autocomplete="off" spellcheck="false">
-          <button class="arm-chip coop-chip" data-coop-create>◆ CRÉER UNE SESSION — HÔTE</button>
-        </div>
-        ${c.status === 'failed' && c.error ? `<p class="coop-error" role="alert">${esc(c.error)}</p>` : ''}
-        <div class="coop-row">
-          <span class="coop-label">REJOINDRE — CODE D’INVITATION DE L’HÔTE</span>
-          <textarea class="coop-code" data-coop-join rows="2" placeholder="COLLEZ ICI LE CODE UMK1O… REÇU DE L’HÔTE" aria-label="Code d’invitation de l’hôte" autocomplete="off" spellcheck="false">${esc(c.joinCode)}</textarea>
-          <button class="arm-chip coop-chip" data-coop-join-btn>▶ REJOINDRE — INVITÉ</button>
-        </div>`;
-    } else if (c.role === 'host' && (c.status === 'creating' || c.status === 'waiting')) {
-      body = `
-        ${chip(c.status === 'creating' ? 'CRÉATION DE LA SESSION…' : 'EN ATTENTE — PARTAGEZ CE CODE À VOTRE COÉQUIPIER', 'waiting')}
-        ${
-          c.offerCode
-            ? `<div class="coop-row">
-          <span class="coop-label">1 · VOTRE CODE D’INVITATION (À COPIER)</span>
-          <textarea class="coop-code" data-coop-offer readonly rows="3" aria-label="Code d’invitation à envoyer">${esc(c.offerCode)}</textarea>
-          <button class="arm-chip coop-chip" data-coop-copy="offer">⧉ COPIER LE CODE</button>
-        </div>
-        <div class="coop-row">
-          <span class="coop-label">2 · CODE DE RÉPONSE DU COÉQUIPIER (À COLLER)</span>
-          <textarea class="coop-code" data-coop-answer rows="3" placeholder="COLLEZ ICI LE CODE UMK1A… REÇU EN RETOUR" aria-label="Code de réponse du coéquipier" autocomplete="off" spellcheck="false">${esc(c.answerCode)}</textarea>
-          <button class="arm-chip coop-chip" data-coop-accept>VALIDER LA RÉPONSE</button>
-        </div>`
-            : ''
-        }
-        ${c.error ? `<p class="coop-error" role="alert">${esc(c.error)}</p>` : ''}
-        <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
-    } else if (c.role === 'guest' && (c.status === 'joining' || c.status === 'connecting')) {
-      body = `
-        ${chip(c.status === 'joining' ? 'PRÉPARATION DE LA RÉPONSE…' : 'CONNEXION EN COURS…', 'waiting')}
-        ${
-          c.replyCode
-            ? `<div class="coop-row">
-          <span class="coop-label">VOTRE CODE DE RÉPONSE (À RENVOYER À L’HÔTE)</span>
-          <textarea class="coop-code" data-coop-reply readonly rows="3" aria-label="Code de réponse à renvoyer">${esc(c.replyCode)}</textarea>
-          <button class="arm-chip coop-chip" data-coop-copy="reply">⧉ COPIER LE CODE</button>
-        </div>
-        <p class="coop-hint">RENVOYEZ CE CODE À L’HÔTE. LA CONNEXION SE FAIT DÈS QU’IL L’A VALIDÉ.</p>`
-            : ''
-        }
-        ${c.error ? `<p class="coop-error" role="alert">${esc(c.error)}</p>` : ''}
-        <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
-    } else if (c.status === 'connected' || c.status === 'lost') {
-      const online = c.status === 'connected';
-      const other = esc(c.mateName || (c.role === 'host' ? 'COÉQUIPIER' : 'HÔTE'));
-      const label = online
-        ? c.role === 'host'
-          ? `CONNECTÉ · ${other} · PING ${c.ping} ms`
-          : `CONNECTÉ · HÔTE : ${other} · PING ${c.ping} ms`
-        : c.role === 'host'
-          ? 'PARTENAIRE DÉCONNECTÉ'
-          : 'HÔTE DÉCONNECTÉ';
-      const modeBtn = (md: CoopRunMode, text: string): string =>
-        `<button type="button" class="arm-chip coop-chip coop-mode-chip${c.mode === md ? ' active' : ''}" data-coop-mode="${md}" aria-pressed="${c.mode === md ? 'true' : 'false'}">${text}</button>`;
-      const launchLabel =
-        c.mode === 'survival'
-          ? 'LANCER LA SURVIE À VAGUES — COOP'
-          : c.mode === 'rush'
-            ? 'LANCER LE BOSS RUSH — COOP'
-            : c.mode === 'rift'
-              ? 'LANCER LA FAILLE — COOP'
-              : c.mode === 'daily'
-                ? 'LANCER LE DÉFI DU JOUR — COOP'
-                : 'LANCER L’ARÈNE PERSONNALISÉE — COOP';
-      const tierBtn = (t: number): string =>
-        `<button type="button" class="arm-chip coop-chip coop-mode-chip${c.riftTier === t ? ' active' : ''}" data-coop-rift-tier="${t}" aria-pressed="${c.riftTier === t ? 'true' : 'false'}">${riftTier(t).label}</button>`;
-      const hostMode = `
-        <div class="coop-row">
-          <span class="coop-label">MODE COOP À LANCER — 6 MODES</span>
-          ${modeBtn('campaign', `CAMPAGNE — ${LEVEL_COUNT} NIVEAUX`)}${modeBtn('survival', 'SURVIE À VAGUES')}${modeBtn('rush', 'BOSS RUSH')}${modeBtn('rift', 'FAILLE')}${modeBtn('daily', 'DÉFI DU JOUR')}${modeBtn('arena', 'ARÈNE PERSONNALISÉE')}
-          ${c.mode === 'rift' ? `<div class="coop-row"><span class="coop-label">FAILLE — CODE COURT IMPOSÉ À L’INVITÉ (VIDE = NOUVELLE GRAINE)</span><input class="coop-input" data-coop-rift-code type="text" maxlength="6" value="${esc(c.riftCode)}" placeholder="EX. K7M2QX" aria-label="Code court de la Faille" autocomplete="off" spellcheck="false">${tierBtn(1)}${tierBtn(2)}${tierBtn(3)}</div>` : ''}
-          ${c.mode === 'arena' ? `<div class="coop-row"><span class="coop-label">ARÈNE — CODE D’ARÈNE IMPOSÉ À L’INVITÉ (VIDE = VOTRE ARÈNE DU GÉNÉRATEUR)</span><input class="coop-input" data-coop-arena-code type="text" maxlength="24" value="${esc(c.arenaCode)}" placeholder="EX. ${esc(ARENA_EXAMPLE_CODE)}" aria-label="Code d’arène" autocomplete="off" spellcheck="false"></div>` : ''}
-          ${c.mode !== 'campaign' ? `<button type="button" class="arm-chip coop-chip coop-launch" data-coop-launch="${c.mode}">▶ ${launchLabel}</button>` : ''}
-        </div>`;
-      const modeHint: Record<CoopRunMode, string> = {
-        campaign: '',
-        survival: 'LA SURVIE À VAGUES EST SANS FIN : TIENS LE PLUS DE VAGUES POSSIBLE À DEUX.',
-        rush: 'LE BOSS RUSH ENCHAÎNE LES BOSS SANS FIN À DEUX : UN PALIER TOUTES LES 3 VICTOIRES.',
-        rift: 'LA FAILLE : L’HÔTE IMPOSE LA GRAINE (CODE COURT OU NOUVELLE GRAINE) ET LE PALIER — LES DEUX JOUENT EXACTEMENT LA MÊME FAILLE (MÊMES SECTEURS, MÊME BOSS).',
-        daily: 'LE DÉFI DU JOUR : L’HÔTE IMPOSE LE TIRAGE DU JOUR (MÊMES 5 BOSS ET MÊME MODIFICATEUR POUR LES DEUX).',
-        arena: 'L’ARÈNE PERSONNALISÉE : L’HÔTE IMPOSE LE CODE D’ARÈNE — MÊMES BOSS DANS LE MÊME ORDRE ET MÊMES MODIFICATEURS POUR LES DEUX.',
-      };
-      const hint = online
-        ? c.role === 'host'
-          ? c.mode === 'campaign'
-            ? 'SESSION DIRECTE PAIR-À-PAIR (WEBRTC + STUN PUBLIC, SANS SERVEUR NI RELAIS). CHOISIS UN NIVEAU DE LA CAMPAGNE CLASSIQUE CI-DESSOUS POUR LANCER LA COOP À DEUX.'
-            : `SESSION DIRECTE PAIR-À-PAIR (WEBRTC + STUN PUBLIC, SANS SERVEUR NI RELAIS). ${modeHint[c.mode]} CLIQUE SUR LANCER POUR DÉMARRER.`
-          : 'EN ATTENTE — L’HÔTE CHOISIT PARMI LES 6 MODES (CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR, ARÈNE PERSONNALISÉE) PUIS LANCE LA COOP. LA PARTIE DÉMARRERA SUR VOTRE ÉCRAN AUTOMATIQUEMENT.'
-        : 'LA SESSION EST TERMINÉE. QUITTEZ LA COOP POUR RECRÉER OU REJOINDRE UNE SESSION.';
-      body = `
-        ${chip(label, online ? 'online' : 'failed')}
-        <p class="coop-hint">${hint}</p>
-        ${online && c.role === 'host' ? hostMode : ''}
-        <p class="coop-hint">ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION 3 S À CÔTÉ · LES DEUX AU SOL = FIN DU RUN · RIEN NE S’ENREGISTRE (HORS CLASSEMENT).</p>
-        <div class="coop-row"><button class="arm-chip coop-quit" data-coop-leave>QUITTER LA COOP</button></div>`;
-    }
     return `
-      <div class="arm-pick coop-pick">
-        <span class="arm-pick-label">COOP — CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR & ARÈNE À DEUX (PAIR-À-PAIR DIRECT)</span>
-        ${body}
-        <span class="arm-pick-hint">DEUX NAVIGATEURS SE RELIENT DIRECTEMENT (WEBRTC + STUN PUBLIC, CODES À S’ÉCHANGER, AUCUN SERVEUR NI BASE DE DONNÉES) · HÔTE SEUL FAIT AUTORITÉ · SIX MODES : CAMPAGNE (${LEVEL_COUNT} NIVEAUX), SURVIE À VAGUES SANS FIN, BOSS RUSH, FAILLE (MÊME GRAINE ET MÊME CODE COURT), DÉFI DU JOUR (MÊMES 5 BOSS ET MÊME MODIFICATEUR), ARÈNE PERSONNALISÉE (MÊME CODE D’ARÈNE, MÊMES BOSS ET MÊMES MODIFICATEURS) · ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION : 3 S À CÔTÉ DU JOUEUR AU SOL · SI L’HÔTE PART, LA PARTIE SE TERMINE SUR « HÔTE PARTI » (SCORE COURANT, RETOUR AU MENU) · RIEN NE S’ENREGISTRE EN COOP (NI SCORE, NI TEMPS, NI MUSÉE, NI DÉBLOQUAGE, NI CARNET, NI ÉCLATS, NI CLASSEMENT, NI CHRONOS, NI MEILLEUR CODE D’ARÈNE) · LE CODE CONTIENT VOS ADRESSES RÉSEAU LOCAL/PUBLIQUE · IL EXPIRE VITE : RECOMMENCEZ SI BESOIN · L’INVITÉ NE PEUT PAS HÉBERGER.</span>
+      <div class="arm-pick coop-pick coop-pick-entry">
+        <span class="arm-pick-label">COOP À DEUX — JOUER AVEC UN AMI, CHACUN SUR SON ÉCRAN</span>
+        <button type="button" class="arm-chip coop-chip coop-open-btn" data-coop-open>◆ JOUER EN COOP</button>
+        <span class="arm-pick-hint">UN CODE COURT À SE DONNER (EX. UMK-4F7K) · L’HÔTE CHOISIT LE MODE APRÈS LA CONNEXION · 6 MODES : CAMPAGNE, SURVIE, BOSS RUSH, FAILLE, DÉFI DU JOUR, ARÈNE · ENNEMIS ET BOSS ×1,5 PV · RIEN NE S’ENREGISTRE.</span>
       </div>
     `;
   }
 
   private coopWireReady(): void {
-    const root = this.readyLayer;
-    root.querySelectorAll<HTMLElement>('[data-coop-mode]').forEach((el) =>
+    this.readyLayer.querySelectorAll<HTMLElement>('[data-coop-open]').forEach((el) =>
       el.addEventListener('click', () => {
+        this.audio.init();
         this.audio.play('click', { volume: 0.8, pitch: 1.05 });
-        this.coop.mode = this.coopParseMode(el.dataset.coopMode);
-        if (this.state === 'ready') this.renderReady();
+        this.openCoopEntry('home');
       }),
     );
-    root.querySelectorAll<HTMLElement>('[data-coop-rift-tier]').forEach((el) =>
-      el.addEventListener('click', () => {
-        const t = Math.max(1, Math.min(3, Math.round(Number(el.dataset.coopRiftTier) || 1)));
-        this.audio.play('click', { volume: 0.8, pitch: 1.05 });
-        this.coop.riftTier = t;
-        this.coop.riftCode = this.coopReadField('[data-coop-rift-code]', this.coop.riftCode);
-        if (this.state === 'ready') this.renderReady();
-      }),
+  }
+
+  // ------------------------------------------------------------------ COOP v1.33 — écran d'entrée
+  /** Ouvre l'écran d'entrée COOP (par-dessus le menu principal). */
+  private openCoopEntry(view: 'home' | 'join' = 'home'): void {
+    if (!this.coopEntryEl) return;
+    this.coop.entryView = view;
+    this.coopEntryOpen = true;
+    this.coopEntryEl.classList.remove('hidden');
+    this.readyLayer.style.display = 'none';
+    this.renderCoopEntry();
+  }
+
+  /** Ferme l'écran d'entrée COOP (sans toucher à la session). */
+  private hideCoopEntry(): void {
+    this.coopEntryOpen = false;
+    this.coopEntryEl?.classList.add('hidden');
+  }
+
+  /** Quitte la session et revient au menu principal. */
+  private coopBackToMenu(): void {
+    this.coopLeave();
+    this.hideCoopEntry();
+    if (this.state === 'ready') {
+      this.readyLayer.style.display = 'flex';
+      this.renderReady();
+    }
+  }
+
+  private coopModeLabel(md: CoopRunMode): string {
+    return md === 'survival'
+      ? 'SURVIE À VAGUES'
+      : md === 'rush'
+        ? 'BOSS RUSH'
+        : md === 'rift'
+          ? 'FAILLE'
+          : md === 'daily'
+            ? 'DÉFI DU JOUR'
+            : md === 'arena'
+              ? 'ARÈNE PERSONNALISÉE'
+              : 'CAMPAGNE';
+  }
+
+  /** Phrase d'échec claire, avec une action à faire (jamais de message technique). */
+  private coopErrMsg(err: unknown): string {
+    const kind = err instanceof CoopSignalError ? err.kind : 'network';
+    if (kind === 'peer-unavailable') return 'AUCUNE PARTIE TROUVÉE AVEC CE CODE — VÉRIFIE LE CODE AUPRÈS DE TON COÉQUIPIER, PUIS RÉESSAIE.';
+    if (kind === 'timeout') return 'LA CONNEXION A PRIS TROP DE TEMPS — VÉRIFIE LE CODE AUPRÈS DE TON COÉQUIPIER, PUIS RÉESSAIE. SI ÇA BLOQUE ENCORE, ESSAIE UN AUTRE RÉSEAU (OU COUPE LE VPN).';
+    if (kind === 'failed') return 'LA CONNEXION ENTRE VOS DEUX NAVIGATEURS A ÉCHOUÉ — VÉRIFIE QUE TON COÉQUIPIER EST TOUJOURS SUR LE SALON, PUIS RÉESSAIE. SI ÇA BLOQUE ENCORE, ESSAIE UN AUTRE RÉSEAU (OU COUPE LE VPN).';
+    if (kind === 'unsupported') return 'CE NAVIGATEUR NE PERMET PAS LA COOP — ESSAIE CHROME, FIREFOX OU EDGE À JOUR.';
+    if (kind === 'id-taken') return 'IMPOSSIBLE DE CRÉER LA PARTIE — RÉESSAIE.';
+    return 'IMPOSSIBLE DE CONTACTER LE SERVICE DE CONNEXION — VÉRIFIE TA CONNEXION INTERNET, PUIS RÉESSAIE.';
+  }
+
+  /** Hôte : envoie à l'invité le mode choisi (et ses options) pour qu'il l'affiche. */
+  private coopSendMode(): void {
+    if (this.coop.role !== 'host' || !this.coopPeer?.isOpen) return;
+    this.coopPeer.send(
+      JSON.stringify({ t: 'mode', md: this.coop.mode, rc: this.coop.riftCode, rt: this.coop.riftTier, ac: this.coop.arenaCode }),
     );
-    root.querySelectorAll<HTMLInputElement>('[data-coop-rift-code]').forEach((el) =>
-      el.addEventListener('input', () => {
-        this.coop.riftCode = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-        if (el.value !== this.coop.riftCode) el.value = this.coop.riftCode;
-      }),
-    );
-    root.querySelectorAll<HTMLInputElement>('[data-coop-arena-code]').forEach((el) =>
-      el.addEventListener('input', () => {
-        this.coop.arenaCode = el.value.toUpperCase().trim().slice(0, 24);
-        if (el.value !== this.coop.arenaCode) el.value = this.coop.arenaCode;
-      }),
-    );
-    root.querySelectorAll<HTMLElement>('[data-coop-launch]').forEach((el) =>
-      el.addEventListener('click', () => {
-        this.coopHostLaunch(this.coopParseMode(el.dataset.coopLaunch));
-      }),
-    );
-    root.querySelectorAll<HTMLElement>('[data-coop-create]').forEach((el) => el.addEventListener('click', () => this.coopCreate()));
-    root.querySelectorAll<HTMLElement>('[data-coop-join-btn]').forEach((el) => el.addEventListener('click', () => this.coopJoin()));
-    root.querySelectorAll<HTMLElement>('[data-coop-accept]').forEach((el) => el.addEventListener('click', () => this.coopSubmitAnswer()));
-    root.querySelectorAll<HTMLElement>('[data-coop-leave]').forEach((el) => el.addEventListener('click', () => this.coopQuitToMenu()));
-    root.querySelectorAll<HTMLElement>('[data-coop-copy]').forEach((el) =>
-      el.addEventListener('click', () => {
-        const which = el.dataset.coopCopy === 'offer' ? '[data-coop-offer]' : '[data-coop-reply]';
-        const ta = root.querySelector<HTMLTextAreaElement>(which);
-        const text = ta?.value ?? '';
-        if (!text) return;
-        const done = (): void => {
-          this.audio.play('click', { volume: 0.8, pitch: 1.2 });
-          el.textContent = '✓ CODE COPIÉ';
-        };
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(() => {
-            ta?.select();
-            el.textContent = 'SÉLECTIONNEZ ET COPIEZ (CTRL+C)';
-          });
-        } else {
-          ta?.select();
-          el.textContent = 'SÉLECTIONNEZ ET COPIEZ (CTRL+C)';
+  }
+
+  /** Écran d'entrée COOP : créer / rejoindre, salle d'attente, connexion, salon connecté. */
+  private renderCoopEntry(): void {
+    const el = this.coopEntryEl;
+    if (!el || !this.coopEntryOpen) return;
+    const c = this.coop;
+    const esc = (x: string): string => this.coopEsc(x);
+    const code = c.code;
+    let html = '';
+    if (c.role === 'none') {
+      if (c.entryView === 'join') {
+        const err =
+          c.status === 'failed' && c.failedFrom === 'join' && c.error ? `<p class="ce-err" role="alert">${esc(c.error)}</p>` : '';
+        html = `
+          <p class="ce-kicker">REJOINDRE UNE PARTIE</p>
+          <h2>ENTRE LE CODE</h2>
+          <input class="ce-input" data-ce-code type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="UMK-4F7K" aria-label="Code de partie" value="${esc(c.joinInput)}">
+          ${err}
+          <button type="button" class="ce-big ce-primary" data-ce="join">▶ REJOINDRE</button>
+          <p class="ce-help">LE CODE EST AFFICHÉ CHEZ TON COÉQUIPIER. MAJUSCULES, MINUSCULES, ESPACES OU TIRETS : PEU IMPORTE. LA TOUCHE ENTRÉE VALIDE.</p>
+          <button type="button" class="ce-link" data-ce="home">← RETOUR</button>`;
+      } else if (c.status === 'failed' && c.error) {
+        html = `
+          <p class="ce-kicker">CONNEXION IMPOSSIBLE</p>
+          <h2>ÇA N’A PAS MARCHÉ</h2>
+          <p class="ce-err" role="alert">${esc(c.error)}</p>
+          <div class="ce-big-btns">
+            <button type="button" class="ce-big ce-primary" data-ce="retry">↻ RÉESSAYER</button>
+            <button type="button" class="ce-big" data-ce="home">← RETOUR</button>
+          </div>`;
+      } else {
+        html = `
+          <p class="ce-kicker">COOP À DEUX — CHACUN SUR SON ÉCRAN</p>
+          <h2>JOUER EN COOP</h2>
+          <p class="ce-sub">L’UN CRÉE UNE PARTIE ET DONNE SON CODE. L’AUTRE TAPE CE CODE. C’EST TOUT.</p>
+          <div class="ce-big-btns">
+            <button type="button" class="ce-big ce-primary" data-ce="create">◆ CRÉER UNE PARTIE<small>TU ES L’HÔTE · TU CHOISIS LE MODE APRÈS</small></button>
+            <button type="button" class="ce-big" data-ce="join-open">▶ REJOINDRE UNE PARTIE<small>TON COÉQUIPIER A DÉJÀ UN CODE</small></button>
+          </div>
+          <button type="button" class="ce-link" data-ce="menu">← RETOUR AU MENU</button>`;
+      }
+    } else if (c.status === 'creating') {
+      html = `
+        <p class="ce-kicker">CRÉATION DE LA PARTIE…</p>
+        <h2>UN INSTANT</h2>
+        <div class="ce-status waiting" role="status"><span class="ce-spinner" aria-hidden="true"></span> CRÉATION DE LA PARTIE…</div>`;
+    } else if (c.role === 'host' && c.status === 'waiting') {
+      html = `
+        <p class="ce-kicker">PARTIE CRÉÉE — EN ATTENTE</p>
+        <h2>TON CODE DE PARTIE</h2>
+        <div class="ce-code-big" data-ce-code-big aria-label="Code de partie ${esc(code)}">${esc(code)}</div>
+        <button type="button" class="ce-big ce-primary ce-copy" data-ce="copy">⧉ COPIER LE CODE</button>
+        <p class="ce-help">1. ENVOIE CE CODE À TON COÉQUIPIER (SMS, DISCORD, DE VIVE VOIX…).<br>2. IL OUVRE LE JEU, CLIQUE SUR « REJOINDRE UNE PARTIE » ET TAPE CE CODE.</p>
+        <div class="ce-status waiting" role="status"><span class="ce-spinner" aria-hidden="true"></span> EN ATTENTE DU COÉQUIPIER…</div>
+        <button type="button" class="ce-link" data-ce="cancel">ANNULER</button>`;
+    } else if (c.role === 'guest' && c.status === 'connecting') {
+      html = `
+        <p class="ce-kicker">CONNEXION…</p>
+        <h2>PARTIE ${esc(code)}</h2>
+        <div class="ce-status waiting" role="status"><span class="ce-spinner" aria-hidden="true"></span> CONNEXION À LA PARTIE ${esc(code)}…</div>
+        <p class="ce-help">ÇA PREND QUELQUES SECONDES. SI ÇA BLOQUE, VÉRIFIE LE CODE AUPRÈS DE TON COÉQUIPIER.</p>
+        <button type="button" class="ce-link" data-ce="cancel">ANNULER</button>`;
+    } else if (c.status === 'lost') {
+      html = `
+        <p class="ce-kicker">SESSION TERMINÉE</p>
+        <h2>COÉQUIPIER DÉCONNECTÉ</h2>
+        <p class="ce-err" role="alert">${c.role === 'host' ? 'TON COÉQUIPIER A QUITTÉ LA PARTIE.' : 'L’HÔTE A QUITTÉ LA PARTIE.'}</p>
+        <div class="ce-big-btns"><button type="button" class="ce-big ce-primary" data-ce="menu">← RETOUR AU MENU</button></div>`;
+    } else if (c.role === 'host') {
+      const other = esc(c.mateName || 'COÉQUIPIER');
+      const modes: [CoopRunMode, string][] = [
+        ['campaign', 'CAMPAGNE'],
+        ['survival', 'SURVIE'],
+        ['rush', 'BOSS RUSH'],
+        ['rift', 'FAILLE'],
+        ['daily', 'DÉFI DU JOUR'],
+        ['arena', 'ARÈNE'],
+      ];
+      const modeBtns = modes
+        .map(
+          ([id, label]) =>
+            `<button type="button" class="ce-mode${c.mode === id ? ' active' : ''}" data-ce-mode="${id}" aria-pressed="${c.mode === id ? 'true' : 'false'}">${label}</button>`,
+        )
+        .join('');
+      let opts = '';
+      if (c.mode === 'campaign') {
+        const chId = Math.max(0, Math.min(CHAPTERS.length - 1, this.coopReadyChapter));
+        const ch = CHAPTERS[chId] ?? CHAPTERS[0]!;
+        const tabs = CHAPTERS.map(
+          (x) =>
+            `<button type="button" class="ce-tab${x.id === chId ? ' active' : ''}" data-ce-chapter="${x.id}" aria-pressed="${x.id === chId ? 'true' : 'false'}">CH. ${x.id + 1}</button>`,
+        ).join('');
+        const lvBtns = LEVELS.filter((l) => l.chapter === chId)
+          .map((l) => `<button type="button" class="ce-level" data-ce-level="${l.index}"><b>${esc(l.code)}</b><span>${esc(l.name)}</span></button>`)
+          .join('');
+        opts = `<p class="ce-label">CHOISIS LE NIVEAU DE DÉPART — CHAPITRE ${ch.id + 1} · ${esc(ch.name)}</p><div class="ce-tabs">${tabs}</div><div class="ce-levels">${lvBtns}</div>
+          <p class="ce-help">L’INVITÉ REÇOIT LE DÉPART ET LA MÊME SALLE. UN CLIC SUR L’ÉCRAN DONNE LA VISÉE À L’INVITÉ.</p>`;
+      } else if (c.mode === 'rift') {
+        opts = `<p class="ce-label">FAILLE — CODE COURT (VIDE = NOUVELLE GRAINE) ET PALIER</p>
+          <input class="ce-input ce-input-s" data-ce-rift-code type="text" maxlength="6" placeholder="EX. K7M2QX" aria-label="Code court de la Faille" autocomplete="off" spellcheck="false" value="${esc(c.riftCode)}">
+          <div class="ce-tabs">${[1, 2, 3]
+            .map((t) => `<button type="button" class="ce-tab${c.riftTier === t ? ' active' : ''}" data-ce-tier="${t}" aria-pressed="${c.riftTier === t ? 'true' : 'false'}">${esc(riftTier(t).label)}</button>`)
+            .join('')}</div>
+          <button type="button" class="ce-big ce-primary" data-ce="launch">▶ LANCER LA FAILLE — COOP</button>
+          <p class="ce-help">L’HÔTE IMPOSE LA GRAINE ET LE PALIER : L’INVITÉ JOUE EXACTEMENT LA MÊME FAILLE.</p>`;
+      } else if (c.mode === 'arena') {
+        opts = `<p class="ce-label">ARÈNE — CODE D’ARÈNE (VIDE = TON ARÈNE EN COURS)</p>
+          <input class="ce-input" data-ce-arena-code type="text" maxlength="24" placeholder="EX. ${esc(ARENA_EXAMPLE_CODE)}" aria-label="Code d’arène" autocomplete="off" spellcheck="false" value="${esc(c.arenaCode)}">
+          <button type="button" class="ce-big ce-primary" data-ce="launch">▶ LANCER L’ARÈNE — COOP</button>
+          <p class="ce-help">L’HÔTE IMPOSE LE CODE D’ARÈNE : MÊMES BOSS DANS LE MÊME ORDRE ET MÊMES MODIFICATEURS POUR LES DEUX.</p>`;
+      } else {
+        const launchLabel = c.mode === 'survival' ? 'LANCER LA SURVIE — COOP' : 'LANCER LE BOSS RUSH — COOP';
+        opts = `<button type="button" class="ce-big ce-primary" data-ce="launch">▶ ${launchLabel}</button>
+          <p class="ce-help">${c.mode === 'survival' ? 'VAGUES SANS FIN DANS L’ARÈNE DU PRÉLUDE, À DEUX.' : 'LES BOSS S’ENCHAÎNENT SANS FIN DANS L’ARÈNE DU PRÉLUDE, À DEUX.'}</p>`;
+      }
+      html = `
+        <p class="ce-kicker">SALON COOP — CONNECTÉ AVEC ${other}</p>
+        <h2>CHOISIS LE MODE</h2>
+        <p class="ce-status online" role="status" data-ce-online>CONNECTÉ · ${other} · PING ${c.ping} ms</p>
+        <div class="ce-modes">${modeBtns}</div>
+        ${opts}
+        <p class="ce-help">ENNEMIS ET BOSS ×1,5 PV · RÉANIMATION 3 S À CÔTÉ · RIEN NE S’ENREGISTRE (HORS CLASSEMENT).</p>
+        <button type="button" class="ce-link" data-ce="menu">QUITTER LA COOP</button>`;
+    } else if (c.role === 'guest') {
+      const host = esc(c.mateName || 'HÔTE');
+      html = `
+        <p class="ce-kicker">SALON COOP — CONNECTÉ AVEC ${host}</p>
+        <h2>MODE CHOISI : ${esc(this.coopModeLabel(c.mode))}</h2>
+        <p class="ce-status online" role="status" data-ce-online>CONNECTÉ · HÔTE : ${host}</p>
+        <p class="ce-help">EN ATTENTE — L’HÔTE CHOISIT LE NIVEAU ET LANCE LA PARTIE. ELLE DÉMARRERA TOUTE SEULE SUR TON ÉCRAN.</p>
+        <button type="button" class="ce-link" data-ce="menu">QUITTER LA COOP</button>`;
+    }
+    el.innerHTML = `<div class="ce-box">${html}</div>`;
+    if (c.role === 'none' && c.entryView === 'join') {
+      const inp = el.querySelector<HTMLInputElement>('[data-ce-code]');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        try {
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        } catch {
+          // ignore
         }
-      }),
-    );
-    const nameEl = root.querySelector<HTMLInputElement>('[data-coop-name]');
-    nameEl?.addEventListener('change', () => {
-      const v = (nameEl.value.trim().slice(0, 14) || 'PION').toUpperCase();
-      this.coop.name = v;
-      this.coopSaveName(v);
-      nameEl.value = v;
-    });
-    root.querySelectorAll<HTMLTextAreaElement>('[data-coop-answer]').forEach((el) => el.addEventListener('input', () => (this.coop.answerCode = el.value)));
-    root.querySelectorAll<HTMLTextAreaElement>('[data-coop-join]').forEach((el) => el.addEventListener('input', () => (this.coop.joinCode = el.value)));
+      }
+    }
+  }
+
+  /** Actions de l'écran d'entrée COOP (boutons et choix). */
+  private coopEntryAction(btn: HTMLElement): void {
+    const d = btn.dataset;
+    if (d.ceMode) {
+      this.audio.init();
+      this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+      this.coop.mode = this.coopParseMode(d.ceMode);
+      this.coopSendMode();
+      this.renderCoopEntry();
+      return;
+    }
+    if (d.ceChapter !== undefined) {
+      this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+      this.coopReadyChapter = Math.max(0, Math.min(CHAPTERS.length - 1, Number(d.ceChapter) || 0));
+      this.renderCoopEntry();
+      return;
+    }
+    if (d.ceLevel !== undefined) {
+      this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+      this.coopHostLaunch('campaign', Math.max(0, Number(d.ceLevel) || 0));
+      return;
+    }
+    if (d.ceTier !== undefined) {
+      this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+      this.coop.riftTier = Math.max(1, Math.min(3, Math.round(Number(d.ceTier) || 1)));
+      this.coopSendMode();
+      this.renderCoopEntry();
+      return;
+    }
+    const act = d.ce;
+    if (!act) return;
+    this.audio.init();
+    this.audio.play('click', { volume: 0.8, pitch: 1.05 });
+    if (act === 'create') this.coopCreate();
+    else if (act === 'join-open') {
+      this.coop.status = 'idle';
+      this.coop.error = '';
+      this.openCoopEntry('join');
+    } else if (act === 'join') this.coopJoin();
+    else if (act === 'retry') {
+      const from = this.coop.failedFrom;
+      this.coop.status = 'idle';
+      this.coop.error = '';
+      if (from === 'join') this.openCoopEntry('join');
+      else if (from === 'create') this.coopCreate();
+      else this.openCoopEntry('home');
+    } else if (act === 'home') {
+      this.coop.status = 'idle';
+      this.coop.error = '';
+      this.coop.failedFrom = '';
+      this.openCoopEntry('home');
+    } else if (act === 'menu') this.coopBackToMenu();
+    else if (act === 'cancel') {
+      this.coopLeave();
+      this.coop.entryView = 'home';
+      this.renderCoopEntry();
+    } else if (act === 'copy') this.coopCopyCode(btn);
+    else if (act === 'launch') this.coopHostLaunch(this.coop.mode);
+  }
+
+  /** Copie le code de la partie dans le presse-papiers, avec retour visuel sur le bouton. */
+  private coopCopyCode(btn: HTMLElement): void {
+    const text = this.coop.code;
+    if (!text) return;
+    const done = (): void => {
+      btn.textContent = '✓ CODE COPIÉ';
+      window.setTimeout(() => {
+        if (btn.isConnected) btn.textContent = '⧉ COPIER LE CODE';
+      }, 2200);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => this.coopSelectCode());
+    } else {
+      this.coopSelectCode();
+    }
+  }
+
+  /** Repli sans presse-papiers : sélectionne le grand code pour un copier manuel. */
+  private coopSelectCode(): void {
+    const big = this.coopEntryEl?.querySelector<HTMLElement>('[data-ce-code-big]');
+    if (!big) return;
+    const range = document.createRange();
+    range.selectNodeContents(big);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
   }
 
   private coopMenuTick(dt: number): void {
@@ -7399,99 +7574,95 @@ export class Game {
     this.coopHudTimer -= dt;
     if (this.coopHudTimer > 0) return;
     this.coopHudTimer = 0.7;
-    const chip = this.readyLayer.querySelector<HTMLElement>('.coop-pick .coop-status.online');
-    if (chip) {
+    const chips = [this.readyLayer.querySelector<HTMLElement>('.coop-pick .coop-status.online'), this.coopEntryEl?.querySelector<HTMLElement>('[data-ce-online]') ?? null];
+    for (const chip of chips) {
+      if (!chip) continue;
       const other = c.mateName || (c.role === 'host' ? 'COÉQUIPIER' : 'HÔTE');
       chip.textContent = c.role === 'host' ? `CONNECTÉ · ${other} · PING ${c.ping} ms` : `CONNECTÉ · HÔTE : ${other} · PING ${c.ping} ms`;
     }
   }
 
+  /** Hôte : crée une partie et réserve un code court sur le courtier public. */
   private coopCreate(): void {
     if (this.coop.role !== 'none') return;
     this.audio.init();
     this.audio.play('click', { volume: 0.8, pitch: 1.05 });
-    const nameEl = this.readyLayer.querySelector<HTMLInputElement>('[data-coop-name]');
-    if (nameEl) this.coop.name = nameEl.value.trim().slice(0, 14).toUpperCase() || this.coop.name || 'PION';
-    if (this.coop.name) this.coopSaveName(this.coop.name);
     this.coop.role = 'host';
     this.coop.status = 'creating';
     this.coop.error = '';
-    this.coop.offerCode = '';
-    this.coop.answerCode = '';
-    this.renderReady();
+    this.coop.failedFrom = '';
+    this.coop.code = '';
+    this.coop.entryView = 'home';
+    this.renderCoopEntry();
     const peer = this.coopNewPeer();
-    peer
-      .createOffer()
-      .then((code) => {
-        if (this.coopPeer !== peer) return;
-        this.coop.offerCode = code;
-        this.coop.status = 'waiting';
-        if (this.state === 'ready') this.renderReady();
-      })
-      .catch(() => {
-        if (this.coopPeer !== peer) return;
-        this.coopFail('IMPOSSIBLE DE CRÉER LA SESSION — VÉRIFIEZ QUE WEBRTC EST DISPONIBLE ET RÉESSAYEZ.');
-      });
+    let tries = 0;
+    const attempt = (): void => {
+      if (this.coopPeer !== peer) return;
+      const code = generateCoopCode();
+      peer
+        .createHost(coopPeerId(code))
+        .then(() => {
+          if (this.coopPeer !== peer) return;
+          this.coop.code = `UMK-${code}`;
+          this.coop.status = 'waiting';
+          if (this.state === 'ready' && this.coopEntryOpen) this.renderCoopEntry();
+        })
+        .catch((err: unknown) => {
+          if (this.coopPeer !== peer) return;
+          if (err instanceof CoopSignalError && err.kind === 'id-taken' && tries < 3) {
+            tries++;
+            attempt();
+            return;
+          }
+          this.coopFail(this.coopErrMsg(err), 'create');
+        });
+    };
+    attempt();
   }
 
+  /** Invité : lit le code (majuscules, espaces, tirets, collage complet acceptés) et rejoint la partie. */
   private coopJoin(): void {
     if (this.coop.role !== 'none') return;
-    const ta = this.readyLayer.querySelector<HTMLTextAreaElement>('[data-coop-join]');
-    const code = (ta?.value ?? this.coop.joinCode).trim();
-    this.coop.joinCode = code;
-    const nameEl = this.readyLayer.querySelector<HTMLInputElement>('[data-coop-name]');
-    if (nameEl) this.coop.name = nameEl.value.trim().slice(0, 14).toUpperCase() || this.coop.name || 'PION';
-    if (this.coop.name) this.coopSaveName(this.coop.name);
-    if (!code) {
-      this.coop.error = 'COLLEZ LE CODE D’INVITATION DE L’HÔTE (UMK1O…).';
-      this.renderReady();
+    const inp = this.coopEntryEl?.querySelector<HTMLInputElement>('[data-ce-code]');
+    const raw = inp ? inp.value : this.coop.joinInput;
+    this.coop.joinInput = raw;
+    const norm = normalizeCoopCode(raw);
+    if (!norm) {
+      this.coop.status = 'failed';
+      this.coop.failedFrom = 'join';
+      this.coop.entryView = 'join';
+      this.coop.error = raw.trim()
+        ? 'CODE INCOMPLET — IL FAUT 4 CARACTÈRES APRÈS UMK- (EXEMPLE : UMK-4F7K). VÉRIFIE LE CODE AUPRÈS DE TON COÉQUIPIER.'
+        : 'ENTRE LE CODE DE PARTIE DE TON COÉQUIPIER (EXEMPLE : UMK-4F7K).';
+      this.renderCoopEntry();
       return;
     }
     this.audio.init();
     this.audio.play('click', { volume: 0.8, pitch: 1.05 });
     this.coop.role = 'guest';
-    this.coop.status = 'joining';
-    this.coop.error = '';
-    this.coop.replyCode = '';
-    this.renderReady();
-    const peer = this.coopNewPeer();
-    peer
-      .join(code)
-      .then((reply) => {
-        if (this.coopPeer !== peer) return;
-        this.coop.replyCode = reply;
-        this.coop.status = 'connecting';
-        if (this.state === 'ready') this.renderReady();
-      })
-      .catch(() => {
-        if (this.coopPeer !== peer) return;
-        this.coopFail('CODE D’INVITATION ILLISIBLE — VÉRIFIEZ LE COLLAGE DU CODE UMK1O… REÇU DE L’HÔTE.');
-      });
-  }
-
-  private coopSubmitAnswer(): void {
-    const peer = this.coopPeer;
-    const ta = this.readyLayer.querySelector<HTMLTextAreaElement>('[data-coop-answer]');
-    const code = (ta?.value ?? this.coop.answerCode).trim();
-    this.coop.answerCode = code;
-    if (!peer || !code) {
-      this.coop.error = 'COLLEZ LE CODE DE RÉPONSE DE VOTRE COÉQUIPIER (UMK1A…).';
-      this.renderReady();
-      return;
-    }
     this.coop.status = 'connecting';
     this.coop.error = '';
-    this.audio.play('click', { volume: 0.8, pitch: 1.05 });
-    this.renderReady();
-    peer.acceptAnswer(code).catch(() => {
+    this.coop.failedFrom = '';
+    this.coop.code = norm.display;
+    this.coop.joinInput = norm.display;
+    this.coop.entryView = 'home';
+    this.renderCoopEntry();
+    const peer = this.coopNewPeer();
+    peer.join(norm.id).catch((err: unknown) => {
       if (this.coopPeer !== peer) return;
-      this.coop.status = 'waiting';
-      this.coop.error = 'CODE DE RÉPONSE ILLISIBLE — VÉRIFIEZ LE COLLAGE DU CODE UMK1A…';
-      if (this.state === 'ready') this.renderReady();
+      this.coopPeer = null;
+      this.coopGen++;
+      this.coop.role = 'none';
+      this.coop.status = 'failed';
+      this.coop.error = this.coopErrMsg(err);
+      this.coop.failedFrom = 'join';
+      this.coop.entryView = 'join';
+      this.coop.joinInput = norm.display;
+      if (this.state === 'ready' && this.coopEntryOpen) this.renderCoopEntry();
     });
   }
 
-  private coopFail(message: string): void {
+  private coopFail(message: string, from: '' | 'create' | 'join' = ''): void {
     // Une manche coop est en cours (ou terminée à l'écran) : un échec de transport est une déconnexion, jamais un retour au menu.
     if (this.coop.active) {
       this.coopOtherLeft('lost');
@@ -7510,9 +7681,10 @@ export class Game {
     this.coop.role = 'none';
     this.coop.status = 'failed';
     this.coop.error = message;
-    this.coop.offerCode = '';
-    this.coop.replyCode = '';
-    if (this.state === 'ready') this.renderReady();
+    this.coop.code = '';
+    this.coop.failedFrom = from;
+    if (this.coopEntryOpen) this.renderCoopEntry();
+    else if (this.state === 'ready') this.renderReady();
   }
 
   private coopOnOpen(): void {
@@ -7524,9 +7696,18 @@ export class Game {
     this.coopHudTimer = 0;
     this.audio.play('pickup', { volume: 0.8, pitch: 1.3 });
     if (this.coop.role === 'guest') {
-      this.coopPeer?.send(JSON.stringify({ t: 'join', name: this.coop.name }));
+      const joinMsg = JSON.stringify({ t: 'join', name: this.coop.name });
+      this.coopPeer?.send(joinMsg);
+      // Renvoi tardif : garantit que l'hôte reçoit le nom même si le premier message part trop tôt.
+      window.setTimeout(() => {
+        if (this.coop.role === 'guest' && this.coop.status === 'connected' && this.coopPeer?.isOpen) this.coopPeer.send(joinMsg);
+      }, 250);
+    } else if (this.coop.role === 'host') {
+      this.coopPeer?.send(JSON.stringify({ t: 'hi', name: this.coop.name, md: this.coop.mode, rc: this.coop.riftCode, rt: this.coop.riftTier, ac: this.coop.arenaCode }));
+      this.coopSendMode();
     }
-    if (this.state === 'ready') this.renderReady();
+    if (this.coopEntryOpen) this.renderCoopEntry();
+    else if (this.state === 'ready') this.renderReady();
   }
 
   private coopOnMessage(raw: string): void {
@@ -7564,8 +7745,10 @@ export class Game {
       if (t === 'join') {
         const n = String(msg.name ?? '').trim().slice(0, 14).toUpperCase();
         this.coop.mateName = n || 'COÉQUIPIER';
+        this.coopPeer?.send(JSON.stringify({ t: 'hi', name: this.coop.name, md: this.coop.mode, rc: this.coop.riftCode, rt: this.coop.riftTier, ac: this.coop.arenaCode }));
         if (this.coopMate) this.coopMate.reset(this.coopMatePos, this.coopMateYaw, this.coop.mateName);
-        if (this.state === 'ready') this.renderReady();
+        if (this.coopEntryOpen) this.renderCoopEntry();
+        else if (this.state === 'ready') this.renderReady();
         return;
       }
       if (t === 'in') {
@@ -7588,6 +7771,18 @@ export class Game {
       return;
     }
     if (this.coop.role === 'guest') {
+      if (t === 'hi' || t === 'mode') {
+        if (t === 'hi') {
+          const n = String(msg.name ?? '').trim().slice(0, 14).toUpperCase();
+          if (n) this.coop.mateName = n;
+        }
+        this.coop.mode = this.coopParseMode(msg.md);
+        this.coop.riftCode = String(msg.rc ?? this.coop.riftCode).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        this.coop.riftTier = Math.max(1, Math.min(3, Math.round(Number(msg.rt) || this.coop.riftTier || 1)));
+        this.coop.arenaCode = String(msg.ac ?? this.coop.arenaCode).toUpperCase().trim().slice(0, 24);
+        if (this.coopEntryOpen) this.renderCoopEntry();
+        return;
+      }
       if (t === 'start') {
         const md = this.coopParseMode(msg.md);
         this.coop.riftCode = String(msg.rc ?? '');
@@ -7610,9 +7805,7 @@ export class Game {
   private coopOnClose(reason: CoopCloseReason): void {
     if (reason === 'left' || reason === 'closed') return;
     if (reason === 'timeout' || reason === 'failed') {
-      this.coopFail(
-        'ÉCHEC — ROUTE DIRECTE IMPOSSIBLE ENTRE LES DEUX NAVIGATEURS (STUN PUBLIC SEUL, AUCUN RELAIS). VÉRIFIEZ VOTRE RÉSEAU (VPN, PARE-FEU) OU ESSAYEZ UN AUTRE RÉSEAU / PARTAGE DE CONNEXION.',
-      );
+      this.coopFail(this.coopErrMsg(new CoopSignalError(reason === 'timeout' ? 'timeout' : 'failed')), this.coop.role === 'guest' ? 'join' : 'create');
       return;
     }
     // 'lost' : la liaison établie est tombée.
@@ -7637,10 +7830,12 @@ export class Game {
       const wasRole = this.coop.role;
       this.coop.role = 'none';
       this.coop.status = 'failed';
-      this.coop.offerCode = '';
-      this.coop.replyCode = '';
-      this.coop.error = wasRole === 'host' ? 'PARTENAIRE DÉCONNECTÉ — SESSION TERMINÉE.' : 'HÔTE DÉCONNECTÉ — SESSION TERMINÉE.';
-      if (this.state === 'ready') this.renderReady();
+      this.coop.code = '';
+      this.coop.failedFrom = '';
+      this.coop.entryView = 'home';
+      this.coop.error = wasRole === 'host' ? 'TON COÉQUIPIER A QUITTÉ LA PARTIE.' : 'L’HÔTE A QUITTÉ LA PARTIE.';
+      if (this.coopEntryOpen) this.renderCoopEntry();
+      else if (this.state === 'ready') this.renderReady();
       return;
     }
     this.coop.status = 'lost';
@@ -7701,6 +7896,7 @@ export class Game {
 
   /** COOP hôte : prépare le niveau à deux (avant spawnList, pour que les ennemis aient ×1,5 PV). */
   private coopHostStart(mode: CoopRunMode, level: number): void {
+    this.hideCoopEntry();
     this.coop.active = true;
     this.coop.mode = mode;
     this.coop.ended = false;
@@ -7964,7 +8160,8 @@ export class Game {
   }
 
   private coopReadField(sel: string, fallback: string): string {
-    const el = this.readyLayer.querySelector<HTMLInputElement>(sel);
+    const root = this.coopEntryOpen && this.coopEntryEl ? this.coopEntryEl : this.readyLayer;
+    const el = root.querySelector<HTMLInputElement>(sel);
     return el ? el.value : fallback;
   }
 
@@ -8035,6 +8232,7 @@ export class Game {
     this.cancelCinematic();
     this.clearChronoMode();
     this.clearMirror();
+    this.hideCoopEntry();
     this.coop.active = true;
     this.coop.mode = mode;
     this.coop.ended = false;
@@ -8533,7 +8731,7 @@ export class Game {
                 : 'COOP — CAMPAGNE CLASSIQUE';
     let html = '';
     const hostBtns = (replayLabel: string): string =>
-      `<div class="coop-ov-btns">${c.role === 'host' ? `<button class="menu-btn primary" data-coop-ov="replay">${replayLabel}</button><button class="menu-btn" data-coop-ov="lobby">↩ MENU COOP — CHANGER DE MODE</button>` : ''}<button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
+      `<div class="coop-ov-btns">${c.role === 'host' ? `<button class="menu-btn primary" data-coop-ov="replay">${replayLabel}</button><button class="menu-btn" data-coop-ov="lobby">↩ SALON COOP — CHANGER DE MODE</button>` : ''}<button class="menu-btn" data-coop-ov="quit">QUITTER LA COOP</button></div>`;
     if (kind === 'complete') {
       const t = extra?.time ?? this.elapsed;
       const k = extra?.kills ?? this.kills;
@@ -8824,7 +9022,9 @@ export class Game {
     this.coopHudEl?.classList.add('hidden');
     this.state = 'ready';
     if (notify && this.coop.role === 'host') this.coopPeer?.send(JSON.stringify({ t: 'lobby' }));
-    if (this.state === 'ready') this.renderReady();
+    if (this.state === 'ready') {
+      this.openCoopEntry('home');
+    }
   }
 
   /** COOP hôte : lance le mode choisi dans le panneau COOP (campagne via un niveau, ou arène). */
@@ -8837,15 +9037,16 @@ export class Game {
     }
     if (this.coop.role !== 'host' || this.coop.status !== 'connected' || !this.coopPeer?.isOpen) return;
     this.audio.play('click', { volume: 0.8, pitch: 1.1 });
-    if (mode === 'rift') this.coopHostStartRift(this.coopReadField('[data-coop-rift-code]', this.coop.riftCode), this.coop.riftTier);
+    if (mode === 'rift') this.coopHostStartRift(this.coopReadField('[data-ce-rift-code]', this.coop.riftCode), this.coop.riftTier);
     else if (mode === 'daily') this.coopHostStartDaily();
-    else if (mode === 'arena') this.coopHostStartArenaMode(this.coopReadField('[data-coop-arena-code]', this.coop.arenaCode));
+    else if (mode === 'arena') this.coopHostStartArenaMode(this.coopReadField('[data-ce-arena-code]', this.coop.arenaCode));
     else this.coopHostStartArena(mode);
   }
 
   /** Prépare l'écran pour une manche COOP hôte (overlay fermé, HUD et musique remis à zéro). */
   private coopPrepareRun(): boolean {
     if (this.coop.role !== 'host' || this.coop.status !== 'connected' || !this.coopPeer?.isOpen) return false;
+    this.hideCoopEntry();
     this.coopHideOverlay();
     this.coop.ended = false;
     this.coop.paused = false;
