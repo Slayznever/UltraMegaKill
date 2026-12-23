@@ -1,0 +1,99 @@
+# Temporary workflow: applies the v1.27 source patch, commits it, regenerates the journal from
+# the real commits, builds the guide and the game, publishes both to main, then removes itself.
+name: Sync v1.27 source and publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v127-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch and apply the v1.27 source patch
+        run: |
+          set +e
+          : > /tmp/diag.txt
+          curl -sSL --retry 2 --retry-delay 2 --max-time 400 -A "curl/8.0" -o /tmp/v127.patch.gz "https://334f6eb6e9c5eb.app.lhr.life/v127-src.patch.gz" 2>/tmp/curl.err
+          echo "curl_exit=$? size=$(wc -c < /tmp/v127.patch.gz 2>/dev/null)" >> /tmp/diag.txt
+          cat /tmp/curl.err >> /tmp/diag.txt
+          gunzip -c /tmp/v127.patch.gz > /tmp/v127.patch 2>/tmp/gz.err
+          echo "gunzip_exit=$? patch_size=$(wc -c < /tmp/v127.patch 2>/dev/null)" >> /tmp/diag.txt
+          cat /tmp/gz.err >> /tmp/diag.txt
+          git apply --whitespace=nowarn /tmp/v127.patch > /tmp/apply.out 2>&1
+          echo "apply_exit=$?" >> /tmp/diag.txt
+          head -30 /tmp/apply.out >> /tmp/diag.txt
+          if grep -q 'apply_exit=0' /tmp/diag.txt; then echo "ok=1" >> /tmp/diag.txt; else echo "ok=0" >> /tmp/diag.txt; fi
+          cat /tmp/diag.txt
+          grep -q 'ok=1' /tmp/diag.txt
+
+      - name: Publish the diagnostic on a scratch branch
+        if: failure()
+        run: |
+          cp /tmp/diag.txt ./sync-diag.txt
+          git add -f sync-diag.txt
+          git -c user.name=Freebuff -c user.email=noreply@freebuff.com commit -q -m "diag" || true
+          git push -q -f origin HEAD:refs/heads/diag-v127 || true
+          git reset -q --hard HEAD~1 || true
+
+      - name: Commit the v1.27 source
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A -- . ':(exclude)dist' ':(exclude)src/data/changelog.ts' ':(exclude).github/workflows/sync-v127.yml' ':(exclude)sync-diag.txt'
+          git diff --cached --quiet || git commit -q -m "Complete the v1.27 species, room bosses and 3D wave"
+          git log --oneline -3
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build the guide (journal regenerated from the real commits)
+        run: |
+          set -euo pipefail
+          npm ci
+          node scripts/generate-changelog.mjs
+          npm run build
+
+      - name: Build the game
+        working-directory: game-src
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Publish the guide and the game, then remove the temporary workflow
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          rm -rf dist/game
+          mkdir -p dist/game
+          cp -R game-src/dist/. dist/game/
+          test -f dist/game/index.html
+          grep -q "LE VERROU" dist/game/assets/game-*.js
+          grep -q "GÉMEAU" dist/game/assets/game-*.js
+          grep -q "VAGUE 37" dist/assets/index-*.js
+          grep -q "JEU V1.27" dist/assets/index-*.js
+          git add dist src/data/changelog.ts scripts/generate-changelog.mjs
+          git commit -q -m "Publish the v1.27 wave to GitHub Pages"
+          git push origin HEAD:main
+          git rm -q .github/workflows/sync-v127.yml
+          git commit -q -m "[skip ci] Remove temporary v1.27 sync workflow"
+          git push origin HEAD:main
+          git log --oneline -6
