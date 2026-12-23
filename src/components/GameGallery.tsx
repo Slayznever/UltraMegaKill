@@ -83,9 +83,10 @@ export function GameGallery() {
         <p className="gcap__lead">
           Captures prises directement dans le jeu en ligne, en 1440×900, sans retouche : le menu des
           niveaux, deux vues du niveau 1-01, la salle d’entraînement, le menu pause, les sas d’entrée
-          colorés des chapitres 1, 2 et 3 (v1.29) et les vues de près du décor 3D des chapitres 1, 2
+          colorés des chapitres 1, 2 et 3 (v1.29), les vues de près du décor 3D des chapitres 1, 2
           et 3 (v1.30 : côtes de pierre et gueule du Prélude, porte de coffre du Coffre, bouches de
-          four et grilles de la Fournaise). Clique sur une vignette pour l’agrandir, lire sa
+          four et grilles de la Fournaise) et le décor 3D des chapitres 4 et 5 (v1.31 : ogives
+          d’obsidienne et cristaux de L’Abîme, vitraux et nef dorée du Panthéon). Clique sur une vignette pour l’agrandir, lire sa
           légende et passer à la suivante avec les flèches du clavier.
         </p>
       </div>

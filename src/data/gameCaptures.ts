@@ -100,6 +100,22 @@ export const GAME_CAPTURES: GameCapture[] = [
     alt: 'Salle du chapitre 3 LA FOURNAISE en 3-04 : parois couvertes de veines de braise, bouche de four à grille orange allumée sur le mur droit, sol de lave, piliers et revolver PIERCER au premier plan.',
   },
   {
+    id: 'v131-ch4-abime',
+    src: 'img/captures/v131-ch4-abime.webp',
+    title: 'OGIVES ET CRISTAUX — CHAPITRE 4, 4-03',
+    legend:
+      'Vue du décor 3D du chapitre 4 L’ABÎME (v1.31) : ogives brisées d’obsidienne à liserés turquoise et violet le long des deux parois, grappes de cristaux de faille au sol (violet à gauche, cyan à droite), veines de faille au sol, plafond à lampes cyan et violette, bande de danger et flaque de sang, revolver PIERCER au premier plan.',
+    alt: 'Salle violette et turquoise du chapitre 4 L’ABÎME en 4-03 : parois d’obsidienne à lignes turquoise et violette, cristaux lumineux violet et cyan au sol, veines au sol, lampes cyan et violette au plafond, bande de danger et revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v131-ch5-pantheon',
+    src: 'img/captures/v131-ch5-pantheon.webp',
+    title: 'VITRAUX ET NEF — CHAPITRE 5, 5-05',
+    legend:
+      'Vue du décor 3D du chapitre 5 LE PANTHÉON (v1.31) : vitraux cintrés rose, or et turquoise à meneaux d’or sur les deux parois, poutres et lampes dorées au plafond, liserés d’or et d’ivoire au sol vers la herse, sceau doré dans l’ouverture du fond, bandes de danger et flaque de sang, revolver PIERCER au premier plan.',
+    alt: 'Nef du chapitre 5 LE PANTHÉON en 5-05 : vitraux lumineux rose, or et turquoise sur les deux murs, plafond à poutres et lampes dorées, liserés d’or et d’ivoire au sol vers la porte du fond, bande de danger et revolver PIERCER au premier plan.',
+  },
+  {
     id: 'commandes',
     src: 'img/captures/commandes.webp',
     title: 'COMMANDES EN PAUSE',

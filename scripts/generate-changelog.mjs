@@ -42,8 +42,8 @@ const WAVES = [
       'Complete the v1.31 species and deep chapter decor',
       'Publish the v1.31 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.31 sync workflow',
+      'Complete the v1.31 journal hashes',
     ],
-    pendingSubjects: ['Publish the v1.31 wave to GitHub Pages', '[skip ci] Remove temporary v1.31 sync workflow'],
     patterns: [/v1\.31.*(guide|journal)/i],
   },
   {
@@ -51,13 +51,13 @@ const WAVES = [
     title:
       'Guide : v1.31.0 — passe 3D de L’ABÎME et du PANTHÉON, JOUTEUR et JETEUR (38 espèces), captures des chapitres 4 et 5',
     summary:
-      "Le guide suit la v1.31.0. DÉCOR : bloc v1.31 de la passe 3D des chapitres 4 L’ABÎME (ogives d’obsidienne, cristaux de faille, veines au sol, ŒIL DE LA FAILLE au fond, lampes violette et cyan) et 5 LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, colonnes libres et bannières, vitraux cintrés rose, turquoise et or, sol doré, rose des vitraux tournante, couronne de lumière, lampes dorées et ivoire) ; les chapitres 1 à 7 ont désormais tous leur passe 3D. BESTIAIRE (38 espèces) : deux fiches de plus, lues dans enemyRoster.ts — JOUTEUR 46 PV (charge en ligne droite, télégraphe 0,7 s, 16 dégâts, mur = arrêt) et JETEUR 26 PV (orbe en cloche non parable, cercle de 2,2 m, 12 dégâts, 1,05 s de vol) —, placées en dur dans les chapitres 4 à 7 (quatre niveaux chacune) et en Survie dès la vague 10. CAPTURES : deux vues en jeu du décor 3D des chapitres 4 et 5, prises par window.__bfCapture() — 4-03 pour L’ABÎME (ogives d’obsidienne, anneau-œil cyan et violet au fond, veines de faille au sol) et 5-05 pour LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, bannières, couronne d’or, rose des vitraux au fond, vitrail sur le mur droit) — dans shots/v131-ch4-abime.png et shots/v131-ch5-pantheon.png. CHIFFRES : 38 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+      "Le guide suit la v1.31.0. DÉCOR : bloc v1.31 de la passe 3D des chapitres 4 L’ABÎME (ogives d’obsidienne, cristaux de faille, veines au sol, ŒIL DE LA FAILLE au fond, lampes violette et cyan) et 5 LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, colonnes libres et bannières, vitraux cintrés rose, turquoise et or, sol doré, rose des vitraux tournante, couronne de lumière, lampes dorées et ivoire) ; les chapitres 1 à 7 ont désormais tous leur passe 3D. BESTIAIRE (38 espèces) : deux fiches de plus, lues dans enemyRoster.ts — JOUTEUR 46 PV (charge en ligne droite, télégraphe 0,7 s, 16 dégâts, mur = arrêt) et JETEUR 26 PV (orbe en cloche non parable, cercle de 2,2 m, 12 dégâts, 1,05 s de vol) —, placées en dur dans les chapitres 4 à 7 (quatre niveaux chacune) et en Survie dès la vague 10. CAPTURES : deux vues en jeu du décor 3D des chapitres 4 et 5, prises par window.__bfCapture() à 1440×900 — 4-03 pour L’ABÎME (ogives d’obsidienne à liserés turquoise et violet, cristaux violet et cyan au sol, veines de faille, lampes cyan et violette) et 5-05 pour LE PANTHÉON (vitraux rose, or et turquoise à meneaux d’or, poutres et lampes dorées, liserés d’or et d’ivoire au sol, sceau doré dans l’ouverture du fond) —, ajoutées à la galerie CAPTURES DU JEU (14 images). COOP : limite connue ajoutée — les orbes en cloche du JETEUR (réserve lobs) ne sont pas diffusées à l’invité (netSnapshotProjectiles ne parcourt que projectiles, updateLobs sort en mode invité) ; l’invité voit le cercle d’impact de 2,2 m et l’hôte calcule les 12 dégâts pour les deux joueurs. CHIFFRES : 38 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel). JOURNAL : JEU V1.31 (87a26b6, 5e21c1f, 693e0a5, 53b297a) puis VAGUE 38 sans trou ; aucun hash en attente.",
     subjects: [
       'Complete the v1.31 species and deep chapter decor',
       'Publish the v1.31 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.31 sync workflow',
+      'Complete the v1.31 journal hashes',
     ],
-    pendingSubjects: ['Publish the v1.31 wave to GitHub Pages', '[skip ci] Remove temporary v1.31 sync workflow'],
   },
   {
     tag: 'JEU V1.30',
