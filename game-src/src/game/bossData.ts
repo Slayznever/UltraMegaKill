@@ -1487,3 +1487,111 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
     enragedCooldown: 3.9,
   },
 };
+
+// ================================================================ BOSS DE SALLE (v1.26)
+// Quatre gardiens courts (250 à 350 PV) qui ferment une salle intermédiaire dans un niveau de chaque
+// chapitre 4 à 7 : une herse tombe, le boss tombe, la herse se relève et la récompense est donnée.
+
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien';
+export type RoomBossReward = 'soin' | 'munitions' | 'crane';
+
+export interface RoomBossAttack {
+  name: string;
+  /** Télégraphe en secondes. */
+  windup: number;
+  damage: number;
+  text: string;
+}
+
+export interface RoomBossDef {
+  id: RoomBossId;
+  name: string;
+  subtitle: string;
+  /** Chapitre (index 0..6) : 3 = L'ABÎME, 4 = LE PANTHÉON, 5 = LA MACHINE-MONDE, 6 = LA PORTE DE CUIVRE. */
+  chapter: number;
+  /** Niveau (index 0..69) où se trouve la salle du boss. */
+  level: number;
+  hp: number;
+  attackType: AttackType;
+  attackTypes: AttackType[];
+  attackSummary: string;
+  attacks: RoomBossAttack[];
+  reward: RoomBossReward;
+  rewardText: string;
+}
+
+export const ROOM_BOSSES: RoomBossDef[] = [
+  {
+    id: 'briseur',
+    name: 'LE BRISEUR',
+    subtitle: 'Gardien de la salle basse',
+    chapter: 3,
+    level: 34,
+    hp: 280,
+    attackType: 'melee',
+    attackTypes: ['melee', 'zone', 'controle'],
+    attackSummary: 'FENDRE au contact (télégraphe 0,7 s, 14 dégâts dans 3,2 m) et RUÉE en ligne droite (0,55 s, 16 dégâts).',
+    attacks: [
+      { name: 'FENDRE', windup: 0.7, damage: 14, text: 'Frappe circulaire de 3,2 m autour de lui ; recule ou saute.' },
+      { name: 'RUÉE', windup: 0.55, damage: 16, text: 'Charge de 11 m à 14 m/s dans l’axe verrouillé (trait rouge) ; s’arrête au mur.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  {
+    id: 'oeil',
+    name: 'L’ŒIL DE SALLE',
+    subtitle: 'Sentinelle du Panthéon',
+    chapter: 4,
+    level: 48,
+    hp: 270,
+    attackType: 'tir',
+    attackTypes: ['tir', 'zone', 'controle'],
+    attackSummary: 'SALVE de cinq orbes parables (0,6 s, 8 dégâts chacune) et VISÉE perçante (0,9 s, 20 m/s, 14 dégâts).',
+    attacks: [
+      { name: 'SALVE', windup: 0.6, damage: 8, text: 'Cinq orbes en éventail, parables.' },
+      { name: 'VISÉE', windup: 0.9, damage: 14, text: 'Orbe rapide à 20 m/s dans l’axe du trait rouge, parable.' },
+    ],
+    reward: 'munitions',
+    rewardText: 'Recharge complète des armes à feu',
+  },
+  {
+    id: 'forge',
+    name: 'LA FORGE',
+    subtitle: 'Cœur de la Machine-Monde',
+    chapter: 5,
+    level: 56,
+    hp: 320,
+    attackType: 'zone',
+    attackTypes: ['zone', 'tir', 'controle'],
+    attackSummary: 'PLUIE de quatre orbes tombant du plafond (0,7 s, 10 dégâts chacune) et ANNEAU au sol de 9,5 m (0,8 s, 12 dégâts).',
+    attacks: [
+      { name: 'PLUIE', windup: 0.7, damage: 10, text: 'Quatre cercles verrouillés autour du joueur, orbes parables tombant du plafond.' },
+      { name: 'ANNEAU', windup: 0.8, damage: 12, text: 'Onde de choc au sol de 9,5 m ; sauter ou dash pour la franchir.' },
+    ],
+    reward: 'crane',
+    rewardText: 'Crâne d’or si le niveau en cache un, sinon soin +40 PV',
+  },
+  {
+    id: 'lien',
+    name: 'LE LIEN',
+    subtitle: 'Verrou de la Porte de Cuivre',
+    chapter: 6,
+    level: 65,
+    hp: 300,
+    attackType: 'controle',
+    attackTypes: ['controle', 'tir', 'zone'],
+    attackSummary: 'ATTRACTION (0,7 s, tire le joueur à 5,2 m/s pendant 1 s, 4 dégâts par 0,5 s) et trois orbes parables (0,5 s, 8 dégâts). Se téléporte toutes les 4 s.',
+    attacks: [
+      { name: 'ATTRACTION', windup: 0.7, damage: 4, text: 'Cercle d’alerte de 14 m, tire le joueur vers lui à 5,2 m/s pendant 1 s (4 dégâts par 0,5 s) ; le dash ou un mur rompt l’attraction.' },
+      { name: 'ORBES', windup: 0.5, damage: 8, text: 'Trois orbes en éventail, parables.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+];
+
+/** Boss de salle d'un niveau (index 0..69), ou null si le niveau n'en a pas. */
+export function roomBossForLevel(level: number): RoomBossDef | null {
+  return ROOM_BOSSES.find((b) => b.level === level) ?? null;
+}

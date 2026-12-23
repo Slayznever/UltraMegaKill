@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125 } from '../data/gameHazards';
+import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -271,6 +271,65 @@ export function GameRenderPanel() {
           )}
           <p className="grn-note" data-perf-v125-note="true">
             {RENDER_PERF_V125.note}
+          </p>
+        </div>
+        <div className="grn-v124" id="render-perf-v126">
+          <h5>LECTURE v1.26 — OÙ PART LE TEMPS ET CE QUI A ÉTÉ COUPÉ</h5>
+          <p>
+            <b>LA CAUSE :</b> {RENDER_PERF_V126.cause}
+          </p>
+          <p>
+            <b>LE CORRECTIF :</b> {RENDER_PERF_V126.fix}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V126.protocol}
+          </p>
+          {RENDER_PERF_V126.levels.length > 0 ? (
+            <div className="gsn-table-wrap">
+              <table className="gsn-table grn-table" id="render-perf-v126-table">
+                <caption>
+                  Temps de trame v1.26 en ms (médiane / p95) et appels de dessin, Apple M4 Pro, ANGLE Metal (GPU
+                  matériel), 1440×900
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">NIVEAU</th>
+                    <th scope="col">HAUT AVANT (v1.25)</th>
+                    <th scope="col">HAUT APRÈS (v1.26)</th>
+                    <th scope="col">HAUT APPELS / TRIANGLES</th>
+                    <th scope="col">BAS APRÈS (v1.26)</th>
+                    <th scope="col">BAS APPELS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {RENDER_PERF_V126.levels.map((row) => (
+                    <tr key={row.code} data-level={row.code}>
+                      <th scope="row">{row.code}</th>
+                      <td data-label="HAUT AVANT">
+                        {row.before.median === null ? '—' : `\u00a0${renderNumber(row.before.median)} ms`}
+                        {row.before.p95 !== null ? ` / ${renderNumber(row.before.p95)} ms` : ''}
+                      </td>
+                      <td data-label="HAUT APRÈS">
+                        {renderNumber(row.after.high.median)} ms / {renderNumber(row.after.high.p95)} ms
+                      </td>
+                      <td data-label="APPELS">
+                        {row.after.high.calls} appels · {Math.round(row.after.high.tris / 1000)} k triangles
+                      </td>
+                      <td data-label="BAS APRÈS">
+                        {renderNumber(row.after.low.median)} ms / {renderNumber(row.after.low.p95)} ms
+                      </td>
+                      <td data-label="APPELS BAS">{row.after.low.calls} appels</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+          <p className="grn-note" data-perf-v126-note="true">
+            {RENDER_PERF_V126.note}
+          </p>
+          <p className="grn-note" data-perf-v126-caveat="true">
+            {RENDER_PERF_V126.caveat}
           </p>
         </div>
       </div>

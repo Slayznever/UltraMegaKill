@@ -1313,6 +1313,182 @@ const TARGET: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- HARPON (v1.26)
+// Chasseur à lance-harpon : armure bleu acier, bobine de corde dans le dos, canon à harpon au bras droit.
+const HARPON: Vox[] = (() => {
+  const suit = 0x36507a;
+  const suitHi = 0x5a80b8;
+  const dark = 0x1e2c44;
+  const steel = 0x9ab0c8;
+  const rope = 0xd8b06a;
+  const eye = 0x7ad8ff;
+  return [
+    ...dupX([
+      b(0.2, 0.12, 0.02, 0.26, 0.24, 0.36, dark),
+      b(0.2, 0.5, 0, 0.2, 0.5, 0.22, suit),
+      b(0.2, 0.62, 0.1, 0.16, 0.14, 0.06, suitHi),
+    ]),
+    b(0, 0.92, 0, 0.58, 0.26, 0.34, dark),
+    b(0, 1.28, 0.02, 0.5, 0.48, 0.34, suit),
+    b(0, 1.34, 0.19, 0.4, 0.34, 0.08, suitHi),
+    ...dupX([b(0.36, 1.5, 0.02, 0.26, 0.2, 0.36, suit)]),
+    b(-0.34, 1.24, 0.08, 0.16, 0.48, 0.18, suit),
+    // Bras droit et lance-harpon.
+    b(0.34, 1.26, 0.14, 0.17, 0.42, 0.19, suit),
+    b(0.34, 1.2, 0.36, 0.14, 0.16, 0.5, steel),
+    b(0.34, 1.2, 0.68, 0.07, 0.07, 0.34, rope),
+    b(0.34, 1.2, 0.9, 0.13, 0.13, 0.16, steel),
+    // Tête encapuchonnée, visière.
+    b(0, 1.62, 0.02, 0.26, 0.14, 0.24, dark),
+    b(0, 1.8, 0.04, 0.36, 0.32, 0.36, suit),
+    b(0, 1.9, 0.0, 0.3, 0.08, 0.3, suitHi),
+    b(0, 1.8, 0.23, 0.3, 0.1, 0.05, dark),
+    b(-0.085, 1.81, 0.26, 0.075, 0.05, 0.025, eye, true),
+    b(0.085, 1.81, 0.26, 0.075, 0.05, 0.025, eye, true),
+    // Bobine de corde dans le dos.
+    b(0, 1.3, -0.22, 0.36, 0.36, 0.14, rope),
+    b(0, 1.3, -0.3, 0.14, 0.14, 0.06, dark),
+  ];
+})();
+
+// --------------------------------------------------------------- PENDU (v1.26)
+// Bête de plafond : sac vert olive, crochets au sommet du corps, tête inclinée vers l'avant.
+const PENDU: Vox[] = (() => {
+  const hide = 0x6f7f3a;
+  const hideDk = 0x3c4720;
+  const hideHi = 0x94a44e;
+  const belly = 0xc8b86a;
+  const hook = 0x2a2220;
+  const eye = 0xffe070;
+  return [
+    b(0, 1.05, -0.05, 0.78, 0.62, 0.86, hide),
+    b(0, 0.9, 0.05, 0.62, 0.34, 0.66, belly),
+    b(0, 1.28, -0.2, 0.6, 0.3, 0.44, hideDk),
+    b(0, 1.4, 0.42, 0.5, 0.4, 0.38, hideHi),
+    b(0, 1.26, 0.62, 0.4, 0.14, 0.14, hideDk),
+    b(-0.12, 1.42, 0.62, 0.07, 0.07, 0.05, eye, true),
+    b(0.12, 1.42, 0.62, 0.07, 0.07, 0.05, eye, true),
+    ...dupX([
+      b(0.36, 1.66, 0.22, 0.14, 0.34, 0.16, hideDk),
+      b(0.36, 1.86, 0.32, 0.2, 0.1, 0.24, hook),
+      b(0.36, 1.66, -0.3, 0.14, 0.34, 0.16, hideDk),
+      b(0.36, 1.86, -0.4, 0.2, 0.1, 0.24, hook),
+    ]),
+    ...dupX([
+      b(0.5, 0.86, 0.2, 0.16, 0.5, 0.18, hideDk),
+      b(0.56, 0.6, 0.32, 0.12, 0.22, 0.14, hook),
+    ]),
+  ];
+})();
+
+// --------------------------------------------------------------- RICOCHEUR (v1.26)
+// Tireur vert-de-gris à tête-canon : l'orbe lumineuse sort du canon frontal.
+const RICOCHEUR: Vox[] = (() => {
+  const shell = 0x2a8a74;
+  const shellHi = 0x54d4b4;
+  const shellDk = 0x154a3e;
+  const core = 0x5affc0;
+  const steel = 0x8aa8a0;
+  const eye = 0x8affd0;
+  return [
+    ...dupX([
+      b(0.2, 0.14, 0.04, 0.24, 0.28, 0.36, shellDk),
+      b(0.2, 0.52, 0, 0.2, 0.5, 0.22, shellDk),
+    ]),
+    b(0, 0.94, 0, 0.56, 0.26, 0.34, shell),
+    b(0, 1.3, -0.04, 0.54, 0.48, 0.42, shell),
+    b(0, 1.32, 0.2, 0.42, 0.34, 0.1, shellHi),
+    b(0, 1.74, 0.04, 0.34, 0.34, 0.36, shellHi),
+    b(0, 1.72, 0.3, 0.2, 0.2, 0.3, steel),
+    b(0, 1.72, 0.48, 0.13, 0.13, 0.08, core, true),
+    b(-0.12, 1.8, 0.21, 0.07, 0.06, 0.03, eye, true),
+    b(0.12, 1.8, 0.21, 0.07, 0.06, 0.03, eye, true),
+    ...dupX([
+      b(0.36, 1.32, 0.06, 0.16, 0.44, 0.18, shellDk),
+      b(0.36, 1.1, 0.18, 0.16, 0.16, 0.18, shellHi),
+      b(0.22, 1.56, -0.22, 0.12, 0.2, 0.12, shellHi),
+    ]),
+    b(0, 1.58, -0.26, 0.16, 0.24, 0.12, shellHi),
+  ];
+})();
+
+// --------------------------------------------------------------- PAVIOS (v1.26)
+// Porte-bouclier : grand pavois d'acier devant lui (face +z), masse au bras droit.
+const PAVIOS: Vox[] = (() => {
+  const steel = 0x6e7a8c;
+  const steelHi = 0x9aa8bc;
+  const steelDk = 0x3a4250;
+  const cloth = 0x262c36;
+  const gold = 0xc8a04a;
+  const eye = 0xffd080;
+  return [
+    ...dupX([
+      b(0.24, 0.16, 0.02, 0.28, 0.32, 0.4, steelDk),
+      b(0.24, 0.6, 0, 0.24, 0.56, 0.26, cloth),
+      b(0.24, 0.66, 0.14, 0.2, 0.18, 0.06, steel),
+    ]),
+    b(0, 1.06, 0, 0.66, 0.28, 0.38, cloth),
+    b(0, 1.44, 0.02, 0.6, 0.5, 0.38, steel),
+    b(0, 1.48, 0.22, 0.48, 0.38, 0.08, steelHi),
+    ...dupX([b(0.42, 1.66, 0.02, 0.3, 0.24, 0.4, steel), b(0.46, 1.78, 0.02, 0.14, 0.1, 0.2, steelHi)]),
+    b(0, 1.86, 0.02, 0.3, 0.16, 0.28, steelDk),
+    b(0, 2.04, 0.02, 0.38, 0.24, 0.38, steel),
+    b(0, 2.16, 0.0, 0.3, 0.08, 0.3, gold),
+    b(-0.09, 2.02, 0.22, 0.08, 0.05, 0.03, eye, true),
+    b(0.09, 2.02, 0.22, 0.08, 0.05, 0.03, eye, true),
+    // Bras gauche et pavois (bouclier haut devant).
+    b(-0.4, 1.36, 0.16, 0.2, 0.5, 0.22, cloth),
+    b(-0.42, 1.1, 0.3, 0.24, 0.2, 0.24, steelDk),
+    b(0.1, 1.3, 0.5, 1.0, 1.9, 0.14, steelDk),
+    b(0.1, 1.32, 0.58, 0.86, 1.7, 0.06, steel),
+    b(0.1, 1.34, 0.62, 0.6, 1.36, 0.04, steelHi),
+    b(0.1, 1.34, 0.64, 0.16, 0.16, 0.05, gold),
+    b(0.1, 2.16, 0.54, 0.4, 0.08, 0.1, gold),
+    b(0.1, 0.44, 0.54, 0.4, 0.08, 0.1, gold),
+    // Bras droit (masse) derrière le pavois.
+    b(0.42, 1.36, 0.16, 0.2, 0.46, 0.22, cloth),
+    b(0.44, 1.12, 0.3, 0.2, 0.18, 0.22, steelDk),
+  ];
+})();
+
+// --------------------------------------------------------------- SALLE (v1.26)
+// Boss de salle générique (hors bestiaire, teinté par variante : BRISEUR, ŒIL, FORGE, LIEN).
+const SALLE: Vox[] = (() => {
+  const dark = 0x3a3438;
+  const plate = 0x8a8890;
+  const plateHi = 0xc0bcc4;
+  const trim = 0xd8b060;
+  const core = 0xffe0a0;
+  const eye = 0xfff0c0;
+  return [
+    ...dupX([
+      b(0.34, 0.22, 0.06, 0.4, 0.44, 0.56, dark),
+      b(0.36, 0.82, 0.02, 0.34, 0.8, 0.38, plate),
+      b(0.36, 0.9, 0.22, 0.28, 0.24, 0.08, plateHi),
+      b(0.36, 0.2, 0.2, 0.42, 0.2, 0.5, trim),
+    ]),
+    b(0, 1.42, 0, 0.9, 0.4, 0.56, dark),
+    b(0, 1.46, 0.28, 0.5, 0.26, 0.08, trim),
+    b(0, 1.92, 0.02, 0.96, 0.72, 0.6, plate),
+    b(0, 1.96, 0.32, 0.68, 0.5, 0.1, plateHi),
+    b(0, 2.0, 0.4, 0.26, 0.26, 0.1, core, true),
+    ...dupX([
+      b(0.68, 2.26, 0.02, 0.46, 0.36, 0.62, plate),
+      b(0.74, 2.42, 0.02, 0.24, 0.14, 0.32, trim),
+      b(0.7, 1.9, 0.1, 0.3, 0.74, 0.34, dark),
+      b(0.74, 1.46, 0.24, 0.32, 0.3, 0.34, plate),
+    ]),
+    b(0, 2.44, 0.02, 0.34, 0.2, 0.32, dark),
+    b(0, 2.62, 0.04, 0.42, 0.3, 0.42, plate),
+    b(0, 2.8, 0.0, 0.46, 0.1, 0.46, trim),
+    b(-0.1, 2.62, 0.26, 0.09, 0.06, 0.04, eye, true),
+    b(0.1, 2.62, 0.26, 0.09, 0.06, 0.04, eye, true),
+    b(-0.24, 2.92, -0.1, 0.1, 0.2, 0.1, trim),
+    b(0, 2.96, -0.1, 0.1, 0.26, 0.1, trim),
+    b(0.24, 2.92, -0.1, 0.1, 0.2, 0.1, trim),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -1338,6 +1514,11 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   aimant: AIMANT,
   carillon: CARILLON,
   fondeur: FONDEUR,
+  harpon: HARPON,
+  pendu: PENDU,
+  ricocheur: RICOCHEUR,
+  pavios: PAVIOS,
+  salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
 };
@@ -1352,8 +1533,9 @@ const ROSTER_TAGS = ENEMY_ROSTER.reduce(
 );
 
 export const ENEMY_TAGS: Record<EnemyModelType, string> = {
-  ...(ROSTER_TAGS as Record<Exclude<EnemyModelType, 'target' | 'sentinelle'>, string>),
+  ...(ROSTER_TAGS as Record<Exclude<EnemyModelType, 'target' | 'sentinelle' | 'salle'>, string>),
   sentinelle: 'SENTINELLE — GARDIENNE DE SALLE (MINI-BOSS, HORS BESTIAIRE)',
+  salle: 'BOSS DE SALLE — GARDIEN COURT (HORS BESTIAIRE)',
   target: 'CIBLE MOBILE — SALLE D’ENTRAÎNEMENT',
 };
 

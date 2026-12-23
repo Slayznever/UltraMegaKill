@@ -78,7 +78,9 @@ export class SkyDome {
     });
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), this.mat);
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = -10;
+    // v1.26 : le dôme passe APRÈS le décor opaque (depthTest actif, depthWrite coupé) : seuls les pixels
+    // de ciel sont calculés (étoiles, dégradé) au lieu de recouvrir tout l'écran puis être écrasés.
+    this.mesh.renderOrder = 10;
   }
 
   setAmbience(amb: ChapterAmbience): void {

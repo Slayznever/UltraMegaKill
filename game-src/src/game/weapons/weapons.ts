@@ -113,6 +113,13 @@ export class Weapons {
   copperUnlocked = false;
   /** Réserve de fers du LANCE-CUIVRE (0..COPPER_AMMO_MAX), rechargée automatiquement. */
   copperAmmo = COPPER_AMMO_MAX;
+
+  /** v1.26 — Récompense du boss de salle de l'ŒIL : recharge complète des armes à feu et refroidissement. */
+  refillAmmo(): void {
+    this.copperAmmo = COPPER_AMMO_MAX;
+    this.copperReload = 0;
+    this.heat = 0;
+  }
   /** Temps écoulé vers le prochain fer rechargé. */
   private copperReload = 0;
   /** COULÉE : canon en train de chauffer (clic maintenu). */

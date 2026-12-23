@@ -34,6 +34,10 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'aimant',
   'carillon',
   'fondeur',
+  'harpon',
+  'pendu',
+  'ricocheur',
+  'pavios',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -62,6 +66,11 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   aimant: 0x3a3010,
   carillon: 0x0a3a36,
   fondeur: 0x3a2410,
+  harpon: 0x0c2640,
+  pendu: 0x30340c,
+  ricocheur: 0x083a2c,
+  pavios: 0x161c26,
+  salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,
 };

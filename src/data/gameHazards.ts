@@ -160,3 +160,59 @@ export const RENDER_PERF_V125 = {
   note:
     'Qualité BAS : la cause du « BAS plus lourd que HAUT » était un plafond de lampes et de halos appliqué au seul HAUT. Depuis la v1.25, BAS allume 2 lampes et 8 halos au plus, MOYEN 3 lampes et 12 halos, HAUT 3 lampes et 18 halos. Travail par image mesuré en BAS contre HAUT : 1-03 10 lampes, 32 halos et 479 appels de dessin contre 11, 42 et 623 (166 k triangles contre 174 k) ; 4-03 484 appels contre 638 ; 6-06 677 contre 886 ; 7-05 483 contre 653.',
 };
+/**
+ * Lecture v1.26 : où partait le temps de trame et ce qui a été corrigé.
+ * Chiffres relevés sur la même machine (Apple M4 Pro, ANGLE Metal, 1440×900) avec le lecteur
+ * bf.profile(16, 6) (update + render, gl.finish, médiane et p95 sur 16 images après 6 de chauffe)
+ * et les compteurs renderer.info (appels de dessin, triangles). « Avant » = build v1.25.0,
+ * « après » = build v1.26.0. MOYEN non relevé : la recompilation des shaders à chaque
+ * changement de qualité prenait plusieurs dizaines de secondes dans le navigateur cloud.
+ */
+export interface PerfV126Row {
+  code: string;
+  /** Avant (v1.25.0) en HAUT : médiane / p95 en ms et appels de dessin. null = non relevé. */
+  before: { median: number | null; p95: number | null; calls: number | null };
+  /** Après (v1.26.0) : HAUT (médiane, p95, appels, triangles) et BAS (médiane, p95, appels). */
+  after: {
+    high: { median: number; p95: number; calls: number; tris: number };
+    low: { median: number; p95: number; calls: number };
+  };
+}
+
+export const RENDER_PERF_V126 = {
+  version: 'v1.26',
+  measured: true,
+  highBudgetMs: 13,
+  cause:
+    'Avant la v1.26, le temps partait dans le nombre d’appels de dessin, pas dans les pixels : environ 25 µs par appel sur ce poste, et un CPU à 95 % pendant que le GPU attendait. En HAUT, 7-05 lançait 516 appels de dessin (dont 488 pour la scène) et 172 k triangles pour 13 à 16 ms de médiane, 4-03 537 appels pour 17,0 ms, 1-03 542 appels pour 12,6 ms (p95 17,1 ms). Trois causes : le décor statique de chaque salle était dessiné objet par objet (un appel par caisse, barre, tuyau, même matériau) ; chaque arme était un assemblage de 60 à 90 pièces séparées tenues à la main ; et chaque type d’ennemi gardait son lot instancié dessiné même sans une seule instance (28 types × corps + lueur + cadavres, environ 100 appels par niveau sans un ennemi à l’écran). S’y ajoutaient le dôme de ciel peint avant la scène (ordre de rendu −10) et, au chapitre 7, les halos et le décor de cuivre ajoutés par la v1.26.',
+  fix:
+    'Trois coupes, sans retirer un seul objet du décor : (1) fusion statique par matériau et par drapeau d’ombre (level.ts, mergeStaticGeometry) : tout le décor fixe d’une salle devient une poignée de gros maillons, les herses de salle et le décor animé restent séparés ; (2) armes compressées par matériau (engine/weaponModels.ts, compressWeaponParts) : chaque arme passe de plusieurs dizaines de pièces à quelques maillons, même transformation ; (3) lots d’ennemis masqués quand ils sont vides (enemies.ts, TypeVisuals.update : corps, lueur et cadavres ne sont visibles que si le type a des ennemis vivants ou des cadavres). Le dôme de ciel passe après la scène (ordre 10). Le nouveau décor du chapitre 7 (plaques de cuivre, chaînes, câbles, poussière) est fusionné ou suivi dans le décor lourd, masqué en BAS : il ajoute moins de 10 appels. Résultat en HAUT : 1-03 542 → 230 appels, 4-03 537 → 218, 6-06 677 → 305, 7-05 516 → 258, et 172 k → 68 k triangles sur 7-05 (les gros maillons ne sont plus coupés par le frustum objet par objet).',
+  protocol:
+    'bf.profile(16, 6) dans le jeu servi localement (bundle v1.26.0), navigateur Chromium du cloud sur Apple M4 Pro, ANGLE Metal (GPU matériel), fenêtre 1440×900, boucle rAF coupée, pas fixe 1/60 s, temps autour de update + render avec gl.finish(), médiane et p95 sur 16 images mesurées après 6 images de chauffe, sans recharger le niveau. Appels et triangles lus sur renderer.info.render après la trame.',
+  caveat:
+    'Médianes sous 13 ms en HAUT sur les quatre niveaux, mais le p95 ne passe sous 13 ms que sur 6-06 : 1-03, 4-03 et 7-05 gardent une à deux images lentes isolées (14,7 à 18,2 ms), dont le p95 de update monte à 8,7 ms sur 7-05 : ce sont des pics de la boucle de jeu (ramasse-miettes, allocations), pas des appels de dessin, et ils existaient déjà avant la v1.26. MOYEN n’a pas été relevé (voir plus haut). Même constat en BAS : médianes de 5,5 à 8,6 ms, avec une image isolée à 20 ms sur 4-03.',
+  levels: [
+    {
+      code: '1-03',
+      before: { median: 12.6, p95: 17.1, calls: 542 },
+      after: { high: { median: 10.3, p95: 14.7, calls: 230, tris: 62532 }, low: { median: 5.5, p95: 8.0, calls: 137 } },
+    },
+    {
+      code: '4-03',
+      before: { median: 17.0, p95: null, calls: 537 },
+      after: { high: { median: 9.5, p95: 16.3, calls: 218, tris: 54474 }, low: { median: 5.7, p95: 20.0, calls: 123 } },
+    },
+    {
+      code: '6-06',
+      before: { median: null, p95: null, calls: 677 },
+      after: { high: { median: 6.2, p95: 7.5, calls: 305, tris: 80190 }, low: { median: 7.7, p95: 10.2, calls: 203 } },
+    },
+    {
+      code: '7-05',
+      before: { median: 14.5, p95: 17.5, calls: 516 },
+      after: { high: { median: 8.6, p95: 18.2, calls: 258, tris: 68348 }, low: { median: 8.6, p95: 9.8, calls: 136 } },
+    },
+  ] as PerfV126Row[],
+  note:
+    'Avant / après en HAUT (médiane, appels de dessin) : 1-03 12,6 ms et 542 appels → 10,3 ms et 230 appels ; 4-03 17,0 ms et 537 → 9,5 ms et 218 ; 6-06 677 appels (médiane non relevée avant) → 6,2 ms et 305 ; 7-05 13 à 16 ms (14,5 retenu) et 516 → 8,6 ms et 258. Les chiffres « avant » viennent du même poste et du build v1.25.0 ; le relevé « avant » du 6-06 ne portait que les compteurs. Les 4 espèces, les 4 boss de salle et le décor de cuivre ajouté au chapitre 7 sont compris dans les chiffres « après ».',
+};

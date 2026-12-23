@@ -417,14 +417,35 @@ export class PostFX {
     this.renderer.render(this.scene, this.camera);
   }
 
+  /** Profilage (v1.26) : quand il est vrai, chaque passe appelle gl.finish() et se chronomètre dans `prof` (ms). */
+  profiling = false;
+  /** Dernier relevé de profilage : scène, bloom, composition, FXAA, appels et triangles de la passe scène. */
+  readonly prof = { scene: 0, bloom: 0, composite: 0, fxaa: 0, callsScene: 0, trisScene: 0 };
+
   render(scene: THREE.Scene, camera: THREE.Camera, time: number): void {
     const r = this.renderer;
     const mood = this.mood;
+    const pf = this.profiling;
+    const gl = pf ? r.getContext() : null;
+    const p = this.prof;
+    const lap = (): number => {
+      if (!gl) return 0;
+      gl.finish();
+      return performance.now();
+    };
+    let tp = pf ? performance.now() : 0;
 
     // 1) Scène en HDR (linéaire) dans la cible principale.
     r.setRenderTarget(this.sceneRT);
     r.clear();
     r.render(scene, camera);
+    if (pf) {
+      p.callsScene = r.info.render.calls;
+      p.trisScene = r.info.render.triangles;
+      const n = lap();
+      p.scene = n - tp;
+      tp = n;
+    }
 
     // 2) Bloom : bright pass + flou séparable (désactivé en qualité « bas »).
     const bloomOn =
@@ -455,6 +476,12 @@ export class PostFX {
       }
     }
 
+    if (pf) {
+      const n = lap();
+      p.bloom = n - tp;
+      tp = n;
+    }
+
     // 3) Composition + étalonnage dans la cible LDR.
     const u = this.compositeMat.uniforms;
     u.tScene!.value = this.sceneRT.texture;
@@ -474,12 +501,21 @@ export class PostFX {
     u.uScan!.value = mood.scan;
     u.uBaseAberr!.value = mood.aberration;
     this.blit(this.compositeMat, this.ldrRT);
+    if (pf) {
+      const n = lap();
+      p.composite = n - tp;
+      tp = n;
+    }
 
     // 4) Présentation : FXAA (bas / moyen) ou copie directe (haut, déjà anticrénelé par MSAA).
     const f = this.fxaaMat.uniforms;
     f.tImage!.value = this.ldrRT.texture;
     f.uOn!.value = POST_QUALITY[this.quality].fxaa ? 1 : 0;
     this.blit(this.fxaaMat, null);
+    if (pf) {
+      const n = lap();
+      p.fxaa = n - tp;
+    }
   }
 
   setDamage(v: number): void {

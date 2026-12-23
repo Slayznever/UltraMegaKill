@@ -4,6 +4,7 @@
 // Aucun asset externe : tout est construit avec des primitives Three.js.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface WeaponModelState {
   time: number;
@@ -900,6 +901,7 @@ function buildRevolver(
 
   // Fente de barillet lumineuse (flash entre barillet et canon).
   const gapGlow = ebox(root, mats.accentGlow, 0.012, 0.008, 0.009, 0, yB + 0.002, zFront + 0.004, 0.002);
+  gapGlow.userData.dyn = true;
 
   // Chien mobile.
   const hammer = new THREE.Group();
@@ -1191,6 +1193,7 @@ function buildShotgun(
   // Porte d'éjection + culasse mobile.
   ebox(root, mats.black, 0.014, 0.034, 0.078, -0.058, 0.074, -0.022, 0.004);
   const bolt = ebox(root, mats.chrome, 0.014, 0.024, 0.048, -0.061, 0.074, -0.022, 0.004);
+  bolt.userData.dyn = true;
   // Rail supérieur.
   ebox(root, mats.darkSteel, 0.034, 0.014, 0.18, 0, 0.124, 0.004, 0.005);
   railLugs(root, mats.lightSteel, 0, 0.136, 0.078, -0.072, 0.022);
@@ -1956,6 +1959,7 @@ function buildRailcannon(
       0,
       'z',
     );
+    drillCore.userData.dyn = true;
     // Réservoir de sang sur le flanc gauche.
     lathe(
       slide,
@@ -2066,11 +2070,13 @@ function buildRailcannon(
         ebox(slide, mats.accentGlow, 0.016, 0.03, 0.2, sx * 0.078, 0.064, -0.16, 0.003);
       }
       orb = ball(slide, mats.accentGlow, 0.048, 0, 0.158, 0.03, 2);
+      orb.userData.dyn = true;
       ring(slide, mats.lightSteel, 0.062, 0.008, 0, 0.158, 0.03, 'x', 16, 4);
       ring(slide, mats.accent, 0.058, 0.007, 0, 0.158, 0.03, 'y', 16, 4);
       ebox(slide, mats.steel, 0.08, 0.06, 0.12, 0, 0.115, 0.04, 0.008);
     } else if (electric) {
       orb = ball(slide, mats.accentGlow, 0.042, 0, 0.156, 0.035, 2);
+      orb.userData.dyn = true;
       ring(slide, mats.lightSteel, 0.056, 0.008, 0, 0.156, 0.035, 'x', 16, 4);
       ring(slide, mats.accent, 0.052, 0.008, 0, 0.156, 0.035, 'y', 16, 4);
       ebox(slide, mats.steel, 0.078, 0.046, 0.1, 0, 0.112, 0.035, 0.008);
@@ -2359,6 +2365,7 @@ function buildRocketLauncher(
     ebox(root, mats.accentGlow, 0.016, 0.02, 0.22, -0.074, yT + 0.005, -0.14, 0.003);
     ebox(root, mats.accentGlow, 0.016, 0.02, 0.22, 0.074, yT + 0.005, -0.14, 0.003);
     orb = ball(root, mats.accentGlow, 0.03, 0, 0.148, -0.04, 1);
+    orb.userData.dyn = true;
   }
 
   addHand(root, mats, new THREE.Vector3(0, -0.158, 0.105));
@@ -2519,6 +2526,7 @@ function buildCopper(
     cyl(slide, mats.darkSteel, r * 1.5, r * 1.5, 0.12, 12, 0, yB, 0.0, 'z');
     ring(slide, mats.lightSteel, r * 1.52, 0.012, 0, yB, -0.055, 'z', 16, 5);
     orb = ball(slide, mats.accentGlow, 0.046, 0, yB + 0.135, 0.02, 1);
+    orb.userData.dyn = true;
     ebox(slide, mats.accentDark, 0.05, 0.07, 0.2, 0, yB + 0.1, -0.08, 0.008);
     ebox(slide, mats.accent, 0.09, 0.08, 0.06, 0, yB, zFront - 0.02, 0.01);
     ebox(root, mats.accentGlow, 0.012, 0.014, 0.26, -0.068, yB + 0.02, -0.2, 0.003);
@@ -2547,6 +2555,7 @@ function buildCopper(
     cyl(slide, mats.black, r * 1.24, r * 1.24, 0.016, 14, 0, yB, zFront + 0.03, 'z');
     // Marmite : sphère de cuivre fondu cerclée d'acier, visible côté caméra.
     pot = ball(root, mats.accentGlow, 0.085, -0.105, 0.06, -0.1, 1);
+    pot.userData.dyn = true;
     ring(root, mats.darkSteel, 0.087, 0.014, -0.105, 0.06, -0.1, 'x', 14, 5);
     ring(root, mats.steel, 0.087, 0.01, -0.105, 0.06, -0.1, 'y', 14, 4);
     cyl(root, mats.accentDark, 0.022, 0.022, 0.16, 8, -0.1, 0.14, -0.09, 'y');
@@ -2588,6 +2597,55 @@ function buildCopper(
 }
 
 // ---------------------------------------------------------------- FABRIQUE
+/**
+ * v1.26 : fusionne les pièces statiques d'un modèle d'arme par matériau et par groupe rigide (racine ou
+ * sous-groupe articulé : crosse mobile, barillet, chien, détente, pompe, foreuse...). Les 128 appels de
+ * dessin du LANCE-CUIVRE tombent à une quinzaine ; les pièces dont l'échelle ou la visibilité est animée
+ * (userData.dyn : lueur de culasse, culasse, orbe, marmite, foreuse) restent séparées.
+ */
+function compressWeaponParts(root: THREE.Group): void {
+  root.updateMatrixWorld(true);
+  const buckets = new Map<string, { parent: THREE.Object3D; mat: THREE.Material; meshes: THREE.Mesh[] }>();
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || (o as THREE.InstancedMesh).isInstancedMesh) return;
+    if ((o.userData as { dyn?: boolean }).dyn === true) return;
+    let parent: THREE.Object3D | null = o.parent;
+    while (parent && parent !== root && !(parent instanceof THREE.Group)) parent = parent.parent;
+    if (!parent) parent = root;
+    const mat = o.material as THREE.Material;
+    const key = `${parent.uuid}|${mat.uuid}`;
+    let b = buckets.get(key);
+    if (!b) {
+      b = { parent, mat, meshes: [] };
+      buckets.set(key, b);
+    }
+    b.meshes.push(o);
+  });
+  const inv = new THREE.Matrix4();
+  for (const b of buckets.values()) {
+    if (b.meshes.length < 2) continue;
+    inv.copy(b.parent.matrixWorld).invert();
+    const geos: THREE.BufferGeometry[] = [];
+    for (const m of b.meshes) {
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+      for (const name of Object.keys(g.attributes)) {
+        if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+      }
+      if (!g.attributes.normal) g.computeVertexNormals();
+      geos.push(g);
+    }
+    const merged = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+    for (const m of b.meshes) m.removeFromParent();
+    const mm = new THREE.Mesh(merged, b.mat);
+    mm.frustumCulled = false;
+    b.parent.add(mm);
+  }
+}
+
 export function createWeaponModel(family: number, variant: number, accent: number): WeaponModelRig {
   const mats = makeMats(accent);
   const root = new THREE.Group();
@@ -2622,6 +2680,8 @@ export function createWeaponModel(family: number, variant: number, accent: numbe
       impl = buildRevolver(root, mats, 0, accentGlow);
       break;
   }
+  // v1.26 : fusion des pièces statiques AVANT d'ajouter les effets (flash, fumée, douilles) qui restent animés.
+  compressWeaponParts(root);
   const muzzleFx = new MuzzleFx(root, impl.muzzle, impl.flashScale ?? 1, impl.flashColor ?? 0xffcf8a);
   const smoke = new SmokePool(root, impl.muzzle);
   const shells = impl.ejectPort ? new ShellPool(root, mats.brass) : null;

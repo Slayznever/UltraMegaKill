@@ -1,3 +1,3 @@
 // Version du module de jeu affichée dans le menu et rappelée par le guide.
-export const GAME_VERSION = '1.25.0';
-export const GAME_UPDATED = '2026-12-22';
+export const GAME_VERSION = '1.26.0';
+export const GAME_UPDATED = '2026-12-23';

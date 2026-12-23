@@ -31,12 +31,17 @@ export type EnemyType =
   | 'aimant'
   | 'carillon'
   | 'fondeur'
+  | 'harpon'
+  | 'pendu'
+  | 'ricocheur'
+  | 'pavios'
+  | 'salle'
   | 'sentinelle'
   | 'target'
   | 'boss';
 
 /** Espèce ordinaire du bestiaire (hors cible d'entraînement, boss et sentinelle mini-boss). */
-export type RegularEnemyType = Exclude<EnemyType, 'target' | 'boss' | 'sentinelle'>;
+export type RegularEnemyType = Exclude<EnemyType, 'target' | 'boss' | 'sentinelle' | 'salle'>;
 
 export interface EnemyRosterEntry {
   type: RegularEnemyType;
@@ -70,7 +75,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -405,6 +410,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd98a4a, corpseColor: 0x6a3c1e, heal: 20, points: 420, ranged: 22,
     newcomer: true, wave: 'v1.24',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.26)
+  {
+    type: 'harpon',
+    name: 'HARPON',
+    role: 'Contrôle : attire le joueur',
+    tag: 'HARPON — IL TE FERRE ET TE TIRE À LUI',
+    behavior: 'Tireur à ligne des chapitres 5 à 7 : il garde 7 à 13 m, télégraphie 0,8 s (trait de visée rouge et anneau qui se referme sur lui), puis lance son harpon et tire le joueur vers lui à 5,5 m/s pendant 1 s (6 dégâts à l’accroche). La corde casse au dash ou dès qu’un mur s’interpose.',
+    counter: 'Un dash au moment de l’accroche (ou juste avant) casse la corde ; se mettre derrière un pilier ou un couvert coupe la ligne. Une fois la corde cassée, il recharge 2,5 s : c’est la fenêtre.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 30, speed: 3.8, radius: 0.58, height: 2.1, headY: 1.85, headR: 0.34,
+    color: 0x4a8ad8, corpseColor: 0x25406a, heal: 22, points: 460, ranged: 14,
+    newcomer: true, wave: 'v1.26',
+  },
+  {
+    type: 'pendu',
+    name: 'PENDU',
+    role: 'Plafond : chute verticale',
+    tag: 'PENDU — IL RAMPE AU PLAFOND PUIS TOMBE',
+    behavior: 'Bête de plafond des chapitres 5 à 7 : elle se déplace collée au plafond au-dessus du joueur (hors de portée de la plupart des tirs), s’arrête, télégraphie 0,7 s (cercle au sol de 2,2 m à l’aplomb), puis se laisse tomber : 14 dégâts dans le cercle. Elle reste ensuite au sol 1,2 s, vulnérable, avant de remonter.',
+    counter: 'Quitte le cercle au sol dès qu’il apparaît puis tire-la pendant sa récupération au sol (1,2 s) ; un tir à la tête pendant la chute la tue avant l’impact.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-06',
+    hp: 24, speed: 4.6, radius: 0.6, height: 1.9, headY: 1.55, headR: 0.34,
+    color: 0x8a9a4a, corpseColor: 0x444d22, heal: 20, points: 430, ranged: 0,
+    newcomer: true, wave: 'v1.26',
+  },
+  {
+    type: 'ricocheur',
+    name: 'RICOCHEUR',
+    role: 'Projectile rebondissant',
+    tag: 'RICOCHEUR — SES ORBES REBONDISSENT SUR LES MURS',
+    behavior: 'Tireur des chapitres 5 à 7 : il garde 9 à 15 m, télégraphie 0,55 s (lueur à sa bouche), puis tire une orbe rapide (8 dégâts, 15 m/s, parryable) qui rebondit jusqu’à 3 fois sur les murs et le décor avant de s’éteindre au bout de 6 s. Il recule si tu approches.',
+    counter: 'L’orbe est parryable à tout moment, même après un rebond ; un couvert bas ou un pilier la fait ricocher loin de toi. Au corps à corps, il n’a aucune défense.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 18, speed: 4.8, radius: 0.5, height: 2.0, headY: 1.72, headR: 0.3,
+    color: 0x3ac8a0, corpseColor: 0x1c5a48, heal: 16, points: 400, ranged: 26,
+    newcomer: true, wave: 'v1.26',
+  },
+  {
+    type: 'pavios',
+    name: 'PAVIOS',
+    role: 'Bouclier frontal à casser par derrière',
+    tag: 'PAVIOS — FRAPPE-LE DANS LE DOS',
+    behavior: 'Porte-bouclier des chapitres 6 et 7 : il avance lentement derrière un grand pavois qui bloque tous les tirs venant de face et de flanc, et frappe au contact (parryable). Trois coups portés dans son dos brisent le pavois : il est étourdi 2,4 s et devient totalement vulnérable.',
+    counter: 'Passe derrière lui (il pivote lentement) ou utilise une explosion, la railcannon ou le corps à corps : trois touches dans le dos cassent le bouclier et l’étourdissent.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-04',
+    hp: 36, speed: 2.9, radius: 0.68, height: 2.25, headY: 1.98, headR: 0.32,
+    color: 0x7a8496, corpseColor: 0x3a4250, heal: 22, points: 460, ranged: 0,
+    newcomer: true, wave: 'v1.26',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -430,6 +492,9 @@ export const V122_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.24 — L'espèce ajoutée par la vague v1.24 (FONDEUR, La Porte de Cuivre). */
 export const V124_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.24').map((e) => e.type);
 
+/** v1.26 — Les quatre espèces ajoutées par la vague v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS). */
+export const V126_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.26').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -451,4 +516,5 @@ export const ENEMY_ROSTER_STATS = {
   v121: ENEMY_ROSTER.filter((e) => e.wave === 'v1.21').length,
   v122: ENEMY_ROSTER.filter((e) => e.wave === 'v1.22').length,
   v124: ENEMY_ROSTER.filter((e) => e.wave === 'v1.24').length,
+  v126: ENEMY_ROSTER.filter((e) => e.wave === 'v1.26').length,
 };

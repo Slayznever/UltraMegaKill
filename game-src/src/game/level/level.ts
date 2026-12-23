@@ -16,6 +16,7 @@ import { ENEMY_ROSTER_BY_TYPE } from '../enemyRoster';
 import type { BossArena, EnemyType } from '../enemies/enemies';
 import { clamp, damp, mulberry32, rand } from '../engine/mathx';
 import { MIRROR_DOOR_LABELS, type MirrorDoorDef } from '../mirrorData';
+import { roomBossForLevel } from '../bossData';
 import {
   CHAPTERS,
   LEVELS_PER_CHAPTER,
@@ -83,9 +84,11 @@ const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; bump: num
   grate: { rough: 0.48, metal: 0.82, bump: 0.02, env: 0.8 },
   blood: { rough: 0.22, metal: 0.12, bump: 0.0, env: 0.95 },
   hazard: { rough: 0.58, metal: 0.28, bump: 0.02, env: 0.55 },
-  ember: { rough: 0.72, metal: 0.18, bump: 0.06, env: 0.45 },
+  // v1.26 — La Fournaise : braise plus profonde et plus réfléchissante (relief accentué, teinte inchangée).
+  ember: { rough: 0.64, metal: 0.32, bump: 0.075, env: 0.6 },
   tile: { rough: 0.36, metal: 0.58, bump: 0.03, env: 0.95 },
-  abyss: { rough: 0.28, metal: 0.55, bump: 0.04, env: 0.95 },
+  // v1.26 — L'Abîme : pierre sombre plus polie, reflets violets plus nets (métallicité et relief rehaussés).
+  abyss: { rough: 0.2, metal: 0.72, bump: 0.055, env: 1.12 },
   brass: { rough: 0.26, metal: 0.95, bump: 0.025, env: 1.25 },
   marble: { rough: 0.34, metal: 0.08, bump: 0.02, env: 0.75 },
 };
@@ -626,23 +629,23 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr'],
     ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant', 'ricocheur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant', 'harpon'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant', 'pendu', 'ricocheur'],
   ],
   [
     ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier', 'ricocheur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier', 'harpon', 'pendu'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'pavios'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'pavios', 'harpon'],
   ],
   [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios'],
   ],
 ];
 
@@ -814,6 +817,8 @@ export class Level {
   private bossGateBox: Box | null = null;
   private bossGateMesh: THREE.Mesh | null = null;
   private activeLevel = 0;
+  /** v1.26 — Portes-herses des salles de boss de salle (ROOM_BOSSES), une par niveau concerné. */
+  private roomDoors = new Map<number, { mesh: THREE.Mesh; box: Box | null; closedY: number; openY: number; closed: boolean }>();
   private puzzles = new Map<number, PuzzleState>();
   private procLights = new Map<number, THREE.PointLight[]>();
   /** Portes de chaque niveau (sas, arène, boss ou porte scellée), dans l'ordre de progression : écarts du MIROIR. */
@@ -1043,6 +1048,10 @@ export class Level {
     const hi = this.quality === 'high';
     // Les grandes dalles (sols, plafonds) reçoivent les ombres mais n'en projettent pas.
     const slab = sy <= 0.62 && (sx > 5 || sz > 5);
+    // v1.26 : étiquette de niveau et d'origine pour la fusion statique (mergeStaticGeometry).
+    mesh.userData.lvl = this.buildLevel;
+    mesh.userData.solidKind = kind;
+    mesh.userData.solidCast = !slab;
     mesh.receiveShadow = hi;
     mesh.castShadow = hi && !slab;
     if (sy > 0.05) this.solidMeshes.push({ mesh, kind, cast: !slab });
@@ -2812,7 +2821,130 @@ export class Level {
     }
     // v1.23 : lots instanciés (rouages, buses de vapeur) construits une fois tout le monde bâti.
     this.finalizeInstancing();
+    // v1.26 : fusion du décor statique par matériau (appels de dessin divisés par ~3).
+    this.mergeStaticGeometry();
     this.buildLevel = 0;
+  }
+
+  /**
+   * v1.26 : fusionne le décor statique en un seul maillage par matériau (et par niveau, ou par racine de
+   * décor lourd). Les pièces animées ou pilotées au runtime (portes, énigmes, crânes, dangers, tourelles,
+   * checkpoints, socles, sang, tapis, objets en rotation) sont protégées et restent séparées.
+   * Les pièces de surface (murs, sols, caisses, poutres) vont dans `solidMeshes` pour suivre la qualité.
+   */
+  private mergeStaticGeometry(): void {
+    this.group.updateMatrixWorld(true);
+    const protectedSet = new Set<THREE.Object3D>();
+    const markTree = (o: THREE.Object3D | null | undefined): void => {
+      if (o) o.traverse((c) => protectedSet.add(c));
+    };
+    const mark = (o: THREE.Object3D | null | undefined): void => {
+      if (o) protectedSet.add(o);
+    };
+    for (const c of this.collectibles) {
+      mark(c.mesh);
+      const ch = c.challenge;
+      if (ch) {
+        if (ch.crate) markTree(ch.crate.mesh);
+        markTree(ch.cage);
+        for (const s of ch.seals) markTree(s.mesh);
+      }
+    }
+    for (const d of this.destructibles) markTree(d.mesh);
+    for (const d of this.roomDoors.values()) markTree(d.mesh);
+    for (const pz of this.puzzles.values()) {
+      markTree(pz.gate);
+      markTree(pz.exit);
+      for (const sw of pz.switches) markTree(sw.mesh);
+    }
+    mark(this.gate);
+    mark(this.bossGateMesh);
+    mark(this.secretObject);
+    if (this.pickup) markTree(this.pickup.mesh);
+    for (const cp of this.checkpoints) {
+      mark(cp.mesh);
+      mark(cp.ring);
+    }
+    for (const p of this.bloodPlanes) mark(p);
+    for (const b of this.conveyorBelts) mark(b);
+    for (const hz of this.hazards) {
+      markTree(hz.core);
+      mark(hz.ring);
+      if (hz.spin) markTree(hz.spin);
+    }
+    for (const sp of this.spinners) markTree(sp.obj);
+    // Matériaux fusionnables : surfaces (kind) et décors unis (decoMat). Les autres restent tels quels.
+    const matKind = new Map<THREE.Material, SurfaceKind>();
+    for (const k of Object.keys(this.surfaceBaseKinds()) as SurfaceKind[]) matKind.set(this.surfaceMat(k), k);
+    const heavyRoots = new Set<THREE.Object3D>(this.heavyDeco);
+    // Racine lourde (ou group) la plus proche du maillage.
+    const rootOf = (o: THREE.Object3D): THREE.Object3D => {
+      let p: THREE.Object3D | null = o.parent;
+      while (p && p !== this.group) {
+        if (heavyRoots.has(p)) return p;
+        p = p.parent;
+      }
+      return this.group;
+    };
+    const buckets = new Map<string, { root: THREE.Object3D; mat: THREE.Material; kind: SurfaceKind | null; cast: boolean; lvl: number; meshes: THREE.Mesh[] }>();
+    this.group.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || (o as THREE.InstancedMesh).isInstancedMesh) return;
+      if (protectedSet.has(o) || !o.visible) return;
+      const mat = o.material as THREE.Material;
+      const kind = matKind.get(mat) ?? null;
+      const deco = (mat.userData as { deco?: boolean }).deco === true;
+      if (kind === null && !deco) return;
+      const root = rootOf(o);
+      const heavy = root !== this.group;
+      const lvl = heavy ? Number(root.userData.lvl ?? 0) : Number((o.userData as { lvl?: number }).lvl ?? -1);
+      const cast = heavy ? (o.userData as { noShadow?: boolean }).noShadow !== true : kind !== null && (o.userData as { solidCast?: boolean }).solidCast === true;
+      const key = `${root.uuid}|${lvl}|${mat.uuid}|${cast ? 1 : 0}|${kind ?? 'd'}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = { root, mat, kind, cast, lvl, meshes: [] };
+        buckets.set(key, b);
+      }
+      b.meshes.push(o);
+    });
+    const inv = new THREE.Matrix4();
+    const hi = this.quality === 'high';
+    for (const b of buckets.values()) {
+      if (b.meshes.length < 2) continue;
+      inv.copy(b.root.matrixWorld).invert();
+      const parts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
+      for (const m of b.meshes) {
+        const rel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+        parts.push({ geo: m.geometry, matrix: rel });
+      }
+      const merged = this.mergeParts(parts);
+      if (!merged) continue;
+      for (const m of b.meshes) m.removeFromParent();
+      const mm = new THREE.Mesh(merged, b.mat);
+      mm.frustumCulled = true;
+      if (b.kind !== null) {
+        // Surface : suit la qualité comme les autres solides.
+        mm.userData.lvl = b.lvl;
+        mm.receiveShadow = hi;
+        mm.castShadow = hi && b.cast;
+        this.solidMeshes.push({ mesh: mm, kind: b.kind, cast: b.cast });
+      } else {
+        // Décor : même règle d'ombre que trackHeavy (la racine lourde pilote ses enfants dans setQuality).
+        if (b.root === this.group) {
+          mm.receiveShadow = false;
+          mm.castShadow = false;
+        } else {
+          if (!b.cast) mm.userData.noShadow = true;
+          mm.receiveShadow = hi;
+          mm.castShadow = hi && b.cast;
+        }
+      }
+      b.root.add(mm);
+    }
+  }
+
+  /** Liste des kinds de surface connus (pour la fusion statique). */
+  private surfaceBaseKinds(): Record<SurfaceKind, true> {
+    return { rust: true, concrete: true, steel: true, grate: true, blood: true, hazard: true, ember: true, tile: true, abyss: true, brass: true, marble: true };
   }
 
   // ------------------------------------------------- NIVEAUX PROCÉDURAUX (36)
@@ -2962,6 +3094,21 @@ export class Level {
     this.addGlow(x, h - 4, -l / 2, theme.panel, 9, 6, 0.18);
     // Habillage v1.16 : arches, colonnes, câbles, bannières, débris et puits de lumière.
     this.dressHall(x, w, -l, 0, h, ch, { avoidZ: [-l * 0.48, -l * 0.8], seed: info.index + 1 });
+    // v1.26 — Boss de salle : la salle intermédiaire (z de -l*0.34 à 0) est fermée par une herse tant que
+    // le gardien du niveau (ROOM_BOSSES, un par chapitre 4 à 7) n'est pas vaincu. La herse monte au plafond.
+    if (roomBossForLevel(info.index)) {
+      const zDoor = -l * 0.34;
+      const gate = this.solid(x, 0, zDoor, w * 2 - 0.8, h - 0.9, 0.5, 'steel', true, 'room-gate');
+      gate.mesh.visible = false;
+      if (gate.box) gate.box.alive = false;
+      this.roomDoors.set(info.index, {
+        mesh: gate.mesh,
+        box: gate.box,
+        closedY: gate.mesh.position.y,
+        openY: gate.mesh.position.y + (h - 0.9) * 0.5 + 0.8,
+        closed: false,
+      });
+    }
 
     // L'Abîme : deux monolithes de basalte à liserés lumineux de chaque côté.
     if (ch === 3) {
@@ -3034,6 +3181,44 @@ export class Level {
           this.lightBar(x + side * pxOff, Math.min(h - 1.1, 5.3), -l * fz, 0.1, 0.12, 0.6, 0x7dffc8, 0.7);
         }
         this.addGlow(x, Math.min(h - 1.6, 5.0), -l * fz, 0xffb050, 6.2, 1.6, 0.16);
+      }
+      // v1.26 — Porte de Cuivre enrichie : structures de cuivre en couches, câbles, chaînes et poussière
+      // dorée en suspension. Trois lectures de salle selon le niveau (index % 3) ; tous les volumes
+      // passent par solid()/cable() et sont fusionnés par matériau au build (mergeStaticGeometry), les
+      // câbles sont du décor lourd (masqués en qualité BAS).
+      const look = info.index % 3;
+      for (const side of [-1, 1]) {
+        const bx = side * (w - 0.55);
+        for (let i = 0; i < 3; i++) {
+          const cz = -l * (0.1 + i * 0.3 + (look === 1 ? 0.05 : 0));
+          if (inLayoutBlocks(blocks, x + bx, cz, 0.9)) continue;
+          const cw = look === 2 ? 0.9 : 0.55;
+          const chh = Math.min(h - 1.4, 1.4 + i * 0.9);
+          this.solid(x + bx, 0, cz, cw, chh, 2.6, 'brass', false);
+          this.lightBar(x + bx - side * (cw * 0.5 + 0.04), chh - 0.16, cz, 0.06, 0.08, 2.2, look === 1 ? 0x7dffc8 : 0xffb050, 0.5);
+        }
+        for (let k = 0; k < (look === 1 ? 2 : 3); k++) {
+          const kz = -l * (0.22 + k * 0.26);
+          const kx = x + side * w * (0.3 + 0.12 * (k % 2));
+          if (inLayoutBlocks(blocks, kx, kz, 0.8)) continue;
+          const links = 4 + ((k + (side > 0 ? 1 : 0)) % 3);
+          for (let s = 0; s < links; s++) this.solid(kx, h - 0.6 - (s + 1) * 0.42, kz, 0.16, 0.34, 0.16, 'brass', false);
+          this.addGlow(kx, h - 0.9, kz, 0xffd9a0, 1.4, 1.4, 0.12);
+        }
+      }
+      for (let c = 0; c < 3; c++) {
+        const cz = -l * (look === 0 ? 0.2 + c * 0.28 : 0.16 + c * 0.3);
+        const cz2 = cz - 2.2 - c * 0.8;
+        const cy = h - 1.2 - (c % 2) * 0.35;
+        this.cable(new THREE.Vector3(x - w + 0.4, cy, cz), new THREE.Vector3(x + w - 0.4, cy, cz2), 0.9 + c * 0.25, 0.055, 0xb87038);
+        if (look !== 2) {
+          this.cable(new THREE.Vector3(x - w + 0.4, cy - 0.15, cz2 + 1.0), new THREE.Vector3(x + w - 0.4, cy - 0.15, cz + 1.0), 0.7, 0.04, 0x7dffc8);
+        }
+      }
+      for (let d = 0; d < 6; d++) {
+        const dx = x + (rng() * 2 - 1) * (w - 2.2);
+        const dz = -l * (0.18 + rng() * 0.66);
+        this.addGlow(dx, 2.6 + rng() * (h - 4.2), dz, 0xffcf90, 0.55 + rng() * 0.5, 0.55 + rng() * 0.5, 0.1);
       }
       this.steamStack(info.index, x - w + 2.4, 0, -l + 2.5, 0xb87038, 0x7dffc8);
       this.steamStack(info.index, x + w - 2.4, 0, -l + 2.5, 0xb87038, 0xffb050);
@@ -5155,6 +5340,16 @@ export class Level {
     }
   }
 
+  /** v1.26 — Herse du boss de salle du niveau actif : fermée = bloquée et visible, ouverte = levée au plafond. */
+  setRoomDoorClosed(closed: boolean): void {
+    const d = this.roomDoors.get(this.activeLevel);
+    if (!d) return;
+    d.closed = closed;
+    d.mesh.visible = true;
+    if (d.box) d.box.alive = closed;
+    d.mesh.position.y = closed ? d.closedY : d.openY;
+  }
+
   // Appelé à la mort du boss : le portail du niveau s'allume derrière la porte.
   openExit(level: number): void {
     const puzzle = this.puzzles.get(level);
@@ -5171,7 +5366,7 @@ export class Level {
   }
 
   /** COOP : état de progression du niveau actif, envoyé par l'hôte dans chaque snapshot. */
-  netState(): { solved: boolean; bossDead: boolean; completed: boolean; arenaClosed: boolean; bossGateClosed: boolean } {
+  netState(): { solved: boolean; bossDead: boolean; completed: boolean; arenaClosed: boolean; bossGateClosed: boolean; roomDoorClosed: boolean } {
     const pz = this.puzzles.get(this.activeLevel);
     return {
       solved: Boolean(pz?.solved),
@@ -5179,11 +5374,12 @@ export class Level {
       completed: Boolean(pz?.completed),
       arenaClosed: this.arenaClosed,
       bossGateClosed: this.bossGateClosed,
+      roomDoorClosed: this.roomDoors.get(this.activeLevel)?.closed ?? false,
     };
   }
 
   /** COOP invité : applique l'état de l'hôte (porte d'énigme ouverte, portail allumé, arène fermée). */
-  applyNetState(st: { solved: boolean; bossDead: boolean; completed: boolean; arenaClosed: boolean; bossGateClosed: boolean }): void {
+  applyNetState(st: { solved: boolean; bossDead: boolean; completed: boolean; arenaClosed: boolean; bossGateClosed: boolean; roomDoorClosed?: boolean }): void {
     const pz = this.puzzles.get(this.activeLevel);
     if (pz) {
       if (st.solved && !pz.solved) {
@@ -5206,6 +5402,8 @@ export class Level {
     }
     if (st.arenaClosed !== this.arenaClosed) this.setArenaClosed(st.arenaClosed);
     if (st.bossGateClosed !== this.bossGateClosed) this.setBossGateClosed(st.bossGateClosed);
+    const rd = this.roomDoors.get(this.activeLevel);
+    if (rd && st.roomDoorClosed !== undefined && st.roomDoorClosed !== rd.closed) this.setRoomDoorClosed(st.roomDoorClosed);
   }
 
   damageBox(box: Box, damage: number, hitPoint?: THREE.Vector3): boolean {

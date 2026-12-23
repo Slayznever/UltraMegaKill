@@ -14,6 +14,7 @@ import { Player } from './player/player';
 import { Weapons, ARM_FAMILY, weaponFamilyName } from './weapons/weapons';
 import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushSoft, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
+import { ATTACK_TYPE_LABELS, ROOM_BOSSES, roomBossForLevel, type RoomBossDef } from './bossData';
 import { CoopPeer, coopTestOptions, type CoopCloseReason } from './net/coopNet';
 import { CoopAvatar } from './net/avatar';
 import type { EnemyModelType } from './engine/enemyModels';
@@ -247,7 +248,9 @@ import {
   loadMuseum,
   markBossDefeated,
   markBossSeen,
+  markRoomBoss,
   museumBossAttack,
+  museumRoomBosses,
   saveMuseum,
   type MuseumState,
 } from './museum';
@@ -335,8 +338,22 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
     { type: 'sosie', dx: 3.5, fz: 0.5 },
   ],
   36: [{ type: 'sosie', dx: 2.5, fz: 0.4 }],
-  45: [{ type: 'aimant', dx: 0, fz: 0.42 }],
-  57: [{ type: 'carillon', dx: 0, fz: 0.42 }],
+  // v1.26 : les quatre nouvelles espèces, en dur dans leurs chapitres (chapitres 5 à 7).
+  41: [{ type: 'ricocheur', dx: 3.2, fz: 0.36 }],
+  43: [{ type: 'harpon', dx: -3, fz: 0.4 }],
+  45: [
+    { type: 'aimant', dx: 0, fz: 0.42 },
+    { type: 'pendu', dx: 3.4, fz: 0.58 },
+  ],
+  54: [{ type: 'pavios', dx: 0, fz: 0.44 }],
+  55: [{ type: 'harpon', dx: -3.2, fz: 0.36 }],
+  57: [
+    { type: 'carillon', dx: 0, fz: 0.42 },
+    { type: 'pendu', dx: 3.2, fz: 0.56 },
+  ],
+  62: [{ type: 'ricocheur', dx: -3, fz: 0.38 }],
+  66: [{ type: 'pavios', dx: 0, fz: 0.46 }],
+  68: [{ type: 'pendu', dx: 3, fz: 0.5 }],
 };
 /** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
 const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
@@ -508,6 +525,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 10) pool.push('croise', 'croise', 'malicious', 'drone', 'belier', 'tisseur', 'bobine');
   // Nouvelle espèce (v1.24) : Fondeur à la vague 11.
   if (wave >= 11) pool.push('fondeur');
+  // Nouvelles espèces (v1.26) : RICOCHEUR, HARPON, PENDU et PAVIOS rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('ricocheur', 'harpon', 'pendu', 'pavios');
   return pool;
 }
 
@@ -526,6 +545,10 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'lameur') return wave >= 10 ? 2 : wave >= 7 ? 1 : 0;
   if (type === 'mineur') return wave >= 9 ? 2 : 1;
   if (type === 'bobine') return wave >= 10 ? 2 : 1;
+  if (type === 'ricocheur') return wave >= 14 ? 3 : 2;
+  if (type === 'harpon') return wave >= 14 ? 2 : 1;
+  if (type === 'pendu') return wave >= 14 ? 3 : 2;
+  if (type === 'pavios') return wave >= 14 ? 2 : 1;
   if (type === 'fouisseur') return wave >= 8 ? 3 : 2;
   if (type === 'sosie') return wave >= 10 ? 3 : 2;
   if (type === 'aimant') return wave >= 10 ? 2 : 1;
@@ -605,6 +628,17 @@ export class Game {
   private hitstop = 0;
   private disposed = false;
 
+  /** Profilage v1.26 (actif seulement pendant profile()) : chronomètres des sous-systèmes de la boucle de jeu. */
+  private perfOn = false;
+  private perfT = 0;
+  private perfAcc: Record<string, number> = {};
+  private pfMark(name: string): void {
+    if (!this.perfOn) return;
+    const n = performance.now();
+    this.perfAcc[name] = (this.perfAcc[name] ?? 0) + (n - this.perfT);
+    this.perfT = n;
+  }
+
   private checkpointPos = START_POS.clone();
   private checkpointYaw = 0;
   private checkpointIndex = 0;
@@ -657,6 +691,8 @@ export class Game {
   private rush = { active: false, index: 0, tier: 1, bosses: 0, between: -1, ending: false, startBest: 0, daily: false, newMedals: [] as string[], bossLevel: 0 };
   /** Collection persistante du musée : boss rencontrés et vaincus, ennemis tués, morts. */
   private museum: MuseumState = loadMuseum();
+  /** v1.26 — Boss de salle du niveau en cours (ROOM_BOSSES) : herse, gardien et récompense. */
+  private roomBoss: { def: RoomBossDef; index: number; state: 'idle' | 'fighting' | 'done' } | null = null;
   /** Salle d'entraînement en cours (cibles mobiles, arme libre, aucun score). */
   private training = false;
   private museumLayer!: HTMLElement;
@@ -852,7 +888,7 @@ export class Game {
   private coopPingTimer = 0;
   private coopHudTimer = 0;
   private coopEvents: Record<string, unknown>[] = [];
-  private coopGuestLastState = { solved: false, bossDead: false, completed: false, arenaClosed: false, bossGateClosed: false };
+  private coopGuestLastState = { solved: false, bossDead: false, completed: false, arenaClosed: false, bossGateClosed: false, roomDoorClosed: false };
   private coopGuestBossSeen = false;
   private coopLastSnapAt = 0;
   private coopOverlay: HTMLElement | null = null;
@@ -2131,6 +2167,7 @@ export class Game {
         </figure>`;
       })
       .join('');
+    const roomBossCards = museumRoomBosses(this.museum);
     const chSeen = levels.filter((l) => seen.has(l.index)).length;
     const chDefeated = levels.filter((l) => defeated.has(l.index)).length;
     const chSecrets = levels.filter((l) => this.hasSecret(l.index)).length;
@@ -2262,6 +2299,12 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · UN PAR CHAPITRE 4 À 7</span>
+      <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
+      <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
+        <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
+        <figcaption><span class="mus-boss-code">${LEVELS[c.def.level]?.code ?? ''} · BOSS DE SALLE</span><b>${c.seen ? c.def.name : '???'}</b>${c.seen ? `<span class="mus-boss-type">${c.attackLabel.toUpperCase()}</span>` : ''}<em>${c.defeated ? 'VAINCU' : c.seen ? 'RENCONTRÉ' : 'INCONNU'}</em></figcaption>
+      </figure>`).join('')}</div>
       <div class="mus-records">
         <span class="rush-board-title">RECORDS ET TEMPS — CHAPITRE ${ch + 1}</span>
         <table class="stats-table mus-table">
@@ -2696,6 +2739,12 @@ export class Game {
       const sz = pick ? pick.z - 1.5 : (startPos?.z ?? 0) - 8;
       this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false, { variant: sentinelVariant });
       this.onEnemySpawned();
+    }
+    // BOSS DE SALLE (v1.26) : un gardien court par chapitre 4 à 7 (ROOM_BOSSES), hors épreuve, Rush et défi.
+    // La herse reste ouverte tant que le joueur n'entre pas dans la salle intermédiaire (updateRoomBoss).
+    {
+      const def = trial || this.rush.active ? null : roomBossForLevel(level);
+      this.roomBoss = def ? { def, index: ROOM_BOSSES.findIndex((b) => b.id === def.id), state: 'idle' } : null;
     }
     // Seul le tout premier niveau affiche le tutoriel plein écran (pas en coop).
     if (level === 0 && !coopRun) this.hud.showTutorial(11);
@@ -4188,8 +4237,9 @@ export class Game {
   private onEnemyKilled(enemy: Enemy, info: HitInfo): void {
     // Salle d'entraînement : aucun score, aucun compteur de carrière.
     if (this.training) return;
-    // Mini-boss SENTINELLE (v1.22) : récompense dédiée à sa mort.
-    if (enemy.mini || enemy.type === 'sentinelle') this.onSentinelleKilled();
+    // Mini-boss SENTINELLE (v1.22) et boss de salle (v1.26) : récompense dédiée à leur mort.
+    if (enemy.type === 'salle') this.onRoomBossKilled(enemy);
+    else if (enemy.mini || enemy.type === 'sentinelle') this.onSentinelleKilled();
     // COOP (hôte, ou run coop continué en solo) : aucun enregistrement (musée, carnet, éclats, déblocages).
     if (this.coop.active || this.coop.role !== 'none' || this.coopSoloTainted) {
       this.kills++;
@@ -4324,6 +4374,70 @@ export class Game {
       const z = inZone(this.coopMatePos.x, this.coopMatePos.z);
       if (z) this.coopHostPartnerDamage(7, new THREE.Vector3(z.x, this.coopMatePos.y, z.z));
     }
+  }
+
+  // BOSS DE SALLE (v1.26) : le joueur entre dans la salle intermédiaire (devant la herse) → la herse tombe,
+  // le gardien du niveau (ROOM_BOSSES) surgit ; à sa mort la herse se relève et la récompense est donnée.
+  private updateRoomBoss(dt: number): void {
+    void dt;
+    const rb = this.roomBoss;
+    if (!rb || rb.state !== 'idle') return;
+    if (this.currentLevel !== rb.def.level || !this.player.isAlive()) return;
+    if (this.training || this.trial || this.rush.active) return;
+    const p = proceduralParams(rb.def.level);
+    const zDoor = -p.len * 0.34;
+    if (this.player.pos.x < p.x - p.w - 3 || this.player.pos.x > p.x + p.w + 3) return;
+    if (this.player.pos.z > zDoor + 2.0) return;
+    rb.state = 'fighting';
+    this.level.setRoomDoorClosed(true);
+    const bz = zDoor + 5.0;
+    this.enemies.spawn('salle', new THREE.Vector3(p.x, 0, bz), true, {
+      variant: rb.def.id,
+      name: rb.def.name,
+      hp: rb.def.hp,
+    });
+    this.roomBossRecord('seen', rb.index);
+    this.hud.toast(`${rb.def.name} — BOSS DE SALLE · LA HERSE TOMBE`, 3);
+    this.hud.dialogue(`${rb.def.name} — ${rb.def.subtitle}`, `${rb.def.hp} PV · TYPE ${ATTACK_TYPE_LABELS[rb.def.attackType].toUpperCase()} · ${rb.def.rewardText}`, 2.6);
+    this.audio.play('bossRoar', { volume: 0.8 });
+    this.player.addShake(0.3);
+    this.fx.ring(new THREE.Vector3(p.x, 0.4, bz), 4.5);
+    this.fx.steam(new THREE.Vector3(p.x, 0.5, bz), 10);
+  }
+
+  private roomBossRecord(kind: 'seen' | 'defeated', index: number): void {
+    if (this.coopAnyRun() || this.rush.active) return;
+    const next = markRoomBoss(this.museum, index, kind);
+    if (next !== this.museum) {
+      this.museum = next;
+      saveMuseum(this.museum);
+    }
+  }
+
+  private onRoomBossKilled(enemy: Enemy): void {
+    const rb = this.roomBoss;
+    this.level.setRoomDoorClosed(false);
+    const def = rb?.def ?? null;
+    if (rb) {
+      rb.state = 'done';
+      this.roomBossRecord('defeated', rb.index);
+    }
+    const coop = this.coopAnyRun();
+    if (!rb || !def) return;
+    if (def.reward === 'munitions') {
+      this.weapons.refillAmmo();
+      this.hud.toast(`${def.name} VAINCU — MUNITIONS RECHARGÉES · LA HERSE S’OUVRE`, 3);
+    } else if (def.reward === 'crane' && !coop && !this.rush.active && !this.secretThisRun && levelHasSecret(this.currentLevel)) {
+      this.onCollectible(this.currentLevel);
+      this.hud.toast(`${def.name} VAINCU — CRÂNE D’OR · LA HERSE S’OUVRE`, 3);
+    } else {
+      this.player.heal(40, false);
+      this.hud.toast(`${def.name} VAINCU — SOIN +40 PV · LA HERSE S’OUVRE`, 3);
+    }
+    this.style.add(STYLE_GAIN.elite);
+    this.awardPoints(Math.max(500, enemy.points));
+    this.audio.play('goldFanfare', { volume: 0.8, pitch: 1.05 });
+    void def;
   }
 
   // Mini-boss SENTINELLE (v1.22) : éclats de sanctuaire, chance de crâne d'or (si le niveau en cache un) ou de munitions/sang.
@@ -6547,6 +6661,7 @@ export class Game {
     }
 
     this.applyZoneFieldSpeed();
+    if (this.perfOn) this.perfT = performance.now();
     this.player.update(dt, this.elapsed);
     // Salle d'entraînement : le joueur ne peut pas mourir (aucun ennemi hostile).
     if (this.training) this.player.invulnerable = Math.max(this.player.invulnerable, 0.5);
@@ -6554,15 +6669,21 @@ export class Game {
     if (this.surv.active) this.updateSurvival(dt);
     if (this.rift.active) this.updateRift(dt);
     if (this.arenaRun.active) this.updateArenaRun(dt);
+    this.pfMark('joueur+modes');
     this.weapons.update(dt);
     this.hitstop = Math.max(this.hitstop, this.weapons.hitstop);
     this.weapons.hitstop = 0;
     this.updateMirror(dt);
+    this.pfMark('armes');
+    this.updateRoomBoss(dt);
     this.enemies.update(dt);
+    this.pfMark('ennemis');
     this.level.update(dt, this.player.pos);
+    this.pfMark('niveau');
     this.fx.update(dt);
     this.updateArena(dt);
     this.updateHazards(dt);
+    this.pfMark('fx+arene+dangers');
     // Frénésie de sang : événement périodique qui double le style et les points.
     if (this.frenzyTimer > 0) {
       this.frenzyTimer = Math.max(0, this.frenzyTimer - dt);
@@ -6575,6 +6696,7 @@ export class Game {
       this.player.addShake(0.25);
     }
     this.style.update(dt);
+    this.pfMark('style');
 
     // Sang au sol : soin lent et style.
     const inBlood = this.level.inBlood(this.player.pos);
@@ -6592,10 +6714,14 @@ export class Game {
     // Musique : intensité pilotée par le rang.
     this.audio.setIntensity(this.style.intensity());
     this.audio.update();
+    this.pfMark('audio');
 
     this.updateCamera(dt);
+    this.pfMark('camera');
     this.updateHud(dt);
+    this.pfMark('hud');
     this.updatePost(dt);
+    this.pfMark('post maj');
     // COOP hôte : réanimation, événements et snapshots vers l'invité.
     if (this.coop.active && this.coop.role === 'host') this.coopHostTick(dt);
 
@@ -7943,7 +8069,7 @@ export class Game {
     this.coopSnapTimer = 0;
     this.coopInputTimer = 0;
     this.coopHudTimer = 0;
-    this.coopGuestLastState = { solved: false, bossDead: false, completed: false, arenaClosed: false, bossGateClosed: false };
+    this.coopGuestLastState = { solved: false, bossDead: false, completed: false, arenaClosed: false, bossGateClosed: false, roomDoorClosed: false };
     this.coopGuestBossSeen = false;
     this.coopLastSnapAt = performance.now();
     this.deathTimer = 0;
@@ -8130,7 +8256,7 @@ export class Game {
     } else if (!boss) {
       this.coopGuestBossSeen = false;
     }
-    const ls = msg.ls as { solved?: boolean; bossDead?: boolean; completed?: boolean; arenaClosed?: boolean; bossGateClosed?: boolean } | undefined;
+    const ls = msg.ls as { solved?: boolean; bossDead?: boolean; completed?: boolean; arenaClosed?: boolean; bossGateClosed?: boolean; roomDoorClosed?: boolean } | undefined;
     if (ls) {
       const prev = this.coopGuestLastState;
       if (ls.solved && !prev.solved) {
@@ -8152,6 +8278,7 @@ export class Game {
         completed: Boolean(ls.completed),
         arenaClosed: Boolean(ls.arenaClosed),
         bossGateClosed: Boolean(ls.bossGateClosed),
+        roomDoorClosed: Boolean(ls.roomDoorClosed),
       };
       this.level.applyNetState(this.coopGuestLastState);
     }
@@ -8992,6 +9119,101 @@ export class Game {
       if (!this.level) this.post.setHeat(0);
     }
     this.post.render(this.scene, this.camera, performance.now() / 1000);
+  }
+
+  /**
+   * Profilage v1.26 : exécute `warm` images ignorées puis `frames` images mesurées, chacune terminée par
+   * gl.finish() pour que le temps inclue le travail GPU (et le rastériseur logiciel). Renvoie médiane et p95
+   * (ms) de : update, chaque sous-système de la boucle, passe scène, bloom, composition, FXAA, rendu, total ;
+   * plus les compteurs de la dernière image (appels de dessin, triangles, lampes visibles, ombres, programmes).
+   */
+  profile(frames = 24, warm = 6): {
+    frames: number;
+    median: Record<string, number>;
+    p95: Record<string, number>;
+    calls: number;
+    tris: number;
+    callsScene: number;
+    trisScene: number;
+    lights: number;
+    shadow: boolean;
+    quality: string;
+    programs: number;
+    gl: string;
+  } {
+    const gl = this.renderer.getContext();
+    const info = this.renderer.info;
+    const oldAuto = info.autoReset;
+    info.autoReset = false;
+    const dt = 1 / 60;
+    const samples: Record<string, number[]> = {};
+    for (const n of ['update', 'scène', 'bloom', 'composition', 'fxaa', 'rendu', 'total']) samples[n] = [];
+    let calls = 0;
+    let tris = 0;
+    let callsScene = 0;
+    let trisScene = 0;
+    const run = (measure: boolean): void => {
+      info.reset();
+      this.perfAcc = {};
+      this.perfOn = true;
+      const t0 = performance.now();
+      this.update(dt);
+      const t1 = performance.now();
+      this.perfOn = false;
+      this.post.profiling = true;
+      this.render();
+      gl.finish();
+      this.post.profiling = false;
+      const t2 = performance.now();
+      if (!measure) return;
+      samples.update!.push(t1 - t0);
+      samples['scène']!.push(this.post.prof.scene);
+      samples.bloom!.push(this.post.prof.bloom);
+      samples.composition!.push(this.post.prof.composite);
+      samples.fxaa!.push(this.post.prof.fxaa);
+      samples.rendu!.push(this.post.prof.scene + this.post.prof.bloom + this.post.prof.composite + this.post.prof.fxaa);
+      samples.total!.push(t2 - t0);
+      for (const k of Object.keys(this.perfAcc)) (samples[k] ??= []).push(this.perfAcc[k]!);
+      calls = info.render.calls;
+      tris = info.render.triangles;
+      callsScene = this.post.prof.callsScene;
+      trisScene = this.post.prof.trisScene;
+    };
+    for (let i = 0; i < warm; i++) run(false);
+    for (let i = 0; i < frames; i++) run(true);
+    info.autoReset = oldAuto;
+    const median: Record<string, number> = {};
+    const p95: Record<string, number> = {};
+    for (const k of Object.keys(samples)) {
+      const a = samples[k]!.slice().sort((x, y) => x - y);
+      if (a.length === 0) continue;
+      const med = a[Math.floor(a.length / 2)]!;
+      const p = a[Math.min(a.length - 1, Math.ceil(a.length * 0.95) - 1)]!;
+      median[k] = Math.round(med * 100) / 100;
+      p95[k] = Math.round(p * 100) / 100;
+    }
+    let lights = 0;
+    this.scene.traverse((o) => {
+      if ((o as THREE.PointLight).isPointLight && o.visible) lights++;
+    });
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const glName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    const out = {
+      frames,
+      median,
+      p95,
+      calls,
+      tris,
+      callsScene,
+      trisScene,
+      lights,
+      shadow: this.dirLight.castShadow,
+      quality: this.post.getQuality(),
+      programs: info.programs?.length ?? 0,
+      gl: glName,
+    };
+    (window as unknown as { __bfPerf?: unknown }).__bfPerf = out;
+    return out;
   }
 
   // ------------------------------------------------------------------- fin

@@ -5,10 +5,12 @@
 import { LEVEL_COUNT } from './levels';
 import {
   ATTACK_TYPE_LABELS,
+  ROOM_BOSSES,
   bossAttackInfo,
   bossForLevel,
   type AttackType,
   type BossAttackInfo,
+  type RoomBossDef,
 } from './bossData';
 
 export const MUSEUM_KEY = 'bloodisfuel.museum.v1';
@@ -22,10 +24,56 @@ export interface MuseumState {
   kills: number;
   /** Morts du joueur (hors salle d'entraînement). */
   deaths: number;
+  /** v1.26 — Boss de salle (ROOM_BOSSES) rencontrés, index 0..3. */
+  roomSeen: number[];
+  /** v1.26 — Boss de salle vaincus, index 0..3. */
+  roomDefeated: number[];
 }
 
 export function emptyMuseum(): MuseumState {
-  return { seen: [], defeated: [], kills: 0, deaths: 0 };
+  return { seen: [], defeated: [], kills: 0, deaths: 0, roomSeen: [], roomDefeated: [] };
+}
+
+function validRoom(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  const out = new Set<number>();
+  for (const v of value) {
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < ROOM_BOSSES.length) out.add(v);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/** v1.26 — Marque un boss de salle (index ROOM_BOSSES) comme rencontré ou vaincu. */
+export function markRoomBoss(state: MuseumState, index: number, kind: 'seen' | 'defeated'): MuseumState {
+  if (index < 0 || index >= ROOM_BOSSES.length) return state;
+  const roomSeen = state.roomSeen.includes(index) ? state.roomSeen : [...state.roomSeen, index].sort((a, b) => a - b);
+  const roomDefeated =
+    kind !== 'defeated' || state.roomDefeated.includes(index)
+      ? state.roomDefeated
+      : [...state.roomDefeated, index].sort((a, b) => a - b);
+  if (roomSeen === state.roomSeen && roomDefeated === state.roomDefeated) return state;
+  return { ...state, roomSeen, roomDefeated };
+}
+
+/** v1.26 — Fiche du musée pour un boss de salle : type d'attaque et libellés lus dans ROOM_BOSSES. */
+export interface MuseumRoomBoss {
+  index: number;
+  def: RoomBossDef;
+  seen: boolean;
+  defeated: boolean;
+  attackLabel: string;
+  attackTypeLabels: string[];
+}
+
+export function museumRoomBosses(state: MuseumState): MuseumRoomBoss[] {
+  return ROOM_BOSSES.map((def, index) => ({
+    index,
+    def,
+    seen: state.roomSeen.includes(index),
+    defeated: state.roomDefeated.includes(index),
+    attackLabel: ATTACK_TYPE_LABELS[def.attackType],
+    attackTypeLabels: def.attackTypes.map((t) => ATTACK_TYPE_LABELS[t]),
+  }));
 }
 
 function validLevels(value: unknown): number[] {
@@ -48,7 +96,11 @@ export function loadMuseum(): MuseumState {
     // Un boss vaincu a forcément été rencontré (sauvegarde ancienne ou modifiée à la main).
     for (const l of defeated) if (!seen.includes(l)) seen.push(l);
     seen.sort((a, b) => a - b);
-    return { seen, defeated, kills: num(p.kills), deaths: num(p.deaths) };
+    const roomSeen = validRoom(p.roomSeen);
+    const roomDefeated = validRoom(p.roomDefeated);
+    for (const r of roomDefeated) if (!roomSeen.includes(r)) roomSeen.push(r);
+    roomSeen.sort((a, b) => a - b);
+    return { seen, defeated, kills: num(p.kills), deaths: num(p.deaths), roomSeen, roomDefeated };
   } catch {
     return emptyMuseum();
   }

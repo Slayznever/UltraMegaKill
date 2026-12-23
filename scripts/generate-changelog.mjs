@@ -33,6 +33,31 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 36',
+    title:
+      'Guide : v1.26.0 — quatre nouvelles espèces et bestiaire à 28, quatre boss de salle, performance réelle (fusion statique, armes compressées, lots d’ennemis masqués) et décor de cuivre du chapitre 7',
+    summary:
+      "Le guide suit la v1.26.0. ROSTER (28 espèces) : quatre bestioles décrites avec leurs PV, leur télégraphe, leurs dégâts et leurs niveaux exacts — le HARPON (contrôle, 30 PV, croc qui accroche le joueur et le tire vers lui, télégraphe 0,7 s), le PENDU (24 PV, se colle au plafond au-dessus du joueur puis se laisse tomber, cercle d’alerte au sol), le RICOCHEUR (18 PV, orbe qui rebondit sur les murs, visée 0,55 s) et le PAVIOS (36 PV, pavois qui bloque tous les tirs de face et de flanc, trois coups dans le dos le brisent et l’étourdissent 2,4 s) —, placées dans les chapitres 5 à 7 et en Survie à partir de la vague 12. BOSS DE SALLE : une sous-section liste les quatre gardiens de salle lus dans bossData.ts (LE BRISEUR 4-05, mêlée, 280 PV, soin ; L’ŒIL DE SALLE 5-09, tir, 270 PV, munitions ; LA FORGE 6-07, zone, 320 PV, crâne d’or ; LE LIEN 7-06, contrôle, 300 PV, soin), la herse qui tombe et se relève, les récompenses et les cartes du musée. RENDU : la lecture v1.26 explique où partait le temps (appels de dessin) et les trois coupes, avec le tableau avant/après en HAUT (médiane, p95, appels, triangles) et en BAS sur 1-03, 4-03, 6-06 et 7-05 (Apple M4 Pro, ANGLE Metal, 1440×900). Le journal régénéré ajoute la vague 36 et l’entrée JEU V1.26.",
+    subjects: [
+      'Complete the v1.26 species, room bosses and render wave',
+      'Publish the v1.26 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.26 sync workflow',
+    ],
+    patterns: [/wave 36/i, /v1\.26.*guide/i],
+  },
+  {
+    tag: 'JEU V1.26',
+    title:
+      'Quatre espèces (HARPON, PENDU, RICOCHEUR, PAVIOS) et bestiaire à 28, boss de salle dans les chapitres 4 à 7, décor de cuivre du chapitre 7, matériaux braise et abîme, coupe des appels de dessin',
+    summary:
+      "Le module de jeu passe en v1.26.0. ESPÈCES : quatre nouveaux types rejoignent le roster (28 espèces) — HARPON (30 PV, télégraphie 0,7 s puis lance un harpon qui accroche le joueur et le tire vers lui ; contrôle), PENDU (24 PV, se colle au plafond au-dessus du joueur, télégraphie un cercle au sol puis tombe), RICOCHEUR (18 PV, vise 0,55 s puis tire un projectile qui rebondit sur les murs jusqu’à trois fois) et PAVIOS (36 PV, pavois : tous les tirs venant de face ou de flanc sont bloqués, trois coups dans le dos brisent la garde et l’étourdissent 2,4 s ; les dégâts lourds passent outre). Placement : RICOCHEUR dès 5-02, HARPON dès 5-04, PENDU dès 5-06, PAVIOS dès 6-04, et dans les viviers de salles des chapitres 5 à 7 (CHAPTER_POOLS) ; en Survie les quatre arrivent à la vague 12 ; modèles voxel, sprites et télégraphes au sol propres. BOSS DE SALLE : nouveau type d’ennemi 'salle' (exclu du bestiaire), quatre gardiens dans bossData.ts (ROOM_BOSSES, attackType rempli) : LE BRISEUR 280 PV, mêlée, niveau 34 (4-05), récompense soin ; L’ŒIL DE SALLE 270 PV, tir, niveau 48 (5-09), munitions (weapons.refillAmmo) ; LA FORGE 320 PV, zone, niveau 56 (6-07), crâne d’or ; LE LIEN 300 PV, contrôle, niveau 65 (7-06), soin. Une herse par niveau concerné (z = -0,34 × longueur) se ferme quand le joueur passe le seuil (zDoor + 2 m), le boss surgit à zDoor + 5 m ; à sa mort la herse se relève et la récompense tombe. Le musée gagne la section BOSS DE SALLE (4 cartes, compteur VAINCUS) ; en coop l’hôte diffuse le boss (snapshot v/n) et l’état de la herse (roomDoorClosed) que l’invité applique. DESIGN : le chapitre 7 (Porte de Cuivre) reçoit un décor en couches — plaques de cuivre étagées, chaînes, câbles, poussière en suspension — selon trois lectures de salle, fusionné ou suivi dans le décor lourd masqué en BAS ; SURFACE_PBR.ember (braise) et SURFACE_PBR.abyss (abîme) sont retravaillés. PERFORMANCE : fusion statique du décor par matériau (mergeStaticGeometry), armes compressées par matériau (compressWeaponParts), lots d’ennemis vides masqués (TypeVisuals.update) et dôme de ciel rendu après la scène ; en HAUT 7-05 passe de 516 à 258 appels (médiane 14,5 → 8,6 ms), 6-06 de 677 à 305 (6,2 ms), 4-03 de 537 à 218 (9,5 ms), 1-03 de 542 à 230 (10,3 ms) sur Apple M4 Pro, ANGLE Metal, 1440×900. Aucun PV, dégât ou seuil des niveaux existants n’est modifié.",
+    subjects: [
+      'Complete the v1.26 species, room bosses and render wave',
+      'Publish the v1.26 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.26 sync workflow',
+    ],
+  },
+  {
     tag: 'VAGUE 32',
     title: 'Guide : LANCE-CUIVRE (touche 6, trois modes, salle cachée du 7-01 et dans l’atlas), BRAS sur B, 70 boss triés par type d’attaque avec leurs probabilités, rendu logiciel honnête, coop v1.25 et journal renuméroté',
     summary:
