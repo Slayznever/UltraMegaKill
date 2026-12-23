@@ -44,7 +44,7 @@ export function GameRoomBosses() {
           </dd>
         </div>
         <div>
-          <dt>PLAGE ANNONCÉE</dt>
+          <dt>PLAGE RÉELLE</dt>
           <dd data-stat="room-hp-range">
             {ROOM_BOSS_STATS.hpRangeMin} à {ROOM_BOSS_STATS.hpRangeMax} PV
           </dd>

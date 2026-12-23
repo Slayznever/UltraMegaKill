@@ -362,7 +362,7 @@ export function GameCopperChapter() {
         </article>
 
         <article className="gcu-panel" id="copper-fondeur">
-          <p className="kicker">24e ESPÈCE (28 ESPÈCES EN v1.26) — {COPPER_FONDEUR.name}</p>
+          <p className="kicker">24e ESPÈCE (32 ESPÈCES EN v1.28) — {COPPER_FONDEUR.name}</p>
           <h4 className="subhead">{COPPER_FONDEUR.hp} PV, {COPPER_FONDEUR.points} POINTS, DÈS {COPPER_FONDEUR.since}</h4>
           <p className="grn-note">{COPPER_FONDEUR.behavior}</p>
           <p className="grn-note">

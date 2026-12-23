@@ -17,7 +17,7 @@ type TypeFilter = 'all' | BossAttackTypeGroup['type'];
 
 const pct = (value: number): string => `${Math.round(value * 100)} %`;
 
-/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss de niveau + les 4 boss de salle (v1.26) triés sur attackType puis kind. */
+/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss de niveau + les 6 boss de salle (v1.26–v1.27) triés sur attackType puis kind. */
 export function GameBossArchetypes() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const shownGroups = BOSS_ATTACK_TYPE_GROUPS.filter(
@@ -40,7 +40,7 @@ export function GameBossArchetypes() {
         </h3>
         <p className="glv__lead">
           Tri des {BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau et des {BOSS_ATTACK_TYPE_STATS.roomBosses} boss de salle
-          (v1.26) sur leur champ <code>attackType</code> lu dans <code>bossData.ts</code> :{' '}
+          (v1.26–v1.27) sur leur champ <code>attackType</code> lu dans <code>bossData.ts</code> :{' '}
           {ATTACK_TYPES.filter((type) => type !== 'mixte').map((type) => `${type} ${BOSS_ATTACK_TYPE_STATS.counts[type]}`).join(' · ')} · mixte{' '}
           {BOSS_ATTACK_TYPE_STATS.counts.mixte}. Le type d’attaque vient du code de combat du boss (boucle commune, motif
           propre de l’archétype, phase 2, invocations, ou pour les boss de salle leur attaque propre : mêlée, tir, zone,
@@ -220,7 +220,7 @@ export function GameBossArchetypes() {
           MÉTAMORPHE et {BOSS_ARCHETYPE_STATS.invokers} INVOCATEUR au chapitre 7), qui dit l’identité du boss et son
           motif propre de phase 2 ; il ne couvre que les {BOSS_ARCHETYPE_STATS.bosses} boss de niveau, pas les{' '}
           {BOSS_ATTACK_TYPE_STATS.roomBosses} boss de salle. Le type d’attaque (<code>attackType</code>,{' '}
-          <code>bossData.ts</code>) est une donnée distincte, renseignée pour les 70 boss de niveau et les 4 boss de
+          <code>bossData.ts</code>) est une donnée distincte, renseignée pour les {BOSS_ATTACK_TYPE_STATS.levelBosses} boss de niveau et les {BOSS_ATTACK_TYPE_STATS.roomBosses} boss de
           salle : il dit comment le boss attaque réellement en combat (tir, mêlée, zone, invocation, contrôle ou mixte).
         </p>
       </div>

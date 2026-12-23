@@ -83,7 +83,7 @@ const coopExtra = [
   `avatar voxel coequipier instantanes synchronisation ennemis projectiles enigme interrupteurs porte de boss arene portail boss pv des deux joueurs bandeau coop hud ${COOP_KEY} ${COOP_CODE.offerPrefix} ${COOP_CODE.answerPrefix} ${COOP_STATS.offerLength} ${COOP_STATS.answerLength} ${COOP_RULES.map((r) => r.title).join(' ')} ${COOP_LIMITS.map((l) => `${l.title} ${l.text}`).join(' ')} limites connues coopnet.ts avatar.ts`, 
 ].join(' ');
 
-/** Bestiaire du module (v1.16 à v1.26) : les 28 espèces, leurs rôles, comportements et contres. */
+/** Bestiaire du module (v1.16 à v1.27) : les 32 espèces, leurs rôles, comportements et contres. */
 const rosterExtra = [
   ...ENEMY_ROSTER.flatMap((entry) => [
     entry.name,

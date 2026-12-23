@@ -21,12 +21,12 @@ export function roomBossChapterName(def: RoomBossDef): string {
   return CHAPTERS[def.chapter]?.name ?? `CHAPITRE ${def.chapter + 1}`;
 }
 
-/** Chiffres communs aux quatre boss de salle, lus dans bossData.ts et game.ts. */
+/** Chiffres communs aux six boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
-  /** La plage annoncée : six gardiens courts, de 190 à 350 PV. */
-  hpRangeMin: 190,
-  hpRangeMax: 350,
+  /** La plage réelle des six gardiens courts, de 190 à 320 PV (lue dans ROOM_BOSSES). */
+  hpRangeMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
+  hpRangeMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
@@ -38,7 +38,7 @@ export const ROOM_BOSS_STATS = {
   /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 4. */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
-  /** 70 boss de niveau + 4 boss de salle = 74 boss dans la page « boss par type d’attaque ». */
+  /** 70 boss de niveau + 6 boss de salle = 76 boss dans la page « boss par type d’attaque ». */
   levelBosses: 70,
   totalBosses: 70 + ROOM_BOSSES.length,
 } as const;
@@ -80,13 +80,13 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'recompense',
     kicker: 'LA RÉCOMPENSE',
     title: 'SOIN +40 PV, RECHARGE DES ARMES À FEU OU CRÂNE D’OR',
-    text: 'LE BRISEUR rend +40 PV. L’ŒIL DE SALLE recharge complète les armes à feu (weapons.refillAmmo : 6 fers du LANCE-CUIVRE, refroidissement de la chaleur, recharge remise à zéro). LA FORGE donne le crâne d’or du niveau (6-07 en cache un) s’il reste à prendre, hors coop et hors Rush, sinon +40 PV. LE LIEN rend +40 PV. En coop, le crâne d’or cède la place au soin +40 PV ; la recharge de l’ŒIL reste accordée.',
+    text: 'LE VERROU et L’ŒIL DE SALLE rechargent complètement les armes à feu (weapons.refillAmmo : 6 fers du LANCE-CUIVRE, refroidissement de la chaleur, recharge remise à zéro). LE VEILLEUR, LE BRISEUR et LE LIEN rendent +40 PV. LA FORGE donne le crâne d’or du niveau (6-07 en cache un) s’il reste à prendre, hors coop et hors Rush, sinon +40 PV. En coop, le crâne d’or cède la place au soin +40 PV ; la recharge des armes reste accordée.',
   },
   {
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
-    title: 'SECTION « BOSS DE SALLE » : 0/4 À 4/4 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 28 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/4 VAINCUS · UN PAR CHAPITRE 4 À 7 ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
+    title: 'SECTION « BOSS DE SALLE » : 0/6 À 6/6 VAINCUS',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 32 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/6 VAINCUS · UN PAR CHAPITRE 2 À 7 ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
   },
   {
     id: 'coop',
