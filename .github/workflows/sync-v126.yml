@@ -22,21 +22,43 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Apply the v1.26 source patch
+      - name: Fetch and apply the v1.26 source patch
+        id: fetch
         run: |
-          set -euo pipefail
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 600 -A "curl/8.0" -o /tmp/v126.patch.gz "https://b8d0d7aab65028.app.lhr.life/v126-patch.gz"
-          gunzip -c /tmp/v126.patch.gz > /tmp/v126.patch
-          wc -c /tmp/v126.patch
-          git apply --whitespace=nowarn /tmp/v126.patch
-          git status --short | head -60
+          set +e
+          : > /tmp/diag.txt
+          curl -sSL --retry 2 --retry-delay 2 --max-time 400 -A "curl/8.0" -o /tmp/v126.patch.gz "https://b8d0d7aab65028.app.lhr.life/v126-patch.gz" 2>/tmp/curl.err
+          echo "curl_exit=$? size=$(wc -c < /tmp/v126.patch.gz 2>/dev/null)" >> /tmp/diag.txt
+          echo "head=$(head -c 160 /tmp/v126.patch.gz 2>/dev/null | tr -d '\000' | tr '\n' ' ')" >> /tmp/diag.txt
+          cat /tmp/curl.err >> /tmp/diag.txt
+          gunzip -c /tmp/v126.patch.gz > /tmp/v126.patch 2>/tmp/gz.err
+          echo "gunzip_exit=$? patch_size=$(wc -c < /tmp/v126.patch 2>/dev/null)" >> /tmp/diag.txt
+          cat /tmp/gz.err >> /tmp/diag.txt
+          git apply --whitespace=nowarn /tmp/v126.patch > /tmp/apply.out 2>&1
+          echo "apply_exit=$?" >> /tmp/diag.txt
+          head -30 /tmp/apply.out >> /tmp/diag.txt
+          if grep -q 'apply_exit=0' /tmp/diag.txt; then echo "ok=1" >> /tmp/diag.txt; else echo "ok=0" >> /tmp/diag.txt; fi
+          cat /tmp/diag.txt
+
+      - name: Publish the diagnostic on a scratch branch
+        if: always()
+        run: |
+          cp /tmp/diag.txt ./sync-diag.txt
+          git checkout -q -B diag-v126
+          git add -f sync-diag.txt
+          git -c user.name=Freebuff -c user.email=noreply@freebuff.com commit -q -m "diag" || true
+          git push -q -f origin HEAD:refs/heads/diag-v126
+
+      - name: Stop when the patch did not apply
+        run: |
+          grep -q 'ok=1' /tmp/diag.txt
 
       - name: Commit the v1.26 source
         run: |
           set -euo pipefail
           git config user.name "Freebuff"
           git config user.email "noreply@freebuff.com"
-          git add -A -- . ':(exclude)dist' ':(exclude)src/data/changelog.ts' ':(exclude).github/workflows/sync-v126.yml'
+          git add -A -- . ':(exclude)dist' ':(exclude)src/data/changelog.ts' ':(exclude).github/workflows/sync-v126.yml' ':(exclude)sync-diag.txt'
           git diff --cached --quiet || git commit -q -m "Complete the v1.26 species, room bosses and render wave"
 
       - name: Setup Node
@@ -72,6 +94,7 @@ jobs:
           grep -q "VAGUE 36" dist/assets/index-*.js
           git add dist src/data/changelog.ts scripts/generate-changelog.mjs
           git commit -q -m "Publish the v1.26 wave to GitHub Pages"
+          git push origin HEAD:main
           git rm -q .github/workflows/sync-v126.yml
           git commit -q -m "[skip ci] Remove temporary v1.26 sync workflow"
           git push origin HEAD:main
