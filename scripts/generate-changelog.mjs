@@ -33,6 +33,32 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'JEU V1.29',
+    title:
+      'Quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET ; 36 au total) dans les chapitres 1 à 4 et en Survie, captures des chapitres 1, 2 et 3',
+    summary:
+      "Le module de jeu passe en v1.29.0. ESPÈCES : le roster passe de 32 à 36 — RAFALE (30 PV, tir en rafale : télégraphe 0,8 s, trois orbes parables à 5 dégâts, 17 m/s, 0,16 s d’écart, recharge 2,4 à 3,0 s), SOURICIÈRE (26 PV, piège au sol : point verrouillé à 0,9 s, piège de 2 m pendant 7 s, 10 dégâts et ralentissement, deux actifs au plus), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts, télégraphe 0,5 s, parryable) et SOUFFLET (28 PV, cône frontal de 6 m, 4 dégâts et poussée de 15 m/s, télégraphe 0,8 s). PLACEMENT EN DUR : quatre niveaux par espèce dans les chapitres 1 à 4 — RAFALE 1-06, 2-05, 3-04, 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08, 4-02 ; BOUCLIER 1-05, 2-06, 3-02, 4-09 ; SOUFFLET 1-07, 2-02, 3-07, 4-01 — et en Survie dès la vague 12. CONTENU : 36 espèces, six boss de salle, 70 niveaux. CAPTURES : trois vues en jeu du décor 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE (shots/v129-*). Aucun dégât, PV ni seuil des niveaux, boss et espèces existants modifié ; aucun temps de trame re-mesuré.",
+    subjects: [
+      'Complete the v1.29 species and chapter captures',
+      'Publish the v1.29 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.29 sync workflow',
+    ],
+    pendingSubjects: ['Publish the v1.29 wave to GitHub Pages', '[skip ci] Remove temporary v1.29 sync workflow'],
+    patterns: [/v1\.29.*(guide|journal)/i],
+  },
+  {
+    tag: 'VAGUE 39',
+    title:
+      'Guide : v1.29.0 — RAFALE, SOURICIÈRE, BOUCLIER et SOUFFLET (36 espèces), six boss de salle, 70 niveaux, captures des chapitres 1, 2 et 3',
+    summary:
+      "Le guide suit la v1.29.0. BESTIAIRE (36 espèces) : quatre fiches de plus, lues dans enemyRoster.ts — RAFALE 30 PV (tir en rafale de trois orbes parables), SOURICIÈRE 26 PV (piège au sol de 2 m qui blesse et ralentit), BOUCLIER 36 PV (pavois sur le flanc droit, flanc gauche et dos nus), SOUFFLET 28 PV (souffle en cône de 6 m qui repousse) —, placées en dur dans les chapitres 1 à 4 (quatre niveaux chacune) et en Survie dès la vague 12. CHIFFRES : 36 espèces, six boss de salle (chapitres 2 à 7), 70 niveaux. RENDU : nouveau bloc v1.29 avec les trois captures de la scène 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+    subjects: [
+      'Complete the v1.29 species and chapter captures',
+      'Publish the v1.29 wave to GitHub Pages',
+    ],
+    pendingSubjects: ['Publish the v1.29 wave to GitHub Pages'],
+  },
+  {
     tag: 'JEU V1.28',
     title:
       'Passe 3D sur LE PRÉLUDE (chapitre 1) : côtes, braseros, lave au sol et gueule au fond ; 32 espèces et six boss de salle confirmés',

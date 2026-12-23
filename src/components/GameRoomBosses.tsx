@@ -25,7 +25,7 @@ export function GameRoomBosses() {
           salle intermédiaire avec une herse et font surgir un gardien court : LE VERROU en 2-07 (mêlée, {ROOM_BOSSES[4].hp} PV),
           LE VEILLEUR en 3-09 (tir, {ROOM_BOSSES[5].hp} PV), LE BRISEUR en 4-05 (mêlée, {ROOM_BOSSES[0].hp} PV),
           L’ŒIL DE SALLE en 5-09 (tir, {ROOM_BOSSES[1].hp} PV), LA FORGE en 6-07 (zone, {ROOM_BOSSES[2].hp} PV) et LE LIEN
-          en 7-06 (contrôle, {ROOM_BOSSES[3].hp} PV). Ils ne sont pas des espèces du bestiaire (les 32 espèces restent
+          en 7-06 (contrôle, {ROOM_BOSSES[3].hp} PV). Ils ne sont pas des espèces du bestiaire (les 36 espèces restent
           seules dans <code>enemyRoster.ts</code>), mais ils comptent au musée et dans la page « boss par type d’attaque » :
           {ROOM_BOSS_STATS.levelBosses} boss de niveau + {ROOM_BOSS_STATS.count} boss de salle = {ROOM_BOSS_STATS.totalBosses}{' '}
           boss. Tout est lu dans <code>{ROOM_BOSS_SOURCE}</code>.

@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -429,6 +429,21 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V128.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v129">
+          <h5>LECTURE v1.29 — QUATRE NOUVELLES ESPÈCES (36 AU TOTAL), CHAPITRES 1 À 4 ET SURVIE, CAPTURES DES CHAPITRES 1, 2 ET 3</h5>
+          <p>
+            <b>BESTIAIRE :</b> {DESIGN_V129.roster}
+          </p>
+          <p>
+            <b>NIVEAUX :</b> {DESIGN_V129.levels}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V129.captures}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V129.perf}
           </p>
         </div>
       </div>

@@ -45,7 +45,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: String(LEVEL_COUNT) },
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
-  { label: 'NOUVEAUX TYPES v1.16–v1.28', value: String(ENEMY_ROSTER_STATS.newcomers) },
+  { label: 'NOUVEAUX TYPES v1.16–v1.29', value: String(ENEMY_ROSTER_STATS.newcomers) },
   { label: 'DISPOSITIONS DE SALLE', value: String(GAME_LAYOUT_COUNT) },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE · PORTE DE CUIVRE' },
@@ -72,6 +72,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'v1.29 : QUATRE NOUVELLES ESPÈCES (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET ; 36 AU TOTAL), CHAPITRES 1 À 4 ET SURVIE, CAPTURES DES CHAPITRES 1, 2 ET 3',
+    detail:
+      "Le module de jeu passe en v1.29.0. ESPÈCES : le roster passe de 32 à 36 — RAFALE (30 PV, tir en rafale : télégraphe 0,8 s puis trois orbes parables, 5 dégâts chacune, 0,16 s d’écart, recharge 2,4 à 3,0 s ; garde 9 à 15 m), SOURICIÈRE (26 PV, piège au sol : verrouille un point à 0,9 s, y arme un piège de 2 m pendant 7 s, 10 dégâts et ralentissement, deux actifs au plus, recharge 2,6 à 3,4 s), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts, télégraphe 0,5 s, parryable) et SOUFFLET (28 PV, souffle : télégraphe 0,8 s, cône frontal de 6 m, 4 dégâts et une poussée de 15 m/s, recharge 2,6 à 3,4 s). PLACEMENT : en dur dans les chapitres 1 à 4, quatre niveaux par espèce — RAFALE 1-06, 2-05, 3-04, 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08, 4-02 ; BOUCLIER 1-05, 2-06, 3-02, 4-09 ; SOUFFLET 1-07, 2-02, 3-07, 4-01 — hors salles des boss de salle 16, 28 et 34, et dans le vivier de la Survie dès la vague 12. CONTENU : 36 espèces, six boss de salle, 70 niveaux. CAPTURES : trois vues en jeu du décor 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE (shots/v129-*), prises par window.__bfCapture(). Aucun temps de trame re-mesuré : les chiffres restent ceux de la campagne v1.27 (rendu logiciel).",
+  },
   {
     state: 'FAIT',
     name: 'v1.28 : PASSE 3D SUR LE PRÉLUDE (CHAPITRE 1), QUI REJOINT LE COFFRE ET LA FOURNAISE ; CONTENU CONFIRMÉ À 32 ESPÈCES ET SIX BOSS DE SALLE',

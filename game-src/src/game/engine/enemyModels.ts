@@ -1644,6 +1644,131 @@ const SALLE: Vox[] = (() => {
   ];
 })();
 
+
+// --------------------------------------------------------------- RAFALE (v1.29)
+// Tireur à trois canons : carapace de rouille, trois tubes orange sur la poitrine, dos blindé.
+const RAFALE: Vox[] = (() => {
+  const shell = 0x8a4428;
+  const shellDk = 0x4a2214;
+  const hi = 0xc86a3a;
+  const tube = 0xffb050;
+  const eye = 0xffe6c8;
+  return [
+    b(-0.22, 0.14, 0.02, 0.24, 0.28, 0.36, shellDk),
+    b(-0.22, 0.5, 0, 0.2, 0.48, 0.22, shell),
+    b(0.22, 0.14, 0.02, 0.24, 0.28, 0.36, shellDk),
+    b(0.22, 0.5, 0, 0.2, 0.48, 0.22, shell),
+    b(0, 0.92, 0, 0.56, 0.36, 0.42, shell),
+    b(0, 1.3, 0.02, 0.68, 0.48, 0.46, shell),
+    b(0, 1.36, -0.22, 0.52, 0.4, 0.14, shellDk),
+    // Trois tubes sur la poitrine, un au-dessus de l'autre.
+    b(-0.2, 1.18, 0.3, 0.14, 0.12, 0.24, tube, true),
+    b(0, 1.3, 0.32, 0.14, 0.12, 0.26, tube, true),
+    b(0.2, 1.18, 0.3, 0.14, 0.12, 0.24, tube, true),
+    b(-0.36, 1.28, 0.08, 0.2, 0.44, 0.22, shellDk),
+    b(0.36, 1.28, 0.08, 0.2, 0.44, 0.22, shellDk),
+    b(0, 1.74, 0.02, 0.36, 0.28, 0.34, hi),
+    b(-0.1, 1.78, 0.2, 0.08, 0.07, 0.03, eye, true),
+    b(0.1, 1.78, 0.2, 0.08, 0.07, 0.03, eye, true),
+    b(0, 1.98, -0.06, 0.1, 0.2, 0.12, shellDk),
+  ];
+})();
+
+// --------------------------------------------------------------- SOURICIÈRE (v1.29)
+// Poseuse de pièges trapue : corps turquoise bas, longue queue à pince et ventre lumineux.
+const SOURICIERE: Vox[] = (() => {
+  const body = 0x2e9a88;
+  const bodyDk = 0x124a42;
+  const hi = 0x5ad8c0;
+  const glow = 0xffc050;
+  const eye = 0xfff0c8;
+  return [
+    b(-0.3, 0.14, 0.04, 0.22, 0.28, 0.34, bodyDk),
+    b(-0.3, 0.46, 0, 0.18, 0.4, 0.2, body),
+    b(0.3, 0.14, 0.04, 0.22, 0.28, 0.34, bodyDk),
+    b(0.3, 0.46, 0, 0.18, 0.4, 0.2, body),
+    b(0, 0.78, 0, 0.72, 0.36, 0.52, body),
+    b(0, 1.06, 0.04, 0.56, 0.34, 0.44, body),
+    b(0, 0.82, 0.28, 0.3, 0.2, 0.06, glow, true),
+    b(-0.44, 1.0, 0.1, 0.18, 0.36, 0.2, bodyDk),
+    b(0.44, 1.0, 0.1, 0.18, 0.36, 0.2, bodyDk),
+    b(0, 1.4, 0.06, 0.34, 0.26, 0.32, hi),
+    b(-0.1, 1.42, 0.22, 0.08, 0.07, 0.03, eye, true),
+    b(0.1, 1.42, 0.22, 0.08, 0.07, 0.03, eye, true),
+    // Queue relevée terminée par une pince.
+    b(0, 0.9, -0.36, 0.12, 0.12, 0.34, bodyDk),
+    b(0, 1.14, -0.56, 0.1, 0.32, 0.1, body),
+    b(-0.1, 1.34, -0.56, 0.14, 0.08, 0.1, hi),
+    b(0.1, 1.34, -0.56, 0.14, 0.08, 0.1, hi),
+    b(0, 1.28, -0.56, 0.08, 0.08, 0.08, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- BOUCLIER (v1.29)
+// Porteur de pavois : armure bleu acier, grand bouclier tenu sur le flanc droit (x positif).
+const BOUCLIER: Vox[] = (() => {
+  const plate = 0x5a78b4;
+  const plateDk = 0x283a60;
+  const hi = 0x8ab0e8;
+  const shield = 0x9ab0cc;
+  const shieldDk = 0x5a6a84;
+  const rim = 0xffd24a;
+  const eye = 0xffe6a8;
+  return [
+    b(-0.2, 0.14, 0.02, 0.24, 0.28, 0.36, plateDk),
+    b(-0.2, 0.5, 0, 0.2, 0.48, 0.22, plate),
+    b(0.2, 0.14, 0.02, 0.24, 0.28, 0.36, plateDk),
+    b(0.2, 0.5, 0, 0.2, 0.48, 0.22, plate),
+    b(0, 0.94, 0, 0.56, 0.36, 0.42, plate),
+    b(0, 1.32, 0.02, 0.66, 0.46, 0.44, plate),
+    b(0, 1.34, 0.24, 0.4, 0.3, 0.06, plateDk),
+    b(-0.42, 1.3, 0.08, 0.2, 0.46, 0.22, plateDk),
+    b(-0.44, 1.02, 0.2, 0.18, 0.2, 0.2, hi),
+    b(0, 1.76, 0.02, 0.34, 0.3, 0.34, hi),
+    b(-0.09, 1.8, 0.2, 0.08, 0.07, 0.03, eye, true),
+    b(0.09, 1.8, 0.2, 0.08, 0.07, 0.03, eye, true),
+    // Le pavois, sur le flanc droit : haut, large, bordé d'or.
+    b(0.56, 1.05, 0.14, 0.14, 1.9, 1.1, shield),
+    b(0.64, 1.05, 0.14, 0.06, 1.7, 0.9, shieldDk),
+    b(0.58, 2.04, 0.14, 0.16, 0.12, 1.16, rim),
+    b(0.58, 0.1, 0.14, 0.16, 0.12, 1.16, rim),
+    b(0.6, 1.1, 0.14, 0.06, 0.34, 0.34, rim, true),
+  ];
+})();
+
+// --------------------------------------------------------------- SOUFFLET (v1.29)
+// Souffleur : grand coffre-ballon bleu nuit, gros mufle ouvert et deux évents dorsaux.
+const SOUFFLET: Vox[] = (() => {
+  const hide = 0x4a6a86;
+  const hideDk = 0x223446;
+  const hi = 0x86b0cc;
+  const maw = 0x1a2632;
+  const wind = 0xa8e0ff;
+  const eye = 0xe8f6ff;
+  return [
+    b(-0.26, 0.14, 0.02, 0.24, 0.28, 0.36, hideDk),
+    b(-0.26, 0.5, 0, 0.2, 0.46, 0.22, hide),
+    b(0.26, 0.14, 0.02, 0.24, 0.28, 0.36, hideDk),
+    b(0.26, 0.5, 0, 0.2, 0.46, 0.22, hide),
+    b(0, 0.9, -0.02, 0.82, 0.44, 0.6, hide),
+    b(0, 1.28, 0.02, 0.72, 0.42, 0.56, hide),
+    b(0, 1.06, 0.34, 0.5, 0.26, 0.1, hi),
+    // Mufle ouvert : gueule sombre et souffle clair au fond.
+    b(0, 1.62, 0.2, 0.46, 0.32, 0.3, hideDk),
+    b(0, 1.62, 0.36, 0.3, 0.18, 0.08, maw),
+    b(0, 1.62, 0.4, 0.16, 0.1, 0.04, wind, true),
+    b(-0.3, 1.6, 0.24, 0.1, 0.1, 0.1, eye, true),
+    b(0.3, 1.6, 0.24, 0.1, 0.1, 0.1, eye, true),
+    b(-0.5, 1.24, 0.08, 0.2, 0.36, 0.22, hideDk),
+    b(0.5, 1.24, 0.08, 0.2, 0.36, 0.22, hideDk),
+    // Évents dorsaux.
+    b(-0.22, 1.54, -0.16, 0.14, 0.1, 0.2, hi),
+    b(0.22, 1.54, -0.16, 0.14, 0.1, 0.2, hi),
+    b(-0.22, 1.64, -0.16, 0.08, 0.1, 0.12, wind, true),
+    b(0.22, 1.64, -0.16, 0.08, 0.1, 0.12, wind, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -1677,6 +1802,10 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   ouvreur: OUVREUR,
   epine: EPINE,
   nocturne: NOCTURNE,
+  rafale: RAFALE,
+  souriciere: SOURICIERE,
+  bouclier: BOUCLIER,
+  soufflet: SOUFFLET,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

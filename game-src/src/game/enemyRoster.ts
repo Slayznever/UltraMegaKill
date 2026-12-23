@@ -4,7 +4,8 @@
 // + 2 nouvelles espèces de la v1.21 (MINEUR et BOBINE) + 4 nouvelles espèces de la v1.22
 // (FOUISSEUR, SOSIE, AIMANT, CARILLON) + 1 nouvelle espèce de la v1.24 (FONDEUR, La Porte de Cuivre)
 // + 4 nouvelles espèces de la v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) + 4 nouvelles espèces de la
-// v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) + 4 nouvelles espèces de la v1.29 (RAFALE, SOURICIÈRE,
+// BOUCLIER, SOUFFLET), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -40,6 +41,10 @@ export type EnemyType =
   | 'ouvreur'
   | 'epine'
   | 'nocturne'
+  | 'rafale'
+  | 'souriciere'
+  | 'bouclier'
+  | 'soufflet'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -80,7 +85,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -529,6 +534,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x2a2a3c, corpseColor: 0x14141e, heal: 16, points: 470, ranged: 0,
     newcomer: true, wave: 'v1.27',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.29)
+  {
+    type: 'rafale',
+    name: 'RAFALE',
+    role: 'Tireur en rafale',
+    tag: 'RAFALE — TROIS ORBES, PAS UNE',
+    behavior: 'Tireur des chapitres 1 à 4 : il garde 9 à 15 m, télégraphie 0,8 s (cercle orange à ses pieds), puis tire une rafale de trois orbes parables (5 dégâts chacune, 17 m/s, 0,16 s d’écart). Il recule si tu approches à moins de 9 m et recharge 2,4 à 3,0 s.',
+    counter: 'Les trois orbes se parent ou s’esquivent d’un pas ; avance pendant la recharge, ou explose-le pendant qu’il vise.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-06',
+    hp: 30, speed: 3.6, radius: 0.55, height: 1.95, headY: 1.66, headR: 0.32,
+    color: 0xd85a3a, corpseColor: 0x5e2414, heal: 20, points: 480, ranged: 22,
+    newcomer: true, wave: 'v1.29',
+  },
+  {
+    type: 'souriciere',
+    name: 'SOURICIÈRE',
+    role: 'Pose un piège au sol',
+    tag: 'SOURICIÈRE — NE MARCHE PAS SUR SON PIÈGE',
+    behavior: 'Poseuse de pièges des chapitres 1 à 4 : elle garde 5 à 9 m, télégraphie 0,9 s (cercle orange à l’endroit verrouillé), puis arme un piège au sol de 2 m pendant 7 s (deux actifs au plus). Le piège blesse de 10 dégâts et ralentit tant qu’on reste dedans. Elle referme et recommence après 2,6 à 3,4 s.',
+    counter: 'Le cercle montre où le piège va s’armer : change de place ; un tir ou une explosion au centre du piège le neutralise, ou attends qu’il expire.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-08',
+    hp: 26, speed: 4.2, radius: 0.52, height: 1.7, headY: 1.42, headR: 0.3,
+    color: 0x3ac8b0, corpseColor: 0x14544a, heal: 18, points: 450, ranged: 0,
+    newcomer: true, wave: 'v1.29',
+  },
+  {
+    type: 'bouclier',
+    name: 'BOUCLIER',
+    role: 'Se protège d’un côté',
+    tag: 'BOUCLIER — PRENDS-LE PAR LA GAUCHE',
+    behavior: 'Porteur de pavois des chapitres 1 à 4 : il avance lentement, son grand bouclier sur le flanc droit, et frappe au contact (télégraphe 0,5 s, 9 dégâts dans 2,9 m, parryable). Les tirs venant de son côté droit sont bloqués ; son côté gauche et son dos sont nus. Il tourne lentement : tourne autour de lui pour passer à gauche.',
+    counter: 'Contourne-le par la gauche ou passe derrière ; explosions, railcannon et corps à corps passent le bouclier.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 36, speed: 3.0, radius: 0.62, height: 2.0, headY: 1.72, headR: 0.33,
+    color: 0x6a8ac8, corpseColor: 0x2a3a5e, heal: 22, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.29',
+  },
+  {
+    type: 'soufflet',
+    name: 'SOUFFLET',
+    role: 'Souffle qui repousse',
+    tag: 'SOUFFLET — SON SOUFFLE TE JETTE EN ARRIÈRE',
+    behavior: 'Souffleur des chapitres 1 à 4 : il approche à 4,5–7 m, télégraphie 0,8 s (cercle bleu qui grandit jusqu’à 6 m), puis souffle dans un cône frontal de 6 m : 4 dégâts et une poussée de 15 m/s qui te jette en arrière. Il recharge 2,6 à 3,4 s.',
+    counter: 'Recule hors des 6 m pendant le télégraphe, ou passe sur son flanc et dans son dos : son souffle ne porte que devant.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-07',
+    hp: 28, speed: 3.4, radius: 0.58, height: 1.85, headY: 1.6, headR: 0.32,
+    color: 0x8ab0c8, corpseColor: 0x34485a, heal: 19, points: 470, ranged: 0,
+    newcomer: true, wave: 'v1.29',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -560,6 +622,9 @@ export const V126_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.27 — Les quatre espèces ajoutées par la vague v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE). */
 export const V127_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.27').map((e) => e.type);
 
+/** v1.29 — Les quatre espèces ajoutées par la vague v1.29 (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET). */
+export const V129_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.29').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -583,4 +648,5 @@ export const ENEMY_ROSTER_STATS = {
   v124: ENEMY_ROSTER.filter((e) => e.wave === 'v1.24').length,
   v126: ENEMY_ROSTER.filter((e) => e.wave === 'v1.26').length,
   v127: ENEMY_ROSTER.filter((e) => e.wave === 'v1.27').length,
+  v129: ENEMY_ROSTER.filter((e) => e.wave === 'v1.29').length,
 };

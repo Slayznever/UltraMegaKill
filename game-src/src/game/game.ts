@@ -332,10 +332,14 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   15: [
     { type: 'fouisseur', dx: -3, fz: 0.3 },
     { type: 'fouisseur', dx: 3.5, fz: 0.48 },
+    // v1.29 : BOUCLIER en 2-06.
+    { type: 'bouclier', dx: 0, fz: 0.62 },
   ],
   26: [
     { type: 'sosie', dx: -3, fz: 0.34 },
     { type: 'sosie', dx: 3.5, fz: 0.5 },
+    // v1.29 : SOUFFLET en 3-07.
+    { type: 'soufflet', dx: 0, fz: 0.66 },
   ],
   36: [{ type: 'sosie', dx: 2.5, fz: 0.4 }],
   // v1.26 : les quatre nouvelles espèces, en dur dans leurs chapitres (chapitres 5 à 7).
@@ -377,6 +381,26 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   56: [{ type: 'nocturne', dx: 3, fz: 0.42 }],
   63: [{ type: 'epine', dx: 2.8, fz: 0.42 }],
   65: [{ type: 'ouvreur', dx: 3, fz: 0.44 }],
+  // v1.29 : les quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET), en dur dans les
+  // chapitres 1 à 4 (4 niveaux chacune, hors salles des boss de salle 16, 28 et 34).
+  // Chapitre 1 — LE PRÉLUDE : BOUCLIER 1-05, RAFALE 1-06, SOUFFLET 1-07, SOURICIÈRE 1-08.
+  4: [{ type: 'bouclier', dx: 2.8, fz: 0.42 }],
+  5: [{ type: 'rafale', dx: -3, fz: 0.4 }],
+  6: [{ type: 'soufflet', dx: 3, fz: 0.44 }],
+  7: [{ type: 'souriciere', dx: -2.8, fz: 0.46 }],
+  // Chapitre 2 — LE COFFRE : SOUFFLET 2-02, SOURICIÈRE 2-03, RAFALE 2-05, BOUCLIER 2-06 (ci-dessus).
+  11: [{ type: 'soufflet', dx: -3, fz: 0.42 }],
+  12: [{ type: 'souriciere', dx: 3, fz: 0.44 }],
+  14: [{ type: 'rafale', dx: 2.8, fz: 0.4 }],
+  // Chapitre 3 — LA FOURNAISE : BOUCLIER 3-02, RAFALE 3-04, SOUFFLET 3-07 (ci-dessus), SOURICIÈRE 3-08.
+  21: [{ type: 'bouclier', dx: -2.8, fz: 0.42 }],
+  23: [{ type: 'rafale', dx: 3, fz: 0.44 }],
+  27: [{ type: 'souriciere', dx: 2.8, fz: 0.46 }],
+  // Chapitre 4 — LES ENTRAILLES : SOUFFLET 4-01, SOURICIÈRE 4-02, RAFALE 4-03, BOUCLIER 4-09.
+  30: [{ type: 'soufflet', dx: 3, fz: 0.42 }],
+  31: [{ type: 'souriciere', dx: -2.8, fz: 0.44 }],
+  32: [{ type: 'rafale', dx: 2.8, fz: 0.42 }],
+  38: [{ type: 'bouclier', dx: -2.8, fz: 0.44 }],
 };
 /** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
 const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
@@ -552,6 +576,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('ricocheur', 'harpon', 'pendu', 'pavios');
   // Nouvelles espèces (v1.27) : GÉMEAU, OUVREUR, ÉPINE et NOCTURNE rejoignent la Survie à la vague 14.
   if (wave >= 14) pool.push('gemeau', 'ouvreur', 'epine', 'nocturne');
+  // Nouvelles espèces (v1.29) : RAFALE, SOURICIÈRE, BOUCLIER et SOUFFLET rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('rafale', 'souriciere', 'bouclier', 'soufflet');
   return pool;
 }
 
@@ -583,6 +609,10 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'ouvreur') return wave >= 16 ? 2 : 1;
   if (type === 'epine') return wave >= 16 ? 3 : 2;
   if (type === 'nocturne') return wave >= 16 ? 3 : 2;
+  if (type === 'rafale') return wave >= 14 ? 3 : 2;
+  if (type === 'souriciere') return wave >= 14 ? 2 : 1;
+  if (type === 'bouclier') return wave >= 14 ? 2 : 1;
+  if (type === 'soufflet') return wave >= 14 ? 2 : 1;
   return 99;
 }
 

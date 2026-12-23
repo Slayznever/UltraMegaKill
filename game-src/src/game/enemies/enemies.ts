@@ -812,7 +812,15 @@ export class Enemy implements EnemyLike {
       this.specialCd = 2.5;
     }
     if (this.type === 'ouvreur') this.attackCd = rand(1.6, 2.4);
-    if (this.type === 'nocturne' || this.type === 'ouvreur') this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    if (this.type === 'rafale') {
+      this.attackCd = rand(1.2, 2.0);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'souriciere' || this.type === 'soufflet') this.attackCd = rand(1.2, 2.0);
+    if (this.type === 'bouclier') this.attackCd = rand(0.3, 0.8);
+    if (this.type === 'nocturne' || this.type === 'ouvreur' || this.type === 'souriciere' || this.type === 'soufflet') {
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
     if (this.type === 'pendu') this.bobY = 0;
   }
 
@@ -897,6 +905,25 @@ export class Enemy implements EnemyLike {
         this.lastSource = info.source;
         this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0xffd080);
         this.manager.audio.play('bone', { volume: 0.4, pitch: 2.2, pan: this.manager.panFor(this.pos) });
+        return;
+      }
+    }
+    // BOUCLIER (v1.29) : le pavois est tenu sur le flanc droit. Les tirs venant de ce côté (droite,
+    // trois quarts avant droit) sont bloqués ; le flanc gauche et le dos sont nus. Les dégâts lourds
+    // (explosion, railcannon, corps à corps, environnement, renvoi) passent outre.
+    if (this.type === 'bouclier' && !this.stunned) {
+      const heavy =
+        info.source === 'explosion' ||
+        info.source === 'rail' ||
+        info.source === 'melee' ||
+        info.source === 'environment' ||
+        info.source === 'reflect';
+      const side = Math.cos(this.yaw) * info.dir.x - Math.sin(this.yaw) * info.dir.z;
+      if (!heavy && side > 0.05) {
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0x9ab0cc);
+        this.manager.audio.play('bone', { volume: 0.4, pitch: 1.9, pan: this.manager.panFor(this.pos) });
         return;
       }
     }
@@ -1174,6 +1201,9 @@ export class EnemyManager {
     dur: number;
     hitP: number;
     hitM: number;
+    /** v1.29 — dégâts et couleur propres au champ (Sentinelle zone : 6 / 0x8affd0 ; piège Souricière : 10 / 0xffb040). */
+    dmg: number;
+    color: number;
     mesh: THREE.Mesh | null;
   }[] = [];
   private zoneGeo: THREE.RingGeometry | null = null;
@@ -2270,6 +2300,18 @@ export class EnemyManager {
         break;
       case 'nocturne':
         this.aiNocturne(enemy, dt, dist);
+        break;
+      case 'rafale':
+        this.aiRafale(enemy, dt, dist);
+        break;
+      case 'souriciere':
+        this.aiSouriciere(enemy, dt, dist);
+        break;
+      case 'bouclier':
+        this.aiBouclier(enemy, dt, dist);
+        break;
+      case 'soufflet':
+        this.aiSoufflet(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -3855,6 +3897,260 @@ export class EnemyManager {
     }
   }
 
+  // RAFALE (v1.29) : garde 9 à 15 m, télégraphie 0,8 s puis lâche trois orbes parables (0,16 s d'écart).
+  private aiRafale(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.8;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.8) {
+        this.rafaleShot(enemy);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.0);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      // Deuxième et troisième orbe de la rafale.
+      if (enemy.stateTime >= 0.16 && enemy.stateTime - dt < 0.16) this.rafaleShot(enemy);
+      if (enemy.stateTime >= 0.32 && enemy.stateTime - dt < 0.32) this.rafaleShot(enemy);
+      if (enemy.stateTime > 0.55) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.rafale.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.4) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 22 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.35 });
+    }
+  }
+
+  private rafaleShot(enemy: Enemy): void {
+    const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY - 0.1, enemy.pos.z);
+    const dir = new THREE.Vector3(
+      this.player.pos.x - origin.x,
+      this.player.pos.y + 1.0 - origin.y,
+      this.player.pos.z - origin.z,
+    ).normalize();
+    this.spawnProjectile(origin.clone(), dir, 5, 17, true, 'orb', 0, 0xffb050, 1.0, 0);
+    this.audio.play('shotgun', { volume: 0.38, pan: this.panFor(enemy.pos), pitch: 1.5 });
+    this.fx.ring(origin, 0.7);
+  }
+
+  // SOURICIÈRE (v1.29) : garde 5 à 9 m, verrouille le sol sous le joueur (0,9 s), y arme un piège de 2 m.
+  private aiSouriciere(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 6);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.9) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        this.plantZoneField(enemy, { r: 2.0, dur: 7, dmg: 10, color: 0xffb040 });
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 9) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 5) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.55;
+      dz = ux * enemy.orbitDir * 0.55;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.7, dz + sep.z * 0.7, CFG.souriciere.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 4.2)) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 12 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      let tx = this.player.pos.x - enemy.pos.x;
+      let tz = this.player.pos.z - enemy.pos.z;
+      const len = Math.hypot(tx, tz);
+      if (len > 8) {
+        tx = (tx / len) * 8;
+        tz = (tz / len) * 8;
+      }
+      enemy.lockX = enemy.pos.x + tx;
+      enemy.lockZ = enemy.pos.z + tz;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.9 });
+    }
+  }
+
+  // BOUCLIER (v1.29) : avance derrière son pavois de flanc droit (bloque les tirs venant de droite),
+  // frappe au contact (parryable). Il tourne lentement : le flanc gauche et le dos restent nus.
+  private aiBouclier(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = enemy.stateTime > 0.3;
+      enemy.telegraph = 0.5;
+      this.moveGround(enemy, 0, 0, 0.4, dt);
+      if (dist < 2.9 && enemy.stateTime > 0.55) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        this.damagePlayer(9, enemy);
+        const fx = Math.sin(enemy.yaw);
+        const fz = Math.cos(enemy.yaw);
+        this.player.vel.x += fx * 6;
+        this.player.vel.z += fz * 6;
+        this.audio.play('slam', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.05 });
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 1.0), 2.2);
+      } else if (enemy.stateTime > 0.9) {
+        enemy.state = 'chase';
+        enemy.parryWindow = false;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.attackCd = 1.2;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    this.facePlayer(enemy, dt, 1.5);
+    const sep = this.separation(enemy);
+    const nx = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const nz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    const fx = Math.sin(enemy.yaw);
+    const fz = Math.cos(enemy.yaw);
+    const adv = dist > 2.4 ? Math.max(0.25, fx * nx + fz * nz) : 0;
+    this.moveGround(enemy, fx * adv + sep.x, fz * adv + sep.z, CFG.bouclier.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 4)) * 0.03;
+    if (dist < 2.8 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
+  // SOUFFLET (v1.29) : approche à 4,5–7 m, télégraphie 0,8 s, puis souffle 4 dégâts et repousse de 15 m/s
+  // dans un cône frontal de 6 m. Le souffle ne porte que devant.
+  private aiSoufflet(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 6);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.8;
+      this.facePlayer(enemy, dt, 7);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.6, 3.4);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.45 });
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 1.0), 5.4);
+        const dx = this.player.pos.x - enemy.pos.x;
+        const dz = this.player.pos.z - enemy.pos.z;
+        const len = Math.max(dist, 0.001);
+        const facing = Math.sin(enemy.yaw) * dx + Math.cos(enemy.yaw) * dz;
+        if (dist < 6.2 && facing > -0.6 * len) {
+          this.damagePlayer(4, enemy);
+          this.player.vel.x += (dx / len) * 15;
+          this.player.vel.z += (dz / len) * 15;
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 7) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 4.5) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.7, dz + sep.z * 0.7, CFG.soufflet.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.07;
+    if (enemy.attackCd <= 0 && dist < 8 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.75 });
+    }
+  }
+
   // PAVIOS (v1.26) : avance lentement derrière son pavois (bloque les tirs de face et de flanc), frappe
   // au contact (parryable). Trois coups dans le dos brisent le pavois : étourdi 2,4 s, puis vulnérable.
   private aiPavios(enemy: Enemy, dt: number, dist: number): void {
@@ -5297,7 +5593,8 @@ export class EnemyManager {
   }
 
   // v1.24 — Pose le champ de force de la Sentinelle zone au point verrouillé (2 actifs au plus).
-  private plantZoneField(enemy: Enemy): void {
+  // v1.29 — options (rayon, durée, dégâts, couleur) pour le piège au sol de la SOURICIÈRE.
+  private plantZoneField(enemy: Enemy, opts?: { r?: number; dur?: number; dmg?: number; color?: number }): void {
     let f = this.zoneFields.find((z) => !z.active);
     if (!f) {
       if (this.zoneFields.length >= 3) {
@@ -5310,7 +5607,7 @@ export class EnemyManager {
         mesh.visible = false;
         mesh.frustumCulled = false;
         this.scene.add(mesh);
-        f = { active: false, ownerId: 0, x: 0, z: 0, r: 2.6, t: 0, dur: 4, hitP: 0, hitM: 0, mesh };
+        f = { active: false, ownerId: 0, x: 0, z: 0, r: 2.6, t: 0, dur: 4, hitP: 0, hitM: 0, dmg: 6, color: 0x8affd0, mesh };
         this.zoneFields.push(f);
       }
     }
@@ -5324,17 +5621,20 @@ export class EnemyManager {
     f.ownerId = enemy.id;
     f.x = enemy.lockX;
     f.z = enemy.lockZ;
-    f.r = 2.6;
+    f.r = opts?.r ?? 2.6;
     f.t = 0;
-    f.dur = 4;
+    f.dur = opts?.dur ?? 4;
     f.hitP = 0;
     f.hitM = 0;
+    f.dmg = opts?.dmg ?? 6;
+    f.color = opts?.color ?? 0x8affd0;
     if (f.mesh) {
       f.mesh.position.set(f.x, 0.12, f.z);
       f.mesh.scale.set(f.r, f.r, 1);
+      (f.mesh.material as THREE.MeshBasicMaterial).color.setHex(f.color);
       f.mesh.visible = true;
     }
-    this.fx.ring(new THREE.Vector3(f.x, 0.4, f.z), 2.6);
+    this.fx.ring(new THREE.Vector3(f.x, 0.4, f.z), f.r);
     this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.3 });
   }
 
@@ -5349,7 +5649,7 @@ export class EnemyManager {
         f.mesh.scale.set(f.r * pulse, f.r * pulse, 1);
         const m = f.mesh.material as THREE.MeshBasicMaterial;
         m.opacity = 0.85 * Math.max(0.25, 1 - f.t / f.dur);
-        m.color.setHex(f.t > f.dur - 0.7 ? 0xffe6a8 : 0x8affd0);
+        m.color.setHex(f.t > f.dur - 0.7 ? 0xffe6a8 : f.color);
       }
       if (f.t >= f.dur) {
         f.active = false;
@@ -5360,12 +5660,12 @@ export class EnemyManager {
       f.hitM = Math.max(0, f.hitM - dt);
       if (f.hitP <= 0 && this.player.isAlive() && Math.hypot(this.player.pos.x - f.x, this.player.pos.z - f.z) <= f.r) {
         f.hitP = 0.6;
-        this.player.takeDamage(6 * this.dmgMul(), new THREE.Vector3(f.x, 0.3, f.z));
+        this.player.takeDamage(f.dmg * this.dmgMul(), new THREE.Vector3(f.x, 0.3, f.z));
       }
       const p = this.partner;
       if (p && p.alive() && f.hitM <= 0 && Math.hypot(p.pos.x - f.x, p.pos.z - f.z) <= f.r) {
         f.hitM = 0.6;
-        p.onDamage(6 * this.dmgMul(), new THREE.Vector3(f.x, 0.3, f.z));
+        p.onDamage(f.dmg * this.dmgMul(), new THREE.Vector3(f.x, 0.3, f.z));
       }
     }
   }
@@ -5404,6 +5704,16 @@ export class EnemyManager {
       }
       return out.slice(0, 4);
     }
+    if (e.type === 'souriciere') {
+      if (e.state === 'windup') {
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), 2.0, 0xffb040]);
+      }
+      for (const f of this.zoneFields) {
+        if (f.active && f.ownerId === e.id) out.push([r2(f.x), 0.1, r2(f.z), f.r, f.t > f.dur - 0.7 ? 0xffe6a8 : f.color]);
+      }
+      return out.slice(0, 4);
+    }
     if (e.type === 'salle' && e.variant === 'lien' && e.state === 'attack' && e.nextAtk === 0) {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 14, 0x9a7aff]);
       return out;
@@ -5436,6 +5746,15 @@ export class EnemyManager {
     }
     if (e.type === 'nocturne' && e.state === 'windup') {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.45) * 1.3), 0xc8d8ff]);
+      return out;
+    }
+    // v1.29 — RAFALE, SOURICIÈRE, SOUFFLET (BOUCLIER n'a pas de télégraphe au sol : son pavois se voit).
+    if (e.type === 'rafale' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.9 + Math.min(1, e.stateTime / 0.8) * 0.9), 0xffb050]);
+      return out;
+    }
+    if (e.type === 'soufflet' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.4 + Math.min(1, e.stateTime / 0.8) * 4.0), 0x9ad8ff]);
       return out;
     }
     if (e.type === 'ouvreur') {

@@ -269,6 +269,24 @@ export const DESIGN_V128 = {
     'Aucun nouveau relevé de trame pour la v1.28 : la passe 3D du PRÉLUDE n’a pas été mesurée et aucun gain n’est promis. Les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus), relevés en rendu logiciel dans le navigateur de test, pas sur un GPU réel.',
 };
 
+/**
+ * Lecture v1.29 : quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET) portent le roster
+ * de 32 à 36, placées en dur dans les chapitres 1 à 4 et en Survie dès la vague 12 ; trois captures
+ * en jeu montrent le décor 3D des chapitres 1, 2 et 3. Aucun nouveau relevé de trame : les chiffres
+ * de temps restent ceux de la campagne v1.27 (RENDER_PERF_V127).
+ */
+export const DESIGN_V129 = {
+  version: 'v1.29',
+  roster:
+    'Quatre espèces de plus dans enemyRoster.ts, soit 36 espèces (28 historiques + 8 nouvelles) : RAFALE (30 PV, tire en rafale trois orbes parables à 5 dégâts, 17 m/s, 0,16 s d’écart, télégraphe 0,8 s, recharge 2,4 à 3,0 s), SOURICIÈRE (26 PV, piège au sol de 2 m pendant 7 s, 10 dégâts et ralentissement, télégraphe 0,9 s au point verrouillé, deux actifs au plus), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts parryable, télégraphe 0,5 s) et SOUFFLET (28 PV, cône frontal de 6 m, 4 dégâts et poussée de 15 m/s, télégraphe 0,8 s, recharge 2,6 à 3,4 s).',
+  levels:
+    'Placement en dur dans HARDCODED_EXTRAS (game.ts), quatre niveaux par espèce, hors salles des boss de salle 16, 28 et 34 : RAFALE 1-06, 2-05, 3-04 et 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08 et 4-02 ; BOUCLIER 1-05, 2-06, 3-02 et 4-09 ; SOUFFLET 1-07, 2-02, 3-07 et 4-01. Les quatre rejoignent aussi le vivier de la Survie dès la vague 12 (RAFALE 3 au plus dès la vague 14, les trois autres 2 au plus) et les viviers des chapitres 1 à 4.',
+  captures:
+    'Trois captures de la scène 3D en jeu, prises par window.__bfCapture() (preserveDrawingBuffer + Game.captureFrame), canvas visible en 1440×900 : chapitre 1 LE PRÉLUDE, chapitre 2 LE COFFRE, chapitre 3 LA FOURNAISE (fichiers shots/v129-*).',
+  perf:
+    'Aucun nouveau relevé de trame pour la v1.29 : les quatre espèces ajoutent quatre lots d’ennemis (masqués quand ils sont vides) et les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
+};
+
 export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,
