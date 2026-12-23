@@ -33,6 +33,32 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'JEU V1.28',
+    title:
+      'Passe 3D sur LE PRÉLUDE (chapitre 1) : côtes, braseros, lave au sol et gueule au fond ; 32 espèces et six boss de salle confirmés',
+    summary:
+      "Le module de jeu passe en v1.28.0. PASSE 3D : le chapitre 1 LE PRÉLUDE (la bouche de l’enfer) reçoit son décor — 4 arcs de côtes de pierre rougeoyantes par paroi (5 segments chacun), 2 braseros de fer à flamme orange par paroi, fentes de lave au sol qui serpentent jusqu’à la herse, et la gueule au fond (palais de pierre, 7 crocs, liseré de braise et halo). Aucune collision ajoutée ; la gueule et les côtes passent par trackHeavy et disparaissent en qualité BAS ; le reste est fusionné par matériau au build. Les chapitres 1, 2 (LE COFFRE) et 3 (LA FOURNAISE) ont désormais leur passe 3D. CONTENU : 32 espèces d’ennemis (GÉMEAU 30 PV, OUVREUR 34 PV, ÉPINE 26 PV, NOCTURNE 22 PV) et six boss de salle, un par chapitre 2 à 7 : LE VERROU 2-07 (190 PV, mêlée, munitions), LE VEILLEUR 3-09 (210 PV, tir, soin), LE BRISEUR 4-05 (280 PV), L’ŒIL DE SALLE 5-09 (270 PV), LA FORGE 6-07 (320 PV), LE LIEN 7-06 (300 PV). Aucun temps de trame re-mesuré : les chiffres restent ceux de la campagne v1.27 (rendu logiciel).",
+    subjects: [
+      'Complete the v1.28 Prelude 3D pass and guide',
+      'Publish the v1.28 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.28 sync workflow',
+    ],
+    pendingSubjects: ['Publish the v1.28 wave to GitHub Pages', '[skip ci] Remove temporary v1.28 sync workflow'],
+    patterns: [/v1\.28.*(guide|journal)/i],
+  },
+  {
+    tag: 'VAGUE 38',
+    title:
+      'Guide : v1.28.0 — passe 3D du PRÉLUDE (chapitre 1), 32 espèces, six boss de salle (chapitres 2 à 7), chiffres du contenu',
+    summary:
+      "Le guide suit la v1.28.0. RENDU : nouveau bloc v1.28 — passe 3D du chapitre 1 LE PRÉLUDE (côtes de pierre rougeoyantes, braseros, lave au sol, gueule au fond), en plus du COFFRE (chapitre 2) et de LA FOURNAISE (chapitre 3). CONTENU : 32 espèces d’ennemis (GÉMEAU 30 PV, OUVREUR 34 PV, ÉPINE 26 PV, NOCTURNE 22 PV) et six boss de salle, un par chapitre 2 à 7 : LE VERROU 2-07 (190 PV), LE VEILLEUR 3-09 (210 PV), LE BRISEUR 4-05 (280 PV), L’ŒIL DE SALLE 5-09 (270 PV), LA FORGE 6-07 (320 PV), LE LIEN 7-06 (300 PV), comptés au musée sur 6. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+    subjects: [
+      'Complete the v1.28 Prelude 3D pass and guide',
+      'Publish the v1.28 wave to GitHub Pages',
+    ],
+    pendingSubjects: ['Publish the v1.28 wave to GitHub Pages'],
+  },
+  {
     tag: 'JEU V1.27',
     title:
       'Quatre espèces (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) et bestiaire à 32, deux boss de salle aux chapitres 2 et 3, passe 3D sur Le Coffre et La Fournaise, qualité MOYEN mesurée, captures WebGL réparées',

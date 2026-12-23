@@ -254,6 +254,21 @@ export const RENDER_PERF_V127 = {
 
 };
 
+/**
+ * Lecture v1.28 : passe 3D sur LE PRÉLUDE (chapitre 1), qui rejoint LE COFFRE et LA FOURNAISE ;
+ * contenu du jeu confirmé et chiffré (32 espèces, six boss de salle). Aucun nouveau relevé de trame :
+ * les chiffres de temps restent ceux de la campagne v1.27 (RENDER_PERF_V127).
+ */
+export const DESIGN_V128 = {
+  version: 'v1.28',
+  prelude:
+    'Passe 3D sur le chapitre 1 LE PRÉLUDE (la bouche de l’enfer) : côtes de pierre rougeoyantes le long des deux parois (4 arcs de 5 segments par côté, qui se resserrent vers le plafond), 2 braseros de fer à flamme orange par paroi, fentes de lave au sol qui serpentent jusqu’à la herse, et la gueule au fond (palais de pierre, 7 crocs, liseré de braise et halo). Aucune collision ajoutée ; la gueule et les côtes passent par trackHeavy et disparaissent en qualité BAS ; le reste est fusionné par matériau au build. Les chapitres 1, 2 (LE COFFRE) et 3 (LA FOURNAISE) ont donc leur passe 3D.',
+  content:
+    'Contenu du jeu à la v1.28.0 : 32 espèces d’ennemis (28 historiques + GÉMEAU 30 PV, OUVREUR 34 PV, ÉPINE 26 PV et NOCTURNE 22 PV, livrées dans la vague v1.27) et six boss de salle, un par chapitre 2 à 7 : LE VERROU 2-07 (190 PV, mêlée, munitions), LE VEILLEUR 3-09 (210 PV, tir, soin), LE BRISEUR 4-05 (280 PV, mêlée), L’ŒIL DE SALLE 5-09 (270 PV, tir), LA FORGE 6-07 (320 PV, zone) et LE LIEN 7-06 (300 PV, contrôle). Les boss de salle ne sont pas des espèces du roster ; le musée les compte sur 6.',
+  perf:
+    'Aucun nouveau relevé de trame pour la v1.28 : le décor du PRÉLUDE ajoute peu d’appels (côtes et gueule en décor lourd, masqué en BAS) et les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
+};
+
 export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,

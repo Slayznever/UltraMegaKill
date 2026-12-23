@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
+import { DESIGN_V128, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -417,6 +417,18 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v127-caveat="true">
             {RENDER_PERF_V127.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v128">
+          <h5>LECTURE v1.28 — PASSE 3D DU PRÉLUDE (CHAPITRE 1), 32 ESPÈCES, SIX BOSS DE SALLE</h5>
+          <p>
+            <b>PRÉLUDE :</b> {DESIGN_V128.prelude}
+          </p>
+          <p>
+            <b>CONTENU :</b> {DESIGN_V128.content}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V128.perf}
           </p>
         </div>
       </div>

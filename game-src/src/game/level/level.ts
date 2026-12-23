@@ -3106,7 +3106,7 @@ export class Level {
     // Habillage v1.16 : arches, colonnes, câbles, bannières, débris et puits de lumière.
     this.dressHall(x, w, -l, 0, h, ch, { avoidZ: [-l * 0.48, -l * 0.8], seed: info.index + 1 });
     // v1.26 — Boss de salle : la salle intermédiaire (z de -l*0.34 à 0) est fermée par une herse tant que
-    // le gardien du niveau (ROOM_BOSSES, un par chapitre 4 à 7) n'est pas vaincu. La herse monte au plafond.
+    // le gardien du niveau (ROOM_BOSSES, un par chapitre 2 à 7) n'est pas vaincu. La herse monte au plafond.
     if (roomBossForLevel(info.index)) {
       const zDoor = -l * 0.34;
       const gate = this.solid(x, 0, zDoor, w * 2 - 0.8, h - 0.9, 0.5, 'steel', true, 'room-gate');
@@ -3235,6 +3235,74 @@ export class Level {
       this.steamStack(info.index, x + w - 2.4, 0, -l + 2.5, 0xb87038, 0xffb050);
       this.pulseLamp(info.index, x, Math.min(h - 1.6, 6.2), -l * 0.36, 0xffb050, 44, 26, 1.3);
       this.pulseLamp(info.index, x, Math.min(h - 2.2, 5.4), -l * 0.74, 0x7dffc8, 38, 24, 1.7);
+    }
+
+    // v1.28 — PASSE DE DESIGN, LE PRÉLUDE (chapitre 1) : la bouche de l'enfer. Côtes de pierre
+    // rougeoyantes le long des deux parois (arcs de segments qui se resserrent vers le plafond),
+    // braseros de fer à la flamme orange, mâchoire de la gueule au-dessus du fond (crocs et liseré
+    // de braise), fentes de lave au sol qui rampent vers la herse. Aucune collision ajoutée ; la
+    // gueule et les côtes passent par trackHeavy (masquées en qualité BAS), le reste est fusionné
+    // par matériau au build (mergeStaticGeometry).
+    if (ch === 0) {
+      const zDoor = -l * 0.34;
+      for (const side of [-1, 1]) {
+        // Côtes : quatre arcs par paroi, cinq segments chacun, de plus en plus inclinés vers le centre.
+        for (let i = 0; i < 4; i++) {
+          const rz = -l * (0.13 + i * 0.2);
+          if (Math.abs(rz - zDoor) < 2.4) continue;
+          if (inLayoutBlocks(blocks, x + side * (w - 0.7), rz, 0.9)) continue;
+          const rib = new THREE.Group();
+          for (let s = 0; s < 5; s++) {
+            const ry = 0.6 + s * 1.05;
+            const inset = 0.55 + s * 0.34;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.46 - s * 0.04, 1.0, 0.5), this.decoMat(s % 2 === 0 ? 0x5a2a20 : 0x6a3628));
+            seg.position.set(x + side * (w - inset), ry, rz);
+            rib.add(seg);
+          }
+          this.group.add(rib);
+          this.trackHeavy(rib);
+          this.lightBar(x + side * (w - 0.66), 1.2, rz, 0.06, 0.1, 0.9, 0xff6a3a, 0.55);
+          this.addGlow(x + side * (w - 0.5), 1.4, rz, 0xff5a3a, 1.6, 1.8, 0.14);
+        }
+        // Braseros de fer : cuve, pied et flammes sur les deux parois.
+        for (let k = 0; k < 2; k++) {
+          const bz = -l * (0.28 + k * 0.34 + (side > 0 ? 0.05 : 0));
+          if (Math.abs(bz - zDoor) < 2.2 || inLayoutBlocks(blocks, x + side * (w - 1.0), bz, 0.9)) continue;
+          this.solid(x + side * (w - 1.0), 0, bz, 0.3, 1.0, 0.3, 'steel', false);
+          this.solid(x + side * (w - 1.0), 1.0, bz, 0.86, 0.34, 0.86, 'steel', false);
+          this.lightBar(x + side * (w - 1.0), 1.2, bz, 0.6, 0.1, 0.6, 0xff8a3a, 0.9);
+          this.addGlow(x + side * (w - 1.0), 1.7, bz, 0xffa050, 2.6, 2.2, 0.22);
+        }
+      }
+      // Fentes de lave au sol : deux liserés qui serpentent jusqu'à la herse.
+      for (let s = 0; s < 6; s++) {
+        const cz = -l * (0.06 + s * 0.11);
+        if (Math.abs(cz - zDoor) < 1.6 || inLayoutBlocks(blocks, x, cz, 1.0)) continue;
+        const wob = Math.sin(s * 1.3 + info.index) * Math.min(1.3, w * 0.1);
+        this.lightBar(x + wob - 0.2, 0.04, cz, 0.06, 0.02, l * 0.085, 0xff5a3a, 0.5);
+        this.lightBar(x + wob + 0.2, 0.04, cz, 0.06, 0.02, l * 0.085, 0xffb070, 0.4);
+        if (s % 2 === 0) this.addGlow(x + wob, 0.35, cz, 0xff6a3a, 1.6, 1.0, 0.14);
+      }
+      // La gueule au fond : mâchoire supérieure de pierre, crocs et liseré de braise au-dessus du passage.
+      const jawY = Math.min(4.6, Math.max(2.8, h - 2.6));
+      const jawZ = -l + 0.5;
+      const maw = new THREE.Group();
+      const palate = new THREE.Mesh(new THREE.BoxGeometry(Math.min(6.4, w * 1.5), 1.1, 1.2), this.decoMat(0x3a2018));
+      palate.position.set(x, jawY + 0.9, jawZ);
+      maw.add(palate);
+      for (let i = -3; i <= 3; i++) {
+        const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.9 - Math.abs(i) * 0.08, 6), this.decoMat(0xd8c8a8));
+        tooth.rotation.x = Math.PI;
+        tooth.position.set(x + i * 0.72, jawY + 0.05, jawZ + 0.42);
+        maw.add(tooth);
+      }
+      this.group.add(maw);
+      this.trackHeavy(maw);
+      this.lightBar(x, jawY + 0.34, jawZ + 0.5, Math.min(5.2, w * 1.2), 0.08, 0.08, 0xff7a3a, 0.8);
+      this.addGlow(x, jawY + 0.1, jawZ + 0.9, 0xff6a3a, 6.0, 2.6, 0.18);
+      // Braise montante au pied des murs.
+      this.lightBar(x - w + 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff5a3a, 0.36);
+      this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff5a3a, 0.36);
     }
 
     // v1.27 — PASSE DE DESIGN, LE COFFRE (chapitre 2) : le dépôt-fort. Casiers muraux étagés en acier

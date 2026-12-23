@@ -45,7 +45,7 @@ export const simStats: { label: string; value: string }[] = [
   { label: 'BOSS', value: String(LEVEL_COUNT) },
   { label: 'CRÂNES D’OR', value: String(simSecretTotal) },
   { label: 'TYPES D’ENNEMIS', value: String(ENEMY_ROSTER_STATS.total) },
-  { label: 'NOUVEAUX TYPES v1.16–v1.27', value: String(ENEMY_ROSTER_STATS.newcomers) },
+  { label: 'NOUVEAUX TYPES v1.16–v1.28', value: String(ENEMY_ROSTER_STATS.newcomers) },
   { label: 'DISPOSITIONS DE SALLE', value: String(GAME_LAYOUT_COUNT) },
   { label: 'MOTIFS DE PHASE 2', value: String(Object.keys(BOSS_SPECIALS).length) },
   { label: 'APRÈS 40 / 40', value: 'NG+ · BOSS RUSH · PANTHÉON · MACHINE-MONDE · PORTE DE CUIVRE' },
@@ -72,6 +72,12 @@ export interface SimUpdate {
 
 /** What the home game gained in its latest updates, and what it announced next. */
 export const simUpdates: SimUpdate[] = [
+  {
+    state: 'FAIT',
+    name: 'v1.28 : PASSE 3D SUR LE PRÉLUDE (CHAPITRE 1), QUI REJOINT LE COFFRE ET LA FOURNAISE ; CONTENU CONFIRMÉ À 32 ESPÈCES ET SIX BOSS DE SALLE',
+    detail:
+      "Le module de jeu passe en v1.28.0. PASSE 3D : le chapitre 1 LE PRÉLUDE (la bouche de l’enfer) reçoit son décor — côtes de pierre rougeoyantes le long des deux parois (4 arcs de 5 segments par côté), 2 braseros de fer à flamme orange par paroi, fentes de lave au sol qui serpentent jusqu’à la herse, et la gueule au fond (palais de pierre, 7 crocs, liseré de braise et halo). Aucune collision ajoutée ; la gueule et les côtes passent par trackHeavy et disparaissent en qualité BAS ; le reste est fusionné par matériau au build. CONTENU : 32 espèces d’ennemis (GÉMEAU 30 PV, OUVREUR 34 PV, ÉPINE 26 PV, NOCTURNE 22 PV) et six boss de salle, un par chapitre 2 à 7 : LE VERROU 2-07 (190 PV, mêlée, munitions), LE VEILLEUR 3-09 (210 PV, tir, soin), LE BRISEUR 4-05 (280 PV), L’ŒIL DE SALLE 5-09 (270 PV), LA FORGE 6-07 (320 PV), LE LIEN 7-06 (300 PV). Aucun temps de trame re-mesuré : les chiffres restent ceux de la campagne v1.27 (rendu logiciel).",
+  },
   {
     state: 'FAIT',
     name: 'v1.27 : QUATRE NOUVELLES ESPÈCES (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE ; 32 AU TOTAL), DEUX BOSS DE SALLE AUX CHAPITRES 2 ET 3, PASSE 3D SUR LE COFFRE ET LA FOURNAISE, QUALITÉ MOYEN MESURÉE',
