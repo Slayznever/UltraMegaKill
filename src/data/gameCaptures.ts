@@ -52,6 +52,30 @@ export const GAME_CAPTURES: GameCapture[] = [
     alt: 'Menu pause du jeu : onglets PRINCIPAL, RÉGLAGES, COMMANDES et STATS, boutons REPRENDRE, PLEIN ÉCRAN, RÉGLAGES, COMMANDES, STATISTIQUES (TAB), RECOMMENCER LE NIVEAU, RÉINITIALISER LA SAUVEGARDE et QUITTER VERS LE SITE.',
   },
   {
+    id: 'v129-ch1-prelude',
+    src: 'img/captures/v129-ch1-prelude.webp',
+    title: 'SAS D’ENTRÉE — CHAPITRE 1, LE PRÉLUDE',
+    legend:
+      'Le sas d’entrée coloré du chapitre 1 LE PRÉLUDE (v1.29) : tôle et nervures rouges, liserés rouges au sol, enseigne SECTEUR 01 // PRELUDE // ACCÈS au mur droit, revolver PIERCER au premier plan.',
+    alt: 'Sas d’entrée rouge du chapitre 1 LE PRÉLUDE : couloir de tôle rouge, enseigne SECTEUR 01 // PRELUDE // ACCÈS au mur, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v129-ch2-coffre',
+    src: 'img/captures/v129-ch2-coffre.webp',
+    title: 'SAS D’ENTRÉE — CHAPITRE 2, LE COFFRE',
+    legend:
+      'Le sas d’entrée coloré du chapitre 2 LE COFFRE (v1.29) : porte et liserés éclairés en bleu froid, enseigne LE COFFRE // SECTEUR 02 // ACCÈS au fond, revolver PIERCER au premier plan.',
+    alt: 'Sas d’entrée bleu froid du chapitre 2 LE COFFRE : couloir de tôle rouge-orangé, porte éclairée en bleu et enseigne LE COFFRE au fond, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v129-ch3-fournaise',
+    src: 'img/captures/v129-ch3-fournaise.webp',
+    title: 'SAS D’ENTRÉE — CHAPITRE 3, LA FOURNAISE',
+    legend:
+      'Le sas d’entrée coloré du chapitre 3 LA FOURNAISE (v1.29) : lumière de braise, tôle et liserés orange, enseigne LA FOURNAISE // SECTEUR 03 // ACCÈS au fond, revolver PIERCER au premier plan.',
+    alt: 'Sas d’entrée orange braise du chapitre 3 LA FOURNAISE : couloir de tôle rouge, liserés orange au sol et enseigne LA FOURNAISE au fond, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'commandes',
     src: 'img/captures/commandes.webp',
     title: 'COMMANDES EN PAUSE',

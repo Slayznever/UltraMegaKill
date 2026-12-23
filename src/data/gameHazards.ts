@@ -282,7 +282,7 @@ export const DESIGN_V129 = {
   levels:
     'Placement en dur dans HARDCODED_EXTRAS (game.ts), quatre niveaux par espèce, hors salles des boss de salle 16, 28 et 34 : RAFALE 1-06, 2-05, 3-04 et 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08 et 4-02 ; BOUCLIER 1-05, 2-06, 3-02 et 4-09 ; SOUFFLET 1-07, 2-02, 3-07 et 4-01. Les quatre rejoignent aussi le vivier de la Survie dès la vague 12 (RAFALE 3 au plus dès la vague 14, les trois autres 2 au plus) et les viviers des chapitres 1 à 4.',
   captures:
-    'Trois captures de la scène 3D en jeu, prises par window.__bfCapture() (preserveDrawingBuffer + Game.captureFrame), canvas visible en 1440×900 : chapitre 1 LE PRÉLUDE, chapitre 2 LE COFFRE, chapitre 3 LA FOURNAISE (fichiers shots/v129-*).',
+    'Trois captures du sas d’entrée coloré de chaque chapitre, prises dans le jeu en ligne à 1440×900 par window.__bfCapture() (preserveDrawingBuffer + Game.captureFrame) : chapitre 1 LE PRÉLUDE (tôle et liserés rouges, enseigne SECTEUR 01 // PRELUDE // ACCÈS), chapitre 2 LE COFFRE (porte et liserés bleu froid, enseigne LE COFFRE // SECTEUR 02 // ACCÈS) et chapitre 3 LA FOURNAISE (lumière de braise et liserés orange, enseigne LA FOURNAISE // SECTEUR 03 // ACCÈS). Les trois sont dans la galerie CAPTURES DU JEU du site.',
   perf:
     'Aucun nouveau relevé de trame pour la v1.29 : les quatre espèces ajoutent quatre lots d’ennemis (masqués quand ils sont vides) et les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
 };

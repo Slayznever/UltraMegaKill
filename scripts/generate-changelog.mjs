@@ -37,26 +37,24 @@ const WAVES = [
     title:
       'Quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET ; 36 au total) dans les chapitres 1 à 4 et en Survie, captures des chapitres 1, 2 et 3',
     summary:
-      "Le module de jeu passe en v1.29.0. ESPÈCES : le roster passe de 32 à 36 — RAFALE (30 PV, tir en rafale : télégraphe 0,8 s, trois orbes parables à 5 dégâts, 17 m/s, 0,16 s d’écart, recharge 2,4 à 3,0 s), SOURICIÈRE (26 PV, piège au sol : point verrouillé à 0,9 s, piège de 2 m pendant 7 s, 10 dégâts et ralentissement, deux actifs au plus), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts, télégraphe 0,5 s, parryable) et SOUFFLET (28 PV, cône frontal de 6 m, 4 dégâts et poussée de 15 m/s, télégraphe 0,8 s). PLACEMENT EN DUR : quatre niveaux par espèce dans les chapitres 1 à 4 — RAFALE 1-06, 2-05, 3-04, 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08, 4-02 ; BOUCLIER 1-05, 2-06, 3-02, 4-09 ; SOUFFLET 1-07, 2-02, 3-07, 4-01 — et en Survie dès la vague 12. CONTENU : 36 espèces, six boss de salle, 70 niveaux. CAPTURES : trois vues en jeu du décor 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE (shots/v129-*). Aucun dégât, PV ni seuil des niveaux, boss et espèces existants modifié ; aucun temps de trame re-mesuré.",
+      "Le module de jeu passe en v1.29.0. ESPÈCES : le roster passe de 32 à 36 — RAFALE (30 PV, tir en rafale : télégraphe 0,8 s, trois orbes parables à 5 dégâts, 17 m/s, 0,16 s d’écart, recharge 2,4 à 3,0 s), SOURICIÈRE (26 PV, piège au sol : point verrouillé à 0,9 s, piège de 2 m pendant 7 s, 10 dégâts et ralentissement, deux actifs au plus), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts, télégraphe 0,5 s, parryable) et SOUFFLET (28 PV, cône frontal de 6 m, 4 dégâts et poussée de 15 m/s, télégraphe 0,8 s). PLACEMENT EN DUR : quatre niveaux par espèce dans les chapitres 1 à 4 — RAFALE 1-06, 2-05, 3-04, 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08, 4-02 ; BOUCLIER 1-05, 2-06, 3-02, 4-09 ; SOUFFLET 1-07, 2-02, 3-07, 4-01 — et en Survie dès la vague 12. CONTENU : 36 espèces, six boss de salle, 70 niveaux. CAPTURES : trois vues du sas d’entrée coloré de chaque chapitre — 1 LE PRÉLUDE (tôle et liserés rouges), 2 LE COFFRE (porte et liserés bleu froid), 3 LA FOURNAISE (lumière de braise et liserés orange) —, ajoutées à la galerie CAPTURES DU JEU du site. Aucun dégât, PV ni seuil des niveaux, boss et espèces existants modifié ; aucun temps de trame re-mesuré.",
     subjects: [
       'Complete the v1.29 species and chapter captures',
       'Publish the v1.29 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.29 sync workflow',
     ],
-    pendingSubjects: ['Publish the v1.29 wave to GitHub Pages', '[skip ci] Remove temporary v1.29 sync workflow'],
     patterns: [/v1\.29.*(guide|journal)/i],
   },
   {
-    tag: 'VAGUE 39',
+    tag: 'VAGUE 36',
     title:
-      'Guide : v1.29.0 — RAFALE, SOURICIÈRE, BOUCLIER et SOUFFLET (36 espèces), six boss de salle, 70 niveaux, captures des chapitres 1, 2 et 3',
+      'Guide : v1.29.0 — RAFALE, SOURICIÈRE, BOUCLIER et SOUFFLET (36 espèces), six boss de salle, 70 niveaux, captures des sas d’entrée des chapitres 1, 2 et 3',
     summary:
-      "Le guide suit la v1.29.0. BESTIAIRE (36 espèces) : quatre fiches de plus, lues dans enemyRoster.ts — RAFALE 30 PV (tir en rafale de trois orbes parables), SOURICIÈRE 26 PV (piège au sol de 2 m qui blesse et ralentit), BOUCLIER 36 PV (pavois sur le flanc droit, flanc gauche et dos nus), SOUFFLET 28 PV (souffle en cône de 6 m qui repousse) —, placées en dur dans les chapitres 1 à 4 (quatre niveaux chacune) et en Survie dès la vague 12. CHIFFRES : 36 espèces, six boss de salle (chapitres 2 à 7), 70 niveaux. RENDU : nouveau bloc v1.29 avec les trois captures de la scène 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+      "Le guide suit la v1.29.0. BESTIAIRE (36 espèces) : quatre fiches de plus, lues dans enemyRoster.ts — RAFALE 30 PV (tir en rafale de trois orbes parables), SOURICIÈRE 26 PV (piège au sol de 2 m qui blesse et ralentit), BOUCLIER 36 PV (pavois sur le flanc droit, flanc gauche et dos nus), SOUFFLET 28 PV (souffle en cône de 6 m qui repousse) —, placées en dur dans les chapitres 1 à 4 (quatre niveaux chacune) et en Survie dès la vague 12. CHIFFRES : 36 espèces, six boss de salle (chapitres 2 à 7), 70 niveaux. RENDU : bloc v1.28 de la passe 3D du PRÉLUDE (côtes, braseros, lave au sol, gueule) et mention des passes 3D des chapitres 1, 2 et 3 ; nouveau bloc v1.29 avec les trois captures du sas d’entrée coloré de chaque chapitre (LE PRÉLUDE rouge, LE COFFRE bleu froid, LA FOURNAISE orange braise), ajoutées à la galerie CAPTURES DU JEU. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel). JOURNAL : les vagues du guide se suivent sans trou de la vague 13 à la vague 36 ; les trois entrées orphelines 37, 38 et 39 sont renumérotées 34, 35 et 36, versions JEU V1.27, V1.28 et V1.29 inchangées.",
     subjects: [
       'Complete the v1.29 species and chapter captures',
       'Publish the v1.29 wave to GitHub Pages',
     ],
-    pendingSubjects: ['Publish the v1.29 wave to GitHub Pages'],
   },
   {
     tag: 'JEU V1.28',
@@ -72,7 +70,7 @@ const WAVES = [
     patterns: [/v1\.28.*(guide|journal)/i],
   },
   {
-    tag: 'VAGUE 38',
+    tag: 'VAGUE 35',
     title:
       'Guide : v1.28.0 — passe 3D du PRÉLUDE (chapitre 1), 32 espèces, six boss de salle (chapitres 2 à 7), chiffres du contenu',
     summary:
@@ -97,11 +95,11 @@ const WAVES = [
     patterns: [/v1\.27.*(guide|journal)/i],
   },
   {
-    tag: 'VAGUE 37',
+    tag: 'VAGUE 34',
     title:
       'Guide : v1.27.0 — GÉMEAU, OUVREUR, ÉPINE et NOCTURNE (32 espèces), six boss de salle, qualité MOYEN mesurée, passe 3D Le Coffre / La Fournaise, captures où la 3D est visible',
     summary:
-      "Le guide suit la v1.27.0. ROSTER (32 espèces) : quatre bestioles décrites avec leurs PV, leur télégraphe, leurs dégâts et leurs niveaux exacts — GÉMEAU (30 PV, se dédouble en deux moitiés liées de 12 PV qui doivent mourir ensemble), OUVREUR (34 PV, portail de 0,9 s qui fait sortir un FILTH, un STRAY ou une GUÊPE), ÉPINE (26 PV, riposte 8 dégâts à chaque coup de mêlée, 3,4 m), NOCTURNE (22 PV, aura de 8 m qui éteint la lumière jusqu'à 78 %) —, placées dans les chapitres 6 et 7 et en Survie à partir de la vague 14. BOSS DE SALLE : six gardiens lus dans bossData.ts (LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, plus LE VERROU 2-07, mêlée, 190 PV, munitions, et LE VEILLEUR 3-09, tir, 210 PV, soin), herse, récompenses et musée 0/6. RENDU : tableau complet HAUT / MOYEN / BAS (médiane, p95, appels) sur 1-03, 4-03, 6-06 et 7-05, avant/après de la passe 3D sur 2-05 et 3-05, et capture WebGL réparée (preserveDrawingBuffer + captureFrame). Le journal régénéré ajoute la vague 37 et l’entrée JEU V1.27.",
+      "Le guide suit la v1.27.0. ROSTER (32 espèces) : quatre bestioles décrites avec leurs PV, leur télégraphe, leurs dégâts et leurs niveaux exacts — GÉMEAU (30 PV, se dédouble en deux moitiés liées de 12 PV qui doivent mourir ensemble), OUVREUR (34 PV, portail de 0,9 s qui fait sortir un FILTH, un STRAY ou une GUÊPE), ÉPINE (26 PV, riposte 8 dégâts à chaque coup de mêlée, 3,4 m), NOCTURNE (22 PV, aura de 8 m qui éteint la lumière jusqu'à 78 %) —, placées dans les chapitres 6 et 7 et en Survie à partir de la vague 14. BOSS DE SALLE : six gardiens lus dans bossData.ts (LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, plus LE VERROU 2-07, mêlée, 190 PV, munitions, et LE VEILLEUR 3-09, tir, 210 PV, soin), herse, récompenses et musée 0/6. RENDU : tableau complet HAUT / MOYEN / BAS (médiane, p95, appels) sur 1-03, 4-03, 6-06 et 7-05, avant/après de la passe 3D sur 2-05 et 3-05, et capture WebGL réparée (preserveDrawingBuffer + captureFrame). Le journal régénéré ajoute la vague 34 et l’entrée JEU V1.27.",
     subjects: [
       'Complete the v1.27 species, room bosses and 3D wave',
       'Publish the v1.27 wave to GitHub Pages',
