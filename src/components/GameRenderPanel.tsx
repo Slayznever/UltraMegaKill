@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -480,6 +480,79 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V131.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v132">
+          <h5>LECTURE v1.32 — ORBES EN CLOCHE DU JETEUR DIFFUSÉES EN COOP, REMPART ET VENTOUSE (40 ESPÈCES), CHAPITRES 5 À 7 ET SURVIE DÈS LA VAGUE 12, TRAME HAUT / MOYEN / BAS SUR 4-03, 5-06, 6-06 ET 7-05</h5>
+          <p>
+            <b>COOP :</b> {DESIGN_V132.coop}
+          </p>
+          <p>
+            <b>BESTIAIRE :</b> {DESIGN_V132.species}
+          </p>
+          <p>
+            <b>NIVEAUX :</b> {DESIGN_V132.levels}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V132.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="render-perf-v132">
+          <h5>LECTURE v1.32 — TRAME HAUT / MOYEN / BAS SUR 4-03, 5-06, 6-06 ET 7-05 (RENDU DANS LE NAVIGATEUR CLOUD, PAS UN GPU PHYSIQUE)</h5>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V132.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V132.protocol}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v132-table">
+              <caption>
+                Temps de trame v1.32 en ms (médiane / p95), appels de dessin et triangles, Chromium 158 du cloud
+                (chaîne gl ANGLE Metal Apple M4 Pro, pas un GPU physique), canvas 1440×900, profile(16, 6), boucle rAF coupée
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT MÉD. / P95</th>
+                  <th scope="col">MOYEN MÉD. / P95</th>
+                  <th scope="col">BAS MÉD. / P95</th>
+                  <th scope="col">APPELS H / M / B</th>
+                  <th scope="col">TRIANGLES H / M / B</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V132.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="HAUT">
+                      {renderNumber(row.high.median)} ms / {renderNumber(row.high.p95)} ms
+                    </td>
+                    <td data-label="MOYEN">
+                      {renderNumber(row.medium.median)} ms / {renderNumber(row.medium.p95)} ms
+                    </td>
+                    <td data-label="BAS">
+                      {renderNumber(row.low.median)} ms / {renderNumber(row.low.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.high.calls} / {row.medium.calls} / {row.low.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {Math.round(row.high.tris / 1000)} k / {Math.round(row.medium.tris / 1000)} k / {Math.round(row.low.tris / 1000)} k
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="grn-note" data-perf-v132-note="true">
+            {RENDER_PERF_V132.note}
+          </p>
+          <p className="grn-note" data-perf-v132-caveat="true">
+            {RENDER_PERF_V132.caveat}
           </p>
         </div>
       </div>

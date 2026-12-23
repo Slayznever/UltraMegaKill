@@ -327,6 +327,74 @@ export const DESIGN_V131 = {
     'Aucun nouveau relevé de trame pour la v1.31 : le décor ajouté est fusionné par matériau ou suivi dans le décor lourd, deux espèces ajoutent deux lots d’ennemis (masqués quand ils sont vides) ; les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
 };
 
+/**
+ * Lecture v1.32 : correction coop des orbes en cloche du JETEUR (et vérification des mines du MINEUR),
+ * deux nouvelles espèces (REMPART, VENTOUSE) qui portent le roster de 38 à 40, et nouveau relevé de trame
+ * HAUT / MOYEN / BAS sur 4-03, 5-06, 6-06 et 7-05 dans le navigateur cloud (Chromium 158, 1440×900,
+ * chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), boucle rAF coupée,
+ * profile(16, 6) sur 16 images après 6 de chauffe. Pas une mesure sur un GPU physique.
+ */
+export interface PerfV132Row {
+  code: string;
+  mark?: string;
+  high: { median: number; p95: number; calls: number; tris: number };
+  medium: { median: number; p95: number; calls: number; tris: number };
+  low: { median: number; p95: number; calls: number; tris: number };
+}
+
+export const RENDER_PERF_V132 = {
+  version: 'v1.32',
+  measured: true,
+  highBudgetMs: 13,
+  machine:
+    'Navigateur cloud Chromium 158 (agent macOS 10.15, 12 cœurs logiques), chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) », canvas 1440×900. Hôte partagé : ce n’est pas une mesure sur un GPU physique du joueur.',
+  protocol:
+    'Jeu servi localement (bundle v1.32.0, build de production), page de test seule dans le navigateur cloud, canvas forcé à 1440×900 (le conteneur de la page de test ne faisait que 432×661 au départ), boucle rAF coupée, pas fixe 1/60 s, arène lancée puis 20 images de mise en place, profile(16, 6) : 6 images de chauffe puis 16 images mesurées, temps update + render avec gl.finish(), médiane et p95 en ms, compteurs renderer.info (appels de dessin, triangles).',
+  note:
+    'Médiane / p95 en ms, appels de dessin et triangles : 4-03 HAUT 8,2 / 12,2 ms, 326 appels, 65 k triangles · MOYEN 8,5 / 13,6 ms, 289 appels · BAS 6,9 / 10,0 ms, 202 appels ; 5-06 HAUT 8,4 / 9,5 ms, 429 appels, 74 k triangles · MOYEN 9,9 / 18,7 ms, 384 appels · BAS 7,7 / 17,5 ms, 250 appels ; 6-06 HAUT 16,5 / 28,6 ms, 328 appels, 84 k triangles · MOYEN 10,4 / 32,4 ms, 292 appels · BAS 6,6 / 8,4 ms, 223 appels ; 7-05 HAUT 7,8 / 11,6 ms, 281 appels, 73 k triangles · MOYEN 5,4 / 6,7 ms, 242 appels · BAS 5,4 / 19,2 ms, 161 appels.',
+  caveat:
+    'CE QUE DISENT VRAIMENT CES CHIFFRES : 4-03 (8,2 ms), 5-06 (8,4 ms) et 7-05 (7,8 ms) tiennent le budget HAUT de 13 ms, 6-06 le dépasse nettement en HAUT (16,5 ms de médiane, 28,6 ms de p95, 328 appels et 84 k triangles : c’est le niveau le plus chargé du lot, décor de la MACHINE-MONDE et 4 espèces en plus) ; en MOYEN, 4-03 (8,5 ms) et 6-06 (10,4 ms) restent sous 11 ms, 5-06 est à 9,9 ms et 7-05 à 5,4 ms ; en BAS, 4-03 (6,9 ms), 6-06 (6,6 ms) et 7-05 (5,4 ms) sont les plus légers, 5-06 reste à 7,7 ms. Le décor lourd de 6-06 n’a pas été retiré en silence : il coûte visiblement le budget HAUT sur ce poste, à vérifier sur un vrai GPU. DEUX RÉSERVES : l’hôte est partagé et bruité — le premier passage sur 7-05 en HAUT a donné 11,1 ms de médiane mais un p95 de 21 723,5 ms (une image bloquée plus de 20 s par l’hôte) ; le chiffre retenu pour 7-05 HAUT est le second passage, 7,8 / 11,6 ms, mêmes 281 appels et 72 818 triangles ; et les p95 de 5-06 BAS (17,5 ms), 7-05 BAS (19,2 ms) et 6-06 MOYEN (32,4 ms) portent la même instabilité. Ce sont des mesures de rendu logiciel / VM partagée, pas un test de carte graphique réelle : à refaire chez soi pour promettre des images par seconde.',
+  levels: [
+    {
+      code: '4-03',
+      high: { median: 8.2, p95: 12.2, calls: 326, tris: 65208 },
+      medium: { median: 8.5, p95: 13.6, calls: 289, tris: 62448 },
+      low: { median: 6.9, p95: 10.0, calls: 202, tris: 57026 },
+    },
+    {
+      code: '5-06',
+      high: { median: 8.4, p95: 9.5, calls: 429, tris: 73832 },
+      medium: { median: 9.9, p95: 18.7, calls: 384, tris: 70236 },
+      low: { median: 7.7, p95: 17.5, calls: 250, tris: 64142 },
+    },
+    {
+      code: '6-06',
+      mark: 'budget HAUT dépassé',
+      high: { median: 16.5, p95: 28.6, calls: 328, tris: 84232 },
+      medium: { median: 10.4, p95: 32.4, calls: 292, tris: 76310 },
+      low: { median: 6.6, p95: 8.4, calls: 223, tris: 68312 },
+    },
+    {
+      code: '7-05',
+      high: { median: 7.8, p95: 11.6, calls: 281, tris: 72818 },
+      medium: { median: 5.4, p95: 6.7, calls: 242, tris: 66610 },
+      low: { median: 5.4, p95: 19.2, calls: 161, tris: 58860 },
+    },
+  ] as PerfV132Row[],
+};
+
+export const DESIGN_V132 = {
+  version: 'v1.32',
+  coop:
+    'Correction coop : les orbes en cloche du JETEUR vivent dans la réserve lobs de enemies.ts et n’étaient jamais envoyées à l’invité. L’hôte ajoute maintenant le champ lb à chaque snapshot (coopSendSnapshot) : pour chaque orbe en vol, x, y, z (altitude comprise), cible x, cible z et rayon. L’invité les recrée dans le même pool (netApplyLobs, 8 emplacements au plus, couleur 0xffa040, masqué en QUALITÉ BAS), les interpole à chaque image (netUpdateLobsRemote) et dessine leur cercle d’impact au sol (0xffe08a, opacité 0,82, à 0,1 m du sol, rayon 2,2 m, pool d’anneaux masqué en QUALITÉ BAS) ; tout est remis à zéro par clearLobs. Les dégâts restent calculés par l’hôte. Vérifié à deux pages de navigateur sur la même machine (hôte en 4-02, invité connecté en WebRTC local par les codes UMK1O / UMK1A) : l’orbe de l’invité est visible, son altitude passe de 2,39 m à 2,30 m par interpolation, le cercle d’impact est dessiné à 0,1 m du sol avec le rayon 2,2 m, puis orbe, cible et cercle disparaissent dès que l’hôte n’a plus d’orbe en vol. Les mines du MINEUR étaient déjà diffusées (champ ms, netSnapshotMines / netApplyMines) : la mine posée par l’hôte apparaît aussi chez l’invité (x 2185,5, z 10,0, non armée à la pose).',
+  species:
+    'Deux nouvelles espèces dans enemyRoster.ts, soit 40 espèces (28 historiques + 12 nouvelles) : REMPART (34 PV, 3,0 m/s, distance à pavois : garde 9 à 15 m ; le pavois frontal bloque les tirs légers venus de face tant qu’il n’est pas étourdi et hors état recover ; charge 1,4 s, visée figée à 0,9 s, rayon bleu dès 0,55 s, anneau au sol qui se referme de 2,2 à 0,8 m ; tire une orbe lourde de 16 dégâts à 22 m/s, parable, échelle 1,45 ; puis surchauffe 1,7 s, pavois ouvert, anneau doré, tous les tirs passent, tête comprise ; explosion, railcannon, corps à corps, environnement et renvoi percent le pavois à tout moment ; recharge 2,8 à 3,6 s ; 520 points, soin 22) et VENTOUSE (22 PV, 5,4 m/s, rampante : télégraphe 0,35 s avec cercle au sol de 1,2 à 3,4 m, saute et se colle au torse du joueur à 0,56 m si elle est à 4,6 m ou moins ; mèche 1,1 s (au moins 0,6 s) puis explosion de 3,4 m pour 18 dégâts au joueur (15,9 mesurés à 0,56 m), 18 × 0,8 au coéquipier et 20 aux autres ennemis dans 3,4 m + leur rayon avec poussée de 7 m/s ; l’abattre pendant qu’elle est collée l’empêche d’exploser ; un dash la décroche : elle retombe à 2 m, étourdie 0,9 s, recharge 1,5 à 2,1 s, ou 1,8 à 2,4 s après un décrochage ; 470 points, soin 18). Modèles voxel et sprites ajoutés dans enemyModels.ts et enemySprites.ts ; fiche bestiaire lue dans enemyRoster.ts. Vérifié en simulation dans la page : REMPART passe par spawn, chase, windup, recover puis chase ; pendant la charge un tir léger de face est bloqué (0 dégât) et une explosion passe (10 dégâts) ; en recover un tir léger de face passe (10 dégâts) ; l’orbe tirée fait 16 dégâts à 22 m/s. VENTOUSE : spawn, chase, windup, attack puis mort ; collée à 0,56 m, mèche 66 images (1,1 s) puis explosion (15,9 dégâts à 0,56 m, avant le soin du sang) ; un dash la décroche (état recover, fused faux, vivante, 0 dégât) ; tuée pendant qu’elle est collée, aucun dégât au joueur.',
+  levels:
+    'Placement en dur dans HARDCODED_EXTRAS (game.ts), quatre niveaux par espèce dans les chapitres 5 à 7, hors salles des boss de salle 34, 48, 56 et 65 et hors salle des jumeaux 46 : REMPART 5-08, 6-09, 7-05 et 7-08 ; VENTOUSE 5-03, 6-02, 6-08 et 7-02. En Survie, les deux rejoignent le réservoir dès la vague 12 (REMPART 1 au plus, 2 dès la vague 16 ; VENTOUSE 2 au plus, 3 dès la vague 16). Aucun PV, dégât ni seuil des espèces, niveaux et boss existants modifié.',
+  perf:
+    'Nouveau relevé de trame dans le navigateur cloud (Chromium 158, canvas 1440×900, chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) », pas un GPU physique), sur les builds v1.32.0 : 4-03 tient le budget HAUT (8,2 ms de médiane, 12,2 ms de p95), 5-06 aussi (8,4 / 9,5 ms), 7-05 aussi (7,8 / 11,6 ms ; un premier passage avait donné 11,1 ms de médiane avec un p95 de 21 723,5 ms dû à un blocage isolé de l’hôte partagé) ; 6-06 dépasse le budget HAUT de 13 ms avec 16,5 ms de médiane (28,6 ms de p95, 328 appels, 84 k triangles) : c’est dit clairement, le décor lourd n’a pas été retiré. MOYEN et BAS restent plus légers (au plus 10,4 ms de médiane en MOYEN, 7,7 ms en BAS).',
+};
+
 export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,

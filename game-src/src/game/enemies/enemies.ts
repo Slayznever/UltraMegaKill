@@ -938,6 +938,25 @@ export class Enemy implements EnemyLike {
         return;
       }
     }
+    // REMPART (v1.32) : le pavois frontal tient tant qu'il avance ou charge (état windup). Après le tir, il
+    // surchauffe et s'ouvre 1,7 s (état recover) : tous les tirs passent, tête comprise. Les dégâts lourds
+    // (explosion, railcannon, corps à corps, environnement, renvoi) passent le pavois à tout moment.
+    if (this.type === 'rempart' && !this.stunned && this.state !== 'recover') {
+      const heavy =
+        info.source === 'explosion' ||
+        info.source === 'rail' ||
+        info.source === 'melee' ||
+        info.source === 'environment' ||
+        info.source === 'reflect';
+      const facing = Math.sin(this.yaw) * info.dir.x + Math.cos(this.yaw) * info.dir.z;
+      if (!heavy && facing < -0.2) {
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0x8ad8ff);
+        this.manager.audio.play('bone', { volume: 0.4, pitch: 2.0, pan: this.manager.panFor(this.pos) });
+        return;
+      }
+    }
     let dmg = amount;
     if (info.headshot) dmg *= 2;
     // Faiblesse de la Malicious Face : uniquement sa face.
@@ -1192,9 +1211,14 @@ export class EnemyManager {
     flight: number;
     radius: number;
     damage: number;
+    tx: number;
+    tz: number;
     mesh: THREE.Mesh;
   }[] = [];
   private lobGeo: THREE.SphereGeometry | null = null;
+  /** v1.32 — COOP invité : orbes en cloche de l'hôte (position, altitude, cible au sol) pour l'affichage. */
+  private remoteLobTargets: { x: number; y: number; z: number; tx: number; tz: number; r: number; active: boolean }[] = [];
+  private guestLobRings: THREE.Mesh[] = [];
   private mineGeo: THREE.SphereGeometry | null = null;
   private mineMatOff: THREE.MeshLambertMaterial | null = null;
   private mineMatOn: THREE.MeshBasicMaterial | null = null;
@@ -1774,6 +1798,7 @@ export class EnemyManager {
       this.fx.tracer(from, e.arcTarget, 0xd8fff8, 0.045, 0.065);
     }
     this.netUpdateProjectilesRemote(dt);
+    this.netUpdateLobsRemote(dt);
     this.updateRemoteRings();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) this.visuals[type].update();
     this.updateBossVisual(dt);
@@ -2343,6 +2368,12 @@ export class EnemyManager {
         break;
       case 'jeteur':
         this.aiJeteur(enemy, dt, dist);
+        break;
+      case 'rempart':
+        this.aiRempart(enemy, dt, dist);
+        break;
+      case 'ventouse':
+        this.aiVentouse(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -4341,17 +4372,13 @@ export class EnemyManager {
 
   // Orbe en cloche du JETEUR : vol balistique (chute 18 m/s²) puis explosion de zone au sol.
   private dropLob(origin: THREE.Vector3, target: THREE.Vector3, flight: number, radius: number, damage: number, color: number): void {
-    if (!this.lobGeo) this.lobGeo = new THREE.SphereGeometry(0.34, 10, 8);
     let lob = this.lobs.find((l) => !l.active);
     if (!lob) {
       if (this.lobs.length >= 8) {
         lob = this.lobs.reduce((a, b) => (a.t / a.flight > b.t / b.flight ? a : b));
       } else {
-        const mesh = new THREE.Mesh(this.lobGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }));
-        mesh.visible = false;
-        this.scene.add(mesh);
-        lob = { active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), t: 0, flight: 0, radius: 0, damage: 0, mesh };
-        this.lobs.push(lob);
+        this.ensureLobPool(this.lobs.length + 1);
+        lob = this.lobs[this.lobs.length - 1];
       }
       if (!lob) return;
     }
@@ -4362,6 +4389,8 @@ export class EnemyManager {
     lob.flight = flight;
     lob.radius = radius;
     lob.damage = damage;
+    lob.tx = target.x;
+    lob.tz = target.z;
     lob.vel.set(
       (target.x - origin.x) / flight,
       (target.y - origin.y + 0.5 * g * flight * flight) / flight,
@@ -4372,11 +4401,140 @@ export class EnemyManager {
     lob.mesh.position.copy(origin);
   }
 
+  // Pool d'orbes en cloche (géométrie partagée, 8 emplacements au plus) : utilisé par le JETEUR et par l'affichage invité.
+  private ensureLobPool(count: number): void {
+    if (!this.lobGeo) this.lobGeo = new THREE.SphereGeometry(0.34, 10, 8);
+    while (this.lobs.length < Math.min(8, count)) {
+      const mesh = new THREE.Mesh(
+        this.lobGeo,
+        new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.95 }),
+      );
+      mesh.visible = false;
+      this.scene.add(mesh);
+      this.lobs.push({
+        active: false,
+        pos: new THREE.Vector3(),
+        vel: new THREE.Vector3(),
+        t: 0,
+        flight: 0,
+        radius: 0,
+        damage: 0,
+        tx: 0,
+        tz: 0,
+        mesh,
+      });
+    }
+  }
+
   private clearLobs(): void {
     for (const lob of this.lobs) {
       lob.active = false;
       lob.mesh.visible = false;
     }
+    for (const tgt of this.remoteLobTargets) tgt.active = false;
+    for (const ring of this.guestLobRings) ring.visible = false;
+  }
+
+  /** COOP hôte : orbes en cloche du JETEUR en vol (x, y, z, altitude comprise, cible x, cible z, rayon) pour l'invité. */
+  netSnapshotLobs(): number[] {
+    const out: number[] = [];
+    for (const lob of this.lobs) {
+      if (!lob.active) continue;
+      out.push(
+        Math.round(lob.pos.x * 100) / 100,
+        Math.round(lob.pos.y * 100) / 100,
+        Math.round(lob.pos.z * 100) / 100,
+        Math.round(lob.tx * 100) / 100,
+        Math.round(lob.tz * 100) / 100,
+        lob.radius,
+      );
+    }
+    return out;
+  }
+
+  /** COOP invité : orbes en cloche de l'hôte — affichage seul (orbe en vol + cercle d'impact), aucun dégât local. */
+  netApplyLobs(flat: number[]): void {
+    if (!this.netGuest) return;
+    const low = (this.fx as unknown as { quality?: string }).quality === 'low';
+    const n = Math.min(8, Math.floor(flat.length / 6));
+    if (n > 0) this.ensureLobPool(n);
+    for (let i = 0; i < n; i++) {
+      const lob = this.lobs[i]!;
+      const tgt = (this.remoteLobTargets[i] ??= { x: 0, y: 0, z: 0, tx: 0, tz: 0, r: 0, active: false });
+      tgt.x = flat[i * 6]!;
+      tgt.y = flat[i * 6 + 1]!;
+      tgt.z = flat[i * 6 + 2]!;
+      tgt.tx = flat[i * 6 + 3]!;
+      tgt.tz = flat[i * 6 + 4]!;
+      tgt.r = flat[i * 6 + 5]!;
+      if (!tgt.active) {
+        tgt.active = true;
+        lob.pos.set(tgt.x, tgt.y, tgt.z);
+        lob.mesh.position.copy(lob.pos);
+      }
+      lob.active = true;
+      lob.tx = tgt.tx;
+      lob.tz = tgt.tz;
+      lob.radius = tgt.r;
+      (lob.mesh.material as THREE.MeshBasicMaterial).color.setHex(0xffa040);
+      lob.mesh.visible = !low;
+    }
+    for (let i = n; i < this.remoteLobTargets.length; i++) this.remoteLobTargets[i]!.active = false;
+    for (let i = n; i < this.lobs.length; i++) {
+      this.lobs[i]!.active = false;
+      this.lobs[i]!.mesh.visible = false;
+    }
+  }
+
+  // COOP invité : interpole les orbes en cloche de l'hôte et dessine leur cercle d'impact au sol.
+  private netUpdateLobsRemote(dt: number): void {
+    if (!this.netGuest) return;
+    const low = (this.fx as unknown as { quality?: string }).quality === 'low';
+    const k = 1 - Math.exp(-16 * dt);
+    const now = performance.now();
+    let ri = 0;
+    for (let i = 0; i < this.remoteLobTargets.length; i++) {
+      const tgt = this.remoteLobTargets[i]!;
+      const lob = this.lobs[i];
+      if (!tgt.active || !lob) continue;
+      if (!lob.active) {
+        lob.active = true;
+        lob.pos.set(tgt.x, tgt.y, tgt.z);
+      }
+      const dx = tgt.x - lob.pos.x;
+      const dy = tgt.y - lob.pos.y;
+      const dz = tgt.z - lob.pos.z;
+      if (dx * dx + dy * dy + dz * dz > 9) lob.pos.set(tgt.x, tgt.y, tgt.z);
+      else {
+        lob.pos.x += dx * k;
+        lob.pos.y += dy * k;
+        lob.pos.z += dz * k;
+      }
+      lob.mesh.position.copy(lob.pos);
+      lob.mesh.scale.setScalar(1 + Math.sin(now * 0.024 + i) * 0.12);
+      lob.mesh.visible = !low;
+      if (low) continue;
+      let ring = this.guestLobRings[ri];
+      if (!ring) {
+        if (!this.guestRingGeo) this.guestRingGeo = new THREE.RingGeometry(0.82, 1, 36);
+        ring = new THREE.Mesh(
+          this.guestRingGeo,
+          new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false }),
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.frustumCulled = false;
+        ring.renderOrder = 2;
+        this.scene.add(ring);
+        this.guestLobRings.push(ring);
+      }
+      const gy = this.world.groundAt(tgt.tx, Math.max(tgt.y, 0.5), tgt.tz);
+      (ring.material as THREE.MeshBasicMaterial).color.setHex(0xffe08a);
+      ring.position.set(tgt.tx, gy + 0.1, tgt.tz);
+      ring.scale.set(tgt.r, tgt.r, 1);
+      ring.visible = true;
+      ri++;
+    }
+    for (let i = ri; i < this.guestLobRings.length; i++) this.guestLobRings[i]!.visible = false;
   }
 
   private updateLobs(dt: number): void {
@@ -4411,6 +4569,212 @@ export class EnemyManager {
         }
       }
     }
+  }
+
+  // REMPART (v1.32) : tireur à pavois. Il garde 9 à 15 m, pavois frontal levé, charge 1,4 s (la visée se fige
+  // à 0,9 s, rayon bleu et anneau qui se referme), tire une orbe lourde (16 dégâts, 22 m/s, parable), puis
+  // surchauffe 1,7 s : le pavois s'ouvre et tous les tirs passent. Recharge 2,8 à 3,6 s.
+  private aiRempart(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.parryWindow = false;
+      enemy.telegraph = 1.4;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime < 0.9) this.facePlayer(enemy, dt, 9);
+      enemy.bobY = 0.015 + Math.sin(enemy.anim * 20) * 0.012;
+      if (enemy.stateTime > 0.55) {
+        const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY + 0.1, enemy.pos.z);
+        const to = new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z);
+        this.fx.tracer(from, to, 0x8ad8ff, 0.035, 0.055);
+      }
+      if (enemy.stateTime >= 1.4) {
+        const origin = new THREE.Vector3(
+          enemy.pos.x + Math.sin(enemy.yaw) * 0.72,
+          enemy.pos.y + enemy.headY + 0.1,
+          enemy.pos.z + Math.cos(enemy.yaw) * 0.72,
+        );
+        const target = this.player.pos.clone().setY(this.player.pos.y + 1.0);
+        target.x += this.player.vel.x * 0.15;
+        target.z += this.player.vel.z * 0.15;
+        const dir = target.sub(origin).normalize();
+        this.spawnProjectile(origin, dir, 16, 22, true, 'orb', 0, 0x8ad8ff, 1.45);
+        this.audio.play('shotgun', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.95 });
+        this.fx.ring(origin, 1.1);
+        this.fx.flash(origin, 2.2);
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      enemy.telegraph = 0;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 26) * 0.02;
+      if (enemy.stateTime > 1.7) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.rempart.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.8) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 22 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    }
+  }
+
+  // VENTOUSE (v1.32) : bête rampante qui saute et se colle au joueur (télégraphe 0,35 s, cercle au sol), puis
+  // allume sa mèche : 1,1 s avant une explosion de 3,4 m (18 dégâts). Un dash la décroche (elle retombe,
+  // étourdie 0,9 s) ; l'abattre pendant qu'elle est collée l'empêche d'exploser. L'explosion blesse les ennemis.
+  private aiVentouse(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.35;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.02 + Math.sin(enemy.anim * 30) * 0.03;
+      if (enemy.stateTime >= 0.35) {
+        if (dist <= 4.6 && this.player.isAlive()) {
+          enemy.state = 'attack';
+          enemy.stateTime = 0;
+          enemy.fused = true;
+          enemy.fuse = Math.max(0.6, 1.1 * Math.sqrt(Math.max(0.5, this.bossRate())));
+          enemy.vel.set(0, 0, 0);
+          enemy.telegraph = 0.5;
+          this.audio.play('fuseLight', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 1.25 });
+          this.fx.sparks(enemy.headPos, new THREE.Vector3(0, 1, 0), 8, 0xffe070);
+        } else {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(1.5, 2.1);
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      // Collée au torse du joueur : elle le suit pendant que la mèche brûle.
+      enemy.telegraph = 0.4;
+      enemy.fuse -= dt;
+      enemy.vel.set(0, 0, 0);
+      const a = enemy.id * 1.7 + enemy.stateTime * 2.4;
+      const px = this.player.pos.x + Math.cos(a) * 0.56;
+      const pz = this.player.pos.z + Math.sin(a) * 0.56;
+      enemy.pos.set(px, this.player.pos.y + 0.82 + Math.sin(enemy.anim * 30) * 0.03, pz);
+      enemy.yaw = Math.atan2(this.player.pos.x - px, this.player.pos.z - pz);
+      enemy.bobY = 0;
+      if (this.player.dashing || !this.player.isAlive()) {
+        // Dash (ou joueur à terre) : elle lâche prise et retombe au sol, étourdie 0,9 s.
+        enemy.fused = false;
+        enemy.fuse = 0;
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.8, 2.4);
+        const ax = px - this.player.pos.x;
+        const az = pz - this.player.pos.z;
+        const al = Math.hypot(ax, az) || 1;
+        enemy.pos.x = this.player.pos.x + (ax / al) * 2.0;
+        enemy.pos.z = this.player.pos.z + (az / al) * 2.0;
+        enemy.pos.y = this.world.groundAt(enemy.pos.x, this.player.pos.y + 1.2, enemy.pos.z);
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.15), 1.4);
+        this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.5 });
+        return;
+      }
+      if (enemy.fuse <= 0) this.ventouseBoom(enemy);
+      return;
+    }
+    if (enemy.state === 'recover') {
+      enemy.fused = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 24) * 0.02;
+      if (enemy.stateTime > 0.9) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.5, 2.1);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 10);
+    const sep = this.separation(enemy);
+    let dx = 0;
+    let dz = 0;
+    if (dist > 1.4) {
+      dx = (this.player.pos.x - enemy.pos.x) / dist;
+      dz = (this.player.pos.z - enemy.pos.z) / dist;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.ventouse.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 9)) * 0.05;
+    if (dist < 3.6 && enemy.attackCd <= 0 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.35 });
+    }
+  }
+
+  // Explosion de la VENTOUSE collée : 18 dégâts de zone (3,4 m) au joueur, au coéquipier et aux autres ennemis (20).
+  private ventouseBoom(enemy: Enemy): void {
+    const pos = enemy.pos.clone();
+    const ground = this.world.groundAt(pos.x, Math.max(pos.y, 0.5), pos.z);
+    const hit = new THREE.Vector3(pos.x, ground + 0.9, pos.z);
+    this.fx.explosion(hit, 3.6);
+    this.fx.ring(new THREE.Vector3(pos.x, ground + 0.15, pos.z), 4.4);
+    this.fx.flash(hit, 4.2);
+    this.audio.play('explosion', { volume: 0.9, pan: this.panFor(pos), pitch: 1.05 });
+    const pd = Math.hypot(this.player.pos.x - pos.x, this.player.pos.z - pos.z);
+    if (pd < 3.6) this.player.addShake(0.3 * clamp(1 - pd / 8, 0, 1));
+    this.damageAreaPlayer(new THREE.Vector3(pos.x, ground, pos.z), 3.4, 18);
+    const p = this.partner;
+    if (p && p.alive() && Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z) <= 3.4) {
+      p.onDamage(18 * this.dmgMul() * 0.8, hit.clone());
+    }
+    for (const other of this.list) {
+      if (other === enemy || !other.alive) continue;
+      const dd = Math.hypot(other.pos.x - pos.x, other.pos.z - pos.z);
+      if (dd > 3.4 + other.radius) continue;
+      const dir = new THREE.Vector3(other.pos.x - pos.x, 0.4, other.pos.z - pos.z).normalize();
+      other.takeDamage(20, {
+        point: other.pos.clone().setY(other.pos.y + other.height * 0.5),
+        dir,
+        headshot: false,
+        source: 'explosion',
+      });
+      other.applyKnockback(dir, 7);
+    }
+    enemy.exploded = true;
+    enemy.fused = false;
+    enemy.hp = 0;
+    enemy.die({ point: hit, dir: new THREE.Vector3(0, 1, 0), headshot: false, source: 'environment' });
   }
 
   // PAVIOS (v1.26) : avance lentement derrière son pavois (bloque les tirs de face et de flanc), frappe
@@ -6072,6 +6436,21 @@ export class EnemyManager {
     }
     if (e.type === 'salle' && e.variant === 'lien' && e.state === 'attack' && e.nextAtk === 0) {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 14, 0x9a7aff]);
+      return out;
+    }
+    // v1.32 — REMPART (anneau de charge qui se referme, puis anneau de surchauffe ouvert) et VENTOUSE (cercle de saut).
+    if (e.type === 'rempart') {
+      if (e.state === 'windup') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(2.2 - Math.min(1, e.stateTime / 1.4) * 1.4), 0x7ad8ff]);
+      } else if (e.state === 'recover') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 1.7) * 0.8), 0xffe08a]);
+      }
+      return out;
+    }
+    if (e.type === 'ventouse') {
+      if (e.state === 'windup') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.35) * 2.2), 0xffe070]);
+      }
       return out;
     }
     if (e.state !== 'windup') return out;

@@ -1836,6 +1836,68 @@ const JETEUR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- REMPART (v1.32)
+// Tireur à pavois : armure d'acier bleu, grand pavois frontal à fente de visée et foyer bleu, casque à crête.
+const REMPART: Vox[] = (() => {
+  const steel = 0x4a86a8;
+  const steelDk = 0x203a4a;
+  const steelHi = 0x86c4e0;
+  const glow = 0x8ad8ff;
+  return [
+    b(-0.3, 0.2, 0.02, 0.28, 0.4, 0.36, steelDk),
+    b(-0.3, 0.68, 0, 0.24, 0.56, 0.28, steel),
+    b(0.3, 0.2, 0.02, 0.28, 0.4, 0.36, steelDk),
+    b(0.3, 0.68, 0, 0.24, 0.56, 0.28, steel),
+    b(0, 1.05, 0, 0.72, 0.32, 0.46, steelDk),
+    b(0, 1.5, -0.04, 0.86, 0.6, 0.54, steel),
+    b(0, 1.56, 0.12, 0.7, 0.42, 0.2, steelHi),
+    b(-0.58, 1.82, -0.02, 0.34, 0.34, 0.5, steelDk),
+    b(0.58, 1.82, -0.02, 0.34, 0.34, 0.5, steelDk),
+    b(0, 2.04, -0.04, 0.4, 0.34, 0.4, steelDk),
+    b(0, 2.06, 0.16, 0.34, 0.08, 0.06, glow, true),
+    b(0, 2.26, -0.06, 0.12, 0.14, 0.34, steelHi),
+    b(0, 1.96, -0.36, 0.4, 0.2, 0.16, steelHi),
+    b(-0.56, 1.38, 0.16, 0.22, 0.5, 0.24, steelDk),
+    b(0.56, 1.38, 0.16, 0.22, 0.5, 0.24, steelDk),
+    // Grand pavois frontal (+z) : plaque, renforts sombres, foyer bleu et fente de visée.
+    b(0, 1.32, 0.44, 1.5, 1.9, 0.16, steelHi),
+    b(0, 0.42, 0.46, 1.56, 0.18, 0.2, steelDk),
+    b(0, 2.22, 0.46, 1.56, 0.18, 0.2, steelDk),
+    b(0, 1.34, 0.54, 0.36, 0.36, 0.08, glow, true),
+    b(0, 1.92, 0.54, 0.1, 0.44, 0.06, glow, true),
+    b(-0.6, 1.32, 0.54, 0.08, 1.5, 0.06, steelDk),
+    b(0.6, 1.32, 0.54, 0.08, 1.5, 0.06, steelDk),
+  ];
+})();
+
+// --------------------------------------------------------------- VENTOUSE (v1.32)
+// Bête rampante : sac vert acide, ventouse frontale, poche ventrale et mèche qui luit sur le dos.
+const VENTOUSE: Vox[] = (() => {
+  const acid = 0xa8b84a;
+  const acidDk = 0x4a5220;
+  const acidHi = 0xd0dc70;
+  const glow = 0xffe070;
+  const eye = 0xfff0c8;
+  return [
+    b(-0.36, 0.16, 0.24, 0.18, 0.34, 0.2, acidDk),
+    b(-0.36, 0.16, -0.22, 0.18, 0.34, 0.2, acidDk),
+    b(0.36, 0.16, 0.24, 0.18, 0.34, 0.2, acidDk),
+    b(0.36, 0.16, -0.22, 0.18, 0.34, 0.2, acidDk),
+    b(-0.22, 0.1, 0.5, 0.14, 0.14, 0.26, acidDk),
+    b(0.22, 0.1, 0.5, 0.14, 0.14, 0.26, acidDk),
+    b(0, 0.62, -0.08, 0.78, 0.66, 0.86, acid),
+    b(0, 0.78, -0.32, 0.56, 0.4, 0.42, acidHi),
+    b(0, 0.42, 0.02, 0.5, 0.34, 0.5, glow, true),
+    b(0, 0.82, 0.34, 0.5, 0.42, 0.36, acidHi),
+    b(0, 0.78, 0.56, 0.44, 0.36, 0.1, acidDk),
+    b(0, 0.78, 0.62, 0.24, 0.2, 0.06, glow, true),
+    b(-0.22, 1.04, 0.44, 0.08, 0.08, 0.04, eye, true),
+    b(0.22, 1.04, 0.44, 0.08, 0.08, 0.04, eye, true),
+    b(0, 1.16, -0.16, 0.1, 0.26, 0.1, acidDk),
+    b(0, 1.34, -0.16, 0.16, 0.14, 0.16, glow, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -1875,6 +1937,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   soufflet: SOUFFLET,
   jouteur: JOUTEUR,
   jeteur: JETEUR,
+  rempart: REMPART,
+  ventouse: VENTOUSE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

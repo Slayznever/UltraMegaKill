@@ -364,6 +364,8 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
     { type: 'carillon', dx: 0, fz: 0.42 },
     { type: 'pendu', dx: 3.2, fz: 0.56 },
     { type: 'ouvreur', dx: -3.2, fz: 0.3 },
+    // v1.32 : VENTOUSE en 6-08.
+    { type: 'ventouse', dx: 2.8, fz: 0.66 },
   ],
   62: [
     { type: 'ricocheur', dx: -3, fz: 0.38 },
@@ -384,6 +386,8 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   51: [
     { type: 'gemeau', dx: -3, fz: 0.34 },
     { type: 'gemeau', dx: 3.2, fz: 0.52 },
+    // v1.32 : VENTOUSE en 6-02.
+    { type: 'ventouse', dx: 0, fz: 0.68 },
   ],
   52: [{ type: 'ouvreur', dx: 0, fz: 0.44 }],
   56: [{ type: 'nocturne', dx: 3, fz: 0.42 }],
@@ -423,6 +427,15 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   ],
   44: [{ type: 'jouteur', dx: 0, fz: 0.38 }],
   53: [{ type: 'jeteur', dx: -2.8, fz: 0.42 }],
+  // v1.32 : VENTOUSE et REMPART, en dur dans les chapitres 5 à 7 (quatre niveaux chacune, hors salles des boss de salle).
+  // VENTOUSE 5-03, 6-02 (ci-dessus), 6-08 (avec carillon, pendu, ouvreur) et 7-02.
+  42: [{ type: 'ventouse', dx: -2.8, fz: 0.4 }],
+  61: [{ type: 'ventouse', dx: 3, fz: 0.42 }],
+  // REMPART 5-08, 6-09, 7-05 et 7-08.
+  47: [{ type: 'rempart', dx: 3, fz: 0.44 }],
+  58: [{ type: 'rempart', dx: -3, fz: 0.46 }],
+  64: [{ type: 'rempart', dx: 0, fz: 0.5 }],
+  67: [{ type: 'rempart', dx: 2.8, fz: 0.4 }],
 };
 /** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
 const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
@@ -602,6 +615,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('rafale', 'souriciere', 'bouclier', 'soufflet');
   // Nouvelles espèces (v1.31) : JOUTEUR et JETEUR rejoignent la Survie dès la vague 10.
   if (wave >= 10) pool.push('jouteur', 'jeteur');
+  // Nouvelles espèces (v1.32) : REMPART et VENTOUSE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('rempart', 'ventouse');
   return pool;
 }
 
@@ -639,6 +654,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'soufflet') return wave >= 14 ? 2 : 1;
   if (type === 'jouteur') return wave >= 14 ? 3 : 2;
   if (type === 'jeteur') return wave >= 14 ? 2 : 1;
+  if (type === 'rempart') return wave >= 16 ? 2 : 1;
+  if (type === 'ventouse') return wave >= 16 ? 3 : 2;
   return 99;
 }
 
@@ -7793,6 +7810,7 @@ export class Game {
       en: this.enemies.netSnapshotEnemies(),
       pr: this.enemies.netSnapshotProjectiles(),
       ms: this.enemies.netSnapshotMines(),
+      lb: this.enemies.netSnapshotLobs(),
       ev: this.coopEvents.splice(0, this.coopEvents.length),
     };
     peer.send(JSON.stringify(snap));
@@ -8337,6 +8355,8 @@ export class Game {
     if (Array.isArray(msg.pr)) this.enemies.netApplyProjectiles(msg.pr as number[]);
     // v1.22 : l'invité voit les mines du Mineur posées par l'hôte (purement visuel : dégâts calculés par l'hôte).
     if (Array.isArray(msg.ms)) this.enemies.netApplyMines(msg.ms as number[]);
+    // v1.32 : l'invité voit aussi voler les orbes en cloche du JETEUR et leur cercle d'impact (affichage seul).
+    if (Array.isArray(msg.lb)) this.enemies.netApplyLobs(msg.lb as number[]);
     const boss = this.enemies.getBoss();
     if (boss && boss.state !== 'entrance' && !this.coopGuestBossSeen) {
       this.coopGuestBossSeen = true;

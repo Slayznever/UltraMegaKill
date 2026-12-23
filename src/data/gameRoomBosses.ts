@@ -1,4 +1,4 @@
-// Boss de salle (v1.26–v1.31) : lus dans game-src/src/game/bossData.ts (ROOM_BOSSES), joués par
+// Boss de salle (v1.26–v1.32) : lus dans game-src/src/game/bossData.ts (ROOM_BOSSES), joués par
 // enemies.ts (type 'salle', aiSalle) et affichés par game.ts (updateRoomBoss / onRoomBossKilled).
 // La herse est construite par level/level.ts (setRoomDoorClosed), le musée par museum.ts
 // (markRoomBoss / museumRoomBosses) et la coop diffuse roomDoorClosed dans netState.
@@ -86,7 +86,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
     title: 'SECTION « BOSS DE SALLE » : 0/7 À 7/7 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 38 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/7 VAINCUS · UN PAR CHAPITRE 1 À 7 ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 40 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/7 VAINCUS · UN PAR CHAPITRE 1 À 7 ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
   },
   {
     id: 'coop',

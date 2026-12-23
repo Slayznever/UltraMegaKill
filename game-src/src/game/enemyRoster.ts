@@ -5,7 +5,8 @@
 // (FOUISSEUR, SOSIE, AIMANT, CARILLON) + 1 nouvelle espèce de la v1.24 (FONDEUR, La Porte de Cuivre)
 // + 4 nouvelles espèces de la v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) + 4 nouvelles espèces de la
 // v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) + 4 nouvelles espèces de la v1.29 (RAFALE, SOURICIÈRE,
-// BOUCLIER, SOUFFLET) + 2 nouvelles espèces de la v1.31 (JOUTEUR, JETEUR), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// BOUCLIER, SOUFFLET) + 2 nouvelles espèces de la v1.31 (JOUTEUR, JETEUR) + 2 nouvelles espèces de la v1.32
+// (REMPART, VENTOUSE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -47,6 +48,8 @@ export type EnemyType =
   | 'soufflet'
   | 'jouteur'
   | 'jeteur'
+  | 'rempart'
+  | 'ventouse'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -87,7 +90,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -622,6 +625,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd89a4a, corpseColor: 0x6a441e, heal: 18, points: 450, ranged: 24,
     newcomer: true, wave: 'v1.31',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.32)
+  {
+    type: 'rempart',
+    name: 'REMPART',
+    role: 'Tireur à pavois : tir chargé',
+    tag: 'REMPART — SON BOUCLIER S’OUVRE APRÈS LE TIR',
+    behavior: 'Tireur à pavois des chapitres 5 à 7 : il garde 9 à 15 m, pavois frontal levé, et prépare un tir lourd (télégraphe 1,4 s, rayon de visée bleu et anneau qui se referme sur lui ; la visée se fige à 0,9 s). Le tir est une orbe rapide de 16 dégâts (22 m/s, parable). Le pavois bloque tous les tirs légers venant de face tant qu’il charge ou avance ; juste après le tir, il surchauffe et s’ouvre 1,7 s : tous les tirs passent, tête comprise. Recharge 2,8 à 3,6 s.',
+    counter: 'Esquive ou pare l’orbe lourde, puis tire-lui dessus pendant la surchauffe de 1,7 s où le pavois est ouvert ; les explosions, la railcannon et le corps à corps passent le pavois à tout moment, comme pour les autres boucliers.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-08',
+    hp: 34, speed: 3.0, radius: 0.66, height: 2.3, headY: 2.0, headR: 0.36,
+    color: 0x4a86a8, corpseColor: 0x22404f, heal: 22, points: 520, ranged: 24,
+    newcomer: true, wave: 'v1.32',
+  },
+  {
+    type: 'ventouse',
+    name: 'VENTOUSE',
+    role: 'Se colle au joueur et explose',
+    tag: 'VENTOUSE — ELLE SE COLLE À TOI ET EXPLOSE',
+    behavior: 'Bête rampante des chapitres 5 à 7 : elle file vers toi, saute (télégraphe 0,35 s, anneau au sol) et s’agrippe à ton torse. Une fois collée, la mèche est allumée : 1,1 s avant une explosion de 3,4 m (18 dégâts au centre, dégâts de zone dégressifs). Un dash la décroche (elle retombe au sol, étourdie 0,9 s) ; l’abattre pendant qu’elle est collée l’empêche d’exploser. L’explosion blesse aussi les autres ennemis.',
+    counter: 'Dash dès qu’elle est collée pour la décrocher, puis tire-la pendant sa récupération ; sinon abats-la vite avant la fin de la mèche. Ne la laisse pas t’approcher pendant que tu es immobile.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-03',
+    hp: 22, speed: 5.4, radius: 0.5, height: 1.7, headY: 1.3, headR: 0.3,
+    color: 0xa8b84a, corpseColor: 0x4a5220, heal: 18, points: 470, ranged: 0,
+    newcomer: true, wave: 'v1.32',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -659,6 +691,9 @@ export const V129_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.31 — Les deux espèces ajoutées par la vague v1.31 (JOUTEUR, JETEUR). */
 export const V131_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.31').map((e) => e.type);
 
+/** v1.32 — Les deux espèces ajoutées par la vague v1.32 (REMPART, VENTOUSE). */
+export const V132_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.32').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -684,4 +719,5 @@ export const ENEMY_ROSTER_STATS = {
   v127: ENEMY_ROSTER.filter((e) => e.wave === 'v1.27').length,
   v129: ENEMY_ROSTER.filter((e) => e.wave === 'v1.29').length,
   v131: ENEMY_ROSTER.filter((e) => e.wave === 'v1.31').length,
+  v132: ENEMY_ROSTER.filter((e) => e.wave === 'v1.32').length,
 };
