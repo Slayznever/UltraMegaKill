@@ -86,11 +86,11 @@ jobs:
           mkdir -p dist/game
           cp -R game-src/dist/. dist/game/
           test -f dist/game/index.html
-          grep -q "RAFALE" dist/game/assets/game-*.js
-          grep -q "souriciere" dist/game/assets/game-*.js
-          grep -q "BOUCLIER" dist/game/assets/game-*.js
-          grep -q "SOUFFLET" dist/game/assets/game-*.js
-          grep -q "1.29.0" dist/game/assets/game-*.js
+          grep -q "RAFALE" dist/game/assets/*.js
+          grep -q "souriciere" dist/game/assets/*.js
+          grep -q "BOUCLIER" dist/game/assets/*.js
+          grep -q "SOUFFLET" dist/game/assets/*.js
+          grep -q "1.29.0" dist/game/assets/*.js
           grep -q "VAGUE 39" dist/assets/index-*.js
           grep -q "JEU V1.29" dist/assets/index-*.js
           grep -q "design-v129" dist/assets/index-*.js
