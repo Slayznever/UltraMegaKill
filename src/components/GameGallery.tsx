@@ -86,7 +86,9 @@ export function GameGallery() {
           colorés des chapitres 1, 2 et 3 (v1.29), les vues de près du décor 3D des chapitres 1, 2
           et 3 (v1.30 : côtes de pierre et gueule du Prélude, porte de coffre du Coffre, bouches de
           four et grilles de la Fournaise) et le décor 3D des chapitres 4 et 5 (v1.31 : ogives
-          d’obsidienne et cristaux de L’Abîme, vitraux et nef dorée du Panthéon). Clique sur une vignette pour l’agrandir, lire sa
+          d’obsidienne et cristaux de L’Abîme, vitraux et nef dorée du Panthéon), puis deux espèces
+          de la v1.32 en jeu dans LE PANTHÉON (REMPART pavois levé en 5-08, VENTOUSE rampante en
+          5-03). Clique sur une vignette pour l’agrandir, lire sa
           légende et passer à la suivante avec les flèches du clavier.
         </p>
       </div>

@@ -162,14 +162,14 @@ export const COOP_RULES: { title: string; text: string }[] = [
     title: 'LE RESTE RESTE SOLO',
     text: 'Épreuve, Nouveau Jeu +, chronos, musée, médailles, records et meilleur code d’arène restent solo ; la coop n’applique ni NG+ ni épreuve. En ARÈNE PERSONNALISÉE coop, les mutateurs du code d’arène sont appliqués à la simulation de l’hôte (mêmes règles pour les deux joueurs) ; en DÉFI DU JOUR coop, le modificateur du jour s’applique de la même façon. La pause est désactivée pendant une manche coop.',
   },
-];
-
-/** Limites connues de la COOP v1.26, mesurées dans game.ts et enemies.ts. */
-export const COOP_LIMITS: { title: string; text: string }[] = [
   {
     title: 'ORBES EN CLOCHE DU JETEUR — DIFFUSÉES À L’INVITÉ DEPUIS LA v1.32',
     text: 'Dans enemies.ts, l’orbe en cloche du JETEUR vit dans sa propre réserve (lobs) et non dans projectiles. Depuis la v1.32, l’hôte envoie dans chaque snapshot (champ lb de coopSendSnapshot) la position de chaque orbe en vol avec son altitude et sa cible au sol (x, y, z, cible x, cible z, rayon) ; l’invité les recrée dans le même pool (netApplyLobs), les interpole à chaque image (netUpdateLobsRemote) et dessine le cercle d’impact au sol (0xffe08a, rayon 2,2 m) dans un petit pool d’anneaux masqué en QUALITÉ BAS. Vérifié à deux pages de navigateur sur la même machine (hôte en 4-02, invité) : l’orbe de l’invité est visible et descend (altitude 2,39 m puis 2,30 m), le cercle d’impact est dessiné à 0,1 m du sol avec le rayon 2,2 m, puis orbe et cercle disparaissent dès que l’hôte n’a plus d’orbe en vol. Les dégâts restent calculés par l’hôte (12 dans 2,2 m) pour le joueur comme pour le coéquipier. Les mines du MINEUR étaient déjà diffusées (champ ms, netSnapshotMines / netApplyMines) et ont été vérifiées de la même façon à deux pages : la mine posée par l’hôte est visible chez l’invité.',
   },
+];
+
+/** Limites connues de la COOP v1.32, mesurées dans game.ts et enemies.ts. */
+export const COOP_LIMITS: { title: string; text: string }[] = [
   {
     title: 'SESSION v1.26 — BOSS DE SALLE ET NOUVELLES ESPÈCES : VÉRIFIÉS EN SIMULATION DANS LA PAGE (ÉTAT DE SALLE, HERSE, CRÉATION DU BOSS CHEZ L’INVITÉ)',
     text: 'Ce qui a vraiment été vérifié pour la v1.26 : en simulation dans la page, pas dans une vraie session WebRTC à deux machines. L’état de salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState (la herse se ferme et s’ouvre chez lui comme chez l’hôte) ; le boss de salle (type « salle ») est créé chez l’invité avec sa variante, son nom et ses PV, et ses attaques télégraphiées sont diffusées ; les quatre nouvelles espèces (HARPON, PENDU, RICOCHEUR, PAVIOS) sont diffusées par l’hôte comme les autres ennemis. Il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',

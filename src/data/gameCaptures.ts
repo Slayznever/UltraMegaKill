@@ -116,6 +116,22 @@ export const GAME_CAPTURES: GameCapture[] = [
     alt: 'Nef du chapitre 5 LE PANTHÉON en 5-05 : vitraux lumineux rose, or et turquoise sur les deux murs, plafond à poutres et lampes dorées, liserés d’or et d’ivoire au sol vers la porte du fond, bande de danger et revolver PIERCER au premier plan.',
   },
   {
+    id: 'v132-rempart',
+    src: 'img/captures/v132-rempart.webp',
+    title: 'REMPART ET SON PAVOIS — CHAPITRE 5, 5-08',
+    legend:
+      'Vue en jeu du REMPART (v1.32) dans LE PANTHÉON en 5-08 : armure d’acier bleu et grand pavois frontal levé, à foyer bleu et fente de visée, face au joueur dans une salle à colonnes d’ivoire, vitraux colorés et bannières pourpres, herse dorée au fond ; autre ennemi à gauche et revolver PIERCER au premier plan.',
+    alt: 'Salle dorée du chapitre 5 LE PANTHÉON en 5-08 : le REMPART de face derrière son grand pavois frontal gris-bleu à foyer bleu, colonnes d’ivoire, vitraux colorés, bannières pourpres et herse dorée au fond, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v132-ventouse',
+    src: 'img/captures/v132-ventouse.webp',
+    title: 'VENTOUSE — CHAPITRE 5, 5-03',
+    legend:
+      'Vue en jeu de la VENTOUSE (v1.32) dans LE PANTHÉON en 5-03 : bête rampante vert acide vue de face au sol, ventouse frontale carrée et lueur de mèche sur le dos, sur un cercle de danger orange au sol ; carillon et autre ennemi au fond, colonnes d’ivoire, vitraux, bannières et herse dorée, revolver PIERCER au premier plan.',
+    alt: 'Salle du chapitre 5 LE PANTHÉON en 5-03 : la VENTOUSE rampante vert-jaune de face au sol, large ventouse carrée sur le front, sur un cercle de danger orange, carillon blanc et ennemi rouge au fond, colonnes d’ivoire et vitraux, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'commandes',
     src: 'img/captures/commandes.webp',
     title: 'COMMANDES EN PAUSE',

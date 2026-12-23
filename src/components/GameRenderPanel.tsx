@@ -494,6 +494,9 @@ export function GameRenderPanel() {
             <b>NIVEAUX :</b> {DESIGN_V132.levels}
           </p>
           <p>
+            <b>CAPTURES :</b> {DESIGN_V132.captures}
+          </p>
+          <p>
             <b>TRAME :</b> {DESIGN_V132.perf}
           </p>
         </div>

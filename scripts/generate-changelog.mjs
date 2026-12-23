@@ -43,14 +43,8 @@ const WAVES = [
       'Publish the v1.32 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.32 sync workflow',
       'Complete the v1.32 journal hashes',
+      'Complete the wave 39 v1.32 guide update',
     ],
-    pendingSubjects: [
-      'Complete the v1.32 coop lobs, species and frame measurements',
-      'Publish the v1.32 wave to GitHub Pages',
-      '[skip ci] Remove temporary v1.32 sync workflow',
-      'Complete the v1.32 journal hashes',
-    ],
-    patterns: [/v1\.32.*(guide|journal)/i],
   },
   {
     tag: 'VAGUE 39',
@@ -63,13 +57,9 @@ const WAVES = [
       'Publish the v1.32 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.32 sync workflow',
       'Complete the v1.32 journal hashes',
+      'Complete the wave 39 v1.32 guide update',
     ],
-    pendingSubjects: [
-      'Complete the v1.32 coop lobs, species and frame measurements',
-      'Publish the v1.32 wave to GitHub Pages',
-      '[skip ci] Remove temporary v1.32 sync workflow',
-      'Complete the v1.32 journal hashes',
-    ],
+    patterns: [/v1\.32.*(guide|journal)/i],
   },
   {
     tag: 'JEU V1.31',
@@ -96,6 +86,7 @@ const WAVES = [
       'Publish the v1.31 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.31 sync workflow',
       'Complete the v1.31 journal hashes',
+      'Complete the wave 38 v1.31 guide update and captures',
     ],
   },
   {
