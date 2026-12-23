@@ -24,7 +24,7 @@ export const changelog: ChangelogWave[] = [
     summary: "Le module de jeu passe en v1.33.1. COOP — CONNEXION : rien ne change côté parcours (code court UMK-XXXX, courtier public PeerJS, trois STUN publics, WebRTC direct), mais le délai avant l’échec passe de 18 s à 30 s (6 s avec ?test=1&coopfail=1) pour laisser à la collecte des candidats et aux vérifications de connectivité le temps d’aboutir ; l’échec affiche ensuite la phrase claire existante avec RÉESSAYER (vérifier le code, essayer un autre réseau ou couper le VPN). Aucun relais TURN n’est configuré : les relais TURN publics gratuits sans compte ont été vérifiés avant d’être écartés — Metered Open Relay est arrêté (staticauth.openrelay.metered.ca ne répond pas ; openrelay.metered.ca résout vers 192.0.2.1, une adresse de test) et les serveurs TURN publics de PeerJS n’ont plus de DNS — et aucun serveur qui ne répond pas n’est écrit dans le code. Conséquence dite clairement dans le guide : certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe entre les deux navigateurs et il faut alors un relais TURN, qui reste à choisir. Vérifié dans le navigateur cloud sans ?test=1 : code UMK-XXXX créé, invité qui tape le code en minuscules avec espaces et tiret en trop puis Entrée, hôte trouvé (CONNEXION…), puis échec clair de la liaison directe dans cette machine au bout de 30 s avec RÉESSAYER ; aucun candidat de type relay. Aucun chiffre d’équilibrage modifié.",
     date: "2026-12-23",
     commits: [
-      { hash: "PUBLICATION", date: "2026-12-23", subject: "Raise the coop connect timeout to 30 s without dead TURN relays" },
+      { hash: "e14770c", date: "2026-12-23", subject: "Raise the coop connect timeout to 30 s without dead TURN relays" },
     ],
   },
   {
@@ -33,7 +33,7 @@ export const changelog: ChangelogWave[] = [
     summary: "Le guide suit la v1.33.1 (même vague 40, correction de la connexion : délai d’échec à 30 s, aucun relais TURN, réseaux qui bloquent le direct). COOP réécrite : le parcours écran par écran (JOUER EN COOP, CRÉER UNE PARTIE avec code court UMK-XXXX en très gros, COPIER, EN ATTENTE DU COÉQUIPIER…, REJOINDRE avec un seul champ et Entrée, choix du mode par l’hôte après la connexion), le code court (4 caractères sur 32, normalisation des minuscules, espaces et tirets), la connexion (courtier public PeerJS 0.peerjs.com, trois STUN publics, WebRTC DataChannel, aucun TURN, délais 18 s / 6 s, phrases d’échec exactes), les états affichés, les 6 modes, la hiérarchie et les limites connues — dont la vérité du test : signalisation PeerJS réelle vérifiée, route directe ICE non établie dans la machine de cloud, partie validée en transport local de test ?test=1&local=1, liaison entre deux vraies machines encore à confirmer. CAPTURES : créer (code UMK-6PDY) et rejoindre. Le tableau des options de test gagne ?test=1&local=1. Les chiffres d’équilibrage restent ceux des sections dédiées.",
     date: "2026-12-23",
     commits: [
-      { hash: "PUBLICATION", date: "2026-12-23", subject: "Raise the coop connect timeout to 30 s without dead TURN relays" },
+      { hash: "e14770c", date: "2026-12-23", subject: "Raise the coop connect timeout to 30 s without dead TURN relays" },
       { hash: "3751c07", date: "2026-12-23", subject: "Complete the wave 40 v1.33 guide update and captures" },
       { hash: "1d6b8df", date: "2026-12-23", subject: "Rewrite the v1.33 coop entry with automatic join" },
     ],
