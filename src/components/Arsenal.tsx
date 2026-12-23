@@ -96,7 +96,7 @@ export function Arsenal() {
             <span className="is-blood">UNE SEULE MAIN.</span>
           </>
         }
-        intro="Sept familles d'armes à feu — revolver, shotgun, nailgun, railcannon, lance-roquettes, canon à arcs ARC (touche 0) et le LANCE-CUIVRE du chapitre 7 (touche 6, trois modes) —, trois bras (touche B) et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre. Plus bas, l'arsenal du jeu suit les 8 familles de game-src (les sept familles d'armes à feu et les bras), leurs 26 modes réels, les mutateurs et les épreuves ; c'est lui qui fait foi pour les noms et les valeurs."
+        intro="Six armes à feu numérotées (touches 1 à 6) — revolver, shotgun, nailgun, railcannon, lance-roquettes et le LANCE-CUIVRE du chapitre 7 (touche 6, trois modes) —, le canon à arcs ARC (touche 0), trois bras (touche B) et trois armes alternatives. Le jeu ne t'oblige jamais à choisir. Il t'oblige à comprendre. Plus bas, l'arsenal du jeu suit les 8 familles de game-src (les six armes à feu, l'ARC et les bras), leurs 26 modes réels, les mutateurs et les épreuves ; c'est lui qui fait foi pour les noms et les valeurs."
         tag="FAIT"
       />
 

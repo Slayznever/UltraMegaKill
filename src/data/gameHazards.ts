@@ -127,8 +127,10 @@ export const RENDER_PERF_V125 = {
   protocol:
     'Mesure headless en 1440×900, sur rendu logiciel (pas un GPU réel) : la scène est laissée en jeu, boucle d’animation coupée, images simulées à pas fixe (1/60 s), temps mesuré autour de update + render (performance.now), médiane et p95 sur 24 à 30 images mesurées après chauffe (4 à 8 images), sur les niveaux 1-03, 4-03, 6-06 et 7-05 en HAUT, MOYEN et BAS. La qualité change sans recharger le niveau. 1-03 est relevé au boot à froid (24 images par qualité) ; 4-03, 6-06 et 7-05 sont relevés dans la même session (30 images par qualité).',
   caveat:
-    'Rendu logiciel headless : ce ne sont pas des chiffres de fps sur une carte graphique réelle, ni des mesures de GPU ; le processeur et le pilote logiciel dominent. La machine est partagée et le bruit est important (une même case a donné 7,6 ms puis 17,6 ms selon le passage). Dans cette campagne, le budget HAUT sous 13 ms n’est atteint que sur 1-03 : 4-03, 6-06 et 7-05 dépassent 13 ms en HAUT, un réglage que le correctif v1.25 ne modifie pas. En BAS, la médiane est sous HAUT sur 1-03, 4-03 et 7-05, et du même ordre sur 6-06.',
+    'Rendu logiciel headless : ce ne sont pas des chiffres de fps sur une carte graphique réelle, ni des mesures de GPU ; le processeur et le pilote logiciel dominent. La machine est partagée et le bruit est important (une même case a donné 7,6 ms puis 17,6 ms selon le passage). Dans cette campagne, le budget HAUT sous 13 ms n’est pas tenu partout en rendu logiciel : seul 1-03 passe (12,3 ms) ; 4-03, 6-06 et 7-05 dépassent 13 ms en HAUT, un réglage que le correctif v1.25 ne modifie pas. En BAS, la médiane est sous HAUT sur 1-03, 4-03 et 7-05, et du même ordre sur 6-06. Ces chiffres doivent être remesurés sur un vrai GPU avant d’en tirer une conclusion.',
   highBudgetMs: 13,
+  gpuCaveat:
+    'À REMESURER SUR UN VRAI GPU : aucun de ces chiffres n’est une mesure GPU ; ils viennent tous d’un rendu logiciel headless.',
   levels: [
     {
       code: '1-03',

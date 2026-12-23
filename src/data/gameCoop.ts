@@ -167,6 +167,10 @@ export const COOP_RULES: { title: string; text: string }[] = [
 /** Limites connues de la COOP v1.25, mesurées dans game.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
+    title: 'SESSION v1.25 — DEUX ONGLETS, HÔTE EN 7-01, INVITÉ AVEC LE LANCE-CUIVRE, SESSION « LOST » APRÈS LES PAUSES DU SCRIPT',
+    text: 'Ce qui a vraiment tourné pour la v1.25 : une session à deux onglets dans le même navigateur, avec le transport local de test (pas une liaison WebRTC entre deux machines). L’hôte a lancé le niveau 7-01 LE SEUIL DE CUIVRE, l’invité est entré avec la sixième arme, le LANCE-CUIVRE (touche 6, trois modes FER CHAUD, COULÉE, MARÉE DE FONTE), et la session est tombée en « lost » (PARTENAIRE DÉCONNECTÉ) après les pauses du script de test. C’est un test de transport local ; le vrai pair-à-pair WebRTC entre deux machines n’a toujours pas été fait.',
+  },
+  {
     title: 'LANCE-CUIVRE EN COOP — OFFERT D’OFFICE AUX DEUX JOUEURS (v1.25)',
     text: 'Depuis la v1.25, le LANCE-CUIVRE (touche 6, trois modes FER CHAUD, COULÉE, MARÉE DE FONTE) est offert d’office en coop, à l’hôte comme à l’invité, sans avoir à le ramasser en 7-01 : chaque joueur l’équipe avec sa touche 6 et BRAS passe sur la touche B (7, 8, 9 = bras direct, X = bras suivant, F = frapper/parer). Comme les autres armes à feu, l’invité tire localement et envoie ses touches (dégâts, explosion de la MARÉE et flaque de cuivre fondu comprises) ; l’hôte reste seul juge des PV des ennemis.',
   },
@@ -184,7 +188,7 @@ export const COOP_LIMITS: { title: string; text: string }[] = [
   },
   {
     title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — TOUJOURS PAS FAIT',
-    text: 'Les sessions à deux des v1.23 et v1.24 — y compris le test coop campagne du chapitre 7 sur 7-05 — ont tourné avec un transport local (deux pages sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
+    text: 'Les sessions à deux des v1.23, v1.24 et v1.25 — y compris le test coop campagne du chapitre 7 sur 7-05 et la session v1.25 à deux onglets (hôte en 7-01, invité avec le LANCE-CUIVRE, session tombée en lost après les pauses du script) — ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), pas avec une vraie liaison WebRTC entre deux ordinateurs. Le transport WebRTC et les serveurs STUN publics sont dans le code, mais la connexion entre deux machines distinctes n’a pas pu être testée dans l’environnement de test : elle n’est donc pas annoncée comme vérifiée. À vérifier chez soi avec un coéquipier avant de compter dessus.',
   },
 ];
 

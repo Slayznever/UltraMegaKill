@@ -328,13 +328,14 @@ export function GameCopperChapter() {
           <h3 className="glv__title" id="gcu-atlas-title">
             DIX SALLES, UNE DESCENTE.
             <br />
-            <span className="is-blood">PASSAGES, HERSES, CRÂNES ET SENTINELLES.</span>
+            <span className="is-blood">PASSAGES, HERSES, SALLE CACHÉE ET SENTINELLES.</span>
           </h3>
           <p className="glv__lead">
             Schéma de la descente du chapitre 7, construit depuis les données du jeu : 7-01 salle historique des
-            portiques de cuivre, puis 7-02 à 7-10 avec leur disposition réelle (<code>roomLayoutFor</code>), leur boss,
-            leur crâne d’or (<code>levelHasSecret</code> / <code>secretVariantFor</code>) et leur sentinelle
-            (<code>SENTINEL_LEVELS</code>). Les cinq crânes du chapitre portent chacun une variante différente.
+            portiques de cuivre avec sa salle cachée et son socle au LANCE-CUIVRE, puis 7-02 à 7-10 avec leur
+            disposition réelle (<code>roomLayoutFor</code>), leur boss, leur crâne d’or (<code>levelHasSecret</code> /{' '}
+            <code>secretVariantFor</code>) et leur sentinelle (<code>SENTINEL_LEVELS</code>). Les cinq crânes du chapitre
+            portent chacun une variante différente.
           </p>
         </div>
 
@@ -342,12 +343,13 @@ export function GameCopperChapter() {
           {COPPER_LEVELS.map((level, index) => (
             <li
               key={level.code}
-              className={`gcu-node${level.secret.has ? ' has-skull' : ''}${level.sentinel ? ' has-sentinel' : ''}`}
+              className={`gcu-node${level.secret.has ? ' has-skull' : ''}${level.sentinel ? ' has-sentinel' : ''}${level.code === COPPER_HIDDEN_ROOM.levelCode ? ' has-hidden' : ''}`}
               data-level={level.code}
               data-layout={level.layoutId}
               data-skull={level.secret.has ? 'true' : 'false'}
               data-skull-variant={level.secret.kind ?? ''}
               data-sentinel={level.sentinel?.id ?? ''}
+              data-hidden-room={level.code === COPPER_HIDDEN_ROOM.levelCode ? 'lance-cuivre' : ''}
               style={{ '--ch': color } as CSSProperties}
             >
               <div className="gcu-node__top">
@@ -365,6 +367,11 @@ export function GameCopperChapter() {
                 {level.bossName} · {level.bossHp} PV <span aria-hidden="true">↗</span>
               </a>
               <div className="gcu-node__marks">
+                {level.code === COPPER_HIDDEN_ROOM.levelCode ? (
+                  <span className="gcu-tag gcu-tag--hidden" title={COPPER_HIDDEN_ROOM.found}>
+                    ⌂ SALLE CACHÉE · LANCE-CUIVRE
+                  </span>
+                ) : null}
                 {level.secret.has ? (
                   <span className="gcu-tag gcu-tag--skull" title={level.secret.label}>
                     ★ CRÂNE · {level.secret.label}
@@ -388,6 +395,20 @@ export function GameCopperChapter() {
         </ol>
 
         <div className="gcu-atlas__legend">
+          <article className="gcu-panel" id="atlas-salle-cachee">
+            <p className="kicker">SALLE CACHÉE DU 7-01 — LE LANCE-CUIVRE</p>
+            <h4 className="subhead">
+              UNE PORTE BASSE DE {renderNumber(COPPER_HIDDEN_ROOM.doorWidth)} M DANS LE MUR DU FOND DU SAS
+            </h4>
+            <p className="grn-note">{COPPER_HIDDEN_ROOM.text}</p>
+            <p className="grn-note">{COPPER_HIDDEN_ROOM.found}</p>
+            <p className="grn-note">
+              Au ramassage : toast « LANCE-CUIVRE DÉBLOQUÉ — TOUCHE 6 », +500 points, l’arme s’équipe. Détail complet dans{' '}
+              <a href="#copper-lance-cuivre" onClick={() => audio.click()}>le panneau du chapitre 7</a> et{' '}
+              <a href="#arme-copper" onClick={() => audio.click()}>l’arsenal du jeu</a>.
+            </p>
+          </article>
+
           <article className="gcu-panel" id="atlas-cranes">
             <p className="kicker">LES {COPPER_STATS.skulls} CRÂNES D’OR DU CHAPITRE 7</p>
             <h4 className="subhead">UN NIVEAU SUR DEUX, UNE VARIANTE PAR CRÂNE</h4>

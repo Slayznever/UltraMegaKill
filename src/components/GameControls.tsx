@@ -8,6 +8,7 @@ import {
   controlsForInput,
   type ControlCategory,
 } from '../../game-src/src/game/controls';
+import { FAMILIES } from '../../game-src/src/game/weapons/catalog';
 
 const STORAGE_KEY = 'uk-controls-tested-v1';
 
@@ -34,6 +35,15 @@ const haystack = (parts: string[]): string => normalize(parts.join(' '));
 const compact = (value: string): string => normalize(value).replace(/\s+/g, '');
 
 type FilterId = 'all' | ControlCategory;
+
+/** Les 8 entrées de la roue des armes du HUD (hud.ts), dans l'ordre d'affichage : 1-5, 6, 0, B. */
+const wheelEntries = FAMILIES.map((family) => ({
+  id: family.id,
+  index: family.index,
+  key: family.key,
+  code: family.code,
+  label: family.id === 'arms' ? `${family.name} — POING` : family.id === 'rocket' ? 'ROCKET' : family.name,
+}));
 
 export function GameControls() {
   const [query, setQuery] = useState('');
@@ -223,6 +233,21 @@ export function GameControls() {
         </p>
       </div>
 
+      <div className="kbd-wheel" id="roue-armes" role="group" aria-label="Roue des armes — 8 entrées">
+        <p className="kbd-wheel__title">ROUE DES ARMES (V MAINTENU) — {wheelEntries.length} ENTRÉES</p>
+        <ol className="kbd-wheel__list">
+          {wheelEntries.map((entry) => (
+            <li key={entry.id} data-wheel-item={entry.index} data-family={entry.id} data-code={entry.code}>
+              <kbd>{entry.key}</kbd>
+              <span>{entry.label}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="kbd-wheel__hint">
+          MOLETTE : CHANGER D’ARME · RAPPUIE SUR 1-5 / 6 / 0 / B : MODE SUIVANT · 7-8-9 : BRAS DIRECT · X : BRAS SUIVANT
+        </p>
+      </div>
+
       <div className="kbd-bar">
         <div className="kbd-bar__test">
           <button
@@ -295,7 +320,7 @@ export function GameControls() {
           </div>
           <p className="kbd-note">
             MODE TEST ACTIF — appuie sur les touches du jeu (ou marque une carte) pour les cocher. Les
-            raccourcis « rappuyer sur 1–5, 0 ou 6 » se valident par un double appui rapide. La
+            raccourcis « rappuyer sur 1–5, 6, 0 ou B » se valident par un double appui rapide. La
             progression est enregistrée dans ton navigateur.
           </p>
         </>

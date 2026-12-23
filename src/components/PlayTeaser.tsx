@@ -49,7 +49,7 @@ export function PlayTeaser() {
           modificateur qui changent chaque jour, avec meilleur score du jour, série de jours consécutifs et ses propres
           médailles à gagner, suivies séparément de celles du Rush avec un total commun. Le musée réunit boss rencontrés
           et vaincus, crânes, médailles, records et temps jusqu'à l'écran de complétion — chaque boss rencontré y affiche
-          son type d'attaque réel (tir, mêlée, zone, invocation ou mixte) —, et la salle d'entraînement propose des
+          son type d'attaque réel (tir, mêlée, zone, invocation, contrôle ou mixte) —, et la salle d'entraînement propose des
           cibles mobiles en arme libre sans score. Le canon à arcs ARC (touche 0), le LANCE-CUIVRE (touche 6, trois
           modes : FER CHAUD, COULÉE et MARÉE DE FONTE, à ramasser dans la salle cachée du 7-01) et le Croisé à bouclier
           frontal complètent l'arsenal et le bestiaire. L'arme et le bras (touche B) se changent à tout moment, Boss

@@ -23,6 +23,7 @@ const targetTimes = Array.from({ length: 10 }, (_, slot) => ({ slot, seconds: tr
 const speedTargets = [targetTimes[0]!.seconds, targetTimes[targetTimes.length - 1]!.seconds] as const;
 
 const totalModes = arsenalFamilies.reduce((sum, family) => sum + family.modes.length, 0);
+const firearmFamilies = arsenalFamilies.filter((family) => family.id !== 'arc' && family.id !== 'arms');
 
 export function GameArsenal() {
   const { openSearch } = useUI();
@@ -37,9 +38,9 @@ export function GameArsenal() {
       <div className="garm__head">
         <p className="kicker">ARSENAL DU JEU // DONNÉES GAME-SRC</p>
         <h3 className="garm__title" id="garm-title">
-          {arsenalFamilies.length} FAMILLES. {totalModes} MODES.
+          {firearmFamilies.length} ARMES À FEU, L’ARC ET LES BRAS.
           <br />
-          <span className="is-blood">LES VRAIES VALEURS DU JEU.</span>
+          <span className="is-blood">{arsenalFamilies.length} FAMILLES · {totalModes} MODES RÉELS.</span>
         </h3>
         <p className="garm__lead">
           Une fiche par famille d’armes et par bras du module de jeu : nom, modes, temps de récupération et
@@ -50,15 +51,17 @@ export function GameArsenal() {
         <p className="garm__keys">
           <b>COMMANDES</b> Touches 1 à 5 : familles · 6 : LANCE-CUIVRE · 0 : ARC · B : bras (7, 8, 9 pour
           choisir directement) · rappuyer sur la touche ou R : mode suivant · X : bras suivant · molette :
-          famille suivante · F : bras et parade · E : whiplash. La roue des armes (V maintenu) affiche « 6 ·
-          LANCE-CUIVRE » et « B · BRAS — POING ».
+          famille suivante · F : frapper et parer · E : whiplash. La roue des armes (V maintenu) compte 8 entrées :
+          1 · REVOLVER, 2 · SHOTGUN, 3 · NAILGUN, 4 · RAILCANNON, 5 · ROCKET, 6 · LANCE-CUIVRE, 0 · ARC et B · BRAS
+          — POING.
         </p>
         <p className="garm__note">
-          <b>LANCE-CUIVRE :</b> septième famille d’armes à feu (touche 6), trois modes (FER CHAUD, COULÉE, MARÉE DE
-          FONTE) et sa propre réserve de six fers. Il se ramasse dans la salle cachée du 7-01 LE SEUIL DE CUIVRE :
-          tant qu’il n’est pas débloqué en campagne, la touche 6 affiche « LANCE-CUIVRE VERROUILLÉ — SALLE CACHÉE DU
-          7-01 ». En Arène, Survie, FAILLE, Boss Rush, défi du jour, salle d’entraînement et coop, il est offert
-          d’office. Depuis la v1.25, BRAS passe sur la touche B ; 7, 8, 9 choisissent toujours un bras directement.
+          <b>LANCE-CUIVRE :</b> sixième arme à feu (touche 6, famille 6 du catalogue, avec l’ARC en touche 0 et les
+          bras en touche B), trois modes (FER CHAUD, COULÉE, MARÉE DE FONTE) et sa propre réserve de six fers. Il se
+          ramasse dans la salle cachée du 7-01 LE SEUIL DE CUIVRE : tant qu’il n’est pas débloqué en campagne, la
+          touche 6 affiche « LANCE-CUIVRE VERROUILLÉ — SALLE CACHÉE DU 7-01 ». En Arène, Survie, FAILLE, Boss Rush,
+          défi du jour, salle d’entraînement et coop, il est offert d’office. Depuis la v1.25, BRAS passe sur la touche
+          B ; 7, 8, 9 choisissent toujours un bras directement.
         </p>
       </div>
 
@@ -85,6 +88,16 @@ export function GameArsenal() {
                 </span>
               </header>
               {note ? <p className="garm-card__tagline">{note.tagline}</p> : null}
+              {note?.models ? (
+                <div className="garm-models" data-models={family.id}>
+                  <span className="garm-models__title">TROIS MODÈLES 3D DISTINCTS (weaponModels.ts)</span>
+                  <ul>
+                    {note.models.map((model) => (
+                      <li key={model}>{model}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
 
               <ol className="garm-modes">
                 {family.modes.map((mode) => {
@@ -206,9 +219,9 @@ export function GameArsenal() {
             </li>
             <li>
               <b>ARME IMPOSÉE</b> une famille d’arme tirée au sort au départ du run ({MUTATOR_EFFECTS.forcedFamilyCount}{' '}
-              familles : revolver, shotgun, nailgun, railcannon, lance-roquettes, ARC ou LANCE-CUIVRE), annoncée à
-              l’écran et verrouillée ; seul le bras (F) reste libre. Si le LANCE-CUIVRE est tiré, il est débloqué pour
-              la partie.
+              familles : les six armes à feu — revolver, shotgun, nailgun, railcannon, lance-roquettes, LANCE-CUIVRE —
+              et l’ARC), annoncée à l’écran et verrouillée ; seul le bras (F) reste libre. Si le LANCE-CUIVRE est tiré,
+              il est débloqué pour la partie.
             </li>
             <li>
               <b>UNE SEULE VIE</b> aucun multiplicateur en Boss Rush : le Rush se joue déjà avec une seule vie.

@@ -24,19 +24,28 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
     return { hash, date, subject: rest.join('|') };
   });
 
-/** Newest wave first. Every subject must exist in git log. */
+/**
+ * Newest wave first. Every subject must exist in git log, except a subject listed in
+ * `pendingSubjects` (a commit that does not exist yet when the journal is generated,
+ * typically the publication commit). A pending subject is written with the placeholder
+ * hash 'PUBLICATION' and its real hash appears automatically the next time the journal
+ * is generated, once the commit exists in git log.
+ */
 const WAVES = [
   {
-    tag: 'VAGUE 35',
-    title: 'Guide : LANCE-CUIVRE (touche 6, trois modes, salle cachée du 7-01), BRAS sur B, type d’attaque réel des 70 boss et filtre, correctif de la qualité BAS, journal v1.25',
+    tag: 'VAGUE 32',
+    title: 'Guide : LANCE-CUIVRE (touche 6, trois modes, salle cachée du 7-01 et dans l’atlas), BRAS sur B, 70 boss triés par type d’attaque avec leurs probabilités, rendu logiciel honnête, coop v1.25 et journal renuméroté',
     summary:
-      "Le guide suit la v1.25.0. ARSENAL : une nouvelle famille, le LANCE-CUIVRE (touche 6, septième famille d’armes à feu, famille 6 de catalog.ts), avec ses trois modes lus dans le catalogue — FER CHAUD (7 dégâts, tête ×2, 60 m, cadence 0,30 s, recul sec ; alternatif DOUBLE FER 5 + 5 dégâts, 2 fers), COULÉE (clic maintenu 0,85 s, relâchement : rayon qui perce jusqu’à 5 ennemis à 16 dégâts par cible, 80 m, recul violent, 2 fers ; alternatif FER FROID 4 dégâts) et MARÉE DE FONTE (glob en cloche, explosion 11 dégâts sur 3,2 m, flaque de cuivre fondu 3,4 m pendant 4,2 s à 4,2 dégâts/s) —, sa réserve de 6 fers rechargée d’un fer toutes les 1,1 s, le déblocage dans la salle cachée du 7-01 (porte basse de 1,8 m dans le mur du fond du sas, socle à x+5,2 / z 20,5, ramassage à moins de 1,9 m, sauvegarde bloodisfuel.copper.v1, verrouillé en campagne avant le ramassage, offert d’office en Arène, Survie, FAILLE, Boss Rush, défi du jour, entraînement et coop) et le changement de touche : 6 = LANCE-CUIVRE, B = BRAS (7/8/9 bras direct, X bras suivant, F frapper). Toutes les commandes, la roue des armes, les mutateurs (arme imposée sur 7 familles), le sanctuaire (11 améliorations avec LANCE-CUIVRE — DÉGÂTS), le miroir (8 couleurs, 6 = LANCE-CUIVRE, 7 = bras) et le panneau chapitre 7 sont à jour. BOSS : bossData.ts porte désormais le type d’attaque réel de chaque boss (attackType, attackTypes, attackSummary, bossAttackOdds, bossAttackTypeCounts) ; la section 02 trie et filtre les 70 boss sur ce type — tir 38, mêlée 10, zone 2 (les deux inquisiteurs), invocation 3 (les invocateurs du chapitre 7), mixte 17, contrôle 0 en type résumé (téléportation exécutée par les 70) —, affiche le type sur chaque fiche et le résumé d’attaque, et garde les 15 archétypes en lecture complémentaire ; le musée du jeu affiche le même libellé sous le nom de chaque boss rencontré. RENDU : le correctif v1.25 du coût fixe qui rendait la qualité BAS plus lourde que HAUT est expliqué (plafond de lampes et de halos pour toutes les qualités : 3 / 3 / 2 lampes et 18 / 12 / 8 halos en HAUT / MOYEN / BAS, contre toutes les lampes du niveau et 24 halos en MOYEN / BAS avant) avec le tableau de mesures v1.25 (1-03, 4-03, 6-06, 7-05 en HAUT, MOYEN et BAS, médiane et p95, rendu logiciel headless 1440×900, pas un GPU réel). Le journal régénéré ajoute la vague 35 et l’entrée JEU V1.25.",
+      "Le guide suit la v1.25.0. ARSENAL : une nouvelle famille, le LANCE-CUIVRE (touche 6, sixième arme à feu, famille 6 de catalog.ts ; 7e famille du catalogue avec l’ARC), avec ses trois modes lus dans le catalogue — FER CHAUD (7 dégâts, tête ×2, 60 m, cadence 0,30 s, recul sec ; alternatif DOUBLE FER 5 + 5 dégâts, 2 fers), COULÉE (clic maintenu 0,85 s, relâchement : rayon qui perce jusqu’à 5 ennemis à 16 dégâts par cible, 80 m, recul violent, 2 fers ; alternatif FER FROID 4 dégâts) et MARÉE DE FONTE (glob en cloche, explosion 11 dégâts sur 3,2 m, flaque de cuivre fondu 3,4 m pendant 4,2 s à 4,2 dégâts/s) —, sa réserve de 6 fers rechargée d’un fer toutes les 1,1 s, le déblocage dans la salle cachée du 7-01 (porte basse de 1,8 m dans le mur du fond du sas, socle à x+5,2 / z 20,5, ramassage à moins de 1,9 m, sauvegarde bloodisfuel.copper.v1, verrouillé en campagne avant le ramassage, offert d’office en Arène, Survie, FAILLE, Boss Rush, défi du jour, entraînement et coop ; la salle cachée du 7-01 et son socle au LANCE-CUIVRE figurent aussi sur l’atlas de la Porte de Cuivre) et le changement de touche : 6 = LANCE-CUIVRE, B = BRAS (7/8/9 bras direct, X bras suivant, F frapper). Toutes les commandes, la roue des armes, les mutateurs (arme imposée sur 7 familles), le sanctuaire (11 améliorations avec LANCE-CUIVRE — DÉGÂTS), le miroir (8 couleurs, 6 = LANCE-CUIVRE, 7 = bras) et le panneau chapitre 7 sont à jour. BOSS : bossData.ts porte désormais le type d’attaque réel de chaque boss (attackType, attackTypes, attackSummary, bossAttackOdds, bossAttackTypeCounts) ; la section 02 trie et filtre les 70 boss sur ce type — tir 38, mêlée 10, zone 2 (les deux inquisiteurs), invocation 3 (les invocateurs du chapitre 7), mixte 17, contrôle 0 en type résumé (téléportation exécutée par les 70) —, affiche le type, le résumé d’attaque et les probabilités de la boucle commune (tir / mêlée / contrôle) sur chaque fiche de boss, et garde les 15 archétypes en lecture complémentaire (champ kind distinct) ; le musée du jeu affiche le même libellé sous le nom de chaque boss rencontré. RENDU : le correctif v1.25 du coût fixe qui rendait la qualité BAS plus lourde que HAUT est expliqué (plafond de lampes et de halos pour toutes les qualités : 3 / 3 / 2 lampes et 18 / 12 / 8 halos en HAUT / MOYEN / BAS, contre toutes les lampes du niveau et 24 halos en MOYEN / BAS avant) avec le tableau de mesures v1.25 (1-03, 4-03, 6-06, 7-05 en HAUT, MOYEN et BAS, médiane et p95, rendu logiciel headless 1440×900, pas un GPU réel) : le budget HAUT sous 13 ms n’est pas tenu partout en rendu logiciel (seul 1-03 passe) et doit être remesuré sur un vrai GPU. Le journal régénéré ajoute la vague 32 et l’entrée JEU V1.25, et remet la numérotation dans la suite de la vague 31 (v1.25 = VAGUE 32, sans trou).",
     subjects: [
       'Complete the v1.25 copper launcher wave',
       'Publish the v1.25 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.25 sync workflow',
+      'Complete the wave 32 v1.25 guide update',
+      'Publish the wave 32 v1.25 guide update and journal to GitHub Pages',
     ],
-    patterns: [/wave 35/i, /v1\.25.*guide/i],
+    pendingSubjects: ['Publish the wave 32 v1.25 guide update and journal to GitHub Pages'],
+    patterns: [/wave 32/i, /v1\.25.*guide/i],
   },
   {
     tag: 'JEU V1.25',
@@ -46,6 +55,7 @@ const WAVES = [
     subjects: [
       'Complete the v1.25 copper launcher wave',
       'Publish the v1.25 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.25 sync workflow',
     ],
     patterns: [/^Complete the v1\.25 (?!.*guide)/i, /^Publish the v1\.25 wave/i, /^\[skip ci\] Remove temporary v1\.25/i],
   },
@@ -59,6 +69,7 @@ const WAVES = [
       'Publish the v1.24 wave to GitHub Pages',
       '[skip ci] Remove temporary v1.24 sync workflow',
       'Complete the wave 31 v1.24 guide update',
+      'Publish the wave 31 guide update and journal to GitHub Pages',
     ],
   },
   {
@@ -545,14 +556,24 @@ const log = rawLog.filter((commit) => !isNoise(commit.subject));
 
 const bySubject = new Map(log.map((commit) => [commit.subject, commit]));
 const used = new Set();
+const today = new Date().toISOString().slice(0, 10);
+let pendingCount = 0;
 
 const waves = [];
 const missing = [];
 for (const wave of WAVES) {
   const commits = [];
+  const pending = new Set(wave.pendingSubjects ?? []);
   for (const subject of wave.subjects) {
     const commit = bySubject.get(subject);
     if (!commit) {
+      if (pending.has(subject)) {
+        // Commit de publication pas encore créé : on le liste quand même, avec un hash
+        // provisoire. Au prochain journal, il existera dans git log et prendra son vrai hash.
+        commits.push({ hash: 'PUBLICATION', date: today, subject, pending: true });
+        pendingCount++;
+        continue;
+      }
       missing.push(subject);
       continue;
     }
@@ -571,7 +592,9 @@ for (const wave of WAVES) {
   }
   if (!commits.length) continue;
   // Keep git order (newest first), regardless of the order inside `subjects`.
-  commits.sort((a, b) => log.indexOf(a) - log.indexOf(b));
+  // An uncreated publication commit is newer than every real commit.
+  const rank = (commit) => (commit.pending ? -1 : log.indexOf(commit));
+  commits.sort((a, b) => rank(a) - rank(b));
   waves.push({ tag: wave.tag, title: wave.title, summary: wave.summary, date: commits[0].date, commits });
 }
 
@@ -588,6 +611,7 @@ const lines = [];
 lines.push('// Fichier généré par scripts/generate-changelog.mjs depuis `git log`. Ne pas modifier à la main.');
 lines.push('');
 lines.push('export interface ChangelogCommit {');
+lines.push('  /** Hash court, ou "PUBLICATION" pour le commit de publication pas encore créé. */');
 lines.push('  hash: string;');
 lines.push('  date: string;');
 lines.push('  subject: string;');
@@ -624,7 +648,10 @@ lines.push(`export const changelogOlder = { count: ${olderInfo.count}, from: ${q
 lines.push('');
 
 writeFileSync(OUT, lines.join('\n'), 'utf8');
-console.log(`changelog: ${waves.length} vagues, ${used.size} commits classés, ${older.length} commits antérieurs.`);
+console.log(
+  `changelog: ${waves.length} vagues, ${used.size} commits classés, ${older.length} commits antérieurs` +
+    (pendingCount ? `, ${pendingCount} commit(s) de publication en attente (hash PUBLICATION).` : '.'),
+);
 if (missing.length) {
   console.log(`sujets introuvables (vagues futures ou renommées) :\n- ${missing.join('\n- ')}`);
 }

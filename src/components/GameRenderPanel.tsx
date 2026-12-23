@@ -16,6 +16,8 @@ import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124,
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
+  const highPass = RENDER_PERF_V125.levels.filter((row) => row.high.median < RENDER_PERF_V125.highBudgetMs);
+  const highFail = RENDER_PERF_V125.levels.filter((row) => row.high.median >= RENDER_PERF_V125.highBudgetMs);
   return (
     <div className="grn" id="sim-rendu" role="region" aria-labelledby="grn-title">
       <div className="glv__head">
@@ -208,6 +210,25 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>PROTOCOLE :</b> {RENDER_PERF_V125.protocol} {RENDER_PERF_V125.caveat}
+          </p>
+          <p className="grn-alert" data-high-budget={highFail.length > 0 ? 'not-met' : 'met'}>
+            <b>
+              BUDGET HAUT SOUS {renderNumber(RENDER_PERF_V125.highBudgetMs)} MS :{' '}
+              {highFail.length > 0 ? 'PAS TENU PARTOUT EN RENDU LOGICIEL' : 'TENU'}.
+            </b>{' '}
+            {highPass.length > 0
+              ? `Seul${highPass.length > 1 ? 's' : ''} ${highPass
+                  .map((row) => `${row.code} (${renderNumber(row.high.median)} ms)`)
+                  .join(', ')} ${highPass.length > 1 ? 'passent' : 'passe'}`
+              : 'Aucun niveau ne passe'}
+            {highFail.length > 0
+              ? ` ; ${highFail
+                  .map((row) => `${row.code} (${renderNumber(row.high.median)} ms)`)
+                  .join(', ')} ${highFail.length > 1 ? 'dépassent' : 'dépasse'} ${renderNumber(
+                  RENDER_PERF_V125.highBudgetMs,
+                )} ms.`
+              : '.'}{' '}
+            {RENDER_PERF_V125.gpuCaveat}
           </p>
           {RENDER_PERF_V125.levels.length > 0 ? (
             <div className="gsn-table-wrap">

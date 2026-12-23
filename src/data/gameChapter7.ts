@@ -117,6 +117,8 @@ export const COPPER_HIDDEN_ROOM = {
   pedestal: { dx: 5.2, z: 20.5, y: 2.12 },
   pickupRadius: 1.9,
   saveKey: 'bloodisfuel.copper.v1',
+  found:
+    'On y trouve le LANCE-CUIVRE (touche 6) et ses trois modes — FER CHAUD, COULÉE, MARÉE DE FONTE —, une réserve de six fers rechargée d’un fer toutes les 1,1 s, +500 points au ramassage, et un déblocage définitif gardé dans bloodisfuel.copper.v1.',
   text:
     'La salle cachée du 7-01 LE SEUIL DE CUIVRE : le mur du fond du sas (z = 17) est percé d’une porte basse de 1,8 m (entre x+1,6 et x+3,4) qui ouvre sur une petite chambre de cuivre (x+1,8 à x+8,5, z 17 à 23,5, hauteur 4,6 m). Le LANCE-CUIVRE flotte au-dessus d’un socle de cuivre à 2,12 m (x+5,2 ; z 20,5) ; il se ramasse au contact, à moins de 1,9 m. Rien n’est ajouté dans la halle des sceaux, la porte scellée ni la chambre du portail : la chambre ne touche ni aux sceaux ni au portail.',
   unlockText:

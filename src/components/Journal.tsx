@@ -66,7 +66,15 @@ export function Journal() {
               <ul className="journal__commits" aria-label={`Commits de la vague ${entry.tag}`}>
                 {entry.commits.map((commit) => (
                   <li key={commit.hash}>
-                    <code>{commit.hash}</code>
+                    <code
+                      title={
+                        commit.hash === 'PUBLICATION'
+                          ? 'Commit de publication pas encore créé au moment de la génération : son hash réel apparaît au prochain journal.'
+                          : undefined
+                      }
+                    >
+                      {commit.hash}
+                    </code>
                     <span>
                       <span className="sr-only">{formatDay(commit.date)} : </span>
                       {commit.subject}

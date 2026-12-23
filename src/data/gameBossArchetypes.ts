@@ -46,6 +46,8 @@ export const BOSS_ATTACK_TYPE_GROUPS: BossAttackTypeGroup[] = ATTACK_TYPES.map((
 
 export const BOSS_ATTACK_TYPE_STATS = {
   bosses: BOSS_ATTACK_TYPE_GROUPS.reduce((sum, group) => sum + group.count, 0),
+  /** Somme des six types résumé : doit faire 70. */
+  sum: ATTACK_TYPES.reduce((sum, type) => sum + BOSS_ATTACK_TYPE_COUNTS[type], 0),
   counts: BOSS_ATTACK_TYPE_COUNTS,
   /** Catégories réellement exécutées chez au moins un boss (hors « mixte », réservé au type résumé). */
   usedCategories: ATTACK_TYPES.filter(

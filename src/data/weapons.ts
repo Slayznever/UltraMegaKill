@@ -412,7 +412,7 @@ export const weaponFamilies: WeaponFamily[] = [
         name: 'MARÉE DE FONTE',
         color: 'copper',
         colorLabel: 'CUIVRE',
-        primary: 'Glob en cloche : explosion 11 dégâts sur 3,2 m',
+        primary: 'Glob en cloche (24 m/s) : explosion 11 dégâts sur 3,2 m, 1 fer',
         alt: 'Aucun (le glob laisse la flaque au sol)',
         role: 'Mode de zone : flaque de cuivre fondu qui brûle plusieurs secondes',
         strength: 'La flaque (rayon 3,4 m, 4,2 s, 4,2 dégâts/s) punit les groupes et les portes à renforts',

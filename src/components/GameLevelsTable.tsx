@@ -218,7 +218,7 @@ export function GameLevelsTable() {
         <summary>
           <span>
             FICHES DÉTAILLÉES DES {gameBossStats.total} BOSS DU MODULE{' '}
-            <small>HORS CANON · NOM, CHAPITRE, NIVEAU, PV, ATTAQUES, PHASE 2 · CLIQUER POUR OUVRIR</small>
+            <small>HORS CANON · NOM, CHAPITRE, NIVEAU, PV, TYPE D’ATTAQUE, PROBABILITÉS, ATTAQUES, PHASE 2 · CLIQUER POUR OUVRIR</small>
           </span>
         </summary>
         <div className="glv-boss-tools">
@@ -359,6 +359,28 @@ export function GameLevelsTable() {
                   <p className="glv-boss-sheet__sub" data-attack-summary>
                     {boss.attackSummary}
                   </p>
+                  <div
+                    className="glv-boss-odds"
+                    data-attack-odds="true"
+                    data-odds-tir={Math.round(boss.attackOdds.tir * 100)}
+                    data-odds-melee={Math.round(boss.attackOdds.melee * 100)}
+                    data-odds-controle={Math.round(boss.attackOdds.controle * 100)}
+                  >
+                    <span className="glv-boss-odds__title">
+                      PROBABILITÉS DE LA BOUCLE COMMUNE (bossAttackOdds, {boss.kind})
+                    </span>
+                    <ul>
+                      <li data-odds="tir">
+                        TIR <b>{Math.round(boss.attackOdds.tir * 100)} %</b>
+                      </li>
+                      <li data-odds="melee">
+                        MÊLÉE <b>{Math.round(boss.attackOdds.melee * 100)} %</b>
+                      </li>
+                      <li data-odds="controle">
+                        CONTRÔLE <b>{Math.round(boss.attackOdds.controle * 100)} %</b>
+                      </li>
+                    </ul>
+                  </div>
 
                   <div
                     className="glv-boss-detail__phase glv-boss-detail__pattern"

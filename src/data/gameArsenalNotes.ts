@@ -9,6 +9,8 @@ export interface GameFamilyNote {
   tagline: string;
   /** Requête envoyée à la recherche globale du guide. */
   search: string;
+  /** Description des modèles 3D distincts d'une famille, quand le jeu en a plusieurs (weaponModels.ts). */
+  models?: string[];
 }
 
 export interface GameModeNote {
@@ -49,6 +51,11 @@ export const familyNotes: Record<string, GameFamilyNote> = {
     tagline:
       "Le LANCE-CUIVRE est l’arme de cuivre du chapitre 7 : trois modes pour trois gestes — un fer sec, une coulée qui perce, une marée qui brûle le sol. Débloqué dans la salle cachée du 7-01, il reste verrouillé en campagne tant que tu ne l’as pas ramassé ; en Arène, Survie, FAILLE, Boss Rush, défi du jour et coop, il est offert d’office.",
     search: 'lance-cuivre',
+    models: [
+      'FER CHAUD — canon fin et long, frein de bouche à deux fentes et guidon de cuivre.',
+      'COULÉE — canon lourd, cinq grosses bobines de cuivre et chambre incandescente qui enfle avec la charge.',
+      'MARÉE DE FONTE — mortier court et large, gueule évasée et marmite de cuivre fondu sur le flanc.',
+    ],
   },
   arc: {
     keys: 'TOUCHE 0 · RAPPUYER OU R : MODE SUIVANT',
