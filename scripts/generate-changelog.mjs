@@ -33,6 +33,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 41',
+    title:
+      'Guide : v1.33.0 et v1.33.1 — COOP réécrite (code court UMK-XXXX, trois clics, PeerJS + WebRTC direct, échec à 30 s sans relais TURN), v1.34.0 — L’ŒIL DE LA FAILLE, 8e boss de salle en 4-08 (300 PV, 78 boss), v1.35.0 — trame de 6-06 à 13,2 ms de médiane et 25,8 ms de p95 (328 → 277 appels, 84 232 → 76 468 triangles), galerie à 20 captures',
+    summary:
+      "Le guide suit la v1.33.0, la v1.33.1, la v1.34.0 et la v1.35.0. COOP v1.33 : parcours en trois clics — MENU, JOUER EN COOP, puis ◆ CRÉER UNE PARTIE ou ▶ REJOINDRE UNE PARTIE —, code court UMK-XXXX (4 caractères sur 32, sans I, L, O, 0 ni 1 ; majuscules, minuscules, espaces et tirets ignorés, touche Entrée), bouton ⧉ COPIER LE CODE, états EN ATTENTE DU COÉQUIPIER, CONNEXION, CONNECTÉ ; signalisation automatique par le courtier public PeerJS (0.peerjs.com), canal WebRTC direct avec trois STUN publics, aucun serveur de jeu, aucun relais TURN ; le mode se choisit après la connexion. v1.33.1 : la connexion échoue au bout de 30 s (6 s avec ?test=1&coopfail=1) avec une phrase claire et RÉESSAYER ; les réseaux qui bloquent le direct (entreprise, NAT symétrique) demandent un relais TURN, qui n’existe pas encore et n’est pas promis. BESTIAIRE v1.34 : L’ŒIL DE LA FAILLE, 8e boss de salle, en 4-08 (300 PV, soin +40 PV) — paupières fermées = invulnérable ; REGARD balayant le sol, télégraphe 1,5 s, bande de 2,6 m, 14 dégâts ; LENTILLE DE FAILLE 6 PV brisée = 6 s d’aveuglement puis elle se reforme ; compteurs à jour partout : 8 gardiens de salle, 78 boss au total (70 de niveau + 8 de salle), meilleures listes du bestiaire et de la recherche corrigées. RENDU v1.35 : tableau avant/après réel en HAUTE sur 4-03, 5-06, 6-06 et 7-05 (4-03 7,3 / 9,3 ms, 5-06 6,4 / 7,8 ms, 6-06 13,2 / 25,8 ms avec 277 appels au lieu de 328 et 76 468 triangles au lieu de 84 232, 7-05 médiane non retenue, compteurs 281 → 222 appels et 72 818 → 66 578 triangles) ; le budget de 13 ms n’est pas atteint avec une marge nette et descendre plus bas demanderait de changer le rendu ; aucun décor retiré, aucun chiffre d’équilibrage touché. CAPTURES : la galerie passe à 20 images avec les deux écrans COOP (v133-coop-creer, v133-coop-rejoindre) et les deux vues du gardien (v134-faille-regard, v134-faille-aveugle), fichiers présents dans public/img/captures.",
+    date: '2026-12-23',
+    subjects: [],
+    patterns: [/wave 41.*v1\.3[345]/i],
+  },
+  {
     tag: 'JEU V1.35',
     title:
       'TRAME DE LA SALLE 6-06 EN QUALITÉ HAUTE : barres lumineuses fusionnées par niveau, teinte et opacité (un appel de dessin par famille au lieu d’un par barre), carte d’ombre cuite une fois puis recuite tous les 4,5 m — décor inchangé',
@@ -40,7 +50,6 @@ const WAVES = [
       "Le module de jeu passe en v1.35.0. PERFORMANCE — SALLE 6-06 (chapitre 6, LA MACHINE-MONDE) EN QUALITÉ HAUTE : seule salle au-dessus du budget de 13 ms au tableau trame v1.32 (16,5 ms de médiane, 28,6 ms de p95, 328 appels, 84 232 triangles), la 6-06 ne perd aucun décor (mêmes volumes, mêmes matériaux, mêmes teintes, mêmes lampes, même post-traitement). Les barres lumineuses (lightBar dans level.ts, 150 sites d’appel) créaient un matériau et un maillage par barre : elles sont maintenant fusionnées par niveau, teinte et opacité dans mergeStaticGeometry, comme les autres décors unis (un appel de dessin par famille au lieu d’un par barre). En HAUTE, la carte d’ombre PCF doux 2048² de la lumière directionnelle — seule lumière qui projette une ombre, seuls des décors immobiles en portent — est cuite une fois par niveau et par qualité, puis recuite quand le joueur s’éloigne de plus de 4,5 m du point de bake (même direction, même frustum ±17 m, même ombre). Mesuré dans le navigateur cloud (Chromium 158, canvas et rendu interne 1440×900, profile(16, 6), onglet de jeu seul, qualité HAUTE) : 6-06 13,2 ms de médiane / 25,8 ms de p95 (remesure du build v1.34.0 avant changements : 11,9 / 33,2 ms ; tableau publié v1.32 : 16,5 / 28,6 ms), 328 → 277 appels de dessin, 84 232 → 76 468 triangles, 49 → 29 programmes ; 4-03 7,3 / 9,3 ms (326 → 254 appels) ; 5-06 6,4 / 7,8 ms (429 → 308 appels) ; 7-05 : compteurs 281 → 222 appels et 72 818 → 66 578 triangles, médiane non retenue (hôte partagé saturé pendant les deux passages). Le profil par sous-système en 6-06 : update 2,2 ms, passe de scène 9,2 ms, post-traitement 0,2 ms au total : le post-traitement n’est pas le coût. Pistes mesurées puis écartées : fusion des racines lourdes entre elles, textures lointaines (aucune propre à la 6-06). La médiane de la 6-06 reste autour de 12–13 ms selon les passages (hôte partagé, ±1,5 ms) : le budget HAUTE de 13 ms est atteint à la limite, pas tenu avec une marge nette ; le reste du coût est le remplissage de la passe de scène (PBR, 4 lampes ponctuelles, ombre PCF doux, MSAA ×4). Aucun chiffre d’équilibrage modifié ; coop v1.33.1, gardien de la v1.34.0 et décor de la 6-06 intacts.",
     date: '2026-12-23',
     subjects: ['Merge the light bars in the static decor merge'],
-    pendingSubjects: ['Merge the light bars in the static decor merge'],
   },
   {
     tag: 'JEU V1.34',
@@ -49,7 +58,6 @@ const WAVES = [
     summary:
       "Le module de jeu passe en v1.34.0. BOSS DE SALLE : L’ABÎME (chapitre 4) reçoit un second gardien en 4-08 (index 37), L’ŒIL DE LA FAILLE — l’ŒIL DE LA FAILLE du décor de 4-08 (anneau d’obsidienne tournant, prunelle cyan, liseré violet) devient le gardien : level.ts le place au fond de l’arène du boss, devant la herse et face au joueur ; quand la herse tombe, le décor s’efface et le boss « faille » de enemies.ts prend sa place, avec ses anneaux, sa prunelle, ses paupières et son halo. 300 PV (plage des gardiens de salle 190 à 320 PV), type zone (catégories zone et tir), soin +40 PV en récompense, comme LE BRISEUR. 8e entrée de ROOM_BOSSES (bossData.ts) : le musée passe de 7 à 8 boss de salle (compteur 0/8 à 8/8, 8 gardiens, chapitres 1 à 7, deux dans L’ABÎME : 4-05 et 4-08) et la page « boss par type d’attaque » compte 70 boss de niveau + 8 boss de salle = 78. MÉCANIQUE : le gardien ne se déplace pas. PAUPIÈRES fermées = invulnérable, tous les tirs ricochent en étincelles cyan sans aucun dégât. REGARD : les paupières s’ouvrent (télégraphe 1,5 s), le regard balaie le sol de gauche à droite dans une bande de 2,6 m verrouillée à la hauteur du joueur — quatre cercles cyan au sol dessinent la bande, la prunelle glisse et un marqueur blanc la balaie —, puis frappe : 14 dégâts à quiconque reste dans la bande (le coéquipier en coop aussi) ; pause de 1 s, paupières refermées. L’objet de la salle, la LENTILLE DE FAILLE (monolithe d’obsidienne à pointe cyan, 6 PV, halo cyan, dans l’arène à droite), brisée par les tirs, aveugle le gardien 6 s : paupières closes, prunelle éteinte, halo coupé, tous les dégâts passent — seule fenêtre pour le blesser ; à la fin de l’aveuglement, la lentille se reforme (resetFailleLens). COOP : variante 8 dans le snapshot, nom et position diffusés comme les autres gardiens ; télégraphes visibles des deux côtés (l’hôte dessine la bande et le balayage, l’invité reçoit les quatre cercles cyan par le champ tg et l’aveuglement par fb) ; la lentille brisée par l’invité envoie le message coop « lens » à l’hôte, seul maître des PV du gardien (blindFailleBoss). Aucun chiffre d’équilibrage existant modifié, la coop v1.33.1 intacte ; 40 espèces, 8 boss de salle, 70 niveaux.",
     subjects: ['Add the Fracture Eye room boss in 4-08'],
-    pendingSubjects: ['Add the Fracture Eye room boss in 4-08'],
   },
   {
     tag: 'JEU V1.33.1',
@@ -58,7 +66,6 @@ const WAVES = [
     summary:
       "Le module de jeu passe en v1.33.1. COOP — CONNEXION : rien ne change côté parcours (code court UMK-XXXX, courtier public PeerJS, trois STUN publics, WebRTC direct), mais le délai avant l’échec passe de 18 s à 30 s (6 s avec ?test=1&coopfail=1) pour laisser à la collecte des candidats et aux vérifications de connectivité le temps d’aboutir ; l’échec affiche ensuite la phrase claire existante avec RÉESSAYER (vérifier le code, essayer un autre réseau ou couper le VPN). Aucun relais TURN n’est configuré : les relais TURN publics gratuits sans compte ont été vérifiés avant d’être écartés — Metered Open Relay est arrêté (staticauth.openrelay.metered.ca ne répond pas ; openrelay.metered.ca résout vers 192.0.2.1, une adresse de test) et les serveurs TURN publics de PeerJS n’ont plus de DNS — et aucun serveur qui ne répond pas n’est écrit dans le code. Conséquence dite clairement dans le guide : certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe entre les deux navigateurs et il faut alors un relais TURN, qui reste à choisir. Vérifié dans le navigateur cloud sans ?test=1 : code UMK-XXXX créé, invité qui tape le code en minuscules avec espaces et tiret en trop puis Entrée, hôte trouvé (CONNEXION…), puis échec clair de la liaison directe dans cette machine au bout de 30 s avec RÉESSAYER ; aucun candidat de type relay. Aucun chiffre d’équilibrage modifié.",
     subjects: ['Raise the coop connect timeout to 30 s without dead TURN relays'],
-    pendingSubjects: ['Raise the coop connect timeout to 30 s without dead TURN relays'],
   },
   {
     tag: 'JEU V1.33',
@@ -70,10 +77,6 @@ const WAVES = [
       'Rewrite the v1.33 coop entry with automatic join',
       'Complete the wave 40 v1.33 guide update and captures',
     ],
-    pendingSubjects: [
-      'Rewrite the v1.33 coop entry with automatic join',
-      'Complete the wave 40 v1.33 guide update and captures',
-    ],
   },
   {
     tag: 'VAGUE 40',
@@ -82,13 +85,6 @@ const WAVES = [
     summary:
       "Le guide suit la v1.35, puis la v1.34 et la v1.33.1 (même vague 40). v1.35 — TRAME DE LA 6-06 EN HAUTE : lecture v1.35, tableau trame avant/après (v1.32 publié, remesure v1.34, build v1.35) sur 4-03, 5-06, 6-06 et 7-05, barres lumineuses fusionnées, carte d’ombre cuite une fois, décor inchangé. v1.34 — L’ŒIL DE LA FAILLE, 8e boss de salle en 4-08 (300 PV, soin +40 PV) : section BOSS DE SALLE à 8 gardiens, lecture v1.34 (gardien, mécanique, coop, musée, captures), deux captures du gardien (télégraphe du REGARD et après l’aveuglement), compteurs 0/8 à 8/8 et 70 + 8 = 78 boss ; aucun chiffre d’équilibrage existant modifié. v1.33.1 — correction de la connexion : délai d’échec à 30 s, aucun relais TURN, réseaux qui bloquent le direct. COOP réécrite : le parcours écran par écran (JOUER EN COOP, CRÉER UNE PARTIE avec code court UMK-XXXX en très gros, COPIER, EN ATTENTE DU COÉQUIPIER…, REJOINDRE avec un seul champ et Entrée, choix du mode par l’hôte après la connexion), le code court (4 caractères sur 32, normalisation des minuscules, espaces et tirets), la connexion (courtier public PeerJS 0.peerjs.com, trois STUN publics, WebRTC DataChannel, aucun TURN, délais 18 s / 6 s, phrases d’échec exactes), les états affichés, les 6 modes, la hiérarchie et les limites connues — dont la vérité du test : signalisation PeerJS réelle vérifiée, route directe ICE non établie dans la machine de cloud, partie validée en transport local de test ?test=1&local=1, liaison entre deux vraies machines encore à confirmer. CAPTURES : créer (code UMK-6PDY) et rejoindre. Le tableau des options de test gagne ?test=1&local=1. Les chiffres d’équilibrage restent ceux des sections dédiées.",
     subjects: [
-      'Merge the light bars in the static decor merge',
-      'Add the Fracture Eye room boss in 4-08',
-      'Raise the coop connect timeout to 30 s without dead TURN relays',
-      'Rewrite the v1.33 coop entry with automatic join',
-      'Complete the wave 40 v1.33 guide update and captures',
-    ],
-    pendingSubjects: [
       'Merge the light bars in the static decor merge',
       'Add the Fracture Eye room boss in 4-08',
       'Raise the coop connect timeout to 30 s without dead TURN relays',

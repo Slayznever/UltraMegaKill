@@ -88,7 +88,10 @@ export function GameGallery() {
           four et grilles de la Fournaise) et le décor 3D des chapitres 4 et 5 (v1.31 : ogives
           d’obsidienne et cristaux de L’Abîme, vitraux et nef dorée du Panthéon), puis deux espèces
           de la v1.32 en jeu dans LE PANTHÉON (REMPART pavois levé en 5-08, VENTOUSE rampante en
-          5-03). Clique sur une vignette pour l’agrandir, lire sa
+          5-03), les deux écrans COOP de la v1.33 (CRÉER UNE PARTIE avec le code court UMK-6PDY et
+          COPIER LE CODE, REJOINDRE UNE PARTIE avec un seul champ) et les deux vues du gardien
+          de 4-08 en v1.34 (L’ŒIL DE LA FAILLE en plein télégraphe du REGARD, puis aveuglé par la
+          LENTILLE DE FAILLE brisée). Clique sur une vignette pour l’agrandir, lire sa
           légende et passer à la suivante avec les flèches du clavier.
         </p>
       </div>
