@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -498,6 +498,27 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V132.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v134">
+          <h5>LECTURE v1.34 — L’ŒIL DE LA FAILLE, 8e BOSS DE SALLE EN 4-08 (300 PV, SOIN +40 PV), REGARD BALAYANT, PAUPIÈRES ET LENTILLE DE FAILLE À CASSER POUR L’AVEUGLER</h5>
+          <p>
+            <b>GARDIEN :</b> {DESIGN_V134.boss}
+          </p>
+          <p>
+            <b>MÉCANIQUE :</b> {DESIGN_V134.meca}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V134.coop}
+          </p>
+          <p>
+            <b>MUSÉE :</b> {DESIGN_V134.musee}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V134.captures}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V134.perf}
           </p>
         </div>
         <div className="grn-v124" id="render-perf-v132">

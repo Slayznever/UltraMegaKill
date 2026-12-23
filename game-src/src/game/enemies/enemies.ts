@@ -89,8 +89,9 @@ export interface BossSpawnOpts {
 export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
 /** v1.26 — Quatre boss de salle (chapitres 4 à 7) : BRISEUR (mêlée), ŒIL (tir), FORGE (zone), LIEN (contrôle).
  *  v1.27 — Deux de plus, chapitres 2 et 3 : VERROU (mêlée simple) et VEILLEUR (tir).
- *  v1.30 — Un de plus, chapitre 1 : BRASIER (zone, flammes et braises). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier';
+ *  v1.30 — Un de plus, chapitre 1 : BRASIER (zone, flammes et braises).
+ *  v1.34 — Un de plus, chapitre 4 en 4-08 : FAILLE (l'ŒIL DE LA FAILLE du décor, zone : regard balayant). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -100,13 +101,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   verrou: 'VERROU',
   veilleur: 'VEILLEUR',
   brasier: 'BRASIER',
+  faille: 'ŒIL DE LA FAILLE',
 };
-/** v1.27 / v1.30 — Variante de boss de salle ↔ numéro de snapshot coop (1..7). */
+/** v1.27 / v1.30 / v1.34 — Variante de boss de salle ↔ numéro de snapshot coop (1..8). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : 7;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : 8;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -426,6 +428,7 @@ class TypeVisuals {
     verrou: new THREE.Color(1.6, 1.05, 0.5),
     veilleur: new THREE.Color(1.15, 0.62, 1.8),
     brasier: new THREE.Color(1.75, 0.8, 0.42),
+    faille: new THREE.Color(0.55, 1.35, 1.6),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -435,6 +438,7 @@ class TypeVisuals {
     verrou: new THREE.Color(2.0, 1.3, 0.6),
     veilleur: new THREE.Color(1.45, 0.8, 2.3),
     brasier: new THREE.Color(2.2, 1.0, 0.5),
+    faille: new THREE.Color(0.7, 1.9, 2.2),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -569,7 +573,9 @@ class TypeVisuals {
                     ? 1.0
                     : enemy.variant === 'brasier'
                       ? 1.1
-                      : 1.05
+                      : enemy.variant === 'faille'
+                        ? 0.001
+                        : 1.05
           : 1;
       // v1.27 — GÉMEAU : les moitiés séparées sont plus petites que la bête entière.
       const gemeauBulk = enemy.type === 'gemeau' && enemy.gen === 1 ? 0.72 : 1;
@@ -748,6 +754,9 @@ export class Enemy implements EnemyLike {
   tierInvuln = 0;
   /** v1.23 — COOP invité : anneaux au sol copiés du snapshot de l'hôte ([x, y, z, rayon, couleur]). */
   tg: number[][] = [];
+  /** v1.34 — ŒIL DE LA FAILLE : paupières (1 = ouvertes, 0 = fermées) et aveuglement restant en secondes. */
+  failleOpen = 0;
+  failleBlind = 0;
   /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
   arcTarget: THREE.Vector3 | null = null;
   private manager: EnemyManager;
@@ -816,6 +825,14 @@ export class Enemy implements EnemyLike {
     if (this.type === 'salle') {
       this.bossName = opts?.name ?? ROOM_BOSS_NAMES[(this.variant as RoomBossVariant)] ?? CFG.salle.name;
       this.specialCd = 2.5;
+      // v1.34 — ŒIL DE LA FAILLE : grand œil fixe au fond de la salle (jamais déplacé par moveGround).
+      if (this.variant === 'faille') {
+        this.radius = 2.0;
+        this.height = 6.4;
+        this.headY = 3.6;
+        this.headR = 1.6;
+        this.attackCd = 1.4;
+      }
     }
     if (this.type === 'ouvreur') this.attackCd = rand(1.6, 2.4);
     if (this.type === 'rafale') {
@@ -871,6 +888,15 @@ export class Enemy implements EnemyLike {
       this.hitFlash = 0.07;
       this.lastSource = info.source;
       this.lastHeadshot = info.headshot;
+      return;
+    }
+    // ŒIL DE LA FAILLE (v1.34) : paupières fermées = aucun dégât. Seule la LENTILLE DE FAILLE brisée
+    // dans la salle l'aveugle 6 s (failleBlind > 0) et l'ouvre alors à tous les tirs.
+    if (this.type === 'salle' && this.variant === 'faille' && this.failleBlind <= 0) {
+      this.hitFlash = 0.05;
+      this.lastSource = info.source;
+      this.manager.fx.sparks(info.point, info.dir.clone().negate(), 8, 0x7af0e0);
+      this.manager.audio.play('coinBounce', { volume: 0.45, pitch: 0.8, pan: this.manager.panFor(this.pos) });
       return;
     }
     // Cible d'entraînement : jamais détruite, elle accuse chaque touche (étincelles + son).
@@ -1196,6 +1222,24 @@ export class EnemyManager {
   /** COOP : mode invité (affichage des ennemis de l'hôte), envoi des tirs, multiplicateur de PV à deux. */
   private netGuest = false;
   private netSink: ((enemy: Enemy, amount: number, info: HitInfo) => void) | null = null;
+  /** v1.34 — ŒIL DE LA FAILLE : l'aveuglement vient de finir, la LENTILLE DE FAILLE doit se reformer. */
+  private failleRestorePending = false;
+  /** v1.34 — ŒIL DE LA FAILLE : anneaux de télégraphe au sol de l'hôte (bande + balayage). */
+  private failleRings: THREE.Mesh[] = [];
+  private failleRingGeo: THREE.RingGeometry | null = null;
+  private failleRig: {
+    group: THREE.Group;
+    ringA: THREE.Mesh;
+    ringB: THREE.Mesh;
+    pupil: THREE.Mesh;
+    lidTop: THREE.Mesh;
+    lidBot: THREE.Mesh;
+    glow: THREE.Mesh;
+    pupilMat: THREE.MeshBasicMaterial;
+    ringMat: THREE.MeshBasicMaterial;
+    lidMat: THREE.MeshBasicMaterial;
+    glowMat: THREE.MeshBasicMaterial;
+  } | null = null;
   private coopHpMul = 1;
   /** COOP hôte : coéquipier vulnérable (projectiles, laser, contact). */
   private partner: { alive: () => boolean; pos: THREE.Vector3; onDamage: (amount: number, fromPos: THREE.Vector3) => void } | null = null;
@@ -1389,6 +1433,29 @@ export class EnemyManager {
     this.clearLobs();
   }
 
+  /** v1.34 — ŒIL DE LA FAILLE : la LENTILLE DE FAILLE brisée l'aveugle 6 s (paupières closes, dégâts ouverts). */
+  blindFailleBoss(): boolean {
+    const e = this.list.find((k) => k.alive && k.type === 'salle' && k.variant === 'faille');
+    if (!e) return false;
+    e.failleBlind = 6.0;
+    e.state = 'recover';
+    e.stateTime = 0;
+    e.hitFlash = 0.08;
+    const eye = e.pos.clone().setY(e.pos.y + 3.6);
+    this.fx.ring(eye, 4.0);
+    this.fx.sparks(eye, new THREE.Vector3(0, -1, 0), 22, 0x45f0d0);
+    this.audio.play('parry', { volume: 0.8, pitch: 0.6, pan: this.panFor(e.pos) });
+    this.audio.play('bossRoar', { volume: 0.5, pitch: 1.5 });
+    return true;
+  }
+
+  /** v1.34 — À appeler à chaque image : vrai une fois quand l'aveuglement de l'ŒIL DE LA FAILLE se termine. */
+  consumeFailleLensRestore(): boolean {
+    const p = this.failleRestorePending;
+    this.failleRestorePending = false;
+    return p;
+  }
+
   netForwardHit(enemy: Enemy, amount: number, info: HitInfo): boolean {
     if (!this.netGuest) return false;
     this.netSink?.(enemy, amount, info);
@@ -1472,6 +1539,11 @@ export class EnemyManager {
       if (e.type === 'salle') {
         o.v = roomBossVariantCode(e.variant as RoomBossVariant);
         o.n = e.bossName;
+        // v1.34 — ŒIL DE LA FAILLE : paupières et aveuglement pour l'invité (les télégraphes passent par tg).
+        if (e.variant === 'faille') {
+          o.fo = r2(e.failleOpen);
+          o.fb = r2(e.failleBlind);
+        }
       }
       // v1.27 — GÉMEAU : une moitié séparée (gen 1) est signalée pour le rendu réduit côté invité.
       if (e.type === 'gemeau' && e.gen === 1) o.g = 1;
@@ -1633,6 +1705,8 @@ export class EnemyManager {
       d?: number;
       arc?: number[];
       v?: number;
+      fo?: number;
+      fb?: number;
       tg?: number[][];
     };
     const seen = new Set<number>();
@@ -1678,6 +1752,14 @@ export class EnemyManager {
         const v: RoomBossVariant = roomBossVariantFromCode(s.v);
         if (e.variant !== v) e.variant = v;
         e.bossName = s.n ?? ROOM_BOSS_NAMES[v];
+        // v1.34 — ŒIL DE LA FAILLE : paupières et aveuglement copiés de l'hôte ; la fin de l'aveuglement
+        // reforme la LENTILLE DE FAILLE locale chez l'invité.
+        if (v === 'faille') {
+          const prevBlind = e.failleBlind;
+          e.failleOpen = s.fo ?? 0;
+          e.failleBlind = s.fb ?? 0;
+          if (prevBlind > 0 && e.failleBlind === 0) this.failleRestorePending = true;
+        }
       }
       if (e.type === 'gemeau') e.gen = s.g === 1 ? 1 : 0;
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
@@ -1802,6 +1884,7 @@ export class EnemyManager {
     this.updateRemoteRings();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) this.visuals[type].update();
     this.updateBossVisual(dt);
+    this.updateFaille(dt);
   }
 
   // v1.23 — COOP invité : dessine au sol les anneaux de télégraphe et ondes de choc envoyés par l'hôte
@@ -2145,6 +2228,7 @@ export class EnemyManager {
       this.visuals[type].update();
     }
     this.updateBossVisual(dt);
+    this.updateFaille(dt);
 
     // Ambiance : grognements pannés pour entendre les ennemis dans le dos.
     this.growlTimer -= dt;
@@ -5109,7 +5193,8 @@ export class EnemyManager {
         enemy.state = 'chase';
         enemy.stateTime = 0;
       }
-      this.moveGround(enemy, 0, 0, 0, dt);
+      // v1.34 — l'ŒIL DE LA FAILLE est un décor devenu gardien : ni gravité ni collision de sol (pos.y reste 0).
+      if (enemy.variant !== 'faille') this.moveGround(enemy, 0, 0, 0, dt);
       return;
     }
     if (enemy.variant === 'briseur') this.aiSalleBriseur(enemy, dt, dist);
@@ -5118,7 +5203,184 @@ export class EnemyManager {
     else if (enemy.variant === 'lien') this.aiSalleLien(enemy, dt, dist);
     else if (enemy.variant === 'verrou') this.aiSalleVerrou(enemy, dt, dist);
     else if (enemy.variant === 'veilleur') this.aiSalleVeilleur(enemy, dt, dist);
+    else if (enemy.variant === 'faille') this.aiSalleFaille(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
+  }
+
+  // ŒIL DE LA FAILLE (chapitre 4, v1.34, zone) : l'ŒIL DE LA FAILLE du décor de 4-08 devient le gardien.
+  // Stationnaire au fond de la salle, invulnérable tant que ses paupières sont fermées (tous les tirs
+  // ricochent). REGARD : télégraphe 1,5 s, le regard balaie le sol de gauche à droite dans une bande de
+  // 2,6 m verrouillée à la hauteur du joueur (quatre cercles cyan au sol), puis frappe : 14 dégâts dans
+  // la bande. Casser la LENTILLE DE FAILLE (objet de la salle, level.ts) l'aveugle 6 s : paupières closes,
+  // prunelle éteinte, tous les dégâts passent ; à la fin de l'aveuglement la lentille se reforme.
+  private aiSalleFaille(enemy: Enemy, dt: number, dist: number): void {
+    void dist;
+    const tele = 1.5;
+    if (enemy.failleBlind > 0) {
+      enemy.failleBlind = Math.max(0, enemy.failleBlind - dt);
+      enemy.failleOpen = Math.max(0, enemy.failleOpen - dt * 4);
+      enemy.state = 'recover';
+      enemy.stateTime = 0;
+      if (enemy.failleBlind === 0) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = 1.2;
+        this.failleRestorePending = true;
+      }
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.failleOpen = Math.min(1, enemy.failleOpen + dt * 5);
+      if (enemy.stateTime >= tele) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const laneZ = enemy.lockZ;
+        const cx = enemy.pos.x;
+        const half = 10.5;
+        const inLane = (x: number, z: number): boolean => Math.abs(z - laneZ) < 1.35 && Math.abs(x - cx) < half;
+        if (this.player.isAlive() && inLane(this.player.pos.x, this.player.pos.z)) this.damagePlayer(14, enemy);
+        const p = this.partner;
+        if (p && p.alive() && inLane(p.pos.x, p.pos.z)) {
+          p.onDamage(14 * this.dmgMul(), new THREE.Vector3(cx, 0.4, laneZ));
+        }
+        for (let k = -3; k <= 3; k++) this.fx.ring(new THREE.Vector3(cx + k * 3.0, 0.2, laneZ), 2.2);
+        this.player.addShake(0.35);
+        this.audio.play('railFire', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 1.1 });
+        this.audio.play('slam', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.85 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      enemy.failleOpen = Math.max(0, enemy.failleOpen - dt * 4);
+      if (enemy.stateTime > 1.0) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.4, 1.9);
+      }
+      return;
+    }
+    // 'chase' : paupières fermées, invulnérable, le regard se prépare.
+    enemy.failleOpen = Math.max(0, enemy.failleOpen - dt * 3);
+    if (enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      enemy.nextAtk = 0;
+      enemy.lockX = enemy.pos.x;
+      enemy.lockZ = clamp(this.player.pos.z, enemy.pos.z + 1.8, enemy.pos.z + 13.0);
+      this.audio.play('charge', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.55 });
+    }
+  }
+
+  /** v1.34 — ŒIL DE LA FAILLE : œil du décor (anneaux, prunelle, paupières) et anneaux de télégraphe au sol. */
+  private ensureFailleRig(): void {
+    if (this.failleRig) return;
+    const group = new THREE.Group();
+    const obsMat = new THREE.MeshBasicMaterial({ color: 0x5a4a8c });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xb46cff });
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x45f0d0 });
+    const lidMat = new THREE.MeshBasicMaterial({ color: 0x241c40 });
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.26, 6, 20), obsMat);
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.1, 6, 18), ringMat);
+    ringB.position.z = 0.16;
+    const pupil = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.05, 8), pupilMat);
+    pupil.rotation.x = Math.PI / 2;
+    pupil.position.z = 0.3;
+    // Paupières : deux demi-coques d'obsidienne (rayon 1,62, sous l'anneau extérieur de 1,81) qui se referment
+    // en boule sombre dans l'anneau : fermées = invulnérable, ouvertes = prunelle et liseré violet visibles.
+    const lidTop = new THREE.Mesh(new THREE.SphereGeometry(1.62, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), lidMat);
+    const lidBot = new THREE.Mesh(new THREE.SphereGeometry(1.62, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat);
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(2.1, 12, 8),
+      new THREE.MeshBasicMaterial({ color: 0x45f0d0, transparent: true, opacity: 0.06, depthWrite: false }),
+    );
+    group.add(glow, ringA, ringB, pupil, lidTop, lidBot);
+    group.visible = false;
+    this.scene.add(group);
+    this.failleRig = {
+      group,
+      ringA,
+      ringB,
+      pupil,
+      lidTop,
+      lidBot,
+      glow,
+      pupilMat,
+      ringMat,
+      lidMat,
+      glowMat: glow.material as THREE.MeshBasicMaterial,
+    };
+  }
+
+  private makeFailleRing(i: number): THREE.Mesh {
+    if (!this.failleRingGeo) this.failleRingGeo = new THREE.RingGeometry(0.82, 1, 36);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x45f0d0, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
+    const mesh = new THREE.Mesh(this.failleRingGeo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 2;
+    this.scene.add(mesh);
+    this.failleRings[i] = mesh;
+    return mesh;
+  }
+
+  private updateFaille(dt: number): void {
+    void dt;
+    const low = (this.fx as unknown as { quality?: string }).quality === 'low';
+    const e = this.list.find((k) => k.alive && k.type === 'salle' && k.variant === 'faille') ?? null;
+    if (!e) {
+      if (this.failleRig) this.failleRig.group.visible = false;
+      for (const m of this.failleRings) m.visible = false;
+      return;
+    }
+    this.ensureFailleRig();
+    const rig = this.failleRig!;
+    const open = clamp(e.failleOpen, 0, 1);
+    const blind = e.failleBlind > 0;
+    rig.group.visible = true;
+    rig.group.position.set(e.pos.x, e.pos.y + 3.6, e.pos.z);
+    rig.group.rotation.z = Math.sin(e.anim * 0.9) * 0.06;
+    const t = performance.now() / 1000;
+    rig.ringA.rotation.z = t * 0.35;
+    rig.ringB.rotation.z = -t * 0.55;
+    rig.lidTop.rotation.x = -open * 1.05;
+    rig.lidBot.rotation.x = open * 0.92;
+    rig.pupilMat.color.setHex(blind ? 0x10161a : e.hitFlash > 0 ? 0xffffff : 0x45f0d0);
+    rig.ringMat.color.setHex(blind ? 0x2a2440 : e.state === 'windup' ? 0xffffff : 0xb46cff);
+    rig.lidMat.color.setHex(blind ? 0x120f1e : e.hitFlash > 0 ? 0x8a80b0 : 0x241c40);
+    rig.glowMat.color.setHex(blind ? 0x101820 : e.state === 'windup' ? 0xffffff : 0x45f0d0);
+    rig.glowMat.opacity = blind ? 0.0 : 0.05 + open * 0.05;
+    rig.glow.scale.setScalar(blind ? 0.7 : 1);
+    rig.pupil.position.x = e.state === 'windup' ? (clamp(e.stateTime / 1.5, 0, 1) - 0.5) * 1.3 : 0;
+    let n = 0;
+    if (!this.netGuest && !low && e.state === 'windup' && !blind) {
+      const sweep = e.pos.x - 9.6 + clamp(e.stateTime / 1.5, 0, 1) * 19.2;
+      const lane: [number, number][] = [
+        [-7.2, 1.65],
+        [-2.4, 1.65],
+        [2.4, 1.65],
+        [7.2, 1.65],
+        [0, 0],
+      ];
+      for (const [ox, r] of lane) {
+        let mesh = this.failleRings[n];
+        if (!mesh) mesh = this.makeFailleRing(n);
+        const isSweep = r === 0;
+        (mesh.material as THREE.MeshBasicMaterial).color.setHex(isSweep ? 0xffffff : 0x45f0d0);
+        mesh.position.set(isSweep ? sweep : e.pos.x + ox, isSweep ? 0.12 : 0.09, e.lockZ);
+        const rr = isSweep ? 1.3 : r;
+        mesh.scale.set(rr, rr, 1);
+        mesh.visible = true;
+        n++;
+      }
+    }
+    for (let i = n; i < this.failleRings.length; i++) this.failleRings[i]!.visible = false;
   }
 
   // VERROU (chapitre 2, mêlée simple et lisible) : FRAPPE (télégraphe 0,8 s, 12 dégâts dans 3,4 m) et
@@ -6437,6 +6699,15 @@ export class EnemyManager {
     if (e.type === 'salle' && e.variant === 'lien' && e.state === 'attack' && e.nextAtk === 0) {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 14, 0x9a7aff]);
       return out;
+    }
+    // v1.34 — ŒIL DE LA FAILLE : la bande du REGARD en télégraphe (quatre cercles cyan le long de la bande).
+    if (e.type === 'salle' && e.variant === 'faille') {
+      if (e.failleBlind <= 0 && e.state === 'windup') {
+        for (let k = 0; k < 4; k++) {
+          out.push([r2(e.pos.x + (k - 1.5) * 4.8), r2(e.pos.y + 0.1), r2(e.lockZ), 1.65, 0x45f0d0]);
+        }
+      }
+      return out.slice(0, 4);
     }
     // v1.32 — REMPART (anneau de charge qui se referme, puis anneau de surchauffe ouvert) et VENTOUSE (cercle de saut).
     if (e.type === 'rempart') {

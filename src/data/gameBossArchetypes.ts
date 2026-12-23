@@ -34,7 +34,7 @@ export const ROOM_BOSS_TYPE_COUNTS: Record<AttackType, number> = ATTACK_TYPES.re
   { tir: 0, melee: 0, zone: 0, invocation: 0, controle: 0, mixte: 0 } as Record<AttackType, number>,
 );
 
-/** Total par type d'attaque : 70 boss de niveau + 7 boss de salle. */
+/** Total par type d'attaque : 70 boss de niveau + 8 boss de salle. */
 export const BOSS_ATTACK_TYPE_TOTAL_COUNTS: Record<AttackType, number> = ATTACK_TYPES.reduce(
   (acc, type) => {
     acc[type] = BOSS_ATTACK_TYPE_COUNTS[type] + ROOM_BOSS_TYPE_COUNTS[type];
@@ -55,7 +55,7 @@ export interface BossAttackTypeGroup {
   roomBosses: RoomBossDef[];
 }
 
-/** Les types d'attaque résumé, dans l'ordre d'affichage (tir, mêlée, zone, invocation, contrôle, mixte) : 70 boss de niveau + 7 boss de salle. */
+/** Les types d'attaque résumé, dans l'ordre d'affichage (tir, mêlée, zone, invocation, contrôle, mixte) : 70 boss de niveau + 8 boss de salle. */
 export const BOSS_ATTACK_TYPE_GROUPS: BossAttackTypeGroup[] = ATTACK_TYPES.map((type) => {
   const bosses = gameBossDetails.filter((boss) => boss.attackType === type);
   const roomBosses = ROOM_BOSSES.filter((def) => def.attackType === type);
@@ -70,11 +70,11 @@ export const BOSS_ATTACK_TYPE_GROUPS: BossAttackTypeGroup[] = ATTACK_TYPES.map((
 });
 
 export const BOSS_ATTACK_TYPE_STATS = {
-  /** 70 boss de niveau + 7 boss de salle = 77. */
+  /** 70 boss de niveau + 8 boss de salle = 78. */
   bosses: BOSS_ATTACK_TYPE_GROUPS.reduce((sum, group) => sum + group.count, 0),
   levelBosses: gameBossDetails.length,
   roomBosses: ROOM_BOSSES.length,
-  /** Somme des six types résumé : doit faire 77 (70 + 7). */
+  /** Somme des six types résumé : doit faire 78 (70 + 8). */
   sum: ATTACK_TYPES.reduce((sum, type) => sum + BOSS_ATTACK_TYPE_TOTAL_COUNTS[type], 0),
   /** Total par type (boss de niveau + boss de salle). */
   counts: BOSS_ATTACK_TYPE_TOTAL_COUNTS,

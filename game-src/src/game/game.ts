@@ -1221,6 +1221,7 @@ export class Game {
       onSecretSeal: (level, hits, total, kind) => { if (!this.levelHooksOff()) this.onSecretSeal(level, hits, total, kind); },
       onSecretUnlocked: (level, kind) => { if (!this.levelHooksOff()) this.onSecretUnlocked(level, kind); },
       onBarrel: (pos) => { if (!this.levelHooksOff()) this.onBarrel(pos); },
+      onFailleLens: (pos) => { if (!this.levelHooksOff()) this.onFailleLensBroken(pos); },
       onPuzzleProgress: (level, active, total, reset) => { if (!this.levelHooksOff()) this.onPuzzleProgress(level, active, total, reset); },
       onPuzzleSolved: (level) => { if (!this.levelHooksOff()) this.onPuzzleSolved(level); },
       onLevelComplete: (level) => { if (!this.levelHooksOff()) this.onLevelComplete(level); },
@@ -2416,7 +2417,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.31) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · UN PAR CHAPITRE 2 À 7</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.34) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — DEUX DANS L’ABÎME (4-05, 4-08)</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -4509,19 +4510,54 @@ export class Game {
     if (this.player.pos.z > zDoor + 2.0) return;
     rb.state = 'fighting';
     this.level.setRoomDoorClosed(true);
-    const bz = zDoor + 5.0;
-    this.enemies.spawn('salle', new THREE.Vector3(p.x, 0, bz), true, {
-      variant: rb.def.id,
-      name: rb.def.name,
-      hp: rb.def.hp,
-    });
+    let bx = p.x;
+    let bz = zDoor + 5.0;
+    if (rb.def.id === 'faille') {
+      // v1.34 — 4-08 : l'ŒIL DE LA FAILLE du décor devient le gardien ; le décor s'efface et le boss
+      // 'faille' (enemies.ts) prend sa place au fond de l'arène, devant la herse.
+      const eye = this.level.failleEyePos();
+      this.level.setFailleEyeTaken(true);
+      bx = eye?.x ?? p.x;
+      bz = eye?.z ?? zDoor + 0.9;
+      this.enemies.spawn('salle', new THREE.Vector3(bx, 0, bz), false, {
+        variant: rb.def.id,
+        name: rb.def.name,
+        hp: rb.def.hp,
+      });
+    } else {
+      this.enemies.spawn('salle', new THREE.Vector3(p.x, 0, bz), true, {
+        variant: rb.def.id,
+        name: rb.def.name,
+        hp: rb.def.hp,
+      });
+    }
     this.roomBossRecord('seen', rb.index);
     this.hud.toast(`${rb.def.name} — BOSS DE SALLE · LA HERSE TOMBE`, 3);
     this.hud.dialogue(`${rb.def.name} — ${rb.def.subtitle}`, `${rb.def.hp} PV · TYPE ${ATTACK_TYPE_LABELS[rb.def.attackType].toUpperCase()} · ${rb.def.rewardText}`, 2.6);
     this.audio.play('bossRoar', { volume: 0.8 });
     this.player.addShake(0.3);
-    this.fx.ring(new THREE.Vector3(p.x, 0.4, bz), 4.5);
-    this.fx.steam(new THREE.Vector3(p.x, 0.5, bz), 10);
+    this.fx.ring(new THREE.Vector3(bx, 0.4, bz), 4.5);
+    this.fx.steam(new THREE.Vector3(bx, 0.5, bz), 10);
+  }
+
+  // v1.34 — ŒIL DE LA FAILLE (4-08) : la LENTILLE DE FAILLE brisée aveugle le gardien 6 s et l'ouvre aux
+  // dégâts. En coop, l'invité envoie la rupture à l'hôte, seul maître des PV du gardien.
+  private onFailleLensBroken(pos: THREE.Vector3): void {
+    void pos;
+    if (this.coopAnyRun() && this.coop.role === 'guest') {
+      this.coopPeer?.send(JSON.stringify({ t: 'lens' }));
+      this.audio.play('slam', { volume: 0.6, pitch: 1.35 });
+      return;
+    }
+    this.blindFailleBoss();
+  }
+
+  private blindFailleBoss(): void {
+    if (this.coopAnyRun() && this.coop.role === 'guest') return;
+    if (!this.enemies.blindFailleBoss()) return;
+    this.audio.play('slam', { volume: 0.6, pitch: 1.35 });
+    this.player.addShake(0.2);
+    this.hud.toast('LENTILLE DE FAILLE BRISÉE — L’ŒIL EST AVEUGLÉ 6 S : TIREZ !', 3);
   }
 
   private roomBossRecord(kind: 'seen' | 'defeated', index: number): void {
@@ -6795,6 +6831,11 @@ export class Game {
     this.updateMirror(dt);
     this.pfMark('armes');
     this.updateRoomBoss(dt);
+    // v1.34 — 4-08 : quand l'aveuglement de l'ŒIL DE LA FAILLE se termine, la LENTILLE DE FAILLE se reforme.
+    if (this.enemies.consumeFailleLensRestore()) {
+      this.level.resetFailleLens();
+      this.hud.toast('LA LENTILLE DE FAILLE SE REFORME', 1.8);
+    }
     this.enemies.update(dt);
     this.pfMark('ennemis');
     this.level.update(dt, this.player.pos);
@@ -7768,6 +7809,11 @@ export class Game {
         this.coopHandleRemoteHit(msg);
         return;
       }
+      // v1.34 — 4-08 : l'invité a cassé la LENTILLE DE FAILLE, l'hôte aveugle son ŒIL DE LA FAILLE.
+      if (t === 'lens') {
+        this.blindFailleBoss();
+        return;
+      }
       return;
     }
     if (this.coop.role === 'guest') {
@@ -8550,6 +8596,8 @@ export class Game {
       this.coopMate.setPose(hx, hy, hz, Number(msg.hw) || 0, Number(msg.hpitch) || 0);
     }
     if (Array.isArray(msg.en)) this.enemies.netApplyEnemies(msg.en as Record<string, unknown>[]);
+    // v1.34 — 4-08 : l'hôte a recouvré la vue (aveuglement fini), la LENTILLE DE FAILLE locale se reforme.
+    if (this.enemies.consumeFailleLensRestore()) this.level.resetFailleLens();
     if (Array.isArray(msg.pr)) this.enemies.netApplyProjectiles(msg.pr as number[]);
     // v1.22 : l'invité voit les mines du Mineur posées par l'hôte (purement visuel : dégâts calculés par l'hôte).
     if (Array.isArray(msg.ms)) this.enemies.netApplyMines(msg.ms as number[]);
@@ -9357,7 +9405,12 @@ export class Game {
   private buildHudState(): HudState {
     const boss = this.enemies.getBoss();
     // Mini-boss de salle (SENTINELLE, v1.22) : même barre de vie nommée que le boss quand aucun boss n'est actif.
-    const miniBoss = boss ?? this.enemies.list.find((e) => e.alive && (e.mini || e.type === 'sentinelle')) ?? null;
+    // v1.34 — un boss de salle vivant passe avant la Sentinelle dans la barre de vie nommée (L’ŒIL DE LA FAILLE).
+    const miniBoss =
+      boss ??
+      this.enemies.list.find((e) => e.alive && e.type === 'salle') ??
+      this.enemies.list.find((e) => e.alive && (e.mini || e.type === 'sentinelle')) ??
+      null;
     // Le défi du jour se joue toujours hors Nouveau Jeu + : pas de bandeau NG+ pendant le défi.
     const ngShown =
       this.ngActive() && !this.training && !this.trial && !this.secretFight && !this.rift.active && !(this.rush.active && this.rush.daily);

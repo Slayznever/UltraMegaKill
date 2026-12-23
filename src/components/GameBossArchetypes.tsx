@@ -17,7 +17,7 @@ type TypeFilter = 'all' | BossAttackTypeGroup['type'];
 
 const pct = (value: number): string => `${Math.round(value * 100)} %`;
 
-/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss de niveau + les 7 boss de salle (v1.26–v1.30) triés sur attackType puis kind. */
+/** Boss par type d'attaque réel (v1.25) et par archétype : les 70 boss de niveau + les 8 boss de salle (v1.26–v1.34) triés sur attackType puis kind. */
 export function GameBossArchetypes() {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const shownGroups = BOSS_ATTACK_TYPE_GROUPS.filter(

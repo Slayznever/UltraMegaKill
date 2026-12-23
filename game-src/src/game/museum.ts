@@ -24,9 +24,9 @@ export interface MuseumState {
   kills: number;
   /** Morts du joueur (hors salle d'entraînement). */
   deaths: number;
-  /** v1.26 — Boss de salle (ROOM_BOSSES) rencontrés, index 0..3. */
+  /** v1.26 — Boss de salle (ROOM_BOSSES) rencontrés, index 0..7 (huit gardiens depuis la v1.34). */
   roomSeen: number[];
-  /** v1.26 — Boss de salle vaincus, index 0..3. */
+  /** v1.26 — Boss de salle vaincus, index 0..7 (huit gardiens depuis la v1.34). */
   roomDefeated: number[];
 }
 

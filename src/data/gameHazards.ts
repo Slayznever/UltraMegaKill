@@ -383,6 +383,22 @@ export const RENDER_PERF_V132 = {
   ] as PerfV132Row[],
 };
 
+export const DESIGN_V134 = {
+  version: 'v1.34',
+  boss:
+    'L’ŒIL DE LA FAILLE, gardien de la salle de 4-08 (chapitre 4 L’ABÎME, index 37) : l’ŒIL DE LA FAILLE du décor (anneau d’obsidienne tournant, prunelle cyan, liseré violet) devient le gardien. En 4-08, level.ts le place au fond de l’arène du boss, devant la herse et face au joueur : quand la herse tombe, le décor s’efface (setFailleEyeTaken) et le boss « faille » de enemies.ts prend sa place, avec ses anneaux, sa prunelle, ses paupières et son halo. 300 PV, type zone (catégories zone et tir), soin +40 PV comme LE BRISEUR. 8e entrée de ROOM_BOSSES (bossData.ts), comptée au musée BOSS DE SALLE 0/8 à 8/8 et dans la page « boss par type d’attaque » (70 boss de niveau + 8 boss de salle = 78).',
+  meca:
+    'Le gardien ne se déplace pas. PAUPIÈRES fermées (état chase) = invulnérable : chaque tir ricoche en étincelles cyan, aucun dégât. REGARD : les paupières s’ouvrent (télégraphe 1,5 s), le regard balaie le sol de gauche à droite dans une bande de 2,6 m verrouillée à la hauteur du joueur — quatre cercles cyan au sol dessinent la bande, la prunelle glisse et un marqueur blanc la balaie —, puis frappe : 14 dégâts à quiconque reste dans la bande (le coéquipier en coop aussi) ; pause de 1 s, paupières refermées. L’objet de la salle, la LENTILLE DE FAILLE (monolithe d’obsidienne à pointe cyan, 6 PV, halo cyan, dans l’arène à droite), brisée par les tirs, aveugle le gardien 6 s : paupières closes, prunelle éteinte, halo coupé, tous les dégâts passent — seule fenêtre pour le blesser ; à la fin de l’aveuglement, la lentille se reforme (resetFailleLens).',
+  coop:
+    'Variante 8 dans le snapshot (roomBossVariantCode), nom et position diffusés comme les autres gardiens. Télégraphes visibles des deux côtés : l’hôte dessine la bande et le balayage au sol, l’invité reçoit les quatre cercles cyan par le champ tg (groundRings) et la fin de l’aveuglement par fb (netApplyEnemies) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, seul maître des PV du gardien (blindFailleBoss), et la lentille locale de l’invité se reforme quand fb revient à 0. Vérifié à deux pages de navigateur sur la même machine ; pas de vraie session WebRTC entre deux machines.',
+  musee:
+    'Musée : section BOSS DE SALLE à 8 gardiens (compteur x/8, titres et textes du guide lus dans ROOM_BOSSES). Le musée reste solo (aucune écriture en coop ni en Boss Rush).',
+  captures:
+    'Deux captures en jeu prises dans le jeu en ligne par window.__bfCapture() (preserveDrawingBuffer + Game.captureFrame), canvas 1440×900, joueur placé dans la salle de 4-08 devant le gardien : le boss en plein télégraphe du REGARD (paupières ouvertes, bande de quatre cercles cyan et marqueur de balayage au sol) et le boss après l’aveuglement (LENTILLE DE FAILLE brisée, paupières closes, prunelle éteinte, barre de vie qui baisse). Fichiers shots/v134-faille-regard.png et shots/v134-faille-aveugle.png, ajoutées à la galerie CAPTURES DU JEU sous img/captures/v134-faille-regard.webp et img/captures/v134-faille-aveugle.webp.',
+  perf:
+    'Aucun nouveau relevé de trame pour la v1.34 : le gardien réutilise le type « salle » et ses anneaux au sol, la lentille est un solide de plus dans l’arène ; le tableau v1.32 reste la référence (rendu logiciel du navigateur cloud, pas un GPU physique).',
+};
+
 export const DESIGN_V132 = {
   version: 'v1.32',
   coop:

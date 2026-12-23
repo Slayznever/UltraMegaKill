@@ -1488,13 +1488,15 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
   },
 };
 
-// ================================================================ BOSS DE SALLE (v1.26, étendu v1.27 et v1.30)
-// Sept gardiens courts qui ferment une salle intermédiaire dans un niveau de chaque chapitre 1 à 7 :
-// une herse tombe, le boss tombe, la herse se relève et la récompense est donnée. La v1.27 ajoute
-// LE VERROU (chapitre 2, mêlée simple et lisible) et LE VEILLEUR (chapitre 3, tir). La v1.30 ajoute
-// LE BRASIER (chapitre 1, zone : flambée en ligne et pluie de braises).
+// ================================================================ BOSS DE SALLE (v1.26, étendu v1.27, v1.30 et v1.34)
+// Huit gardiens courts qui ferment une salle intermédiaire : un par chapitre 1 à 7, et un second dans
+// L'ABÎME (chapitre 4). Une herse tombe, le boss tombe, la herse se relève et la récompense est donnée.
+// La v1.27 ajoute LE VERROU (chapitre 2, mêlée simple et lisible) et LE VEILLEUR (chapitre 3, tir).
+// La v1.30 ajoute LE BRASIER (chapitre 1, zone : flambée en ligne et pluie de braises). La v1.34 ajoute
+// L'ŒIL DE LA FAILLE (chapitre 4, 4-08, zone : l'ŒIL DE LA FAILLE du décor devient le gardien, regard
+// balayant le sol en télégraphe, paupières qui s'ouvrent et se ferment, aveuglé par la LENTILLE DE FAILLE).
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1640,6 +1642,29 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'FLAMBÉE', windup: 0.8, damage: 12, text: 'Trait de feu de 12 m sur 2,2 m de large dans l’axe verrouillé (trait orange au sol) ; sors du trait ou saute par-dessus.' },
       { name: 'BRAISES', windup: 0.9, damage: 10, text: 'Trois cercles verrouillés autour du joueur, braises parables tombant du plafond.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.34 : l'Abîme a son second gardien (chapitre 4, 4-08) — l'ŒIL DE LA FAILLE du décor
+  {
+    id: 'faille',
+    name: 'L’ŒIL DE LA FAILLE',
+    subtitle: 'Gardien de l’Abîme',
+    chapter: 3,
+    level: 37,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone', 'tir'],
+    attackSummary:
+      'PAUPIÈRES fermées = invulnérable ; REGARD balayant le sol (télégraphe 1,5 s, bande de 2,6 m, 14 dégâts) ; casse la LENTILLE DE FAILLE pour l’aveugler 6 s et l’ouvrir aux dégâts.',
+    attacks: [
+      {
+        name: 'REGARD',
+        windup: 1.5,
+        damage: 14,
+        text: 'Le regard balaie le sol de gauche à droite : bande de 2,6 m de large verrouillée à la hauteur du joueur (quatre cercles cyan au sol) ; sors de la bande avant la frappe.',
+      },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

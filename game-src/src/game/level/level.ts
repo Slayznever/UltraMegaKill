@@ -59,6 +59,8 @@ export interface LevelHooks {
   /** Défi doré réussi : la cage s'ouvre ou la caisse libère le crâne. */
   onSecretUnlocked: (level: number, kind: SecretKind) => void;
   onBarrel: (pos: THREE.Vector3) => void;
+  /** v1.34 — 4-08 : la LENTILLE DE FAILLE brisée (l'ŒIL DE LA FAILLE est aveuglé 6 s). */
+  onFailleLens?: (pos: THREE.Vector3) => void;
   onPuzzleProgress: (level: number, active: number, total: number, reset: boolean) => void;
   onPuzzleSolved: (level: number) => void;
   onLevelComplete: (level: number) => void;
@@ -98,7 +100,7 @@ const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; bump: num
 interface Destructible {
   box: Box;
   mesh: THREE.Mesh;
-  kind: 'grate' | 'barrel' | 'pillar' | 'goldCrate';
+  kind: 'grate' | 'barrel' | 'pillar' | 'goldCrate' | 'failleLens';
   hp: number;
   maxHp: number;
 }
@@ -766,6 +768,11 @@ export class Level {
   readonly group = new THREE.Group();
   readonly checkpoints: Checkpoint[] = [];
   readonly destructibles: Destructible[] = [];
+  /** v1.34 — 4-08 : l'ŒIL DE LA FAILLE du décor (centre de l'œil) et son groupe, repris par le boss 'faille'. */
+  private failleEye: { x: number; y: number; z: number } | null = null;
+  private failleEyeGroup: THREE.Group | null = null;
+  /** v1.34 — 4-08 : la LENTILLE DE FAILLE, objet de la salle à casser pour aveugler le gardien. */
+  private failleLens: Destructible | null = null;
   arenaClosed = false;
   /** COOP : porte du boss (miroir de l'hôte côté invité). */
   private bossGateClosed = false;
@@ -3508,8 +3515,12 @@ export class Level {
         if (s % 2 === 0) this.addGlow(x + wob, 0.4, cz, TEAL, 1.8, 1.1, 0.16);
       }
       // L'ŒIL DE LA FAILLE au fond, au-dessus du passage : anneau tournant, prunelle cyan, liseré violet.
-      const eyeY = Math.min(5.0, Math.max(3.0, h - 2.4));
-      const eyeZ = -l + 0.75;
+      // v1.34 — en 4-08 (index 37) il devient le gardien de la salle : il est placé au fond de l'arène du
+      // boss, devant la herse et face au joueur, et level.ts garde sa position pour game.ts ; quand la
+      // herse tombe, le boss 'faille' (enemies.ts) prend sa place et le décor s'efface.
+      const isFailleRoom = info.index === 37;
+      const eyeY = isFailleRoom ? Math.min(4.9, Math.max(3.4, h - 3.0)) : Math.min(5.0, Math.max(3.0, h - 2.4));
+      const eyeZ = isFailleRoom ? zDoor + 0.9 : -l + 0.75;
       const eye = new THREE.Group();
       const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.26, 6, 20), this.decoMat(OBS));
       eye.add(ringA);
@@ -3525,9 +3536,36 @@ export class Level {
       eye.position.set(x, eyeY, eyeZ);
       this.group.add(eye);
       this.trackHeavy(eye);
-      this.spinners.push({ obj: eye, speed: 0.35 });
+      this.spinners.push({ obj: eye, speed: isFailleRoom ? 0.12 : 0.35 });
       this.addGlow(x, eyeY, eyeZ + 0.7, TEAL, 6.2, 4.0, 0.26);
       this.lightBar(x, eyeY - 1.9, eyeZ + 0.55, Math.min(6.4, w * 1.2), 0.08, 0.08, VIOLET, 0.7);
+      if (isFailleRoom) {
+        this.failleEye = { x, y: eyeY, z: eyeZ };
+        this.failleEyeGroup = eye;
+      }
+      // v1.34 — 4-08 : la LENTILLE DE FAILLE, objet de la salle à casser pour aveugler l'ŒIL DE LA FAILLE.
+      // Monolithe d'obsidienne à pointe cyan (6 PV, non d'or) posé dans l'arène du boss, à droite ; brisé,
+      // il prévient game.ts (onFailleLens) et se reforme au réveil de l'œil (resetFailleLens).
+      if (isFailleRoom) {
+        const lx = x + w * 0.5;
+        const lz = zDoor + 4.2;
+        const lensBase = this.solid(lx, 0, lz, 1.4, 2.3, 1.4, 'abyss', true, 'faille-lens');
+        if (lensBase.box) {
+          lensBase.box.hp = 6;
+          lensBase.box.maxHp = 6;
+          const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), this.decoMat(0x45f0d0, true));
+          shard.position.set(0, 1.65, 0);
+          shard.userData.noShadow = true;
+          lensBase.mesh.add(shard);
+          const halo = this.addGlow(lx, 1.7, lz, 0x45f0d0, 2.6, 2.6, 0.4);
+          this.group.remove(halo);
+          halo.position.set(0, 1.7, 0);
+          lensBase.mesh.add(halo);
+          const dest: Destructible = { box: lensBase.box, mesh: lensBase.mesh, kind: 'failleLens', hp: 6, maxHp: 6 };
+          this.destructibles.push(dest);
+          this.failleLens = dest;
+        }
+      }
       // Lueur pulsée de la faille : deux lampes, violette au centre et cyan près du fond.
       this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.6), -l * 0.5, VIOLET, 44, 28, 1.3);
       this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.2), -l * 0.78, TEAL, 34, 24, 1.8);
@@ -5958,7 +5996,7 @@ export class Level {
         if (c) this.hooks.onSecretSeal(c.level, hits, total, 'crate');
         return true;
       }
-      this.fx.sparks(hitPoint ?? dest.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 4, 0xffc080);
+      this.fx.sparks(hitPoint ?? dest.mesh.position.clone(), new THREE.Vector3(0, 1, 0), 4, dest.kind === 'failleLens' ? 0x45f0d0 : 0xffc080);
       return true;
     }
     box.alive = false;
@@ -5981,6 +6019,14 @@ export class Level {
       dest.mesh.visible = false;
       this.fx.gib(pos, new THREE.Vector3(1, 0.4, 0), 10, 5);
       this.fx.sparks(pos, new THREE.Vector3(1, 0, 0), 12, 0xffe0a0);
+    } else if (dest.kind === 'failleLens') {
+      // v1.34 — 4-08 : la LENTILLE DE FAILLE éclate en éclats cyan et aveugle l'ŒIL DE LA FAILLE (hooks game.ts).
+      this.fx.gib(pos, new THREE.Vector3(0, 1, 0), 16, 5);
+      this.fx.sparks(pos.clone().setY(pos.y + 0.6), new THREE.Vector3(0, 1, 0), 26, 0x45f0d0);
+      this.fx.ring(pos.clone().setY(0.2), 3.5);
+      this.fx.explosion(pos, 3);
+      this.hooks.onFailleLens?.(pos.clone());
+      return true;
     } else {
       this.fx.gib(pos, new THREE.Vector3(0, 1, 0), 16, 6);
       this.fx.explosion(pos, 4);
@@ -5997,6 +6043,26 @@ export class Level {
         this.damageBox(dest.box, damage * clamp(1 - d / (radius + 2), 0.25, 1), pos);
       }
     }
+  }
+
+  /** v1.34 — 4-08 : position du centre de l'ŒIL DE LA FAILLE du décor (null hors 4-08). */
+  failleEyePos(): { x: number; y: number; z: number } | null {
+    return this.failleEye;
+  }
+
+  /** v1.34 — 4-08 : le décor s'efface quand le gardien 'faille' prend la place de l'ŒIL DE LA FAILLE. */
+  setFailleEyeTaken(taken: boolean): void {
+    if (this.failleEyeGroup) this.failleEyeGroup.visible = !taken;
+  }
+
+  /** v1.34 — 4-08 : la LENTILLE DE FAILLE se reforme quand l'ŒIL DE LA FAILLE recouvre la vue. */
+  resetFailleLens(): void {
+    const d = this.failleLens;
+    if (!d) return;
+    d.hp = d.maxHp;
+    d.box.hp = d.maxHp;
+    d.box.alive = true;
+    d.mesh.visible = true;
   }
 
   getSecretObject(): THREE.Group | null {
@@ -6032,6 +6098,9 @@ export class Level {
     this.steamSpecs.length = 0;
     this.gearGeoCache.deco = null;
     this.gearGeoCache.hub = null;
+    this.failleEye = null;
+    this.failleEyeGroup = null;
+    this.failleLens = null;
     this.destructibles.length = 0;
     this.spinners.length = 0;
     this.steamJets.length = 0;

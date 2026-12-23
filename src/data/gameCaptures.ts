@@ -155,4 +155,20 @@ export const GAME_CAPTURES: GameCapture[] = [
       'L’écran REJOINDRE UNE PARTIE de la coop v1.33 : un seul champ (majuscules automatiques, espaces et tirets acceptés, Entrée valide), un seul bouton ▶ REJOINDRE et le rappel du format UMK-4F7K.',
     alt: 'Écran COOP de BLOOD IS FUEL v1.33, écran REJOINDRE UNE PARTIE : titre ENTRER LE CODE, champ unique de saisie du code, bouton REJOINDRE et exemple UMK-4F7K.',
   },
+  {
+    id: 'v134-faille-regard',
+    src: 'img/captures/v134-faille-regard.webp',
+    title: 'L’ŒIL DE LA FAILLE — TÉLÉGRAPHE DU REGARD (4-08)',
+    legend:
+      'Le gardien de 4-08 en plein télégraphe du REGARD (v1.34) : l’ŒIL DE LA FAILLE du décor, paupières ouvertes, anneau d’obsidienne, liseré violet et prunelle cyan décalée par le balayage ; au sol, les quatre cercles cyan dessinent la bande de 2,6 m verrouillée à la hauteur du joueur, le marqueur blanc la balaie de gauche à droite, et la LENTILLE DE FAILLE (cristal cyan sur socle d’obsidienne) attend d’être brisée à droite ; revolver PIERCER au premier plan.',
+    alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE ouvert au fond (anneaux violet et blanc, prunelle cyan, halo), quatre grands cercles cyan au sol et un marqueur blanc, cristal cyan de la LENTILLE DE FAILLE sur son socle à droite, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v134-faille-aveugle',
+    src: 'img/captures/v134-faille-aveugle.webp',
+    title: 'L’ŒIL DE LA FAILLE — APRÈS L’AVEUGLEMENT (4-08)',
+    legend:
+      'Le même gardien après l’aveuglement (v1.34) : la LENTILLE DE FAILLE a été brisée (le cristal a disparu, traces de l’explosion à droite), les paupières se sont refermées en boule sombre dans l’anneau violet, la prunelle est éteinte, le halo est coupé et les cercles du sol ont disparu — c’est la fenêtre de 6 s où tous les dégâts passent.',
+    alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE aveuglé, disque noir des paupières closes dans un anneau violet, sans halo ni cercles au sol, socle de la lentille vide à droite avec des traces sombres, revolver PIERCER au premier plan.',
+  },
 ];
