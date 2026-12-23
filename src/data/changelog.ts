@@ -19,11 +19,33 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.29",
+    title: "Quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET ; 36 au total) dans les chapitres 1 à 4 et en Survie, captures des chapitres 1, 2 et 3",
+    summary: "Le module de jeu passe en v1.29.0. ESPÈCES : le roster passe de 32 à 36 — RAFALE (30 PV, tir en rafale : télégraphe 0,8 s, trois orbes parables à 5 dégâts, 17 m/s, 0,16 s d’écart, recharge 2,4 à 3,0 s), SOURICIÈRE (26 PV, piège au sol : point verrouillé à 0,9 s, piège de 2 m pendant 7 s, 10 dégâts et ralentissement, deux actifs au plus), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts, télégraphe 0,5 s, parryable) et SOUFFLET (28 PV, cône frontal de 6 m, 4 dégâts et poussée de 15 m/s, télégraphe 0,8 s). PLACEMENT EN DUR : quatre niveaux par espèce dans les chapitres 1 à 4 — RAFALE 1-06, 2-05, 3-04, 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08, 4-02 ; BOUCLIER 1-05, 2-06, 3-02, 4-09 ; SOUFFLET 1-07, 2-02, 3-07, 4-01 — et en Survie dès la vague 12. CONTENU : 36 espèces, six boss de salle, 70 niveaux. CAPTURES : trois vues en jeu du décor 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE (shots/v129-*). Aucun dégât, PV ni seuil des niveaux, boss et espèces existants modifié ; aucun temps de trame re-mesuré.",
+    date: "2026-12-23",
+    commits: [
+      { hash: "PUBLICATION", date: "2026-12-23", subject: "Publish the v1.29 wave to GitHub Pages" },
+      { hash: "PUBLICATION", date: "2026-12-23", subject: "[skip ci] Remove temporary v1.29 sync workflow" },
+      { hash: "2027cc6", date: "2026-12-23", subject: "Complete the v1.29 species and chapter captures" },
+    ],
+  },
+  {
+    tag: "VAGUE 39",
+    title: "Guide : v1.29.0 — RAFALE, SOURICIÈRE, BOUCLIER et SOUFFLET (36 espèces), six boss de salle, 70 niveaux, captures des chapitres 1, 2 et 3",
+    summary: "Le guide suit la v1.29.0. BESTIAIRE (36 espèces) : quatre fiches de plus, lues dans enemyRoster.ts — RAFALE 30 PV (tir en rafale de trois orbes parables), SOURICIÈRE 26 PV (piège au sol de 2 m qui blesse et ralentit), BOUCLIER 36 PV (pavois sur le flanc droit, flanc gauche et dos nus), SOUFFLET 28 PV (souffle en cône de 6 m qui repousse) —, placées en dur dans les chapitres 1 à 4 (quatre niveaux chacune) et en Survie dès la vague 12. CHIFFRES : 36 espèces, six boss de salle (chapitres 2 à 7), 70 niveaux. RENDU : nouveau bloc v1.29 avec les trois captures de la scène 3D des chapitres 1 LE PRÉLUDE, 2 LE COFFRE et 3 LA FOURNAISE. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+    date: "2026-12-23",
+    commits: [
+      { hash: "PUBLICATION", date: "2026-12-23", subject: "Publish the v1.29 wave to GitHub Pages" },
+      { hash: "2027cc6", date: "2026-12-23", subject: "Complete the v1.29 species and chapter captures" },
+    ],
+  },
+  {
     tag: "JEU V1.28",
     title: "Passe 3D sur LE PRÉLUDE (chapitre 1) : côtes, braseros, lave au sol et gueule au fond ; 32 espèces et six boss de salle confirmés",
     summary: "Le module de jeu passe en v1.28.0. PASSE 3D : le chapitre 1 LE PRÉLUDE (la bouche de l’enfer) reçoit son décor — côtes de pierre rougeoyantes le long des deux parois (4 arcs de 5 segments prévus par côté, retirés près de la herse ou d’un bloc de disposition), 2 braseros de fer à flamme orange par paroi, fentes de lave au sol qui serpentent jusqu’à la herse, braise montante au pied des murs, et la gueule au fond (palais de pierre, 7 crocs, liseré de braise et halo). Aucune collision ajoutée ; la gueule et les côtes passent par trackHeavy et disparaissent en qualité BAS ; le reste est fusionné par matériau au build. Les chapitres 1, 2 (LE COFFRE) et 3 (LA FOURNAISE) ont désormais leur passe 3D, à côté de celles des chapitres 4 à 7. CONTENU : 32 espèces d’ennemis (GÉMEAU 30 PV, OUVREUR 34 PV, ÉPINE 26 PV, NOCTURNE 22 PV) et six boss de salle, un par chapitre 2 à 7 : LE VERROU 2-07 (190 PV, mêlée, munitions), LE VEILLEUR 3-09 (210 PV, tir, soin), LE BRISEUR 4-05 (280 PV), L’ŒIL DE SALLE 5-09 (270 PV), LA FORGE 6-07 (320 PV), LE LIEN 7-06 (300 PV), comptés au musée sur 6 ; 70 niveaux et 7 chapitres. Aucun temps de trame re-mesuré : les chiffres restent ceux de la campagne v1.27 (rendu logiciel, pas un GPU réel) et aucun gain n’est promis.",
     date: "2026-12-23",
     commits: [
+      { hash: "32d1f78", date: "2026-12-23", subject: "Complete the wave 34 v1.27-v1.28 guide update" },
       { hash: "1d7e491", date: "2026-12-23", subject: "[skip ci] Remove temporary v1.28 sync workflow" },
       { hash: "b883594", date: "2026-12-23", subject: "Publish the v1.28 wave to GitHub Pages" },
       { hash: "48e3edd", date: "2026-12-23", subject: "Complete the v1.28 Prelude 3D pass and guide" },
@@ -629,4 +651,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 53, from: "2026-12-14", to: "2026-12-23" };
+export const changelogOlder = { count: 54, from: "2026-12-14", to: "2026-12-23" };
