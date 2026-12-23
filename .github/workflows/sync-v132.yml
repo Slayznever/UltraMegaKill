@@ -1,0 +1,110 @@
+name: Sync v1.32 source and publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v132-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch and apply the v1.32 source patch
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 6 --retry-delay 3 --max-time 300 -A "curl/8.0" -o /tmp/v132-src.patch.gz "https://fdc0d2c61f714b.app.lhr.life/v132-src.patch.gz"
+          echo "size=$(wc -c < /tmp/v132-src.patch.gz)"
+          gunzip -c /tmp/v132-src.patch.gz > /tmp/v132.patch
+          git apply --whitespace=nowarn /tmp/v132.patch
+          git status --short | head -30
+
+      - name: Commit the v1.32 source
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A -- . ':(exclude)dist' ':(exclude)src/data/changelog.ts' ':(exclude).github/workflows/sync-v132.yml'
+          git diff --cached --quiet || git commit -q -m "Complete the v1.32 coop lobs, species and frame measurements"
+          git log --oneline -3
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build the guide (journal regenerated from the real commits)
+        run: |
+          set -euo pipefail
+          npm ci
+          node scripts/generate-changelog.mjs
+          npm run build
+
+      - name: Build the game
+        working-directory: game-src
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Publish the guide and the game, then remove the temporary workflow
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          rm -rf dist/game
+          mkdir -p dist/game
+          cp -R game-src/dist/. dist/game/
+          test -f dist/game/index.html
+          grep -lq "REMPART" dist/game/assets/*.js
+          grep -lq "VENTOUSE" dist/game/assets/*.js
+          grep -lq "1.32.0" dist/game/assets/*.js
+          grep -lq "rempart" dist/game/assets/*.js
+          grep -lq "ventouse" dist/game/assets/*.js
+          grep -q "VAGUE 39" dist/assets/index-*.js
+          grep -q "JEU V1.32" dist/assets/index-*.js
+          grep -q "design-v132" dist/assets/index-*.js
+          grep -q "render-perf-v132" dist/assets/index-*.js
+          grep -q "REMPART" dist/assets/index-*.js
+          grep -q "VENTOUSE" dist/assets/index-*.js
+          git add dist src/data/changelog.ts scripts/generate-changelog.mjs
+          git commit -q -m "Publish the v1.32 wave to GitHub Pages"
+          git push origin HEAD:main
+          git rm -q .github/workflows/sync-v132.yml
+          git commit -q -m "[skip ci] Remove temporary v1.32 sync workflow"
+          git push origin HEAD:main
+
+      - name: Fix the journal hashes after the removal commit and deploy
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          node scripts/generate-changelog.mjs
+          npm run build
+          git add dist src/data/changelog.ts
+          git diff --cached --quiet || git commit -q -m "Complete the v1.32 journal hashes"
+          git push origin HEAD:main
+          git log --oneline -8
+
+      - name: Final journal pass so every v1.32 hash is real
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          node scripts/generate-changelog.mjs
+          npm run build
+          git add dist src/data/changelog.ts
+          git diff --cached --quiet || git commit -q -m "Complete the wave 39 v1.32 guide update"
+          git push origin HEAD:main
+          git log --oneline -10
