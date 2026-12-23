@@ -69,7 +69,7 @@ export function GameRosterSection() {
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
         <p className="grn-note">
-          Les BOSS DE SALLE (LE VERROU 2-07 et LE VEILLEUR 3-09 en v1.27, LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07 et LE LIEN 7-06 en v1.26) ne
+          Les BOSS DE SALLE (LE BRASIER 1-09 en v1.30, LE VERROU 2-07 et LE VEILLEUR 3-09 en v1.27, LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07 et LE LIEN 7-06 en v1.26) ne
           sont pas des espèces du roster : ils ont leur propre section,{' '}
           <a href="#sim-boss-room" onClick={() => audio.click()}>
             BOSS DE SALLE — LA SALLE QUI SE FERME

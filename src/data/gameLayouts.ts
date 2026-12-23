@@ -21,10 +21,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "ilots": "ÎLOTS SÉPARÉS",
   "colonnade": "COLONNADE CENTRALE",
   "passages": "PASSAGES DE CUIVRE",
-  "herses": "HERSES DE CUIVRE"
+  "herses": "HERSES DE CUIVRE",
+  "machoires": "MÂCHOIRES DE PIERRE"
 };
 
-export const GAME_LAYOUT_COUNT = 12;
+export const GAME_LAYOUT_COUNT = 13;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -33,7 +34,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-02",
       "1-09",
-      "2-04",
       "2-05",
       "3-05",
       "3-10",
@@ -50,7 +50,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "piliers",
     "name": "PILIERS",
     "levels": [
-      "1-07",
       "1-10",
       "2-02",
       "2-08",
@@ -160,6 +159,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "HERSES DE CUIVRE",
     "levels": [
       "7-10"
+    ]
+  },
+  {
+    "id": "machoires",
+    "name": "MÂCHOIRES DE PIERRE",
+    "levels": [
+      "1-07",
+      "2-04"
     ]
   }
 ];

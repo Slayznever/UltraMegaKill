@@ -287,6 +287,26 @@ export const DESIGN_V129 = {
     'Aucun nouveau relevé de trame pour la v1.29 : les quatre espèces ajoutent quatre lots d’ennemis (masqués quand ils sont vides) et les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
 };
 
+/**
+ * Lecture v1.30 : le chapitre 1 LE PRÉLUDE reçoit son boss de salle (LE BRASIER, 1-09, 260 PV) et une
+ * nouvelle disposition de salle (MÂCHOIRES DE PIERRE, 1-07 et 2-04) ; trois captures montrent le décor
+ * 3D de près (côtes et gueule du Prélude, coffre du Coffre, fours et grilles de la Fournaise). Aucun
+ * nouveau relevé de trame : les chiffres de temps restent ceux de la campagne v1.27 (RENDER_PERF_V127).
+ */
+export const DESIGN_V130 = {
+  version: 'v1.30',
+  boss:
+    'LE BRASIER, gardien du Prélude en 1-09 (index 8), 260 PV, type zone : même herse, même récompense (soin +40 PV), compté au musée sur 7 (section BOSS DE SALLE, v1.26–v1.30) et diffusé en coop (variante 7). FLAMBÉE : télégraphe 0,8 s (trait orange de 12 m), puis cône de feu de 12 m sur 2,2 m de large, 12 dégâts. BRAISES : télégraphe 0,9 s (trois cercles verrouillés autour du joueur), puis orbes de feu parables tombées du plafond, 10 dégâts chacune, 16 m/s. Le bestiaire reste à 36 espèces (le boss de salle n’en est pas une) ; 7 boss de salle, un par chapitre 1 à 7, 70 niveaux.',
+  layout:
+    'MÂCHOIRES DE PIERRE, nouvelle disposition de la salle procédurale (level.ts : ROOM_LAYOUT_NAMES, layoutBlocks, FORCED_LAYOUT), imposée en 1-07 (index 6) et 2-04 (index 13) : deux rangées de crocs de pierre bas (1,25 m de côté, 1,3 m de haut) en quinconce — quatre dents à z = −0,24 × longueur, trois dents à z = −0,48 × longueur —, pointe de basalte et lueur de braise au sommet, bande de sol « hazard » autour de chaque dent. Le joueur passe en zigzag entre les dents ; les autres niveaux gardent leur tirage déterministe. 13 dispositions au total.',
+  decor:
+    'Passe 3D du PRÉLUDE retouchée en v1.30 : côtes de pierre plus claires et plus larges (0,58 m au lieu de 0,46 m, pierre 0x9a5a44 / 0xae6c50, liseré de braise 0xff8a4a), mâchoire de la gueule agrandie (palais 1,25 m de haut, 7 crocs de 0,25 m de rayon et 1,2 m de long, liseré 0xffa050 et halo 7,0 × 3,2). Aucune collision ajoutée, côtes et gueule toujours en décor lourd (masquées en qualité BAS).',
+  captures:
+    'Trois captures de la scène 3D en jeu, prises par window.__bfCapture() (preserveDrawingBuffer + Game.captureFrame), canvas 1440×900, joueur placé dans la salle : 1-03 pour le PRÉLUDE (côtes en escalier sur le mur gauche, gueule à crocs au fond au-dessus de la herse), 2-05 pour LE COFFRE (porte de coffre monumentale au centre, casiers et lingots le long des parois), 3-04 pour LA FOURNAISE (parois à veines de braise, bouches de four et grilles allumées, sol de lave). Fichiers shots/v130-*.',
+  perf:
+    'Aucun nouveau relevé de trame pour la v1.30 : le boss de salle réutilise le type « salle » existant, la disposition ajoute sept blocs bas par salle concernée ; les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
+};
+
 export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,

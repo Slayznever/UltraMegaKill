@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -446,6 +446,24 @@ export function GameRenderPanel() {
             <b>TRAME :</b> {DESIGN_V129.perf}
           </p>
         </div>
+        <div className="grn-v124" id="design-v130">
+          <h5>LECTURE v1.30 — LE BRASIER EN 1-09 (7 BOSS DE SALLE), MÂCHOIRES DE PIERRE EN 1-07 ET 2-04, CAPTURES DU DÉCOR DE PRÈS</h5>
+          <p>
+            <b>BOSS DE SALLE :</b> {DESIGN_V130.boss}
+          </p>
+          <p>
+            <b>DISPOSITION :</b> {DESIGN_V130.layout}
+          </p>
+          <p>
+            <b>DÉCOR :</b> {DESIGN_V130.decor}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V130.captures}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V130.perf}
+          </p>
+        </div>
       </div>
 
       <div className="grn-block" id="sim-rendu-dispositions">
@@ -456,8 +474,9 @@ export function GameRenderPanel() {
           <code>game-src/src/game/level/level.ts</code>, hors salle historique du slot 0) : salle ouverte, piliers, couloir
           central et galeries surélevées pour la base, puis une disposition dédiée par chapitre en v1.21 (CHICANE DES
           CÂBLES, SALLE DES COFFRES, LIGNE DES FORGES, ÎLOTS SÉPARÉS, COLONNADE CENTRALE), la MACHINERIE CENTRALE du
-          chapitre 6 et, depuis la v1.24, les PASSAGES DE CUIVRE et les HERSES DE CUIVRE du chapitre 7. Chacune change la
-          couverture, les lignes de tir, les apparitions et les secrets.
+          chapitre 6, depuis la v1.24 les PASSAGES DE CUIVRE et les HERSES DE CUIVRE du chapitre 7 et, depuis la v1.30, les
+          MÂCHOIRES DE PIERRE (1-07 et 2-04 : deux rangées de crocs de pierre bas en quinconce, passages en zigzag). Chacune
+          change la couverture, les lignes de tir, les apparitions et les secrets.
         </p>
         <div className="gsn-table-wrap">
           <table className="gsn-table grn-table" id="render-layouts-table">

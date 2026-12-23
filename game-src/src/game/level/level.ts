@@ -281,7 +281,8 @@ export type RoomLayout =
   | 'ilots'
   | 'colonnade'
   | 'passages'
-  | 'herses';
+  | 'herses'
+  | 'machoires';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -296,6 +297,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   colonnade: 'COLONNADE CENTRALE',
   passages: 'PASSAGES DE CUIVRE',
   herses: 'HERSES DE CUIVRE',
+  machoires: 'MÂCHOIRES DE PIERRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -350,10 +352,18 @@ const CHAPTER_EXTRA_LAYOUT: Record<number, RoomLayout> = {
   4: 'colonnade',
 };
 
+// v1.30 — Dispositions imposées : MÂCHOIRES DE PIERRE en 1-07 (index 6) et 2-04 (index 13), une salle
+// de chaque chapitre 1 et 2. Les autres niveaux gardent leur tirage déterministe.
+const FORCED_LAYOUT: Record<number, RoomLayout> = {
+  6: 'machoires',
+  13: 'machoires',
+};
+
 export function roomLayoutFor(level: number): RoomLayout {
   const chapter = Math.floor(level / LEVELS_PER_CHAPTER);
   const slot = level % LEVELS_PER_CHAPTER;
   if (slot === 0) return 'standard';
+  if (FORCED_LAYOUT[level]) return FORCED_LAYOUT[level]!;
   const rng = mulberry32((chapter + 23) * 7919 + 3);
   let base = LAYOUT_BAG;
   if (chapter === MACHINE_CHAPTER) base = MACHINE_LAYOUT_BAG;
@@ -447,6 +457,11 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const f of [0.22, 0.42, 0.62]) {
       blocks.push({ x, z: -l * f, sx: 1.3, sy: 1.55, sz: 1.3 });
     }
+  } else if (layout === 'machoires') {
+    // Mâchoires de pierre (Prélude et Coffre, v1.30) : deux rangées de crocs de pierre bas en
+    // quinconce (quatre dents puis trois) ; on passe en zigzag entre les dents, jamais par un mur.
+    for (const dx of [-3.9, -1.3, 1.3, 3.9]) blocks.push({ x: x + dx, z: -l * 0.24, sx: 1.25, sy: 1.3, sz: 1.25 });
+    for (const dx of [-2.6, 0, 2.6]) blocks.push({ x: x + dx, z: -l * 0.48, sx: 1.25, sy: 1.3, sz: 1.25 });
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -3255,14 +3270,15 @@ export class Level {
           for (let s = 0; s < 5; s++) {
             const ry = 0.6 + s * 1.05;
             const inset = 0.55 + s * 0.34;
-            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.46 - s * 0.04, 1.0, 0.5), this.decoMat(s % 2 === 0 ? 0x5a2a20 : 0x6a3628));
+            // v1.30 — pierre plus claire et plus large : les côtes se lisent sous la lumière rouge.
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.58 - s * 0.04, 1.0, 0.62), this.decoMat(s % 2 === 0 ? 0x9a5a44 : 0xae6c50));
             seg.position.set(x + side * (w - inset), ry, rz);
             rib.add(seg);
           }
           this.group.add(rib);
           this.trackHeavy(rib);
-          this.lightBar(x + side * (w - 0.66), 1.2, rz, 0.06, 0.1, 0.9, 0xff6a3a, 0.55);
-          this.addGlow(x + side * (w - 0.5), 1.4, rz, 0xff5a3a, 1.6, 1.8, 0.14);
+          this.lightBar(x + side * (w - 0.66), 1.2, rz, 0.08, 0.1, 0.95, 0xff8a4a, 0.85);
+          this.addGlow(x + side * (w - 0.5), 1.5, rz, 0xff6a3a, 2.0, 2.2, 0.22);
         }
         // Braseros de fer : cuve, pied et flammes sur les deux parois.
         for (let k = 0; k < 2; k++) {
@@ -3287,19 +3303,19 @@ export class Level {
       const jawY = Math.min(4.6, Math.max(2.8, h - 2.6));
       const jawZ = -l + 0.5;
       const maw = new THREE.Group();
-      const palate = new THREE.Mesh(new THREE.BoxGeometry(Math.min(6.4, w * 1.5), 1.1, 1.2), this.decoMat(0x3a2018));
+      const palate = new THREE.Mesh(new THREE.BoxGeometry(Math.min(7.2, w * 1.6), 1.25, 1.3), this.decoMat(0x6a3c2c));
       palate.position.set(x, jawY + 0.9, jawZ);
       maw.add(palate);
       for (let i = -3; i <= 3; i++) {
-        const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.9 - Math.abs(i) * 0.08, 6), this.decoMat(0xd8c8a8));
+        const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1.2 - Math.abs(i) * 0.1, 6), this.decoMat(0xf0e4c8));
         tooth.rotation.x = Math.PI;
-        tooth.position.set(x + i * 0.72, jawY + 0.05, jawZ + 0.42);
+        tooth.position.set(x + i * 0.82, jawY + 0.06, jawZ + 0.52);
         maw.add(tooth);
       }
       this.group.add(maw);
       this.trackHeavy(maw);
-      this.lightBar(x, jawY + 0.34, jawZ + 0.5, Math.min(5.2, w * 1.2), 0.08, 0.08, 0xff7a3a, 0.8);
-      this.addGlow(x, jawY + 0.1, jawZ + 0.9, 0xff6a3a, 6.0, 2.6, 0.18);
+      this.lightBar(x, jawY + 0.34, jawZ + 0.56, Math.min(6.0, w * 1.35), 0.1, 0.08, 0xffa050, 1.0);
+      this.addGlow(x, jawY + 0.1, jawZ + 0.9, 0xff7a3a, 7.0, 3.2, 0.26);
       // Braise montante au pied des murs.
       this.lightBar(x - w + 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff5a3a, 0.36);
       this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff5a3a, 0.36);
@@ -3559,11 +3575,23 @@ export class Level {
     // Disposition de la salle (piliers, couloir central ou galeries surélevées) : des blocs
     // bas qui changent le combat — couverts contre les projectiles, couloirs, haute main.
     for (const b of blocks) {
-      this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, 'steel');
+      const fang = layout === 'machoires';
+      this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, fang ? 'concrete' : 'steel');
       // Liseré lumineux et bande de sol : la couverture reste lisible dans la pénombre.
       if (b.sx > b.sz) this.lightBar(b.x, b.sy + 0.03, b.z, b.sx * 0.72, 0.05, 0.1, theme.panel2, 0.75);
       else this.lightBar(b.x, b.sy + 0.03, b.z, 0.1, 0.05, b.sz * 0.72, theme.panel2, 0.75);
       this.floorBand(b.x - b.sx / 2 - 0.14, b.x + b.sx / 2 + 0.14, b.z - b.sz / 2 - 0.14, b.z + b.sz / 2 + 0.14, 'hazard');
+    }
+    // Mâchoires de pierre (v1.30) : chaque dent porte une pointe de basalte et une lueur de braise.
+    if (layout === 'machoires') {
+      for (const b of blocks) {
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(Math.min(b.sx, b.sz) * 0.46, 0.85, 4), this.surfaceMat('rust'));
+        tip.position.set(b.x, b.sy + 0.42, b.z);
+        tip.rotation.y = Math.PI / 4;
+        this.group.add(tip);
+        this.trackHeavy(tip);
+        this.addGlow(b.x, b.sy + 0.55, b.z, 0xff6a3a, 1.8, 1.4, 0.18);
+      }
     }
     // Machinerie (chapitre 6, v1.20) : le bâti central porte un grand rouage horizontal, les quatre
     // socles chacun un petit rouage, deux buses de vapeur flanquent le bâti et une lampe à arc pulse.

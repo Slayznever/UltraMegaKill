@@ -1488,12 +1488,13 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
   },
 };
 
-// ================================================================ BOSS DE SALLE (v1.26, étendu v1.27)
-// Six gardiens courts qui ferment une salle intermédiaire dans un niveau de chaque chapitre 2 à 7 :
+// ================================================================ BOSS DE SALLE (v1.26, étendu v1.27 et v1.30)
+// Sept gardiens courts qui ferment une salle intermédiaire dans un niveau de chaque chapitre 1 à 7 :
 // une herse tombe, le boss tombe, la herse se relève et la récompense est donnée. La v1.27 ajoute
-// LE VERROU (chapitre 2, mêlée simple et lisible) et LE VEILLEUR (chapitre 3, tir).
+// LE VERROU (chapitre 2, mêlée simple et lisible) et LE VEILLEUR (chapitre 3, tir). La v1.30 ajoute
+// LE BRASIER (chapitre 1, zone : flambée en ligne et pluie de braises).
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1621,6 +1622,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'TRIO', windup: 0.7, damage: 7, text: 'Trois orbes en éventail, parables.' },
       { name: 'REGARD', windup: 0.85, damage: 12, text: 'Orbe rapide à 18 m/s dans l’axe du trait rouge, parable.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.30 : le Prélude a son gardien (chapitre 1, flammes et braises)
+  {
+    id: 'brasier',
+    name: 'LE BRASIER',
+    subtitle: 'Bouche du Prélude',
+    chapter: 0,
+    level: 8,
+    hp: 260,
+    attackType: 'zone',
+    attackTypes: ['zone', 'melee'],
+    attackSummary: 'FLAMBÉE en ligne droite (télégraphe 0,8 s, trait de 12 m sur 2,2 m de large, 12 dégâts) et BRAISES : trois cercles verrouillés (0,9 s), orbes de feu parables (10 dégâts chacune).',
+    attacks: [
+      { name: 'FLAMBÉE', windup: 0.8, damage: 12, text: 'Trait de feu de 12 m sur 2,2 m de large dans l’axe verrouillé (trait orange au sol) ; sors du trait ou saute par-dessus.' },
+      { name: 'BRAISES', windup: 0.9, damage: 10, text: 'Trois cercles verrouillés autour du joueur, braises parables tombant du plafond.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

@@ -33,6 +33,32 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'JEU V1.30',
+    title:
+      'LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE en 1-07 et 2-04, décor du Prélude retouché, captures du décor 3D de près',
+    summary:
+      "Le module de jeu passe en v1.30.0. BOSS DE SALLE : le chapitre 1 LE PRÉLUDE reçoit le sien, LE BRASIER en 1-09 (260 PV, type zone, soin +40 PV) — même herse, même récompense, compté au musée sur 7 (v1.26–v1.30) et en coop (variante 7). Mécanique liée aux flammes : FLAMBÉE (télégraphe 0,8 s, trait orange de 12 m, puis feu de 12 m sur 2,2 m de large, 12 dégâts) et BRAISES (télégraphe 0,9 s, trois cercles verrouillés, orbes de feu parables tombées du plafond, 10 dégâts chacune, 16 m/s). Aucun PV ni dégât des six autres gardiens et des 36 espèces modifié. DISPOSITION : MÂCHOIRES DE PIERRE (une seule nouvelle disposition, 13 au total), imposée en 1-07 et 2-04 : sept crocs de pierre bas en quinconce (quatre puis trois), pointe de basalte et lueur de braise, passage en zigzag. DÉCOR : passe 3D du PRÉLUDE retouchée pour la lisibilité (côtes plus claires et plus larges, mâchoire de la gueule agrandie, liseré plus vif). CAPTURES : trois vues de près du décor 3D — côtes et gueule du PRÉLUDE (1-03), coffre du COFFRE (2-05), fours et grilles de LA FOURNAISE (3-04) — dans shots/v130-*. CONTENU : 36 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré.",
+    subjects: [
+      'Complete the v1.30 room boss, layout and captures',
+      'Publish the v1.30 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.30 sync workflow',
+    ],
+    pendingSubjects: ['Publish the v1.30 wave to GitHub Pages', '[skip ci] Remove temporary v1.30 sync workflow'],
+    patterns: [/v1\.30.*(guide|journal)/i],
+  },
+  {
+    tag: 'VAGUE 40',
+    title:
+      'Guide : v1.30.0 — LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE (1-07, 2-04), captures du décor 3D de près',
+    summary:
+      "Le guide suit la v1.30.0. BOSS DE SALLE (7 au total, chapitres 1 à 7) : LE BRASIER en 1-09, 260 PV, type zone — FLAMBÉE en ligne (12 m sur 2,2 m, 12 dégâts, télégraphe 0,8 s) et BRAISES (trois cercles verrouillés, orbes parables, 10 dégâts, télégraphe 0,9 s) —, avec herse, soin +40 PV, musée sur 7 et coop. DISPOSITIONS (13 au total) : MÂCHOIRES DE PIERRE en 1-07 et 2-04, sept crocs de pierre bas en quinconce avec pointe de basalte et lueur de braise. RENDU : nouveau bloc v1.30 (côtes et mâchoire du PRÉLUDE retouchées, captures de près des chapitres 1, 2 et 3). CHIFFRES : 36 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+    subjects: [
+      'Complete the v1.30 room boss, layout and captures',
+      'Publish the v1.30 wave to GitHub Pages',
+    ],
+    pendingSubjects: ['Publish the v1.30 wave to GitHub Pages'],
+  },
+  {
     tag: 'JEU V1.29',
     title:
       'Quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET ; 36 au total) dans les chapitres 1 à 4 et en Survie, captures des chapitres 1, 2 et 3',
