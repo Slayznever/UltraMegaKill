@@ -33,6 +33,33 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'JEU V1.31',
+    title:
+      'Passe 3D de L’ABÎME et du PANTHÉON, JOUTEUR et JETEUR (38 espèces) dans les chapitres 4 à 7 et en Survie dès la vague 10, captures des chapitres 4 et 5',
+    summary:
+      "Le module de jeu passe en v1.31.0. DÉCOR : passe 3D sur L’ABÎME (chapitre 4) et LE PANTHÉON (chapitre 5) — L’ABÎME : ogives brisées d’obsidienne le long des deux parois (3 arcs de 5 segments par côté, liseré turquoise), grappes de cristaux de faille au sol (2 par paroi, violet et cyan), veines de faille au sol vers la herse, ŒIL DE LA FAILLE tournant au fond au-dessus du passage (anneau d’obsidienne, prunelle cyan), lampes pulsées violette et cyan ; LE PANTHÉON : colonnes d’ivoire à chapiteau et bouclier d’or (3 par paroi) et deux colonnes libres par côté avec bannière pourpre ou dorée, vitraux hauts cintrés rose, turquoise et or à meneaux d’or avec traînée de lumière au sol (4 par paroi), sol doré à six liserés vers la herse, rose des vitraux tournante au fond (disque 2,0 m, huit rayons, cercle d’or 2,2 m), couronne de trois anneaux de lumière et lampes dorées et ivoire. Aucune collision ajoutée ; le décor ajouté passe par trackHeavy (masqué en BAS) ou par la fusion statique. ESPÈCES : le roster passe de 36 à 38 — JOUTEUR (46 PV, mêlée, charge en ligne droite : télégraphe 0,7 s, axe verrouillé à 0,42 s, 21 m/s sur 24 m au plus, 16 dégâts au contact, poussée de 13 m/s, mur = arrêt et récupération 0,9 s, recharge 2,2 à 3,0 s) et JETEUR (26 PV, distance, tir en cloche : garde 8 à 14 m, télégraphe 0,8 s avec cercle verrouillé de 2,2 m, orbe balistique non parable qui retombe après 1,05 s pour 12 dégâts dans 2,2 m, recharge 2,4 à 3,2 s). PLACEMENT : en dur dans les chapitres 4 à 7, quatre niveaux chacun — JOUTEUR 4-03, 5-05, 6-05, 7-04 ; JETEUR 4-02, 5-04, 6-04, 7-03 — et en Survie dès la vague 10 (JOUTEUR 2 au plus, 3 dès la vague 14 ; JETEUR 1 au plus, 2 dès la vague 14). CAPTURES : deux vues en jeu du décor 3D des chapitres 4 et 5 — 4-03 pour L’ABÎME (ogives d’obsidienne, anneau-œil cyan et violet au fond, veines de faille au sol) et 5-05 pour LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, bannières, couronne d’or, rose des vitraux au fond, vitrail sur le mur droit) — dans shots/v131-ch4-abime.png et shots/v131-ch5-pantheon.png. CONTENU : 38 espèces, 7 boss de salle, 70 niveaux. Aucun PV, dégât ni seuil existant modifié ; aucun temps de trame re-mesuré.",
+    subjects: [
+      'Complete the v1.31 species and deep chapter decor',
+      'Publish the v1.31 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.31 sync workflow',
+    ],
+    pendingSubjects: ['Publish the v1.31 wave to GitHub Pages', '[skip ci] Remove temporary v1.31 sync workflow'],
+    patterns: [/v1\.31.*(guide|journal)/i],
+  },
+  {
+    tag: 'VAGUE 38',
+    title:
+      'Guide : v1.31.0 — passe 3D de L’ABÎME et du PANTHÉON, JOUTEUR et JETEUR (38 espèces), captures des chapitres 4 et 5',
+    summary:
+      "Le guide suit la v1.31.0. DÉCOR : bloc v1.31 de la passe 3D des chapitres 4 L’ABÎME (ogives d’obsidienne, cristaux de faille, veines au sol, ŒIL DE LA FAILLE au fond, lampes violette et cyan) et 5 LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, colonnes libres et bannières, vitraux cintrés rose, turquoise et or, sol doré, rose des vitraux tournante, couronne de lumière, lampes dorées et ivoire) ; les chapitres 1 à 7 ont désormais tous leur passe 3D. BESTIAIRE (38 espèces) : deux fiches de plus, lues dans enemyRoster.ts — JOUTEUR 46 PV (charge en ligne droite, télégraphe 0,7 s, 16 dégâts, mur = arrêt) et JETEUR 26 PV (orbe en cloche non parable, cercle de 2,2 m, 12 dégâts, 1,05 s de vol) —, placées en dur dans les chapitres 4 à 7 (quatre niveaux chacune) et en Survie dès la vague 10. CAPTURES : deux vues en jeu du décor 3D des chapitres 4 et 5, prises par window.__bfCapture() — 4-03 pour L’ABÎME (ogives d’obsidienne, anneau-œil cyan et violet au fond, veines de faille au sol) et 5-05 pour LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, bannières, couronne d’or, rose des vitraux au fond, vitrail sur le mur droit) — dans shots/v131-ch4-abime.png et shots/v131-ch5-pantheon.png. CHIFFRES : 38 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+    subjects: [
+      'Complete the v1.31 species and deep chapter decor',
+      'Publish the v1.31 wave to GitHub Pages',
+      '[skip ci] Remove temporary v1.31 sync workflow',
+    ],
+    pendingSubjects: ['Publish the v1.31 wave to GitHub Pages', '[skip ci] Remove temporary v1.31 sync workflow'],
+  },
+  {
     tag: 'JEU V1.30',
     title:
       'LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE en 1-07 et 2-04, décor du Prélude retouché, captures du décor 3D de près',

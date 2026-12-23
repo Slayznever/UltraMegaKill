@@ -3441,6 +3441,267 @@ export class Level {
       this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff6a28, 0.4);
     }
 
+    // v1.31 — PASSE DE DESIGN, L'ABÎME (chapitre 4) : la faille d'obsidienne. Ogives brisées le long
+    // des deux parois (segments d'obsidienne inclinés vers le centre, liseré turquoise), grappes de
+    // cristaux de faille au sol (violet et cyan), veines lumineuses au sol qui rampent vers la herse,
+    // et au fond l'ŒIL DE LA FAILLE (anneau d'obsidienne tournant, prunelle cyan) au-dessus du passage.
+    // Aucune collision ajoutée ; ogives, cristaux et œil passent par trackHeavy (masqués en BAS).
+    if (ch === 3) {
+      const zDoor = -l * 0.34;
+      const OBS = 0x3a2e5c;
+      const OBS_HI = 0x54427e;
+      const VIOLET = 0xb46cff;
+      const TEAL = 0x45f0d0;
+      for (const side of [-1, 1]) {
+        // Ogives brisées : trois arcs par paroi, cinq segments d'obsidienne inclinés vers le centre.
+        for (let i = 0; i < 3; i++) {
+          const rz = -l * (0.15 + i * 0.25 + (side > 0 ? 0.05 : 0));
+          if (Math.abs(rz - zDoor) < 2.4) continue;
+          if (inLayoutBlocks(blocks, x + side * (w - 0.8), rz, 0.9)) continue;
+          const arch = new THREE.Group();
+          for (let s = 0; s < 5; s++) {
+            const ry = 0.7 + s * 1.12;
+            const inset = 0.5 + s * 0.4;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.5 - s * 0.04, 1.1, 0.66), this.decoMat(s % 2 === 0 ? OBS : OBS_HI));
+            seg.position.set(x + side * (w - inset), ry, rz);
+            seg.rotation.z = side * (0.08 + s * 0.11);
+            arch.add(seg);
+          }
+          this.group.add(arch);
+          this.trackHeavy(arch);
+          // Liseré turquoise sur l'arête intérieure de l'ogive.
+          for (let s = 0; s < 4; s++) {
+            this.lightBar(x + side * (w - 0.78 - s * 0.4), 1.1 + s * 1.12, rz, 0.07, 0.8, 0.09, TEAL, 0.6);
+          }
+          this.addGlow(x + side * (w - 1.0), 2.3, rz, VIOLET, 2.6, 3.0, 0.22);
+        }
+        // Cristaux de faille : deux grappes de pointes lumineuses par paroi, au sol.
+        for (let k = 0; k < 2; k++) {
+          const cz = -l * (0.25 + k * 0.36 + (side > 0 ? 0.06 : 0));
+          const cx = x + side * (w - 1.25);
+          if (Math.abs(cz - zDoor) < 1.8 || inLayoutBlocks(blocks, cx, cz, 1.0)) continue;
+          const cluster = new THREE.Group();
+          for (let c = 0; c < 4; c++) {
+            const shard = new THREE.Mesh(
+              new THREE.ConeGeometry(0.2 + (c % 2) * 0.08, 1.3 + (c % 3) * 0.45, 5),
+              this.decoMat(c % 2 === 0 ? VIOLET : 0x8a5ae0, true),
+            );
+            shard.position.set((c - 1.5) * 0.26 * side, 0.72 + (c % 3) * 0.18, (c % 2 === 0 ? -1 : 1) * 0.22);
+            shard.rotation.z = side * (c - 1.5) * 0.16;
+            shard.userData.noShadow = true;
+            cluster.add(shard);
+          }
+          cluster.position.set(cx, 0, cz);
+          this.group.add(cluster);
+          this.trackHeavy(cluster);
+          this.addGlow(cx, 1.1, cz, k === 0 ? VIOLET : TEAL, 3.0, 2.6, 0.26);
+          this.floorBand(cx - 0.8, cx + 0.8, cz - 0.8, cz + 0.8, 'hazard');
+        }
+      }
+      // Veines de la faille au sol : deux liserés violet et cyan qui serpentent jusqu'à la herse.
+      for (let s = 0; s < 6; s++) {
+        const cz = -l * (0.07 + s * 0.11);
+        if (Math.abs(cz - zDoor) < 1.6 || inLayoutBlocks(blocks, x, cz, 1.0)) continue;
+        const wob = Math.sin(s * 1.4 + info.index) * Math.min(1.5, w * 0.11);
+        this.lightBar(x + wob - 0.2, 0.04, cz, 0.07, 0.02, l * 0.09, VIOLET, 0.55);
+        this.lightBar(x + wob + 0.2, 0.04, cz, 0.07, 0.02, l * 0.09, 0x6af0e0, 0.42);
+        if (s % 2 === 0) this.addGlow(x + wob, 0.4, cz, TEAL, 1.8, 1.1, 0.16);
+      }
+      // L'ŒIL DE LA FAILLE au fond, au-dessus du passage : anneau tournant, prunelle cyan, liseré violet.
+      const eyeY = Math.min(5.0, Math.max(3.0, h - 2.4));
+      const eyeZ = -l + 0.75;
+      const eye = new THREE.Group();
+      const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.26, 6, 20), this.decoMat(OBS));
+      eye.add(ringA);
+      const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.1, 6, 18), this.decoMat(VIOLET, true));
+      ringB.position.z = 0.16;
+      ringB.userData.noShadow = true;
+      eye.add(ringB);
+      const pupil = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.95, 8), this.decoMat(TEAL, true));
+      pupil.rotation.x = Math.PI / 2;
+      pupil.position.z = 0.3;
+      pupil.userData.noShadow = true;
+      eye.add(pupil);
+      eye.position.set(x, eyeY, eyeZ);
+      this.group.add(eye);
+      this.trackHeavy(eye);
+      this.spinners.push({ obj: eye, speed: 0.35 });
+      this.addGlow(x, eyeY, eyeZ + 0.7, TEAL, 6.2, 4.0, 0.26);
+      this.lightBar(x, eyeY - 1.9, eyeZ + 0.55, Math.min(6.4, w * 1.2), 0.08, 0.08, VIOLET, 0.7);
+      // Lueur pulsée de la faille : deux lampes, violette au centre et cyan près du fond.
+      this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.6), -l * 0.5, VIOLET, 44, 28, 1.3);
+      this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.2), -l * 0.78, TEAL, 34, 24, 1.8);
+      // Veines murales : liseré cyan au pied des parois et liseré violet en crête.
+      this.lightBar(x - w + 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, TEAL, 0.4);
+      this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, VIOLET, 0.4);
+      this.lightBar(x - w + 0.42, Math.min(h - 0.9, 6.2), -l * 0.5, 0.07, 0.08, l * 0.8, VIOLET, 0.5);
+      this.lightBar(x + w - 0.42, Math.min(h - 0.9, 6.2), -l * 0.5, 0.07, 0.08, l * 0.8, TEAL, 0.5);
+    }
+
+    // v1.31 — PASSE DE DESIGN, LE PANTHÉON (chapitre 5) : la nef d'ivoire et d'or. Colonnes d'ivoire à
+    // chapiteau d'or le long des deux parois, vitraux hauts rose, turquoise et or avec leur traînée de
+    // lumière au sol, rose des vitraux tournante au fond au-dessus du passage, couronne de lumières
+    // suspendue et lampes dorées. Aucune collision ajoutée ; colonnes, vitraux et rose en décor lourd.
+    if (ch === PANTHEON_CHAPTER) {
+      const zDoor = -l * 0.34;
+      const GOLD = 0xffd870;
+      const ROSE = 0xff9ad0;
+      const TEAL = 0x40ffd0;
+      for (const side of [-1, 1]) {
+        // Colonnes d'ivoire engagées contre la paroi (matériau ivoire clair, pas le carrelage sombre),
+        // chapiteau et bouclier d'or, liseré rose ou turquoise.
+        for (let i = 0; i < 3; i++) {
+          const cz = -l * (0.16 + i * 0.25 + (side > 0 ? 0.06 : 0));
+          if (Math.abs(cz - zDoor) < 2.2) continue;
+          const cx = x + side * (w - 0.95);
+          if (inLayoutBlocks(blocks, cx, cz, 0.9)) continue;
+          const colGrp = new THREE.Group();
+          const ivory = this.decoMat(0xf2e8ce);
+          const ivoryDk = this.decoMat(0xd6c49a);
+          const goldMat = this.decoMat(0xe8c060);
+          const shaftH = h - 2.2;
+          const base = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 1.0), ivoryDk);
+          base.position.set(cx, 0.25, cz);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, shaftH, 8), ivory);
+          shaft.position.set(cx, 0.5 + shaftH / 2, cz);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.42, 1.1), goldMat);
+          cap.position.set(cx, 0.5 + shaftH + 0.21, cz);
+          const abacus = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.26, 1.3), ivoryDk);
+          abacus.position.set(cx, 0.5 + shaftH + 0.55, cz);
+          colGrp.add(base, shaft, cap, abacus);
+          this.group.add(colGrp);
+          this.trackHeavy(colGrp);
+          this.lightBar(cx, 0.5 + shaftH + 0.44, cz, 1.0, 0.08, 1.0, GOLD, 0.9);
+          this.lightBar(x + side * (w - 1.34), 3.2, cz, 0.06, 4.4, 0.08, side < 0 ? ROSE : TEAL, 0.65);
+          this.addGlow(cx, 0.5 + shaftH + 0.2, cz, GOLD, 2.8, 2.8, 0.26);
+          this.floorBand(cx - 0.6, cx + 0.6, cz - 0.6, cz + 0.6, 'hazard');
+        }
+        // Vitraux hauts : verrière cintrée à trois panneaux (rose, turquoise, or), montants d'or,
+        // halo coloré et traînée de lumière sur le sol.
+        for (let i = 0; i < 4; i++) {
+          const vz = -l * (0.13 + i * 0.22 + (side > 0 ? 0.07 : 0));
+          if (Math.abs(vz - zDoor) < 1.9) continue;
+          const wx = x + side * (w - 0.4);
+          const wy = Math.min(h - 2.2, 5.2);
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.3, 1.9), this.decoMat(0x2a2a3a));
+          frame.position.set(wx, wy, vz);
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 2.1), this.decoMat(0xe8c060));
+          sill.position.set(wx - side * 0.06, wy - 1.66, vz);
+          this.group.add(frame, sill);
+          this.trackHeavy(frame);
+          this.trackHeavy(sill);
+          // Trois panneaux colorés côte à côte, séparés par des meneaux d'or, et le cintre clair.
+          const panes = [ROSE, GOLD, TEAL];
+          for (let k = 0; k < 3; k++) {
+            this.lightBar(wx - side * 0.11, wy - 0.25, vz + (k - 1) * 0.56, 0.05, 2.35 - Math.abs(k - 1) * 0.35, 0.46, panes[k]!, 0.92);
+          }
+          this.lightBar(wx - side * 0.12, wy, vz - 0.5, 0.06, 2.6, 0.07, GOLD, 0.95);
+          this.lightBar(wx - side * 0.12, wy, vz, 0.06, 2.6, 0.07, GOLD, 0.95);
+          this.lightBar(wx - side * 0.12, wy, vz + 0.5, 0.06, 2.6, 0.07, GOLD, 0.95);
+          this.lightBar(wx - side * 0.12, wy - 0.55, vz, 0.06, 0.08, 1.5, GOLD, 0.95);
+          this.lightBar(wx - side * 0.12, wy + 1.45, vz, 0.06, 0.34, 1.1, 0xfff2d8, 0.9);
+          this.addGlow(wx - side * 0.5, wy, vz, i % 2 === 0 ? ROSE : TEAL, 4.2, 5.4, 0.26);
+          this.lightBar(x + side * (w - 3.0), 0.04, vz, 2.4, 0.02, 0.9, i % 2 === 0 ? ROSE : TEAL, 0.2);
+        }
+      }
+      // Colonnes libres de la nef : deux colonnes d'ivoire à chapiteau d'or de chaque côté, près du fond.
+      for (const side of [-1, 1]) {
+        for (const fz of [0.5, 0.76]) {
+          const cx = x + side * (w - 3.0);
+          const cz = -l * fz;
+          if (inLayoutBlocks(blocks, cx, cz, 1.0)) continue;
+          const grp = new THREE.Group();
+          const ivory = this.decoMat(0xf2e8ce);
+          const goldMat = this.decoMat(0xe8c060);
+          const shaftH = h - 1.4;
+          const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.1), this.decoMat(0xd6c49a));
+          base.position.set(cx, 0.275, cz);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, shaftH, 8), ivory);
+          shaft.position.set(cx, 0.55 + shaftH / 2, cz);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.44, 1.2), goldMat);
+          cap.position.set(cx, 0.55 + shaftH + 0.22, cz);
+          grp.add(base, shaft, cap);
+          this.group.add(grp);
+          this.trackHeavy(grp);
+          this.addGlow(cx, 0.55 + shaftH + 0.2, cz, GOLD, 2.8, 2.8, 0.26);
+          this.floorBand(cx - 0.7, cx + 0.7, cz - 0.7, cz + 0.7, 'hazard');
+          // Bannière dorée suspendue à la colonne.
+          const banner = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.0, 0.08), this.decoMat(side < 0 ? 0x9a2a48 : 0x8a5a1e));
+          banner.position.set(cx, h - 2.6, cz + 0.52);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.1), this.decoMat(0xffd870, true));
+          trim.position.set(cx, h - 4.1, cz + 0.52);
+          trim.userData.noShadow = true;
+          this.group.add(banner, trim);
+          this.trackHeavy(banner);
+          this.trackHeavy(trim);
+        }
+      }
+      // Sol doré : deux liserés d'or et d'ivoire qui mènent à la herse.
+      for (let s = 0; s < 6; s++) {
+        const cz = -l * (0.07 + s * 0.11);
+        if (Math.abs(cz - zDoor) < 1.6 || inLayoutBlocks(blocks, x, cz, 1.0)) continue;
+        this.lightBar(x - 0.35, 0.04, cz, 0.08, 0.02, l * 0.09, GOLD, 0.55);
+        this.lightBar(x + 0.35, 0.04, cz, 0.08, 0.02, l * 0.09, 0xfff2d8, 0.42);
+        if (s % 2 === 0) this.addGlow(x, 0.4, cz, GOLD, 1.8, 1.1, 0.16);
+      }
+      // Rose des vitraux au fond, dans l'ouverture au-dessus du passage (devant l'enseigne) : disque de
+      // lumière, huit rayons et cercle d'or tournants.
+      const roseY = Math.min(4.9, Math.max(3.2, h - 3.6));
+      const roseZ = -l + 1.35;
+      const rose = new THREE.Group();
+      const disc = new THREE.Mesh(
+        new THREE.CircleGeometry(2.0, 28),
+        new THREE.MeshBasicMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      disc.userData.noShadow = true;
+      rose.add(disc);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const ray = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.55, 0.08), this.decoMat(k % 2 === 0 ? GOLD : ROSE, true));
+        ray.position.set(Math.cos(a) * 1.12, Math.sin(a) * 1.12, 0.06);
+        ray.rotation.z = a + Math.PI / 2;
+        ray.userData.noShadow = true;
+        rose.add(ray);
+      }
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, 0.05), this.decoMat(k % 2 === 0 ? ROSE : TEAL, true));
+        pane.position.set(Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0.05);
+        pane.rotation.z = a + Math.PI / 2;
+        pane.userData.noShadow = true;
+        rose.add(pane);
+      }
+      const haloRing = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.22, 6, 24), this.decoMat(0xe8c060));
+      rose.add(haloRing);
+      rose.position.set(x, roseY, roseZ);
+      this.group.add(rose);
+      this.trackHeavy(rose);
+      this.spinners.push({ obj: rose, speed: -0.25 });
+      this.addGlow(x, roseY, roseZ + 0.7, GOLD, 8.0, 5.2, 0.28);
+      this.lightBar(x, roseY - 2.5, roseZ + 0.55, Math.min(6.8, w * 1.3), 0.08, 0.08, GOLD, 0.85);
+      // Couronne de lumières suspendue au-dessus du centre de la salle : trois anneaux tournants.
+      const crown = new THREE.Group();
+      for (const [radius, tube, col, tilt] of [[1.5, 0.07, GOLD, 0], [1.05, 0.05, 0xfff2d8, 0.5], [0.62, 0.05, ROSE, -0.6]] as [number, number, number, number][]) {
+        const ringMesh = new THREE.Mesh(
+          new THREE.TorusGeometry(radius, tube, 6, 22),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }),
+        );
+        ringMesh.rotation.x = Math.PI / 2 + tilt;
+        ringMesh.userData.noShadow = true;
+        crown.add(ringMesh);
+      }
+      crown.position.set(x, Math.min(h - 2.0, 5.8), -l * 0.5);
+      this.group.add(crown);
+      this.trackHeavy(crown);
+      this.spinners.push({ obj: crown, speed: 0.3 });
+      // Lampes dorées et ivoire pulsées.
+      this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.6), -l * 0.5, 0xffe08a, 46, 30, 1.1);
+      this.pulseLamp(info.index, x, Math.min(h - 1.8, 5.2), -l * 0.78, 0xfff2d8, 34, 24, 1.7);
+      // Bande dorée au pied des parois.
+      this.lightBar(x - w + 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, GOLD, 0.4);
+      this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, GOLD, 0.4);
+    }
+
     // Plateformes latérales surélevées (1 ou 2).
     const platN = w >= 11 ? 2 : 1;
     let platSecret: { x: number; z: number } | null = null;

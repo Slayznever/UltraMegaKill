@@ -344,7 +344,11 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   36: [{ type: 'sosie', dx: 2.5, fz: 0.4 }],
   // v1.26 : les quatre nouvelles espèces, en dur dans leurs chapitres (chapitres 5 à 7).
   41: [{ type: 'ricocheur', dx: 3.2, fz: 0.36 }],
-  43: [{ type: 'harpon', dx: -3, fz: 0.4 }],
+  43: [
+    { type: 'harpon', dx: -3, fz: 0.4 },
+    // v1.31 : JETEUR en 5-04.
+    { type: 'jeteur', dx: 3, fz: 0.62 },
+  ],
   45: [
     { type: 'aimant', dx: 0, fz: 0.42 },
     { type: 'pendu', dx: 3.4, fz: 0.58 },
@@ -352,6 +356,8 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   54: [
     { type: 'pavios', dx: 0, fz: 0.44 },
     { type: 'epine', dx: -2.8, fz: 0.2 },
+    // v1.31 : JOUTEUR en 6-05.
+    { type: 'jouteur', dx: 2.8, fz: 0.32 },
   ],
   55: [{ type: 'harpon', dx: -3.2, fz: 0.36 }],
   57: [
@@ -362,6 +368,8 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   62: [
     { type: 'ricocheur', dx: -3, fz: 0.38 },
     { type: 'nocturne', dx: 2.8, fz: 0.5 },
+    // v1.31 : JETEUR en 7-03.
+    { type: 'jeteur', dx: 0, fz: 0.64 },
   ],
   66: [
     { type: 'pavios', dx: 0, fz: 0.46 },
@@ -379,7 +387,11 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   ],
   52: [{ type: 'ouvreur', dx: 0, fz: 0.44 }],
   56: [{ type: 'nocturne', dx: 3, fz: 0.42 }],
-  63: [{ type: 'epine', dx: 2.8, fz: 0.42 }],
+  63: [
+    { type: 'epine', dx: 2.8, fz: 0.42 },
+    // v1.31 : JOUTEUR en 7-04.
+    { type: 'jouteur', dx: -2.6, fz: 0.3 },
+  ],
   65: [{ type: 'ouvreur', dx: 3, fz: 0.44 }],
   // v1.29 : les quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET), en dur dans les
   // chapitres 1 à 4 (4 niveaux chacune, hors salles des boss de salle 16, 28 et 34).
@@ -398,9 +410,19 @@ const HARDCODED_EXTRAS: Record<number, { type: EnemyType; dx: number; fz: number
   27: [{ type: 'souriciere', dx: 2.8, fz: 0.46 }],
   // Chapitre 4 — LES ENTRAILLES : SOUFFLET 4-01, SOURICIÈRE 4-02, RAFALE 4-03, BOUCLIER 4-09.
   30: [{ type: 'soufflet', dx: 3, fz: 0.42 }],
-  31: [{ type: 'souriciere', dx: -2.8, fz: 0.44 }],
-  32: [{ type: 'rafale', dx: 2.8, fz: 0.42 }],
   38: [{ type: 'bouclier', dx: -2.8, fz: 0.44 }],
+  // v1.31 : JETEUR et JOUTEUR, en dur dans les chapitres 4 à 7 (quatre niveaux chacun).
+  // JETEUR 4-02, 5-04 (ci-dessus), 6-04, 7-03 (ci-dessus) ; JOUTEUR 4-03, 5-05, 6-05 (ci-dessus), 7-04 (ci-dessus).
+  31: [
+    { type: 'souriciere', dx: -2.8, fz: 0.44 },
+    { type: 'jeteur', dx: 2.6, fz: 0.6 },
+  ],
+  32: [
+    { type: 'rafale', dx: 2.8, fz: 0.42 },
+    { type: 'jouteur', dx: -2.6, fz: 0.34 },
+  ],
+  44: [{ type: 'jouteur', dx: 0, fz: 0.38 }],
+  53: [{ type: 'jeteur', dx: -2.8, fz: 0.42 }],
 };
 /** Niveaux à deux boss : niveau → index du niveau dont le boss partage la salle (PV ×0,6 chacun, arène élargie). */
 const TWIN_BOSS: Record<number, number> = { 24: 21, 46: 41 };
@@ -578,6 +600,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 14) pool.push('gemeau', 'ouvreur', 'epine', 'nocturne');
   // Nouvelles espèces (v1.29) : RAFALE, SOURICIÈRE, BOUCLIER et SOUFFLET rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('rafale', 'souriciere', 'bouclier', 'soufflet');
+  // Nouvelles espèces (v1.31) : JOUTEUR et JETEUR rejoignent la Survie dès la vague 10.
+  if (wave >= 10) pool.push('jouteur', 'jeteur');
   return pool;
 }
 
@@ -613,6 +637,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'souriciere') return wave >= 14 ? 2 : 1;
   if (type === 'bouclier') return wave >= 14 ? 2 : 1;
   if (type === 'soufflet') return wave >= 14 ? 2 : 1;
+  if (type === 'jouteur') return wave >= 14 ? 3 : 2;
+  if (type === 'jeteur') return wave >= 14 ? 2 : 1;
   return 99;
 }
 
@@ -2363,7 +2389,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.30) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · UN PAR CHAPITRE 2 À 7</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.31) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · UN PAR CHAPITRE 2 À 7</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">

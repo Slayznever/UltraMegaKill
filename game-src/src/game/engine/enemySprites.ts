@@ -46,6 +46,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'souriciere',
   'bouclier',
   'soufflet',
+  'jouteur',
+  'jeteur',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -86,6 +88,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   souriciere: 0x0c3a32,
   bouclier: 0x141e34,
   soufflet: 0x18242e,
+  jouteur: 0x241a44,
+  jeteur: 0x3a240c,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

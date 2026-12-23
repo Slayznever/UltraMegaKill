@@ -307,6 +307,26 @@ export const DESIGN_V130 = {
     'Aucun nouveau relevé de trame pour la v1.30 : le boss de salle réutilise le type « salle » existant, la disposition ajoute sept blocs bas par salle concernée ; les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
 };
 
+/**
+ * Lecture v1.31 : passe 3D sur L’ABÎME (chapitre 4) et LE PANTHÉON (chapitre 5), deux nouvelles espèces
+ * (JOUTEUR, JETEUR) qui portent le roster de 36 à 38, placées en dur dans les chapitres 4 à 7 et en
+ * Survie dès la vague 10 ; deux captures montrent le décor 3D des chapitres 4 et 5. Aucun nouveau
+ * relevé de trame : les chiffres de temps restent ceux de la campagne v1.27 (RENDER_PERF_V127).
+ */
+export const DESIGN_V131 = {
+  version: 'v1.31',
+  decor:
+    'Passe 3D sur les deux derniers vieux chapitres : L’ABÎME (chapitre 4) et LE PANTHÉON (chapitre 5). L’ABÎME : ogives brisées d’obsidienne le long des deux parois (3 arcs de 5 segments par côté, liseré turquoise, retirés près de la herse ou d’un bloc de disposition), grappes de cristaux de faille au sol (2 par paroi, 4 pointes violet et cyan), veines de faille au sol (six fentes à deux liserés violet et cyan) qui serpentent jusqu’à la herse, et au fond l’ŒIL DE LA FAILLE au-dessus du passage (anneau d’obsidienne tournant, prunelle cyan, liseré violet, halo 6,2 × 4,0), lampes pulsées violette et cyan. LE PANTHÉON : colonnes d’ivoire à chapiteau et bouclier d’or engagées contre les parois (3 par côté) et deux colonnes libres d’ivoire à chapiteau d’or de chaque côté de la nef près du fond (bannière pourpre ou dorée à liseré d’or), vitraux hauts cintrés rose, turquoise et or à meneaux d’or (4 par côté, halo 4,2 × 5,4 et traînée de lumière au sol), six liserés d’or et d’ivoire au sol vers la herse, rose des vitraux tournante au fond au-dessus du passage (disque de 2,0 m, huit rayons et huit panneaux colorés, cercle d’or de 2,2 m), couronne de trois anneaux de lumière suspendue et lampes dorées et ivoire. Aucune collision ajoutée ; le décor animé et les volumes nouveaux passent par trackHeavy (masqués en qualité BAS) et les volumes fixes restent fusionnés par matériau au build.',
+  species:
+    'Deux nouvelles espèces dans enemyRoster.ts, soit 38 espèces (28 historiques + 10 nouvelles) : JOUTEUR (46 PV, mêlée, charge en ligne droite : télégraphe 0,7 s avec l’axe verrouillé à 0,42 s, charge à 21 m/s sur 24 m au plus, 16 dégâts au contact et poussée de 13 m/s, un mur l’arrête net et il récupère 0,9 s, recharge 2,2 à 3,0 s) et JETEUR (26 PV, distance, tir en cloche : garde 8 à 14 m, télégraphe 0,8 s avec cercle verrouillé de 2,2 m au sol, orbe balistique non parable qui retombe après 1,05 s pour 12 dégâts dans 2,2 m, recharge 2,4 à 3,2 s).',
+  levels:
+    'Placement en dur dans HARDCODED_EXTRAS (game.ts), quatre niveaux par espèce dans les chapitres 4 à 7 : JOUTEUR 4-03, 5-05, 6-05 et 7-04 ; JETEUR 4-02, 5-04, 6-04 et 7-03. En Survie, les deux rejoignent le réservoir dès la vague 10 (JOUTEUR 2 au plus, 3 dès la vague 14 ; JETEUR 1 au plus, 2 dès la vague 14). Aucun PV, dégât ni seuil des espèces, niveaux et boss existants modifié.',
+  captures:
+    'Deux captures de la scène 3D en jeu, prises par window.__bfCapture() (preserveDrawingBuffer + Game.captureFrame), canvas 1440×900, joueur placé dans la salle : 4-03 pour L’ABÎME (ogives brisées d’obsidienne à arêtes violette et turquoise le long des parois, anneau-œil cyan et violet au fond au-dessus du passage, veines de faille violettes et cyan au sol, lueurs violette et cyan) et 5-05 pour LE PANTHÉON (colonnes d’ivoire à chapiteau d’or, bannières pourpres et dorées, couronne de trois anneaux d’or suspendue, rose des vitraux dorée à rayons colorés au fond, vitrail rose, turquoise et or sur le mur droit, liserés dorés au sol). Fichiers shots/v131-ch4-abime.png et shots/v131-ch5-pantheon.png.',
+  perf:
+    'Aucun nouveau relevé de trame pour la v1.31 : le décor ajouté est fusionné par matériau ou suivi dans le décor lourd, deux espèces ajoutent deux lots d’ennemis (masqués quand ils sont vides) ; les temps publiés restent ceux de la campagne v1.27 (tableau ci-dessus, rendu logiciel, pas un GPU réel).',
+};
+
 export const RENDER_PERF_V126 = {
   version: 'v1.26',
   measured: true,

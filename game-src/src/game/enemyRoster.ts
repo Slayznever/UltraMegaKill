@@ -5,7 +5,7 @@
 // (FOUISSEUR, SOSIE, AIMANT, CARILLON) + 1 nouvelle espèce de la v1.24 (FONDEUR, La Porte de Cuivre)
 // + 4 nouvelles espèces de la v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) + 4 nouvelles espèces de la
 // v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) + 4 nouvelles espèces de la v1.29 (RAFALE, SOURICIÈRE,
-// BOUCLIER, SOUFFLET), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// BOUCLIER, SOUFFLET) + 2 nouvelles espèces de la v1.31 (JOUTEUR, JETEUR), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -45,6 +45,8 @@ export type EnemyType =
   | 'souriciere'
   | 'bouclier'
   | 'soufflet'
+  | 'jouteur'
+  | 'jeteur'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -85,7 +87,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -591,6 +593,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x8ab0c8, corpseColor: 0x34485a, heal: 19, points: 470, ranged: 0,
     newcomer: true, wave: 'v1.29',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.31)
+  {
+    type: 'jouteur',
+    name: 'JOUTEUR',
+    role: 'Chargeur en ligne droite',
+    tag: 'JOUTEUR — IL CHARGE DROIT DANS TA LIGNE',
+    behavior: 'Chargeur des chapitres 4 à 7 : il s’immobilise, télégraphie 0,7 s (trait rouge au sol dans l’axe verrouillé), puis charge en ligne droite à 21 m/s sur 24 m au plus (16 dégâts au contact, poussée de 13 m/s). La trajectoire ne se corrige plus après le verrouillage : un pas de côté suffit. S’il frappe un mur, il s’arrête net et récupère 0,9 s ; recharge 2,2 à 3,0 s.',
+    counter: 'Sors de la ligne rouge pendant le télégraphe, d’un pas ou d’un dash : la charge passe à côté. Pendant sa récupération (0,9 s) ou après un mur, il est sans défense.',
+    survivalWave: 10,
+    fromChapter: 3,
+    since: '4-03',
+    hp: 46, speed: 3.2, radius: 0.85, height: 2.35, headY: 2.0, headR: 0.42,
+    color: 0x8a6ad8, corpseColor: 0x32265a, heal: 26, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.31',
+  },
+  {
+    type: 'jeteur',
+    name: 'JETEUR',
+    role: 'Tireur en cloche',
+    tag: 'JETEUR — IL LANCE PAR-DESSUS, QUITTE LE CERCLE',
+    behavior: 'Tireur des chapitres 4 à 7 : il garde 8 à 14 m, télégraphie 0,8 s (cercle orange verrouillé au sol), puis lance une orbe en cloche qui retombe sur le cercle 1,05 s plus tard : 12 dégâts dans 2,2 m. L’orbe n’est pas parable, il faut quitter le cercle. Il reste immobile pendant le lancer, recule si tu approches et recharge 2,4 à 3,2 s.',
+    counter: 'Le cercle montre le point d’impact : change de place dès qu’il apparaît, ou dash hors des 2,2 m. Au corps à corps, il recule et reste vulnérable pendant son lancer.',
+    survivalWave: 10,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 26, speed: 4.0, radius: 0.56, height: 2.05, headY: 1.8, headR: 0.34,
+    color: 0xd89a4a, corpseColor: 0x6a441e, heal: 18, points: 450, ranged: 24,
+    newcomer: true, wave: 'v1.31',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -625,6 +656,9 @@ export const V127_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.29 — Les quatre espèces ajoutées par la vague v1.29 (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET). */
 export const V129_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.29').map((e) => e.type);
 
+/** v1.31 — Les deux espèces ajoutées par la vague v1.31 (JOUTEUR, JETEUR). */
+export const V131_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.31').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -649,4 +683,5 @@ export const ENEMY_ROSTER_STATS = {
   v126: ENEMY_ROSTER.filter((e) => e.wave === 'v1.26').length,
   v127: ENEMY_ROSTER.filter((e) => e.wave === 'v1.27').length,
   v129: ENEMY_ROSTER.filter((e) => e.wave === 'v1.29').length,
+  v131: ENEMY_ROSTER.filter((e) => e.wave === 'v1.31').length,
 };

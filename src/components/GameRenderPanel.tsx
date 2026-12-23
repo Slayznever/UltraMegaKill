@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -462,6 +462,24 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V130.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v131">
+          <h5>LECTURE v1.31 — PASSE 3D DE L’ABÎME ET DU PANTHÉON, JOUTEUR ET JETEUR (38 ESPÈCES), CHAPITRES 4 À 7 ET SURVIE DÈS LA VAGUE 10</h5>
+          <p>
+            <b>DÉCOR :</b> {DESIGN_V131.decor}
+          </p>
+          <p>
+            <b>BESTIAIRE :</b> {DESIGN_V131.species}
+          </p>
+          <p>
+            <b>NIVEAUX :</b> {DESIGN_V131.levels}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V131.captures}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V131.perf}
           </p>
         </div>
       </div>

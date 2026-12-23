@@ -1769,6 +1769,73 @@ const SOUFFLET: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- JOUTEUR (v1.31)
+// Chargeur d'obsidienne : armure sombre, large lance-corne pointée devant, yeux cyan et fente violette.
+const JOUTEUR: Vox[] = (() => {
+  const obs = 0x3a3058;
+  const obsDk = 0x1c1630;
+  const hi = 0x6a5a9c;
+  const horn = 0xb8a8d8;
+  const glow = 0xb46cff;
+  const eye = 0x7af0e0;
+  return [
+    b(-0.32, 0.16, 0.04, 0.3, 0.32, 0.42, obsDk),
+    b(-0.32, 0.62, 0, 0.26, 0.6, 0.28, obs),
+    b(0.32, 0.16, 0.04, 0.3, 0.32, 0.42, obsDk),
+    b(0.32, 0.62, 0, 0.26, 0.6, 0.28, obs),
+    b(0, 1.16, 0, 0.78, 0.44, 0.56, obs),
+    b(0, 1.62, 0.02, 0.92, 0.56, 0.62, hi),
+    b(0, 1.66, 0.3, 0.6, 0.36, 0.1, obsDk),
+    b(0, 1.1, 0.3, 0.4, 0.28, 0.08, glow, true),
+    b(-0.62, 1.86, 0.02, 0.34, 0.36, 0.5, obsDk),
+    b(0.62, 1.86, 0.02, 0.34, 0.36, 0.5, obsDk),
+    b(-0.66, 1.34, 0.14, 0.24, 0.56, 0.28, obs),
+    b(0.66, 1.34, 0.14, 0.24, 0.56, 0.28, obs),
+    b(0, 2.12, 0.04, 0.46, 0.38, 0.42, obsDk),
+    b(-0.12, 2.16, 0.26, 0.1, 0.08, 0.04, eye, true),
+    b(0.12, 2.16, 0.26, 0.1, 0.08, 0.04, eye, true),
+    // Lance-corne d'obsidienne pointée vers l'avant (+z).
+    b(0, 1.98, 0.52, 0.2, 0.2, 0.5, horn),
+    b(0, 1.94, 0.86, 0.14, 0.14, 0.34, horn),
+    b(0, 1.9, 1.14, 0.08, 0.08, 0.34, glow, true),
+    b(0, 1.98, -0.4, 0.16, 0.34, 0.3, obs),
+  ];
+})();
+
+// --------------------------------------------------------------- JETEUR (v1.31)
+// Lanceur en cloche : peau ambrée, panier-coupe dorsal incliné vers le ciel, bras levé tenant une orbe.
+const JETEUR: Vox[] = (() => {
+  const hide = 0xb07a34;
+  const hideDk = 0x5a3a16;
+  const hi = 0xe0b060;
+  const gold = 0xffd870;
+  const orb = 0xff9a3a;
+  const eye = 0xfff0c8;
+  return [
+    b(-0.24, 0.14, 0.02, 0.24, 0.28, 0.36, hideDk),
+    b(-0.24, 0.52, 0, 0.2, 0.5, 0.22, hide),
+    b(0.24, 0.14, 0.02, 0.24, 0.28, 0.36, hideDk),
+    b(0.24, 0.52, 0, 0.2, 0.5, 0.22, hide),
+    b(0, 0.96, -0.02, 0.62, 0.4, 0.5, hide),
+    b(0, 1.34, 0.04, 0.7, 0.44, 0.5, hi),
+    // Panier dorsal en forme de coupe, ouvert vers le ciel.
+    b(0, 1.66, -0.24, 0.52, 0.14, 0.5, hideDk),
+    b(-0.26, 1.82, -0.24, 0.1, 0.28, 0.46, gold),
+    b(0.26, 1.82, -0.24, 0.1, 0.28, 0.46, gold),
+    b(0, 1.8, -0.48, 0.5, 0.28, 0.1, gold),
+    b(0, 1.84, -0.24, 0.3, 0.1, 0.3, orb, true),
+    // Bras gauche levé qui tient l'orbe.
+    b(-0.48, 1.4, 0.14, 0.2, 0.5, 0.22, hideDk),
+    b(-0.5, 1.74, 0.24, 0.2, 0.2, 0.3, hide),
+    b(-0.5, 1.96, 0.34, 0.26, 0.26, 0.26, orb, true),
+    // Tête basse, gros yeux clairs.
+    b(0, 1.5, 0.34, 0.34, 0.28, 0.26, hideDk),
+    b(-0.09, 1.54, 0.48, 0.08, 0.07, 0.03, eye, true),
+    b(0.09, 1.54, 0.48, 0.08, 0.07, 0.03, eye, true),
+    b(0, 1.36, 0.5, 0.18, 0.1, 0.06, gold),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -1806,6 +1873,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   souriciere: SOURICIERE,
   bouclier: BOUCLIER,
   soufflet: SOUFFLET,
+  jouteur: JOUTEUR,
+  jeteur: JETEUR,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
