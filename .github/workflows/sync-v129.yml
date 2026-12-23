@@ -87,7 +87,7 @@ jobs:
           cp -R game-src/dist/. dist/game/
           test -f dist/game/index.html
           grep -q "RAFALE" dist/game/assets/game-*.js
-          grep -q "SOURCIÈRE" dist/game/assets/game-*.js
+          grep -q "souriciere" dist/game/assets/game-*.js
           grep -q "BOUCLIER" dist/game/assets/game-*.js
           grep -q "SOUFFLET" dist/game/assets/game-*.js
           grep -q "1.29.0" dist/game/assets/game-*.js
