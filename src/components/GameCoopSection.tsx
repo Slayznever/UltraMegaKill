@@ -38,12 +38,17 @@ export function GameCoopSection() {
         <div className="kicker">05 · COOP</div>
         <h2>COOP v{COOP_VERSION} : UN CODE COURT, ET ÇA SE CONNECTE</h2>
         <p className="lead">
-          La coop à deux joueurs de BLOOD IS FUEL : une seule salle à partager, sans relais TURN ni migration d’hôte.
-          Le multijoueur à deux est simulé par le testeur autoritaire : l’hôte calcule les ennemis, la partie et les
-          dégâts ; l’invité se déplace et tire localement, puis envoie ses dégâts. Depuis la v{COOP_VERSION}, l’entrée
-          est refaite de zéro : un clic sur ▶ JOUER EN COOP, deux gros boutons (◆ CRÉER UNE PARTIE ou ▶ REJOINDRE UNE
-          PARTIE), un code court UMK-XXXX affiché en très gros chez l’hôte, un seul champ chez l’invité, et la
-          signalisation est automatique par le courtier public PeerJS (plus aucun texte technique à copier).
+          La coop à deux joueurs de BLOOD IS FUEL : une seule salle à partager, sans migration d’hôte. La connexion
+          est un WebRTC direct (courtier public PeerJS pour la signalisation, trois STUN publics, aucun relais TURN) :
+          le joueur ne voit que CONNEXION… puis CONNECTÉ. Certains réseaux (entreprise, NAT symétrique) bloquent la
+          liaison directe entre les deux navigateurs et il faut alors un relais TURN ; en attendant, la connexion
+          échoue au bout de 30 s avec une phrase claire et RÉESSAYER. Le multijoueur à deux est simulé par le testeur
+          autoritaire : l’hôte calcule les ennemis, la partie et les dégâts ; l’invité se déplace et tire
+          localement, puis envoie ses dégâts. Depuis la
+          v1.33, l’entrée est refaite de zéro : un clic sur ▶ JOUER EN COOP, deux gros boutons (◆ CRÉER UNE PARTIE ou
+          ▶ REJOINDRE UNE PARTIE), un code court UMK-XXXX affiché en très gros chez l’hôte, un seul champ chez
+          l’invité, et la signalisation est automatique par le courtier public PeerJS (plus aucun texte technique à
+          copier).
         </p>
         <p className="muted">
           La coop est entièrement <strong>hors classement</strong> : ni score, ni temps, ni musée, ni déblocage, ni
@@ -284,11 +289,12 @@ export function GameCoopSection() {
       <p className="source-note">
         Sources de cette section :{' '}
         <code>game-src/src/game/net/coopNet.ts</code>, <code>game-src/src/game/net/avatar.ts</code>,{' '}
-        <code>game-src/src/game/game.ts</code>, <code>game-src/src/game/version.ts</code>. Vérifié en navigateur cloud dans la v{COOP_VERSION} : signalisation PeerJS réelle (code créé, hôte trouvé par
-        le code en minuscules avec espaces et tiret en trop, échec ICE clair dans cette machine), puis parcours complet
-        en liaison locale de test (<code>?test=1&local=1</code>) : salon, mode CAMPAGNE, niveau lancé, instantanés
-        reçus, fin de salle NIVEAU TERMINÉ affichée sur les deux écrans. La liaison WebRTC directe entre deux vraies
-        machines reste à confirmer.
+        <code>game-src/src/game/game.ts</code>, <code>game-src/src/game/version.ts</code>. Vérifié en navigateur cloud
+        dans la v{COOP_VERSION}, sans <code>?test=1</code> : signalisation PeerJS réelle (code créé, hôte trouvé par le
+        code tapé en minuscules avec espaces et tiret en trop), puis échec clair de la liaison directe dans cette
+        machine au bout de 30 s (aucun candidat relay, aucun TURN configuré). Le salon, les modes, la partie et la fin
+        de salle ont été vérifiés en liaison locale de test (<code>?test=1&local=1</code>). La liaison entre deux
+        vraies machines reste à confirmer.
       </p>
     </section>
   );

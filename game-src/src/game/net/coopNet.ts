@@ -1,7 +1,11 @@
-// COOP v1.33 — signalisation automatique (courtier public PeerJS) + WebRTC direct (STUN public).
+// COOP v1.33 — signalisation automatique (courtier public PeerJS) + WebRTC direct (STUN publics).
 // L'hôte crée une partie : un code court (UMK-XXXX) devient son identifiant sur le courtier.
 // L'invité tape ce code : son navigateur retrouve l'hôte sur le courtier, sans aucun copier-coller
 // de texte technique. Le jeu, lui, passe toujours par un canal WebRTC direct (DataChannel).
+// v1.33.1 : aucun relais TURN (aucun serveur public gratuit sans compte ne répond aujourd'hui :
+// Open Relay arrêté, TURN public de PeerJS sans DNS). Certains réseaux (entreprise, NAT symétrique)
+// bloquent la liaison directe et demandent un relais ; en attendant, le délai avant l'échec
+// passe de 18 s à 30 s pour laisser à la négociation directe le temps d'aboutir.
 
 import Peer from 'peerjs';
 import type { DataConnection } from 'peerjs';
@@ -34,6 +38,10 @@ export interface CoopPeerEvents {
   onClose: (reason: CoopCloseReason) => void;
 }
 
+// ICE : trois STUN publics seulement, aucun relais TURN (aucun serveur public gratuit sans compte
+// ne répond aujourd'hui ; on n'écrit pas dans le code un serveur qui ne répond pas).
+// Conséquence : certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe entre
+// les deux navigateurs ; il faut alors un relais TURN, qui reste à choisir.
 const ICE_SERVERS: RTCIceServer[] = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
@@ -41,8 +49,10 @@ const ICE_SERVERS: RTCIceServer[] = [
 ];
 
 // Délais : la signalisation passe par le courtier public (quelques centaines de ms en général),
-// puis la route directe se négocie (STUN public, aucun relais TURN).
-const JOIN_TIMEOUT_MS = 18000;
+// puis la négociation ICE cherche la route directe. 30 s (au lieu de 18 s en v1.33.0) laisse
+// à la collecte des candidats et aux vérifications de connectivité le temps d'aboutir.
+// En test d'échec simulé (?test=1&coopfail=1) : 6 s, pour vérifier la phrase d'échec sans attendre.
+const JOIN_TIMEOUT_MS = 30000;
 const JOIN_FAIL_MS = 6000;
 
 /** Alphabet des codes : ni I, ni L, ni O, ni 0, ni 1 (confusions à la lecture ou à la frappe). */
@@ -131,8 +141,8 @@ export class CoopPeer {
   }
 
   private peerOptions(): { debug: number; config: RTCConfiguration } {
-    // En test d'échec de route (?test=1&coopfail=1) : aucun STUN et relais exigé (nous n'en avons pas),
-    // donc la route directe échoue comme demandé.
+    // En test d'échec de route (?test=1&coopfail=1) : aucun serveur ICE et relais exigé,
+    // donc la connexion échoue comme demandé (sert à vérifier la phrase d'échec).
     const config: RTCConfiguration = this.failSim
       ? { iceServers: [], iceTransportPolicy: 'relay' }
       : { iceServers: ICE_SERVERS };

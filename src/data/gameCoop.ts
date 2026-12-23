@@ -48,8 +48,9 @@ export const COOP_TRANSPORT = {
     'stun:stun1.l.google.com:19302',
     'stun:stun.cloudflare.com:3478',
   ],
-  relay: 'aucun relais TURN',
-  joinTimeoutS: 18,
+  relay:
+    'aucun relais TURN pour l’instant : aucun serveur TURN public gratuit sans compte ne répond aujourd’hui (Open Relay de Metered arrêté, TURN public de PeerJS sans DNS), et aucun serveur qui ne répond pas n’est écrit dans le code. Certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe entre les deux navigateurs : il faut alors un relais TURN. En attendant, la connexion échoue au bout de 30 s avec la phrase claire et RÉESSAYER (vérifier le code, essayer un autre réseau ou couper le VPN).',
+  joinTimeoutS: 30,
   failTimeoutS: 6,
   localTestTimeoutS: 6,
   failureMessages: [
@@ -60,7 +61,7 @@ export const COOP_TRANSPORT = {
     'CODE INCOMPLET — IL FAUT 4 CARACTÈRES APRÈS UMK- (EXEMPLE : UMK-4F7K).',
   ],
   closeMessage:
-    'COÉQUIPIER DÉCONNECTÉ — L’AUTRE JOUEUR A QUITTÉ LA PARTIE (ONGLET FERMÉ, RÉSEAU COUPÉ OU DÉCONNEXION). SANS RELAIS NI MIGRATION D’HÔTE, LA SESSION S’ARRÊTE ICI.',
+    'COÉQUIPIER DÉCONNECTÉ — L’AUTRE JOUEUR A QUITTÉ LA PARTIE (ONGLET FERMÉ, RÉSEAU COUPÉ OU DÉCONNEXION). SANS MIGRATION D’HÔTE, LA SESSION S’ARRÊTE ICI.',
   silenceS: 30,
   staleHostS: 5,
   staleGuestS: 4,
@@ -69,9 +70,9 @@ export const COOP_TRANSPORT = {
 export const COOP_STATUS_LABELS: { id: string; label: string; when: string }[] = [
   { id: 'creating', label: 'CRÉATION DE LA PARTIE…', when: 'l’hôte vient de cliquer sur ◆ CRÉER UNE PARTIE ; le code court est réservé sur le courtier public.' },
   { id: 'waiting', label: 'EN ATTENTE DU COÉQUIPIER…', when: 'le code UMK-XXXX est affiché en très gros avec le bouton ⧉ COPIER LE CODE ; l’écran passe tout seul au salon dès que l’invité a rejoint.' },
-  { id: 'connecting', label: 'CONNEXION…', when: 'l’invité a validé le code ; le navigateur retrouve l’hôte et ouvre le canal WebRTC direct.' },
+  { id: 'connecting', label: 'CONNEXION…', when: 'l’invité a validé le code ; le navigateur retrouve l’hôte et ouvre le canal WebRTC direct (STUN publics, aucun relais TURN).' },
   { id: 'connected', label: 'CONNECTÉ · PING n ms', when: 'le canal de données est ouvert ; le ping est mesuré toutes les 1,5 s. L’hôte choisit alors le mode parmi les 6 et lance la manche ; l’invité voit le mode choisi.' },
-  { id: 'failed', label: 'ÉCHEC', when: 'code introuvable, délai dépassé (18 s, ou 6 s avec ?test=1&coopfail=1) ou route directe impossible : phrase claire avec RÉESSAYER, vérifier le code, essayer un autre réseau ou couper le VPN.' },
+  { id: 'failed', label: 'ÉCHEC', when: 'code introuvable, délai dépassé (30 s, ou 6 s avec ?test=1&coopfail=1) ou liaison directe bloquée par le réseau : phrase claire avec RÉESSAYER, vérifier le code, essayer un autre réseau ou couper le VPN.' },
   { id: 'lost', label: 'COÉQUIPIER DÉCONNECTÉ', when: 'l’autre onglet s’est fermé, le réseau est coupé ou le silence dure plus de 10 s : la session s’arrête, en pleine manche comme au salon.' },
 ];
 
@@ -179,8 +180,12 @@ export const COOP_RULES: { title: string; text: string }[] = [
 /** Limites connues de la COOP v1.33, mesurées dans game.ts, coopNet.ts et enemies.ts. */
 export const COOP_LIMITS: { title: string; text: string }[] = [
   {
-    title: 'v1.33 — SIGNALISATION PUBLIQUE VÉRIFIÉE, ROUTE DIRECTE WEBRTC NON ÉTABLIE DANS LA MACHINE DE TEST',
-    text: 'Ce qui a été vérifié pour la v1.33 dans le navigateur cloud, sans ?test=1 : une page ouvre ▶ JOUER EN COOP, clique sur ◆ CRÉER UNE PARTIE et obtient un code UMK-XXXX affiché en très gros avec l’état EN ATTENTE DU COÉQUIPIER… ; le courtier public PeerJS répond (0.peerjs.com) et réserve l’identifiant umk-xxxx. Une seconde page saisit le code en minuscules avec des espaces et un tiret en trop, la touche Entrée valide : elle ne reçoit pas « AUCUNE PARTIE TROUVÉE » (l’hôte est bien trouvé sur le courtier), puis la négociation ICE échoue dans cette machine (candidats .local mDNS seulement, aucun relais TURN) et l’écran affiche la phrase claire « LA CONNEXION A PRIS TROP DE TEMPS — VÉRIFIE LE CODE… ». La connexion WebRTC directe entre deux vraies machines n’a donc pas pu être établie ici ; elle reste à confirmer chez soi avec un coéquipier. Le reste du parcours (salon, modes, partie, fin de salle) a été vérifié avec deux onglets du même navigateur et le transport local de test explicite ?test=1&local=1, jamais actif en usage normal.',
+    title: 'v1.33.1 — DÉLAI D’ÉCHEC PORTÉ À 30 S ; TOUJOURS AUCUN RELAIS TURN (CERTAINS RÉSEAUX BLOQUENT LA LIAISON DIRECTE)',
+    text: 'La v1.33.0 n’avait aucun relais TURN et échouait au bout de 18 s quand la liaison directe ne passait pas (candidats .local mDNS seulement dans la machine de test). La v1.33.1 rallonge le délai avant l’échec à 30 s (6 s avec ?test=1&coopfail=1) pour laisser à la collecte des candidats et aux vérifications de connectivité le temps d’aboutir, puis affiche la phrase claire existante avec RÉESSAYER (vérifier le code, essayer un autre réseau ou couper le VPN). Les relais TURN publics gratuits sans compte ont été vérifiés avant d’être écartés : Metered Open Relay est arrêté (staticauth.openrelay.metered.ca ne répond pas ; openrelay.metered.ca résout vers 192.0.2.1, une adresse de test) et les serveurs TURN publics de PeerJS n’ont plus de DNS ; aucun serveur qui ne répond pas n’a été écrit dans le code. Conséquence à dire clairement : certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe entre les deux navigateurs et il faut alors un relais TURN, qui reste à choisir. Vérifié dans le navigateur cloud sans ?test=1 : code UMK-XXXX créé, invité qui tape le code en minuscules avec espaces et tiret en trop puis Entrée, hôte trouvé (CONNEXION…), puis échec de la liaison directe dans cette machine au bout de 30 s avec la phrase claire et RÉESSAYER ; aucun candidat de type relay (aucun TURN configuré).',
+  },
+  {
+    title: 'v1.33 — SIGNALISATION PUBLIQUE VÉRIFIÉE, ROUTE DIRECTE WEBRTC NON ÉTABLIE DANS LA MACHINE DE TEST (v1.33.1 AJOUTE LES RELAIS)',
+    text: 'Ce qui a été vérifié pour la v1.33 dans le navigateur cloud, sans ?test=1 : une page ouvre ▶ JOUER EN COOP, clique sur ◆ CRÉER UNE PARTIE et obtient un code UMK-XXXX affiché en très gros avec l’état EN ATTENTE DU COÉQUIPIER… ; le courtier public PeerJS répond (0.peerjs.com) et réserve l’identifiant umk-xxxx. Une seconde page saisit le code en minuscules avec des espaces et un tiret en trop, la touche Entrée valide : elle ne reçoit pas « AUCUNE PARTIE TROUVÉE » (l’hôte est bien trouvé sur le courtier), puis la négociation ICE échouait dans cette machine (candidats .local mDNS seulement, aucun relais TURN à l’époque) et l’écran affichait la phrase claire « LA CONNEXION A PRIS TROP DE TEMPS — VÉRIFIE LE CODE… ». La v1.33.1 rallonge le délai d’échec à 30 s et n’ajoute aucun relais TURN : certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe et il faut alors un relais (voir la limite v1.33.1). La connexion entre deux vraies machines reste à confirmer chez soi avec un coéquipier. Le reste du parcours (salon, modes, partie, fin de salle) a été vérifié avec deux onglets du même navigateur et le transport local de test explicite ?test=1&local=1, jamais actif en usage normal.',
   },
   {
     title: 'LIAISON LOCALE DE TEST ?test=1&local=1 — DEUX ONGLETS, PAS UNE VRAIE CONNEXION',
@@ -188,7 +193,7 @@ export const COOP_LIMITS: { title: string; text: string }[] = [
   },
   {
     title: 'VRAI TEST WebRTC ENTRE DEUX MACHINES — TOUJOURS PAS FAIT',
-    text: 'Les sessions à deux des v1.23 à la v1.32 ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), jamais avec une vraie liaison WebRTC entre deux ordinateurs. Depuis la v1.33, la signalisation passe par le courtier public PeerJS (un code court tapé, plus de texte technique à copier) et le canal de jeu reste un WebRTC DataChannel avec serveurs STUN publics, sans relais TURN. Dans la machine de test, seule la signalisation a pu être vérifiée de bout en bout ; la route directe ICE a échoué (mDNS .local seulement, aucun TURN). À vérifier chez soi avec un coéquipier avant de compter dessus.',
+    text: 'Les sessions à deux des v1.23 à la v1.32 ont tourné avec un transport local (deux pages ou deux onglets sur la même machine), jamais avec une vraie liaison WebRTC entre deux ordinateurs. Depuis la v1.33, la signalisation passe par le courtier public PeerJS (un code court tapé, plus de texte technique à copier) et le canal de jeu reste un WebRTC DataChannel avec serveurs STUN publics, sans relais TURN : certains réseaux (entreprise, NAT symétrique) bloquent la liaison directe entre deux ordinateurs et il faut alors un relais. À vérifier chez soi avec un coéquipier avant de compter dessus.',
   },
   {
     title: 'LANCE-CUIVRE EN COOP — OFFERT D’OFFICE AUX DEUX JOUEURS (v1.25)',
@@ -221,7 +226,7 @@ export const COOP_TESTS: { param: string; effect: string }[] = [
   },
   {
     param: '?test=1&coopfail=1',
-    effect: 'simule l’absence de route directe (aucun serveur STUN, délai de 6 s) pour vérifier la phrase claire d’échec et le bouton RÉESSAYER.',
+    effect: 'simule l’absence de route directe (aucun serveur ICE, ni STUN ni TURN, relais exigé, délai de 6 s) pour vérifier la phrase claire d’échec et le bouton RÉESSAYER.',
   },
   {
     param: '?test=1&local=1',
