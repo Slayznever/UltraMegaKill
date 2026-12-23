@@ -19,11 +19,33 @@ export interface ChangelogWave {
 /** Recent waves of the guide, newest first. */
 export const changelog: ChangelogWave[] = [
   {
+    tag: "JEU V1.30",
+    title: "LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE en 1-07 et 2-04, décor du Prélude retouché, captures du décor 3D de près",
+    summary: "Le module de jeu passe en v1.30.0. BOSS DE SALLE : le chapitre 1 LE PRÉLUDE reçoit le sien, LE BRASIER en 1-09 (260 PV, type zone, soin +40 PV) — même herse, même récompense, compté au musée sur 7 (v1.26–v1.30) et en coop (variante 7). Mécanique liée aux flammes : FLAMBÉE (télégraphe 0,8 s, trait orange de 12 m, puis feu de 12 m sur 2,2 m de large, 12 dégâts) et BRAISES (télégraphe 0,9 s, trois cercles verrouillés, orbes de feu parables tombées du plafond, 10 dégâts chacune, 16 m/s). Aucun PV ni dégât des six autres gardiens et des 36 espèces modifié. DISPOSITION : MÂCHOIRES DE PIERRE (une seule nouvelle disposition, 13 au total), imposée en 1-07 et 2-04 : sept crocs de pierre bas en quinconce (quatre puis trois), pointe de basalte et lueur de braise, passage en zigzag. DÉCOR : passe 3D du PRÉLUDE retouchée pour la lisibilité (côtes plus claires et plus larges, mâchoire de la gueule agrandie, liseré plus vif). CAPTURES : trois vues de près du décor 3D — côtes et gueule du PRÉLUDE (1-03), coffre du COFFRE (2-05), fours et grilles de LA FOURNAISE (3-04) — dans shots/v130-*. CONTENU : 36 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré.",
+    date: "2026-12-23",
+    commits: [
+      { hash: "PUBLICATION", date: "2026-12-23", subject: "Publish the v1.30 wave to GitHub Pages" },
+      { hash: "PUBLICATION", date: "2026-12-23", subject: "[skip ci] Remove temporary v1.30 sync workflow" },
+      { hash: "7e34f2b", date: "2026-12-23", subject: "Complete the v1.30 room boss, layout and captures" },
+    ],
+  },
+  {
+    tag: "VAGUE 40",
+    title: "Guide : v1.30.0 — LE BRASIER en 1-09 (7 boss de salle, 260 PV), disposition MÂCHOIRES DE PIERRE (1-07, 2-04), captures du décor 3D de près",
+    summary: "Le guide suit la v1.30.0. BOSS DE SALLE (7 au total, chapitres 1 à 7) : LE BRASIER en 1-09, 260 PV, type zone — FLAMBÉE en ligne (12 m sur 2,2 m, 12 dégâts, télégraphe 0,8 s) et BRAISES (trois cercles verrouillés, orbes parables, 10 dégâts, télégraphe 0,9 s) —, avec herse, soin +40 PV, musée sur 7 et coop. DISPOSITIONS (13 au total) : MÂCHOIRES DE PIERRE en 1-07 et 2-04, sept crocs de pierre bas en quinconce avec pointe de basalte et lueur de braise. RENDU : nouveau bloc v1.30 (côtes et mâchoire du PRÉLUDE retouchées, captures de près des chapitres 1, 2 et 3). CHIFFRES : 36 espèces, 7 boss de salle, 70 niveaux. Aucun temps de trame re-mesuré : le tableau v1.27 reste la référence (rendu logiciel, pas un GPU réel).",
+    date: "2026-12-23",
+    commits: [
+      { hash: "PUBLICATION", date: "2026-12-23", subject: "Publish the v1.30 wave to GitHub Pages" },
+      { hash: "7e34f2b", date: "2026-12-23", subject: "Complete the v1.30 room boss, layout and captures" },
+    ],
+  },
+  {
     tag: "JEU V1.29",
     title: "Quatre nouvelles espèces (RAFALE, SOURICIÈRE, BOUCLIER, SOUFFLET ; 36 au total) dans les chapitres 1 à 4 et en Survie, captures des chapitres 1, 2 et 3",
     summary: "Le module de jeu passe en v1.29.0. ESPÈCES : le roster passe de 32 à 36 — RAFALE (30 PV, tir en rafale : télégraphe 0,8 s, trois orbes parables à 5 dégâts, 17 m/s, 0,16 s d’écart, recharge 2,4 à 3,0 s), SOURICIÈRE (26 PV, piège au sol : point verrouillé à 0,9 s, piège de 2 m pendant 7 s, 10 dégâts et ralentissement, deux actifs au plus), BOUCLIER (36 PV, pavois sur le flanc droit : bloque les tirs venant de droite, flanc gauche et dos nus, frappe au contact 9 dégâts, télégraphe 0,5 s, parryable) et SOUFFLET (28 PV, cône frontal de 6 m, 4 dégâts et poussée de 15 m/s, télégraphe 0,8 s). PLACEMENT EN DUR : quatre niveaux par espèce dans les chapitres 1 à 4 — RAFALE 1-06, 2-05, 3-04, 4-03 ; SOURICIÈRE 1-08, 2-03, 3-08, 4-02 ; BOUCLIER 1-05, 2-06, 3-02, 4-09 ; SOUFFLET 1-07, 2-02, 3-07, 4-01 — et en Survie dès la vague 12. CONTENU : 36 espèces, six boss de salle, 70 niveaux. CAPTURES : trois vues du sas d’entrée coloré de chaque chapitre — 1 LE PRÉLUDE (tôle et liserés rouges), 2 LE COFFRE (porte et liserés bleu froid), 3 LA FOURNAISE (lumière de braise et liserés orange) —, ajoutées à la galerie CAPTURES DU JEU du site. Aucun dégât, PV ni seuil des niveaux, boss et espèces existants modifié ; aucun temps de trame re-mesuré.",
     date: "2026-12-23",
     commits: [
+      { hash: "8e8458a", date: "2026-12-23", subject: "Complete the wave 36 v1.29 guide update and captures" },
       { hash: "038b15f", date: "2026-12-23", subject: "[skip ci] Remove temporary v1.29 sync workflow" },
       { hash: "4634db6", date: "2026-12-23", subject: "Publish the v1.29 wave to GitHub Pages" },
       { hash: "2027cc6", date: "2026-12-23", subject: "Complete the v1.29 species and chapter captures" },
