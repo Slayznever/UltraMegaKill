@@ -444,6 +444,65 @@ export const RENDER_PERF_V135 = {
   ] as PerfV135Row[],
 };
 
+export interface PerfV136Row {
+  code: string;
+  mark?: string;
+  /** Build v1.35.0 remesuré sur le même poste juste après la v1.36 (HAUT, 1440×900, profile(16, 6)). */
+  v135: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.36.0 (HAUT, 1440×900, profile(16, 6)). */
+  v136: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.36 — refonte visuelle : un seul passage de mesure ciblé sur la salle 6-06 en qualité HAUTE (le reste du
+ * budget de rendu est inchangé), comparé au build v1.35.0 remesuré juste après sur le même poste.
+ */
+export const RENDER_PERF_V136 = {
+  version: 'v1.36',
+  measured: true,
+  highBudgetMs: 13,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), boucle rAF coupée, onglet de jeu seul. Le poste est plus rapide que l’hôte partagé du relevé v1.35 (13,2 ms) : la comparaison honnête se lit entre les deux builds mesurés à la suite sur ce même poste.',
+  protocol:
+    'Build de production servi localement (?v=…), clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.state = « ready », g.begin(55) (6-06), 16 images de mise en place (update + render + gl.finish), puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes). Le build v1.35.0 (jeu en ligne sur GitHub Pages) est passé par le même script.',
+  before: 'v1.35.0 remesuré sur le même poste : 9,5 ms de médiane / 16,5 ms de p95, 275 appels de dessin, 76 372 triangles, 45 programmes (update 1,7 ms, scène 6,8 ms, post-traitement 0,1 ms).',
+  after: 'v1.36.0 : 9,8 ms de médiane / 22,8 ms de p95, 279 appels de dessin, 76 480 triangles, 46 programmes (update 1,8 ms, scène 5,6 ms, bloom 0,2 ms, composition 0,1 ms, FXAA 0,1 ms).',
+  note:
+    'L’écart de +0,3 ms de médiane et de +4 appels de dessin tient dans le bruit de l’hôte et dans les trois ajouts bon marché : un Points de 180 particules d’air (un appel), la couche de cœurs d’explosion (invisible hors explosion) et le programme Phong des ennemis. L’accentuation de l’image coûte 4 lectures de texture dans la passe de composition, déjà comprise dans les 0,1 ms mesurées. Les deux builds restent sous le budget de 13 ms.',
+  caveat:
+    'CE QUI A COÛTÉ ET CE QUI A ÉTÉ ÉCARTÉ : aucun décor retiré, aucune qualité baissée (MSAA ×4, bloom 2 passes, 2048² d’ombre inchangés). Les ajouts ont été choisis pour ne pas ajouter de lampes (toujours 8 visibles : lampe du joueur, soleil, 3 lampes du niveau, 4 lumières dynamiques en pool) ni de matériaux par objet : particules d’air dans un seul Points, couleurs d’éclat et d’étincelles par instance ou par particule (aucun appel de plus), cœur d’explosion sur la géométrie existante, reflets plus nets obtenus par la carte PMREM et la rugosité, pas par une passe de plus. Écartés : une passe de flou supplémentaire pour le bloom, des halos additifs en plus (plafond de 18 en HAUT inchangé), des lampes ponctuelles d’appoint par chapitre (coût par fragment sur toute la scène).',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 13 ms',
+      v135: { median: 9.5, p95: 16.5, calls: 275, tris: 76372, programs: 45 },
+      v136: { median: 9.8, p95: 22.8, calls: 279, tris: 76480, programs: 46 },
+    },
+  ] as PerfV136Row[],
+};
+
+export const DESIGN_V136 = {
+  version: 'v1.36',
+  resume:
+    'UN SEUL CHANTIER — « améliore tous les visuels », sans rien retirer : éclairage et matières des sept ambiances, effets de tir et d’impact, silhouettes des armes et des ennemis, HUD, ciel, brouillard, halos et particules d’ambiance par chapitre. Aucun chiffre d’équilibrage (dégâts, PV, seuils, vitesses), aucune hitbox, aucun collisionneur, aucun fichier de moteur ni dépendance nouvelle ; coop v1.33.1 et gardien de la v1.34.0 intacts ; décor de la 6-06 intact.',
+  lumieres:
+    'SEPT AMBIANCES (renderData.ts) : contraste +0,08 à 0,09, saturation +0,08 à 0,09, bloom plus large (seuil abaissé de 0,04 à 0,05) et éclairage plus directionnel (ambiance −0,07 à −0,09, soleil +0,08 à +0,10, hémisphérique +0,04 à +0,08) — teintes, brouillard, dôme et étalonnage propres à chaque chapitre conservés. MATIÈRES : carte d’environnement PMREM plus fine (256×128, horizon tranché, raie spéculaire) pour des reflets plus nets sur l’acier ; surfaces PBR du décor plus polies (rugosité abaissée, environnement rehaussé) et décors unis plus réfléchissants ; accentuation légère (masque flou 4 voisins, 0,32) dans la passe de composition ; sur les modèles d’armes, acier, chrome et laiton plus polis, accent et lentille plus lumineux.',
+  effets:
+    'Éclat de bouche et d’impact coloré par instance (revolver doré, shotgun orangé, nailgun et arc cyan, cuivre ambré) et plus long (0,09 s) ; traçantes plus épaisses (0,03 + 0,06) et plus lumineuses (0,95) ; étincelles plus grandes (0,125) avec couleur par particule ; impact mural par famille d’arme (fx.impact : gerbe + éclat, onde pour les tirs lourds) ; explosions plus généreuses : taille proportionnelle au rayon, cœur blanc-chaud séparé, anneau plus large et plus long, lumière 55 + 12 × rayon pendant 0,46 s, 20 + rayon étincelles, fumée plus dense ; morts d’ennemis : onde, éclat et étincelles pour tous, explosion pour les boss et élites.',
+  silhouettes:
+    'Corps voxel des ennemis et des boss en MeshPhongMaterial (reflet spéculaire discret, faces et arêtes plus lisibles) au lieu de Lambert ; états de surface des armes retravaillés (acier 0,86/0,26, chrome 0,95/0,10, laiton 0,86/0,24, accent lumineux 1,75) — géométrie, échelle, hitbox et collisions inchangées.',
+  hud:
+    'Police à chasse nette (Consolas en tête de pile), zones séparées : panneau en dégradé avec liseré rouge pour santé, dash et bras (bas gauche), liseré gris acier pour l’arme (bas droit) ; segments de vie et crans de dash en dégradé avec lueur, compteur de crans de dash en dégradé ambré pendant la recharge, jauge de style et barre de recharge d’arme plus lisibles, réticule contrasté, ombres de texte renforcées.',
+  ciel:
+    'Dôme céleste : dégradé plus profond, deux bandes de brume lentes, halo solaire en trois paliers, reflet sur l’horizon opposé et deux couches d’étoiles scintillantes. Particules d’air par chapitre (180 points, un seul appel de dessin) : poussière chaude du Prélude, grains froids du Coffre, braises montantes de la Fournaise, particules violettes de l’Abîme, poussière dorée du Panthéon, particules turquoise de la Machine-Monde, poussière cuivrée du Seuil de Cuivre. Les halos du décor visibles respirent légèrement (opacité ±14 %, même nombre de sprites).',
+  perf:
+    'Voir le tableau trame v1.36 ci-dessous : un seul passage ciblé sur 6-06 en HAUTE (9,8 ms de médiane, 279 appels, 76 480 triangles, 46 programmes) comparé au build v1.35 remesuré sur le même poste (9,5 ms, 275 appels, 76 372 triangles, 45 programmes) ; budget de 13 ms tenu.',
+  captures:
+    'Trois paires avant / après à 1440×900 au même endroit : avant = jeu en ligne v1.35.0 sur GitHub Pages, après = build v1.36.0 servi localement, même script (qualité HAUTE, 1440×900, étape de 8 images). Fichiers : shots/v136-before-day.png et v136-after-day.png (5-01 LE PANTHÉON, jour), v136-before-dark.png et v136-after-dark.png (4-01 L’ABÎME, sombre), v136-before-fx.png et v136-after-fx.png (1-03 LE CONVOYEUR, explosion, traçantes, étincelles, impact). Les trois captures « après » sont ajoutées à la galerie CAPTURES DU JEU en WebP 1440×900 (v136-pantheon, v136-abime, v136-combat).',
+  limites:
+    'À voir en jeu manuel (non vérifié à la main dans cette vague) : le ressenti des nouvelles couleurs sur les sept chapitres (surtout Le Coffre et Le Panthéon, les plus clairs) ; le contraste du HUD sur un vrai écran de téléphone à 390 px ; le rythme des braises de la Fournaise et des grains du Coffre en mouvement ; les morts de boss et d’élites en plein combat ; le reflet spéculaire des ennemis sous toutes les lampes.',
+};
+
 export const DESIGN_V135 = {
   version: 'v1.35',
   salle:

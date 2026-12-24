@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { AudioEngine } from './engine/audio';
 import { Input } from './engine/input';
 import { PostFX, type QualityLevel } from './engine/post';
-import { CHAPTER_AMBIENCE, SkyDome, makeEnvironment, type ChapterAmbience } from './engine/ambience';
+import { CHAPTER_AMBIENCE, SkyDome, AmbienceParticles, makeEnvironment, type ChapterAmbience } from './engine/ambience';
 import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
@@ -717,6 +717,7 @@ export class Game {
   private shadowDirty = true;
   private lamp!: THREE.PointLight;
   private skyDome!: SkyDome;
+  private air!: AmbienceParticles;
   private envRT: THREE.WebGLRenderTarget | null = null;
   private ambience: ChapterAmbience = CHAPTER_AMBIENCE[0]!;
   private ambienceChapter = -1;
@@ -1091,6 +1092,9 @@ export class Game {
     this.skyDome = new SkyDome();
     this.scene.add(this.skyDome.mesh);
     this.textures = makeTextureSet();
+    // v1.36 : poussières / braises / cendres propres au chapitre (un seul appel de dessin).
+    this.air = new AmbienceParticles(this.textures.glow);
+    this.scene.add(this.air.points);
     this.fx = new Fx(this.scene, this.world, this.textures);
     this.mirrorGhostView = new MirrorGhost(this.scene);
     this.audio = new AudioEngine();
@@ -3585,6 +3589,7 @@ export class Game {
     fog.density = amb.fogDensity;
     this.scene.background = new THREE.Color(amb.bg);
     this.skyDome.setAmbience(amb);
+    this.air.setAmbience(amb);
     this.post.setMood(amb.mood);
     // Environnement PBR (reflets des métaux) régénéré pour la palette du chapitre.
     const nextEnv = makeEnvironment(this.renderer, amb);
@@ -9373,6 +9378,7 @@ export class Game {
     const now = performance.now() / 1000;
     this.skyDome.update(now);
     this.skyDome.mesh.position.copy(this.camera.position);
+    this.air.update(dt, this.camera.position);
     // La lumière directionnelle suit le joueur pour garder une carte d'ombre nette. v1.35 : la carte
     // d'ombre (2048², PCF doux) est cuite une seule fois puis réutilisée tant que le joueur reste à
     // moins de 4,5 m du point de bake (le frustum d'ombre fait ±17 m autour de la lumière) ; elle est
@@ -9785,6 +9791,7 @@ export class Game {
     this.mirrorGhostView?.dispose();
     this.mirrorGhostView = null;
     this.skyDome.dispose();
+    this.air.dispose();
     this.scene.environment = null;
     this.envRT?.dispose();
     this.envRT = null;

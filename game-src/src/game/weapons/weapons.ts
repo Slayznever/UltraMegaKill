@@ -890,17 +890,38 @@ export class Weapons {
     const end = wall && hits === 0 ? wall.point : origin.clone().addScaledVector(dir, hits > 0 ? Math.min(wall ? wall.t : range, range) : range);
     if (opts.tracer !== false) this.fx.tracer(this.muzzle, end, opts.tracerColor);
     if (wall) {
-      this.fx.sparks(wall.point, wall.normal, 3, 0xffd0a0);
+      // v1.36 : impact coloré par famille d'arme (étincelles + éclat court).
+      this.fx.impact(wall.point, wall.normal, this.impactColor(source), 1);
       if (wall.box.hp > 0) this.onWorldHit?.(wall.box, wall.point, damage);
     }
     this.hud.hitmarker(false);
     this.player.addRecoil(0.006 + damage * 0.0008, rand(-0.002, 0.002), 0.01);
   }
 
+  /** Couleur d'impact sur le décor par famille d'arme (v1.36). */
+  private impactColor(source: DamageSource): number {
+    switch (source) {
+      case 'revolver':
+        return 0xffd9a0;
+      case 'shotgun':
+        return 0xffb870;
+      case 'nail':
+        return 0x8ae8ff;
+      case 'rail':
+        return 0x9ad8ff;
+      case 'rocket':
+        return 0xff9a50;
+      case 'copper':
+        return 0xffb050;
+      default:
+        return 0xffd0a0;
+    }
+  }
+
   // -------------------------------------------------------------- REVOLVER
   revolverShot(damage: number): void {
     this.audio.play('revolver', { volume: 0.85, pitch: rand(0.97, 1.04) });
-    this.fx.flash(this.muzzle, 0.35);
+    this.fx.flash(this.muzzle, 0.5, 0xffd9a0);
     this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.2);
     this.player.addRecoil(0.012, rand(-0.003, 0.003), 0.035);
     this.player.addShake(0.05);
@@ -909,7 +930,7 @@ export class Weapons {
 
   marksmanShot(): void {
     this.audio.play('revolver', { volume: 0.8 });
-    this.fx.flash(this.muzzle, 0.32);
+    this.fx.flash(this.muzzle, 0.46, 0xffd0a0);
     this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.2);
     this.player.addRecoil(0.012, 0, 0.03);
     const coin = this.pickCoin();
@@ -1026,7 +1047,7 @@ piercerBeam(): void {
 
 slabShot(): void {
     this.audio.play('revolver', { volume: 1, pitch: 0.75 });
-    this.fx.flash(this.muzzle, 0.55);
+    this.fx.flash(this.muzzle, 0.74, 0xffd9a0);
     this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.1);
     const dir = this.player.forward(this.tmp);
     this.player.addRecoil(0.075, rand(-0.01, 0.01), 0.06);
@@ -1048,7 +1069,7 @@ sharpRicochet(): void {
   // --------------------------------------------------------------- SHOTGUN
 shotgunBlast(pelletDamage: number, pellets: number): void {
     this.audio.play('shotgun', { volume: 1, pitch: rand(0.95, 1.05) });
-    this.fx.flash(this.muzzle, 0.6);
+    this.fx.flash(this.muzzle, 0.8, 0xffb870);
     this.fx.casing(this.muzzle, this.player.forward(this.tmp), 0.6);
     this.player.addRecoil(0.04, 0, 0.07);
     this.player.addShake(0.18);
@@ -1119,7 +1140,7 @@ jackhammerLaser(): void {
 nailShot(damage: number): void {
     this.audio.play('nail', { volume: 0.55, pitch: rand(0.95, 1.08) });
     this.hitscan(damage, 0.014, 55, 'nail', { tracer: true });
-    this.fx.flash(this.muzzle, 0.14);
+    this.fx.flash(this.muzzle, 0.24, 0x8ae8ff);
     this.player.addRecoil(0.0035, rand(-0.002, 0.002), 0.008);
     this.heat = Math.min(100, this.heat + 3.2);
   }
@@ -1283,7 +1304,7 @@ launchRocket(kind: 'freeze' | 'cannonball' | 'firestarter'): void {
     const damage = kind === 'cannonball' ? 26 : kind === 'firestarter' ? 18 : 20;
     this.spawnProjectile('rocket', origin, dir.clone().multiplyScalar(speed), damage, 20, kind === 'cannonball' ? 2 : 0, kind);
     this.audio.play('shotgun', { volume: 0.8, pitch: 0.7 });
-    this.fx.flash(this.muzzle, 0.5);
+    this.fx.flash(this.muzzle, 0.66, 0xffb060);
     this.player.addRecoil(0.035, 0, 0.06);
     this.player.addShake(0.15);
     if (kind === 'firestarter') this.hud.toast('FIRESTARTER : LE SOL BRÛLE');
@@ -1363,14 +1384,14 @@ freezeRocket(): void {
     const wall = this.world.raycast(origin, dir, range);
     const maxDist = wall ? wall.t : range;
     const hit = this.enemies.raycastEnemy(origin, dir, maxDist);
-    this.fx.flash(this.muzzle, 0.42);
+    this.fx.flash(this.muzzle, 0.58, 0x9ad8ff);
     this.player.addShake(0.07);
     this.audio.play('railFire', { volume: 0.42, pitch: rand(1.45, 1.8) });
     this.audio.play('nail', { volume: 0.35, pitch: 1.3 });
     const end = hit ? hit.point.clone() : wall ? wall.point.clone() : origin.clone().addScaledVector(dir, range);
     this.beam(this.muzzle, end, 0x8ae8ff, 0.22, 0.06);
     if (!hit) {
-      if (wall) this.fx.sparks(wall.point, wall.normal, 6, 0x8ae8ff);
+      if (wall) this.fx.impact(wall.point, wall.normal, 0x8ae8ff, 1.2);
       this.hud.hitmarker(false);
       return;
     }
@@ -1861,7 +1882,7 @@ freezeRocket(): void {
     const tip = end;
     this.beam(this.muzzle, end, 0xffc070, 0.28, 0.05 + ratio * 0.06);
     this.fx.tracer(this.muzzle, tip, 0xffd080, 0.22, 0.04 + ratio * 0.04);
-    if (wall) this.fx.sparks(wall.point, wall.normal, 10, 0xffb050);
+    if (wall) this.fx.impact(wall.point, wall.normal, 0xffc070, 1.5);
     this.hud.hitmarker(hitAny);
     // Recul violent : le canon repousse V1 vers l'arrière.
     this.player.addRecoil(0.05 + ratio * 0.035, rand(-0.006, 0.006), 0.12 + ratio * 0.06);
@@ -1916,9 +1937,11 @@ freezeRocket(): void {
     this.audio.play('copperSplat', { volume: 1, pitch: rand(0.92, 1.08) });
     this.audio.play('explosion', { volume: 0.45, pitch: 1.35 });
     this.fx.ring(pos, COPPER_MAREE_BURST_RADIUS);
-    this.fx.sparks(pos, new THREE.Vector3(0, 1, 0), 18, 0xffb050);
+    this.fx.sparks(pos, new THREE.Vector3(0, 1, 0), 26, 0xffb050);
+    this.fx.flash(pos, 1.5, 0xff8a3a);
+    this.fx.smoke(pos, 3, 0.9, 0x5a4638);
     this.fx.steam(pos, 8);
-    this.fx.light(pos, 0xff8a3a, 46, 0.36, 14);
+    this.fx.light(pos, 0xff8a3a, 56, 0.42, 15);
     this.player.addShake(0.2);
     this.enemies.damageArea(pos, COPPER_MAREE_BURST_RADIUS, COPPER_MAREE_BURST_DAMAGE * this.famDmg(), {
       point: pos.clone(),

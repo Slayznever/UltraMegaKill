@@ -16,6 +16,7 @@ const GIB_MAX = 256;
 const DECAL_MAX = 128;
 const TRACER_MAX = 32;
 const FLASH_MAX = 16;
+const FLASH_LIFE = 0.09;
 const RING_MAX = 8;
 const POOL_MAX = 24;
 const STEAM_MAX = 220;
@@ -56,6 +57,7 @@ export class Fx {
   private sparkPos: Float32Array | null = null;
   private sparkVel: Float32Array | null = null;
   private sparkLife: Float32Array | null = null;
+  private sparkCol: Float32Array | null = null;
   private sparkCursor = 0;
 
   private gibMesh: THREE.InstancedMesh;
@@ -89,7 +91,14 @@ export class Fx {
   private explosions: THREE.Mesh[] = [];
   private explosionLife: number[] = [];
   private explosionMax: number[] = [];
+  private explosionSize: number[] = [];
   private explosionCursor = 0;
+  // v1.36 : cœur blanc-chaud de l'explosion (couche additive séparée, même géométrie).
+  private coreMesh: THREE.Mesh[] = [];
+  private coreLife: number[] = [];
+  private coreMax: number[] = [];
+  private coreSize: number[] = [];
+  private coreCursor = 0;
 
   private pools: THREE.Mesh[] = [];
   private poolCursor = 0;
@@ -205,9 +214,9 @@ export class Fx {
     // --- Traçantes
     const tracerGeo = new THREE.BoxGeometry(1, 1, 1);
     const tracerMat = new THREE.MeshBasicMaterial({
-      color: 0xffe9c9,
+      color: 0xfff0d8,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.95,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -231,7 +240,7 @@ export class Fx {
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      color: 0xffd9a0,
+      color: 0xffffff,
     });
     this.flashes = new THREE.InstancedMesh(flashGeo, flashMat, FLASH_MAX);
     this.flashes.frustumCulled = false;
@@ -244,7 +253,9 @@ export class Fx {
       this.flashLife.push(0);
       this.flashPos.push(new THREE.Vector3(0, -999, 0));
       this.flashSize.push(0);
+      this.flashes.setColorAt(i, _c.setRGB(1, 1, 1));
     }
+    if (this.flashes.instanceColor) this.flashes.instanceColor.needsUpdate = true;
 
     // --- Ondes de choc
     const ringGeo = new THREE.RingGeometry(0.85, 1, 24, 1);
@@ -282,6 +293,24 @@ export class Fx {
       this.explosions.push(mesh);
       this.explosionLife.push(0);
       this.explosionMax.push(0.4);
+      this.explosionSize.push(1);
+    }
+    // v1.36 : cœur d'explosion blanc-chaud.
+    for (let i = 0; i < 10; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xfff0c0,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(expGeo, mat);
+      mesh.visible = false;
+      scene.add(mesh);
+      this.coreMesh.push(mesh);
+      this.coreLife.push(0);
+      this.coreMax.push(0.22);
+      this.coreSize.push(1);
     }
 
     // --- Flaques de sang permanentes (pool)
@@ -421,13 +450,21 @@ export class Fx {
     this.sparkPos = new Float32Array(SPARK_MAX * 3);
     this.sparkVel = new Float32Array(SPARK_MAX * 3);
     this.sparkLife = new Float32Array(SPARK_MAX);
-    for (let i = 0; i < SPARK_MAX; i++) this.sparkPos[i * 3 + 1] = -9999;
+    this.sparkCol = new Float32Array(SPARK_MAX * 3);
+    for (let i = 0; i < SPARK_MAX; i++) {
+      this.sparkPos[i * 3 + 1] = -9999;
+      this.sparkCol[i * 3] = 1;
+      this.sparkCol[i * 3 + 1] = 0.7;
+      this.sparkCol[i * 3 + 2] = 0.4;
+    }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this.sparkPos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('color', new THREE.BufferAttribute(this.sparkCol, 3).setUsage(THREE.DynamicDrawUsage));
     const mat = new THREE.PointsMaterial({
-      size: 0.09,
+      size: 0.125,
       map: this.tex.splat,
-      color: 0xffb060,
+      color: 0xffffff,
+      vertexColors: true,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -472,23 +509,40 @@ export class Fx {
   private bloodCursor = 0;
 
   sparks(pos: THREE.Vector3, dir: THREE.Vector3, count = 6, color?: number): void {
-    if (!this.sparkPoints || !this.sparkPos || !this.sparkVel || !this.sparkLife) return;
+    if (!this.sparkPoints || !this.sparkPos || !this.sparkVel || !this.sparkLife || !this.sparkCol) return;
     count = Math.max(1, Math.round(count * this.qScale()));
+    // v1.36 : couleur par particule (mélange des teintes possibles avec la teinte demandée).
+    const mix = color === undefined ? 0.4 : 0.18;
+    _c.setHex(color ?? 0xffb060);
     for (let i = 0; i < count; i++) {
       const idx = this.sparkCursor;
       this.sparkCursor = (this.sparkCursor + 1) % SPARK_MAX;
       this.sparkPos[idx * 3] = pos.x;
       this.sparkPos[idx * 3 + 1] = pos.y;
       this.sparkPos[idx * 3 + 2] = pos.z;
-      this.sparkVel[idx * 3] = dir.x * rand(1, 6) + rand(-3, 3);
-      this.sparkVel[idx * 3 + 1] = dir.y * rand(1, 6) + rand(0, 4);
-      this.sparkVel[idx * 3 + 2] = dir.z * rand(1, 6) + rand(-3, 3);
-      this.sparkLife[idx] = rand(0.15, 0.5);
-    }
-    if (color !== undefined) {
-      (this.sparkPoints.material as THREE.PointsMaterial).color.setHex(color);
+      this.sparkVel[idx * 3] = dir.x * rand(1, 6) + rand(-3.2, 3.2);
+      this.sparkVel[idx * 3 + 1] = dir.y * rand(1, 6) + rand(0, 4.2);
+      this.sparkVel[idx * 3 + 2] = dir.z * rand(1, 6) + rand(-3.2, 3.2);
+      this.sparkLife[idx] = rand(0.2, 0.62);
+      const hot = rand(0.8, 1.25);
+      const warm = rand(0, mix);
+      const cr = Math.min(1, (_c.r * (1 - warm) + 1 * warm) * hot);
+      const cg = Math.min(1, (_c.g * (1 - warm) + 0.88 * warm) * hot);
+      const cb = Math.min(1, (_c.b * (1 - warm) + 0.62 * warm) * hot);
+      this.sparkCol[idx * 3] = cr;
+      this.sparkCol[idx * 3 + 1] = cg;
+      this.sparkCol[idx * 3 + 2] = cb;
     }
     (this.sparkPoints.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    (this.sparkPoints.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  /** Impact de balle sur le décor (v1.36) : gerbe d'étincelles colorée, éclat court et onde pour les tirs lourds. */
+  impact(pos: THREE.Vector3, normal: THREE.Vector3, color = 0xffd0a0, power = 1): void {
+    this.sparks(pos, normal, Math.round(6 * power), color);
+    _v.copy(pos).addScaledVector(normal, 0.06);
+    this.flash(_v, Math.min(2.3, 0.24 * power), color);
+    if (power >= 1.4) this.ring(pos, 0.7 * power);
   }
 
   // ---------------------------------------------------------------- GIBS
@@ -535,7 +589,7 @@ export class Fx {
 
   // ------------------------------------------------------------ TRACERS
   /** Traçante (life 0,06 s par défaut). Couleur, durée et épaisseur optionnelles (tirs de la Baliste, rayons). */
-  tracer(from: THREE.Vector3, to: THREE.Vector3, color?: number, life = 0.06, thickness = 0.022): void {
+  tracer(from: THREE.Vector3, to: THREE.Vector3, color?: number, life = 0.085, thickness = 0.03): void {
     const idx = this.tracerCursor;
     this.tracerCursor = (this.tracerCursor + 1) % TRACER_MAX;
     this.tracerLife[idx] = life;
@@ -558,9 +612,12 @@ export class Fx {
   flash(pos: THREE.Vector3, size = 0.6, color?: number): void {
     const idx = this.flashCursor;
     this.flashCursor = (this.flashCursor + 1) % FLASH_MAX;
-    this.flashLife[idx] = 0.05;
+    this.flashLife[idx] = FLASH_LIFE;
     this.flashPos[idx]!.copy(pos);
     this.flashSize[idx] = size;
+    // v1.36 : éclat coloré par instance (bouche d'arme, impact, explosion).
+    this.flashes.setColorAt(idx, _c.setHex(color ?? 0xffe2b0));
+    if (this.flashes.instanceColor) this.flashes.instanceColor.needsUpdate = true;
     // Grosse flamme (explosion, frappe sismique) : elle projette aussi une lumière dynamique.
     if (size >= 2.4) this.light(pos, color ?? 0xff9a4a, 60 + size * 14, 0.42, 10 + size * 2.4);
   }
@@ -640,22 +697,37 @@ export class Fx {
   }
 
   explosion(pos: THREE.Vector3, radius = 4): void {
-    const mesh = this.explosions[this.explosionCursor];
     const idx = this.explosionCursor;
     this.explosionCursor = (this.explosionCursor + 1) % this.explosions.length;
+    const mesh = this.explosions[idx];
     if (!mesh) return;
+    const size = Math.max(0.5, radius * 0.25);
     mesh.position.copy(pos);
-    mesh.scale.setScalar(radius * 0.25);
+    mesh.scale.setScalar(size * 0.5);
     mesh.visible = true;
-    this.explosionLife[idx] = 0.34;
-    this.explosionMax[idx] = 0.34;
+    this.explosionLife[idx] = 0.36;
+    this.explosionMax[idx] = 0.36;
+    this.explosionSize[idx] = size;
+    // v1.36 : cœur blanc-chaud, gerbe d'étincelles et éclat plus généreux, lumière plus large.
+    const ci = this.coreCursor;
+    this.coreCursor = (this.coreCursor + 1) % this.coreMesh.length;
+    const core = this.coreMesh[ci];
+    if (core) {
+      core.position.copy(pos);
+      core.scale.setScalar(size * 0.3);
+      core.visible = true;
+      this.coreLife[ci] = 0.2;
+      this.coreMax[ci] = 0.2;
+      this.coreSize[ci] = size;
+    }
     this.ring(pos, radius);
-    this.sparks(pos, _v.set(0, 1, 0), 14);
+    this.sparks(pos, _v.set(0, 1, 0), Math.round(20 + radius));
+    this.flash(pos, Math.min(1.8, radius * 0.65), 0xffb060);
     const groundY = Math.max(pos.y - 1.6, this.world.groundAt(pos.x, pos.y + 0.5, pos.z));
     this.bloodPool(_v.set(pos.x, groundY, pos.z), radius * 1.2);
     // v1.16 : lumière d'explosion, volutes de fumée, brûlure au sol.
-    this.light(pos, 0xff7a30, 40 + radius * 9, 0.38, 12 + radius * 2);
-    this.smoke(pos, 3 + Math.round(radius * 0.8), 1.2, 0x4a4038);
+    this.light(pos, 0xff7a30, 55 + radius * 12, 0.46, 13 + radius * 2.4);
+    this.smoke(pos, 4 + Math.round(radius * 1.1), 1.2, 0x4a4038);
     if (pos.y - groundY < 2.2) this.scorch(_v.set(pos.x, groundY, pos.z), _v2.set(0, 1, 0), radius * 0.95);
   }
 
@@ -667,7 +739,7 @@ export class Fx {
     mesh.position.set(pos.x, Math.max(pos.y - 1.2, this.world.groundAt(pos.x, pos.y + 0.4, pos.z)) + 0.06, pos.z);
     mesh.scale.setScalar(0.4);
     mesh.visible = true;
-    this.ringLife[idx] = 0.32;
+    this.ringLife[idx] = 0.38;
     this.ringSize[idx] = radius;
   }
 
@@ -702,6 +774,8 @@ export class Fx {
     this.decalCount = 0;
     for (const mesh of this.pools) mesh.visible = false;
     for (const mesh of this.explosions) mesh.visible = false;
+    for (const mesh of this.coreMesh) mesh.visible = false;
+    for (let i = 0; i < this.coreLife.length; i++) this.coreLife[i] = 0;
     for (const mesh of this.rings) mesh.visible = false;
     for (let i = 0; i < STEAM_MAX; i++) {
       this.steamLife[i] = 0;
@@ -824,10 +898,10 @@ export class Fx {
         _m.makeScale(0, 0, 0);
         this.tracers.setMatrixAt(i, _m);
         tracerDirty = true;
-      } else if (this.tracerMax[i]! > 0.1 && this.tracerMax[i]! > 0.06) {
+      } else {
         const d = this.tracerData[i]!;
         const k = clamp(this.tracerLife[i]! / this.tracerMax[i]!, 0, 1);
-        const thick = 0.022 + (this.tracerMax[i]! > 0.15 ? 0.09 : 0.05) * k;
+        const thick = 0.03 + (this.tracerMax[i]! > 0.15 ? 0.06 : 0.035) * k;
         _v.copy(d.a).add(d.b).multiplyScalar(0.5);
         _v2.subVectors(d.b, d.a).normalize();
         _q.setFromUnitVectors(_s.set(1, 0, 0), _v2);
@@ -843,8 +917,8 @@ export class Fx {
     for (let i = 0; i < FLASH_MAX; i++) {
       if (this.flashLife[i]! <= 0) continue;
       this.flashLife[i]! -= dt;
-      const t = clamp(this.flashLife[i]! / 0.05, 0, 1);
-      _s.setScalar(this.flashSize[i]! * t);
+      const t = clamp(this.flashLife[i]! / FLASH_LIFE, 0, 1);
+      _s.setScalar(this.flashSize[i]! * (0.35 + 0.65 * Math.pow(t, 0.6)));
       _m.compose(this.flashPos[i]!, _q.identity(), _s);
       this.flashes.setMatrixAt(i, _m);
       flashDirty = true;
@@ -860,9 +934,9 @@ export class Fx {
       if (this.ringLife[i]! <= 0) continue;
       this.ringLife[i]! -= dt;
       const mesh = this.rings[i]!;
-      const t = 1 - clamp(this.ringLife[i]! / 0.32, 0, 1);
+      const t = 1 - clamp(this.ringLife[i]! / 0.38, 0, 1);
       mesh.scale.setScalar(0.4 + t * this.ringSize[i]!);
-      (mesh.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.8;
+      (mesh.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.95;
       if (this.ringLife[i]! <= 0) mesh.visible = false;
     }
 
@@ -872,9 +946,20 @@ export class Fx {
       this.explosionLife[i]! -= dt;
       const mesh = this.explosions[i]!;
       const t = 1 - clamp(this.explosionLife[i]! / this.explosionMax[i]!, 0, 1);
-      mesh.scale.setScalar(0.4 + t * 2.6);
-      (mesh.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.75;
+      const size = this.explosionSize[i] ?? 1;
+      mesh.scale.setScalar(size * (0.5 + t * 2.8));
+      (mesh.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.62;
       if (this.explosionLife[i]! <= 0) mesh.visible = false;
+    }
+    // Cœurs d'explosion (v1.36)
+    for (let i = 0; i < this.coreMesh.length; i++) {
+      if (this.coreLife[i]! <= 0) continue;
+      this.coreLife[i]! -= dt;
+      const cm = this.coreMesh[i]!;
+      const t = 1 - clamp(this.coreLife[i]! / this.coreMax[i]!, 0, 1);
+      cm.scale.setScalar((this.coreSize[i] ?? 1) * (0.25 + t * 1.15));
+      (cm.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.8;
+      if (this.coreLife[i]! <= 0) cm.visible = false;
     }
 
     // Vapeur
@@ -987,6 +1072,7 @@ export class Fx {
     if (this.sparkPoints) this.scene.remove(this.sparkPoints);
     for (const m of this.rings) this.scene.remove(m);
     for (const m of this.explosions) this.scene.remove(m);
+    for (const m of this.coreMesh) this.scene.remove(m);
     for (const m of this.pools) this.scene.remove(m);
     this.bloodGeo.dispose();
     (this.bloodPoints.material as THREE.Material).dispose();
@@ -1008,6 +1094,9 @@ export class Fx {
       (m.material as THREE.Material).dispose();
     }
     for (const m of this.explosions) {
+      (m.material as THREE.Material).dispose();
+    }
+    for (const m of this.coreMesh) {
       (m.material as THREE.Material).dispose();
     }
     for (const m of this.pools) {

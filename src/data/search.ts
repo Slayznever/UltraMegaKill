@@ -58,6 +58,7 @@ const renderExtra = [
   ),
   ...RENDER_PIPELINE.map((step) => `${step.title} ${step.text}`),
   'trame v1.35 performance salle 6-06 haute budget 13 ms barres lumineuses fusionnees par niveau teinte opacite un appel par famille carte d ombre cuite une fois recuite tous les 4,5 m 4-03 5-06 6-06 7-05 328 277 appels 84 232 76 468 triangles 49 29 programmes post-traitement 0,2 ms bloom 0,1 ms composition fxaa passe de scene decor inchange',
+  'v1.36 refonte visuelle ameliorer tous les visuels contraste saturation bloom accentuation masque flou reflets pbr pmrem plus nets rugosite surfaces polies sept ambiances identite chapitre eclairage matieres effets tir impact eclair de bouche trace etincelles couleur par particule explosion coeur blanc chaud anneau lumiere mort ennemis onde boss elites silhouettes phong speculaire armes polies chrome laiton hud consolas panneaux liseres segments crans dash recharge jauge style repere reticle ciel dome brume soleil etoiles particules d air poussiere braises cendres 180 points halos respirer 9,8 22,8 279 appels 76 480 triangles 46 programmes 6-06 13 ms captures 5-01 4-01 1-03',
   ...GAME_LAYOUTS.map(
     (layout) => `disposition de salle ${layout.name} ${layout.id} niveaux ${layout.levels.join(' ')} chicane des cables salle des coffres ligne des forges ilots separes colonnade centrale machinerie centrale passages de cuivre herses de cuivre porte de cuivre`, 
   ),

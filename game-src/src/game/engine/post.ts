@@ -68,6 +68,8 @@ precision highp float;
 uniform sampler2D tScene;
 uniform sampler2D tBloom;
 uniform vec2 uResolution;
+uniform vec2 uTexel;
+uniform float uSharpen;
 uniform float uTime;
 uniform float uDamage;
 uniform float uLow;
@@ -118,6 +120,15 @@ void main() {
   col.r = sampleScene(uv + dir * ab).r;
   col.g = sampleScene(uv).g;
   col.b = sampleScene(uv - dir * ab).b;
+
+  // v1.36 : accentuation légère (masque flou 4 voisins) — arêtes, reflets et silhouettes plus nets.
+  vec3 nb = (
+    sampleScene(uv + vec2(uTexel.x, 0.0)) +
+    sampleScene(uv - vec2(uTexel.x, 0.0)) +
+    sampleScene(uv + vec2(0.0, uTexel.y)) +
+    sampleScene(uv - vec2(0.0, uTexel.y))
+  ) * 0.25;
+  col += (col - nb) * uSharpen;
 
   // Bloom (déjà linéaire, ajouté avant le tone mapping pour un halo HDR).
   if (uBloomOn > 0.5) {
@@ -270,6 +281,8 @@ export class PostFX {
         tScene: { value: null },
         tBloom: { value: null },
         uResolution: { value: new THREE.Vector2(1, 1) },
+        uTexel: { value: new THREE.Vector2(1, 1) },
+        uSharpen: { value: 0.32 },
         uTime: { value: 0 },
         uDamage: { value: 0 },
         uLow: { value: 0 },
@@ -490,6 +503,7 @@ export class PostFX {
     u.uBloom!.value = mood.bloom;
     u.uTime!.value = time;
     u.uExposure!.value = mood.exposure;
+    (u.uTexel!.value as THREE.Vector2).set(1 / Math.max(1, this.fxW), 1 / Math.max(1, this.fxH));
     const tint = u.uTint!.value as THREE.Vector3;
     tint.set(mood.tint[0], mood.tint[1], mood.tint[2]);
     const lift = u.uLift!.value as THREE.Vector3;

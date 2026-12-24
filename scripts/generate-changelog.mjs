@@ -43,6 +43,26 @@ const WAVES = [
     patterns: [/wave 41.*v1\.3[345]/i],
   },
   {
+    tag: 'JEU V1.36',
+    title:
+      'REFONTE VISUELLE : éclairage et matières plus contrastés sur les sept ambiances, effets de tir et d’impact plus généreux, silhouettes et HUD plus nets, ciel, halos et particules d’air par chapitre — 6-06 HAUTE à 9,8 ms (budget 13 ms), rien de retiré',
+    summary:
+      "Le module de jeu passe en v1.36.0. REFONTE VISUELLE — « améliore tous les visuels », sans retirer aucun décor et sans toucher à un chiffre d’équilibrage, à une hitbox, au coop de la v1.33.1 ni au gardien de la v1.34.0. ÉCLAIRAGE ET MATIÈRES : les sept ambiances (renderData.ts) gagnent contraste (+0,08 à +0,09), saturation (+0,08 à +0,09), bloom plus large (seuil abaissé de 0,04 à 0,05) et un éclairage plus directionnel (ambiance −0,07 à −0,09, soleil +0,08 à +0,10, hémisphérique +0,04 à +0,08) en gardant teintes, brouillard et dôme de chaque chapitre ; carte PMREM d’environnement plus fine (256×128, horizon tranché, raie spéculaire) pour des reflets plus nets sur l’acier ; surfaces PBR du décor plus polies (rugosité abaissée, environnement rehaussé) ; halo des objets décoratifs plus réfléchissant ; accentuation légère (masque flou 4 voisins, 0,32) dans la passe de composition. EFFETS : éclat de bouche et d’impact coloré par instance et plus long (0,09 s), traçantes plus épaisses et plus lumineuses (0,085 s par défaut), étincelles plus grandes avec couleur par particule, impact mural par famille d’arme (fx.impact : gerbe + éclat, onde pour les tirs lourds), explosions avec cœur blanc-chaud séparé, taille proportionnelle au rayon, anneau et lumière plus larges, gerbe de 20 + rayon étincelles, fumée plus dense ; morts d’ennemis avec onde, éclat et étincelles, explosion pour les boss et élites. SILHOUETTES : armures voxel des ennemis en Phong (reflet spéculaire discret) au lieu de Lambert, armes plus polies (acier, chrome, laiton) avec accent et lentille plus lumineux — géométrie, hitbox et collisions inchangées. HUD : police à chasse nette (Consolas en tête de pile), panneaux en dégradé avec liseré rouge (santé, dash, bras) et gris acier (arme), segments de vie et crans de dash en dégradé avec lueur, jauge de style et recharge d’arme plus lisibles, réticule contrasté. CIEL ET AMBIANCE : dôme céleste à dégradé plus profond, deux bandes de brume lentes, halo solaire en trois paliers et deux couches d’étoiles ; 180 particules d’air par chapitre (poussière, braises montantes en Fournaise, cendres, grains froids) dans un seul Points (un appel de dessin) ; halos du décor qui respirent légèrement. TRAME : mesure unique ciblée sur 6-06 en HAUTE (Chromium cloud, ANGLE Metal Apple M4 Pro, 1440×900, profile(16, 6), rAF coupé) : 9,8 ms de médiane / 22,8 ms de p95, 279 appels, 76 480 triangles, 46 programmes ; build v1.35 en ligne remesuré juste après sur le même poste : 9,5 / 16,5 ms, 275 appels, 76 372 triangles — l’écart de +0,3 ms de médiane est dans le bruit de l’hôte, et les deux restent sous le budget de 13 ms. CAPTURES : trois paires avant (jeu en ligne v1.35) / après (build v1.36) au même endroit à 1440×900 : 5-01 LE PANTHÉON (jour), 4-01 L’ABÎME (sombre), 1-03 LE CONVOYEUR (explosion, traçantes, étincelles, impact). Vérifié dans le navigateur cloud : 0 erreur console. Aucun chiffre d’équilibrage modifié.",
+    date: '2026-12-24',
+    subjects: ['Polish all visuals across lighting, FX, models, HUD and sky'],
+    pendingSubjects: ['Polish all visuals across lighting, FX, models, HUD and sky'],
+  },
+  {
+    tag: 'VAGUE 42',
+    title:
+      'Guide : v1.36.0 — refonte visuelle (éclairage et matières, effets, silhouettes, HUD, ciel et particules d’air), lecture v1.36, tableau trame 6-06 HAUTE et trois captures après en galerie',
+    summary:
+      "Le guide suit la v1.36 (nouvelle vague 42 : le journal du site suit la même numérotation que le jeu ; la vague 41 du 23 décembre portait la mise à jour du guide pour les v1.33 à v1.35). v1.36 — REFONTE VISUELLE : nouvelle lecture v1.36 dans RENDU 3D, QUALITÉ GRAPHIQUE ET AMBIANCES (#design-v136) avec ce qui a changé — éclairage et matières des sept ambiances, effets de tir et d’impact, silhouettes des armes et des ennemis, HUD, ciel, halos et particules d’air par chapitre —, tableau trame 6-06 HAUTE avant / après (v1.35 remesuré 9,5 / 16,5 ms, 275 appels, 76 372 triangles ; v1.36 9,8 / 22,8 ms, 279 appels, 76 480 triangles, 46 programmes) et trois nouvelles captures dans la galerie CAPTURES DU JEU : 5-01 LE PANTHÉON (jour), 4-01 L’ABÎME (sombre), 1-03 LE CONVOYEUR (combat avec explosion et étincelles). Le module passe en 1.36.0 (date 24 décembre 2026) ; compteurs d’équilibrage inchangés.",
+    date: '2026-12-24',
+    subjects: ['Polish all visuals across lighting, FX, models, HUD and sky'],
+    pendingSubjects: ['Polish all visuals across lighting, FX, models, HUD and sky'],
+  },
+  {
     tag: 'JEU V1.35',
     title:
       'TRAME DE LA SALLE 6-06 EN QUALITÉ HAUTE : barres lumineuses fusionnées par niveau, teinte et opacité (un appel de dessin par famille au lieu d’un par barre), carte d’ombre cuite une fois puis recuite tous les 4,5 m — décor inchangé',

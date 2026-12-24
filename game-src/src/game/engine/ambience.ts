@@ -36,19 +36,33 @@ float hash(vec2 p) {
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
-  vec3 col = mix(uHorizon, uTop, smoothstep(0.0, 0.6, h));
+  // v1.36 : dégradé plus profond (zénith plus dense, horizon plus chaud) et bandes de brume lentes.
+  vec3 col = mix(uHorizon, uTop, pow(smoothstep(0.0, 0.72, h), 0.85));
   col = mix(col, uBottom, smoothstep(0.0, -0.45, h));
-  // Halo de l'œil / soleil du chapitre.
+  float az = atan(d.z, d.x);
+  float band = sin(az * 3.0 + h * 9.0 + uTime * 0.05) * 0.5 + 0.5;
+  float band2 = sin(az * 7.0 - h * 5.0 - uTime * 0.035) * 0.5 + 0.5;
+  float haze = smoothstep(0.34, 0.0, abs(h - 0.05)) * (0.45 + 0.55 * band * band2);
+  col += uHorizon * haze * 0.22;
+  // Halo de l'œil / soleil du chapitre : large diffusion + disque serré.
   float s = max(dot(d, normalize(uSunDir)), 0.0);
-  col += uSunColor * (pow(s, 20.0) * 0.42 + pow(s, 180.0) * 1.3);
-  // Étoiles scintillantes (linéaires, avant tone mapping).
+  col += uSunColor * (pow(s, 5.0) * 0.16 + pow(s, 20.0) * 0.5 + pow(s, 180.0) * 1.5);
+  // Reflet du soleil sur l'horizon opposé (lisibilité du relief).
+  float lowSun = smoothstep(0.05, 0.4, h) * smoothstep(0.55, 0.15, h);
+  col += uHorizon * lowSun * 0.1;
+  // Étoiles scintillantes, deux couches (linéaires, avant tone mapping).
   if (uStars > 0.01 && h > -0.04) {
     vec2 uv = d.xz / (0.35 + abs(d.y)) * 26.0;
     vec2 cell = floor(uv);
     float n = hash(cell);
     float tw = 0.55 + 0.45 * sin(uTime * 1.8 + n * 50.0);
     float star = step(0.984, n) * tw * smoothstep(-0.04, 0.22, h);
-    col += vec3(0.75, 0.82, 1.0) * star * uStars * 0.9;
+    vec2 cell2 = floor(uv * 2.3 + 7.1);
+    float n2 = hash(cell2 + 3.7);
+    float tw2 = 0.5 + 0.5 * sin(uTime * 2.6 + n2 * 70.0);
+    float star2 = step(0.988, n2) * tw2 * smoothstep(0.0, 0.3, h);
+    col += vec3(0.75, 0.82, 1.0) * star * uStars * 1.05;
+    col += vec3(0.95, 0.88, 0.78) * star2 * uStars * 0.7;
   }
   gl_FragColor = vec4(col, 1.0);
 }
@@ -106,19 +120,22 @@ export class SkyDome {
 // ------------------------------------------------------- environnement PBR (PMREM)
 /** Construit un environnement réfléchi (équirectangulaire de dégradé + accents) pour les métaux. */
 export function makeEnvironment(renderer: THREE.WebGLRenderer, amb: ChapterAmbience): THREE.WebGLRenderTarget {
+  // v1.36 : carte plus fine (256×128), horizon tranché et bandes lumineuses nettes pour des reflets
+  // lisibles sur l'acier (le contraste des reflets vient de la carte, pas d'un calcul par image).
   const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 64;
+  canvas.width = 256;
+  canvas.height = 128;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const css = (hex: number): string => `#${(hex & 0xffffff).toString(16).padStart(6, '0')}`;
-    const g = ctx.createLinearGradient(0, 0, 0, 64);
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
     g.addColorStop(0, css(amb.envSky));
-    g.addColorStop(0.46, css(amb.envAccent));
-    g.addColorStop(0.56, css(amb.envGround));
+    g.addColorStop(0.3, css(amb.envAccent));
+    g.addColorStop(0.48, css(amb.domeHorizon));
+    g.addColorStop(0.54, css(amb.envGround));
     g.addColorStop(1, css(amb.envGround));
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 64);
+    ctx.fillRect(0, 0, 256, 128);
     // Deux sources chaudes/froides pour des reflets lisibles sur l'acier.
     const blob = (x: number, y: number, r: number, color: string, a: number): void => {
       const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -129,9 +146,17 @@ export function makeEnvironment(renderer: THREE.WebGLRenderer, amb: ChapterAmbie
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.globalAlpha = 1;
     };
-    blob(34, 24, 22, css(amb.domeSun), 0.95);
-    blob(96, 30, 16, css(amb.envAccent), 0.6);
-    blob(64, 50, 30, css(amb.fog), 0.35);
+    blob(68, 46, 44, css(amb.domeSun), 1.0);
+    blob(192, 58, 32, css(amb.envAccent), 0.72);
+    blob(128, 100, 60, css(amb.fog), 0.35);
+    // Bandes spéculaires : une raie lumineuse au-dessus de l'horizon et un reflet froid opposé.
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = css(amb.domeSun);
+    ctx.fillRect(40, 50, 210, 4);
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = css(amb.envAccent);
+    ctx.fillRect(0, 28, 256, 2);
+    ctx.globalAlpha = 1;
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -141,4 +166,89 @@ export function makeEnvironment(renderer: THREE.WebGLRenderer, amb: ChapterAmbie
   pmrem.dispose();
   tex.dispose();
   return rt;
+}
+
+
+// --------------------------------------------- particules d'air par chapitre (v1.36)
+/** Poussières, braises et cendres qui dérivent autour de la caméra : un seul Points (un appel de dessin),
+ *  180 particules mises à jour sur CPU, sans allocation. Couleur, taille et sens de montée par chapitre. */
+export class AmbienceParticles {
+  readonly points: THREE.Points;
+  private readonly pos: Float32Array;
+  private readonly seed: Float32Array;
+  private readonly mat: THREE.PointsMaterial;
+  private readonly count: number;
+  private rise = 0.4;
+  private time = 0;
+  private readonly HX = 15;
+  private readonly HY_TOP = 10;
+  private readonly HY_BOT = -4;
+
+  constructor(map: THREE.Texture, count = 180) {
+    this.count = count;
+    this.pos = new Float32Array(count * 3);
+    this.seed = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) {
+      this.pos[i * 3] = (Math.random() - 0.5) * this.HX * 2;
+      this.pos[i * 3 + 1] = this.HY_BOT + Math.random() * (this.HY_TOP - this.HY_BOT);
+      this.pos[i * 3 + 2] = (Math.random() - 0.5) * this.HX * 2;
+      this.seed[i * 2] = Math.random() * Math.PI * 2;
+      this.seed[i * 2 + 1] = 0.55 + Math.random() * 0.9;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.PointsMaterial({
+      size: 0.1,
+      map,
+      color: 0xffc080,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    });
+    this.points = new THREE.Points(geo, this.mat);
+    this.points.frustumCulled = false;
+    this.points.renderOrder = 6;
+  }
+
+  setAmbience(amb: ChapterAmbience): void {
+    this.mat.color.set(amb.airColor);
+    this.mat.size = amb.airSize;
+    this.rise = amb.airRise;
+  }
+
+  update(dt: number, center: THREE.Vector3): void {
+    const step = Math.min(Math.max(dt, 0), 0.05);
+    if (step <= 0) return;
+    this.time += step;
+    const t = this.time;
+    const spanX = this.HX * 2;
+    const spanY = this.HY_TOP - this.HY_BOT;
+    for (let i = 0; i < this.count; i++) {
+      const s0 = this.seed[i * 2]!;
+      const s1 = this.seed[i * 2 + 1]!;
+      let x = this.pos[i * 3]! + Math.sin(t * 0.55 + s0) * 0.32 * step;
+      let y = this.pos[i * 3 + 1]! + this.rise * s1 * step;
+      let z = this.pos[i * 3 + 2]! + Math.cos(t * 0.41 + s0 * 1.7) * 0.32 * step;
+      const rx = x - center.x;
+      if (rx > this.HX) x -= spanX;
+      else if (rx < -this.HX) x += spanX;
+      const rz = z - center.z;
+      if (rz > this.HX) z -= spanX;
+      else if (rz < -this.HX) z += spanX;
+      const ry = y - center.y;
+      if (ry > this.HY_TOP) y -= spanY;
+      else if (ry < this.HY_BOT) y += spanY;
+      this.pos[i * 3] = x;
+      this.pos[i * 3 + 1] = y;
+      this.pos[i * 3 + 2] = z;
+    }
+    (this.points.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  dispose(): void {
+    this.points.geometry.dispose();
+    this.mat.dispose();
+  }
 }

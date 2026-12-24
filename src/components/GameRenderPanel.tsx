@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, RENDER_PERF_V135, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, RENDER_PERF_V135, RENDER_PERF_V136, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -519,6 +519,96 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V134.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v136">
+          <h5>LECTURE v1.36 — REFONTE VISUELLE : ÉCLAIRAGE ET MATIÈRES, EFFETS DE TIR ET D’IMPACT, SILHOUETTES, HUD, CIEL, HALOS ET PARTICULES D’AIR PAR CHAPITRE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V136.resume}
+          </p>
+          <p>
+            <b>LUMIÈRES ET MATIÈRES :</b> {DESIGN_V136.lumieres}
+          </p>
+          <p>
+            <b>EFFETS :</b> {DESIGN_V136.effets}
+          </p>
+          <p>
+            <b>SILHOUETTES :</b> {DESIGN_V136.silhouettes}
+          </p>
+          <p>
+            <b>HUD :</b> {DESIGN_V136.hud}
+          </p>
+          <p>
+            <b>CIEL ET AMBIANCE :</b> {DESIGN_V136.ciel}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V136.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V136.captures}
+          </p>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V136.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v136-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.35.0 remesuré et build v1.36.0, même poste (Chromium cloud, chaîne gl ANGLE Metal Apple M4 Pro), canvas et rendu interne 1440×900, profile(16, 6), boucle rAF coupée
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.35 REMESURÉ</th>
+                  <th scope="col">HAUT v1.36</th>
+                  <th scope="col">APPELS v1.35 → v1.36</th>
+                  <th scope="col">TRIANGLES v1.35 → v1.36</th>
+                  <th scope="col">PROGRAMMES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V136.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.35">
+                      {renderNumber(row.v135.median)} ms / {renderNumber(row.v135.p95)} ms
+                    </td>
+                    <td data-label="v1.36">
+                      {renderNumber(row.v136.median)} ms / {renderNumber(row.v136.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v135.calls} → {row.v136.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {Math.round(row.v135.tris / 1000)} k → {Math.round(row.v136.tris / 1000)} k
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v135.programs} → {row.v136.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V136.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V136.protocol}
+          </p>
+          <p className="grn-note" data-perf-v136-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V136.before}
+          </p>
+          <p className="grn-note" data-perf-v136-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V136.after}
+          </p>
+          <p className="grn-note" data-perf-v136-note="true">
+            {RENDER_PERF_V136.note}
+          </p>
+          <p className="grn-note" data-perf-v136-caveat="true">
+            {RENDER_PERF_V136.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v135">

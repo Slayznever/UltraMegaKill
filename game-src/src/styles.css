@@ -8,7 +8,7 @@
   --blood: #c81018;
   --blood-deep: #6a0308;
   --rust: #7a4326;
-  --mono: 'Courier New', 'Consolas', 'Liberation Mono', monospace;
+  --mono: 'Consolas', 'SFMono-Regular', 'Menlo', 'Liberation Mono', 'Courier New', monospace;
 }
 
 * {
@@ -2402,6 +2402,124 @@ canvas.world {
   .hud-tl {
     font-size: 9px;
   }
+}
+
+/* =================================================================== HUD v1.36 : lisibilité et relief */
+.hud .hud-corner {
+  text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, 0.9);
+}
+.hud .hud-bl {
+  padding: clamp(6px, 1vh, 10px) clamp(8px, 1.2vw, 12px) clamp(6px, 1vh, 10px) clamp(9px, 1.3vw, 13px);
+  background: linear-gradient(90deg, rgba(6, 8, 12, 0.78), rgba(6, 8, 12, 0.42) 72%, rgba(6, 8, 12, 0));
+  border-left: 2px solid rgba(200, 16, 24, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.hud .hud-br {
+  padding: clamp(6px, 1vh, 10px) clamp(9px, 1.3vw, 13px) clamp(6px, 1vh, 10px) clamp(10px, 1.4vw, 14px);
+  background: linear-gradient(270deg, rgba(6, 8, 12, 0.78), rgba(6, 8, 12, 0.42) 72%, rgba(6, 8, 12, 0));
+  border-right: 2px solid rgba(139, 149, 158, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.hud .hp-label,
+.hud .dash-label {
+  color: #e2dcd2;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+}
+.hud .hp-bar {
+  gap: 3px;
+}
+.hud .hp-seg {
+  background: linear-gradient(180deg, #23262b, #121417);
+  border: 1px solid #3a4047;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.hud .hp-seg.on {
+  background: linear-gradient(180deg, #ffffff, #ece6db 55%, #d2cabd);
+  border-color: #fff8ee;
+  box-shadow: 0 0 9px rgba(255, 250, 240, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.hud .hp-seg.low.on {
+  background: linear-gradient(180deg, #ff5a5f, #c81018 60%, #7a060c);
+  border-color: #ff8a8e;
+  box-shadow: 0 0 11px rgba(255, 60, 66, 0.8), inset 0 1px 0 rgba(255, 200, 200, 0.55);
+}
+.hud .hp-num {
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.9);
+}
+.hud .dash-pip {
+  width: 17px;
+  height: 12px;
+  background: linear-gradient(180deg, #1f2227, #111316);
+  border: 1px solid #414852;
+}
+.hud .dash-pip.on {
+  background: linear-gradient(180deg, #ffffff, #d9d2c6);
+  border-color: #ffffff;
+  box-shadow: 0 0 9px rgba(255, 250, 240, 0.65);
+}
+.hud .dash-pip.charge {
+  background: linear-gradient(90deg, #ffcf5a var(--p), #16181c var(--p));
+  border-color: #6a5a34;
+  box-shadow: 0 0 6px rgba(255, 190, 70, 0.35);
+}
+.hud .weapon-name {
+  text-shadow: 0 1px 2px #000, 0 0 12px rgba(0, 0, 0, 0.85);
+  letter-spacing: clamp(0.1em, 0.16vw, 0.16em);
+}
+.hud .weapon-fam {
+  color: #b9c0c6;
+  text-shadow: 0 1px 2px #000;
+}
+.hud .weapon-desc {
+  color: #a4abb1;
+  text-shadow: 0 1px 2px #000;
+}
+.hud .ammo-dot {
+  width: 10px;
+  height: 10px;
+  border-color: #6a737c;
+}
+.hud .ammo-dot.full {
+  background: linear-gradient(180deg, #fffdf8, #cfc8bb);
+  border-color: #fff;
+  box-shadow: 0 0 7px rgba(255, 250, 240, 0.55);
+}
+.hud .weapon-cd {
+  height: 5px;
+  background: #121417;
+  border: 1px solid #363c44;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.hud .weapon-cd i {
+  background: linear-gradient(90deg, #8a0c12, #ff4048);
+  box-shadow: 0 0 8px rgba(255, 64, 72, 0.55);
+}
+.hud .rank-wrap {
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.65);
+}
+.hud .rank-sub {
+  color: #b7bec4;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+.hud .style-bar {
+  height: 5px;
+  background: #14161a;
+  border: 1px solid #2f343b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.hud .style-bar i {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+.hud .crosshair span {
+  background: rgba(250, 246, 240, 0.96);
+  box-shadow: 0 0 3px #000, 0 0 1px #000;
+}
+.hud .crosshair .ch-dot {
+  background: #ff3a40;
+  box-shadow: 0 0 6px rgba(255, 58, 64, 0.8);
 }
 
 /* Écrans étroits ou en portrait : le HUD s’empile sans se chevaucher. */

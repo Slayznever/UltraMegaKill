@@ -1096,6 +1096,14 @@ export class Enemy implements EnemyLike {
     const ground = this.manager.world.groundAt(this.pos.x, this.pos.y + 0.5, this.pos.z);
     this.manager.fx.blood(this.headPos, info.dir, 34, 9);
     this.manager.fx.gib(this.pos.clone().setY(this.pos.y + 0.9), info.dir, this.boss ? 18 : 6, 8);
+    // v1.36 : mort plus lisible — onde de choc, éclat et gerbe d'étincelles ; explosion pour les boss et élites.
+    {
+      const burst = this.pos.clone().setY(this.pos.y + this.height * 0.55);
+      this.manager.fx.ring(burst, this.boss ? 5 : this.elite ? 3.2 : 2.2);
+      this.manager.fx.flash(burst, this.boss ? 2.3 : this.elite ? 1.5 : 0.95, this.boss ? 0xff6a3a : 0xffc080);
+      this.manager.fx.sparks(burst, new THREE.Vector3(0, 1, 0), this.boss ? 26 : this.elite ? 16 : 8, 0xffb060);
+      if (this.boss || this.elite) this.manager.fx.explosion(burst, this.boss ? 5 : 3);
+    }
     this.manager.fx.bloodPool(new THREE.Vector3(this.pos.x, ground, this.pos.z), this.boss ? 6 : this.elite ? 4.2 : 2.6);
     this.manager.fx.decal(new THREE.Vector3(this.pos.x, ground + 0.01, this.pos.z), new THREE.Vector3(0, 1, 0), 1.6);
     this.manager.audio.play('enemyDie', { volume: this.boss ? 1.4 : 0.7, pitch: this.boss ? 0.6 : rand(0.85, 1.15) });

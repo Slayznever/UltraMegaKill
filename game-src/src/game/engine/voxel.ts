@@ -40,13 +40,14 @@ export function shift(parts: Vox[], px: number, py: number, pz: number): Vox[] {
 // ------------------------------------------------------------------ géométrie 3D
 
 export interface VoxMats {
-  body: THREE.MeshLambertMaterial;
+  body: THREE.MeshPhongMaterial;
   glow: THREE.MeshBasicMaterial;
 }
 
 export function makeVoxMats(): VoxMats {
+  // v1.36 : reflet spéculaire discret sur les corps voxel (relief des faces, arêtes lisibles), teintes inchangées.
   return {
-    body: new THREE.MeshLambertMaterial({ vertexColors: true }),
+    body: new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x4a4a52, shininess: 32 }),
     glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
   };
 }

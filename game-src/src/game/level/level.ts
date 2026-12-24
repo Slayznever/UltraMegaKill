@@ -80,21 +80,22 @@ type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' 
 
 // Réglages PBR (qualité moyenne / haute) : rugosité, métallicité, relief et force des reflets.
 const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; bump: number; env: number }> = {
-  rust: { rough: 0.7, metal: 0.45, bump: 0.03, env: 0.7 },
-  concrete: { rough: 0.93, metal: 0.02, bump: 0.05, env: 0.3 },
-  steel: { rough: 0.32, metal: 0.86, bump: 0.025, env: 1.05 },
-  grate: { rough: 0.48, metal: 0.82, bump: 0.02, env: 0.8 },
-  blood: { rough: 0.22, metal: 0.12, bump: 0.0, env: 0.95 },
-  hazard: { rough: 0.58, metal: 0.28, bump: 0.02, env: 0.55 },
+  // v1.36 : reflets plus nets (rugosité abaissée, environnement rehaussé) — mêmes teintes, mêmes formes.
+  rust: { rough: 0.64, metal: 0.45, bump: 0.03, env: 0.85 },
+  concrete: { rough: 0.86, metal: 0.02, bump: 0.05, env: 0.4 },
+  steel: { rough: 0.27, metal: 0.86, bump: 0.025, env: 1.25 },
+  grate: { rough: 0.42, metal: 0.82, bump: 0.02, env: 0.95 },
+  blood: { rough: 0.17, metal: 0.12, bump: 0.0, env: 1.1 },
+  hazard: { rough: 0.52, metal: 0.28, bump: 0.02, env: 0.7 },
   // v1.26 — La Fournaise : braise plus profonde et plus réfléchissante (relief accentué, teinte inchangée).
   // v1.27 — braise encore plus chaude et plus contrastée : rugosité basse, relief et reflets rehaussés.
-  ember: { rough: 0.58, metal: 0.38, bump: 0.088, env: 0.7 },
+  ember: { rough: 0.52, metal: 0.38, bump: 0.088, env: 0.85 },
   // v1.27 — Le Coffre : carrelage d'acier plus poli et plus métallique (reflets bleu froid), relief creusé.
-  tile: { rough: 0.3, metal: 0.66, bump: 0.04, env: 1.05 },
+  tile: { rough: 0.25, metal: 0.66, bump: 0.04, env: 1.25 },
   // v1.26 — L'Abîme : pierre sombre plus polie, reflets violets plus nets (métallicité et relief rehaussés).
-  abyss: { rough: 0.2, metal: 0.72, bump: 0.055, env: 1.12 },
-  brass: { rough: 0.26, metal: 0.95, bump: 0.025, env: 1.25 },
-  marble: { rough: 0.34, metal: 0.08, bump: 0.02, env: 0.75 },
+  abyss: { rough: 0.16, metal: 0.72, bump: 0.055, env: 1.3 },
+  brass: { rough: 0.2, metal: 0.95, bump: 0.025, env: 1.45 },
+  marble: { rough: 0.28, metal: 0.08, bump: 0.02, env: 0.95 },
 };
 
 interface Destructible {
@@ -1021,9 +1022,9 @@ export class Level {
     else if (std)
       mat = new THREE.MeshStandardMaterial({
         color,
-        roughness: 0.52,
-        metalness: 0.42,
-        envMapIntensity: this.quality === 'high' ? 0.85 : 0.5,
+        roughness: 0.46,
+        metalness: 0.46,
+        envMapIntensity: this.quality === 'high' ? 1.05 : 0.6,
         flatShading: true,
       });
     else mat = new THREE.MeshLambertMaterial({ color, emissive: 0x0b0d10, flatShading: true });
@@ -1144,6 +1145,7 @@ export class Level {
     const sp = new THREE.Sprite(this.glowMat(color, opacity));
     sp.position.set(x, y, z);
     sp.scale.set(sx, sy, 1);
+    sp.userData.glowBase = opacity;
     this.group.add(sp);
     // v1.23 : halo étiqueté par niveau (coupé hors niveau actif, par distance et plafonné dans update).
     this.glows.push({ sp, lvl: this.buildLevel });
@@ -1674,6 +1676,16 @@ export class Level {
       const on = i < cap;
       const sp = pick[i]!.sp;
       if (sp.visible !== on) sp.visible = on;
+    }
+    // v1.36 : les halos visibles respirent légèrement (braises, torches, néons) — même nombre de sprites.
+    const pulseT = this.time;
+    for (let i = 0; i < pick.length && i < cap; i++) {
+      const sp = pick[i]!.sp;
+      if (!sp.visible) continue;
+      const sm = sp.material as THREE.SpriteMaterial;
+      const base = (sp.userData as { glowBase?: number }).glowBase ?? sm.opacity;
+      const phase = sp.position.x * 0.7 + sp.position.z * 1.3 + sp.position.y * 0.5;
+      sm.opacity = base * (0.86 + 0.14 * Math.sin(pulseT * 2.2 + phase));
     }
   }
 

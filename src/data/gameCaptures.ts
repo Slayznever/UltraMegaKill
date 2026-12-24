@@ -171,4 +171,28 @@ export const GAME_CAPTURES: GameCapture[] = [
       'Le même gardien après l’aveuglement (v1.34) : la LENTILLE DE FAILLE a été brisée (le cristal a disparu, traces de l’explosion à droite), les paupières se sont refermées en boule sombre dans l’anneau violet, la prunelle est éteinte, le halo est coupé et les cercles du sol ont disparu — c’est la fenêtre de 6 s où tous les dégâts passent.',
     alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE aveuglé, disque noir des paupières closes dans un anneau violet, sans halo ni cercles au sol, socle de la lentille vide à droite avec des traces sombres, revolver PIERCER au premier plan.',
   },
+  {
+    id: 'v136-pantheon',
+    src: 'img/captures/v136-pantheon.webp',
+    title: 'REFONTE VISUELLE — 5-01 LE PANTHÉON (APRÈS)',
+    legend:
+      'Après la refonte visuelle v1.36 dans le sas de 5-01 LE PANTHÉON : reflets plus nets sur les panneaux d’acier, contraste et saturation rehaussés, poussière dorée de l’ambiance, HUD à zones séparées (panneau rouge pour santé, dash et bras, panneau acier pour l’arme) et segments de vie plus lisibles.',
+    alt: 'Sas du chapitre 5 LE PANTHÉON en 5-01 après la v1.36 : murs d’acier sombre à reflets bleutés, sol réfléchissant, lignes jaunes et porte rouge au fond, panneaux du HUD séparés en bas, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v136-abime',
+    src: 'img/captures/v136-abime.webp',
+    title: 'REFONTE VISUELLE — 4-01 L’ABÎME (APRÈS)',
+    legend:
+      'Après la refonte visuelle v1.36 dans le sas de 4-01 L’ABÎME : ogives d’obsidienne plus contrastées, reflets violets et turquoise plus nets, particules violettes de l’ambiance, halos du décor qui respirent, HUD à panneaux séparés.',
+    alt: 'Sas sombre du chapitre 4 L’ABÎME en 4-01 après la v1.36 : parois d’obsidienne à reflets violets et turquoise, sol réfléchissant, porte claire au fond, panneaux du HUD séparés en bas, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v136-combat',
+    src: 'img/captures/v136-combat.webp',
+    title: 'REFONTE VISUELLE — 1-03 LE CONVOYEUR, COMBAT ET EFFETS (APRÈS)',
+    legend:
+      'Après la refonte visuelle v1.36 dans 1-03 LE CONVOYEUR : explosion à cœur blanc-chaud et anneau de choc, traçantes plus épaisses, gerbes d’étincelles colorées par arme sur les murs, éclat d’impact à droite, canon et crosse du revolver plus polis, braises de la Fournaise et HUD à panneaux séparés.',
+    alt: 'Salle rouge du chapitre 1 LE PRÉLUDE en 1-03 après la v1.36 : explosion orange et jaune au centre avec anneau de choc au sol, traçante lumineuse, étincelles sur le mur gauche, impact brillant sur le mur droit, revolver PIERCER au premier plan.',
+  },
 ];
