@@ -33,6 +33,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 43',
+    title:
+      'Guide : passe visuelle — hiérarchie des titres et longueur de ligne, rythme vertical, fonds plus profonds, cartes et bordures plus nettes, tableaux de perf en fiches sur mobile, vignettes 720 px des captures et écrans COOP verticaux sans recadrage',
+    summary:
+      "Le site reçoit sa passe visuelle (vague 43), sans aucun changement de texte, de chiffre, de nom, de date, d’ancre, de recherche ni de journal. TYPOGRAPHIE ET RYTHME : titres de section resserrés, longueur de ligne du corps ramenée à 64–68 signes, espacement vertical régulier entre sections, séparateurs en dégradé. COULEUR ET LUMIÈRE : fond en quatre couches (deux halos rouges, un halo chaud, un dégradé vertical), barre supérieure en dégradé avec ombre discrète, bordures à 15 % d’opacité, ombres douces et liseré interne clair sur les cartes, contraste du texte conservé. CARTES ET TABLEAUX : grilles à largeurs égales, survol avec léger soulèvement et ombre seulement sur pointeur fin ; en-têtes de tableaux en dégradé doré, chiffres tabulaires, lignes survolées ; sous 700 px, les tableaux de rendu et de performance deviennent une fiche par ligne (libellé à gauche, valeur à droite) au lieu de défiler latéralement. ANIMATIONS : apparition au défilement adoucie, transitions de 150 à 250 ms, mouvement réduit respecté (réglage du site et préférence système). CAPTURES : vignettes WebP de 720 px générées pour les cartes (srcset 720 / 1280 ou 1440), dimensions réelles déclarées pour éviter toute déformation, les deux écrans COOP v1.33 verticaux (720 × 1102) affichés entiers sans recadrage, légendes et titres inchangés. Aucun chiffre de jeu, aucun texte de contenu et aucune capture ne sont modifiés.",
+    date: '2026-12-24',
+    subjects: [],
+    patterns: [/wave 43/i],
+  },
+  {
     tag: 'VAGUE 41',
     title:
       'Guide : v1.33.0 et v1.33.1 — COOP réécrite (code court UMK-XXXX, trois clics, PeerJS + WebRTC direct, échec à 30 s sans relais TURN), v1.34.0 — L’ŒIL DE LA FAILLE, 8e boss de salle en 4-08 (300 PV, 78 boss), v1.35.0 — trame de 6-06 à 13,2 ms de médiane et 25,8 ms de p95 (328 → 277 appels, 84 232 → 76 468 triangles), galerie à 20 captures',

@@ -2,6 +2,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GAME_CAPTURES } from '../data/gameCaptures';
 
+// Dimensions réelles des fichiers de public/img/captures (pour éviter toute déformation).
+const CAPTURE_SIZES: Record<string, { width: number; height: number }> = {
+  menu: { width: 1280, height: 800 },
+  prelude: { width: 1280, height: 800 },
+  action: { width: 1280, height: 800 },
+  entrainement: { width: 1280, height: 800 },
+  pause: { width: 1280, height: 800 },
+  commandes: { width: 1280, height: 800 },
+  'v133-coop-creer': { width: 720, height: 1102 },
+  'v133-coop-rejoindre': { width: 720, height: 1102 },
+};
+const DEFAULT_SIZE = { width: 1440, height: 900 };
+
+function captureSize(id: string) {
+  return CAPTURE_SIZES[id] ?? DEFAULT_SIZE;
+}
+
+/** Vignette allégée à 720 px de large, sauf les écrans COOP déjà à 720 px. */
+function cardSource(id: string, src: string) {
+  return id.startsWith('v133-') ? src : src.replace(/\.webp$/, '-720.webp');
+}
+
 export function GameGallery() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const openIndexRef = useRef<number | null>(null);
@@ -97,11 +119,15 @@ export function GameGallery() {
       </div>
 
       <ul className="gcap-grid">
-        {GAME_CAPTURES.map((capture, index) => (
+        {GAME_CAPTURES.map((capture, index) => {
+          const size = captureSize(capture.id);
+          const portrait = size.height > size.width;
+          const card = cardSource(capture.id, capture.src);
+          return (
           <li className="gcap-item" key={capture.id}>
             <button
               type="button"
-              className="gcap-card"
+              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}`}
               ref={(node) => {
                 triggers.current[index] = node;
               }}
@@ -110,10 +136,12 @@ export function GameGallery() {
             >
               <span className="gcap-card__thumb">
                 <img
-                  src={capture.src}
+                  src={card}
+                  srcSet={`${card} 720w, ${capture.src} ${size.width}w`}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
                   alt={capture.alt}
-                  width={1280}
-                  height={800}
+                  width={size.width}
+                  height={size.height}
                   loading="lazy"
                   decoding="async"
                 />
@@ -130,7 +158,8 @@ export function GameGallery() {
               </span>
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       {current && openIndex !== null
@@ -164,8 +193,8 @@ export function GameGallery() {
                     key={current.id}
                     src={current.src}
                     alt={current.alt}
-                    width={1280}
-                    height={800}
+                    width={captureSize(current.id).width}
+                    height={captureSize(current.id).height}
                     draggable={false}
                   />
                   <figcaption>
