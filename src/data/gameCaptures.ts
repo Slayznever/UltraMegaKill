@@ -11,7 +11,7 @@ export interface GameCapture {
   alt: string;
 }
 
-export const GAME_CAPTURES: GameCapture[] = [
+const CAPTURES: GameCapture[] = [
   {
     id: 'menu',
     src: 'img/captures/menu.webp',
@@ -219,4 +219,10 @@ export const GAME_CAPTURES: GameCapture[] = [
       'Après la refonte visuelle v1.36 dans 1-03 LE CONVOYEUR : explosion à cœur blanc-chaud et anneau de choc, traçantes plus épaisses, gerbes d’étincelles colorées par arme sur les murs, éclat d’impact à droite, canon et crosse du revolver plus polis, braises de la Fournaise et HUD à panneaux séparés.',
     alt: 'Salle rouge du chapitre 1 LE PRÉLUDE en 1-03 après la v1.36 : explosion orange et jaune au centre avec anneau de choc au sol, traçante lumineuse, étincelles sur le mur gauche, impact brillant sur le mur droit, revolver PIERCER au premier plan.',
   },
+];
+
+/** Les trois captures v1.37 ouvrent la galerie, puis le reste dans l’ordre existant. */
+export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
+  ...CAPTURES.filter((capture) => !capture.id.startsWith('v137-')),
 ];

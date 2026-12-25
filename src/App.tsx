@@ -4,6 +4,7 @@ import { Hero } from './components/Hero';
 import { SectionNav } from './components/SectionNav';
 import { StartHere } from './components/StartHere';
 import { PlaySection } from './components/PlaySection';
+import { GameV137Section } from './components/GameV137Section';
 import { SimulatorSection } from './components/SimulatorSection';
 import { Arsenal } from './components/Arsenal';
 import { Characters } from './components/Characters';
@@ -145,6 +146,7 @@ export default function App() {
             <main id="guide-main" tabIndex={-1}>
               <StartHere onStartTour={startTour} />
               <PlaySection />
+              <GameV137Section />
               <SimulatorSection />
               <Arsenal />
               <Characters />

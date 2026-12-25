@@ -90,6 +90,11 @@ export function Hero({ onStartTour }: { onStartTour: () => void }) {
         <img src="img/hero-v2.webp" alt="" fetchPriority="high" />
         <div className="hero__scan" />
       </div>
+      <div className="hero__fx" aria-hidden="true">
+        <span className="hero__halo hero__halo--red" />
+        <span className="hero__halo hero__halo--copper" />
+        <span className="hero__beam" />
+      </div>
       <Embers />
       <div className="hero__inner">
         <div className="hero__eyebrow">

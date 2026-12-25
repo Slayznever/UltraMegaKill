@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const sections = [
   { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
+  { id: 'v137', label: 'v1.37', num: '01+' },
   { id: 'simulateur', label: 'SIMULATEUR', num: '02' },
   { id: 'arsenal', label: 'ARSENAL', num: '03' },
   { id: 'personnages', label: 'PERSONNAGES', num: '04' },

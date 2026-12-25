@@ -113,7 +113,9 @@ export function GameGallery() {
           5-03), les deux écrans COOP de la v1.33 (CRÉER UNE PARTIE avec le code court UMK-6PDY et
           COPIER LE CODE, REJOINDRE UNE PARTIE avec un seul champ) et les deux vues du gardien
           de 4-08 en v1.34 (L’ŒIL DE LA FAILLE en plein télégraphe du REGARD, puis aveuglé par la
-          LENTILLE DE FAILLE brisée). Clique sur une vignette pour l’agrandir, lire sa
+          LENTILLE DE FAILLE brisée). Les trois captures de la v1.37 (5-01 LE PANTHÉON salle claire,
+          4-01 L’ABÎME salle sombre, 1-03 LE CONVOYEUR combat et effets) et celles de la v1.36 ouvrent
+          la galerie. Clique sur une vignette pour l’agrandir, lire sa
           légende et passer à la suivante avec les flèches du clavier.
         </p>
       </div>
@@ -127,7 +129,7 @@ export function GameGallery() {
           <li className="gcap-item" key={capture.id}>
             <button
               type="button"
-              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}`}
+              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
               ref={(node) => {
                 triggers.current[index] = node;
               }}

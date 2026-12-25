@@ -33,6 +33,16 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 45',
+    title:
+      'Guide : saut visuel du rendu du site (accueil rallumé, fond plus profond, titre affirmé, cartes en relief, séparations franches, navigation plus lisible) et courte section v1.37 (5 gestes, trame 6-06 à 9,2 ms, 277 appels, 76 372 triangles, trois captures avec légende de chapitre et de salle)',
+    summary:
+      "Le site reçoit sa passe visuelle (vague 45), au-dessus de la vague 43, sans changer aucun texte existant, aucun chiffre, aucun nom, aucune date, aucune ancre, aucune capture ni le journal antérieur. RENDU DU SITE (src/styles/impact.css) : fond en quatre halos et dégradé fixe avec dérive lente des lumières et grain léger, barre supérieure à liseré cuivre et marque éclaircie, accueil avec image du décor révélée (voile allégé à droite), halos rouge et cuivre animés, faisceau diagonal, trois lignes du titre distinctes (blanc ivoire dégradé, sang en dégradé rouge lumineux, contour cuivre), accroche et boutons agrandis, compteur en dégradé cuivre et rouge ; séparations de sections à deux tons cuivre et rouge ; titres de section agrandis avec ligne sang en dégradé et kicker cuivre à filet ; cartes avec dégradé plus profond, liseré interne, ombre portée et survol à −4 px avec bord cuivre et lueur rouge ; galerie avec voile de bas de vignette, zoom net et bordures cuivre ; navigation latérale à texte 11 px, actif en dégradé rouge et cuivre ; mouvement réduit respecté (réglage du site et préférence système). SECTION v1.37 : nouvelle section courte (#v137) après LE JEU et entrée « v1.37 » dans le sommaire — cinq cartes (relief par cartes de normales sur 11 textures, contre-jour par chapitre, brume au sol, bord de champ adouci et virage couleur, HUD en relief), carte trame 6-06 qualité haute à 9,2 ms de médiane, 277 appels et 76 372 triangles, et les trois captures v1.37 avec leur titre de chapitre et de salle. GALERIE : les captures v137-pantheon (5-01 LE PANTHÉON, salle claire), v137-abime (4-01 L’ABÎME, salle sombre) et v137-combat (1-03 LE CONVOYEUR, combat et effets) passent en tête de la galerie avec un liseré cuivre ; le chapeau de la galerie les nomme. RENDU 3D : la lecture v1.37 (#design-v137) affiche les trois mêmes captures en figures légendées (chapitre, salle) sous le paragraphe CAPTURES. Aucun chiffre de jeu, aucune légende et aucun contenu existant ne sont modifiés ; le journal reste généré depuis git et les hashs réels sont écrits par le second commit.",
+    date: '2026-12-25',
+    subjects: [],
+    patterns: [/wave 45/i],
+  },
+  {
     tag: 'JEU V1.37',
     title:
       'MARCHE VISUELLE : relief réel sur les décors par cartes de normales, contre-jour coloré par chapitre et lumière plus contrastée, brume au sol, bord de champ adouci et virage couleur cinéma, HUD plus affirmé — 6-06 HAUTE à 9,2 ms (budget 12 ms), rien de retiré',
