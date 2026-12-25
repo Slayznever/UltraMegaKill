@@ -79,23 +79,24 @@ export interface Checkpoint {
 type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' | 'ember' | 'tile' | 'abyss' | 'brass' | 'marble';
 
 // Réglages PBR (qualité moyenne / haute) : rugosité, métallicité, relief et force des reflets.
-const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; bump: number; env: number }> = {
+// v1.37 : `normal` = force de la carte de normales (relief réel des joints, rivets, dalles et fissures).
+const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; normal: number; env: number }> = {
   // v1.36 : reflets plus nets (rugosité abaissée, environnement rehaussé) — mêmes teintes, mêmes formes.
-  rust: { rough: 0.64, metal: 0.45, bump: 0.03, env: 0.85 },
-  concrete: { rough: 0.86, metal: 0.02, bump: 0.05, env: 0.4 },
-  steel: { rough: 0.27, metal: 0.86, bump: 0.025, env: 1.25 },
-  grate: { rough: 0.42, metal: 0.82, bump: 0.02, env: 0.95 },
-  blood: { rough: 0.17, metal: 0.12, bump: 0.0, env: 1.1 },
-  hazard: { rough: 0.52, metal: 0.28, bump: 0.02, env: 0.7 },
+  rust: { rough: 0.64, metal: 0.45, normal: 0.16, env: 0.85 },
+  concrete: { rough: 0.82, metal: 0.02, normal: 0.18, env: 0.42 },
+  steel: { rough: 0.27, metal: 0.86, normal: 0.14, env: 1.25 },
+  grate: { rough: 0.42, metal: 0.82, normal: 0.14, env: 0.95 },
+  blood: { rough: 0.17, metal: 0.12, normal: 0.1, env: 1.1 },
+  hazard: { rough: 0.52, metal: 0.28, normal: 0.14, env: 0.7 },
   // v1.26 — La Fournaise : braise plus profonde et plus réfléchissante (relief accentué, teinte inchangée).
   // v1.27 — braise encore plus chaude et plus contrastée : rugosité basse, relief et reflets rehaussés.
-  ember: { rough: 0.52, metal: 0.38, bump: 0.088, env: 0.85 },
+  ember: { rough: 0.52, metal: 0.38, normal: 0.2, env: 0.85 },
   // v1.27 — Le Coffre : carrelage d'acier plus poli et plus métallique (reflets bleu froid), relief creusé.
-  tile: { rough: 0.25, metal: 0.66, bump: 0.04, env: 1.25 },
+  tile: { rough: 0.25, metal: 0.66, normal: 0.16, env: 1.25 },
   // v1.26 — L'Abîme : pierre sombre plus polie, reflets violets plus nets (métallicité et relief rehaussés).
-  abyss: { rough: 0.16, metal: 0.72, bump: 0.055, env: 1.3 },
-  brass: { rough: 0.2, metal: 0.95, bump: 0.025, env: 1.45 },
-  marble: { rough: 0.28, metal: 0.08, bump: 0.02, env: 0.95 },
+  abyss: { rough: 0.16, metal: 0.72, normal: 0.18, env: 1.3 },
+  brass: { rough: 0.2, metal: 0.95, normal: 0.16, env: 1.45 },
+  marble: { rough: 0.28, metal: 0.08, normal: 0.14, env: 0.95 },
 };
 
 interface Destructible {
@@ -871,6 +872,7 @@ export class Level {
   // Recette de base d'une surface : texture procédurale, teinte et émission.
   private surfaceBase(kind: SurfaceKind): {
     map: THREE.CanvasTexture;
+    normal: THREE.CanvasTexture | null;
     color: number;
     emissive: number;
     emissiveIntensity: number;
@@ -914,8 +916,10 @@ export class Level {
       brass: 0x100c06,
       marble: 0x0a0908,
     };
+    const map = maps[kind];
     return {
-      map: maps[kind],
+      map,
+      normal: (map.userData as { normal?: THREE.CanvasTexture }).normal ?? null,
       color: colors[kind],
       emissive: emissives[kind],
       emissiveIntensity: kind === 'ember' ? 1.15 : 1,
@@ -950,8 +954,8 @@ export class Level {
     const p = SURFACE_PBR[kind];
     const m = new THREE.MeshStandardMaterial({
       map: base.map,
-      bumpMap: base.map,
-      bumpScale: p.bump,
+      normalMap: base.normal,
+      normalScale: new THREE.Vector2(p.normal, p.normal),
       color: base.color,
       emissive: base.emissive,
       emissiveIntensity: base.emissiveIntensity,

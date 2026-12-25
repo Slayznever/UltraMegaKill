@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { AudioEngine } from './engine/audio';
 import { Input } from './engine/input';
 import { PostFX, type QualityLevel } from './engine/post';
-import { CHAPTER_AMBIENCE, SkyDome, AmbienceParticles, makeEnvironment, type ChapterAmbience } from './engine/ambience';
+import { CHAPTER_AMBIENCE, SkyDome, AmbienceParticles, GroundMist, makeEnvironment, type ChapterAmbience } from './engine/ambience';
 import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
@@ -718,6 +718,8 @@ export class Game {
   private lamp!: THREE.PointLight;
   private skyDome!: SkyDome;
   private air!: AmbienceParticles;
+  private mist!: GroundMist;
+  private rim!: THREE.DirectionalLight;
   private envRT: THREE.WebGLRenderTarget | null = null;
   private ambience: ChapterAmbience = CHAPTER_AMBIENCE[0]!;
   private ambienceChapter = -1;
@@ -1085,6 +1087,11 @@ export class Game {
     this.dirLight.shadow.normalBias = 0.04;
     this.scene.add(this.dirLight);
     this.scene.add(this.dirLight.target);
+    // v1.37 : contre-jour coloré du chapitre, sans ombre (lumière d'appoint qui sculpte les volumes).
+    this.rim = new THREE.DirectionalLight(amb0.rimColor, amb0.rimInt);
+    this.rim.position.set(amb0.rimPos[0] * 26, amb0.rimPos[1] * 26, amb0.rimPos[2] * 26);
+    this.scene.add(this.rim);
+    this.scene.add(this.rim.target);
     // Lampe de casque : rend le sol et les murs proches lisibles sans éclairer toute la mine.
     this.lamp = new THREE.PointLight(amb0.lampColor, amb0.lampInt, 28, 1.5);
     this.lamp.position.set(0, 0.1, 0);
@@ -1095,6 +1102,9 @@ export class Game {
     // v1.36 : poussières / braises / cendres propres au chapitre (un seul appel de dessin).
     this.air = new AmbienceParticles(this.textures.glow);
     this.scene.add(this.air.points);
+    // v1.37 : brume basse qui dérive au sol (un seul appel de dessin).
+    this.mist = new GroundMist(this.textures.glow);
+    this.scene.add(this.mist.points);
     this.fx = new Fx(this.scene, this.world, this.textures);
     this.mirrorGhostView = new MirrorGhost(this.scene);
     this.audio = new AudioEngine();
@@ -3565,6 +3575,7 @@ export class Game {
     this.shadowDirty = true;
     this.dirLight.castShadow = hi;
     this.dirLight.intensity = this.ambience.dirInt * (hi ? 1.55 : 1);
+    this.rim.intensity = this.ambience.rimInt * (hi ? 1.3 : 1);
     this.scene.environmentIntensity = hi ? 1.0 : 0.72;
   }
 
@@ -3582,6 +3593,8 @@ export class Game {
     this.hemi.intensity = amb.hemiInt;
     this.dirLight.color.set(amb.dirColor);
     this.dirLight.intensity = amb.dirInt * (this.settings.quality === 'high' ? 1.55 : 1);
+    this.rim.color.set(amb.rimColor);
+    this.rim.intensity = amb.rimInt * (this.settings.quality === 'high' ? 1.3 : 1);
     this.lamp.color.set(amb.lampColor);
     this.lamp.intensity = amb.lampInt;
     const fog = this.scene.fog as THREE.FogExp2;
@@ -3590,6 +3603,7 @@ export class Game {
     this.scene.background = new THREE.Color(amb.bg);
     this.skyDome.setAmbience(amb);
     this.air.setAmbience(amb);
+    this.mist.setAmbience(amb);
     this.post.setMood(amb.mood);
     // Environnement PBR (reflets des métaux) régénéré pour la palette du chapitre.
     const nextEnv = makeEnvironment(this.renderer, amb);
@@ -9379,6 +9393,7 @@ export class Game {
     this.skyDome.update(now);
     this.skyDome.mesh.position.copy(this.camera.position);
     this.air.update(dt, this.camera.position);
+    this.mist.update(dt, this.camera.position);
     // La lumière directionnelle suit le joueur pour garder une carte d'ombre nette. v1.35 : la carte
     // d'ombre (2048², PCF doux) est cuite une seule fois puis réutilisée tant que le joueur reste à
     // moins de 4,5 m du point de bake (le frustum d'ombre fait ±17 m autour de la lumière) ; elle est
@@ -9387,6 +9402,10 @@ export class Game {
     const cpx = this.camera.position.x;
     const cpy = this.camera.position.y;
     const cpz = this.camera.position.z;
+    const rp = this.ambience.rimPos;
+    this.rim.position.set(cpx + rp[0] * 26, cpy + rp[1] * 26, cpz + rp[2] * 26);
+    this.rim.target.position.copy(this.camera.position);
+    this.rim.target.updateMatrixWorld();
     let rebake = this.shadowDirty;
     if (!rebake) {
       const dx = cpx - this.shadowBakeX;
@@ -9792,6 +9811,7 @@ export class Game {
     this.mirrorGhostView = null;
     this.skyDome.dispose();
     this.air.dispose();
+    this.mist.dispose();
     this.scene.environment = null;
     this.envRT?.dispose();
     this.envRT = null;

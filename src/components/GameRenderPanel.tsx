@@ -12,7 +12,7 @@ import {
   RENDER_VERSION,
   renderNumber,
 } from '../data/gameRender';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, RENDER_PERF_V135, RENDER_PERF_V136, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, DESIGN_V137, RENDER_PERF_V135, RENDER_PERF_V136, RENDER_PERF_V137, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -519,6 +519,96 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V134.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v137">
+          <h5>LECTURE v1.37 — MARCHE VISUELLE : RELIEF RÉEL SUR LES DÉCORS (CARTES DE NORMALES), CONTRE-JOUR COLORÉ PAR CHAPITRE, BRUME AU SOL, BORD DE CHAMP ADOUCI ET VIRAGE COULEUR, HUD PLUS AFFIRMÉ</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V137.resume}
+          </p>
+          <p>
+            <b>RELIEF DES DÉCORS :</b> {DESIGN_V137.relief}
+          </p>
+          <p>
+            <b>LUMIÈRES :</b> {DESIGN_V137.lumieres}
+          </p>
+          <p>
+            <b>AMBIANCE :</b> {DESIGN_V137.ambiance}
+          </p>
+          <p>
+            <b>POST-TRAITEMENT :</b> {DESIGN_V137.post}
+          </p>
+          <p>
+            <b>HUD :</b> {DESIGN_V137.hud}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V137.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V137.captures}
+          </p>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V137.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v137-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : mesure publiée v1.36.0 et build v1.37.0, même poste (Chromium cloud, chaîne gl ANGLE Metal Apple M4 Pro), canvas et rendu interne 1440×900, profile(16, 6)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.36 (MESURE PUBLIÉE)</th>
+                  <th scope="col">HAUT v1.37</th>
+                  <th scope="col">APPELS v1.36 → v1.37</th>
+                  <th scope="col">TRIANGLES v1.36 → v1.37</th>
+                  <th scope="col">PROGRAMMES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V137.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.36">
+                      {renderNumber(row.v136.median)} ms / {renderNumber(row.v136.p95)} ms
+                    </td>
+                    <td data-label="v1.37">
+                      {renderNumber(row.v137.median)} ms / {renderNumber(row.v137.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v136.calls} → {row.v137.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {Math.round(row.v136.tris / 1000)} k → {Math.round(row.v137.tris / 1000)} k
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v136.programs} → {row.v137.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V137.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V137.protocol}
+          </p>
+          <p className="grn-note" data-perf-v137-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V137.before}
+          </p>
+          <p className="grn-note" data-perf-v137-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V137.after}
+          </p>
+          <p className="grn-note" data-perf-v137-note="true">
+            {RENDER_PERF_V137.note}
+          </p>
+          <p className="grn-note" data-perf-v137-caveat="true">
+            {RENDER_PERF_V137.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v136">

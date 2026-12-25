@@ -481,6 +481,67 @@ export const RENDER_PERF_V136 = {
   ] as PerfV136Row[],
 };
 
+export interface PerfV137Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.36.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v136: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.37.0 (HAUT, 1440×900, profile(16, 6)). */
+  v137: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.37 — marche visuelle : un seul passage de mesure ciblé sur la salle 6-06 en qualité HAUTE, comparé à la
+ * mesure publiée de la v1.36.0 (même poste, même protocole).
+ */
+export const RENDER_PERF_V137 = {
+  version: 'v1.37',
+  measured: true,
+  highBudgetMs: 12,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que la mesure publiée v1.36.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), 16 images de mise en place, puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes). Un seul passage ciblé sur 6-06.',
+  before:
+    'v1.36.0 (mesure publiée, même poste et même protocole) : 9,8 ms de médiane / 22,8 ms de p95, 279 appels de dessin, 76 480 triangles, 46 programmes.',
+  after:
+    'v1.37.0 : 9,2 ms de médiane / 21,8 ms de p95, 277 appels de dessin, 76 372 triangles, 46 programmes (update 1,5 ms, scène 6,8 ms, bloom 0,5 ms, composition 0,1 ms, FXAA 0,0 ms).',
+  note:
+    'L’écart de −0,6 ms de médiane et de −2 appels tient dans le bruit de l’hôte : les cartes de normales remplacent l’ancien bumpMap (aucun triangle ni appel en plus, même nombre de programmes), le contre-jour est une lumière directionnelle de plus sans ombre, et la brume au sol est un seul Points de 12 nappes. Le flou de bord ajoute 4 lectures de texture dans la passe de composition, déjà comprise dans les 0,1 ms mesurées. Le budget de 12 ms est tenu.',
+  caveat:
+    'CE QUI A COÛTÉ ET CE QUI A ÉTÉ ÉCARTÉ : aucun décor retiré, aucune qualité baissée (MSAA ×4, bloom 2 passes, ombre 2048² inchangés). Premier passage de mesure à 26,1 ms de médiane (scène 19,9 ms) avec la brume au sol en 46 nappes de 5,4 m (remplissage additif) : elle a été ramenée à 12 nappes de 1,6 à 2,0 m, ce qui ramène la 6-06 à 9,2 ms. Les cartes de normales sont calculées une fois au chargement à partir des textures existantes (aucune image ni dépendance nouvelle). Même nombre de programmes (46) et même nombre de lampes visibles (8).',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 12 ms',
+      v136: { median: 9.8, p95: 22.8, calls: 279, tris: 76480, programs: 46 },
+      v137: { median: 9.2, p95: 21.8, calls: 277, tris: 76372, programs: 46 },
+    },
+  ] as PerfV137Row[],
+};
+
+export const DESIGN_V137 = {
+  version: 'v1.37',
+  resume:
+    'UN SEUL CHANTIER — LA MARCHE VISUELLE APRÈS LA v1.36 : relief réel sur les décors (cartes de normales), contre-jour coloré par chapitre et lumière plus contrastée, brume au sol, bord de champ adouci et virage couleur cinéma, HUD plus affirmé. Les surfaces unies deviennent des panneaux à joints, rivets et usures lisibles à la lumière ; la lumière gagne un contre-jour propre à chaque chapitre ; l’ambiance gagne une nappe de brume basse ; le post-traitement adoucit le bord de l’image sans toucher le centre ; le HUD gagne des panneaux et des jauges plus nettes. Aucun chiffre d’équilibrage (dégâts, PV, seuils, vitesses), aucune hitbox, aucun collisionneur, aucun texte de gameplay, aucune dépendance ni fichier de moteur nouveau ; coop v1.33.1 et gardien de la 4-08 intacts ; décor de la 6-06 intact.',
+  relief:
+    'DÉCORS (textures.ts, level.ts) : chaque texture procédurale des surfaces du décor (rouille, béton, acier, grille, sang, danger, braise, carrelage, abîme, laiton, marbre) reçoit une carte de normales 256×256 calculée par Sobel sur sa luminance, lissée deux fois en 3×3 pour garder joints, dalles, rivets et fissures sans bruit fin, puis appliquée en normalMap (normalScale 0,10 à 0,20 selon la surface) à la place de l’ancien bumpMap égal à la couleur. Jointures et rivets prennent un vrai relief à la lumière et au reflet, sans un triangle de plus.',
+  lumieres:
+    'ÉCLAIRAGE (renderData.ts, game.ts) : les sept ambiances reçoivent un contre-jour coloré sans ombre (rimColor / rimInt / rimPos : orange brûlé au Prélude, bleu froid au Coffre, rouge braise à la Fournaise, turquoise à l’Abîme, bleu pâle au Panthéon, turquoise à la Machine-Monde, vert cuivré au Seuil de Cuivre), dirigé à l’opposé du soleil et recentré sur le joueur à chaque image ; pour creuser le contraste, l’ambiance ambiante baisse de 0,09 à 0,12, l’hémisphérique de 0,10 à 0,13 et le soleil monte de 0,09 à 0,10. Aucune lampe ponctuelle ajoutée (toujours 8 visibles en HAUTE) : le contre-jour est une seule lumière directionnelle de plus, sans carte d’ombre.',
+  ambiance:
+    'BRUME AU SOL (ambience.ts, game.ts) : nappe de 12 points additifs larges (un seul appel de dessin, taille 1,6 à 2,0 m, opacité 0,12) qui dérivent lentement autour du joueur entre 0,2 et 1,5 m de haut, teintés par le brouillard et la couleur d’air du chapitre ; les 180 particules d’air de la v1.36 sont conservées. Premier jet à 46 nappes de 5,4 m écarté : 26,1 ms de médiane en 6-06 (remplissage), ramené à 12 nappes plus petites.',
+  post:
+    'POST-TRAITEMENT (post.ts) : bord de champ adouci — hors du centre de visée (rayon 0,44 à 1,04 de l’écran), mélange à 60 % avec une moyenne de 4 lectures décalées, le centre du jeu reste net ; virage couleur cinéma après l’étalonnage — ombres légèrement froides (0,94 / 0,98 / 1,06), hautes lumières légèrement chaudes (1,05 / 1,008 / 0,95) ; bloom, ACES, grain, scanlines, vignette, aberration et accentuation de la v1.36 inchangés.',
+  hud:
+    'HUD (styles.css) : panneaux en dégradé sous les jauges en bas à gauche (liseré rouge) et en bas à droite (liseré acier), segments de vie en dégradé avec reflet et bord clair (version basse PV rouge plus lisible), crans de dash, munitions et nom d’arme soulignés, ombres de texte renforcées ; aucun texte, ordre ou libellé changé ; padding réduit sous 640 px.',
+  perf:
+    'Voir le tableau trame v1.37 ci-dessous : un seul passage ciblé sur 6-06 en HAUTE (9,2 ms de médiane / 21,8 ms de p95, 277 appels, 76 372 triangles, 46 programmes) comparé à la mesure publiée de la v1.36 (9,8 ms / 22,8 ms, 279 appels, 76 480 triangles, 46 programmes) ; budget de 12 ms tenu.',
+  captures:
+    'Trois captures 1440×900 du build v1.37.0 en qualité HAUTE, prises via le navigateur cloud (même poste, ANGLE Metal Apple M4 Pro, 1440×900) : 5-01 LE PANTHÉON (salle claire : relief des panneaux d’acier, contre-jour bleu pâle, sol réfléchissant), 4-01 L’ABÎME (salle sombre : contre-jour turquoise, brume basse, reflets violets), 1-03 LE CONVOYEUR (combat : explosion, anneau, traçante, étincelles et impacts muraux). Fichiers : shots/v137-day.png, shots/v137-dark.png, shots/v137-fx.png ; ajoutées à la galerie en WebP 1440×900 sous public/img/captures/v137-pantheon.webp, v137-abime.webp et v137-combat.webp.',
+  limites:
+    'À voir en jeu manuel (non vérifié à la main dans cette vague) : le relief des rivets à travers les sept chapitres (le grain des rivets sur l’acier est plus marqué qu’en v1.36), le contre-jour en mouvement quand on tourne la caméra, la brume basse au ras du sol dans les salles basses, le flou de bord sur un vrai écran de téléphone à 390 px, et la lisibilité du HUD rétroéclairé.',
+};
+
 export const DESIGN_V136 = {
   version: 'v1.36',
   resume:

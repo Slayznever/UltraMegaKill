@@ -172,6 +172,30 @@ export const GAME_CAPTURES: GameCapture[] = [
     alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE aveuglé, disque noir des paupières closes dans un anneau violet, sans halo ni cercles au sol, socle de la lentille vide à droite avec des traces sombres, revolver PIERCER au premier plan.',
   },
   {
+    id: 'v137-pantheon',
+    src: 'img/captures/v137-pantheon.webp',
+    title: 'MARCHE VISUELLE — 5-01 LE PANTHÉON (SALLE CLAIRE)',
+    legend:
+      'Après la marche visuelle v1.37 dans le sas de 5-01 LE PANTHÉON : panneaux d’acier à joints et rivets en vrai relief (cartes de normales), contre-jour bleu pâle sur le mur gauche, plafond chauffé par les lampes dorées, sol réfléchissant, HUD à panneaux en dégradé et segments de vie en relief.',
+    alt: 'Sas clair du chapitre 5 LE PANTHÉON en 5-01 après la v1.37 : murs d’acier bleu à panneaux et rivets en relief, contre-jour bleu pâle à gauche, lumières dorées au plafond, sol réfléchissant à lignes jaunes, porte rouge au fond, revolver PIERCER au premier plan, HUD à panneaux en bas.',
+  },
+  {
+    id: 'v137-abime',
+    src: 'img/captures/v137-abime.webp',
+    title: 'MARCHE VISUELLE — 4-01 L’ABÎME (SALLE SOMBRE)',
+    legend:
+      'Après la marche visuelle v1.37 dans le sas de 4-01 L’ABÎME : contre-jour turquoise sur la paroi droite, reflets violets sur le sol mouillé, panneaux d’obsidienne à réseau de veines en relief, brume basse et poussière violette du chapitre.',
+    alt: 'Sas sombre du chapitre 4 L’ABÎME en 4-01 après la v1.37 : parois d’obsidienne à veines violettes en relief, contre-jour turquoise à droite, sol réfléchissant bleu et violet, porte claire au fond, revolver PIERCER au premier plan, HUD à panneaux en bas.',
+  },
+  {
+    id: 'v137-combat',
+    src: 'img/captures/v137-combat.webp',
+    title: 'MARCHE VISUELLE — 1-03 LE CONVOYEUR, COMBAT ET EFFETS',
+    legend:
+      'Après la marche visuelle v1.37 dans 1-03 LE CONVOYEUR : explosion à cœur chaud et anneau de choc au centre, traçante fine, gerbes d’étincelles et impacts lumineux sur les deux murs, reflets orangés sur le sol, panneaux de tôle à joints et rivets en relief, HUD à panneaux en dégradé.',
+    alt: 'Salle rouge du chapitre 1 LE PRÉLUDE en 1-03 après la v1.37 : explosion orange et jaune au centre avec anneau de choc au sol, traçante lumineuse vers la porte, étincelles et impacts brillants sur les murs gauche et droit, murs de tôle à rivets en relief, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'v136-pantheon',
     src: 'img/captures/v136-pantheon.webp',
     title: 'REFONTE VISUELLE — 5-01 LE PANTHÉON (APRÈS)',

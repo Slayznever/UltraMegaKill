@@ -130,6 +130,18 @@ void main() {
   ) * 0.25;
   col += (col - nb) * uSharpen;
 
+  // v1.37 : bord de champ adouci (léger flou radial hors du centre de visée, lecture du combat intacte).
+  float edge = smoothstep(0.44, 1.04, length(dir * vec2(1.0, 0.9)));
+  if (edge > 0.001) {
+    vec3 far = (
+      sampleScene(uv + vec2(uTexel.x * 2.4, uTexel.y * 1.5)) +
+      sampleScene(uv + vec2(-uTexel.x * 2.4, uTexel.y * 1.5)) +
+      sampleScene(uv + vec2(uTexel.x * 2.4, -uTexel.y * 1.5)) +
+      sampleScene(uv + vec2(-uTexel.x * 2.4, -uTexel.y * 1.5))
+    ) * 0.25;
+    col = mix(col, far, edge * 0.6);
+  }
+
   // Bloom (déjà linéaire, ajouté avant le tone mapping pour un halo HDR).
   if (uBloomOn > 0.5) {
     vec3 bloom = texture2D(tBloom, uv).rgb;
@@ -144,6 +156,9 @@ void main() {
   col = (col - 0.5) * uContrast + 0.5 + uLift;
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, uSat);
+  // v1.37 : virage couleur cinéma — ombres froides, hautes lumières chaudes.
+  vec3 split = mix(vec3(0.94, 0.98, 1.06), vec3(1.05, 1.008, 0.95), smoothstep(0.16, 0.84, l));
+  col *= split;
   col = clamp(col, 0.0, 1.0);
 
   // Grain animé.

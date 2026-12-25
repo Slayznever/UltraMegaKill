@@ -169,6 +169,90 @@ export function makeEnvironment(renderer: THREE.WebGLRenderer, amb: ChapterAmbie
 }
 
 
+// --------------------------------------------- brume au sol par chapitre (v1.37)
+/** Nappe de brume basse qui dérive autour du joueur : un seul Points (un appel de dessin), 46 nappes
+ *  larges et douces, colorées par le brouillard et la teinte d'air du chapitre. */
+export class GroundMist {
+  readonly points: THREE.Points;
+  private readonly pos: Float32Array;
+  private readonly seed: Float32Array;
+  private readonly mat: THREE.PointsMaterial;
+  private readonly count: number;
+  private time = 0;
+  private readonly HX = 13;
+  private readonly HY_LO = 0.2;
+  private readonly HY_HI = 1.5;
+  private readonly tmp = new THREE.Color();
+
+  constructor(map: THREE.Texture, count = 12) {
+    this.count = count;
+    this.pos = new Float32Array(count * 3);
+    this.seed = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) {
+      this.pos[i * 3] = (Math.random() - 0.5) * this.HX * 2;
+      this.pos[i * 3 + 1] = this.HY_LO + Math.random() * (this.HY_HI - this.HY_LO);
+      this.pos[i * 3 + 2] = (Math.random() - 0.5) * this.HX * 2;
+      this.seed[i * 2] = Math.random() * Math.PI * 2;
+      this.seed[i * 2 + 1] = 0.6 + Math.random() * 0.9;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.PointsMaterial({
+      map,
+      size: 1.9,
+      color: 0x9a8f86,
+      transparent: true,
+      opacity: 0.12,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    });
+    this.points = new THREE.Points(geo, this.mat);
+    this.points.frustumCulled = false;
+    this.points.renderOrder = 5;
+  }
+
+  setAmbience(amb: ChapterAmbience): void {
+    this.tmp.set(amb.fog).lerp(new THREE.Color(amb.airColor), 0.6);
+    this.mat.color.copy(this.tmp);
+    this.mat.size = 1.6 + amb.airSize * 4;
+  }
+
+  update(dt: number, center: THREE.Vector3): void {
+    const step = Math.min(Math.max(dt, 0), 0.05);
+    if (step <= 0) return;
+    this.time += step;
+    const t = this.time;
+    const spanX = this.HX * 2;
+    const spanY = this.HY_HI - this.HY_LO;
+    for (let i = 0; i < this.count; i++) {
+      const s0 = this.seed[i * 2]!;
+      const s1 = this.seed[i * 2 + 1]!;
+      let x = this.pos[i * 3]! + (0.22 + Math.sin(t * 0.19 + s0) * 0.16) * s1 * step;
+      let y = this.pos[i * 3 + 1]! + Math.sin(t * 0.33 + s0 * 1.3) * 0.045 * step;
+      let z = this.pos[i * 3 + 2]! + Math.cos(t * 0.15 + s0 * 1.7) * 0.2 * s1 * step;
+      const rx = x - center.x;
+      if (rx > this.HX) x -= spanX;
+      else if (rx < -this.HX) x += spanX;
+      const rz = z - center.z;
+      if (rz > this.HX) z -= spanX;
+      else if (rz < -this.HX) z += spanX;
+      const ry = y - 0.9;
+      if (ry > this.HY_HI - 0.9) y -= spanY;
+      else if (ry < this.HY_LO - 0.9) y += spanY;
+      this.pos[i * 3] = x;
+      this.pos[i * 3 + 1] = y;
+      this.pos[i * 3 + 2] = z;
+    }
+    (this.points.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  dispose(): void {
+    this.points.geometry.dispose();
+    this.mat.dispose();
+  }
+}
+
 // --------------------------------------------- particules d'air par chapitre (v1.36)
 /** Poussières, braises et cendres qui dérivent autour de la caméra : un seul Points (un appel de dessin),
  *  180 particules mises à jour sur CPU, sans allocation. Couleur, taille et sens de montée par chapitre. */

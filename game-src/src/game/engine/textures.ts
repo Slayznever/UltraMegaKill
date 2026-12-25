@@ -25,6 +25,84 @@ export type TexKind =
 
 const SIZE = 256;
 
+// v1.37 : force du relief (carte de normales dérivée de la luminance de la texture) par surface.
+const NORMAL_STRENGTH: Partial<Record<TexKind, number>> = {
+  rust: 1.5,
+  concrete: 1.6,
+  steel: 1.3,
+  grate: 1.0,
+  blood: 0.6,
+  hazard: 1.2,
+  ember: 1.8,
+  tile: 1.4,
+  abyss: 1.5,
+  marble: 1.0,
+  brass: 1.2,
+};
+
+// Carte de normales (Sobel sur la luminance, bords bouclés) : joints, rivets, chanfreins et fissures
+// prennent un vrai relief à la lumière, sans géométrie supplémentaire.
+function makeNormalMap(src: HTMLCanvasElement, strength: number): THREE.CanvasTexture {
+  const w = src.width;
+  const h = src.height;
+  const sctx = src.getContext('2d');
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const octx = out.getContext('2d');
+  if (!sctx || !octx) throw new Error('Canvas 2D indisponible');
+  const data = sctx.getImageData(0, 0, w, h).data;
+  let height = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    height[i] = (data[i * 4]! * 0.299 + data[i * 4 + 1]! * 0.587 + data[i * 4 + 2]! * 0.114) / 255;
+  }
+  // Lissage 3×3 (deux passes) : garde les joints, dalles et rivets, efface le grain fin qui ferait du bruit.
+  for (let pass = 0; pass < 2; pass++) {
+    const next = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = (y + dy + h) % h;
+          for (let dx = -1; dx <= 1; dx++) sum += height[yy * w + ((x + dx + w) % w)]!;
+        }
+        next[y * w + x] = sum / 9;
+      }
+    }
+    height = next;
+  }
+  const at = (x: number, y: number): number => height[((y + h) % h) * w + ((x + w) % w)]!;
+  const img = octx.createImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+      const dy = at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+      let nx = -dx * strength;
+      let ny = dy * strength;
+      let nz = 1;
+      const inv = 1 / Math.hypot(nx, ny, nz);
+      nx *= inv;
+      ny *= inv;
+      nz *= inv;
+      const o = (y * w + x) * 4;
+      img.data[o] = Math.round((nx * 0.5 + 0.5) * 255);
+      img.data[o + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      img.data[o + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      img.data[o + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(out);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  tex.name = 'normal';
+  return tex;
+}
+
 function makeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
@@ -855,6 +933,9 @@ export function makeTexture(kind: TexKind, seed = 7): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  // v1.37 : carte de normales associée (relief réel des joints, rivets et usures).
+  const ns = NORMAL_STRENGTH[kind];
+  if (ns) (tex.userData as { normal?: THREE.CanvasTexture }).normal = makeNormalMap(canvas, ns);
   return tex;
 }
 

@@ -4640,3 +4640,61 @@ canvas.world {
   .ce-big { min-height: 76px; }
   .coop-pick .coop-open-btn { width: 100%; min-height: 50px; font-size: 13px; }
 }
+
+/* ============================================================== HUD v1.37 */
+/* Style plus affirmé : panneaux en dégradé sous les jauges, segments de vie biseautés avec reflet,
+   arme soulignée, sans masquer la vue ni changer les textes. */
+.hud-bl,
+.hud-br {
+  padding: clamp(6px, 1vh, 10px) clamp(8px, 1.1vw, 12px);
+  background: linear-gradient(180deg, rgba(6, 7, 10, 0.5), rgba(6, 7, 10, 0.18) 70%, rgba(6, 7, 10, 0));
+  border-left: 2px solid rgba(200, 16, 24, 0.55);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.hud-br {
+  border-left: 0;
+  border-right: 2px solid rgba(160, 172, 184, 0.42);
+  background: linear-gradient(180deg, rgba(6, 7, 10, 0.5), rgba(6, 7, 10, 0.18) 70%, rgba(6, 7, 10, 0));
+}
+.hp-label,
+.dash-label {
+  color: #e4ddd3;
+  text-shadow: 0 0 6px #000, 0 1px 0 #000;
+}
+.hp-seg {
+  background: linear-gradient(180deg, #23262b, #121417);
+  border-color: #3a3f46;
+  position: relative;
+  overflow: hidden;
+}
+.hp-seg.on {
+  background: linear-gradient(180deg, #f4efe6 0%, #d9d3c9 46%, #a9a298 100%);
+  border-color: #fbf6ee;
+  box-shadow: 0 0 8px rgba(255, 248, 232, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.hp-seg.low.on {
+  background: linear-gradient(180deg, #ff5a5f 0%, #d2161f 52%, #8a070d 100%);
+  border-color: #ffb0a8;
+  box-shadow: 0 0 10px rgba(200, 16, 24, 0.8), inset 0 1px 0 rgba(255, 220, 210, 0.6);
+}
+.dash-pip.on {
+  background: linear-gradient(180deg, #ffffff, #d9d3c9 60%, #9aa0a6);
+  box-shadow: 0 0 7px rgba(255, 250, 240, 0.35);
+}
+.weapon-name {
+  text-shadow: 0 0 10px rgba(255, 210, 170, 0.28), 0 1px 0 #000;
+  letter-spacing: clamp(0.1em, 0.16vw, 0.18em);
+}
+.ammo-dot.full {
+  background: linear-gradient(180deg, #fffdf8, #cfc8bc);
+  box-shadow: 0 0 6px rgba(255, 246, 228, 0.45);
+}
+.hud-corner {
+  text-shadow: 0 0 6px #000, 0 1px 0 rgba(0, 0, 0, 0.85);
+}
+@media (max-width: 640px) {
+  .hud-bl,
+  .hud-br {
+    padding: 4px 6px;
+  }
+}
