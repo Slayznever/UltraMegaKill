@@ -588,8 +588,9 @@ export class Weapons {
     const aspect = width / Math.max(1, height);
     const narrow = clamp((1.3 - aspect) / 0.68, 0, 1);
     const ultrawide = aspect > 1.9 ? 1 + Math.min(0.08, (aspect - 1.9) * 0.12) : 1;
-    this.viewScale = (1 - narrow * 0.24) * ultrawide;
-    this.viewHome.set(0.27 - narrow * 0.09, -0.21 + narrow * 0.02, -0.58 + narrow * 0.035);
+    // v1.39 : arme un peu plus grande et remontée dans le coin inférieur droit, plus lisible.
+    this.viewScale = (1 - narrow * 0.24) * ultrawide * 1.06;
+    this.viewHome.set(0.292 - narrow * 0.09, -0.196 + narrow * 0.02, -0.58 + narrow * 0.035);
     this.armBase.set(-(0.9 - narrow * 0.68), -0.46 + narrow * 0.04, -0.8);
     const armFit = clamp(aspect / 1.78, 0.3, 1.12);
     this.armBaseScale.set(0.9 * armFit, 0.675 * armFit);
@@ -781,25 +782,39 @@ export class Weapons {
     const switchOffset = this.switchAnim * 0.4;
     const punch = this.punchThrust();
     const isArmMode = this.family === ARM_FAMILY;
+    // v1.39 : vrai cycle de tir (culasse qui claque, plongeon amorti) et rechargement du LANCE-CUIVRE.
+    const cycle = Math.sin(clamp(this.recoilAnim, 0, 1) * Math.PI);
+    const reloading =
+      this.family === COPPER_FAMILY && this.copperAmmo < COPPER_AMMO_MAX
+        ? Math.sin(clamp(this.copperReload / COPPER_RELOAD_TIME, 0, 1) * Math.PI)
+        : 0;
+    // Recul du canon en pleine cadence (nailgun) : léger tremblement de culasse.
+    const rapid = this.family === 2 && this.fireTimer > 0 ? Math.sin(this.recoilAnim * 26) * 0.006 : 0;
 
     if (!isArmMode) {
-      // Arme 3D : ballant, recul sec, relevé du canon et sortie lors du changement.
-      const tx = this.viewHome.x + sway;
-      const ty = this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42 + gunKick * 0.012;
-      const tz = this.viewHome.z + gunKick * 0.1 + punch * 0.08;
+      // Arme 3D : ballant, recul sec, relevé du canon, culasse et sortie lors du changement.
+      const tx = this.viewHome.x + sway - cycle * 0.008 - reloading * 0.02;
+      const ty =
+        this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42 + gunKick * 0.014 + cycle * 0.012 - reloading * 0.085;
+      const tz = this.viewHome.z + gunKick * 0.11 + cycle * 0.026 + punch * 0.08 + rapid;
       this.modelRoot.position.x = damp(this.modelRoot.position.x, tx, 26, dt);
       this.modelRoot.position.y = damp(this.modelRoot.position.y, ty, 26, dt);
       this.modelRoot.position.z = damp(this.modelRoot.position.z, tz, 28, dt);
       this.modelRoot.rotation.x = damp(
         this.modelRoot.rotation.x,
-        gunKick * 0.12 - switchOffset * 0.55 + punch * 0.28,
+        gunKick * 0.13 + cycle * 0.06 - switchOffset * 0.55 + punch * 0.28 + reloading * 0.5,
         24,
         dt,
       );
-      this.modelRoot.rotation.y = damp(this.modelRoot.rotation.y, 0.085 - sway * 1.6 - punch * 0.12, 16, dt);
+      this.modelRoot.rotation.y = damp(
+        this.modelRoot.rotation.y,
+        0.078 - sway * 1.6 - punch * 0.12 - reloading * 0.16,
+        16,
+        dt,
+      );
       this.modelRoot.rotation.z = damp(
         this.modelRoot.rotation.z,
-        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.035 + punch * 0.1,
+        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.04 + cycle * 0.075 + punch * 0.1 + reloading * 0.32,
         24,
         dt,
       );

@@ -397,14 +397,51 @@ const MAX_PER_TYPE = {
 // parties lumineuses (Basic), par type d'ennemi : 18 draw calls pour tous les
 // ennemis du niveau, quelle que soit leur nombre. Les mêmes boîtes voxel
 // servent à générer les sprites 128×192.
+// v1.39 : teinte de lueur distinctive par famille (multiplicateur RVB appliqué aux parties lumineuses).
+const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
+  filth: [2.6, 0.9, 0.55],
+  stray: [0.7, 1.3, 2.4],
+  schism: [1.9, 0.8, 2.3],
+  streetcleaner: [2.2, 1.4, 0.6],
+  malicious: [2.7, 0.7, 0.4],
+  cerberus: [2.4, 1.1, 0.45],
+  soldier: [2.2, 0.6, 0.5],
+  drone: [0.6, 2.0, 2.3],
+  sentry: [2.3, 1.5, 0.5],
+  croise: [2.2, 0.9, 2.0],
+  ballista: [2.0, 1.6, 0.7],
+  belier: [2.5, 0.9, 0.4],
+  martyr: [2.8, 1.6, 0.4],
+  guepe: [2.2, 2.0, 0.5],
+  tisseur: [1.1, 2.1, 1.3],
+  bombardier: [2.6, 1.0, 0.4],
+  lameur: [0.9, 1.8, 2.3],
+  mineur: [2.4, 1.4, 0.5],
+  bobine: [0.8, 1.9, 2.5],
+  fouisseur: [2.1, 1.2, 0.7],
+  sosie: [1.8, 1.0, 2.4],
+  aimant: [0.9, 2.2, 2.1],
+  carillon: [2.6, 1.8, 0.7],
+  fondeur: [2.9, 1.2, 0.4],
+  harpon: [0.8, 1.7, 2.4],
+  pendu: [1.9, 1.3, 2.1],
+  ricocheur: [2.0, 1.9, 0.6],
+  pavios: [2.4, 0.8, 0.6],
+};
+
 class TypeVisuals {
   body: THREE.InstancedMesh;
   glow: THREE.InstancedMesh;
   corpses: THREE.InstancedMesh;
+  /** v1.39 : ombre de contact (disque sombre) sous chaque ennemi vivant. */
+  shadows: THREE.InstancedMesh;
   capacity: number;
   used = new Map<number, Enemy>();
   free: number[] = [];
   private mats: VoxMats;
+  private famGlow: [number, number, number] | null;
+  private tintCol = new THREE.Color();
+  private warnCol = new THREE.Color();
   private corpseCursor = 0;
   /** v1.26 — Nombre de cadavres posés (0 = le lot de cadavres est masqué, aucun appel de dessin). */
   private corpseLive = 0;
@@ -450,6 +487,7 @@ class TypeVisuals {
   constructor(type: EnemyModelType) {
     const cap = MAX_PER_TYPE[type];
     this.capacity = cap;
+    this.famGlow = FAMILY_GLOW[type] ?? null;
     const parts = ENEMY_MODELS[type];
     this.mats = makeVoxMats();
     const bodyGeo = voxGeometry(parts, false);
@@ -467,6 +505,14 @@ class TypeVisuals {
       this.glow.setMatrixAt(i, zero);
     }
     for (let i = 0; i < 10; i++) this.corpses.setMatrixAt(i, zero);
+    // v1.39 : disque d'ombre de contact, une instance par emplacement (masquée au repos).
+    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false });
+    this.shadows = new THREE.InstancedMesh(new THREE.CircleGeometry(0.6, 14), shadowMat, cap);
+    for (let i = 0; i < cap; i++) this.shadows.setMatrixAt(i, zero);
+    this.shadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.shadows.frustumCulled = false;
+    this.shadows.renderOrder = 2;
+    this.shadows.visible = false;
     this.body.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.glow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.corpses.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -498,8 +544,10 @@ class TypeVisuals {
     const m = new THREE.Matrix4().makeScale(0, 0, 0);
     this.body.setMatrixAt(slot, m);
     this.glow.setMatrixAt(slot, m);
+    this.shadows.setMatrixAt(slot, m);
     this.body.instanceMatrix.needsUpdate = true;
     this.glow.instanceMatrix.needsUpdate = true;
+    this.shadows.instanceMatrix.needsUpdate = true;
   }
 
   addCorpse(pos: THREE.Vector3, yaw: number, groundY: number): void {
@@ -519,12 +567,15 @@ class TypeVisuals {
     const e = new THREE.Euler();
     const scale = new THREE.Vector3();
     const p = new THREE.Vector3();
+    const sm = new THREE.Matrix4();
+    const sq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     let colorDirty = false;
     // v1.26 — Un type sans ennemi vivant ni cadavre ne dessine rien : corps et lueur masqués (moins
     // d'appels de dessin par niveau, sans changer le rendu).
     const show = this.used.size > 0;
     if (this.body.visible !== show) this.body.visible = show;
     if (this.glow.visible !== show) this.glow.visible = show;
+    if (this.shadows.visible !== show) this.shadows.visible = show;
     if (this.corpses.visible !== this.corpseLive > 0) this.corpses.visible = this.corpseLive > 0;
     for (const [slot, enemy] of this.used) {
       if (!enemy.alive) {
@@ -538,14 +589,17 @@ class TypeVisuals {
       const moving = enemy.state === 'chase' && Math.hypot(enemy.vel.x, enemy.vel.z) > 0.6;
       const stride = moving ? Math.sin(t * (enemy.type === 'drone' ? 9 : 8.2) + enemy.id) : 0;
       let tiltX = 0.03 * Math.sin(t * 3.1 + enemy.id);
-      let tiltZ = moving ? stride * 0.07 : 0.025 * Math.sin(t * 1.7 + enemy.id);
-      let lift = 0;
+      let tiltZ = moving ? stride * 0.1 : 0.025 * Math.sin(t * 1.7 + enemy.id);
+      // v1.39 : démarche plus lisible — le pas soulève la masse (rebond) et roule les épaules.
+      let lift = moving ? -Math.abs(stride) * 0.055 + 0.03 : 0;
       if (enemy.state === 'windup') {
-        tiltX = -0.15 + Math.sin(t * 28) * 0.035;
-        lift = 0.05;
+        // Anticipation : recul du buste, montée et tremblement rapide avant la frappe.
+        tiltX = -0.21 + Math.sin(t * 30) * 0.045;
+        lift = 0.075 + Math.sin(t * 22) * 0.012;
       } else if (enemy.state === 'attack') {
-        tiltX = 0.28;
-        lift = 0.09;
+        // Frappe : buste projeté en avant et masse soulevée.
+        tiltX = 0.32;
+        lift = 0.12;
       } else if (enemy.state === 'stunned') {
         tiltX = -0.22;
         tiltZ = Math.sin(t * 20) * 0.14;
@@ -582,10 +636,18 @@ class TypeVisuals {
       const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1) * salleBulk * gemeauBulk;
       // v1.38 : à l'impact, la silhouette s'écrase brièvement (lisibilité de la touche).
       const hitK = enemy.hitFlash > 0 ? Math.min(1, enemy.hitFlash / 0.08) : 0;
-      scale.set(grow * bulk * (1 + 0.07 * hitK), grow * bulk * (1 - 0.1 * hitK), grow * bulk * (1 + 0.07 * hitK));
+      // v1.39 : réaction à la touche plus riche — écrasement marqué, élargissement et léger recul visuel.
+      scale.set(grow * bulk * (1 + 0.12 * hitK), grow * bulk * (1 - 0.16 * hitK), grow * bulk * (1 + 0.12 * hitK));
       m.compose(p, q, scale);
       this.body.setMatrixAt(slot, m);
       this.glow.setMatrixAt(slot, m);
+      // v1.39 : ombre de contact sous l'ennemi (ancre la silhouette au sol, même sans ombre portée).
+      sm.compose(
+        p.set(enemy.pos.x, enemy.pos.y + enemy.bobY + 0.045, enemy.pos.z),
+        sq,
+        scale.set(bulk * (1.12 + 0.22 * hitK), bulk * (1.12 + 0.22 * hitK), 1),
+      );
+      this.shadows.setMatrixAt(slot, sm);
       const hit = enemy.hitFlash > 0;
       // v1.23 : la Sentinelle tireuse porte une teinte cuivre/orange, la brute reste acier.
       // v1.24 : la Sentinelle zone tire vers le vert-de-gris lumineux.
@@ -606,7 +668,7 @@ class TypeVisuals {
                 : salle
                   ? this.salleBody(enemy.variant as RoomBossVariant)
                   : this.white;
-      const glowCol = hit
+      let glowCol = hit
         ? this.flash
         : enemy.elite
           ? this.eliteGlow
@@ -618,13 +680,29 @@ class TypeVisuals {
                 ? this.zoneGlow
                 : salle
                   ? this.salleGlow(enemy.variant as RoomBossVariant)
-                  : this.white;
+                  : this.famGlow
+                    ? this.tintCol.setRGB(this.famGlow[0], this.famGlow[1], this.famGlow[2])
+                    : this.white;
+      // v1.39 : la lueur chauffe pendant l'anticipation et flambe à la frappe (attaque plus lisible).
+      if (!hit && !enemy.elite && !noct && !tireuse && !zone && !salle && this.famGlow) {
+        const warnK =
+          enemy.state === 'windup'
+            ? 1.15 + 0.45 * Math.sin(t * 30)
+            : enemy.state === 'attack'
+              ? 1.55
+              : 1;
+        if (warnK !== 1) glowCol.setRGB(this.famGlow[0] * warnK, this.famGlow[1] * warnK, this.famGlow[2] * warnK);
+      } else if (!hit && !enemy.elite && !noct && !tireuse && !zone && (enemy.state === 'windup' || enemy.state === 'attack')) {
+        const warnK = enemy.state === 'windup' ? 1.2 + 0.4 * Math.sin(t * 30) : 1.5;
+        glowCol = this.warnCol.setRGB(warnK, warnK * 0.82, warnK * 0.62);
+      }
       this.body.setColorAt(slot, bodyCol);
       this.glow.setColorAt(slot, glowCol);
       colorDirty = true;
     }
     this.body.instanceMatrix.needsUpdate = true;
     this.glow.instanceMatrix.needsUpdate = true;
+    this.shadows.instanceMatrix.needsUpdate = true;
     if (colorDirty) {
       if (this.body.instanceColor) this.body.instanceColor.needsUpdate = true;
       if (this.glow.instanceColor) this.glow.instanceColor.needsUpdate = true;
@@ -632,15 +710,18 @@ class TypeVisuals {
   }
 
   dispose(scene: THREE.Scene): void {
-    scene.remove(this.body, this.glow, this.corpses);
+    scene.remove(this.body, this.glow, this.corpses, this.shadows);
     this.body.geometry.dispose();
     this.glow.geometry.dispose();
     this.corpses.geometry.dispose();
+    this.shadows.geometry.dispose();
     disposeVoxMats(this.mats);
     (this.corpses.material as THREE.Material).dispose();
+    (this.shadows.material as THREE.Material).dispose();
     this.body.dispose();
     this.glow.dispose();
     this.corpses.dispose();
+    this.shadows.dispose();
   }
 }
 
@@ -1104,6 +1185,8 @@ export class Enemy implements EnemyLike {
       this.manager.fx.ring(burst, this.boss ? 5 : this.elite ? 3.2 : 2.2);
       this.manager.fx.flash(burst, this.boss ? 2.3 : this.elite ? 1.5 : 0.95, this.boss ? 0xff6a3a : 0xffc080);
       this.manager.fx.sparks(burst, new THREE.Vector3(0, 1, 0), this.boss ? 26 : this.elite ? 16 : 8, 0xffb060);
+      // v1.39 : nuage de poussière et de cendre à la mort, pour marquer le coup.
+      this.manager.fx.smoke(burst, this.boss ? 8 : this.elite ? 5 : 3, this.boss ? 1.3 : 0.9, 0x3a322c);
       if (this.boss || this.elite) this.manager.fx.explosion(burst, this.boss ? 5 : 3);
     }
     this.manager.fx.bloodPool(new THREE.Vector3(this.pos.x, ground, this.pos.z), this.boss ? 6 : this.elite ? 4.2 : 2.6);
@@ -1327,7 +1410,7 @@ export class EnemyManager {
     for (const type of types) {
       const v = new TypeVisuals(type);
       this.visuals[type] = v;
-      scene.add(v.body, v.glow, v.corpses);
+      scene.add(v.body, v.glow, v.corpses, v.shadows);
     }
 
     // Projectiles ennemis (orbes et lames).

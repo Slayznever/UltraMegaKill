@@ -6,6 +6,7 @@ import { AudioEngine } from './engine/audio';
 import { Input } from './engine/input';
 import { PostFX, type QualityLevel } from './engine/post';
 import { CHAPTER_AMBIENCE, SkyDome, AmbienceParticles, GroundMist, makeEnvironment, type ChapterAmbience } from './engine/ambience';
+import { setWeaponAmbience } from './engine/weaponModels';
 import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
 import { Fx } from './fx/fx';
@@ -3605,6 +3606,8 @@ export class Game {
     this.air.setAmbience(amb);
     this.mist.setAmbience(amb);
     this.post.setMood(amb.mood);
+    // v1.39 : les reflets de l'arme suivent la lumière du chapitre (clé + contre-jour).
+    setWeaponAmbience(amb.dirColor, clamp(0.6 + amb.dirInt * 0.05, 0.65, 1.15), amb.rimColor);
     // Environnement PBR (reflets des métaux) régénéré pour la palette du chapitre.
     const nextEnv = makeEnvironment(this.renderer, amb);
     const oldEnv = this.envRT;

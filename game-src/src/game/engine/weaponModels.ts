@@ -47,6 +47,8 @@ uniform float uEmissiveIntensity;
 uniform float uMetal;
 uniform float uRough;
 uniform float uDetail;
+uniform vec3 uAmb;
+uniform vec3 uRim;
 varying vec3 vNormal;
 varying vec3 vViewDir;
 varying vec3 vLocal;
@@ -65,8 +67,9 @@ void main() {
   float d3 = max(dot(N, L3), 0.0);
   float hemi = 0.5 + 0.5 * N.y;
   vec3 amb = mix(vec3(0.024, 0.024, 0.03), vec3(0.08, 0.09, 0.115), hemi);
-  vec3 light = amb
-    + vec3(1.0, 0.9, 0.76) * d1 * 1.25
+  // v1.39 : la lumière de l'arme suit l'ambiance du chapitre (ambiante et clé teintées, reflets rim).
+  vec3 light = amb * (0.45 + 0.75 * max(uAmb.r, max(uAmb.g, uAmb.b)))
+    + uAmb * vec3(1.0, 0.9, 0.76) * d1 * 1.25
     + vec3(0.45, 0.56, 0.78) * d2 * 0.22
     + vec3(0.9, 0.46, 0.24) * d3 * 0.28;
   float n = hash(vLocal * 170.0);
@@ -77,13 +80,27 @@ void main() {
   float spec = pow(max(dot(N, H1), 0.0), shin) * mix(0.1, 1.05, uMetal) * (1.0 - uRough * 0.35);
   vec3 H2 = normalize(L2 + V);
   float spec2 = pow(max(dot(N, H2), 0.0), shin * 0.7) * uMetal * 0.22;
-  col += vec3(1.0, 0.95, 0.86) * spec + vec3(0.6, 0.74, 1.0) * spec2;
+  col += mix(vec3(1.0, 0.95, 0.86), uRim * 1.1 + 0.2, 0.5) * spec + uRim * spec2 * 1.25;
+  col += uRim * uAmb * 0.05 * (1.0 - uRough);
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  col += (uColor * 0.95 + vec3(0.12, 0.14, 0.18)) * rim * 0.48;
+  float lum = max(uAmb.r, max(uAmb.g, uAmb.b));
+  col += (uColor * 0.95 + uRim * 0.34) * rim * (0.36 + 0.3 * lum);
   col += uEmissive * uEmissiveIntensity * 1.5;
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
 `;
+
+// v1.39 : uniformes partagés par tous les matériaux d'armes — teintés par l'ambiance du chapitre.
+const AMBIENCE_UNIFORMS = {
+  uAmb: { value: new THREE.Color(1.0, 0.97, 0.92) },
+  uRim: { value: new THREE.Color(0.62, 0.72, 0.9) },
+};
+
+/** Règle les reflets des armes sur la lumière du chapitre (clé + rim), pour tous les modèles à la fois. */
+export function setWeaponAmbience(keyColor: string | number, keyGain = 1, rimColor: string | number = 0x9fb4e6): void {
+  AMBIENCE_UNIFORMS.uAmb.value.set(keyColor).multiplyScalar(keyGain);
+  AMBIENCE_UNIFORMS.uRim.value.set(rimColor);
+}
 
 type ToonMat = THREE.ShaderMaterial & { emissiveIntensity: number };
 
@@ -122,6 +139,8 @@ function std(
       uMetal: { value: metalness },
       uRough: { value: roughness },
       uDetail: { value: detail },
+      uAmb: AMBIENCE_UNIFORMS.uAmb,
+      uRim: AMBIENCE_UNIFORMS.uRim,
     },
     vertexShader: MAT_VERT,
     fragmentShader: MAT_FRAG,
@@ -531,7 +550,8 @@ class SmokePool {
 
   constructor(root: THREE.Object3D, muzzle: THREE.Vector3, color = 0xa9afb8) {
     const tex = fxTextures();
-    for (let i = 0; i < 5; i++) {
+    // v1.39 : deux bouffées de plus et une fumée plus dense à la bouche.
+    for (let i = 0; i < 7; i++) {
       const mat = new THREE.MeshBasicMaterial({
         map: tex.glow,
         color,
@@ -556,9 +576,9 @@ class SmokePool {
     p.vx = (Math.random() - 0.5) * 0.08;
     p.vy = 0.05 + Math.random() * 0.06;
     p.vz = -0.55 - Math.random() * 0.35 * power;
-    p.maxLife = 0.3 + Math.random() * 0.16;
+    p.maxLife = 0.36 + Math.random() * 0.2;
     p.life = p.maxLife;
-    p.size = (0.11 + Math.random() * 0.05) * (0.75 + power * 0.35);
+    p.size = (0.12 + Math.random() * 0.055) * (0.82 + power * 0.42);
     p.mesh.rotation.z = Math.random() * Math.PI * 2;
     p.mesh.visible = true;
     p.mesh.scale.setScalar(p.size * 0.5);
@@ -2702,6 +2722,7 @@ export function createWeaponModel(family: number, variant: number, accent: numbe
       const p = Math.max(0.35, Math.min(1.6, power));
       muzzleFx.trigger(p, family === 2 ? 0.06 : FLASH_DURATION);
       smoke.emit(impl.muzzle, p);
+      if (p > 0.95) smoke.emit(impl.muzzle, p * 0.55);
       if (shells && impl.ejectPort) pendingEject = ejectDelay;
       impl.onFire?.(p);
     },

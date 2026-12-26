@@ -119,6 +119,9 @@ void main() {
   // Micro-vieillissement VHS vertical.
   uv.x += sin(uv.y * 6.0 + uTime * 0.6) * 0.0004;
 
+  // v1.39 : à la touche, l'image se crispe vers le centre (léger coup de zoom) — effet d'écran bref.
+  uv = mix(vec2(0.5), uv, 1.0 + uDamage * 0.018);
+
   // Aberration chromatique radiale (renforcée par les dégâts).
   vec2 dir = uv - 0.5;
   float ab = uAberr + uBaseAberr + uDamage * 0.007;
@@ -197,6 +200,11 @@ void main() {
 
   // Flash de dégâts / parry.
   col = mix(col, vec3(0.85, 0.05, 0.04), uDamage * 0.4);
+  // v1.39 : liseré rouge qui serre les bords de l'écran quand le joueur est touché.
+  col = mix(col, vec3(0.9, 0.06, 0.04), uDamage * (1.0 - vig) * 0.55);
+  // Légère désaturation au centre pour marquer le coup.
+  float lumHit = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(col, vec3(lumHit), uDamage * 0.18);
   col = mix(col, vec3(1.0, 0.97, 0.92), uFlash * 0.55);
 
   // v1.38 : tramage fin pour supprimer les bandes dans les dégradés sombres.

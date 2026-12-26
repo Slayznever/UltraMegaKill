@@ -839,6 +839,17 @@ export class Level {
   private conveyorBelts: THREE.Mesh[] = [];
   private time = 0;
   private spinners: { obj: THREE.Object3D; speed: number }[] = [];
+  /** v1.39 : décors animés — pièces suspendues (chaînes, bannières) qui se balancent et pistons qui pompent. */
+  private swings: { obj: THREE.Object3D; amp: number; speed: number; phase: number; axis: 'x' | 'z' }[] = [];
+  private bobs: { obj: THREE.Object3D; baseY: number; amp: number; speed: number; phase: number }[] = [];
+  /** v1.39 : poussière dans les faisceaux de lumière (un seul Points pour toute la scène). */
+  private shaftSpecs: { x: number; z: number; h: number; rTop: number; rBottom: number; color: number }[] = [];
+  private shaftDust: THREE.Points | null = null;
+  private shaftDustPos: Float32Array | null = null;
+  private shaftDustBase: Float32Array | null = null;
+  private shaftDustSeed: Float32Array | null = null;
+  /** v1.39 : braises montantes (poussées de fumée chaude) au pied des murs des salles de braise. */
+  private emberVents: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   /** Buses de vapeur (v1.20) : position, niveau propriétaire et cadence du jet. */
   private steamJets: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   /** Lampes à arc (v1.20) : PointLight locale du niveau actif dont l'intensité pulse. */
@@ -1505,6 +1516,60 @@ export class Level {
   private finalizeInstancing(): void {
     const hi = this.quality === 'high';
     const std = this.quality !== 'low';
+    // v1.39 : poussière en suspension dans les faisceaux de lumière (un seul Points, dérive CPU).
+    if (this.shaftSpecs.length > 0) {
+      const per = 22;
+      const n = this.shaftSpecs.length * per;
+      const pos = new Float32Array(n * 3);
+      const base = new Float32Array(n * 3);
+      const seed = new Float32Array(n * 2);
+      const col = new Float32Array(n * 3);
+      const c = new THREE.Color();
+      let k = 0;
+      for (const s of this.shaftSpecs) {
+        c.set(s.color);
+        for (let i = 0; i < per; i++) {
+          const y = 0.5 + Math.random() * (s.h * 0.9);
+          const rad = (s.rTop + (s.rBottom - s.rTop) * (y / s.h)) * 0.82 * Math.sqrt(Math.random());
+          const a = Math.random() * Math.PI * 2;
+          const px = s.x + Math.cos(a) * rad;
+          const pz = s.z + Math.sin(a) * rad;
+          base[k * 3] = px;
+          base[k * 3 + 1] = y;
+          base[k * 3 + 2] = pz;
+          pos[k * 3] = px;
+          pos[k * 3 + 1] = y;
+          pos[k * 3 + 2] = pz;
+          seed[k * 2] = Math.random() * Math.PI * 2;
+          seed[k * 2 + 1] = 0.5 + Math.random() * 0.8;
+          const b = 0.55 + Math.random() * 0.45;
+          col[k * 3] = c.r * b;
+          col[k * 3 + 1] = c.g * b;
+          col[k * 3 + 2] = c.b * b;
+          k++;
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 900);
+      const mat = new THREE.PointsMaterial({
+        map: this.tex.glow,
+        size: 0.085,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.6,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      this.shaftDust = new THREE.Points(geo, mat);
+      this.shaftDust.frustumCulled = false;
+      this.group.add(this.shaftDust);
+      this.shaftDustPos = pos;
+      this.shaftDustBase = base;
+      this.shaftDustSeed = seed;
+    }
     // ---- Rouages : InstancedMesh par niveau et par couleur (décor) + moyeux acier par niveau.
     const gg = this.gearUnitGeos();
     const byLevel = new Map<number, typeof this.gearSpecs>();
@@ -1689,7 +1754,8 @@ export class Level {
       const sm = sp.material as THREE.SpriteMaterial;
       const base = (sp.userData as { glowBase?: number }).glowBase ?? sm.opacity;
       const phase = sp.position.x * 0.7 + sp.position.z * 1.3 + sp.position.y * 0.5;
-      sm.opacity = base * (0.86 + 0.14 * Math.sin(pulseT * 2.2 + phase));
+      // v1.39 : respiration + léger vacillement rapide des lampes et braises.
+      sm.opacity = base * (0.86 + 0.11 * Math.sin(pulseT * 2.2 + phase) + 0.05 * Math.sin(pulseT * 11.3 + phase * 2.7));
     }
   }
 
@@ -2159,10 +2225,53 @@ export class Level {
     g.rotation.y = rotY;
     this.group.add(g);
     this.trackHeavy(g);
+    // v1.39 : l'étoffe ondule doucement autour de sa hampe.
+    this.swings.push({ obj: g, amp: 0.045, speed: 0.85, phase: x * 0.7 + z * 0.3, axis: 'x' });
+  }
+
+  // Chaîne suspendue (v1.39) : maillons fusionnés en un seul mesh, pivot en haut, balancement doux.
+  private chain(x: number, z: number, yTop: number, links: number, color = 0x2a2d33): void {
+    const g = new THREE.Group();
+    const parts: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    for (let i = 0; i < links; i++) {
+      e.set(Math.PI / 2, (i % 2) * (Math.PI / 2), 0);
+      q.setFromEuler(e);
+      this.tmpM.compose(this.tmpP.set(0, -0.11 - i * 0.155, 0), q, this.tmpS.set(1, 1.55, 1));
+      parts.push({ geo: new THREE.TorusGeometry(0.085, 0.026, 5, 8), matrix: this.tmpM.clone() });
+    }
+    const merged = this.mergeParts(parts);
+    if (merged) g.add(new THREE.Mesh(merged, this.decoMat(color)));
+    const hook = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.22), this.decoMat(0x17191d));
+    hook.position.y = -0.02;
+    g.add(hook);
+    g.position.set(x, yTop, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.swings.push({ obj: g, amp: 0.06, speed: 0.7 + (Math.abs(x) % 3) * 0.08, phase: x * 0.4 + z * 0.9, axis: 'z' });
+  }
+
+  // Piston de plafond (v1.39, Machine-Monde) : tige et tête qui pompent verticalement.
+  private piston(x: number, z: number, yTop: number, color: number, accent: number): void {
+    const g = new THREE.Group();
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.7, 8), this.surfaceMat('steel'));
+    rod.position.y = -0.85;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.52, 12), this.decoMat(color));
+    head.position.y = -1.74;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.09, 12), this.decoMat(accent, true));
+    ring.position.y = -2.02;
+    ring.userData.noShadow = true;
+    g.add(rod, head, ring);
+    g.position.set(x, yTop, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.bobs.push({ obj: g, baseY: yTop, amp: 0.36, speed: 1.35, phase: x * 0.6 + z * 0.35 });
   }
 
   // Faisceau de lumière (oculus) : cône additif du plafond jusqu'au sol.
   private lightShaft(x: number, z: number, h: number, rTop: number, rBottom: number, color: number): void {
+    this.shaftSpecs.push({ x, z, h, rTop, rBottom, color });
     const mat = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
@@ -2306,6 +2415,36 @@ export class Level {
       const z = zA + len * 0.5;
       this.lightShaft(cx, z, h, 1.1, 3.6, pal.alt);
       this.addGlow(cx, h - 0.2, z, pal.alt, 7.5, 2.2, 0.2);
+    }
+    // v1.39 : chaînes suspendues (deux par grande salle), pistons (Machine-Monde) et braises montantes
+    // au pied des murs (Prélude, Fournaise). Décor seul : aucune collision.
+    if (opts.banners !== false) {
+      const nc = Math.min(2, Math.max(1, Math.floor(len / 20)));
+      for (let i = 0; i < nc; i++) {
+        const z = zA + ((i + 0.5) / nc) * len + (i === 0 ? 2.6 : -3.2);
+        if (!farFromAvoid(z, 1.4)) continue;
+        this.chain(cx - w * 0.56, z, h - 0.28, 6 + (i % 2) * 2, 0x2a2d33);
+        this.chain(cx + w * 0.5, z + 3.1, h - 0.28, 5 + (i % 2), 0x2a2d33);
+      }
+    }
+    if (ch === 5) {
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.34 : 0.68) * len;
+        if (!farFromAvoid(z, 1.6)) continue;
+        this.piston(cx + side * (w * 0.4), z, h - 0.62, 0x7a5a2c, pal.alt);
+      }
+    }
+    if (ch === 0 || ch === 2) {
+      for (const side of [-1, 1]) {
+        this.emberVents.push({
+          level: this.buildLevel,
+          x: cx + side * (w - 1.5),
+          y: 0.25,
+          z: zA + (side > 0 ? 0.3 : 0.68) * len,
+          timer: 0.15 + (side + 1) * 0.16,
+          period: 0.3,
+        });
+      }
     }
   }
 
@@ -5593,6 +5732,46 @@ export class Level {
     // v1.23 : budget d'éclairage et de halos (niveau actif, 3 lampes les plus proches en HAUT) et rouages instanciés.
     this.updateLightAndGlowBudget(playerPos);
     this.updateGears(this.time);
+    // v1.39 : décors animés — pièces suspendues, pistons, poussière des faisceaux, lave qui ondule, braises.
+    for (const sw of this.swings) sw.obj.rotation[sw.axis] = Math.sin(this.time * sw.speed + sw.phase) * sw.amp;
+    for (const b of this.bobs) b.obj.position.y = b.baseY + Math.sin(this.time * b.speed + b.phase) * b.amp;
+    if (this.shaftDustPos && this.shaftDustBase && this.shaftDustSeed) {
+      const dp = this.shaftDustPos;
+      const db = this.shaftDustBase;
+      const ds = this.shaftDustSeed;
+      const dn = dp.length / 3;
+      const tt = this.time;
+      for (let i = 0; i < dn; i++) {
+        const s0 = ds[i * 2]!;
+        const s1 = ds[i * 2 + 1]!;
+        dp[i * 3] = db[i * 3]! + Math.sin(tt * 0.27 * s1 + s0) * 0.3;
+        dp[i * 3 + 1] = db[i * 3 + 1]! + Math.sin(tt * 0.21 * s1 + s0 * 1.7) * 0.38;
+        dp[i * 3 + 2] = db[i * 3 + 2]! + Math.cos(tt * 0.24 * s1 + s0 * 1.3) * 0.3;
+      }
+      if (this.shaftDust && this.shaftDust.geometry.attributes.position) {
+        (this.shaftDust.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      }
+    }
+    const emberTex = this.tex.ember;
+    if (emberTex) {
+      emberTex.offset.x = (Math.sin(this.time * 0.11) * 0.02 + this.time * 0.006) % 1;
+      emberTex.offset.y = Math.sin(this.time * 0.07) * 0.016;
+    }
+    if (this.quality !== 'low') {
+      for (let i = 0; i < this.emberVents.length; i++) {
+        const ev = this.emberVents[i]!;
+        if (ev.level !== this.activeLevel) continue;
+        const ex = ev.x - playerPos.x;
+        const ez = ev.z - playerPos.z;
+        if (ex * ex + ez * ez > 26 * 26) continue;
+        ev.timer -= dt;
+        if (ev.timer <= 0) {
+          ev.timer = ev.period;
+          this.steamPos.set(ev.x + Math.sin(this.time * 1.3 + i) * 0.25, ev.y, ev.z + Math.cos(this.time * 1.1 + i) * 0.25);
+          this.fx.smoke(this.steamPos, 1, 0.34, 0xff7a2a);
+        }
+      }
+    }
     this.steamTimer -= dt;
     if (this.steamTimer <= 0) {
       this.steamTimer = 0.22;
@@ -5702,7 +5881,7 @@ export class Level {
     }
     for (const lamp of this.pulseLamps) {
       if (!lamp.light.visible) continue;
-      lamp.light.intensity = lamp.base * (0.72 + 0.28 * Math.sin(this.time * lamp.speed + lamp.phase));
+      lamp.light.intensity = lamp.base * (0.72 + 0.23 * Math.sin(this.time * lamp.speed + lamp.phase) + 0.07 * Math.sin(this.time * 9.7 + lamp.phase * 3.1));
     }
     // Dangers de salle (v1.22) : cycle avertissement → actif → repos, uniquement pour le niveau actif.
     // En qualité BAS, les dangers sont éteints (décor lourd masqué, aucune zone blessante).
@@ -6113,6 +6292,14 @@ export class Level {
     this.solidMeshes.length = 0;
     this.heavyDeco.length = 0;
     this.staticLights.clear();
+    this.swings.length = 0;
+    this.bobs.length = 0;
+    this.shaftSpecs.length = 0;
+    this.shaftDust = null;
+    this.shaftDustPos = null;
+    this.shaftDustBase = null;
+    this.shaftDustSeed = null;
+    this.emberVents.length = 0;
     this.glows.length = 0;
     this.glowPick.length = 0;
     this.gearSpecs.length = 0;
