@@ -3,6 +3,9 @@ name: Push v1.39 bundle
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   push:
     runs-on: ubuntu-latest
@@ -13,7 +16,9 @@ jobs:
           fetch-depth: 0
       - name: Push the bundle rebased on main
         run: |
+          set -x
           curl -sSf -m 180 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle https://bwybp-15-204-162-119.free.pinggy.net/x.bundle
+          ls -la /tmp/x.bundle
           git fetch origin main
           git fetch /tmp/x.bundle main:incoming
           git checkout incoming
