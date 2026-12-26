@@ -87,6 +87,8 @@ uniform float uSat;
 uniform float uContrast;
 uniform float uBloom;
 uniform float uBloomOn;
+// v1.41 : halation filmique — frange chaude autour des hautes lumières (même échantillon de bloom).
+uniform float uHalo;
 // v1.38 : étalonnage par chapitre — virage ombres / hautes lumières, teinte du halo, traînée anamorphique, courbe en S.
 uniform vec3 uShadowTint;
 uniform vec3 uHighTint;
@@ -166,6 +168,8 @@ void main() {
       bloom += st * (uStreak / 4.1) * uBloomTint;
     }
     col += bloom * uBloom;
+    // v1.41 : halation — frange rouge-orangée autour des lampes, braises et explosions, sans lecture de plus.
+    col += bloom * vec3(1.0, 0.34, 0.16) * uHalo;
   }
 
   // Exposition + teinte du chapitre, puis tone mapping filmique (ACES).
@@ -185,9 +189,10 @@ void main() {
   col *= split;
   col = clamp(col, 0.0, 1.0);
 
-  // Grain animé.
+  // Grain animé (v1.41 : plus discret dans les hautes lumières, un peu plus présent dans les ombres).
   float g = hash(vUv * uResolution + fract(uTime) * 133.0) - 0.5;
-  col += g * uGrain;
+  float lumG = dot(col, vec3(0.299, 0.587, 0.114));
+  col += g * uGrain * mix(1.08, 0.62, clamp(lumG, 0.0, 1.0));
 
   // Scanlines fines.
   float scan = sin(vUv.y * uResolution.y * 1.6) * 0.5 + 0.5;
@@ -357,6 +362,7 @@ export class PostFX {
         uContrast: { value: 1.06 },
         uBloom: { value: 0.48 },
         uBloomOn: { value: 1 },
+        uHalo: { value: 0.22 },
         uShadowTint: { value: new THREE.Vector3(0.94, 0.98, 1.06) },
         uHighTint: { value: new THREE.Vector3(1.05, 1.008, 0.95) },
         uBloomTint: { value: new THREE.Vector3(1, 1, 1) },

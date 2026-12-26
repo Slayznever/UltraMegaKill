@@ -1177,16 +1177,17 @@ export class Enemy implements EnemyLike {
     this.alive = false;
     this.state = 'dead';
     const ground = this.manager.world.groundAt(this.pos.x, this.pos.y + 0.5, this.pos.z);
-    this.manager.fx.blood(this.headPos, info.dir, 34, 9);
-    this.manager.fx.gib(this.pos.clone().setY(this.pos.y + 0.9), info.dir, this.boss ? 18 : 6, 8);
+    // v1.41 : mort d'ennemi ordinaire plus dense (gerbe et cendre épaissies, éclat plus franc).
+    this.manager.fx.blood(this.headPos, info.dir, this.boss ? 34 : 42, 9.5);
+    this.manager.fx.gib(this.pos.clone().setY(this.pos.y + 0.9), info.dir, this.boss ? 18 : 8, 8.5);
     // v1.36 : mort plus lisible — onde de choc, éclat et gerbe d'étincelles ; explosion pour les boss et élites.
     {
       const burst = this.pos.clone().setY(this.pos.y + this.height * 0.55);
-      this.manager.fx.ring(burst, this.boss ? 5 : this.elite ? 3.2 : 2.2);
-      this.manager.fx.flash(burst, this.boss ? 2.3 : this.elite ? 1.5 : 0.95, this.boss ? 0xff6a3a : 0xffc080);
-      this.manager.fx.sparks(burst, new THREE.Vector3(0, 1, 0), this.boss ? 26 : this.elite ? 16 : 8, 0xffb060);
-      // v1.39 : nuage de poussière et de cendre à la mort, pour marquer le coup.
-      this.manager.fx.smoke(burst, this.boss ? 8 : this.elite ? 5 : 3, this.boss ? 1.3 : 0.9, 0x3a322c);
+      this.manager.fx.ring(burst, this.boss ? 5 : this.elite ? 3.2 : 2.6);
+      this.manager.fx.flash(burst, this.boss ? 2.3 : this.elite ? 1.5 : 1.1, this.boss ? 0xff6a3a : 0xffc080);
+      this.manager.fx.sparks(burst, new THREE.Vector3(0, 1, 0), this.boss ? 26 : this.elite ? 16 : 12, 0xffb060);
+      // v1.39 : nuage de poussière et de cendre à la mort, pour marquer le coup (v1.41 : un peu plus dense).
+      this.manager.fx.smoke(burst, this.boss ? 8 : this.elite ? 5 : 4, this.boss ? 1.3 : 0.9, 0x3a322c);
       if (this.boss || this.elite) this.manager.fx.explosion(burst, this.boss ? 5 : 3);
       // v1.40 : mort de boss plus spectaculaire — double onde, éclairs croisés, gerbe élargie et cendre dense.
       if (this.boss) {

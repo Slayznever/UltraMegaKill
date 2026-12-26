@@ -237,6 +237,37 @@ function drawRust(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   }
   speckle(ctx, rnd, 320, ['#3a2116', '#7d482a', '#2a160e', '#9a5c34'], 2);
   stains(ctx, rnd, 12);
+  // v1.41 : usure plus fine — rangée de rivets le long des joints, éclats de peinture et griffures.
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      for (let k = 14; k < 60; k += 15) {
+        rivet(ctx, x + k, y + 3, '#9a6a4c', '#331a11');
+        rivet(ctx, x + 3, y + k, '#9a6a4c', '#331a11');
+      }
+    }
+  }
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * SIZE;
+    const y = rnd() * SIZE;
+    ctx.fillStyle = `rgba(126,134,142,${0.16 + rnd() * 0.22})`;
+    const w = 2 + rnd() * 6;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, w * (0.4 + rnd() * 0.5), rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(24,12,8,0.5)';
+    ctx.fillRect(x + w * 0.6, y + w * 0.4, w * 0.7, 1);
+  }
+  for (let i = 0; i < 70; i++) {
+    ctx.strokeStyle = `rgba(236,190,148,${0.1 + rnd() * 0.16})`;
+    ctx.lineWidth = 1;
+    const sx = rnd() * SIZE;
+    const sy = rnd() * SIZE;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + (rnd() - 0.5) * 30, sy + (rnd() - 0.5) * 8);
+    ctx.stroke();
+  }
+  stains(ctx, rnd, 6);
 }
 
 function drawConcrete(ctx: CanvasRenderingContext2D, rnd: () => number): void {
@@ -292,6 +323,37 @@ function drawConcrete(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   for (let i = 0; i < 50; i++) {
     ctx.fillStyle = `rgba(188,182,166,${0.12 + rnd() * 0.2})`;
     ctx.fillRect(rnd() * SIZE, rnd() * SIZE, 3 + rnd() * 14, 1 + rnd() * 3);
+  }
+  // v1.41 : trous de banche, piqûres et coulures fines sur les grandes dalles.
+  for (let y = 0; y < SIZE; y += 128) {
+    for (let x = 0; x < SIZE; x += 128) {
+      for (const [tx, ty] of [[34, 34], [94, 34], [34, 94], [94, 94]] as [number, number][]) {
+        ctx.fillStyle = 'rgba(18,17,15,0.55)';
+        ctx.beginPath();
+        ctx.arc(x + tx, y + ty, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(168,160,144,0.22)';
+        ctx.fillRect(x + tx - 2, y + ty - 1, 4, 1);
+      }
+    }
+  }
+  for (let i = 0; i < 140; i++) {
+    ctx.fillStyle = `rgba(20,19,17,${0.14 + rnd() * 0.22})`;
+    const s = 1 + Math.floor(rnd() * 3);
+    ctx.fillRect(Math.floor(rnd() * SIZE), Math.floor(rnd() * SIZE), s, s);
+  }
+  for (let i = 0; i < 9; i++) {
+    crack(ctx, rnd, rnd() * SIZE, rnd() * SIZE, 2 + Math.floor(rnd() * 2), 'rgba(12,11,10,0.34)');
+  }
+  for (let i = 0; i < 12; i++) {
+    const x = Math.floor(rnd() * SIZE);
+    const y = Math.floor(rnd() * SIZE);
+    const h = 18 + rnd() * 60;
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, `rgba(14,13,12,${0.26 + rnd() * 0.2})`);
+    g.addColorStop(1, 'rgba(14,13,12,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, 1 + Math.floor(rnd() * 3), h);
   }
 }
 
@@ -349,6 +411,43 @@ function drawSteel(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   }
   stains(ctx, rnd, 12);
   speckle(ctx, rnd, 180, ['#232b32', '#505d68', '#6f808d'], 2);
+  // v1.41 : cordons de soudure, cercles de polissage et micro-impact sur les panneaux d'acier.
+  for (let y = 0; y < SIZE; y += 128) {
+    for (let x = 0; x < SIZE; x += 128) {
+      ctx.fillStyle = 'rgba(164,190,208,0.16)';
+      ctx.fillRect(x + 64, y + 8, 1, 112);
+      ctx.fillStyle = 'rgba(6,10,14,0.4)';
+      ctx.fillRect(x + 65, y + 8, 1, 112);
+      for (let k = 12; k < 116; k += 9) rivet(ctx, x + 40, y + k, '#8ea4b6', '#0e1419');
+      ctx.strokeStyle = 'rgba(196,220,238,0.1)';
+      ctx.lineWidth = 1;
+      for (let a = 0; a < 5; a++) {
+        ctx.beginPath();
+        ctx.arc(x + 88 + rnd() * 14, y + 84 + rnd() * 14, 8 + rnd() * 16, rnd() * 3, rnd() * 3 + 1.6);
+        ctx.stroke();
+      }
+      for (let k = 0; k < 3; k++) {
+        const ix = x + 18 + rnd() * 90;
+        const iy = y + 18 + rnd() * 90;
+        ctx.fillStyle = 'rgba(6,9,12,0.6)';
+        ctx.beginPath();
+        ctx.arc(ix, iy, 1.6 + rnd() * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(214,232,246,0.28)';
+        ctx.fillRect(ix - 2, iy - 2.5, 3, 1);
+      }
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    ctx.strokeStyle = `rgba(222,236,248,${0.08 + rnd() * 0.12})`;
+    ctx.lineWidth = 1;
+    const sx = rnd() * SIZE;
+    const sy = rnd() * SIZE;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 8 + rnd() * 22, sy + (rnd() - 0.5) * 8);
+    ctx.stroke();
+  }
 }
 
 function drawGrate(ctx: CanvasRenderingContext2D, rnd: () => number): void {

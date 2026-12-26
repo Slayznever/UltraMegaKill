@@ -44,9 +44,16 @@ void main() {
   float band2 = sin(az * 7.0 - h * 5.0 - uTime * 0.035) * 0.5 + 0.5;
   float haze = smoothstep(0.34, 0.0, abs(h - 0.05)) * (0.45 + 0.55 * band * band2);
   col += uHorizon * haze * 0.22;
-  // Halo de l'œil / soleil du chapitre : large diffusion + disque serré.
+  // v1.41 : zénith plus profond et nuages lents qui accrochent la brume de l'horizon.
+  col *= mix(1.0, 0.8, smoothstep(0.3, 0.95, h));
+  float cloud = sin(az * 5.0 + h * 14.0 - uTime * 0.03) * 0.5 + 0.5;
+  float cloudB = smoothstep(0.44, 0.12, abs(h - 0.14)) * cloud * cloud;
+  col = mix(col, uHorizon * 1.18, cloudB * 0.13);
+  // Halo de l'œil / soleil du chapitre : large diffusion + anneau de brume + disque serré.
   float s = max(dot(d, normalize(uSunDir)), 0.0);
   col += uSunColor * (pow(s, 5.0) * 0.16 + pow(s, 20.0) * 0.5 + pow(s, 180.0) * 1.5);
+  float ringS = pow(clamp(1.0 - abs(s - 0.86) / 0.14, 0.0, 1.0), 3.0);
+  col += uSunColor * ringS * 0.07 * uHorizon;
   // Reflet du soleil sur l'horizon opposé (lisibilité du relief).
   float lowSun = smoothstep(0.05, 0.4, h) * smoothstep(0.55, 0.15, h);
   col += uHorizon * lowSun * 0.1;
@@ -202,7 +209,7 @@ export class GroundMist {
       size: 1.9,
       color: 0x9a8f86,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.15,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
@@ -213,7 +220,7 @@ export class GroundMist {
   }
 
   setAmbience(amb: ChapterAmbience): void {
-    this.tmp.set(amb.fog).lerp(new THREE.Color(amb.airColor), 0.6);
+    this.tmp.set(amb.fog).lerp(new THREE.Color(amb.airColor), 0.72);
     this.mat.color.copy(this.tmp);
     this.mat.size = 1.6 + amb.airSize * 4;
   }

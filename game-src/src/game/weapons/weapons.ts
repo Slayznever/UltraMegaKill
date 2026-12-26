@@ -939,6 +939,7 @@ export class Weapons {
   revolverShot(damage: number): void {
     this.audio.play('revolver', { volume: 0.85, pitch: rand(0.97, 1.04) });
     this.fx.flash(this.muzzle, 0.5, 0xffd9a0);
+    this.fx.smoke(this.muzzle, 1, 0.42, 0x8a8178);
     this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.2);
     this.player.addRecoil(0.012, rand(-0.003, 0.003), 0.035);
     this.player.addShake(0.05);
@@ -948,6 +949,7 @@ export class Weapons {
   marksmanShot(): void {
     this.audio.play('revolver', { volume: 0.8 });
     this.fx.flash(this.muzzle, 0.46, 0xffd0a0);
+    this.fx.smoke(this.muzzle, 1, 0.38, 0x8a8178);
     this.fx.casing(this.muzzle, this.player.forward(this.tmp), 1.2);
     this.player.addRecoil(0.012, 0, 0.03);
     const coin = this.pickCoin();
