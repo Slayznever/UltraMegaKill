@@ -14,7 +14,7 @@ import type { DamageSource } from '../types';
 import { STYLE_GAIN } from '../style/styleData';
 import { clamp, damp, rand } from '../engine/mathx';
 import { makeArmSprite } from '../engine/weaponSprites';
-import { createWeaponModel, type WeaponModelRig } from '../engine/weaponModels';
+import { createWeaponModel, setWeaponTime, type WeaponModelRig } from '../engine/weaponModels';
 
 import {
   ARC_FAMILY,
@@ -775,6 +775,8 @@ export class Weapons {
   }
 
   private animateModel(dt: number): void {
+    // v1.40 : horloge partagée des reflets animés des armes.
+    setWeaponTime(this.time);
     const sway = Math.sin(this.time * 2.2) * 0.008 + this.player.speed * 0.0015;
     const bob = Math.sin(this.time * 4.4) * 0.006 * this.player.speed * 0.08;
     const kick = this.player.kickback;
@@ -793,28 +795,28 @@ export class Weapons {
 
     if (!isArmMode) {
       // Arme 3D : ballant, recul sec, relevé du canon, culasse et sortie lors du changement.
-      const tx = this.viewHome.x + sway - cycle * 0.008 - reloading * 0.02;
+      const tx = this.viewHome.x + sway - cycle * 0.008 - reloading * 0.024;
       const ty =
-        this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42 + gunKick * 0.014 + cycle * 0.012 - reloading * 0.085;
+        this.viewHome.y + bob - switchOffset * 0.9 - punch * 0.42 + gunKick * 0.014 + cycle * 0.012 - reloading * 0.15;
       const tz = this.viewHome.z + gunKick * 0.11 + cycle * 0.026 + punch * 0.08 + rapid;
       this.modelRoot.position.x = damp(this.modelRoot.position.x, tx, 26, dt);
       this.modelRoot.position.y = damp(this.modelRoot.position.y, ty, 26, dt);
       this.modelRoot.position.z = damp(this.modelRoot.position.z, tz, 28, dt);
       this.modelRoot.rotation.x = damp(
         this.modelRoot.rotation.x,
-        gunKick * 0.13 + cycle * 0.06 - switchOffset * 0.55 + punch * 0.28 + reloading * 0.5,
+        gunKick * 0.13 + cycle * 0.06 - switchOffset * 0.55 + punch * 0.28 + reloading * 0.68,
         24,
         dt,
       );
       this.modelRoot.rotation.y = damp(
         this.modelRoot.rotation.y,
-        0.078 - sway * 1.6 - punch * 0.12 - reloading * 0.16,
+        0.078 - sway * 1.6 - punch * 0.12 - reloading * 0.22,
         16,
         dt,
       );
       this.modelRoot.rotation.z = damp(
         this.modelRoot.rotation.z,
-        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.04 + cycle * 0.075 + punch * 0.1 + reloading * 0.32,
+        -sway * 2.1 - switchOffset * 0.4 + gunKick * 0.04 + cycle * 0.075 + punch * 0.1 + reloading * 0.46,
         24,
         dt,
       );

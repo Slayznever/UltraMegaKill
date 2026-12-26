@@ -49,6 +49,8 @@ uniform float uRough;
 uniform float uDetail;
 uniform vec3 uAmb;
 uniform vec3 uRim;
+// v1.40 : temps partagé pour le reflet animé qui glisse sur le métal.
+uniform float uTime;
 varying vec3 vNormal;
 varying vec3 vViewDir;
 varying vec3 vLocal;
@@ -85,6 +87,10 @@ void main() {
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   float lum = max(uAmb.r, max(uAmb.g, uAmb.b));
   col += (uColor * 0.95 + uRim * 0.34) * rim * (0.36 + 0.3 * lum);
+  // v1.40 : reflet animé — une bande de lumière glisse lentement le long du canon et du cuivre, plus nette sur le métal.
+  float sweep = pow(max(0.0, sin(vLocal.y * 7.5 + vLocal.z * 5.0 - uTime * 1.9 + vLocal.x * 2.0)), 14.0);
+  float glint = sweep * (0.22 + 0.95 * uMetal) * (0.3 + 0.5 * lum);
+  col += (uColor * 1.15 + vec3(0.34, 0.36, 0.4)) * glint;
   col += uEmissive * uEmissiveIntensity * 1.5;
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
@@ -94,7 +100,13 @@ void main() {
 const AMBIENCE_UNIFORMS = {
   uAmb: { value: new THREE.Color(1.0, 0.97, 0.92) },
   uRim: { value: new THREE.Color(0.62, 0.72, 0.9) },
+  uTime: { value: 0 },
 };
+
+/** v1.40 : horloge partagée des matériaux d'armes (reflet animé). */
+export function setWeaponTime(t: number): void {
+  AMBIENCE_UNIFORMS.uTime.value = t;
+}
 
 /** Règle les reflets des armes sur la lumière du chapitre (clé + rim), pour tous les modèles à la fois. */
 export function setWeaponAmbience(keyColor: string | number, keyGain = 1, rimColor: string | number = 0x9fb4e6): void {
@@ -141,6 +153,7 @@ function std(
       uDetail: { value: detail },
       uAmb: AMBIENCE_UNIFORMS.uAmb,
       uRim: AMBIENCE_UNIFORMS.uRim,
+      uTime: AMBIENCE_UNIFORMS.uTime,
     },
     vertexShader: MAT_VERT,
     fragmentShader: MAT_FRAG,

@@ -759,6 +759,8 @@ export class Game {
   private checkpointIndex = 0;
   private currentLevel = 0;
   private levelCompleteTimer = -1;
+  /** v1.40 : fondu au noir à l'entrée d'un niveau (1 = noir, descend vers 0). */
+  private levelFade = 0;
   private deathTimer = 0;
   private deaths = 0;
   private kills = 0;
@@ -2826,6 +2828,8 @@ export class Game {
     this.rush.ending = false;
     this.currentLevel = level;
     this.readyChapter = info.chapter;
+    // v1.40 : le niveau s'ouvre sur un court fondu au noir.
+    this.levelFade = 1;
     this.trialPick = null;
     this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
     this.audio.init();
@@ -9434,6 +9438,9 @@ export class Game {
     this.post.setHeat(blood * 0.9 + (low > 0 ? 0.25 : 0));
     this.post.setFlash(this.hud.getFlash());
     this.post.setAberration(0.0009 + damage * 0.002);
+    // v1.40 : fondu d'entrée de niveau (0,6 s environ), coupé pendant les écrans de fin.
+    if (this.levelFade > 0) this.levelFade = Math.max(0, this.levelFade - (dt > 0 ? dt : 0.016) * 1.7);
+    this.post.setFade(this.levelFade * this.levelFade);
     void dt;
   }
 

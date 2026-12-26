@@ -260,6 +260,9 @@ export class AmbienceParticles {
   readonly points: THREE.Points;
   private readonly pos: Float32Array;
   private readonly seed: Float32Array;
+  /** v1.40 : couleur par particule (scintillement : braises, cendres, spores de la Faille). */
+  private readonly col: Float32Array;
+  private readonly baseCol = new THREE.Color(0xffc080);
   private readonly mat: THREE.PointsMaterial;
   private readonly count: number;
   private rise = 0.4;
@@ -279,14 +282,18 @@ export class AmbienceParticles {
       this.seed[i * 2] = Math.random() * Math.PI * 2;
       this.seed[i * 2 + 1] = 0.55 + Math.random() * 0.9;
     }
+    this.col = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) this.col[i] = 1;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
     this.mat = new THREE.PointsMaterial({
       size: 0.1,
       map,
-      color: 0xffc080,
+      color: 0xffffff,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.68,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
@@ -297,7 +304,8 @@ export class AmbienceParticles {
   }
 
   setAmbience(amb: ChapterAmbience): void {
-    this.mat.color.set(amb.airColor);
+    // v1.40 : la teinte du chapitre passe dans la couleur par particule (scintillement dans update).
+    this.baseCol.set(amb.airColor);
     this.mat.size = amb.airSize;
     this.rise = amb.airRise;
   }
@@ -327,8 +335,15 @@ export class AmbienceParticles {
       this.pos[i * 3] = x;
       this.pos[i * 3 + 1] = y;
       this.pos[i * 3 + 2] = z;
+      // v1.40 : chaque particule vit à son rythme (braise qui rougeoie, poussière qui passe dans la lumière).
+      const tw = 0.5 + 0.5 * Math.sin(t * 1.7 * s1 + s0 * 3.1);
+      const br = 0.45 + 0.7 * tw * tw;
+      this.col[i * 3] = this.baseCol.r * br;
+      this.col[i * 3 + 1] = this.baseCol.g * br;
+      this.col[i * 3 + 2] = this.baseCol.b * br;
     }
     (this.points.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    (this.points.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
   }
 
   dispose(): void {

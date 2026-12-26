@@ -818,6 +818,8 @@ export class Level {
   };
   private lightCands: THREE.PointLight[] = [];
   private quality: QualityLevel = 'medium';
+  /** v1.40 : base d'environnement PBR des surfaces (1 en HAUT, 0,6 sinon), modulée par le scintillement lent. */
+  private stdEnv = 0.6;
   private signTextures: THREE.CanvasTexture[] = [];
   private gate: THREE.Mesh | null = null;
   private gateBox: Box | null = null;
@@ -993,7 +995,8 @@ export class Level {
       s.mesh.castShadow = hi && s.cast;
       s.mesh.receiveShadow = hi;
     }
-    for (const m of this.stdMats.values()) m.envMapIntensity = hi ? 1 : 0.6;
+    this.stdEnv = hi ? 1 : 0.6;
+    for (const m of this.stdMats.values()) m.envMapIntensity = this.stdEnv;
     // v1.23 : lampes statiques et halos du seul niveau actif (le plafond de 3 lampes en HAUT est appliqué par update).
     for (const [lvl, lights] of this.staticLights) {
       const on = lvl === this.activeLevel;
@@ -5756,6 +5759,14 @@ export class Level {
     if (emberTex) {
       emberTex.offset.x = (Math.sin(this.time * 0.11) * 0.02 + this.time * 0.006) % 1;
       emberTex.offset.y = Math.sin(this.time * 0.07) * 0.016;
+    }
+    // v1.40 : les reflets PBR des surfaces respirent lentement (scintillement discret du métal, du cuivre et du marbre).
+    {
+      let si = 0;
+      for (const m of this.stdMats.values()) {
+        m.envMapIntensity = this.stdEnv * (1 + 0.08 * Math.sin(this.time * 0.7 + si * 1.37));
+        si++;
+      }
     }
     if (this.quality !== 'low') {
       for (let i = 0; i < this.emberVents.length; i++) {

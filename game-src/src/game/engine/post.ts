@@ -93,6 +93,8 @@ uniform vec3 uHighTint;
 uniform vec3 uBloomTint;
 uniform float uStreak;
 uniform float uCurve;
+// v1.40 : fondu au noir des transitions de niveau.
+uniform float uFade;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -122,9 +124,9 @@ void main() {
   // v1.39 : à la touche, l'image se crispe vers le centre (léger coup de zoom) — effet d'écran bref.
   uv = mix(vec2(0.5), uv, 1.0 + uDamage * 0.018);
 
-  // Aberration chromatique radiale (renforcée par les dégâts).
+  // Aberration chromatique radiale (renforcée par les dégâts). v1.40 : base légèrement plus sensible.
   vec2 dir = uv - 0.5;
-  float ab = uAberr + uBaseAberr + uDamage * 0.007;
+  float ab = uAberr + uBaseAberr + 0.0004 + uDamage * 0.007;
   vec3 col;
   col.r = sampleScene(uv + dir * ab).r;
   col.g = sampleScene(uv).g;
@@ -154,14 +156,14 @@ void main() {
   // Bloom (déjà linéaire, ajouté avant le tone mapping pour un halo HDR).
   if (uBloomOn > 0.5) {
     vec3 bloom = texture2D(tBloom, uv).rgb * uBloomTint;
-    // v1.38 : traînée horizontale anamorphique autour des hautes lumières (6 lectures dans le bloom).
+    // v1.38 : traînée horizontale anamorphique autour des hautes lumières.
+    // v1.40 : quatre lectures au lieu de six (±1, ±2 pas, la seconde paire plus faible) — même traînée, deux lectures de moins.
     if (uStreak > 0.001) {
       vec2 sx = vec2(uTexel.x * 6.0, 0.0);
       vec3 st =
         texture2D(tBloom, uv + sx).rgb + texture2D(tBloom, uv - sx).rgb +
-        texture2D(tBloom, uv + sx * 2.0).rgb + texture2D(tBloom, uv - sx * 2.0).rgb +
-        texture2D(tBloom, uv + sx * 3.0).rgb + texture2D(tBloom, uv - sx * 3.0).rgb;
-      bloom += st * (uStreak / 6.0) * uBloomTint;
+        (texture2D(tBloom, uv + sx * 2.0).rgb + texture2D(tBloom, uv - sx * 2.0).rgb) * 0.62;
+      bloom += st * (uStreak / 4.1) * uBloomTint;
     }
     col += bloom * uBloom;
   }
@@ -191,8 +193,8 @@ void main() {
   float scan = sin(vUv.y * uResolution.y * 1.6) * 0.5 + 0.5;
   col *= mix(1.0, scan * 0.6 + 0.7, uScan);
 
-  // Vignette sombre sculptée (v1.38 : coins et bord bas un peu plus denses).
-  float vig = smoothstep(0.97, 0.30, length(dir * vec2(1.0, 1.08)));
+  // Vignette sombre sculptée (v1.38 : coins et bord bas un peu plus denses ; v1.40 : coins encore un peu creusés).
+  float vig = smoothstep(0.99, 0.27, length(dir * vec2(1.02, 1.1)));
   col *= mix(1.0, vig, uVignette);
 
   // Vignette rouge à bas PV.
@@ -210,7 +212,10 @@ void main() {
   // v1.38 : tramage fin pour supprimer les bandes dans les dégradés sombres.
   col += (hash(vUv * uResolution + 7.0) - 0.5) * (1.5 / 255.0);
 
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  // v1.40 : fondu au noir à l'entrée d'un niveau (0 = normal, 1 = noir).
+  col = mix(clamp(col, 0.0, 1.0), vec3(0.0), uFade);
+
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
@@ -356,6 +361,7 @@ export class PostFX {
         uHighTint: { value: new THREE.Vector3(1.05, 1.008, 0.95) },
         uBloomTint: { value: new THREE.Vector3(1, 1, 1) },
         uStreak: { value: 0.08 },
+        uFade: { value: 0 },
         uCurve: { value: 0.18 },
       },
       depthTest: false,
@@ -540,11 +546,12 @@ export class PostFX {
       bl.uDir!.value.set(0, 1 / bh);
       this.blit(this.blurMat, this.bloomA);
       if (this.bloomScale >= 2) {
+        // v1.40 : seconde passe de flou plus large (1,6 → 2,05) — halo des lampes et des braises plus doux.
         bl.tMap!.value = this.bloomA.texture;
-        bl.uDir!.value.set(1.6 / bw, 0);
+        bl.uDir!.value.set(2.05 / bw, 0);
         this.blit(this.blurMat, this.bloomB);
         bl.tMap!.value = this.bloomB.texture;
-        bl.uDir!.value.set(0, 1.6 / bh);
+        bl.uDir!.value.set(0, 2.05 / bh);
         this.blit(this.blurMat, this.bloomA);
       }
     }
@@ -614,6 +621,11 @@ export class PostFX {
 
   setFlash(v: number): void {
     this.set('uFlash', v);
+  }
+
+  /** v1.40 : fondu au noir des transitions de niveau (0 = image normale, 1 = noir). */
+  setFade(v: number): void {
+    this.set('uFade', v < 0 ? 0 : v > 1 ? 1 : v);
   }
 
   setAberration(v: number): void {

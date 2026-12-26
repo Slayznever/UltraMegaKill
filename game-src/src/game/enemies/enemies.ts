@@ -1188,6 +1188,18 @@ export class Enemy implements EnemyLike {
       // v1.39 : nuage de poussière et de cendre à la mort, pour marquer le coup.
       this.manager.fx.smoke(burst, this.boss ? 8 : this.elite ? 5 : 3, this.boss ? 1.3 : 0.9, 0x3a322c);
       if (this.boss || this.elite) this.manager.fx.explosion(burst, this.boss ? 5 : 3);
+      // v1.40 : mort de boss plus spectaculaire — double onde, éclairs croisés, gerbe élargie et cendre dense.
+      if (this.boss) {
+        this.manager.fx.ring(burst.clone().setY(this.pos.y + 0.15), 7.5);
+        this.manager.fx.ring(burst.clone().add(new THREE.Vector3(0, 1.4, 0)), 4.5);
+        this.manager.fx.flash(burst, 3.4, 0xffb070);
+        this.manager.fx.flash(burst.clone().add(new THREE.Vector3(0, 1.2, 0)), 2.4, 0xff6a3a);
+        this.manager.fx.sparks(burst, new THREE.Vector3(0, 1, 0), 54, 0xffd08a);
+        this.manager.fx.sparks(burst, new THREE.Vector3(1, 0.3, 0), 24, 0xff8a4a);
+        this.manager.fx.explosion(burst.clone().add(new THREE.Vector3(1.6, 0.8, 0.9)), 4);
+        this.manager.fx.explosion(burst.clone().add(new THREE.Vector3(-1.5, 0.5, -1.1)), 3.5);
+        this.manager.fx.smoke(burst, 14, 1.6, 0x40362e);
+      }
     }
     this.manager.fx.bloodPool(new THREE.Vector3(this.pos.x, ground, this.pos.z), this.boss ? 6 : this.elite ? 4.2 : 2.6);
     this.manager.fx.decal(new THREE.Vector3(this.pos.x, ground + 0.01, this.pos.z), new THREE.Vector3(0, 1, 0), 1.6);
@@ -7342,6 +7354,10 @@ export class EnemyManager {
       enemy.specialCd = Math.min(enemy.specialCd, 1.6);
       enemy.patternCd = Math.min(enemy.patternCd, 1.5);
       this.fx.ring(enemy.pos.clone(), 6);
+      // v1.40 : transition d'enrage plus lisible — éclair, seconde onde et bouffée de cendre.
+      this.fx.flash(enemy.pos.clone().setY(enemy.pos.y + 1.6), 2.2, def.auraRage);
+      this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.2), 8.5);
+      this.fx.smoke(enemy.pos.clone().setY(enemy.pos.y + 1.2), 5, 1.2, 0x40362e);
       this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), new THREE.Vector3(0, 1, 0), 22, def.auraRage);
       this.audio.play('bossRoar', { volume: 1.1, pitch: 1.15 });
       this.player.addShake(0.5);
