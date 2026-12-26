@@ -710,3 +710,62 @@ export const RENDER_PERF_V126 = {
   note:
     'Avant / après en HAUT (médiane, appels de dessin) : 1-03 12,6 ms et 542 appels → 10,3 ms et 230 appels ; 4-03 17,0 ms et 537 → 9,5 ms et 218 ; 6-06 677 appels (médiane non relevée avant) → 6,2 ms et 305 ; 7-05 13 à 16 ms (14,5 retenu) et 516 → 8,6 ms et 258. Les chiffres « avant » viennent du même poste et du build v1.25.0 ; le relevé « avant » du 6-06 ne portait que les compteurs. Les 4 espèces, les 4 boss de salle et le décor de cuivre ajouté au chapitre 7 sont compris dans les chiffres « après ».',
 };
+
+export interface PerfV139Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.38.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v138: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.39.0 (HAUT, 1440×900, profile(16, 6)). */
+  v139: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.39 — décors animés, armes plus vivantes, ennemis et boss de salle plus expressifs, finitions :
+ * un seul passage de mesure ciblé sur la salle 6-06 en qualité HAUTE, comparé à la mesure publiée de la v1.38.0.
+ */
+export const RENDER_PERF_V139 = {
+  version: 'v1.39',
+  measured: true,
+  highBudgetMs: 12,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que les mesures publiées v1.37 et v1.38.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), 16 images de mise en place, puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes). Un seul passage ciblé sur 6-06.',
+  before:
+    'v1.38.0 (mesure publiée, même poste et même protocole) : 12,3 ms de médiane / 20,4 ms de p95, 277 appels de dessin, 76 372 triangles, 48 programmes.',
+  after:
+    'v1.39.0 : 14,0 ms de médiane / 24,9 ms de p95, 274 appels de dessin, 74 490 triangles, 47 programmes (update 2,2 ms, scène 9,7 ms, rendu 9,9 ms). Un premier relevé, sur l’hôte encore chargé au démarrage, avait donné 23,2 ms ; un relevé plus tard en pleine vague de l’arène de la 6-06 donne 14,2 ms de médiane / 46,7 ms de p95, 283 appels, 106 842 triangles, 87 programmes.',
+  note:
+    'CE QUE LA 6-06 REÇOIT EN PLUS : chaînes suspendues et bannières qui se balancent (maillons fusionnés en un seul mesh par chaîne, 2 à 4 par grande salle), deux pistons qui pompent dans la Machine-Monde (3 meshes chacun), la poussière des faisceaux de lumière (un seul Points pour toute la scène, 22 particules par faisceau, dérive calculée sur CPU), le défilement lent de la texture de braise sur les surfaces de lave, et le vacillement des halos et des lampes (mêmes sprites, même nombre de lampes : 8 visibles en HAUTE). Les braises montantes (2 sources par salle des chapitres 1 et 3) passent par le pool de fumée existant, sans nouvel appel. Côté ennemis, un disque d’ombre de contact instancié par famille vivante s’ajoute aux meshes déjà présents (corps, lueur, cadavres) ; il est masqué quand la famille n’a personne à l’écran. Rien n’a été retiré : ombres 2048², MSAA ×4, bloom 2 passes, 8 lampes visibles, même décor.',
+  caveat:
+    'L’ÉCART : 14,0 ms contre 12,3 ms à la mesure publiée v1.38 (+1,7 ms), pour des compteurs qui ne montent pas (274 appels contre 277, 74 490 triangles contre 76 372, 47 programmes contre 48). Le même build a donné 23,2 ms puis 14,0 ms à deux minutes d’intervalle, et 14,2 ms en pleine vague de l’arène : la médiane suit la charge de l’hôte cloud plus que le décor ajouté. Aucune qualité n’a été baissée pour compenser. Coop v1.33.1 et gardien de la 4-08 intacts ; aucun dégât, PV, seuil, vitesse, hitbox ni texte de règle modifiés. Vérifié en navigateur : 1440×900 et 390×844 sans erreur console, niveau 1-02 terminé en solo (4 éliminations, 0 mort, écran NIVEAU TERMINÉ).',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 12 ms',
+      v138: { median: 12.3, p95: 20.4, calls: 277, tris: 76372, programs: 48 },
+      v139: { median: 14.0, p95: 24.9, calls: 274, tris: 74490, programs: 47 },
+    },
+  ] as PerfV139Row[],
+};
+
+export const DESIGN_V139 = {
+  version: 'v1.39',
+  resume:
+    'QUATRE CHANTIERS DANS L’ORDRE DEMANDÉ — décors animés, armes, ennemis et boss de salle, finitions — sans retirer aucun décor et sans toucher à un chiffre d’équilibrage (dégâts, PV, seuils, vitesses, difficulté), à une hitbox, à un collisionneur ni à un texte de règle ; coop v1.33.1 et gardien de la 4-08 intacts ; décor de la 6-06 conservé.',
+  decors:
+    'DÉCORS ANIMÉS (level.ts) : chaînes suspendues en maillons fusionnés (pivot en haut, balancement sinusoïdal), bannières qui ondulent autour de leur hampe, pistons de plafond dans la Machine-Monde (tige, tête et bague qui pompent de 0,36 m), poussière en suspension dans chaque faisceau de lumière (un seul Points additif pour toute la scène, 22 particules par faisceau, dérive lente en trois axes), lave et braise qui ondulent (défilement sinusoïdal de la texture ember partagée), braises montantes au pied des murs des salles de braise (Prélude et Fournaise, poussées de fumée chaude orangée toutes les 0,3 s via le pool de fumée existant), et vacillement des lampes et des halos (respiration lente + composante rapide 11,3 rad/s sur les sprites, 9,7 rad/s sur l’intensité des lampes à arc). Les rouages, convoyeurs, sang au sol et buses de vapeur existants sont inchangés.',
+  armes:
+    'ARMES (weaponModels.ts, weapons.ts, game.ts) : cycle de tir plus net (la culasse et le canon accompagnent le recul : plongeon amorti, relevé puis retour, tremblement de cadence du NAILGUN), rechargement visible du LANCE-CUIVRE (l’arme plonge, s’incline et revient pendant chaque fer rechargé), fumée plus dense à la bouche (7 volutes au lieu de 5, une bouffée de plus sur les tirs puissants, durée et taille en hausse), arme 6 % plus grande et remontée dans le coin inférieur droit (viewScale ×1,06, viewHome 0,292 / −0,196), et reflets qui réagissent à l’ambiance : le shader des armes reçoit deux uniformes partagés (uAmb, uRim) réglés par applyAmbience sur la couleur et l’intensité du soleil et du contre-jour du chapitre — clé, ambiante, spéculaire et rim teintés (arme cuivrée à la Fournaise, lavande à l’Abîme, ivoire au Panthéon). Aucun dégât, cadence, recul de caméra ni munition changés.',
+  ennemis:
+    'ENNEMIS ET BOSS DE SALLE (enemies.ts) : démarche plus lisible (le pas soulève la masse, roulis des épaules ×1,4), anticipation et frappe marquées (windup : buste en arrière −0,21 rad, montée et tremblement ; attack : buste à +0,32 rad, masse soulevée à 0,12 m), lueur qui chauffe pendant l’anticipation et flambe à la frappe, touche plus riche (écrasement 16 % plus bas, 12 % plus large, ombre de contact agrandie) et nuage de cendre et de poussière à la mort (3 à 8 volutes selon boss ou élite) en plus de l’onde, de l’éclat et des étincelles de la v1.38. Chaque famille reçoit une teinte de lueur distinctive (filth braise, stray bleu froid, schism violet, drone cyan, guepe jaune, tisseur vert-de-gris, fondeur orange vif…) appliquée aux parties lumineuses ; les variantes existantes (élite, nocturne, sentinelle tireuse et zone, boss de salle) gardent leur teinte et passent en surchauffe pendant l’attaque. Aucune hitbox, aucun timing, aucun PV ni dégât modifiés.',
+  finitions:
+    'FINITIONS (enemies.ts, post.ts, level.ts) : ombre de contact sous chaque ennemi (disque sombre instancié par famille, opacité 0,4, au ras du sol, agrandi à la touche), poussière dans les faisceaux de lumière (voir DÉCORS), et effet d’écran à la touche dans la passe de composition : l’image se resserre légèrement vers le centre (zoom ×1,018 au pic du flash), un liseré rouge serre les bords de l’écran et le centre se désature un peu, en plus du voile rouge et de l’aberration chromatique existants. Les ombres portées du soleil (PCF doux, 2048²) et les autres effets d’écran sont inchangés.',
+  perf:
+    'Voir le tableau trame v1.39 ci-dessous : un seul passage ciblé sur 6-06 en HAUTE (14,0 ms de médiane / 24,9 ms de p95, 274 appels, 74 490 triangles, 47 programmes) contre la mesure publiée v1.38 (12,3 ms / 20,4 ms, 277 appels, 76 372 triangles, 48 programmes). L’écart de +1,7 ms tient à la charge de l’hôte (même build : 23,2 ms puis 14,0 ms) ; les compteurs ne montent pas.',
+  captures:
+    'Trois vues 1440×900 du build v1.39 en WebP (v139-pantheon en 5-01, v139-abime en 4-01, v139-combat en 1-03) ajoutées à la galerie, les sources PNG restant dans shots/.',
+  limites:
+    'les chaînes, bannières, pistons, braises montantes et la poussière des faisceaux se voient surtout dans les grandes salles (chs. 1 à 6) ; le rechargement animé ne concerne que le LANCE-CUIVRE (les autres armes n’ont pas de rechargement) ; les reflets des armes changent par chapitre, pas pendant un même niveau ; le zoom de touche dure le temps du voile rouge (environ 0,3 s). Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
+};

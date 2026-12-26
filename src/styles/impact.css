@@ -477,7 +477,8 @@
   /* ---------------- section v1.37 ---------------- */
 
   .v137 .section-head > p,
-  .v138 .section-head > p {
+  .v138 .section-head > p,
+  .v139 .section-head > p {
     max-width: 70ch;
   }
 
