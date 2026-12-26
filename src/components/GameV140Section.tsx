@@ -37,8 +37,9 @@ export function GameV140Section() {
           <p className="v137-perf__value">{V140_PERF.median}</p>
           <p className="v137-perf__label">DE MÉDIANE · {V140_PERF.p95}</p>
           <p className="v137-perf__meta">
-            {V140_PERF.calls} · {V140_PERF.tris}
+            {V140_PERF.calls} · {V140_PERF.tris} · {V140_PERF.programs}
           </p>
+          <p className="v137-perf__ref">CONTRE LA MESURE v1.39 : {V140_PERF.before.replace(/^v1\.39 : /, '')}</p>
         </article>
       </div>
 

@@ -1,0 +1,447 @@
+/* =========================================================
+   VAGUE 49 — passe visuelle du guide (rendu du site).
+   Chargé après site.css, overrides.css, upgrade.css, polish.css,
+   impact.css et ascent.css, avant print.css. Identité rouge et cuivre.
+   Aucun texte, aucun chiffre, aucun nom ni date n'est modifié :
+   seulement la hiérarchie, les cartes, les tableaux, la galerie,
+   le confort de lecture et les états. Tout est dans @media screen :
+   l'impression ne bouge pas.
+   ========================================================= */
+
+@media screen {
+  :root {
+    --t49: 180ms;
+    --ease49: cubic-bezier(0.2, 0.9, 0.25, 1);
+    --edge49: rgba(240, 176, 110, 0.34);
+    --ink49: #d6cdbf;
+    --ink49-soft: #cbc2b3;
+  }
+
+  ::selection {
+    background: rgba(226, 43, 55, 0.5);
+    color: #fff7ec;
+  }
+
+  /* ---------------- titres et rythme des sections ---------------- */
+
+  .section-head {
+    margin-bottom: clamp(24px, 3vw, 34px);
+  }
+
+  .section-head h2 {
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 26px 60px -34px rgba(226, 43, 55, 0.55);
+  }
+
+  .section-head .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-head .kicker::before {
+    margin-right: 0;
+    flex: 0 0 24px;
+  }
+
+  .subhead {
+    margin-top: 6px;
+    padding-bottom: 10px;
+  }
+
+  .guide-section {
+    padding-top: clamp(46px, 5.4vw, 78px);
+    padding-bottom: clamp(46px, 5.4vw, 78px);
+  }
+
+  /* ---------------- cartes : bords plus nets, relief stable ---------------- */
+
+  .v137-card,
+  .v137-shot,
+  .gcap-card {
+    border-radius: 4px;
+  }
+
+  .v137-card--perf {
+    position: relative;
+  }
+
+  .v137-card--perf .v137-perf__ref {
+    margin: 2px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid rgba(240, 176, 110, 0.24);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.55;
+    letter-spacing: 0.06em;
+    color: var(--ink49-soft);
+  }
+
+  /* liseré lumineux lent sur la carte trame (coupé en mouvement réduit) */
+  @keyframes umk49Sheen {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: translateX(-30%);
+    }
+    50% {
+      opacity: 1;
+      transform: translateX(30%);
+    }
+  }
+
+  .v137-card--perf::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffd08c 35%, #e22b37 65%, transparent);
+    pointer-events: none;
+    animation: umk49Sheen 7s ease-in-out infinite;
+  }
+
+  /* ---------------- galerie : vignettes plus belles ---------------- */
+
+  .gcap-grid {
+    gap: 18px;
+  }
+
+  .gcap-card {
+    box-shadow: 0 1px 0 rgba(255, 238, 214, 0.08) inset, 0 2px 0 rgba(0, 0, 0, 0.5),
+      0 16px 32px -20px rgba(0, 0, 0, 0.95), 0 44px 70px -46px rgba(0, 0, 0, 1);
+  }
+
+  .gcap-card__thumb {
+    border-bottom: 1px solid rgba(240, 176, 110, 0.24);
+  }
+
+  .gcap-card__thumb::after {
+    background: linear-gradient(180deg, transparent 46%, rgba(8, 6, 5, 0.34) 76%, rgba(8, 6, 5, 0.68) 100%);
+  }
+
+  .gcap-card__zoom {
+    border-radius: 2px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .gcap-card__body {
+    flex: 1 1 auto;
+    gap: 7px;
+    padding: 13px 14px 15px;
+  }
+
+  .gcap-card__num {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px 7px;
+    border: 1px solid rgba(240, 176, 110, 0.28);
+    border-radius: 2px;
+    background: rgba(226, 43, 55, 0.12);
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    color: #ffd39a;
+  }
+
+  .gcap-card__title {
+    font-size: 1.08rem;
+    line-height: 1.1;
+  }
+
+  .gcap-card__legend {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #c9c0b1;
+  }
+
+  .gcap-card--latest {
+    box-shadow: inset 0 2px 0 rgba(240, 176, 110, 0.72), 0 1px 0 rgba(255, 238, 214, 0.1) inset,
+      0 18px 34px -20px rgba(0, 0, 0, 0.95), 0 0 50px -22px rgba(226, 43, 55, 0.55);
+  }
+
+  .gcap-card--latest .gcap-card__num {
+    color: #ffe3bd;
+    border-color: rgba(240, 176, 110, 0.55);
+  }
+
+  @media (hover: hover) {
+    .gcap-card:hover .gcap-card__zoom {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.95), 0 0 22px -8px rgba(240, 176, 110, 0.6);
+    }
+  }
+
+  /* ---------------- tableaux de trame : plus lisibles ---------------- */
+
+  .gsn-table-wrap {
+    position: relative;
+    border-radius: 4px;
+    border-color: var(--edge49);
+    background: linear-gradient(180deg, rgba(22, 17, 14, 0.9), rgba(13, 10, 9, 0.9));
+    box-shadow: 0 1px 0 rgba(255, 238, 214, 0.06) inset, 0 22px 44px -30px rgba(0, 0, 0, 0.95);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(240, 176, 110, 0.5) rgba(10, 8, 7, 0.4);
+  }
+
+  .gsn-table-wrap::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .gsn-table-wrap::-webkit-scrollbar-thumb {
+    background: rgba(240, 176, 110, 0.45);
+    border-radius: 8px;
+  }
+
+  .grn-table caption,
+  .gsn-table caption {
+    color: var(--ink49-soft);
+    line-height: 1.6;
+  }
+
+  .grn-table thead th,
+  .gsn-table thead th {
+    color: #ffd39a;
+    letter-spacing: 0.09em;
+    background: linear-gradient(180deg, #261d16, #1a1410);
+  }
+
+  #render-perf-v140-table thead th {
+    color: #ffe3bd;
+  }
+
+  #render-perf-v140-table {
+    box-shadow: inset 0 2px 0 rgba(240, 176, 110, 0.7);
+  }
+
+  .grn-table tbody tr {
+    transition: background-color var(--t49) ease;
+  }
+
+  .grn-table tbody tr:nth-child(even) {
+    background: rgba(255, 238, 214, 0.028);
+  }
+
+  @media (hover: hover) {
+    .grn-table tbody tr:hover {
+      background: rgba(240, 176, 110, 0.085);
+    }
+  }
+
+  #render-perf-v140-table tbody td[data-label='v1.40'] {
+    color: #ffe6c2;
+    font-weight: 600;
+  }
+
+  .grn-table tbody th {
+    color: #fff4e4;
+  }
+
+  /* ---------------- lectures du rendu 3D : plus confortables ---------------- */
+
+  .grn-v124 {
+    position: relative;
+    padding: 15px 17px 16px;
+    border-left: 2px solid rgba(240, 176, 110, 0.55);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .grn-v124 h5 {
+    margin-bottom: 9px;
+    line-height: 1.5;
+    letter-spacing: 0.085em;
+    color: #ffca8c;
+  }
+
+  .grn-v124 p {
+    margin-top: 8px;
+    line-height: 1.68;
+    color: var(--ink49);
+  }
+
+  .grn-v124 b {
+    color: #ffd7a6;
+    font-weight: 600;
+  }
+
+  .grn-note,
+  .gsn-note,
+  .gsy-note {
+    line-height: 1.68;
+    color: var(--ink49);
+  }
+
+  html.reading #guide-main .grn-v124 p,
+  html.reading #guide-main .grn-note,
+  html.reading #guide-main .gsn-note {
+    line-height: 1.76;
+  }
+
+  html.reading #guide-main .grn-v124 {
+    max-width: 82ch;
+  }
+
+  /* ---------------- liens et micro-animations ---------------- */
+
+  .grn-v124 a,
+  .grn-note a,
+  .gsn-note a {
+    color: #ffd39a;
+    text-decoration: underline;
+    text-decoration-color: rgba(240, 176, 110, 0.45);
+    text-underline-offset: 3px;
+    transition: color var(--t49) ease, text-decoration-color var(--t49) ease;
+  }
+
+  @media (hover: hover) {
+    .grn-v124 a:hover,
+    .grn-note a:hover,
+    .gsn-note a:hover {
+      color: #fff;
+      text-decoration-color: #e22b37;
+    }
+  }
+
+  .v137-more a > span[aria-hidden='true'] {
+    display: inline-block;
+    transition: transform var(--t49) var(--ease49);
+  }
+
+  @media (hover: hover) {
+    .v137-more a:hover > span[aria-hidden='true'] {
+      transform: translateX(4px);
+    }
+  }
+
+  .v137-more a {
+    border-radius: 2px;
+  }
+
+  .v137-shot__title {
+    letter-spacing: 0.03em;
+  }
+
+  .v137-shot figcaption {
+    gap: 5px;
+    padding: 11px 13px 13px;
+  }
+
+  /* ---------------- tenue entre 700 et 1100 px ---------------- */
+
+  @media screen and (max-width: 1100px) {
+    .guide-section {
+      padding-top: clamp(42px, 5vw, 60px);
+      padding-bottom: clamp(42px, 5vw, 60px);
+    }
+
+    .gcap-grid {
+      gap: 14px;
+    }
+
+    .gcap-card__body {
+      padding: 12px 12px 13px;
+    }
+
+    .grn-v124 {
+      padding: 14px 15px;
+    }
+  }
+
+  /* ---------------- mobile : 700 px puis 390 px ---------------- */
+
+  @media screen and (max-width: 700px) {
+    .section-head {
+      margin-bottom: 22px;
+    }
+
+    .gcap-grid {
+      gap: 12px;
+    }
+
+    .gcap-card__legend {
+      font-size: 12.5px;
+    }
+
+    .grn-table tbody tr {
+      border-radius: 3px;
+      border-left-color: rgba(240, 176, 110, 0.85);
+      background: linear-gradient(165deg, rgba(40, 30, 24, 0.96), rgba(20, 16, 13, 0.96));
+    }
+
+    .grn-table tbody tr:nth-child(even) {
+      background: linear-gradient(165deg, rgba(40, 30, 24, 0.96), rgba(20, 16, 13, 0.96));
+    }
+
+    #render-perf-v140-table tbody tr {
+      border-left-color: #e22b37;
+    }
+
+    .grn-v124 {
+      padding: 12px 13px 13px;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .grn-v124 p,
+    .grn-note {
+      font-size: 12.5px;
+      line-height: 1.66;
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .section-head h2 {
+      letter-spacing: 0;
+    }
+
+    .gcap-card__title {
+      font-size: 1.02rem;
+    }
+
+    .gcap-card__body {
+      padding: 11px 12px 13px;
+    }
+
+    .v137-card--perf .v137-perf__ref {
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .grn-v124 h5 {
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .gsn-table-wrap {
+      border-radius: 3px;
+    }
+  }
+
+  /* ---------------- mouvement réduit : rien ne bouge ---------------- */
+
+  .reduce-motion .v137-card--perf::after,
+  .reduce-motion .gcap-card,
+  .reduce-motion .v137-card,
+  .reduce-motion .v137-shot,
+  .reduce-motion .v137-more a > span[aria-hidden='true'] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .reduce-motion .v137-more a:hover > span[aria-hidden='true'] {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v137-card--perf::after,
+    .gcap-card,
+    .v137-card,
+    .v137-shot,
+    .v137-more a > span[aria-hidden='true'] {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .v137-more a:hover > span[aria-hidden='true'] {
+      transform: none !important;
+    }
+  }
+}

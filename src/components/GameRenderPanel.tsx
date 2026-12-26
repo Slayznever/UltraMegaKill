@@ -18,6 +18,11 @@ import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, DESIGN_V137, DESIGN_V138, DESIGN_V139, DESIGN_V140, RENDER_PERF_V140, RENDER_PERF_V139, RENDER_PERF_V138, RENDER_PERF_V135, RENDER_PERF_V136, RENDER_PERF_V137, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
+/** Entier avec espace fine insécable entre les milliers (88 786). */
+const formatCount = (value: number): string => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+/** Temps de trame avec une décimale, virgule française (21,0 ms). */
+const formatMs = (value: number): string => value.toFixed(1).replace('.', ',');
+
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
   const highPass = RENDER_PERF_V125.levels.filter((row) => row.high.median < RENDER_PERF_V125.highBudgetMs);
@@ -597,16 +602,16 @@ export function GameRenderPanel() {
                       {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
                     </th>
                     <td data-label="v1.39">
-                      {renderNumber(row.v139.median)} ms / {renderNumber(row.v139.p95)} ms
+                      {formatMs(row.v139.median)} ms / {formatMs(row.v139.p95)} ms
                     </td>
                     <td data-label="v1.40">
-                      {renderNumber(row.v140.median)} ms / {renderNumber(row.v140.p95)} ms
+                      {formatMs(row.v140.median)} ms / {formatMs(row.v140.p95)} ms
                     </td>
                     <td data-label="APPELS">
                       {row.v139.calls} → {row.v140.calls}
                     </td>
                     <td data-label="TRIANGLES">
-                      {Math.round(row.v139.tris / 1000)} k → {Math.round(row.v140.tris / 1000)} k
+                      {formatCount(row.v139.tris)} → {formatCount(row.v140.tris)}
                     </td>
                     <td data-label="PROGRAMMES">
                       {row.v139.programs} → {row.v140.programs}
