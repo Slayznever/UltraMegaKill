@@ -830,3 +830,65 @@ export const DESIGN_V140 = {
   limites:
     'le reflet animé des armes se voit surtout sur le canon et les pièces métalliques au repos ; la respiration des reflets PBR est volontairement discrète (±8 %) ; le fondu d’entrée dure 0,6 s ; le scintillement des particules se voit dans les zones éclairées et les faisceaux ; la mort spectaculaire ne concerne que les boss (les ennemis ordinaires gardent l’onde, l’éclat, les étincelles et la cendre de la v1.39). Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
 };
+
+export interface PerfV141Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.40.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v140: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.41.0 (HAUT, 1440×900, profile(16, 6)). */
+  v141: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.41 — décors anciens plus fins, halation chaude, grain par luminance, ciel et brume plus profonds,
+ * fumée de canon, mort d’ennemi plus dense : un passage de mesure ciblé sur la salle 6-06 en qualité HAUTE,
+ * comparé à la mesure publiée de la v1.40.0.
+ */
+export const RENDER_PERF_V141 = {
+  version: 'v1.41',
+  measured: true,
+  highBudgetMs: 14,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que les mesures publiées v1.37 à v1.40.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), 100 pas de simulation (1,67 s) pour que la vague d’ennemis soit en place, écran d’entrée et effets de dégâts remis à zéro, boucle rAF coupée (cancelAnimationFrame puis profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes).',
+  before:
+    'v1.40.0 (mesure publiée, même poste et même protocole) : 12,7 ms de médiane / 21,0 ms de p95, 300 appels de dessin, 88 786 triangles, 53 programmes.',
+  after:
+    'v1.41.0 : 10,6 ms de médiane / 12,0 ms de p95, 304 appels de dessin, 87 580 triangles, 66 programmes (update 2,7 ms, scène 7,5 ms), boucle rAF coupée avant la mesure.',
+  note:
+    'CE QUE LA v1.41 CHANGE CÔTÉ COÛT : rien de plus dans la scène (aucun maillage, aucune lumière, aucun appel de dessin ajouté ; MSAA ×4 inchangé). L’halation réutilise l’échantillon de bloom déjà lu dans la composition (une multiplication et une addition de plus, aucune texture de plus) ; le grain par luminance est une opération sur la couleur déjà en main ; le relief des nouveaux rivets, cordons de soudure, trous de banche et éclats vient des cartes de normales déjà générées à partir des textures (le calcul Sobel fait au démarrage, pas par image) ; le dôme céleste et la brume ne sont que quelques opérations dans un shader déjà dessiné ; la fumée du canon et la mort plus dense d’un ennemi ordinaire puisent dans les pools de particules existants (fumée 180, sang 1400, éclats 256, étincelles 400) sans nouveau Points. Les compteurs bougent de quelques unités seulement à cause du point de mesure (vague d’ennemis en place).',
+  caveat:
+    'PROTOCOLE ET ÉCART : le relevé v1.41 est pris après 100 pas de simulation dans la 6-06, avec la vague d’ennemis en place : 304 appels et 87 580 triangles à l’écran (300 appels et 88 786 triangles pour la mesure publiée v1.40). Les 66 programmes viennent des variantes de shaders compilées à ce point (53 au relevé v1.40) : la scène n’en dessine pas davantage. Période d’hôte plus calme qu’au relevé v1.40 (dont le p95 était à 21,0 ms) : la médiane mesurée est de 10,6 ms et le p95 de 12,0 ms, sous le budget de 14 ms. Coop v1.33.1 et gardien de la 4-08 intacts ; aucun dégât, PV, seuil, vitesse, hitbox ni texte de règle modifiés ; aucune dépendance ajoutée. Vérifié en navigateur : 1440×900 et 390×844 sans erreur console, niveau 1-02 terminé en solo.',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 14 ms',
+      v140: { median: 12.7, p95: 21.0, calls: 300, tris: 88786, programs: 53 },
+      v141: { median: 10.6, p95: 12.0, calls: 304, tris: 87580, programs: 66 },
+    },
+  ] as PerfV141Row[],
+};
+
+export const DESIGN_V141 = {
+  version: 'v1.41',
+  resume:
+    'MARCHE VISUELLE APRÈS LA v1.40 — décors des chapitres 1 à 3 plus fins (rouille, béton, acier), halation chaude autour des hautes lumières, grain qui suit la luminance, ciel plus profond et brume qui accroche la lumière, volute de fumée au canon du REVOLVER et du MARKS/MAN, mort d’ennemi ordinaire plus dense. Sans retirer aucun décor, sans baisser aucune qualité, sans toucher à un chiffre d’équilibrage, à une hitbox, à un texte de règle, au coop v1.33.1 ni au gardien de la 4-08 ; aucune dépendance ajoutée.',
+  decors:
+    'DÉCORS DES CHAPITRES ANCIENS (textures.ts, dessins faits une fois au démarrage) : rouille du Prélude (1-01 à 1-05) — rangée de rivets le long des joints de chaque plaque (tous les 15 px, en plus des quatre coins), 90 éclats de peinture avec liseré sombre, 70 griffures claires, 6 taches fines ; béton — quatre trous de banche par dalle (rayon 3,2, liseré clair), 140 piqûres, neuf fissures courtes de plus, douze coulures sombres fines ; acier — cordon de soudure vertical au milieu de chaque panneau (clair / sombre), rangée de rivets le long du cordon, cinq cercles de polissage par panneau, neuf micro-impacts avec éclat clair, 40 rayures claires. Les cartes de normales existantes reprennent ces nouveaux contrastes : joints, rivets et cordons prennent du relief à la lumière, sans géométrie ni appel en plus.',
+  lumiere:
+    'LUMIÈRE ET ÉCRAN (post.ts) : halation filmique — dans la composition, en plus du bloom, une frange chaude vec3(1,0 ; 0,34 ; 0,16) × uHalo (0,22) enveloppe lampes, braises, néons et explosions ; elle utilise l’échantillon de bloom déjà lu (aucune texture en plus). Le grain n’est plus uniforme : son amplitude est multipliée par mix(1,08 ; 0,62 ; luminance) — un peu plus présent dans les ombres, plus discret dans les hautes lumières. Aberration, vignette, traînée anamorphique et courbe en S inchangées depuis la v1.40.',
+  atmosphere:
+    'ATMOSPHÈRE (ambience.ts) : le dôme céleste (SKY_FRAG) creuse son zénith (multiplicateur allant de 1 à 0,8 à mesure que h monte de 0,3 à 0,95), ajoute des nuages lents (sin de l’azimut et de la hauteur, dérive 0,03) qui prennent la teinte de l’horizon (mélange 13 % vers horizon × 1,18) et un anneau de brume autour de l’œil / soleil du chapitre (rayon 0,86, demi-largeur 0,14, 7 %). La brume basse (GroundMist) passe de 0,12 à 0,15 d’opacité et se teinte davantage de l’air du chapitre (mélange brouillard → air 0,6 → 0,72).',
+  ennemis:
+    'ARMES ET ENNEMIS (weapons.ts, enemies.ts) : chaque tir au REVOLVER et au MARKS/MAN ajoute une petite volute de fumée au canon (smoke(muzzle, 1, 0,42 / 0,38, teinte 0x8a8178)) dans le pool de fumée existant (aucun appel de dessin en plus). La mort d’un ennemi ordinaire est plus dense : sang 34 → 42 particules (9 → 9,5 de puissance), éclats 6 → 8, onde 2,2 → 2,6, éclair 0,95 → 1,1, étincelles 8 → 12, cendre 3 → 4 volutes ; boss et élites gardent exactement leurs effets v1.40. Aucun PV, dégât, seuil, motif ou timing modifiés.',
+  equilibrage:
+    'ÉQUILIBRAGE ET INTÉGRITÉ : aucun dégât, PV, seuil, vitesse, hitbox, collisionneur ni texte de règle modifiés ; coop v1.33.1 et gardien de la 4-08 (ŒIL DE LA FAILLE) intacts ; aucune nouvelle dépendance ; aucun décor retiré ; qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048², 8 lampes visibles).',
+  perf:
+    'Voir le tableau trame v1.41 ci-dessous : 10,6 ms de médiane / 12,0 ms de p95 sur 6-06 en HAUTE, boucle rAF coupée, 304 appels, 87 580 triangles, 66 programmes, contre la mesure publiée v1.40 (12,7 ms / 21,0 ms, 300 appels, 88 786 triangles, 53 programmes). Sous le budget de 14 ms.',
+  captures:
+    'Trois vues 1440×900 du build v1.41 en WebP (v141-pantheon en 5-01, v141-abime en 4-01, v141-combat en 1-03) ajoutées à la galerie, les sources PNG restant dans shots/.',
+  limites:
+    'la halation se voit surtout autour des lampes, braises, néons et explosions ; le grain par luminance est volontairement discret (±20 % d’amplitude autour de la valeur v1.40) ; les nouveaux détails des décors anciens dépendent de la répétition de la texture sur les parois ; la fumée de canon est courte et fine ; la mort plus dense ne concerne que les ennemis ordinaires (boss et élites inchangés). Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
+};
