@@ -87,6 +87,12 @@ uniform float uSat;
 uniform float uContrast;
 uniform float uBloom;
 uniform float uBloomOn;
+// v1.38 : étalonnage par chapitre — virage ombres / hautes lumières, teinte du halo, traînée anamorphique, courbe en S.
+uniform vec3 uShadowTint;
+uniform vec3 uHighTint;
+uniform vec3 uBloomTint;
+uniform float uStreak;
+uniform float uCurve;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -144,7 +150,16 @@ void main() {
 
   // Bloom (déjà linéaire, ajouté avant le tone mapping pour un halo HDR).
   if (uBloomOn > 0.5) {
-    vec3 bloom = texture2D(tBloom, uv).rgb;
+    vec3 bloom = texture2D(tBloom, uv).rgb * uBloomTint;
+    // v1.38 : traînée horizontale anamorphique autour des hautes lumières (6 lectures dans le bloom).
+    if (uStreak > 0.001) {
+      vec2 sx = vec2(uTexel.x * 6.0, 0.0);
+      vec3 st =
+        texture2D(tBloom, uv + sx).rgb + texture2D(tBloom, uv - sx).rgb +
+        texture2D(tBloom, uv + sx * 2.0).rgb + texture2D(tBloom, uv - sx * 2.0).rgb +
+        texture2D(tBloom, uv + sx * 3.0).rgb + texture2D(tBloom, uv - sx * 3.0).rgb;
+      bloom += st * (uStreak / 6.0) * uBloomTint;
+    }
     col += bloom * uBloom;
   }
 
@@ -154,10 +169,14 @@ void main() {
   // Encodage gamma (sRGB approché) puis étalonnage subjectif.
   col = pow(col, vec3(1.0 / 2.2));
   col = (col - 0.5) * uContrast + 0.5 + uLift;
+  // v1.38 : courbe en S douce (noirs plus denses, hautes lumières plus fermes).
+  vec3 cc = clamp(col, 0.0, 1.0);
+  col = mix(col, cc * cc * (3.0 - 2.0 * cc), uCurve);
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, uSat);
   // v1.37 : virage couleur cinéma — ombres froides, hautes lumières chaudes.
-  vec3 split = mix(vec3(0.94, 0.98, 1.06), vec3(1.05, 1.008, 0.95), smoothstep(0.16, 0.84, l));
+  // v1.38 : couleurs du virage propres à chaque chapitre (uniforms lues dans PostMood).
+  vec3 split = mix(uShadowTint, uHighTint, smoothstep(0.16, 0.84, l));
   col *= split;
   col = clamp(col, 0.0, 1.0);
 
@@ -169,8 +188,8 @@ void main() {
   float scan = sin(vUv.y * uResolution.y * 1.6) * 0.5 + 0.5;
   col *= mix(1.0, scan * 0.6 + 0.7, uScan);
 
-  // Vignette sombre.
-  float vig = smoothstep(0.95, 0.28, length(dir * vec2(1.0, 0.92)));
+  // Vignette sombre sculptée (v1.38 : coins et bord bas un peu plus denses).
+  float vig = smoothstep(0.97, 0.30, length(dir * vec2(1.0, 1.08)));
   col *= mix(1.0, vig, uVignette);
 
   // Vignette rouge à bas PV.
@@ -179,6 +198,9 @@ void main() {
   // Flash de dégâts / parry.
   col = mix(col, vec3(0.85, 0.05, 0.04), uDamage * 0.4);
   col = mix(col, vec3(1.0, 0.97, 0.92), uFlash * 0.55);
+
+  // v1.38 : tramage fin pour supprimer les bandes dans les dégradés sombres.
+  col += (hash(vUv * uResolution + 7.0) - 0.5) * (1.5 / 255.0);
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -260,7 +282,14 @@ export class PostFX {
   private fxH = 1;
   private quality: QualityLevel = 'medium';
   private pixelRatio: number;
-  private mood: PostMood = { ...DEFAULT_MOOD, tint: [...DEFAULT_MOOD.tint], lift: [...DEFAULT_MOOD.lift] };
+  private mood: PostMood = {
+    ...DEFAULT_MOOD,
+    tint: [...DEFAULT_MOOD.tint],
+    lift: [...DEFAULT_MOOD.lift],
+    shadowTint: [...DEFAULT_MOOD.shadowTint],
+    highTint: [...DEFAULT_MOOD.highTint],
+    bloomTint: [...DEFAULT_MOOD.bloomTint],
+  };
   private hdr = true;
   private bloomScale = 1;
 
@@ -315,6 +344,11 @@ export class PostFX {
         uContrast: { value: 1.06 },
         uBloom: { value: 0.48 },
         uBloomOn: { value: 1 },
+        uShadowTint: { value: new THREE.Vector3(0.94, 0.98, 1.06) },
+        uHighTint: { value: new THREE.Vector3(1.05, 1.008, 0.95) },
+        uBloomTint: { value: new THREE.Vector3(1, 1, 1) },
+        uStreak: { value: 0.08 },
+        uCurve: { value: 0.18 },
       },
       depthTest: false,
       depthWrite: false,
@@ -427,6 +461,9 @@ export class PostFX {
       ...mood,
       tint: mood.tint ? [...mood.tint] : this.mood.tint,
       lift: mood.lift ? [...mood.lift] : this.mood.lift,
+      shadowTint: mood.shadowTint ? [...mood.shadowTint] : this.mood.shadowTint,
+      highTint: mood.highTint ? [...mood.highTint] : this.mood.highTint,
+      bloomTint: mood.bloomTint ? [...mood.bloomTint] : this.mood.bloomTint,
     };
   }
 
@@ -523,6 +560,14 @@ export class PostFX {
     tint.set(mood.tint[0], mood.tint[1], mood.tint[2]);
     const lift = u.uLift!.value as THREE.Vector3;
     lift.set(mood.lift[0], mood.lift[1], mood.lift[2]);
+    const sh = u.uShadowTint!.value as THREE.Vector3;
+    sh.set(mood.shadowTint[0], mood.shadowTint[1], mood.shadowTint[2]);
+    const hi = u.uHighTint!.value as THREE.Vector3;
+    hi.set(mood.highTint[0], mood.highTint[1], mood.highTint[2]);
+    const bt = u.uBloomTint!.value as THREE.Vector3;
+    bt.set(mood.bloomTint[0], mood.bloomTint[1], mood.bloomTint[2]);
+    u.uStreak!.value = mood.streak;
+    u.uCurve!.value = mood.curve;
     u.uSat!.value = mood.saturation;
     u.uContrast!.value = mood.contrast;
     u.uVignette!.value = mood.vignette;

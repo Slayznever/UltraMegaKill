@@ -580,7 +580,9 @@ class TypeVisuals {
       // v1.27 — GÉMEAU : les moitiés séparées sont plus petites que la bête entière.
       const gemeauBulk = enemy.type === 'gemeau' && enemy.gen === 1 ? 0.72 : 1;
       const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1) * salleBulk * gemeauBulk;
-      scale.setScalar(grow * bulk);
+      // v1.38 : à l'impact, la silhouette s'écrase brièvement (lisibilité de la touche).
+      const hitK = enemy.hitFlash > 0 ? Math.min(1, enemy.hitFlash / 0.08) : 0;
+      scale.set(grow * bulk * (1 + 0.07 * hitK), grow * bulk * (1 - 0.1 * hitK), grow * bulk * (1 + 0.07 * hitK));
       m.compose(p, q, scale);
       this.body.setMatrixAt(slot, m);
       this.glow.setMatrixAt(slot, m);
@@ -8717,7 +8719,7 @@ export class EnemyManager {
     parts.coreMat.color.setHex(phase2 ? 0xff5a2a : 0xffd05a);
     parts.handMat.color.setHex(phase2 ? 0xff3018 : 0xff8a3a);
     parts.aura.color.setHex(phase2 ? 0xff4a24 : 0xffd28a);
-    parts.aura.intensity = (entrance ? 48 : 32) + Math.sin(t * (phase2 ? 9 : 5)) * 7;
+    parts.aura.intensity = (entrance ? 48 : 32) + Math.sin(t * (phase2 ? 9 : 5)) * 7 + (hit ? 20 : 0);
 
     // Braises en phase 2.
     this.bossSparkTimer -= dt;

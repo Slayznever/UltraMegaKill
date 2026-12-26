@@ -24,6 +24,7 @@ const SMOKE_MAX = 180;
 const CASING_MAX = 56;
 const LIGHT_MAX = 4;
 const SCORCH_MAX = 48;
+const IMPACT_MAX = 96;
 
 interface Particle {
   life: number;
@@ -132,6 +133,10 @@ export class Fx {
   // --- Brûlures au sol (décalques sombres permanents, pool séparé des décalques de sang)
   private scorches: THREE.InstancedMesh;
   private scorchCursor = 0;
+
+  // --- v1.38 : marques d'impact sur les murs et le sol (pool séparé, même texture de brûlure)
+  private impacts: THREE.InstancedMesh;
+  private impactCursor = 0;
 
   // --- Lumières dynamiques (explosions, frappes, tirs lourds)
   private lights: THREE.PointLight[] = [];
@@ -410,6 +415,26 @@ export class Fx {
     for (let i = 0; i < SCORCH_MAX; i++) this.scorches.setMatrixAt(i, _m);
     scene.add(this.scorches);
 
+    // --- v1.38 : marques d'impact (trous d'impact sombres sur murs et sol)
+    const impactGeo = new THREE.PlaneGeometry(1, 1);
+    const impactMat = new THREE.MeshBasicMaterial({
+      map: tex.scorch,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      color: 0x14100e,
+      opacity: 0.78,
+    });
+    this.impacts = new THREE.InstancedMesh(impactGeo, impactMat, IMPACT_MAX);
+    this.impacts.frustumCulled = false;
+    this.impacts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    _m.makeScale(0, 0, 0);
+    for (let i = 0; i < IMPACT_MAX; i++) this.impacts.setMatrixAt(i, _m);
+    // v1.38 : aucun appel de dessin tant qu'aucun impact n'a été marqué (la 6-06 reste à 277 appels au repos).
+    this.impacts.count = 0;
+    scene.add(this.impacts);
+
     // --- Lumières dynamiques
     for (let i = 0; i < LIGHT_MAX; i++) {
       const l = new THREE.PointLight(0xff8a3a, 0, 16, 1.6);
@@ -537,12 +562,31 @@ export class Fx {
     (this.sparkPoints.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
   }
 
-  /** Impact de balle sur le décor (v1.36) : gerbe d'étincelles colorée, éclat court et onde pour les tirs lourds. */
+  /** Impact de balle sur le décor (v1.36) : gerbe d'étincelles colorée, éclat court et onde pour les tirs lourds.
+   *  v1.38 : marque d'impact sur la surface et petite volute de fumée. */
   impact(pos: THREE.Vector3, normal: THREE.Vector3, color = 0xffd0a0, power = 1): void {
     this.sparks(pos, normal, Math.round(6 * power), color);
     _v.copy(pos).addScaledVector(normal, 0.06);
     this.flash(_v, Math.min(2.3, 0.24 * power), color);
     if (power >= 1.4) this.ring(pos, 0.7 * power);
+    this.impactMark(pos, normal, 0.26 + 0.16 * power);
+    this.smoke(_v.copy(pos).addScaledVector(normal, 0.12), power >= 1.4 ? 2 : 1, 0.5, 0x4a4038);
+  }
+
+  /** v1.38 : marque d'impact sombre plaquée sur un mur ou le sol (pool tournant, jamais effacée avant son tour). */
+  impactMark(point: THREE.Vector3, normal: THREE.Vector3, size = 0.4): void {
+    const n = _v2.copy(normal).normalize();
+    if (this.impacts.count === 0) this.impacts.count = IMPACT_MAX;
+    const idx = this.impactCursor;
+    this.impactCursor = (this.impactCursor + 1) % IMPACT_MAX;
+    _q.setFromUnitVectors(_s.set(0, 0, 1), n);
+    const spin = new THREE.Quaternion().setFromAxisAngle(n, rand(0, Math.PI * 2));
+    _q.premultiply(spin);
+    _s.set(size * rand(0.8, 1.25), size * rand(0.8, 1.25), 1);
+    _v.copy(point).addScaledVector(n, 0.03);
+    _m.compose(_v, _q, _s);
+    this.impacts.setMatrixAt(idx, _m);
+    this.impacts.instanceMatrix.needsUpdate = true;
   }
 
   // ---------------------------------------------------------------- GIBS
@@ -804,6 +848,12 @@ export class Fx {
       this.scorches.setMatrixAt(i, _m);
     }
     this.scorches.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < IMPACT_MAX; i++) {
+      _m.makeScale(0, 0, 0);
+      this.impacts.setMatrixAt(i, _m);
+    }
+    this.impacts.instanceMatrix.needsUpdate = true;
+    this.impacts.count = 0;
     for (let i = 0; i < this.lights.length; i++) {
       this.lightLife[i] = 0;
       this.lights[i]!.intensity = 0;
@@ -1059,7 +1109,7 @@ export class Fx {
 
   dispose(): void {
     this.scene.remove(this.bloodPoints, this.gibMesh, this.decals, this.tracers, this.flashes, this.steamPoints);
-    this.scene.remove(this.smokePoints, this.casings, this.scorches);
+    this.scene.remove(this.smokePoints, this.casings, this.scorches, this.impacts);
     for (const l of this.lights) this.scene.remove(l);
     this.smokeGeo.dispose();
     this.smokeMat.dispose();
@@ -1069,6 +1119,9 @@ export class Fx {
     this.scorches.geometry.dispose();
     (this.scorches.material as THREE.Material).dispose();
     this.scorches.dispose();
+    this.impacts.geometry.dispose();
+    (this.impacts.material as THREE.Material).dispose();
+    this.impacts.dispose();
     if (this.sparkPoints) this.scene.remove(this.sparkPoints);
     for (const m of this.rings) this.scene.remove(m);
     for (const m of this.explosions) this.scene.remove(m);

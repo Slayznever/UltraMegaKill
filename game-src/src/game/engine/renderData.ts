@@ -28,6 +28,16 @@ export interface PostMood {
   scan: number;
   /** Aberration chromatique de base (fraction de l'écran). */
   aberration: number;
+  /** v1.38 : virage couleur du chapitre — multiplicateur des ombres (basses lumières). */
+  shadowTint: [number, number, number];
+  /** v1.38 : virage couleur du chapitre — multiplicateur des hautes lumières. */
+  highTint: [number, number, number];
+  /** v1.38 : teinte du halo (bloom) propre au chapitre. */
+  bloomTint: [number, number, number];
+  /** v1.38 : traînée horizontale anamorphique autour des hautes lumières (0 = aucune). */
+  streak: number;
+  /** v1.38 : courbe en S douce après le contraste (0 = aucune, 0,25 = marquée). */
+  curve: number;
 }
 
 export const DEFAULT_MOOD: PostMood = {
@@ -42,6 +52,11 @@ export const DEFAULT_MOOD: PostMood = {
   grain: 0.045,
   scan: 0.16,
   aberration: 0.0009,
+  shadowTint: [0.94, 0.98, 1.06],
+  highTint: [1.05, 1.008, 0.95],
+  bloomTint: [1, 1, 1],
+  streak: 0.08,
+  curve: 0.18,
 };
 
 /** Réglages du post-traitement pour une qualité (post.ts : SCALE, RATIO_CAP, bloom, MSAA, FXAA). */
@@ -150,10 +165,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.13,
       bloom: 0.52,
       bloomThreshold: 0.82,
-      vignette: 0.6,
+      vignette: 0.64,
       grain: 0.04,
       scan: 0.14,
       aberration: 0.0009,
+      shadowTint: [0.92, 0.96, 1.08],
+      highTint: [1.09, 1.0, 0.9],
+      bloomTint: [1.0, 0.82, 0.62],
+      streak: 0.1,
+      curve: 0.2,
     },
   },
   {
@@ -195,10 +215,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.14,
       bloom: 0.48,
       bloomThreshold: 0.84,
-      vignette: 0.62,
+      vignette: 0.66,
       grain: 0.035,
       scan: 0.15,
       aberration: 0.0009,
+      shadowTint: [0.88, 0.97, 1.12],
+      highTint: [1.04, 1.02, 0.98],
+      bloomTint: [0.72, 0.88, 1.0],
+      streak: 0.12,
+      curve: 0.18,
     },
   },
   {
@@ -240,10 +265,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.15,
       bloom: 0.58,
       bloomThreshold: 0.79,
-      vignette: 0.58,
+      vignette: 0.62,
       grain: 0.045,
       scan: 0.13,
       aberration: 0.001,
+      shadowTint: [0.96, 0.9, 1.02],
+      highTint: [1.12, 0.96, 0.82],
+      bloomTint: [1.0, 0.66, 0.38],
+      streak: 0.1,
+      curve: 0.22,
     },
   },
   {
@@ -285,10 +315,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.17,
       bloom: 0.56,
       bloomThreshold: 0.82,
-      vignette: 0.62,
+      vignette: 0.66,
       grain: 0.04,
       scan: 0.16,
       aberration: 0.001,
+      shadowTint: [0.88, 0.9, 1.14],
+      highTint: [1.08, 0.98, 1.02],
+      bloomTint: [0.8, 0.66, 1.0],
+      streak: 0.12,
+      curve: 0.2,
     },
   },
   {
@@ -330,10 +365,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.15,
       bloom: 0.52,
       bloomThreshold: 0.82,
-      vignette: 0.55,
+      vignette: 0.6,
       grain: 0.035,
       scan: 0.12,
       aberration: 0.0009,
+      shadowTint: [0.94, 0.98, 1.08],
+      highTint: [1.08, 1.02, 0.9],
+      bloomTint: [1.0, 0.9, 0.7],
+      streak: 0.08,
+      curve: 0.16,
     },
   },
   {
@@ -375,10 +415,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.17,
       bloom: 0.6,
       bloomThreshold: 0.81,
-      vignette: 0.6,
+      vignette: 0.64,
       grain: 0.04,
       scan: 0.14,
       aberration: 0.001,
+      shadowTint: [0.9, 0.98, 1.08],
+      highTint: [1.1, 1.0, 0.88],
+      bloomTint: [1.0, 0.78, 0.52],
+      streak: 0.13,
+      curve: 0.2,
     },
   },
   {
@@ -420,10 +465,15 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       saturation: 1.16,
       bloom: 0.58,
       bloomThreshold: 0.81,
-      vignette: 0.6,
+      vignette: 0.64,
       grain: 0.042,
       scan: 0.14,
       aberration: 0.001,
+      shadowTint: [0.92, 0.98, 1.06],
+      highTint: [1.1, 1.0, 0.88],
+      bloomTint: [0.75, 1.0, 0.92],
+      streak: 0.11,
+      curve: 0.2,
     },
   },
 ];

@@ -2330,15 +2330,17 @@ export function animateBossRig(rig: BossRig, o: BossRigAnim): void {
   }
 
   // Lueurs : dorées au repos, rouges/incandescentes en phase 2, blanches en télégraphe.
+  // v1.38 : pulsation lente des points faibles (plus rapide en phase 2) et pointe d'éclat à l'impact.
+  const pulse = 0.9 + 0.1 * Math.sin(t * (o.phase2 ? 9.5 : 5.5));
   if (o.hit || o.parry) {
-    rig.mats.glow.color.setRGB(2.5, 2.5, 2.5);
+    rig.mats.glow.color.setRGB(2.7, 2.7, 2.7);
   } else if (o.phase2) {
-    rig.mats.glow.color.setRGB(1.05, 0.62, 0.42);
+    rig.mats.glow.color.setRGB(1.12 * pulse, 0.64 * pulse, 0.42 * pulse);
   } else {
-    rig.mats.glow.color.setRGB(1, 1, 1);
+    rig.mats.glow.color.setRGB(1.04 * pulse, 0.99 * pulse, 0.92 * pulse);
   }
   rig.aura.color.setHex(o.phase2 ? rig.auraRage : rig.auraColor);
-  rig.aura.intensity = (o.entrance ? 50 : 34) + Math.sin(t * (o.phase2 ? 9 : 5)) * 7;
+  rig.aura.intensity = (o.entrance ? 50 : 34) + Math.sin(t * (o.phase2 ? 9 : 5)) * (o.phase2 ? 10 : 7) + (o.hit ? 16 : 0);
 }
 
 // Libère les géométries et matériaux d'un rig.
