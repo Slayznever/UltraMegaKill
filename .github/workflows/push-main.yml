@@ -1,0 +1,21 @@
+name: Push v1.39 bundle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push the bundle rebased on main
+        run: |
+          curl -sSf -m 180 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle https://bwybp-15-204-162-119.free.pinggy.net/x.bundle
+          git fetch origin main
+          git fetch /tmp/x.bundle main:incoming
+          git checkout incoming
+          git rebase origin/main
+          git push origin incoming:refs/heads/main
