@@ -172,6 +172,30 @@ const CAPTURES: GameCapture[] = [
     alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE aveuglé, disque noir des paupières closes dans un anneau violet, sans halo ni cercles au sol, socle de la lentille vide à droite avec des traces sombres, revolver PIERCER au premier plan.',
   },
   {
+    id: 'v138-pantheon',
+    src: 'img/captures/v138-pantheon.webp',
+    title: 'MARCHE VISUELLE — 5-01 LE PANTHÉON (SALLE CLAIRE)',
+    legend:
+      'Après la marche visuelle v1.38 dans le sas de 5-01 LE PANTHÉON : étalonnage ivoire sur les hautes lumières et ombres froides, courbe en S plus dense, halo doré teinté et traînée anamorphique horizontale sur les lampes et la porte rouge, contre-jour bleu pâle sur le mur gauche, reflets du sol, HUD à panneaux en dégradé.',
+    alt: 'Sas clair du chapitre 5 LE PANTHÉON en 5-01 après la v1.38 : murs d’acier bleu à panneaux et rivets en relief, lampes dorées au plafond avec une traînée lumineuse horizontale, contre-jour bleu pâle à gauche, sol réfléchissant à lignes jaunes, porte rouge au fond, revolver PIERCER au premier plan, HUD à panneaux en bas.',
+  },
+  {
+    id: 'v138-abime',
+    src: 'img/captures/v138-abime.webp',
+    title: 'MARCHE VISUELLE — 4-01 L’ABÎME (SALLE SOMBRE)',
+    legend:
+      'Après la marche visuelle v1.38 dans le sas de 4-01 L’ABÎME : virage ombres violettes et hautes lumières cyan propre au chapitre, veines lumineuses des parois qui pulsent avec une traînée turquoise horizontale, sol bleu et violet, reflet central sur le sas éclairé, poussière violette et bandeau du niveau 4-01 — L’ABÎME.',
+    alt: 'Sas sombre du chapitre 4 L’ABÎME en 4-01 après la v1.38 : parois d’obsidienne à veines violettes en relief, panneaux lumineux cyan avec traînée horizontale, sol réfléchissant bleu et violet, porte rouge éclairée au fond, titre 4-01 — L’ABÎME, revolver PIERCER au premier plan, HUD à panneaux en bas.',
+  },
+  {
+    id: 'v138-combat',
+    src: 'img/captures/v138-combat.webp',
+    title: 'MARCHE VISUELLE — 1-03 LE CONVOYEUR, COMBAT ET EFFETS',
+    legend:
+      'Après la marche visuelle v1.38 dans 1-03 LE CONVOYEUR : étalonnage braise (ombres lie-de-vin, hautes lumières orange), éclair de bouche avec traînée anamorphique, explosion et anneau de choc au centre, traçantes, gerbes d’étincelles et marques d’impact sombres avec volutes de fumée sur les deux murs et le sol, ennemi FILTH devant la porte.',
+    alt: 'Salle rouge du chapitre 1 LE PRÉLUDE en 1-03 après la v1.38 : explosion orange au centre avec anneau de choc, deux traçantes vers la porte, éclat de bouche en étoile à droite, gerbes d’étincelles et impacts lumineux avec fumée sur les murs gauche et droit, ennemi FILTH devant la porte, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'v137-pantheon',
     src: 'img/captures/v137-pantheon.webp',
     title: 'MARCHE VISUELLE — 5-01 LE PANTHÉON (SALLE CLAIRE)',
@@ -221,8 +245,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les trois captures v1.37 ouvrent la galerie, puis le reste dans l’ordre existant. */
+/** Les trois captures v1.38 ouvrent la galerie, puis les v1.37, puis le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v138-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
-  ...CAPTURES.filter((capture) => !capture.id.startsWith('v137-')),
+  ...CAPTURES.filter((capture) => !capture.id.startsWith('v138-') && !capture.id.startsWith('v137-')),
 ];

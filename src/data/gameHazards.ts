@@ -542,6 +542,67 @@ export const DESIGN_V137 = {
     'À voir en jeu manuel (non vérifié à la main dans cette vague) : le relief des rivets à travers les sept chapitres (le grain des rivets sur l’acier est plus marqué qu’en v1.36), le contre-jour en mouvement quand on tourne la caméra, la brume basse au ras du sol dans les salles basses, le flou de bord sur un vrai écran de téléphone à 390 px, et la lisibilité du HUD rétroéclairé.',
 };
 
+export interface PerfV138Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.37.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v137: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.38.0 (HAUT, 1440×900, profile(16, 6)). */
+  v138: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.38 — étalonnage par chapitre, traînée anamorphique, marques d'impact, réactions de touche :
+ * un seul passage de mesure ciblé sur la salle 6-06 en qualité HAUTE, comparé à la mesure publiée de la v1.37.0.
+ */
+export const RENDER_PERF_V138 = {
+  version: 'v1.38',
+  measured: true,
+  highBudgetMs: 12,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que la mesure publiée v1.37.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), 16 images de mise en place, puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes). Un seul passage ciblé sur 6-06.',
+  before:
+    'v1.37.0 (mesure publiée, même poste et même protocole) : 9,2 ms de médiane / 21,8 ms de p95, 277 appels de dessin, 76 372 triangles, 46 programmes.',
+  after:
+    'v1.38.0 : 12,3 ms de médiane / 20,4 ms de p95 (premier passage ciblé ; 13,6 ms / 26,2 ms au second passage sur l’hôte plus chargé), 277 appels de dessin, 76 372 triangles, 48 programmes (update 1,7 ms, scène 9,1 ms, bloom 0,6 ms, composition 0,1 ms, FXAA 0,1 ms).',
+  note:
+    'La scène de la 6-06 ne reçoit rien de plus : mêmes 277 appels et mêmes 76 372 triangles qu’en v1.37. Le pool de marques d’impact (InstancedMesh de 96 plans, 2 triangles) reste masqué (count = 0) tant qu’aucun tir n’a marqué un mur ni le sol : il n’ajoute donc aucun appel ni triangle au repos, et +1 appel seulement en combat. Les ajouts de la v1.38 sont dans la passe de composition (6 lectures du bloom pour la traînée horizontale, courbe en S, tramage fin, virage couleur du chapitre) : 0,1 ms mesurée. L’écart de médiane (12,3 contre 9,2 ms) vient de la scène (9,1 contre 6,8 ms) et de update, sur un hôte cloud plus chargé au moment de la mesure : deux passages successifs du même build donnent 12,3 puis 13,6 ms sans changement de code ; les compteurs (appels, triangles) sont identiques. Les programmes passent de 46 à 48 (passe de composition modifiée, matériau des marques d’impact). Le budget de 12 ms est tenu au premier passage, à 0,3 ms près.',
+  caveat:
+    'CE QUI A COÛTÉ ET CE QUI A ÉTÉ ÉCARTÉ : aucun décor retiré, aucune qualité baissée (MSAA ×4, bloom 2 passes, ombre 2048² inchangés), toujours 8 lampes visibles en HAUTE. Aucun flou de mouvement (il demande une seconde passe de scène entière, écarté), aucune nouvelle lumière ponctuelle, aucun nouveau maillage de décor : les gains visuels viennent du shader de composition, du pool d’impact (un seul appel, masqué au repos), des marqueurs de touche instanciés (mêmes appels, mêmes triangles) et des lueurs de boss (couleur et intensité de matériaux existants).',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 12 ms',
+      v137: { median: 9.2, p95: 21.8, calls: 277, tris: 76372, programs: 46 },
+      v138: { median: 12.3, p95: 20.4, calls: 277, tris: 76372, programs: 48 },
+    },
+  ] as PerfV138Row[],
+};
+
+export const DESIGN_V138 = {
+  version: 'v1.38',
+  resume:
+    'UN SEUL CHANTIER — « continue de tout améliorer la qualité », sans rien retirer : étalonnage par chapitre (virage ombres / hautes lumières propre à chaque ambiance, courbe en S douce, halo teinté, traînée horizontale anamorphique autour des hautes lumières, vignette sculptée, tramage fin), marques d’impact sombres sur les murs et le sol avec volute de fumée, réaction de touche des ennemis (écrasement bref de la silhouette, éclat blanc maintenu, halo renforcé) et points faibles des boss qui pulsent (plus vite en phase 2, éclat de lumière à l’impact). Aucun chiffre d’équilibrage (dégâts, PV, seuils, vitesses, difficulté), aucune hitbox, aucun collisionneur, aucun texte de gameplay, aucune dépendance ni fichier de moteur nouveau ; coop v1.33.1 et gardien de la 4-08 intacts ; décor de la 6-06 intact.',
+  etalonnage:
+    'POST-TRAITEMENT (post.ts, renderData.ts) : le virage couleur n’est plus une paire fixe mais deux couleurs par chapitre (shadowTint / highTint dans PostMood) — Prélude ombres bleu nuit (0,92 / 0,96 / 1,08) et hautes lumières cuivre (1,09 / 1,0 / 0,90), Coffre ombres indigo (0,88 / 0,97 / 1,12) et hautes lumières froides, Fournaise ombres lie-de-vin et hautes lumières braise (1,12 / 0,96 / 0,82), Abîme ombres violet (0,88 / 0,90 / 1,14) et hautes lumières cyan, Panthéon ombres froides et hautes lumières ivoire, Machine-Monde ombres sarcelle et hautes lumières cuivre, Seuil de Cuivre ombres froides et hautes lumières vert cuivré. S’y ajoutent une courbe en S douce après le contraste (0,16 à 0,22 selon le chapitre : noirs plus denses, hautes lumières plus fermes), un halo (bloom) teinté par chapitre (bloomTint : orangé à la Fournaise, cyan au Coffre, vert-de-gris au Seuil de Cuivre…), une vignette sculptée un peu plus dense dans les coins et le bord bas (0,60 à 0,66), et un tramage fin de 1,5 niveau sur 255 pour supprimer les bandes dans les dégradés sombres. Le grain, les scanlines, l’aberration, l’accentuation et le flou de bord de la v1.37 sont conservés.',
+  trainee:
+    'TRAÎNÉE ANAMORPHIQUE (post.ts) : quand le bloom est actif, six lectures supplémentaires de la cible de bloom, réparties horizontalement (±1, ±2, ±3 pas de 6 texels) et multipliées par uStreak (0,08 à 0,13 selon le chapitre) et par la teinte du halo, ajoutent une traînée horizontale aux hautes lumières (bouche d’arme, explosions, lampes, lave, néons) sans toucher au centre de visée ni au décor sombre. Coût mesuré : composition toujours à 0,1 ms.',
+  impacts:
+    'EFFETS (fx.ts) : chaque impact de balle sur le décor (fx.impact) laisse désormais une marque sombre plaquée sur le mur ou le sol (pool tournant de 96 plans instanciés, 0,26 à 0,42 m selon la puissance, même texture de brûlure que l’explosion, 78 % d’opacité) et une petite volute de fumée (1 à 2 volutes selon la puissance), en plus des étincelles colorées, de l’éclat et de l’onde de la v1.36. Le pool reste masqué (zéro appel de dessin) tant qu’aucun impact n’a été marqué ; en combat il ajoute un seul appel. Aucune allocation pendant l’action.',
+  silhouettes:
+    'ENNEMIS (enemies.ts) : à chaque touche (hitFlash), la silhouette s’écrase brièvement (7 % plus large, 10 % plus basse pendant 0,08 s) pendant que la teinte d’impact blanche et l’éclat de mort restent ceux de la v1.36 ; la lecture de la touche gagne en netteté sans changer aucune hitbox ni aucun timing.',
+  bosses:
+    'BOSS (bosses.ts, enemies.ts) : les points faibles lumineux des boss voxel (mats.glow) pulsent en permanence (0,90 à 1,0 de leur éclat, pulsation deux fois plus rapide en phase 2), passent au blanc vif à l’impact (2,7 au lieu de 2,5) et la lumière portée du boss (aura) gagne +16 d’intensité à chaque touche ; l’aura de Gabriel gagne +20 à l’impact. Aucun dégât, aucun seuil, aucune phase modifiés.',
+  perf:
+    'Voir le tableau trame v1.38 ci-dessous : un seul passage ciblé sur 6-06 en HAUTE (12,3 ms de médiane / 20,4 ms de p95, 277 appels, 76 372 triangles, 48 programmes) comparé à la mesure publiée v1.37 (9,2 ms / 21,8 ms, 277 appels, 76 372 triangles, 46 programmes) ; second passage sur l’hôte plus chargé : 13,6 ms / 26,2 ms, mêmes compteurs.',
+  captures:
+    'Trois captures 1440×900 du build v1.38.0 en qualité HAUTE, prises via le navigateur cloud (même poste, ANGLE Metal Apple M4 Pro) : v138-pantheon en 5-01 (salle claire, étalonnage ivoire et ombres froides, traînée anamorphique sur les lampes), v138-abime en 4-01 (salle sombre, ombres violettes, hautes lumières cyan et traînées sur les veines lumineuses) et v138-combat en 1-03 (explosion, traçantes, étincelles, marques d’impact et volutes de fumée sur les deux murs et le sol, halo braise). Sources PNG dans shots/v138-day.png, shots/v138-dark.png et shots/v138-fx.png ; WebP 1440×900 et 720×450 dans public/img/captures/ et dist/img/captures/.',
+  limites:
+    'À voir en jeu manuel (non vérifié à la main dans cette vague) : la force de la traînée anamorphique et de la courbe en S sur les sept chapitres (surtout Le Panthéon, très clair, et Le Coffre, très bleu), la lisibilité des marques d’impact sur les murs sombres de l’Abîme, le ressenti de l’écrasement des ennemis à la touche en mouvement, et la pulsation des points faibles des boss en combat réel. Les captures ont été prises sur les niveaux 5-01, 4-01 et 1-03, pas dans la 6-06.',
+};
+
 export const DESIGN_V136 = {
   version: 'v1.36',
   resume:

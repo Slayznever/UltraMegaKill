@@ -134,6 +134,26 @@ export const RENDER_MOOD_ROWS: { id: keyof PostMood; label: string; role: string
   { id: 'grain', label: 'GRAIN', role: 'Grain animé.', def: renderNumber(DEFAULT_MOOD.grain) },
   { id: 'scan', label: 'SCANLINES', role: 'Lignes CRT (0 = aucune).', def: renderNumber(DEFAULT_MOOD.scan) },
   { id: 'aberration', label: 'ABERRATION', role: "Aberration chromatique de base (fraction de l'écran).", def: renderNumber(DEFAULT_MOOD.aberration) },
+  {
+    id: 'shadowTint',
+    label: 'VIRAGE OMBRES (v1.38)',
+    role: 'Multiplicateur couleur des basses lumières, propre au chapitre.',
+    def: DEFAULT_MOOD.shadowTint.map(renderNumber).join(' / '),
+  },
+  {
+    id: 'highTint',
+    label: 'VIRAGE HAUTES LUMIÈRES (v1.38)',
+    role: 'Multiplicateur couleur des hautes lumières, propre au chapitre.',
+    def: DEFAULT_MOOD.highTint.map(renderNumber).join(' / '),
+  },
+  {
+    id: 'bloomTint',
+    label: 'TEINTE DU HALO (v1.38)',
+    role: 'Couleur du bloom et de la traînée anamorphique, propre au chapitre.',
+    def: DEFAULT_MOOD.bloomTint.map(renderNumber).join(' / '),
+  },
+  { id: 'streak', label: 'TRAÎNÉE ANAMORPHIQUE (v1.38)', role: 'Traînée horizontale autour des hautes lumières (0 = aucune).', def: renderNumber(DEFAULT_MOOD.streak) },
+  { id: 'curve', label: 'COURBE EN S (v1.38)', role: 'Courbe en S douce après le contraste (0 = aucune).', def: renderNumber(DEFAULT_MOOD.curve) },
 ];
 
 const hex = (value: number): string => `#${value.toString(16).padStart(6, '0')}`;
