@@ -6,6 +6,7 @@ import './styles/overrides.css';
 import './styles/upgrade.css';
 import './styles/polish.css';
 import './styles/impact.css';
+import './styles/ascent.css';
 import './styles/print.css';
 
 createRoot(document.getElementById('root')!).render(
