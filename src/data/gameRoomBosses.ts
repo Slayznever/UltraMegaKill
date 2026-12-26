@@ -21,7 +21,7 @@ export function roomBossChapterName(def: RoomBossDef): string {
   return CHAPTERS[def.chapter]?.name ?? `CHAPITRE ${def.chapter + 1}`;
 }
 
-/** Chiffres communs aux huit boss de salle, lus dans bossData.ts et game.ts. */
+/** Chiffres communs aux neuf boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
   /** La plage réelle des neuf gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
@@ -30,15 +30,15 @@ export const ROOM_BOSS_STATS = {
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
-  chapterCodes: 'chapitres 1 à 7, deux gardiens dans L’ABÎME (4-05 et 4-08)',
+  chapterCodes: 'chapitres 1 à 7, deux gardiens dans L’ABÎME (4-05 et 4-08) et dans LA PORTE DE CUIVRE (7-03 et 7-06)',
   /** Points de base du type 'salle' dans enemies.ts CFG.salle (awardPoints garde max(500, points)). */
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
   namedHealthBar: true,
-  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 8. */
+  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 9. */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
-  /** 70 boss de niveau + 8 boss de salle = 78 boss dans la page « boss par type d’attaque ». */
+  /** 70 boss de niveau + 9 boss de salle = 79 boss dans la page « boss par type d’attaque ». */
   levelBosses: 70,
   totalBosses: 70 + ROOM_BOSSES.length,
 } as const;

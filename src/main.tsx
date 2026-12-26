@@ -8,6 +8,7 @@ import './styles/polish.css';
 import './styles/impact.css';
 import './styles/ascent.css';
 import './styles/summit.css';
+import './styles/apex.css';
 import './styles/print.css';
 
 createRoot(document.getElementById('root')!).render(

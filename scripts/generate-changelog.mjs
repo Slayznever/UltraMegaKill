@@ -33,6 +33,17 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 52',
+    title:
+      'Guide : passe visuelle apex.css (bestiaire du module avec 42 espèces et 9 boss de salle, filtres plus lisibles, chronologie, dossiers du lore, ambiances des chapitres 4 à 7, tenue en 390 px) et neuvième boss de salle LE PILON complété',
+    summary:
+      "Le guide reçoit sa passe visuelle de fin d’année (vague 52, sans trou dans la numérotation : les vagues 50 et 51 du 26 décembre portaient les sections v1.41 et v1.42 livrées avec le jeu). RENDU DU SITE : nouvelle couche src/styles/apex.css chargée après summit.css, avant print.css, entièrement dans @media screen (impression intacte) — bestiaire du module plus lisible (filtres en pastilles larges avec compteurs, grille de cartes plus profonde, badge de vague, liseré des deux espèces v1.42, statistiques alignées et contrastées), neuf boss de salle (cartes à filet cuivre, LE PILON 7-03 mis en avant, attaques en encarts, mécanique de la herse), chronologie (ères en boutons plus grands, étapes plus lisibles, citations et fiches « pour aller plus loin » à filet cuivre), dossiers du lore (onglets plus hauts, panneau à filet cuivre, encarts À RETENIR et CE QUI RESTE OUVERT), ambiances des sept chapitres avec un accent propre aux chapitres 4 à 7 (abîme violet, panthéon ivoire, machine turquoise, cuivre), et tenue à 390 px (filtres en grille, cartes sur une colonne, chronologie et dossiers resserrés sans débordement). BOSS DE SALLE : le texte d’introduction annonce désormais neuf niveaux avec LE PILON en 7-03 (330 PV, v1.42), la carte de LE PILON porte le badge v1.42 et les chiffres communs citent les deux gardiens de LA PORTE DE CUIVRE (7-03 et 7-06), tout lu dans game-src/src/game/bossData.ts. Aucun chiffre de jeu, aucune légende et aucun texte de lore ne sont modifiés ; le journal reste généré depuis git et les hashs réels sont écrits par le commit suivant.",
+    date: '2026-12-26',
+    subjects: ['Give the guide the v1.41–v1.42 content pass, the apex visual layer and the ninth room boss'],
+    pendingSubjects: ['Give the guide the v1.41–v1.42 content pass, the apex visual layer and the ninth room boss'],
+    patterns: [/wave 52/i],
+  },
+  {
     tag: 'VAGUE 51',
     title:
       'Guide : v1.42.0 — contenu et décors (chapitres 4 à 7 enrichis, objets animés par chapitre, mise en scène d’entrée de chapitre, SOUDEUR et MARTELEUR, LE PILON neuvième boss de salle), section v1.42, lecture v1.42, tableau trame 6-06 HAUTE à 12,5 ms et trois captures en galerie',
