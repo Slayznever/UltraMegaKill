@@ -769,3 +769,64 @@ export const DESIGN_V139 = {
   limites:
     'les chaînes, bannières, pistons, braises montantes et la poussière des faisceaux se voient surtout dans les grandes salles (chs. 1 à 6) ; le rechargement animé ne concerne que le LANCE-CUIVRE (les autres armes n’ont pas de rechargement) ; les reflets des armes changent par chapitre, pas pendant un même niveau ; le zoom de touche dure le temps du voile rouge (environ 0,3 s). Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
 };
+
+export interface PerfV140Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.39.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v139: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.40.0 (HAUT, 1440×900, profile(16, 6)). */
+  v140: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.40 — reflets animés, halo plus doux, fondu de niveau, particules scintillantes, morts de boss :
+ * un passage de mesure ciblé sur la salle 6-06 en qualité HAUTE, comparé à la mesure publiée de la v1.39.0.
+ */
+export const RENDER_PERF_V140 = {
+  version: 'v1.40',
+  measured: true,
+  highBudgetMs: 14,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que les mesures publiées v1.37 à v1.39.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), boucle rAF coupée (cancelAnimationFrame puis profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes).',
+  before:
+    'v1.39.0 (mesure publiée, même poste et même protocole) : 14,0 ms de médiane / 24,9 ms de p95, 274 appels de dessin, 74 490 triangles, 47 programmes.',
+  after:
+    'v1.40.0 : 12,7 ms de médiane / 21,0 ms de p95, 300 appels de dessin, 88 786 triangles, 53 programmes (update 2,7 ms, scène 9,6 ms, rendu 9,6 ms), boucle rAF coupée avant la mesure.',
+  note:
+    'CE QUE LA v1.40 CHANGE CÔTÉ COÛT : rien de plus dans la scène (aucun maillage, aucune lumière, aucun appel de dessin ajouté ; call graph et MSAA ×4 inchangés). La passe de composition fait deux lectures de bloom de moins (traînée anamorphique à 4 lectures au lieu de 6, ±1 et ±2 pas) et ajoute quelques opérations : elle n’a pas bougé (rendu 9,6 ms). Le reflet animé des armes est dans le shader des armes déjà dessinées ; le scintillement des particules et la respiration des reflets PBR coûtent une boucle de 180 et de 7 itérations par image (update 2,7 ms). La seconde passe de flou du bloom est simplement plus large (2,05 au lieu de 1,6), sans lecture supplémentaire.',
+  caveat:
+    'PROTOCOLE ET ÉCART : deux premiers relevés de ce build, pris sans couper la boucle de jeu (elle tournait en parallèle du profile, sur un hôte cloud chargé), avaient donné 18,3 puis 19,8 ms ; une fois la boucle coupée comme dans les mesures publiées v1.37 à v1.39, le même build donne 12,7 ms. Le relevé v1.40 est pris dans la 6-06 quelques minutes après le chargement, alors que la vague d’ennemis était en cours : 300 appels et 88 786 triangles à l’écran contre 274 appels et 74 490 triangles au démarrage pour la mesure v1.39. Malgré plus de géométrie à l’écran, la médiane descend à 12,7 ms, sous le budget de 14 ms. Coop v1.33.1 et gardien de la 4-08 intacts ; aucun dégât, PV, seuil, vitesse, hitbox ni texte de règle modifiés ; aucune dépendance ajoutée. Vérifié en navigateur : 1440×900 et 390×844 sans erreur console, niveau 1-02 terminé en solo.',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 14 ms',
+      v139: { median: 14.0, p95: 24.9, calls: 274, tris: 74490, programs: 47 },
+      v140: { median: 12.7, p95: 21.0, calls: 300, tris: 88786, programs: 53 },
+    },
+  ] as PerfV140Row[],
+};
+
+export const DESIGN_V140 = {
+  version: 'v1.40',
+  resume:
+    'FINITION VISUELLE APRÈS LA v1.39 — reflets et lumière (reflet animé sur les armes, respiration des reflets PBR des surfaces, halo des lampes plus doux, aberration et vignette ajustées), écran (fondu d’entrée de niveau, rechargement du LANCE-CUIVRE plus lisible), atmosphère (particules d’air scintillantes), ennemis (mort de boss plus spectaculaire, transition d’enrage marquée). Sans retirer aucun décor, sans baisser aucune qualité, sans toucher à un chiffre d’équilibrage, à une hitbox, à un texte de règle, au coop v1.33.1 ni au gardien de la 4-08 ; aucune dépendance ajoutée.',
+  reflets:
+    'REFLETS ET LUMIÈRE : (1) armes (weaponModels.ts, weapons.ts) — le shader des armes reçoit une horloge partagée uTime et une bande spéculaire qui glisse le long du canon et du cuivre (sin de la position locale, plus nette sur le métal, teintée par la couleur et la lumière du chapitre) ; (2) surfaces (level.ts) — l’envMapIntensity des matériaux PBR (acier, rouille, béton, marbre, cuivre…) respire lentement (±8 %, période environ 9 s, déphasage par matériau) : le métal et le cuivre scintillent doucement sous les lampes ; (3) halo (post.ts) — la seconde passe de flou du bloom passe de 1,6 à 2,05 pas : lampes, braises, néons et explosions ont un halo plus large et plus doux ; la traînée anamorphique horizontale garde son étalement (±1, ±2 pas) avec deux lectures de bloom en moins ; (4) écran — aberration chromatique de base +0,0004 et vignette aux coins un peu plus creusée (rayon 1,02 / 1,10, seuils 0,99 / 0,27).',
+  ecran:
+    'ÉCRAN ET TRANSITIONS (post.ts, game.ts) : chaque niveau s’ouvre sur un fondu au noir de 0,6 s environ (uniforme uFade, décroissance quadratique dans updatePost, armé dans begin()) ; les écrans de fin ne sont pas voilés. Le rechargement du LANCE-CUIVRE est plus lisible (plongeon 0,085 → 0,15 m, inclinaison 0,5 → 0,68 rad, roulis 0,32 → 0,46, lacet 0,16 → 0,22), toujours sur la même durée de recharge de 1,1 s.',
+  atmosphere:
+    'ATMOSPHÈRE (ambience.ts) : les 180 particules d’air reçoivent une couleur par particule (attribut couleur, matériau en vertexColors) : chacune scintille à son rythme (0,45 à 1,15 de luminosité, deux fréquences mêlées) autour de la teinte, de la taille et de la vitesse de montée du chapitre — braises de la Fournaise qui rougeoient, cendres du Prélude, poussière du Panthéon, spores de l’Abîme. Opacité du lot 0,62 → 0,68 ; toujours un seul Points, aucun appel ajouté.',
+  ennemis:
+    'ENNEMIS ET BOSS (enemies.ts) : à la mort d’un boss (boss voxel et boss de salle), en plus de l’onde, de l’éclat, des étincelles, de l’explosion et de la cendre de la v1.39 : seconde onde au sol (rayon 7,5) et onde haute (4,5), second éclair, gerbe d’étincelles portée à 54 + 24 éclats, deux explosions secondaires décalées, cendre dense (14 volutes). À la transition d’enrage (dernier souffle sous 20 % de PV en phase 2), l’anneau existant est complété par un éclair à la couleur d’aura et une bouffée de cendre. Aucun PV, dégât, seuil, motif ou timing modifiés.',
+  equilibrage:
+    'ÉQUILIBRAGE ET INTÉGRITÉ : aucun dégât, PV, seuil, vitesse, hitbox, collisionneur ni texte de règle modifiés ; coop v1.33.1 et gardien de la 4-08 (ŒIL DE LA FAILLE) intacts ; aucune nouvelle dépendance ; aucun décor retiré ; qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048², 8 lampes visibles).',
+  perf:
+    'Voir le tableau trame v1.40 ci-dessous : 12,7 ms de médiane / 21,0 ms de p95 sur 6-06 en HAUTE, boucle rAF coupée, 300 appels, 88 786 triangles, 53 programmes, contre la mesure publiée v1.39 (14,0 ms / 24,9 ms, 274 appels, 74 490 triangles, 47 programmes). Sous le budget de 14 ms.',
+  captures:
+    'Trois vues 1440×900 du build v1.40 en WebP (v140-pantheon en 5-01, v140-abime en 4-01, v140-combat en 1-04) ajoutées à la galerie, les sources PNG restant dans shots/.',
+  limites:
+    'le reflet animé des armes se voit surtout sur le canon et les pièces métalliques au repos ; la respiration des reflets PBR est volontairement discrète (±8 %) ; le fondu d’entrée dure 0,6 s ; le scintillement des particules se voit dans les zones éclairées et les faisceaux ; la mort spectaculaire ne concerne que les boss (les ennemis ordinaires gardent l’onde, l’éclat, les étincelles et la cendre de la v1.39). Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
+};

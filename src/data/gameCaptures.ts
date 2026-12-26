@@ -172,6 +172,30 @@ const CAPTURES: GameCapture[] = [
     alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE aveuglé, disque noir des paupières closes dans un anneau violet, sans halo ni cercles au sol, socle de la lentille vide à droite avec des traces sombres, revolver PIERCER au premier plan.',
   },
   {
+    id: 'v140-pantheon',
+    src: 'img/captures/v140-pantheon.webp',
+    title: 'FINITION VISUELLE — 5-01 LE PANTHÉON (SALLE CLAIRE)',
+    legend:
+      'Après la finition v1.40 dans le sas de 5-01 LE PANTHÉON : halo des lampes plus doux, reflet animé sur le canon du revolver PIERCER, reflets d’acier qui respirent, particules d’air scintillantes, aberration et vignette ajustées, HUD à panneaux.',
+    alt: 'Sas clair du chapitre 5 LE PANTHÉON en 5-01 après la v1.40 : murs d’acier bleu, lampes dorées au plafond avec un halo plus doux, faisceau de lumière poussiéreux, sol réfléchissant à lignes jaunes, porte rouge au fond, revolver PIERCER au premier plan à droite, HUD à panneaux en bas.',
+  },
+  {
+    id: 'v140-abime',
+    src: 'img/captures/v140-abime.webp',
+    title: 'FINITION VISUELLE — 4-01 L’ABÎME (SALLE SOMBRE)',
+    legend:
+      'Après la finition v1.40 dans le sas de 4-01 L’ABÎME : reflets violets de l’arme, halo des veines lumineuses adouci, poussière du faisceau qui scintille, coins de l’écran un peu plus creusés, sol bleu et violet à reflet central, bandeau 4-01 — L’ABÎME.',
+    alt: 'Sas sombre du chapitre 4 L’ABÎME en 4-01 après la v1.40 : parois d’obsidienne à veines violettes, panneaux cyan au halo adouci, faisceau de lumière poussiéreux, sol réfléchissant bleu et violet, porte rouge au fond, revolver PIERCER aux reflets violets au premier plan à droite, HUD en bas.',
+  },
+  {
+    id: 'v140-combat',
+    src: 'img/captures/v140-combat.webp',
+    title: 'FINITION VISUELLE — 1-04 SALLE DES PISTONS, COMBAT ET EFFETS',
+    legend:
+      'Après la finition v1.40 dans la salle des pistons de 1-04 : étalonnage braise, halo des hautes lumières plus doux avec traînée horizontale, explosion et anneaux de choc, traçante, éclat de bouche, gerbes d’étincelles sur les deux murs, braises montantes et poussière dans le faisceau, revolver PIERCER aux reflets cuivrés.',
+    alt: 'Salle rouge du chapitre 1 LE PRÉLUDE en 1-04 SALLE DES PISTONS après la v1.40 : explosion orange au centre avec anneau de choc au sol, traçante vers la porte, éclat de bouche, étincelles sur les murs gauche et droit, braises au pied des murs, revolver PIERCER aux reflets cuivrés au premier plan à droite.',
+  },
+  {
     id: 'v139-pantheon',
     src: 'img/captures/v139-pantheon.webp',
     title: 'MARCHE VISUELLE — 5-01 LE PANTHÉON (SALLE CLAIRE)',
@@ -269,12 +293,17 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les trois captures v1.39 ouvrent la galerie, puis les v1.38, les v1.37 et le reste dans l’ordre existant. */
+/** Les trois captures v1.40 ouvrent la galerie, puis les v1.39, les v1.38, les v1.37 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v140-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v139-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v138-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
-    (capture) => !capture.id.startsWith('v139-') && !capture.id.startsWith('v138-') && !capture.id.startsWith('v137-'),
+    (capture) =>
+      !capture.id.startsWith('v140-') &&
+      !capture.id.startsWith('v139-') &&
+      !capture.id.startsWith('v138-') &&
+      !capture.id.startsWith('v137-'),
   ),
 ];

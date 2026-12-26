@@ -15,7 +15,8 @@ import {
 import { V137_SHOTS } from '../data/gameV137';
 import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, DESIGN_V137, DESIGN_V138, DESIGN_V139, RENDER_PERF_V139, RENDER_PERF_V138, RENDER_PERF_V135, RENDER_PERF_V136, RENDER_PERF_V137, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
+import { V140_SHOTS } from '../data/gameV140';
+import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, DESIGN_V137, DESIGN_V138, DESIGN_V139, DESIGN_V140, RENDER_PERF_V140, RENDER_PERF_V139, RENDER_PERF_V138, RENDER_PERF_V135, RENDER_PERF_V136, RENDER_PERF_V137, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Rendu 3D, qualité graphique et ambiances par chapitre (v1.16), lus dans renderData.ts et settings.ts. */
 export function GameRenderPanel() {
@@ -522,6 +523,116 @@ export function GameRenderPanel() {
           </p>
           <p>
             <b>TRAME :</b> {DESIGN_V134.perf}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v140">
+          <h5>LECTURE v1.40 — FINITION VISUELLE : REFLET ANIMÉ SUR LES ARMES, REFLETS PBR QUI RESPIRENT, HALO DES LAMPES PLUS DOUX, FONDU D’ENTRÉE DE NIVEAU, ABERRATION ET VIGNETTE AJUSTÉES, PARTICULES D’AIR QUI SCINTILLENT, MORT DE BOSS ET ENRAGE PLUS SPECTACULAIRES</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V140.resume}
+          </p>
+          <p>
+            <b>REFLETS :</b> {DESIGN_V140.reflets}
+          </p>
+          <p>
+            <b>ÉCRAN :</b> {DESIGN_V140.ecran}
+          </p>
+          <p>
+            <b>ATMOSPHÈRE :</b> {DESIGN_V140.atmosphere}
+          </p>
+          <p>
+            <b>ENNEMIS ET BOSS :</b> {DESIGN_V140.ennemis}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V140.equilibrage}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V140.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V140.captures}
+          </p>
+          <div className="grn-v137-shots">
+            {V140_SHOTS.map((shot) => (
+              <figure className="grn-v137-shot" key={shot.id}>
+                <img
+                  src={`img/captures/${shot.id}-720.webp`}
+                  srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                  alt={shot.alt}
+                  width={720}
+                  height={450}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <b>{shot.title}</b>
+                  {shot.legend}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V140.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v140-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : mesure publiée v1.39.0 et build v1.40.0, même poste (Chromium cloud, chaîne gl ANGLE Metal Apple M4 Pro), canvas et rendu interne 1440×900, profile(16, 6), boucle rAF coupée
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.39 (MESURE PUBLIÉE)</th>
+                  <th scope="col">HAUT v1.40</th>
+                  <th scope="col">APPELS v1.39 → v1.40</th>
+                  <th scope="col">TRIANGLES v1.39 → v1.40</th>
+                  <th scope="col">PROGRAMMES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V140.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.39">
+                      {renderNumber(row.v139.median)} ms / {renderNumber(row.v139.p95)} ms
+                    </td>
+                    <td data-label="v1.40">
+                      {renderNumber(row.v140.median)} ms / {renderNumber(row.v140.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v139.calls} → {row.v140.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {Math.round(row.v139.tris / 1000)} k → {Math.round(row.v140.tris / 1000)} k
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v139.programs} → {row.v140.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V140.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V140.protocol}
+          </p>
+          <p className="grn-note" data-perf-v140-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V140.before}
+          </p>
+          <p className="grn-note" data-perf-v140-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V140.after}
+          </p>
+          <p className="grn-note" data-perf-v140-note="true">
+            {RENDER_PERF_V140.note}
+          </p>
+          <p className="grn-note" data-perf-v140-caveat="true">
+            {RENDER_PERF_V140.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v139">
