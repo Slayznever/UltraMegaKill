@@ -24,7 +24,7 @@ export const changelog: ChangelogWave[] = [
     summary: "Le guide suit la v1.42 (vague 51, sans trou dans la numérotation : la vague 50 du 26 décembre portait la marche visuelle de la v1.41). SECTION v1.42 : nouvelle section courte (#v142) après LE JEU et entrée « v1.42 » dans le sommaire — cinq cartes (décors des chapitres 4 à 7, objets animés par chapitre, mise en scène d’entrée de chapitre, deux espèces et un boss de salle, équilibrage intact), carte trame de la salle 6-06 en qualité HAUTE (12,5 ms de médiane, 18,1 ms de p95, 309 appels, 80 448 triangles, 47 programmes) et les trois captures v1.42. RENDU 3D : nouveau bloc #design-v142 (lecture détaillée : décors, objets animés, mise en scène, ennemis et boss, équilibrage, trame, captures, limites) et tableau #render-perf-v142-table (mesure publiée v1.41 face au build v1.42.0). GALERIE : les trois captures v1.42 (v142-pantheon en 5-02 : vitrail, rideaux de cuivre, SOUDEUR et MARTELEUR ; v142-machine en 6-02 : câbles pendants, rouages et néons ; v142-pilon en 7-03 : LE PILON, nouveau boss de salle) ouvrent la galerie, sources PNG dans shots/. RECHERCHE : mots-clés v1.42 (chapitres 4 à 7, objets animés, SOUDEUR, MARTELEUR, LE PILON, trame). SIMULATEUR : entrée v1.42 en tête des mises à jour. Le module de jeu passe en v1.42.0 (GAME_VERSION) ; le roster du guide lit 42 espèces et 9 boss de salle.",
     date: "2026-12-26",
     commits: [
-      { hash: "PUBLICATION", date: "2026-12-26", subject: "Add the v1.42 section, captures, search and journal for wave 51" },
+      { hash: "2a5079f", date: "2026-12-26", subject: "Add the v1.42 section, captures, search and journal for wave 51" },
     ],
   },
   {
