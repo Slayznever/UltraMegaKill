@@ -1898,6 +1898,77 @@ const VENTOUSE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- SOUDEUR (v1.42)
+// Ouvrier mécano : combinaison turquoise, bouteille de gaz sur le dos, masque à verre clair et
+// chalumeau tendu devant lui (buse incandescente).
+const SOUDEUR: Vox[] = (() => {
+  const suit = 0x2f8f96;
+  const suitDk = 0x154a55;
+  const suitHi = 0x6ad0d6;
+  const steel = 0x5c6670;
+  const steelDk = 0x252c33;
+  const brass = 0xc08a3c;
+  const glass = 0xe8ffb0;
+  const flame = 0x7af0ff;
+  const tank = 0xb84a2a;
+  return [
+    b(-0.24, 0.18, 0, 0.22, 0.36, 0.34, suitDk),
+    b(0.24, 0.18, 0, 0.22, 0.36, 0.34, suitDk),
+    b(-0.24, 0.06, 0.12, 0.24, 0.12, 0.36, steelDk),
+    b(0.24, 0.06, 0.12, 0.24, 0.12, 0.36, steelDk),
+    b(0, 0.72, 0, 0.7, 0.7, 0.5, suit),
+    b(0, 0.86, 0.22, 0.46, 0.36, 0.14, suitHi),
+    b(-0.3, 1.18, 0.12, 0.18, 0.18, 0.18, steelDk),
+    b(0.3, 1.14, 0.16, 0.18, 0.18, 0.18, steelDk),
+    b(0.3, 1.18, 0.36, 0.16, 0.16, 0.3, steel),
+    b(0.3, 1.18, 0.56, 0.1, 0.1, 0.18, brass),
+    b(0.3, 1.18, 0.68, 0.07, 0.07, 0.12, flame, true),
+    b(-0.3, 1.12, 0.4, 0.16, 0.12, 0.22, suitDk),
+    b(0, 1.52, 0.06, 0.44, 0.44, 0.44, suitDk),
+    b(0, 1.5, 0.28, 0.34, 0.28, 0.08, glass, true),
+    b(0, 1.74, 0.06, 0.46, 0.08, 0.46, suitHi),
+    b(0, 1.0, -0.36, 0.3, 0.62, 0.3, tank),
+    b(0, 1.34, -0.36, 0.14, 0.1, 0.14, brass),
+    b(0, 0.62, -0.34, 0.44, 0.1, 0.36, steelDk),
+    b(0, 0.5, -0.36, 0.3, 0.14, 0.26, flame, true),
+  ];
+})();
+
+// --------------------------------------------------------------- MARTELEUR (v1.42)
+// Colosse de laiton : torse large, épaulières, casque à fente chaude et grande masse à la main droite.
+const MARTELEUR: Vox[] = (() => {
+  const armor = 0xb87838;
+  const armorDk = 0x5a3416;
+  const armorHi = 0xe0aa5a;
+  const steel = 0x6a7078;
+  const steelDk = 0x2a2e34;
+  const glow = 0xffd070;
+  const hot = 0xff8a3a;
+  return [
+    b(-0.3, 0.24, 0, 0.3, 0.48, 0.42, armorDk),
+    b(0.3, 0.24, 0, 0.3, 0.48, 0.42, armorDk),
+    b(-0.3, 0.08, 0.1, 0.32, 0.16, 0.46, steelDk),
+    b(0.3, 0.08, 0.1, 0.32, 0.16, 0.46, steelDk),
+    b(0, 0.92, 0, 0.96, 0.9, 0.66, armor),
+    b(0, 1.06, 0.32, 0.6, 0.46, 0.1, armorHi),
+    b(0, 0.86, 0.34, 0.3, 0.2, 0.08, glow, true),
+    b(-0.62, 1.3, 0, 0.34, 0.3, 0.54, armorHi),
+    b(0.62, 1.3, 0, 0.34, 0.3, 0.54, armorHi),
+    b(-0.68, 0.86, 0.16, 0.24, 0.6, 0.28, armorDk),
+    b(0.68, 0.96, 0.2, 0.24, 0.62, 0.28, armorDk),
+    b(0.68, 0.56, 0.3, 0.2, 0.2, 0.2, steel),
+    b(0.68, 0.96, 0.34, 0.12, 0.9, 0.12, steel),
+    b(0.68, 1.46, 0.42, 0.5, 0.34, 0.64, steelDk),
+    b(0.68, 1.64, 0.42, 0.36, 0.06, 0.5, armorHi),
+    b(0.68, 1.32, 0.42, 0.38, 0.05, 0.52, hot, true),
+    b(0, 1.62, 0.04, 0.5, 0.44, 0.48, armorDk),
+    b(0, 1.62, 0.3, 0.4, 0.12, 0.06, glow, true),
+    b(0, 1.86, 0.04, 0.54, 0.1, 0.52, armorHi),
+    b(0, 1.5, -0.34, 0.5, 0.5, 0.24, armor),
+    b(0, 1.02, -0.4, 0.4, 0.36, 0.18, steelDk),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -1939,6 +2010,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   jeteur: JETEUR,
   rempart: REMPART,
   ventouse: VENTOUSE,
+  soudeur: SOUDEUR,
+  marteleur: MARTELEUR,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

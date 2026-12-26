@@ -34,10 +34,10 @@ const NORMAL_STRENGTH: Partial<Record<TexKind, number>> = {
   blood: 0.6,
   hazard: 1.2,
   ember: 1.8,
-  tile: 1.4,
-  abyss: 1.5,
-  marble: 1.0,
-  brass: 1.2,
+  tile: 1.55,
+  abyss: 1.65,
+  marble: 1.2,
+  brass: 1.35,
 };
 
 // Carte de normales (Sobel sur la luminance, bords bouclés) : joints, rivets, chanfreins et fissures
@@ -751,6 +751,53 @@ function drawTile(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   }
   stains(ctx, rnd, 10);
   speckle(ctx, rnd, 320, ['#151f28', '#4d6478', '#6f8ca3'], 2);
+  // v1.42 : ouïes de ventilation, joints soudés, visserie de cadre et éclats de peinture sur les tôles du Coffre.
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      // Ouïes fraisées dans le panneau intérieur.
+      for (let k = 0; k < 3; k++) {
+        const ly = y + 18 + k * 4;
+        ctx.fillStyle = 'rgba(5,9,13,0.72)';
+        ctx.fillRect(x + 22, ly, 20, 2);
+        ctx.fillStyle = 'rgba(150,196,230,0.2)';
+        ctx.fillRect(x + 22, ly + 2, 20, 1);
+      }
+      // Segment de joint soudé au milieu du cadre, avec bavure claire.
+      ctx.fillStyle = 'rgba(8,13,18,0.5)';
+      ctx.fillRect(x + 4, y + 32, 6, 1);
+      ctx.fillStyle = 'rgba(176,208,232,0.24)';
+      ctx.fillRect(x + 4, y + 31, 6, 1);
+      ctx.fillRect(x + 54, y + 32, 6, 1);
+      // Vis de fixation à tête plate sur les angles du cadre.
+      for (const [vx, vy] of [[9, 9], [55, 9], [9, 55], [55, 55]] as [number, number][]) {
+        ctx.fillStyle = 'rgba(10,16,22,0.8)';
+        ctx.fillRect(x + vx - 1, y + vy - 1, 3, 3);
+        ctx.fillStyle = 'rgba(170,204,230,0.55)';
+        ctx.fillRect(x + vx, y + vy - 1, 1, 3);
+      }
+      // Éclats de peinture bleue en coin de panneau (usure).
+      if (rnd() > 0.5) {
+        const cx0 = x + (rnd() > 0.5 ? 4 : 56);
+        const cy0 = y + (rnd() > 0.5 ? 4 : 56);
+        ctx.fillStyle = 'rgba(12,20,28,0.7)';
+        ctx.fillRect(cx0, cy0, 4 + Math.floor(rnd() * 4), 2 + Math.floor(rnd() * 3));
+        ctx.fillStyle = 'rgba(120,180,220,0.3)';
+        ctx.fillRect(cx0, cy0, 2, 1);
+      }
+    }
+  }
+  // Traces de frottement claires le long des bords de panneaux.
+  for (let i = 0; i < 26; i++) {
+    ctx.strokeStyle = `rgba(196,224,246,${0.08 + rnd() * 0.14})`;
+    ctx.lineWidth = 1;
+    const sx = rnd() * SIZE;
+    const sy = Math.floor(rnd() * 4) * 64 + 3;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 6 + rnd() * 16, sy + (rnd() - 0.5) * 3);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 5; i++) crack(ctx, rnd, rnd() * SIZE, rnd() * SIZE, 3, 'rgba(6,10,14,0.55)');
 }
 
 // Obsidienne de l'Abîme : dalles noir-violet, veines lumineuses et éclats cyan.
@@ -823,6 +870,88 @@ function drawAbyss(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   }
   stains(ctx, rnd, 8);
   speckle(ctx, rnd, 380, ['#0a0714', '#2a1f44', '#6b55a8', '#5cf0dc'], 2);
+  // v1.42 : gravures runiques, facettes de cristal et écailles de dalle sur l'obsidienne de l'Abîme.
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      // Cercle runique gravé au centre du panneau (deux anneaux + glyphe).
+      const cx0 = x + 32;
+      const cy0 = y + 32;
+      ctx.strokeStyle = 'rgba(170,120,255,0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(6,4,14,0.8)';
+      ctx.beginPath();
+      ctx.arc(cx0 + 1, cy0 + 1, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      // Glyphe angulaire propre à chaque dalle.
+      const g0 = Math.floor(rnd() * 4);
+      ctx.strokeStyle = 'rgba(150,100,255,0.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (g0 === 0) {
+        ctx.moveTo(cx0 - 6, cy0 - 6);
+        ctx.lineTo(cx0 + 6, cy0 - 6);
+        ctx.lineTo(cx0, cy0 + 7);
+        ctx.closePath();
+      } else if (g0 === 1) {
+        ctx.moveTo(cx0, cy0 - 8);
+        ctx.lineTo(cx0, cy0 + 8);
+        ctx.moveTo(cx0 - 6, cy0);
+        ctx.lineTo(cx0 + 6, cy0);
+      } else if (g0 === 2) {
+        ctx.moveTo(cx0 - 7, cy0 + 6);
+        ctx.lineTo(cx0, cy0 - 7);
+        ctx.lineTo(cx0 + 7, cy0 + 6);
+      } else {
+        ctx.moveTo(cx0 - 6, cy0 - 6);
+        ctx.lineTo(cx0 + 6, cy0 + 6);
+        ctx.moveTo(cx0 + 6, cy0 - 6);
+        ctx.lineTo(cx0 - 6, cy0 + 6);
+      }
+      ctx.stroke();
+      // Pointe cyan au sommet du glyphe.
+      ctx.fillStyle = 'rgba(110,250,232,0.7)';
+      ctx.fillRect(cx0 - 1, cy0 - 2, 2, 2);
+      // Facettes de clivage : arêtes claires et ombres dures en biais.
+      for (let k = 0; k < 3; k++) {
+        const fx = x + 8 + rnd() * 44;
+        const fy = y + 8 + rnd() * 44;
+        const fl = 6 + rnd() * 12;
+        ctx.strokeStyle = `rgba(196,164,255,${0.1 + rnd() * 0.16})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + fl, fy + fl * (rnd() - 0.5) * 0.8);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(4,2,10,0.45)';
+        ctx.fillRect(fx + 1, fy + 2, 1 + Math.floor(rnd() * 2), fl * 0.5);
+      }
+      // Éclat d'angle (usure) : coin cassé sombre, arête violette claire.
+      if (rnd() > 0.55) {
+        const ex = x + (rnd() > 0.5 ? 2 : 54);
+        const ey = y + (rnd() > 0.5 ? 2 : 54);
+        ctx.fillStyle = 'rgba(4,2,9,0.85)';
+        ctx.fillRect(ex, ey, 6, 5);
+        ctx.fillStyle = 'rgba(190,150,255,0.35)';
+        ctx.fillRect(ex, ey, 6, 1);
+      }
+    }
+  }
+  // Veines secondaires : ramifications fines entre les fissures.
+  for (let i = 0; i < 14; i++) {
+    const vx = rnd() * SIZE;
+    const vy = rnd() * SIZE;
+    ctx.strokeStyle = `rgba(130,90,230,${0.16 + rnd() * 0.2})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    ctx.lineTo(vx + (rnd() - 0.5) * 26, vy + (rnd() - 0.5) * 26);
+    ctx.lineTo(vx + (rnd() - 0.5) * 40, vy + (rnd() - 0.5) * 40);
+    ctx.stroke();
+  }
+  speckle(ctx, rnd, 90, ['#c9b0ff', '#5cf0dc'], 1);
 }
 
 // Brûlure d'explosion : cœur noir charbonneux, bords irréguliers et braises éteintes (alpha).
@@ -918,6 +1047,93 @@ function drawMarble(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   }
   stains(ctx, rnd, 8);
   speckle(ctx, rnd, 220, ['#d8d0bc', '#948b76', '#a8965e'], 2);
+  // v1.42 : rosaces dorées en incrustation, éclats de coin, fissures capillaires et lustre de marbre du Panthéon.
+  for (let y = 0; y < SIZE; y += 128) {
+    for (let x = 0; x < SIZE; x += 128) {
+      const cx0 = x + 64;
+      const cy0 = y + 64;
+      // Rosace à huit pétales incrustée dans le médaillon.
+      ctx.strokeStyle = 'rgba(168,130,54,0.55)';
+      ctx.lineWidth = 1;
+      for (let p = 0; p < 8; p++) {
+        const a = (p / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(cx0 + Math.cos(a) * 9, cy0 + Math.sin(a) * 9, 7, 3, a, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(206,166,78,0.7)';
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(70,52,20,0.6)';
+      ctx.beginPath();
+      ctx.arc(cx0 + 1, cy0 + 1, 2, 0, Math.PI * 2);
+      ctx.fill();
+      // Ornements d'angle : petits fleurons dorés aux quatre coins de la dalle.
+      for (const [ox, oy] of [[10, 10], [118, 10], [10, 118], [118, 118]] as [number, number][]) {
+        ctx.strokeStyle = 'rgba(182,142,60,0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x + ox, y + oy, 5, 0, Math.PI * 1.5);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(176,136,58,0.5)';
+        ctx.fillRect(x + ox - 1, y + oy - 1, 2, 2);
+      }
+      // Éclat de coin (usure) : marbre cassé, ombre + arête ivoire.
+      if (rnd() > 0.4) {
+        const ex = x + (rnd() > 0.5 ? 3 : 108);
+        const ey = y + (rnd() > 0.5 ? 3 : 108);
+        ctx.fillStyle = 'rgba(84,76,62,0.55)';
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex + 14, ey);
+        ctx.lineTo(ex, ey + 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,250,236,0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(ex + 14, ey);
+        ctx.lineTo(ex, ey + 11);
+        ctx.stroke();
+      }
+      // Lustre : arcs de polissage discrets dans un coin de la dalle.
+      for (let k = 0; k < 4; k++) {
+        ctx.strokeStyle = `rgba(255,252,242,${0.06 + rnd() * 0.07})`;
+        ctx.lineWidth = 1;
+        const px0 = x + 20 + rnd() * 78;
+        const py0 = y + 20 + rnd() * 78;
+        ctx.beginPath();
+        ctx.arc(px0, py0, 10 + rnd() * 22, rnd() * 2, rnd() * 2 + 1.1);
+        ctx.stroke();
+      }
+      // Veinure dorée secondaire, plus fine.
+      ctx.strokeStyle = 'rgba(206,172,96,0.34)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      let vx = x + 16 + rnd() * 30;
+      let vy = y + 30 + rnd() * 60;
+      ctx.moveTo(vx, vy);
+      for (let s = 0; s < 4; s++) {
+        vx += 14 + rnd() * 18;
+        vy += (rnd() - 0.5) * 26;
+        ctx.lineTo(vx, vy);
+      }
+      ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 7; i++) crack(ctx, rnd, rnd() * SIZE, rnd() * SIZE, 4, 'rgba(96,88,72,0.42)');
+  // Taches d'humidité anciennes (voile chaud) sur les dalles.
+  for (let i = 0; i < 5; i++) {
+    const hx = rnd() * SIZE;
+    const hy = rnd() * SIZE;
+    const hr = 14 + rnd() * 26;
+    const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+    g.addColorStop(0, 'rgba(120,98,52,0.16)');
+    g.addColorStop(1, 'rgba(120,98,52,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+  }
 }
 
 // Laiton du Coffre : panneaux dorés brossés, moulures et reflets chauds.
@@ -967,6 +1183,79 @@ function drawBrass(ctx: CanvasRenderingContext2D, rnd: () => number): void {
   }
   stains(ctx, rnd, 10);
   speckle(ctx, rnd, 200, ['#5c4418', '#c8a244', '#f0d27c'], 2);
+  // v1.42 : martelage, gravures en méplat, vert-de-gris et arêtes polies du laiton de la Porte de Cuivre.
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      // Méplat gravé au centre : losange creusé à double trait.
+      const cx0 = x + 32;
+      const cy0 = y + 32;
+      ctx.strokeStyle = 'rgba(56,36,8,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx0, cy0 - 14);
+      ctx.lineTo(cx0 + 14, cy0);
+      ctx.lineTo(cx0, cy0 + 14);
+      ctx.lineTo(cx0 - 14, cy0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,232,160,0.34)';
+      ctx.beginPath();
+      ctx.moveTo(cx0, cy0 - 10);
+      ctx.lineTo(cx0 + 10, cy0);
+      ctx.lineTo(cx0, cy0 + 10);
+      ctx.lineTo(cx0 - 10, cy0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,226,142,0.55)';
+      ctx.fillRect(cx0 - 2, cy0 - 2, 4, 4);
+      // Martelage : petits creux ronds ombrés avec reflet opposé.
+      for (let k = 0; k < 5; k++) {
+        const mx = x + 8 + rnd() * 48;
+        const my = y + 8 + rnd() * 48;
+        const mr = 1.6 + rnd() * 2.2;
+        ctx.fillStyle = 'rgba(64,42,10,0.32)';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,238,178,0.3)';
+        ctx.fillRect(mx - mr, my - mr - 1, mr * 1.4, 1);
+      }
+      // Vert-de-gris dans les coins (patine d'oxydation du cuivre).
+      if (rnd() > 0.35) {
+        const gx = x + (rnd() > 0.5 ? 4 : 48);
+        const gy = y + (rnd() > 0.5 ? 4 : 48);
+        const gg = ctx.createRadialGradient(gx + 6, gy + 6, 0, gx + 6, gy + 6, 14);
+        gg.addColorStop(0, 'rgba(74,150,124,0.34)');
+        gg.addColorStop(1, 'rgba(74,150,124,0)');
+        ctx.fillStyle = gg;
+        ctx.fillRect(gx - 10, gy - 10, 32, 32);
+      }
+      // Arête frottée : trait clair vif le long du bord supérieur.
+      ctx.fillStyle = 'rgba(255,244,196,0.28)';
+      if (rnd() > 0.5) ctx.fillRect(x + 6 + rnd() * 30, y + 3, 10 + rnd() * 16, 1);
+      else ctx.fillRect(x + 3, y + 6 + rnd() * 30, 1, 10 + rnd() * 16);
+    }
+  }
+  // Joints de plaque : fine saignée sombre doublée d'un liseré clair, aux bords de panneaux.
+  for (let i = 0; i < 8; i++) {
+    const jx = rnd() * SIZE;
+    const jy = Math.floor(rnd() * 4) * 64;
+    ctx.fillStyle = 'rgba(38,24,6,0.5)';
+    ctx.fillRect(jx, jy, 1, 64);
+    ctx.fillStyle = 'rgba(255,226,150,0.2)';
+    ctx.fillRect(jx + 1, jy, 1, 64);
+  }
+  for (let i = 0; i < 6; i++) crack(ctx, rnd, rnd() * SIZE, rnd() * SIZE, 3, 'rgba(48,30,8,0.5)');
+  for (let i = 0; i < 30; i++) {
+    ctx.strokeStyle = `rgba(255,238,176,${0.07 + rnd() * 0.12})`;
+    ctx.lineWidth = 1;
+    const sx = rnd() * SIZE;
+    const sy = rnd() * SIZE;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 8 + rnd() * 18, sy + (rnd() - 0.5) * 4);
+    ctx.stroke();
+  }
 }
 
 export function makeTexture(kind: TexKind, seed = 7): THREE.CanvasTexture {

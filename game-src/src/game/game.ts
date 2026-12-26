@@ -620,6 +620,9 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 10) pool.push('jouteur', 'jeteur');
   // Nouvelles espèces (v1.32) : REMPART et VENTOUSE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('rempart', 'ventouse');
+  // Nouvelles espèces (v1.42) : SOUDEUR rejoint la Survie à la vague 12, MARTELEUR à la vague 14.
+  if (wave >= 12) pool.push('soudeur');
+  if (wave >= 14) pool.push('marteleur');
   return pool;
 }
 
@@ -659,6 +662,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'jeteur') return wave >= 14 ? 2 : 1;
   if (type === 'rempart') return wave >= 16 ? 2 : 1;
   if (type === 'ventouse') return wave >= 16 ? 3 : 2;
+  if (type === 'soudeur') return wave >= 14 ? 3 : 2;
+  if (type === 'marteleur') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -761,6 +766,9 @@ export class Game {
   private levelCompleteTimer = -1;
   /** v1.40 : fondu au noir à l'entrée d'un niveau (1 = noir, descend vers 0). */
   private levelFade = 0;
+  /** v1.42 : mise en scène d'entrée de chapitre — durée restante, durée totale, coupée au premier coup de feu. */
+  private chapterIntro = 0;
+  private chapterIntroDur = 2.6;
   private deathTimer = 0;
   private deaths = 0;
   private kills = 0;
@@ -2830,6 +2838,20 @@ export class Game {
     this.readyChapter = info.chapter;
     // v1.40 : le niveau s'ouvre sur un court fondu au noir.
     this.levelFade = 1;
+    // v1.42 : à la première salle d'un chapitre (hors coop, épreuve, Rush et entraînement), la caméra
+    // recule puis avance, la lumière monte et le titre du chapitre s'affiche quelques secondes.
+    // La mise en scène ne bloque jamais les commandes : le premier coup de feu la coupe à 0,3 s.
+    const chapterStart = level === 0 || (LEVELS[level]?.chapter ?? 0) !== (LEVELS[level - 1]?.chapter ?? 0);
+    const introOk = chapterStart && !coopRun && !trial && !this.rush.active && !this.training;
+    this.chapterIntro = 0;
+    if (introOk) {
+      const chInfo = CHAPTERS[info.chapter] ?? CHAPTERS[0]!;
+      this.chapterIntroDur = 2.6;
+      this.chapterIntro = this.chapterIntroDur;
+      this.hud.showChapterIntro(`CHAPITRE ${info.chapter + 1}`, chInfo.name, chInfo.subtitle, this.chapterIntroDur);
+    } else {
+      this.hud.hideChapterIntro();
+    }
     this.trialPick = null;
     this.hud.setLevelLabel(`${info.code} — ${info.name} — ${info.subtitle}`);
     this.audio.init();
@@ -9376,6 +9398,17 @@ export class Game {
       this.camera.position.x = damp(this.camera.position.x, head.x + shake.x * 0.35, 30, dt);
       this.camera.position.y = damp(this.camera.position.y, eyeY + shake.y * 0.35, 30, dt);
     }
+    // v1.42 : travelling d'entrée de chapitre — la caméra démarre 2,6 m en arrière et 0,55 m plus haut,
+    // puis avance en douceur jusqu'à la vue à la première personne. Ne touche ni aux commandes ni au joueur.
+    if (this.chapterIntro > 0 && !dead) {
+      const k = clamp(this.chapterIntro / this.chapterIntroDur, 0, 1);
+      const e = k * k * (3 - 2 * k);
+      const fwdX = -Math.sin(this.player.yaw);
+      const fwdZ = -Math.cos(this.player.yaw);
+      this.camera.position.x -= fwdX * e * 2.6;
+      this.camera.position.z -= fwdZ * e * 2.6;
+      this.camera.position.y += e * 0.55;
+    }
     const rotZ = this.player.getTilt() + (dead ? this.deathRoll : 0);
     this.camera.rotation.set(
       this.player.pitch + this.player.recoilPitch * 0.55 + shake.y * 0.06,
@@ -9438,8 +9471,19 @@ export class Game {
     this.post.setHeat(blood * 0.9 + (low > 0 ? 0.25 : 0));
     this.post.setFlash(this.hud.getFlash());
     this.post.setAberration(0.0009 + damage * 0.002);
+    // v1.42 : décompte de la mise en scène d'entrée de chapitre ; le premier coup de feu la coupe à 0,3 s.
+    if (this.chapterIntro > 0) {
+      const step = dt > 0 ? dt : 0.016;
+      const fired = this.input.firePressed || this.input.fireDown || this.input.altPressed;
+      this.chapterIntro = Math.max(0, this.chapterIntro - step);
+      if (fired && this.chapterIntro > 0.3) {
+        this.chapterIntro = 0.3;
+        this.hud.hideChapterIntro();
+      }
+    }
     // v1.40 : fondu d'entrée de niveau (0,6 s environ), coupé pendant les écrans de fin.
-    if (this.levelFade > 0) this.levelFade = Math.max(0, this.levelFade - (dt > 0 ? dt : 0.016) * 1.7);
+    // v1.42 : pendant la mise en scène de chapitre, la lumière monte plus lentement (fondu ~1,7 s).
+    if (this.levelFade > 0) this.levelFade = Math.max(0, this.levelFade - (dt > 0 ? dt : 0.016) * (this.chapterIntro > 0 ? 0.6 : 1.7));
     this.post.setFade(this.levelFade * this.levelFade);
     void dt;
   }

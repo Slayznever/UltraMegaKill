@@ -226,6 +226,12 @@ export class Hud {
   private quoteEl!: HTMLElement;
   private dialogEl!: HTMLElement;
   private tutorialEl!: HTMLElement;
+  /** v1.42 : carton d'entrée de chapitre (titre, sous-titre) affiché pendant la mise en scène. */
+  private chapterIntroEl!: HTMLElement;
+  private chapterIntroKicker!: HTMLElement;
+  private chapterIntroTitle!: HTMLElement;
+  private chapterIntroSub!: HTMLElement;
+  private chapterIntroTimer = 0;
   private deathEl!: HTMLElement;
   private deathMsg!: HTMLElement;
   private toastEl!: HTMLElement;
@@ -358,6 +364,11 @@ export class Hud {
         </div>
       </div>
       <div class="hud-tutorial" data-tutorial></div>
+      <div class="hud-chapter-intro" data-chapter-intro>
+        <span class="hud-chapter-kicker" data-chapter-kicker></span>
+        <b class="hud-chapter-title" data-chapter-title></b>
+        <span class="hud-chapter-sub" data-chapter-sub></span>
+      </div>
       <div class="hud-death" data-death><h2 data-deathmsg>MORT</h2><p>RESPAWN AU DERNIER CHECKPOINT</p></div>
       <div class="hud-quote" data-quote></div>
       <div class="hud-hint" data-toast></div>
@@ -420,6 +431,10 @@ export class Hud {
     this.quoteEl = this.root.querySelector('[data-quote]') as HTMLElement;
     this.dialogEl = this.root.querySelector('[data-dialog]') as HTMLElement;
     this.tutorialEl = this.root.querySelector('[data-tutorial]') as HTMLElement;
+    this.chapterIntroEl = this.root.querySelector('[data-chapter-intro]') as HTMLElement;
+    this.chapterIntroKicker = this.root.querySelector('[data-chapter-kicker]') as HTMLElement;
+    this.chapterIntroTitle = this.root.querySelector('[data-chapter-title]') as HTMLElement;
+    this.chapterIntroSub = this.root.querySelector('[data-chapter-sub]') as HTMLElement;
     this.deathEl = this.root.querySelector('[data-death]') as HTMLElement;
     this.deathMsg = this.root.querySelector('[data-deathmsg]') as HTMLElement;
     this.toastEl = this.root.querySelector('[data-toast]') as HTMLElement;
@@ -494,6 +509,23 @@ export class Hud {
   hideTutorial(): void {
     this.tutorialTimer = 0;
     this.tutorialEl.classList.remove('show');
+  }
+
+  // v1.42 : carton d'entrée de chapitre — « CHAPITRE 5 · LE PANTHÉON · PRIDE / THE PANTHEON ».
+  showChapterIntro(kicker: string, title: string, sub: string, seconds = 2.6): void {
+    this.chapterIntroKicker.textContent = kicker;
+    this.chapterIntroTitle.textContent = title;
+    this.chapterIntroSub.textContent = sub;
+    this.chapterIntroEl.classList.remove('show');
+    // Relance l'animation CSS proprement (reflow forcé).
+    void this.chapterIntroEl.offsetWidth;
+    this.chapterIntroEl.classList.add('show');
+    this.chapterIntroTimer = seconds;
+  }
+
+  hideChapterIntro(): void {
+    this.chapterIntroTimer = 0;
+    this.chapterIntroEl.classList.remove('show');
   }
 
   quote(lines: string[], duration = 4): void {
@@ -1280,6 +1312,10 @@ export class Hud {
     if (this.tutorialTimer > 0) {
       this.tutorialTimer -= dt;
       if (this.tutorialTimer <= 0) this.tutorialEl.classList.remove('show');
+    }
+    if (this.chapterIntroTimer > 0) {
+      this.chapterIntroTimer -= dt;
+      if (this.chapterIntroTimer <= 0) this.chapterIntroEl.classList.remove('show');
     }
     this.flashScreen = Math.max(0, this.flashScreen - dt * 10);
     this.drawNumbers(dt);

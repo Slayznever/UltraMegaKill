@@ -1122,6 +1122,63 @@ canvas.world {
   opacity: 1;
 }
 
+/* v1.42 : carton d'entrée de chapitre — apparaît en tête d'écran, puis s'efface (caméra qui avance, lumière qui monte). */
+.hud-chapter-intro {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35vw;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  letter-spacing: 0.24em;
+}
+
+.hud-chapter-intro.show {
+  animation: chapterIntro 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.hud-chapter-kicker {
+  font-size: clamp(9px, 0.85vw, 12px);
+  color: rgba(255, 224, 160, 0.85);
+}
+
+.hud-chapter-title {
+  font-size: clamp(24px, 3.4vw, 46px);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #fff3d6;
+  text-shadow: 0 0 18px rgba(255, 170, 80, 0.6), 0 3px 0 rgba(0, 0, 0, 0.7);
+}
+
+.hud-chapter-sub {
+  font-size: clamp(8px, 0.8vw, 11px);
+  color: rgba(255, 238, 210, 0.72);
+}
+
+@keyframes chapterIntro {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(1.04);
+    letter-spacing: 0.34em;
+  }
+  16% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(1);
+  }
+}
+
 .tut {
   display: flex;
   align-items: center;

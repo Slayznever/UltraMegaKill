@@ -1496,7 +1496,7 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // L'ŒIL DE LA FAILLE (chapitre 4, 4-08, zone : l'ŒIL DE LA FAILLE du décor devient le gardien, regard
 // balayant le sol en télégraphe, paupières qui s'ouvrent et se ferment, aveuglé par la LENTILLE DE FAILLE).
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1665,6 +1665,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
         damage: 14,
         text: 'Le regard balaie le sol de gauche à droite : bande de 2,6 m de large verrouillée à la hauteur du joueur (quatre cercles cyan au sol) ; sors de la bande avant la frappe.',
       },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.42 : la Porte de Cuivre a un second gardien (chapitre 7, 7-03) — LE PILON
+  {
+    id: 'pilon',
+    name: 'LE PILON',
+    subtitle: 'Broyeur de la Porte de Cuivre',
+    chapter: 6,
+    level: 62,
+    hp: 330,
+    attackType: 'zone',
+    attackTypes: ['zone', 'melee'],
+    attackSummary: 'PLUIE DE CUIVRE : cinq orbes parables autour du joueur (télégraphe 0,75 s, 11 dégâts chacune) et COUP DE PILON : anneau au sol de 8,5 m (0,85 s, 12 dégâts).',
+    attacks: [
+      { name: 'PLUIE DE CUIVRE', windup: 0.75, damage: 11, text: 'Cinq orbes de cuivre tombent du plafond autour du joueur, parables.' },
+      { name: 'COUP DE PILON', windup: 0.85, damage: 12, text: 'Anneau au sol de 8,5 m autour de lui ; recule ou saute hors de l’anneau.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

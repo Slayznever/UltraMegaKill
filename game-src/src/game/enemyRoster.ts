@@ -50,6 +50,8 @@ export type EnemyType =
   | 'jeteur'
   | 'rempart'
   | 'ventouse'
+  | 'soudeur'
+  | 'marteleur'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -90,7 +92,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -654,6 +656,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xa8b84a, corpseColor: 0x4a5220, heal: 18, points: 470, ranged: 0,
     newcomer: true, wave: 'v1.32',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.42)
+  {
+    type: 'soudeur',
+    name: 'SOUDEUR',
+    role: 'Chalumeau en cône court',
+    tag: 'SOUDEUR — SON CHALUMEAU PORTE DEVANT LUI, PAS DERRIÈRE',
+    behavior: 'Soudeur des chapitres 4 à 7 : il approche à 4,5–7,5 m, télégraphie 0,85 s (cercle et cône orange au sol), puis projette un jet de soudure dans un cône frontal de 8 m : 7 dégâts. Il recule si tu colles, reste immobile pendant le jet et recharge 2,5 à 3,3 s.',
+    counter: 'Sors du cône pendant le télégraphe ou passe sur son flanc : le jet ne porte que devant lui. Pendant sa récupération, il ne bouge plus.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-05',
+    hp: 30, speed: 3.5, radius: 0.58, height: 2.05, headY: 1.8, headR: 0.34,
+    color: 0x4ac8c0, corpseColor: 0x1a4a48, heal: 20, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.42',
+  },
+  {
+    type: 'marteleur',
+    name: 'MARTELEUR',
+    role: 'Masse à frappe circulaire',
+    tag: 'MARTELEUR — SON COUP DE MASSE FRAPPE AUTOUR DE LUI',
+    behavior: 'Marteleur des chapitres 5 à 7 : lent, il s’approche jusqu’à 2,8 m, lève sa masse (télégraphe 0,75 s, anneau au sol), puis frappe en cercle sur 3,6 m : 13 dégâts. Il reste planté 0,7 s après la frappe et recharge 2,4 à 3,2 s.',
+    counter: 'Recule ou dash hors de l’anneau pendant qu’il lève sa masse ; il est lent et sans défense pendant son relèvement de 0,7 s.',
+    survivalWave: 14,
+    fromChapter: 4,
+    since: '5-05',
+    hp: 52, speed: 2.6, radius: 0.8, height: 2.3, headY: 2.0, headR: 0.4,
+    color: 0xc07a3e, corpseColor: 0x5a3416, heal: 26, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.42',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -694,6 +725,9 @@ export const V131_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.32 — Les deux espèces ajoutées par la vague v1.32 (REMPART, VENTOUSE). */
 export const V132_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.32').map((e) => e.type);
 
+/** v1.42 — Les deux espèces ajoutées par la vague v1.42 (SOUDEUR, MARTELEUR). */
+export const V142_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.42').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -720,4 +754,5 @@ export const ENEMY_ROSTER_STATS = {
   v129: ENEMY_ROSTER.filter((e) => e.wave === 'v1.29').length,
   v131: ENEMY_ROSTER.filter((e) => e.wave === 'v1.31').length,
   v132: ENEMY_ROSTER.filter((e) => e.wave === 'v1.32').length,
+  v142: ENEMY_ROSTER.filter((e) => e.wave === 'v1.42').length,
 };

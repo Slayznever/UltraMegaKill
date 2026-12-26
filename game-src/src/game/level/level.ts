@@ -643,39 +643,39 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
     ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'tisseur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'bombardier', 'martyr', 'lameur'],
-    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'rafale', 'souriciere', 'bouclier', 'soufflet'],
+    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'tisseur', 'soudeur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'bombardier', 'martyr', 'lameur', 'soudeur'],
+    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'soudeur'],
   ],
   [
-    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant', 'ricocheur'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant', 'harpon'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant', 'pendu', 'ricocheur'],
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr', 'soudeur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'soudeur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant', 'ricocheur', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant', 'harpon', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant', 'pendu', 'ricocheur', 'soudeur', 'marteleur'],
   ],
   [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier', 'ricocheur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier', 'harpon', 'pendu'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'pavios'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'pavios', 'harpon'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur', 'soudeur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier', 'ricocheur', 'soudeur', 'marteleur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier', 'harpon', 'pendu', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'pavios', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'pavios', 'harpon', 'soudeur', 'marteleur'],
   ],
   // LA MACHINE-MONDE (chapitre 6) : v1.27 ajoute GÉMEAU et OUVREUR (dès 6-02/6-03), ÉPINE (dès 6-05), NOCTURNE (dès 6-07).
   [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'ouvreur', 'epine'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'gemeau', 'nocturne'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'ouvreur', 'epine', 'gemeau'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur', 'soudeur', 'marteleur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'ouvreur', 'epine', 'soudeur', 'marteleur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'gemeau', 'nocturne', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'ouvreur', 'epine', 'gemeau', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur'],
   ],
   // LA PORTE DE CUIVRE (chapitre 7) : les quatre espèces v1.27 dans tous les paliers.
   [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'epine', 'nocturne'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'ouvreur', 'epine', 'nocturne'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'gemeau', 'nocturne', 'epine'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur', 'soudeur', 'marteleur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'epine', 'nocturne', 'soudeur', 'marteleur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'gemeau', 'nocturne', 'epine', 'soudeur', 'marteleur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur'],
   ],
 ];
 
@@ -851,7 +851,9 @@ export class Level {
   private shaftDustBase: Float32Array | null = null;
   private shaftDustSeed: Float32Array | null = null;
   /** v1.39 : braises montantes (poussées de fumée chaude) au pied des murs des salles de braise. */
-  private emberVents: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
+  private emberVents: { level: number; x: number; y: number; z: number; timer: number; period: number; color?: number }[] = [];
+  /** v1.42 : néons, vitraux et braises lumineuses qui palpitent (matériau additif, cadence et scintillement propres). */
+  private pulsers: { mat: THREE.MeshBasicMaterial; base: number; amp: number; speed: number; phase: number; flicker: number }[] = [];
   /** Buses de vapeur (v1.20) : position, niveau propriétaire et cadence du jet. */
   private steamJets: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   /** Lampes à arc (v1.20) : PointLight locale du niveau actif dont l'intensité pulse. */
@@ -2272,6 +2274,115 @@ export class Level {
     this.bobs.push({ obj: g, baseY: yTop, amp: 0.36, speed: 1.35, phase: x * 0.6 + z * 0.35 });
   }
 
+  // Câble pendant (v1.42) : câble d'alimentation qui descend du plafond, gaine sombre, fiche de cuivre
+  // au bout ; pivot en haut, il se balance doucement. Décor seul (aucune collision).
+  private hangingCable(x: number, z: number, yTop: number, drop: number, color: number): void {
+    const g = new THREE.Group();
+    const a = new THREE.Vector3(0, 0, 0);
+    const m = new THREE.Vector3(0.16, -drop * 0.55, 0.06);
+    const b = new THREE.Vector3(0.3, -drop, 0.12);
+    const curve = new THREE.QuadraticBezierCurve3(a, m, b);
+    // v1.42 : gaine et fiche fusionnées en une seule géométrie (un appel de dessin par câble).
+    const merged = this.mergeParts([
+      { geo: new THREE.TubeGeometry(curve, 8, 0.05, 4, false) },
+      { geo: new THREE.BoxGeometry(0.2, 0.26, 0.2), matrix: new THREE.Matrix4().makeTranslation(b.x, b.y - 0.12, b.z) },
+    ]);
+    if (merged) g.add(new THREE.Mesh(merged, this.decoMat(color)));
+    g.position.set(x, yTop, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.swings.push({ obj: g, amp: 0.085, speed: 0.62 + (Math.abs(z) % 3) * 0.07, phase: x * 0.5 + z * 0.8, axis: z > 0 ? 'x' : 'z' });
+  }
+
+  // Rideau de cuivre (v1.42, Panthéon et Porte de Cuivre) : lanières de laiton martelé suspendues à une
+  // tringle, fusionnées en un seul mesh ; pivot en haut, léger balancement. Décor seul.
+  private copperCurtain(x: number, z: number, yTop: number, w: number, h: number, color: number, accent: number): void {
+    const g = new THREE.Group();
+    const n = Math.max(5, Math.min(9, Math.floor(w / 0.24)));
+    const strips: { geo: THREE.BufferGeometry; matrix?: THREE.Matrix4 }[] = [];
+    const stripW = (w / n) * 0.72;
+    for (let i = 0; i < n; i++) {
+      const sx = -w / 2 + ((i + 0.5) / n) * w;
+      const len = h * (0.78 + 0.22 * Math.abs(Math.sin(i * 1.7 + x * 0.3)));
+      strips.push({
+        geo: new THREE.BoxGeometry(stripW, len, 0.035),
+        matrix: new THREE.Matrix4().makeTranslation(sx, -len / 2 - 0.08, (i % 2) * 0.05),
+      });
+    }
+    const merged = this.mergeParts(strips);
+    if (merged) g.add(new THREE.Mesh(merged, this.decoMat(color)));
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, w + 0.3, 6), this.decoMat(accent));
+    rod.rotation.z = Math.PI / 2;
+    rod.userData.noShadow = true;
+    g.add(rod);
+    g.position.set(x, yTop, z);
+    this.group.add(g);
+    this.trackHeavy(g);
+    this.swings.push({ obj: g, amp: 0.03, speed: 0.55 + (Math.abs(x) % 2) * 0.12, phase: z * 0.6 + x * 0.2, axis: 'x' });
+  }
+
+  // Vitrail (v1.42, Panthéon) : rosace peinte au canvas sur une plaque additive qui palpite doucement.
+  private stainedGlass(x: number, y: number, z: number, w: number, h: number, rotY: number, color: number, accent: number): void {
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 160;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const col = (c: number, a = 1): string => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
+    ctx.fillStyle = 'rgba(6,5,4,0.92)';
+    ctx.fillRect(0, 0, 128, 160);
+    // Trois verrières en arc : panneaux colorés séparés par des meneaux sombres.
+    for (let i = 0; i < 3; i++) {
+      const px = 10 + i * 38;
+      const top = i === 1 ? 14 : 26;
+      ctx.fillStyle = col(i === 1 ? accent : color, 0.78);
+      ctx.fillRect(px, top, 32, 124 - (top - 14));
+      ctx.fillStyle = col(0xffffff, 0.25);
+      ctx.fillRect(px + 4, top + 6, 6, 110);
+      ctx.fillStyle = 'rgba(6,5,4,0.75)';
+      for (let gy = top + 28; gy < 140; gy += 28) ctx.fillRect(px, gy, 32, 3);
+    }
+    // Rosace sommitale : anneau d'or et cœur clair.
+    ctx.strokeStyle = col(0xffd870, 0.9);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(64, 14, 11, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = col(0xfff0c0, 0.9);
+    ctx.beginPath();
+    ctx.arc(64, 14, 5, 0, Math.PI * 2);
+    ctx.fill();
+    // Cadre de plomb.
+    ctx.strokeStyle = 'rgba(10,9,8,0.95)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 122, 154);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.82, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = rotY;
+    mesh.userData.noShadow = true;
+    this.group.add(mesh);
+    this.trackHeavy(mesh);
+    this.pulsers.push({ mat, base: 0.8, amp: 0.2, speed: 1.25 + (Math.abs(z) % 2) * 0.2, phase: x * 0.5 + z * 0.35, flicker: 0.04 });
+    this.addGlow(x + Math.sin(rotY) * 0.25, y, z + Math.cos(rotY) * 0.25, accent, w * 1.5, h * 1.15, 0.2);
+  }
+
+  // Néon clignotant (v1.42) : tube additif qui grésille par instants (Machine-Monde, Porte de Cuivre, Coffre).
+  private flickerNeon(x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, speed = 5.2): void {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+    mesh.position.set(x, y, z);
+    mesh.userData.noShadow = true;
+    mesh.userData.lvl = this.buildLevel;
+    this.group.add(mesh);
+    this.pulsers.push({ mat, base: 0.92, amp: 0.08, speed, phase: x * 0.9 + z * 0.7 + y * 0.4, flicker: 0.55 });
+    this.addGlow(x, y, z, color, Math.max(sx, sy, sz) * 1.9 + 0.9, 1.2, 0.28);
+  }
+
   // Faisceau de lumière (oculus) : cône additif du plafond jusqu'au sol.
   private lightShaft(x: number, z: number, h: number, rTop: number, rBottom: number, color: number): void {
     this.shaftSpecs.push({ x, z, h, rTop, rBottom, color });
@@ -2447,6 +2558,96 @@ export class Level {
           timer: 0.15 + (side + 1) * 0.16,
           period: 0.3,
         });
+      }
+    }
+    // v1.42 : objets animés propres aux chapitres 4 à 7, posés contre les murs ou sous le plafond
+    // (aucune collision, aucun blocage des tirs : ce sont des meshes décoratifs sans boîte).
+    this.dressChapterAnim(cx, w, zA, zB, h, ch, pal.main, pal.alt, farFromAvoid);
+  }
+
+  // v1.42 : habillage animé par chapitre — braises violettes de l'Abîme, rideaux de cuivre et vitraux
+  // du Panthéon, câbles pendants et rouages de la Machine-Monde, cuivre et néons de la Porte de Cuivre.
+  private dressChapterAnim(
+    cx: number,
+    w: number,
+    zA: number,
+    zB: number,
+    h: number,
+    ch: number,
+    main: number,
+    alt: number,
+    farFromAvoid: (z: number, r: number) => boolean,
+  ): void {
+    const len = zB - zA;
+    if (len < 12) return;
+    if (ch === 3) {
+      // L'AB\u00ceME : braises froides montantes au pied des murs, câbles d'amarrage pendants, runes néon.
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.36 : 0.7) * len;
+        if (!farFromAvoid(z, 1.6)) continue;
+        this.emberVents.push({
+          level: this.buildLevel,
+          x: cx + side * (w - 1.4),
+          y: 0.3,
+          z,
+          timer: 0.15 + (side + 1) * 0.16,
+          period: 0.34,
+          color: 0x9a6cff,
+        });
+      }
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.28 : 0.64) * len + 1.3;
+        if (!farFromAvoid(z, 1.4)) continue;
+        this.hangingCable(cx + side * (w * 0.3), z, h - 0.45, Math.min(4.6, h * 0.34), 0x2a2038);
+      }
+      for (const side of [-1, 1]) {
+        const z = zA + len * 0.5 + side * 3.4;
+        if (!farFromAvoid(z, 2)) continue;
+        this.flickerNeon(cx + side * (w - 0.42), Math.min(h - 1.8, 4.4), z, 0.08, 1.5, 2.6, alt, 3.1);
+      }
+    } else if (ch === 4) {
+      // LE PANTH\u00c9ON : vitraux qui palpitent entre les piliers, rideaux de cuivre sous les arches.
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.3 : 0.7) * len;
+        if (!farFromAvoid(z, 2.2)) continue;
+        this.stainedGlass(cx + side * (w - 0.1), Math.min(h - 3.4, 6.4), z, 3.4, 4.6, -side * Math.PI / 2, main, alt);
+      }
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.56 : 0.42) * len;
+        if (!farFromAvoid(z, 1.8)) continue;
+        this.copperCurtain(cx + side * (w * 0.42), z, h - 0.5, 2.2, Math.min(4.4, h * 0.34), 0xb87333, main);
+      }
+    } else if (ch === 5) {
+      // LA MACHINE-MONDE : câbles d'alimentation pendants, rouages muraux, néons qui clignotent.
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.3 : 0.66) * len + 1.1;
+        if (!farFromAvoid(z, 1.4)) continue;
+        this.hangingCable(cx + side * (w * 0.52), z, h - 0.45, Math.min(5.2, h * 0.42), 0x1c1a1e);
+      }
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.48 : 0.52) * len;
+        if (!farFromAvoid(z, 1.8)) continue;
+        // Rouage mural supplémentaire : mêmes teintes que les rouages existants du chapitre (lot instancié partagé).
+        this.gearWheel(cx + side * (w - 0.42), Math.min(h - 3.2, 4.8), z, 1.2, side > 0 ? 0x5ad8cc : 0xe8a050, 'x', -1.1 * side);
+      }
+      for (const side of [-1, 1]) {
+        const z = zA + len * 0.5 + side * 2.2;
+        if (!farFromAvoid(z, 2)) continue;
+        this.flickerNeon(cx + side * (w - 0.42), Math.min(h - 1.6, 5.2), z, 0.08, 0.16, 3.0, alt, 7.4);
+      }
+    } else if (ch === 6) {
+      // LA PORTE DE CUIVRE : rideaux de cuivre, chaînes de cuivre et néons verts qui clignotent.
+      for (const side of [-1, 1]) {
+        const z = zA + (side > 0 ? 0.32 : 0.68) * len;
+        if (!farFromAvoid(z, 1.6)) continue;
+        this.copperCurtain(cx + side * (w * 0.5), z, h - 0.5, 2.4, Math.min(4.8, h * 0.36), 0xb87333, alt);
+        this.chain(cx + side * (w * 0.24), z + 3.3, h - 0.3, 7, 0x9a5f2c);
+      }
+      for (const side of [-1, 1]) {
+        const z = zA + len * 0.5 + side * 2.6;
+        if (!farFromAvoid(z, 2)) continue;
+        this.flickerNeon(cx + side * (w - 0.42), Math.min(h - 1.9, 5.0), z, 0.08, 2.0, 0.22, alt, 6.3);
+        this.flickerNeon(cx + side * (w - 0.42), Math.min(h - 1.9, 5.0) + 0.9, z, 0.5, 0.08, 0.22, main, 8.1);
       }
     }
   }
@@ -5738,6 +5939,17 @@ export class Level {
     // v1.39 : décors animés — pièces suspendues, pistons, poussière des faisceaux, lave qui ondule, braises.
     for (const sw of this.swings) sw.obj.rotation[sw.axis] = Math.sin(this.time * sw.speed + sw.phase) * sw.amp;
     for (const b of this.bobs) b.obj.position.y = b.baseY + Math.sin(this.time * b.speed + b.phase) * b.amp;
+    // v1.42 : vitraux et néons — palpitation lente et grésillement bref des tubes.
+    for (const pu of this.pulsers) {
+      const tt = this.time * pu.speed + pu.phase;
+      let k = pu.base + pu.amp * Math.sin(tt);
+      if (pu.flicker > 0) {
+        const f = Math.sin(tt * 1.7) * Math.sin(tt * 4.3 + 1.1);
+        if (f > 0.62) k -= pu.flicker;
+        else if (f < -0.78) k += pu.flicker * 0.5;
+      }
+      pu.mat.opacity = clamp(k, 0.04, 1);
+    }
     if (this.shaftDustPos && this.shaftDustBase && this.shaftDustSeed) {
       const dp = this.shaftDustPos;
       const db = this.shaftDustBase;
@@ -5779,7 +5991,7 @@ export class Level {
         if (ev.timer <= 0) {
           ev.timer = ev.period;
           this.steamPos.set(ev.x + Math.sin(this.time * 1.3 + i) * 0.25, ev.y, ev.z + Math.cos(this.time * 1.1 + i) * 0.25);
-          this.fx.smoke(this.steamPos, 1, 0.34, 0xff7a2a);
+          this.fx.smoke(this.steamPos, 1, 0.34, ev.color ?? 0xff7a2a);
         }
       }
     }
@@ -6305,6 +6517,7 @@ export class Level {
     this.staticLights.clear();
     this.swings.length = 0;
     this.bobs.length = 0;
+    this.pulsers.length = 0;
     this.shaftSpecs.length = 0;
     this.shaftDust = null;
     this.shaftDustPos = null;
