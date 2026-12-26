@@ -892,3 +892,65 @@ export const DESIGN_V141 = {
   limites:
     'la halation se voit surtout autour des lampes, braises, néons et explosions ; le grain par luminance est volontairement discret (±20 % d’amplitude autour de la valeur v1.40) ; les nouveaux détails des décors anciens dépendent de la répétition de la texture sur les parois ; la fumée de canon est courte et fine ; la mort plus dense ne concerne que les ennemis ordinaires (boss et élites inchangés). Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
 };
+
+export interface PerfV142Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.41.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v141: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.42.0 (HAUT, 1440×900, profile(16, 6)). */
+  v142: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.42 — décors des chapitres 4 à 7 enrichis, objets animés par chapitre, mise en scène d’entrée,
+ * deux nouvelles espèces et un neuvième boss de salle : un passage de mesure ciblé sur la salle 6-06
+ * en qualité HAUTE, comparé à la mesure publiée de la v1.41.0.
+ */
+export const RENDER_PERF_V142 = {
+  version: 'v1.42',
+  measured: true,
+  highBudgetMs: 14,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que les mesures publiées v1.37 à v1.41.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), 100 pas de simulation (1,67 s) pour que la vague d’ennemis soit en place, écran d’entrée et effets de dégâts remis à zéro, boucle rAF coupée (cancelAnimationFrame puis profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes).',
+  before:
+    'v1.41.0 (mesure publiée, même poste et même protocole) : 10,6 ms de médiane / 12,0 ms de p95, 304 appels de dessin, 87 580 triangles, 66 programmes.',
+  after:
+    'v1.42.0 : 12,5 ms de médiane / 18,1 ms de p95, 309 appels de dessin, 80 448 triangles, 47 programmes (update 2,6 ms, scène 9,8 ms), boucle rAF coupée avant la mesure.',
+  note:
+    'CE QUE LA v1.42 CHANGE CÔTÉ COÛT : les nouveaux dessins de textures (obsidienne, tôles, marbre, laiton) sont peints une fois au démarrage et leurs cartes de normales dérivent de la même luminance (Sobel au démarrage, pas par image) ; les vitraux sont une petite texture canvas par vitrail (128×160, dessinée au build de la salle) ; les câbles pendants sont une seule géométrie fusionnée par câble (gaine + fiche) ; les rideaux de cuivre et les chaînes sont fusionnés en un mesh par suspension ; les rouages ajoutés de la Machine-Monde réutilisent les lots instanciés et les teintes déjà présentes dans le chapitre (aucun nouveau lot) ; les néons et les vitraux ne sont qu’un matériau additif dont l’opacité change par image ; la mise en scène d’entrée ne fait que décaler la caméra et le fondu pendant 2,6 s ; les deux nouvelles espèces et LE PILON partagent les InstancedMesh par type et les pools de projectiles et de particules existants.',
+  caveat:
+    'PROTOCOLE ET ÉCART : le relevé v1.42 est pris après 100 pas de simulation dans la 6-06, avec la vague d’ennemis en place : 309 appels et 80 448 triangles à l’écran (304 appels et 87 580 triangles pour la mesure publiée v1.41 ; le point de mesure et les lots instanciés de rouages diffèrent). Les 47 programmes viennent des variantes de shaders compilées à ce point (66 au relevé v1.41 : la scène n’en dessine pas davantage). La médiane mesurée est de 12,5 ms et le p95 de 18,1 ms, sous le budget de 14 ms. Coop v1.33.1 et gardien de la 4-08 intacts ; aucun dégât, PV, seuil, vitesse, hitbox ni texte de règle existants modifiés ; aucune dépendance ajoutée. Vérifié en navigateur : 1440×900 et 390×844, niveau 1-02 terminé en solo, SOUDEUR, MARTELEUR et LE PILON apparus en salle.',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 14 ms',
+      v141: { median: 10.6, p95: 12.0, calls: 304, tris: 87580, programs: 66 },
+      v142: { median: 12.5, p95: 18.1, calls: 309, tris: 80448, programs: 47 },
+    },
+  ] as PerfV142Row[],
+};
+
+export const DESIGN_V142 = {
+  version: 'v1.42',
+  resume:
+    'CONTENU ET DÉCORS APRÈS LA v1.41 — décors des chapitres 4 à 7 au niveau de détail des chapitres 1 à 3 (obsidienne, tôles, marbre, laiton), objets animés propres à chaque chapitre posés par le générateur de salle, mise en scène d’entrée de chapitre (caméra qui avance, lumière qui monte, titre), deux nouvelles espèces (SOUDEUR, MARTELEUR) et un neuvième boss de salle (LE PILON). Sans toucher à aucun chiffre d’équilibrage existant, à une hitbox, à un texte de règle, au coop v1.33.1 ni au gardien de la 4-08 ; aucune dépendance ajoutée.',
+  decors:
+    'DÉCORS DES CHAPITRES 4 À 7 (textures.ts, dessins faits une fois au démarrage) : obsidienne de L’Abîme — cercle runique gravé et glyphe angulaire par dalle, facettes de clivage claires et ombres dures, éclats d’angle, ramifications de veines fines, 90 éclats clairs ; tôles du Coffre — trois ouïes de ventilation fraisées par panneau, joints soudés, vis à tête plate aux angles du cadre, éclats de peinture bleue en coin, 26 frottements clairs, 5 fissures ; marbre du Panthéon — rosace à huit pétales incrustée dans chaque médaillon, fleurons dorés aux quatre coins, éclat de coin ivoire, arcs de polissage, veinure dorée secondaire, 7 fissures capillaires, 5 voiles d’humidité ; laiton de la Porte de Cuivre — losange gravé à double trait, martelage (creux ombré + reflet), vert-de-gris en coin, arêtes frottées, joints de plaque, 6 fissures, 30 rayures claires. Les cartes de normales, dérivées de la luminance, reprennent ces contrastes ; force du relief : tuile 1,4 → 1,55, abîme 1,5 → 1,65, marbre 1,0 → 1,2, laiton 1,2 → 1,35, sans géométrie ni appel en plus.',
+  lumiere:
+    'OBJETS ANIMÉS PAR CHAPITRE (level.ts, dressChapterAnim) : dès 12 m de salle, décor sans collision ni boîte, posé sous le plafond ou contre les murs — L’Abîme : braises violettes montantes (fumée 0x9a6cff), câbles d’amarrage pendants, runes néon cyan ; LE PANTHÉON : deux vitraux qui palpitent (rosace peinte au canvas, plaque additive, opacité 0,8 ± 0,2) et deux rideaux de cuivre (lanières de laiton fusionnées, balancement) ; LA MACHINE-MONDE : câbles d’alimentation pendants (un mesh fusionné par câble), rouage mural par côté aux teintes existantes du chapitre, néons turquoise qui grésillent ; LA PORTE DE CUIVRE : rideaux et chaînes de cuivre, néons verts et cuivrés qui clignotent. Les néons et vitraux sont pilotés par un tableau de palpeurs (pulsers) mis à jour dans update().',
+  atmosphere:
+    'MISE EN SCÈNE D’ENTRÉE DE CHAPITRE (game.ts, hud.ts, styles.css) : à la première salle d’un chapitre hors coop, épreuve, Rush et entraînement, begin() arme chapterIntro (2,6 s) et affiche le carton « CHAPITRE n · NOM · SOUS-TITRE » (animation CSS 2,6 s, entrée 16 %, maintien 76 %, sortie). Pendant l’intro, updateCamera recule la caméra de 2,6 × e mètre dans l’axe du regard et la monte de 0,55 × e (e = lissage cubique de 1 vers 0 : la caméra avance), et le fondu d’entrée descend à 0,6 par seconde au lieu de 1,7 (la lumière monte sur ~1,7 s). Les commandes ne sont jamais bloquées : le premier coup de feu (firePressed, fireDown ou altPressed) ramène chapterIntro à 0,3 s et retire le carton.',
+  ennemis:
+    'DEUX ESPÈCES ET UN BOSS DE SALLE (enemyRoster.ts, enemies.ts, enemyModels.ts, enemySprites.ts, bossData.ts, level.ts, game.ts) : SOUDEUR (chapitres 4 à 7, 30 PV, vitesse 3,5, 480 points) — approche à 4,5–7,5 m, télégraphe 0,85 s, cône frontal de 8 m, 7 dégâts, immobile 0,4 s, recharge 2,5–3,3 s ; MARTELEUR (chapitres 5 à 7, 52 PV, vitesse 2,6, 560 points) — approche à 2,8 m, télégraphe 0,75 s, frappe circulaire de 3,6 m, 13 dégâts et poussée de 6 m/s, planté 0,7 s, recharge 2,4–3,2 s. Tous deux : modèles voxel propres, teinte de lueur FAMILY_GLOW, pools de chapitres 4 à 7, Survie (vagues 12 et 14, plafonds 3 et 2), fiches d’espèce et carnet. LE PILON (LE PILON, « Broyeur de la Porte de Cuivre », 7-03, 330 PV, type zone, 9e entrée ROOM_BOSSES, code de variante coop 9) : PLUIE DE CUIVRE — cinq orbes parables en croix autour du joueur (télégraphe 0,75 s, 11 dégâts chacune, 10 m/s) ; COUP DE PILON — anneau au sol de 8,5 m (télégraphe 0,85 s, 12 dégâts), recharge 1,7–2,3 s, récompense soin +40 PV ; teinte laiton, échelle 1,22 ; ajouté au musée, au carnet et à la galerie des gardiens.',
+  equilibrage:
+    'ÉQUILIBRAGE ET INTÉGRITÉ : aucun dégât, PV, seuil, vitesse, hitbox, collisionneur ni texte de règle existants modifiés ; les nouvelles valeurs sont propres à SOUDEUR, MARTELEUR et LE PILON et calées sur leurs voisins du même chapitre ; coop v1.33.1 et gardien de la 4-08 (ŒIL DE LA FAILLE) intacts ; aucune nouvelle dépendance ; aucun décor retiré ; qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048², 8 lampes visibles).',
+  perf:
+    'Voir le tableau trame v1.42 ci-dessous : 12,5 ms de médiane / 18,1 ms de p95 sur 6-06 en HAUTE, boucle rAF coupée, 309 appels, 80 448 triangles, 47 programmes, contre la mesure publiée v1.41 (10,6 ms / 12,0 ms, 304 appels, 87 580 triangles, 66 programmes). Sous le budget de 14 ms.',
+  captures:
+    'Trois vues 1440×900 du build v1.42 en WebP (v142-pantheon en 5-02 : vitrail, rideaux de cuivre, SOUDEUR et MARTELEUR ; v142-machine en 6-02 : câbles pendants, rouages et néons ; v142-pilon en 7-03 : LE PILON, nouveau boss de salle) ajoutées à la galerie, les sources PNG restant dans shots/.',
+  limites:
+    'les nouveaux détails des textures se voient surtout de près et dépendent de la répétition de la texture sur les parois ; les objets animés sont purement décoratifs (aucune collision, aucun blocage des tirs) et n’apparaissent que dans les salles d’au moins 12 m habillées par dressHall ; la mise en scène d’entrée dure 2,6 s et se coupe au premier coup de feu ; SOUDEUR et MARTELEUR n’apparaissent pas dans les chapitres 1 à 3 ; LE PILON ne garde que la 7-03 et reste hors épreuve, Rush et défi. Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
+};

@@ -24,7 +24,7 @@ export function roomBossChapterName(def: RoomBossDef): string {
 /** Chiffres communs aux huit boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
-  /** La plage réelle des huit gardiens courts, de 190 à 320 PV (lue dans ROOM_BOSSES). */
+  /** La plage réelle des neuf gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
   hpRangeMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpRangeMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
@@ -56,7 +56,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'emplacement',
     kicker: 'UNE HERSE PAR NIVEAU CONCERNÉ',
     title: 'LA SALLE INTERMÉDIAIRE VA DE zDoor = −0,34 × LONGUEUR À L’ENTRÉE',
-    text: 'Huit niveaux ont une salle de boss de salle : 1-09 (LE BRASIER), 2-07 (LE VERROU), 3-09 (LE VEILLEUR), 4-05 (LE BRISEUR), 4-08 (L’ŒIL DE LA FAILLE), 5-09 (L’ŒIL DE SALLE), 6-07 (LA FORGE) et 7-06 (LE LIEN) — un par chapitre 1 à 7, et un second dans L’ABÎME. Dans level/level.ts, roomBossForLevel(index) construit à zDoor = −0,34 × longueur de la salle une herse d’acier (solid « room-gate ») de 2 × largeur − 0,8 m, haute de hauteur − 0,9 m et épaisse de 0,5 m. Elle naît invisible et traversable (boîte de collision désactivée) : la salle reste ouverte tant que le joueur n’y entre pas.',
+    text: 'Neuf niveaux ont une salle de boss de salle : 1-09 (LE BRASIER), 2-07 (LE VERROU), 3-09 (LE VEILLEUR), 4-05 (LE BRISEUR), 4-08 (L’ŒIL DE LA FAILLE), 5-09 (L’ŒIL DE SALLE), 6-07 (LA FORGE), 7-03 (LE PILON) et 7-06 (LE LIEN) — un par chapitre 1 à 7, et un second dans L’ABÎME (4-08) et dans LA PORTE DE CUIVRE (7-03). Dans level/level.ts, roomBossForLevel(index) construit à zDoor = −0,34 × longueur de la salle une herse d’acier (solid « room-gate ») de 2 × largeur − 0,8 m, haute de hauteur − 0,9 m et épaisse de 0,5 m. Elle naît invisible et traversable (boîte de collision désactivée) : la salle reste ouverte tant que le joueur n’y entre pas.',
   },
   {
     id: 'fermeture',
@@ -85,14 +85,14 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
   {
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
-    title: 'SECTION « BOSS DE SALLE » : 0/8 À 8/8 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 40 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/8 VAINCUS · 8 GARDIENS, CHAPITRES 1 À 7 — DEUX DANS L’ABÎME (4-05, 4-08) ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
+    title: 'SECTION « BOSS DE SALLE » : 0/9 À 9/9 VAINCUS',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 42 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/8 VAINCUS · 8 GARDIENS, CHAPITRES 1 À 7 — DEUX DANS L’ABÎME (4-05, 4-08) ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
   },
   {
     id: 'coop',
     kicker: 'COOP',
     title: 'LA HERSE ET LE BOSS SONT DIFFUSÉS À L’INVITÉ',
-    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 8 : l’ŒIL DE LA FAILLE porte le code 8) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
+    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 9 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
   },
   {
     id: 'faille',

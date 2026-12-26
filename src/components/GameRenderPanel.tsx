@@ -16,8 +16,9 @@ import { V137_SHOTS } from '../data/gameV137';
 import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
+import { V142_SHOTS } from '../data/gameV142';
 import { V141_SHOTS } from '../data/gameV141';
-import { DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, DESIGN_V137, DESIGN_V138, DESIGN_V139, DESIGN_V140, DESIGN_V141, RENDER_PERF_V140, RENDER_PERF_V141, RENDER_PERF_V139, RENDER_PERF_V138, RENDER_PERF_V135, RENDER_PERF_V136, RENDER_PERF_V137, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
+import { DESIGN_V142, RENDER_PERF_V142, DESIGN_V128, DESIGN_V129, DESIGN_V130, DESIGN_V131, DESIGN_V132, DESIGN_V134, DESIGN_V135, DESIGN_V136, DESIGN_V137, DESIGN_V138, DESIGN_V139, DESIGN_V140, DESIGN_V141, RENDER_PERF_V140, RENDER_PERF_V141, RENDER_PERF_V139, RENDER_PERF_V138, RENDER_PERF_V135, RENDER_PERF_V136, RENDER_PERF_V137, HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126, RENDER_PERF_V127, RENDER_PERF_V132 } from '../data/gameHazards';
 
 /** Entier avec espace fine insécable entre les milliers (88 786). */
 const formatCount = (value: number): string => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
@@ -639,6 +640,116 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v142">
+          <h5>LECTURE v1.42 — CONTENU ET DÉCORS : CHAPITRES 4 À 7 ENRICHIS (OBSIDIENNE, TÔLES, MARBRE, LAITON), OBJETS ANIMÉS PAR CHAPITRE, MISE EN SCÈNE D’ENTRÉE DE CHAPITRE, SOUDEUR ET MARTELEUR, LE PILON NEUVIÈME BOSS DE SALLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V142.resume}
+          </p>
+          <p>
+            <b>DÉCORS :</b> {DESIGN_V142.decors}
+          </p>
+          <p>
+            <b>OBJETS ANIMÉS :</b> {DESIGN_V142.lumiere}
+          </p>
+          <p>
+            <b>MISE EN SCÈNE D’ENTRÉE :</b> {DESIGN_V142.atmosphere}
+          </p>
+          <p>
+            <b>ENNEMIS ET BOSS :</b> {DESIGN_V142.ennemis}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V142.equilibrage}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V142.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V142.captures}
+          </p>
+          <div className="grn-v137-shots">
+            {V142_SHOTS.map((shot) => (
+              <figure className="grn-v137-shot" key={shot.id}>
+                <img
+                  src={`img/captures/${shot.id}-720.webp`}
+                  srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                  alt={shot.alt}
+                  width={720}
+                  height={450}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <b>{shot.title}</b>
+                  {shot.legend}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V142.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v142-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : mesure publiée v1.41.0 et build v1.42.0, même poste (Chromium cloud, chaîne gl ANGLE Metal Apple M4 Pro), canvas et rendu interne 1440×900, profile(16, 6), boucle rAF coupée
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.41 (MESURE PUBLIÉE)</th>
+                  <th scope="col">HAUT v1.42</th>
+                  <th scope="col">APPELS v1.41 → v1.42</th>
+                  <th scope="col">TRIANGLES v1.41 → v1.42</th>
+                  <th scope="col">PROGRAMMES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V142.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.41">
+                      {formatMs(row.v141.median)} ms / {formatMs(row.v141.p95)} ms
+                    </td>
+                    <td data-label="v1.42">
+                      {formatMs(row.v142.median)} ms / {formatMs(row.v142.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v141.calls} → {row.v142.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {formatCount(row.v141.tris)} → {formatCount(row.v142.tris)}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v141.programs} → {row.v142.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V142.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V142.protocol}
+          </p>
+          <p className="grn-note" data-perf-v142-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V142.before}
+          </p>
+          <p className="grn-note" data-perf-v142-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V142.after}
+          </p>
+          <p className="grn-note" data-perf-v142-note="true">
+            {RENDER_PERF_V142.note}
+          </p>
+          <p className="grn-note" data-perf-v142-caveat="true">
+            {RENDER_PERF_V142.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v140">

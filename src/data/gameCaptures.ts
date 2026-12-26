@@ -172,6 +172,30 @@ const CAPTURES: GameCapture[] = [
     alt: 'Salle de 4-08 du chapitre 4 L’ABÎME : L’ŒIL DE LA FAILLE aveuglé, disque noir des paupières closes dans un anneau violet, sans halo ni cercles au sol, socle de la lentille vide à droite avec des traces sombres, revolver PIERCER au premier plan.',
   },
   {
+    id: 'v142-pantheon',
+    src: 'img/captures/v142-pantheon.webp',
+    title: 'CONTENU v1.42 — 5-02 LE PANTHÉON : VITRAIL, RIDEAUX DE CUIVRE, SOUDEUR ET MARTELEUR',
+    legend:
+      'Après la vague v1.42 dans 5-02 LES COLONNES : tôles bleues du chapitre 5 enrichies (ouïes de ventilation, visserie de cadre, éclats de peinture), grand vitrail qui palpite sur le mur de droite, rouages dorés, piliers de marbre, et les deux nouvelles espèces au centre — le SOUDEUR (combinaison turquoise, masque clair, bouteille de gaz dans le dos) et le MARTELEUR (colosse de laiton, masse levée).',
+    alt: 'Salle 5-02 LES COLONNES du chapitre 5 LE PANTHÉON après la v1.42 : murs de tôles bleues à ouïes et visserie, vitrail coloré et grand cercle lumineux à droite, rouages dorés, piliers de marbre, SOUDEUR turquoise et MARTELEUR de laiton au centre, revolver PIERCER au premier plan à droite.',
+  },
+  {
+    id: 'v142-machine',
+    src: 'img/captures/v142-machine.webp',
+    title: 'CONTENU v1.42 — 6-02 LA MACHINE-MONDE : CÂBLES PENDANTS, ROUAGES ET NÉONS',
+    legend:
+      'Après la vague v1.42 dans 6-02 LES GRANDS ROUAGES : câbles d’alimentation qui pendent du plafond et se balancent, rouages muraux dorés et turquoise, néons cyan qui grésillent, murs de tôles enrichis de cordons soudés et de rivets, sol d’acier à reflets.',
+    alt: 'Salle 6-02 LES GRANDS ROUAGES du chapitre 6 LA MACHINE-MONDE après la v1.42 : grands rouages dorés au mur de droite, câbles noirs suspendus au plafond avec fiche de cuivre, néons cyan qui clignotent, murs de tôles bleu-gris rivetées, robot adverse au centre, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v142-pilon',
+    src: 'img/captures/v142-pilon.webp',
+    title: 'CONTENU v1.42 — 7-03 LA CHAUDIÈRE : LE PILON, NOUVEAU BOSS DE SALLE',
+    legend:
+      'Après la vague v1.42 dans 7-03 LA CHAUDIÈRE : LE PILON, neuvième boss de salle (330 PV), colossal personnage de laiton et d’acier à cœur lumineux, face au joueur devant la herse ; rideau de cuivre suspendu en haut, néons verts et cuivrés qui clignotent sur les murs, sol et murs du chapitre 7 aux détails de laiton enrichis (martelage, vert-de-gris, arêtes polies).',
+    alt: 'Salle 7-03 LA CHAUDIÈRE du chapitre 7 LA PORTE DE CUIVRE après la v1.42 : LE PILON, boss de salle de laiton à torse large, casque à fente lumineuse et masse à la main, barre de vie « LE PILON » en haut, rideau de cuivre au plafond, néons verts et cuivrés sur les murs, sol de laiton martelé, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'v141-pantheon',
     src: 'img/captures/v141-pantheon.webp',
     title: 'MARCHE VISUELLE — 5-01 LE PANTHÉON (SALLE CLAIRE)',
@@ -319,6 +343,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.41 ouvrent la galerie, puis les v1.40, les v1.39, les v1.38, les v1.37 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v142-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v141-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v140-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v139-')),
@@ -326,6 +351,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v142-') &&
       !capture.id.startsWith('v141-') &&
       !capture.id.startsWith('v140-') &&
       !capture.id.startsWith('v139-') &&

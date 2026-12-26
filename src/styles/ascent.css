@@ -586,6 +586,7 @@
     background-image: linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
   }
 
+  .v142 .v137-card::before,
   .v141 .v137-card::before,
   .v140 .v137-card::before,
   .v139 .v137-card::before,
@@ -593,6 +594,7 @@
     background: linear-gradient(180deg, #ffd08c, var(--red-bright) 45%, var(--copper) 78%, transparent);
   }
 
+  .v142 .v137-card__num,
   .v141 .v137-card__num,
   .v140 .v137-card__num,
   .v139 .v137-card__num,

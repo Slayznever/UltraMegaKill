@@ -33,6 +33,27 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 51',
+    title:
+      'Guide : v1.42.0 — contenu et décors (chapitres 4 à 7 enrichis, objets animés par chapitre, mise en scène d’entrée de chapitre, SOUDEUR et MARTELEUR, LE PILON neuvième boss de salle), section v1.42, lecture v1.42, tableau trame 6-06 HAUTE à 12,5 ms et trois captures en galerie',
+    summary:
+      "Le guide suit la v1.42 (vague 51, sans trou dans la numérotation : la vague 50 du 26 décembre portait la marche visuelle de la v1.41). SECTION v1.42 : nouvelle section courte (#v142) après LE JEU et entrée « v1.42 » dans le sommaire — cinq cartes (décors des chapitres 4 à 7, objets animés par chapitre, mise en scène d’entrée de chapitre, deux espèces et un boss de salle, équilibrage intact), carte trame de la salle 6-06 en qualité HAUTE (12,5 ms de médiane, 18,1 ms de p95, 309 appels, 80 448 triangles, 47 programmes) et les trois captures v1.42. RENDU 3D : nouveau bloc #design-v142 (lecture détaillée : décors, objets animés, mise en scène, ennemis et boss, équilibrage, trame, captures, limites) et tableau #render-perf-v142-table (mesure publiée v1.41 face au build v1.42.0). GALERIE : les trois captures v1.42 (v142-pantheon en 5-02 : vitrail, rideaux de cuivre, SOUDEUR et MARTELEUR ; v142-machine en 6-02 : câbles pendants, rouages et néons ; v142-pilon en 7-03 : LE PILON, nouveau boss de salle) ouvrent la galerie, sources PNG dans shots/. RECHERCHE : mots-clés v1.42 (chapitres 4 à 7, objets animés, SOUDEUR, MARTELEUR, LE PILON, trame). SIMULATEUR : entrée v1.42 en tête des mises à jour. Le module de jeu passe en v1.42.0 (GAME_VERSION) ; le roster du guide lit 42 espèces et 9 boss de salle.",
+    date: '2026-12-26',
+    subjects: ['Add the v1.42 section, captures, search and journal for wave 51'],
+    pendingSubjects: ['Add the v1.42 section, captures, search and journal for wave 51'],
+    patterns: [/wave 51/i],
+  },
+  {
+    tag: 'JEU V1.42',
+    title:
+      'CONTENU ET DÉCORS : chapitres 4 à 7 enrichis (obsidienne, tôles, marbre, laiton), objets animés par chapitre (braises, câbles, chaînes, néons, rouages, rideaux de cuivre, vitraux), mise en scène d’entrée de chapitre, deux nouvelles espèces (SOUDEUR, MARTELEUR) et un neuvième boss de salle (LE PILON)',
+    summary:
+      "Le module de jeu passe en v1.42.0. CONTENU ET DÉCORS APRÈS LA v1.41, sans toucher à aucun dégât, PV, seuil, vitesse, hitbox ni texte de règle existants, coop v1.33.1 et gardien de la 4-08 (ŒIL DE LA FAILLE) intacts, aucune dépendance ajoutée. DÉCORS DES CHAPITRES 4 À 7 (textures.ts) : obsidienne de L’Abîme — cercle runique et glyphe angulaire par dalle, facettes de clivage, éclats d’angle, ramifications de veines ; tôles du Coffre — ouïes de ventilation, joints soudés, vis à tête plate, éclats de peinture, frottements, fissures ; marbre du Panthéon — rosace à huit pétales, fleurons dorés aux coins, éclat de coin ivoire, polissage, veinure dorée, fissures capillaires, voiles d’humidité ; laiton de la Porte de Cuivre — losange gravé, martelage, vert-de-gris, arêtes frottées, joints de plaque, rayures. Cartes de normales dérivées de la luminance : relief tuile 1,55, abîme 1,65, marbre 1,2, laiton 1,35. OBJETS ANIMÉS (level.ts, dressChapterAnim, dès 12 m de salle, sans collision) : L’Abîme — braises violettes montantes, câbles d’amarrage pendants, runes néon ; LE PANTHÉON — vitraux qui palpitent, rideaux de cuivre ; LA MACHINE-MONDE — câbles pendants fusionnés, rouage mural par côté, néons qui grésillent ; LA PORTE DE CUIVRE — rideaux et chaînes de cuivre, néons verts et cuivrés. MISE EN SCÈNE D’ENTRÉE (game.ts, hud.ts, styles.css) : à la première salle d’un chapitre hors coop, épreuve, Rush et entraînement, la caméra démarre 2,6 m en arrière et 0,55 m plus haut puis avance en 2,6 s, le fondu descend à 0,6/s, le carton du chapitre s’affiche ; le premier coup de feu coupe la scène à 0,3 s, les commandes ne sont jamais bloquées. NOUVELLES ESPÈCES (42 au roster) : SOUDEUR, chapitres 4 à 7, 30 PV, télégraphe 0,85 s, cône frontal de 8 m, 7 dégâts ; MARTELEUR, chapitres 5 à 7, 52 PV, télégraphe 0,75 s, frappe circulaire de 3,6 m, 13 dégâts ; modèles voxel, lueurs, pools de chapitres, Survie (vagues 12 et 14), musée et carnet. NOUVEAU BOSS DE SALLE (9e entrée ROOM_BOSSES, code de variante coop 9) : LE PILON, 7-03, 330 PV, pluie de cinq orbes parables (11 dégâts chacune) et anneau au sol de 8,5 m (12 dégâts). TRAME 6-06 HAUTE : 12,5 ms de médiane / 18,1 ms de p95, 309 appels, 80 448 triangles, 47 programmes, sous le budget de 14 ms (v1.41 : 10,6 ms / 12,0 ms, 304 appels, 87 580 triangles, 66 programmes).",
+    date: '2026-12-26',
+    subjects: ['Add chapter 4-7 animated rooms, chapter intros, SOUDEUR, MARTELEUR and LE PILON for v1.42'],
+    pendingSubjects: ['Add chapter 4-7 animated rooms, chapter intros, SOUDEUR, MARTELEUR and LE PILON for v1.42'],
+  },
+  {
     tag: 'VAGUE 50',
     title:
       'Guide : v1.41.0 — marche visuelle (décors anciens plus fins, halation chaude, grain par luminance, ciel plus profond et brume teintée, fumée du canon, mort d’ennemi ordinaire plus dense), section v1.41, lecture v1.41, tableau trame 6-06 HAUTE à 10,6 ms et trois captures en galerie',

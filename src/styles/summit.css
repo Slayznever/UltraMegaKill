@@ -246,6 +246,20 @@
     font-weight: 600;
   }
 
+  /* v1.42 : même mise en avant pour le tableau trame de la vague 51. */
+  #render-perf-v142-table thead th {
+    color: #ffe3bd;
+  }
+
+  #render-perf-v142-table {
+    box-shadow: inset 0 2px 0 rgba(240, 176, 110, 0.7);
+  }
+
+  #render-perf-v142-table tbody td[data-label='v1.42'] {
+    color: #ffe6c2;
+    font-weight: 600;
+  }
+
   .grn-table tbody th {
     color: #fff4e4;
   }
