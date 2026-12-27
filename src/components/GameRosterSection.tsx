@@ -60,7 +60,7 @@ const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47, v1.48, v1.51, v1.53, v1.54 et v1.55) : les 70 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
+/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47, v1.48, v1.51, v1.53, v1.54, v1.55 et v1.58) : les 72 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -89,7 +89,7 @@ export function GameRosterSection() {
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
           ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} —, en v1.48 — {V148_NAMES} —, en v1.51 — {V151_NAMES} —, en v1.53 — {V153_NAMES} —, en v1.54 — {V154_NAMES} —, en v1.55 — {V155_NAMES} — entrent progressivement dans les
-          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 7, et les quinze BOSS DE SALLE (v1.26, v1.27, v1.30, v1.34, v1.42, v1.43, v1.44, v1.46, v1.47, v1.49 et v1.52, un par chapitre 1 à 7, un second dans L’ABÎME, un second dans LA PORTE DE CUIVRE, LA COURONNE dans LE PANTHÉON, LE RÉGULATEUR et LE CONTREPOIDS dans LA MACHINE-MONDE) ne sont pas des espèces du roster : ils ne sont pas comptés dans les {ENEMY_ROSTER_STATS.total}. Il en existe trois types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL), la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS) et, depuis la v1.24, la SENTINELLE ZONE (6-03, 6-09, 7-02, 7-05, 7-08, 7-10) : elle télégraphie puis pose un champ de force temporaire de 2,6 m qui blesse et ralentit sans jamais bloquer le portail. Les trois portent une barre de vie nommée, des attaques télégraphiées, donnent 4 éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les archétypes de boss de la v1.19 — {V119_ARCHETYPES} — et de la v1.24 — le MÉTAMORPHE et l’INVOCATEUR — ne sont
+          salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 7, et les seize BOSS DE SALLE (v1.26, v1.27, v1.30, v1.34, v1.42, v1.43, v1.44, v1.46, v1.47, v1.49, v1.52 et v1.57, un par chapitre 1 à 7, un second dans L’ABÎME, un troisième dans LA FOURNAISE (LE TAMBOUR, 3-04 SOUFFLET 03), un second dans LA PORTE DE CUIVRE, LA COURONNE dans LE PANTHÉON, LE RÉGULATEUR et LE CONTREPOIDS dans LA MACHINE-MONDE) ne sont pas des espèces du roster : ils ne sont pas comptés dans les {ENEMY_ROSTER_STATS.total}. Il en existe trois types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL), la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS) et, depuis la v1.24, la SENTINELLE ZONE (6-03, 6-09, 7-02, 7-05, 7-08, 7-10) : elle télégraphie puis pose un champ de force temporaire de 2,6 m qui blesse et ralentit sans jamais bloquer le portail. Les trois portent une barre de vie nommée, des attaques télégraphiées, donnent 4 éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les archétypes de boss de la v1.19 — {V119_ARCHETYPES} — et de la v1.24 — le MÉTAMORPHE et l’INVOCATEUR — ne sont
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
         <p className="grn-note">
@@ -115,7 +115,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.55 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.58 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 

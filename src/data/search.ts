@@ -371,6 +371,15 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
   {
+    id: 'v158',
+    meta: 'SECTION 01 · LE JEU · VAGUE 66',
+    title: 'V1.58 — ERRATA (NIVEAU 23 = 3-04 SOUFFLET 03 ; markTree REVÉRIFIÉ SUR 2-02, 3-02, 5-04, 7-02 ET LE PRÉLUDE), DEUX ESPÈCES NEUVES (70 → 72 : L’ENRAYEUR EN 7-02 7-05 7-08 7-09, LE SUINTEMENT EN 4-02 4-03 4-06 4-09) ET 27e DISPOSITION ESTRADE DES NOYÉS (4-02, 4-06) — 72 ESPÈCES, 27 DISPOSITIONS, 86 BOSS, 16 GARDIENS, MUSÉE 16/16 — TRAME 6-06 HAUTE 9,1 ms / 19,2 ms',
+    rank: 'V1.58 ENRAYEUR SUINTEMENT ESTRADE DES NOYÉS ERRATA SOUFFLET 03 72 ESPÈCES 27 DISPOSITIONS',
+    sub: 'Errata : le niveau 23 est 3-04 SOUFFLET 03 (LES CLOCHES = 4-04, niveau 33, LE SONNEUR), commentaires de bossData.ts corrigés ; contrôle markTree revérifié par matrices sur 2-02, 3-02, 5-04 et 7-02 (crânes d’or) et sur l’objet de lore du Prélude. L’ENRAYEUR (chapitre 7, 40 PV, 3,2 m/s, télégraphe 0,95 s, cercle bleu de 2,0 à 3,0 m, 8 dégâts non parables, vitesse ×0,45 pendant 3,0 s, recharge 2,8 à 3,6 s) et LE SUINTEMENT (chapitre 4, 48 PV, 2,8 m/s, télégraphe 0,95 s, cercle vert de 1,4 à 2,4 m puis flaque de 2,4 m pendant 4,5 s, 8 dégâts toutes les 0,6 s, recharge 3,2 à 4,0 s), Survie vague 18 ; ESTRADE DES NOYÉS, 27e disposition (estrade de basalte 5,6 m et 0,55 m, deux piliers de 2,1 m, deux degrés, quatre blocs de couvert de 1,8 m, en 4-02 et 4-06) ; aucun chiffre existant touché ; trame 6-06 HAUTE 9,1 ms / 19,2 ms ; captures v158-a (L’ENRAYEUR en 7-02) et v158-b (ESTRADE DES NOYÉS en 4-06) ; bloc #design-v158, tableau #render-perf-v158-table, version 1.58.0.',
+    extra:
+      'v1.58 v158 enrayeur l enrayeur suintement le suintement errata 3-04 soufflet 03 les cloches 4-04 niveau 23 niveau 33 7-02 7-05 7-08 7-09 4-02 4-03 4-06 4-09 40 pv 48 pv 3,2 m/s 2,8 m/s telegraphe 0,95 s cercle bleu 0x6ab8ff 2,0 3,0 m 8 degats non parables ×0,45 3,0 s recharge 2,8 3,6 s cercle vert 0x9aff6a 1,4 2,4 m flaque 2,4 m 4,5 s 0,6 s recharge 3,2 4,0 s survie vague 18 estrade des noyes estrade 27e disposition basalte 5,6 m 0,55 m piliers 2,1 m degres 0,28 0,42 m blocs de couvert 1,8 m 0,95 m 4-02 les fosses 4-06 sans fond 0x45f0d0 0xcfc0ee marktree cranes d or objet de lore prelude 2-02 3-02 5-04 7-02 m0 0,5735 m8 0,8192 0,96 rad 72 especes 27 dispositions 70 niveaux 70 boss 16 gardiens 86 boss 57 cranes 10 ambiances musee 16/16 trame 6-06 haute 9,1 ms 19,2 ms 226 appels 99 788 triangles 52 programmes captures v158-a v158-b 1.58.0',
+  },
+  {
     id: 'v157',
     meta: 'SECTION 01 · LE JEU · VAGUE 66',
     title: 'V1.57 — CORRECTIF DES CRÂNES D’OR ET DE L’OBJET DE LORE (mark → markTree, level.ts) ET 16e GARDIEN DE SALLE LE TAMBOUR EN 3-04 SOUFFLET 03 (315 PV, TYPE ZONE, BATTUE 1,0 s / 15 DÉGÂTS, BANDE 0,95 s / 12 DÉGÂTS, COOP 16) — 16 GARDIENS, 86 BOSS, MUSÉE 16/16',
