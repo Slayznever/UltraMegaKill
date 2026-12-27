@@ -16,6 +16,33 @@
     border-top-color: var(--v64-amber-line);
   }
 
+  /* VAGUE 66 — lecture v1.53 dans le même style : fiches sur une colonne,
+     couleurs par espèce et fiche signature « aucun dégât » de LA CLOISON. */
+  .v153-lecture .v151-species {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v153-lecture .v151-species__card[data-v153-species='balayeur'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v153-lecture .v151-species__card[data-v153-species='cloison'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v153-lecture .v153-signature {
+    border-top-color: var(--v64-red-line);
+    background: var(--v64-panel-quiet);
+  }
+
+  .v153-lecture .v151-numbers__card[data-v153-mechanics='balayeur'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v153-lecture .v151-numbers__card[data-v153-mechanics='cloison'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
   @media (hover: hover) {
     .v152-lecture .v152-layout:hover {
       border-color: var(--v64-amber-line);

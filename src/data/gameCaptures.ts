@@ -17,16 +17,16 @@ const CAPTURES: GameCapture[] = [
     src: 'img/captures/v153-a.webp',
     title: 'ESPÈCES v1.53 — 6-02 LES GRANDS ROUAGES : LE BALAYEUR ET SON TÉLÉGRAPHE DE RIDEAU DE COURANT SOUS CŒUR DE CUIVRE',
     legend:
-      'Salle de 6-02 (LES GRANDS ROUAGES) dans LA MACHINE-MONDE, build v1.53.0, ambiance CŒUR DE CUIVRE (index 5) : LE BALAYEUR (voxel turquoise, au centre) en plein télégraphe (0,9 s). Au sol, les six cercles turquoise (0x7af0e0) de 1,3 m de rayon marquent sa ligne de départ : centres à x ± 1,6, ± 4,8 et ± 8 m de son axe. À la fin des 0,9 s, le rideau de courant de 28 m de large part de cette ligne et balaie la salle vers l’entrée à 9,5 m/s pendant 3,2 s (12 dégâts, non parable, le dash passe). Vue prise dans le canvas de jeu (g.captureFrame()).',
-    alt: 'Salle dorée de 6-02 LES GRANDS ROUAGES en v1.53 : un ennemi voxel turquoise debout au centre devant des engrenages, six cercles turquoise tracés au sol sur une ligne, le pistolet du joueur au premier plan.',
+      'Salle de 6-02 (LES GRANDS ROUAGES) dans LA MACHINE-MONDE, build v1.53.0, ambiance CŒUR DE CUIVRE (index 5) : LE BALAYEUR (voxel turquoise, au centre, sa barre de vie au-dessus de lui) en plein télégraphe. Au sol, les six cercles turquoise (0x7af0e0) de 1,3 m de rayon sont alignés sur une ligne perpendiculaire à son axe, à ± 1,6, ± 4,8 et ± 8 m ; ceux des extrémités sont coupés par le bord de l’image. Deux grands engrenages dorés aux murs, néons turquoise au plafond, le revolver du joueur au premier plan. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle dorée de 6-02 LES GRANDS ROUAGES en v1.53 : un ennemi voxel turquoise debout au centre devant des engrenages, des cercles turquoise tracés au sol de part et d’autre de lui, le revolver du joueur au premier plan.',
   },
   {
     id: 'v153-b',
     src: 'img/captures/v153-b.webp',
     title: 'ESPÈCES v1.53 — 7-04 LE PONT DE LAMES : LA CLOISON ET SA CLOISON DE CUIVRE SOUS SEUIL DE CUIVRE',
     legend:
-      'Salle de 7-04 (LE PONT DE LAMES) dans LA PORTE DE CUIVRE, build v1.53.0, ambiance SEUIL DE CUIVRE (index 6) : LA CLOISON (voxel cuivre, à gauche) et la cloison de cuivre qu’elle vient de dresser (2,6 m de large, 1,9 m de haut, 0,3 m d’épaisseur, à droite), avec le cercle cuivre (0xffb050) de 1,4 m de rayon au point de pose, à 2,6 m devant elle. La cloison tient 6 s : elle arrête les tirs du joueur (raycast) comme ceux des autres ennemis et coupe la ligne de vue ; elle ne blesse pas. Vue prise dans le canvas de jeu (g.captureFrame()).',
-    alt: 'Salle de 7-04 LE PONT DE LAMES en v1.53 : un ennemi voxel cuivre à gauche, un grand mur de cuivre bas à droite avec un cercle cuivre au sol devant lui, le pistolet du joueur au premier plan.',
+      'Salle de 7-04 (LE PONT DE LAMES) dans LA PORTE DE CUIVRE, build v1.53.0, ambiance SEUIL DE CUIVRE (index 6) : LA CLOISON (voxel cuivre, au centre) et sa cloison de cuivre dressée (2,6 m de large, 1,9 m de haut, 0,3 m d’épaisseur, à droite). Au sol, devant la cloison, le cercle cuivre (0xffb050) de 1,4 m de rayon marque le point de pose. Poutres et liserés cuivrés, lueurs vertes et turquoise de la salle, le revolver du joueur au premier plan. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 7-04 LE PONT DE LAMES en v1.53 : un ennemi voxel cuivre au centre, un grand mur de cuivre bas à droite avec un cercle cuivre au sol devant lui, le revolver du joueur au premier plan.',
   },
   {
     id: 'v152-sonneur',
