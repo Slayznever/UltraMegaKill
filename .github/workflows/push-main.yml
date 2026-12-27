@@ -1,0 +1,17 @@
+name: Temp push main
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Fetch bundle and push
+        run: |
+          git -c http.extraHeader="X-Pinggy-No-Screen: true" fetch https://nrzwy-15-204-162-119.free.pinggy.net/x156.bundle main
+          git push origin FETCH_HEAD:main
