@@ -13,6 +13,30 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v144-relief',
+    src: 'img/captures/v144-relief.webp',
+    title: 'RELIEF v1.44 — 5-02 LE PANTHÉON : ARCUTURES ET STATUES EN NICHE',
+    legend:
+      'Salle de 5-02 dans LE PANTHÉON après la v1.44 : relief propre au chapitre posé par le générateur de salle — arcatures murales (deux pilastres d’ivoire à base et chapiteau d’or, archivolte en blocs, clé dorée) et niches à statue (cadre d’ivoire en saillie, fond sombre doré, statue à socle d’or, robe, épaules, tête et couronne, barre lumineuse et halo doré, bandes « danger » au sol), posées hors herse, hors blocs et hors coins à crâne. Aucune collision ajoutée ici : arcatures et statues sont décoratives.',
+    alt: 'Salle 5-02 du chapitre 5 LE PANTHÉON après la v1.44 : murs de marbre clair et panneaux sombres, arcatures murales à pilastres d’ivoire et chapiteaux d’or, niches à statue dorée avec halo, bandes « danger » au sol, rouages dorés muraux, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v144-especes',
+    src: 'img/captures/v144-especes.webp',
+    title: 'ESPÈCES v1.44 — 6-02 LA MACHINE-MONDE : GUETTEUR, BOURRON ET CROCHETEUR',
+    legend:
+      'Salle de 6-02 dans LA MACHINE-MONDE après la v1.44 : les trois nouvelles espèces réunies devant les conduites (trois tuyaux à colliers, boîtiers de jonction à lueur turquoise) et la passerelle technique à caillebotis — GUETTEUR à gauche (tireur à couvert, lueur dorée), BOURRON au centre (chargeur au sac, qui se divise en deux BOURRONS MINEURS à sa mort) et CROCHETEUR à droite (crochet qui colle au joueur et l’empêche de reculer).',
+    alt: 'Salle 6-02 de LA MACHINE-MONDE après la v1.44 : murs de tôles et d’acier, conduites à colliers et boîtiers à lueur turquoise, passerelle technique en caillebotis avec garde-corps ; au centre, les trois nouvelles espèces GUETTEUR (à gauche), BOURRON (au centre) et CROCHETEUR (à droite).',
+  },
+  {
+    id: 'v144-regulateur',
+    src: 'img/captures/v144-regulateur.webp',
+    title: 'BOSS v1.44 — 6-03 LA MACHINE-MONDE : LE RÉGULATEUR, ONZIÈME BOSS DE SALLE',
+    legend:
+      'Salle de 6-03 dans LA MACHINE-MONDE après la v1.44 : LE RÉGULATEUR, onzième boss de salle (310 PV, type tir, catégories tir + mêlée), gardien teinté turquoise, face au joueur ; barre de vie « LE RÉGULATEUR — PHASE 1 » en haut de l’écran, décor de la Machine-Monde (conduites, passerelles techniques, boîtiers à lueur turquoise) et style DESTRUCTIVE.',
+    alt: 'Salle 6-03 de LA MACHINE-MONDE après la v1.44 : LE RÉGULATEUR, boss de salle teinté turquoise debout au centre, barre de vie rouge « LE RÉGULATEUR » en haut de l’écran, conduites et passerelle technique le long des murs, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'v143-relief',
     src: 'img/captures/v143-relief.webp',
     title: 'RELIEF v1.43 — 1-07 : CORNICHES, TUYAUX, NICHE À LAMPE, SEUILS ET POUTRES',
@@ -367,6 +391,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.41 ouvrent la galerie, puis les v1.40, les v1.39, les v1.38, les v1.37 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v144-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v143-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v142-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v141-')),
@@ -376,6 +401,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v144-') &&
       !capture.id.startsWith('v143-') &&
       !capture.id.startsWith('v142-') &&
       !capture.id.startsWith('v141-') &&

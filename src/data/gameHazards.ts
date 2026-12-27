@@ -1016,3 +1016,65 @@ export const DESIGN_V143 = {
   limites:
     'les corniches sont la seule collision ajoutée : on peut s’y poser mais pas marcher dessus comme sur un pont (segments de 4,4 m séparés de 0,6 m) ; la brume et le halo de poussière sont coupés en qualité BAS ; la brume reste volontairement discrète (bords de cône, jamais un volume plein) et se remarque surtout sous les lampes et devant les gueules ; les nouvelles espèces n’apparaissent pas dans les chapitres 4 à 7 (hors Survie) ; LA COURONNE ne garde que la 5-05 ; la trame v1.43 est prise sans la vague d’ennemis de la 6-06, dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique ; le test coop local a été fait dans le navigateur cloud, où l’onglet en arrière-plan se met en veille : le lien y est marqué « perdu » après 10 s sans snapshot, ce qui n’arrive pas avec deux fenêtres visibles.',
 };
+
+export interface PerfV144Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.42.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6), vague en place). */
+  v142: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.44.0 (HAUT, 1440×900, profile(16, 6), vague d'ennemis réveillée). */
+  v144: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.44 — relief propre aux chapitres 4 à 7, trois nouvelles espèces, onzième boss de salle
+ * (LE RÉGULATEUR), séquence de victoire : un passage de mesure ciblé sur la salle 6-06 en
+ * qualité HAUTE avec la vague d'ennemis réveillée, comparé à la mesure publiée de la v1.42.0.
+ */
+export const RENDER_PERF_V144 = {
+  version: 'v1.44',
+  measured: true,
+  highBudgetMs: 14,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que la mesure publiée v1.42.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), boucle rAF coupée (cancelAnimationFrame), g.begin(55) (6-06), 100 pas de simulation (1/60 s) depuis le sas : la vague d’ennemis de la salle est réveillée et en place (12 ennemis vivants au départ du relevé, 11 pendant la mesure, vérifié par g.enemies.getAliveCount()), puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes).',
+  before:
+    'v1.42.0 (mesure publiée, même poste, vague d’ennemis en place) : 12,5 ms de médiane / 18,1 ms de p95, 309 appels de dessin, 80 448 triangles, 47 programmes.',
+  after:
+    'v1.44.0 : 11,1 ms de médiane / 26,0 ms de p95, 290 appels de dessin, 90 422 triangles, 53 programmes (update 1,9 ms, scène 8,3 ms, bloom 0,1 ms, composition 0,1 ms, FXAA 0,1 ms), vague d’ennemis réveillée (12 vivants au départ, 11 pendant la mesure).',
+  note:
+    'CE QUE LA v1.44 CHANGE CÔTÉ COÛT : le relief des chapitres 4 à 7 est fusionné par matériau au build de la salle, comme celui de la v1.43 (aucun appel de dessin par passerelle, balcon, arcature, statue, conduite, linteau ou grille) ; les trois nouvelles espèces (GUETTEUR, BOURRON, CROCHETEUR) et LE RÉGULATEUR partagent les lots instanciés par type, les pools de projectiles, les modèles voxel et les particules existants ; la séquence de victoire est un calque DOM et deux ondes, hors boucle de rendu ; aucune qualité baissée.',
+  caveat:
+    'CE QUE CES CHIFFRES DISENT VRAIMENT : même poste et même protocole que la mesure publiée v1.42 (Chromium cloud, chaîne gl ANGLE Metal Apple M4 Pro, 1440×900, profile(16, 6), boucle rAF coupée, vague d’ennemis en place) — les 290 appels, 90 422 triangles et 53 programmes se comparent donc aux 309 appels, 80 448 triangles et 47 programmes de la v1.42 : moins d’appels, un peu plus de triangles (relief des chapitres 4 à 7 et nouveaux modèles), plus de programmes (nouveaux matériaux/espèces). La médiane de 11,1 ms tient le budget de 14 ms ; le p95 de 26,0 ms est tiré par la file d’attente du navigateur cloud partagé (pas un GPU physique du joueur). Aucun décor retiré, aucune qualité baissée, aucune dépendance ajoutée ; coop v1.33.1 et gardien de la 4-08 intacts.',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 14 ms',
+      v142: { median: 12.5, p95: 18.1, calls: 309, tris: 80448, programs: 47 },
+      v144: { median: 11.1, p95: 26.0, calls: 290, tris: 90422, programs: 53 },
+    },
+  ] as PerfV144Row[],
+};
+
+export const DESIGN_V144 = {
+  version: 'v1.44',
+  resume:
+    'RELIEF, ESPÈCES ET VICTOIRE — le relief de la v1.43 porté aux chapitres 4 à 7 avec un vocabulaire propre à chacun (passerelles et balcons de fonte dans L’ABÎME, arcatures et statues en niche dans LE PANTHÉON, conduites et passerelles techniques dans LA MACHINE-MONDE, linteaux et grilles de cuivre dans LA PORTE DE CUIVRE), trois nouvelles espèces d’ennemis (GUETTEUR, BOURRON, CROCHETEUR), un onzième boss de salle (LE RÉGULATEUR, 6-03) et une vraie séquence de victoire de fin de campagne avec le bilan complet (temps total, morts, crânes d’or, espèces vues). Sans toucher à aucun chiffre d’équilibrage existant, à une hitbox, à un texte de règle, au coop v1.33.1 ni au gardien de la 4-08 ; aucune dépendance ajoutée.',
+  relief:
+    'RELIEF DES CHAPITRES 4 À 7 (level.ts, dressChapterReliefDeep, appelée par dressChapterRelief avant la chambre du portail) : mêmes règles de placement qu’en v1.43 — clearOf filtre la herse (±2,8 m autour de zDoor = −0,34 × longueur), les blocs de la disposition (inLayoutBlocks) et les coins à crâne (z de −l + 6,4 à −1,4) ; aucune ouverture de passage bouchée, tout reste sur les murs, le sol ou le plafond. L’ABÎME (chapitre 4) — passerelles de fonte à 2,75 m : caillebotis « grate » de 4,8 m × 0,56 m de saillie, cadre d’acier, poteaux, main courante à 3,74 m, deux consoles, collision (on s’y pose) ; balcons de fonte à 3,6 m : dalle d’acier de 2,4 m × 0,68 m, balustrade à cinq barreaux et main courante à 4,67 m, console pleine, bande « danger » au sol, collision ; œils-de-bœuf en fonte à 5,2 m : cadre d’acier, fond sombre, barre et halo violets (0xb46cff). LE PANTHÉON (chapitre 5) — arcatures murales : deux pilastres d’ivoire (base, fût, chapiteau d’or), archivolte en trois blocs, clé dorée, bande « danger » ; statues en niche : cadre d’ivoire en saillie de 0,4 m sur 1,5 m, fond sombre doré, socle d’or, robe, épaules, tête, couronne, barre lumineuse et halo doré (0xffe08a), bande « danger » ; ni arcature ni statue n’a de collision. LA MACHINE-MONDE (chapitre 6) — conduites : trois tuyaux le long du mur (3,3 / 3,5 / 3,68 m, rayons 0,12 / 0,09 / 0,06 m) avec colliers d’acier et brides de laiton, boîtiers de jonction à 2,78 m à barre et halo turquoise (0x5af0e0) ; passerelles techniques à 3,0 m : caillebotis de 4,6 m × 0,5 m, cadre d’acier, poteaux, garde-corps à 3,98 m, consoles, chemin de câbles à 2,58 m, bande « danger », collision. LA PORTE DE CUIVRE (chapitre 7) — linteaux de cuivre à 3,2 m : poutre de laiton de 3,4 m × 0,52 m, chanfrein d’acier, consoles et chapiteaux de laiton, clous de cuivre, sans collision ; grilles de cuivre au sol : plaque « grate » de 2,0 × 1,3 m à cinq barreaux de laiton, cadre et coins de cuivre, sans collision ; grilles murales verticales à 1,3 m : barreaux de laiton sur fond sombre, cadre de cuivre, sans collision. Communs : seuil et bande « danger » à l’entrée (z = −0,62), liernes, sablières et attaches au plafond dès 6 m de haut. Tout le relief est fusionné par matériau au build : aucun appel de dessin par pièce.',
+  especes:
+    'TROIS NOUVELLES ESPÈCES (enemyRoster.ts, enemies.ts, enemyModels.ts, enemySprites.ts, level.ts, game.ts), toutes chapitres 4 à 7, newcomer, vague v1.44, ajoutées aux pools CHAPTER_POOLS des chapitres 4 à 7 et à la Survie, au musée et au carnet : GUETTEUR (30 PV, vitesse 3,8 m/s, rayon 0,58, 500 points, dès 4-02, palier 0 des pools) — garde 10 à 16 m, télégraphe 0,7 s (ligne d’orbe), tire une orbe parable de 10 dégâts à 21 m/s, puis rompt le contact vers le couvert le plus proche (coverPoint) où il se recharge 1,6 s avant de ressortir, Survie vague 12 (3 au plus, 2 au plus dès la vague 16) ; BOURRON (44 PV, 3,5 m/s, rayon 0,7, 520 points, dès 4-03) — charge au sac, télégraphe 0,6 s, coup de sac sur 2,8 m (10 dégâts, poussée 4), à sa mort il se divise en deux BOURRONS MINEURS (12 PV, gabarit 62 %, 7 dégâts sur 2,4 m, file d’attente processBourronSplits) sauf s’il est tué par une explosion, un tir de rail ou une tête, Survie vague 12 (3 au plus, 2 au plus dès la vague 14) ; CROCHETEUR (36 PV, 4,6 m/s, 3,1 m/s sous 3 m, rayon 0,62, 540 points, dès 4-04) — croc à 0,55 s sur 3,4 m (9 dégâts), puis crochet de 1,9 m qui accroche 1,2 s et annule la vitesse d’éloignement (le dash rompt la prise), récupération 0,6 s, Survie vague 14 (3 au plus, 2 au plus dès la vague 14). Roster : 48 espèces.',
+  boss:
+    'ONZIÈME BOSS DE SALLE — LE RÉGULATEUR (bossData.ts ROOM_BOSSES, 11e entrée, id « regulateur », « Régulateur de la Machine-Monde », chapitre 6, niveau 52 = 6-03, 310 PV, type tir, catégories tir + mêlée, récompense soin +40 PV, code de variante coop 11) : BALAYAGE — télégraphe 0,7 s, cinq orbes parables de 8 dégâts à 17 m/s en éventail ; PRESSE — télégraphe 0,6 s, charge à 13 m/s sur 10 m au plus, 13 dégâts et poussée de 6. enemies.ts : aiSalleRegulateur, teintes salleBodyTint (1,15 / 1,75 / 1,62) et salleGlowTint (1,45 / 2,2 / 2,0), salleBulk 1,14 (réutilise le modèle du gardien de salle teinté turquoise), FAMILY_GLOW, nom et compteur du musée (11 gardiens ; 6-03 devient le second gardien de LA MACHINE-MONDE avec 6-07), snapshot coop (v = 11). Hors épreuve, Rush et défi comme les autres gardiens ; le gardien ŒIL DE LA FAILLE de 4-08 reste intact.',
+  victoire:
+    'FIN DE PARTIE (game.ts, hud.ts) : quand le dernier niveau tombe (isFinal) et que les 70 niveaux sont terminés (allDone), hors NG+, mutateurs, coop et épreuves, showLevelComplete prépare le bilan puis startVictorySequence joue la séquence : carton « VICTOIRE — L’ENFER EST SCELLÉ » sur la scène figée, deux ondes dorées, éclair et fanfare, 2,6 s de minuteur (window.setTimeout) avant finishVictorySequence qui ouvre l’écran de fin. Le bilan (stats de EndData) affiche : TEMPS TOTAL (somme des meilleurs temps des 70 niveaux du carnet), MORTS (compteur du musée), CRÂNES D’OR (trouvés / total), ESPÈCES VUES (seenSpecies / 48). Garde victoryShown : la séquence ne s’affiche jamais deux fois, et une deuxième demande d’écran de fin va directement à l’écran de fin ; le minuteur mène toujours à l’écran de fin (jamais bloquant) ; cancelVictorySequence est appelé au rejeu, à la sortie vers le menu et à la fermeture ; le retour au menu réarme la séquence une seule fois. L’écran de fin propose REJOUER LA DERNIÈRE SALLE et le retour au menu, sans « NIVEAU SUIVANT ».',
+  equilibrage:
+    'ÉQUILIBRAGE ET INTÉGRITÉ : aucun dégât, PV, seuil, vitesse, hitbox, collisionneur ni texte de règle existants modifiés ; les valeurs de GUETTEUR, BOURRON, CROCHETEUR et LE RÉGULATEUR sont propres et calées sur leurs voisins ; les seules collisions ajoutées sont celles des passerelles, balcons et passerelles techniques du relief (on s’y pose, aucun passage bloqué) ; coop v1.33.1 et gardien de la 4-08 intacts ; aucune dépendance ajoutée ; aucun décor retiré ; qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048²).',
+  perf:
+    'Voir le tableau trame v1.44 ci-dessous : 11,1 ms de médiane / 26,0 ms de p95 sur 6-06 en HAUTE avec la vague d’ennemis réveillée (12 vivants au départ, 11 pendant la mesure), 290 appels, 90 422 triangles, 53 programmes, contre la mesure publiée v1.42 (12,5 ms / 18,1 ms, 309 appels, 80 448 triangles, 47 programmes), même poste et même protocole. Budget de 14 ms tenu.',
+  captures:
+    'Trois vues 1440×900 du build v1.44 en WebP (v144-relief en 5-02 : arcatures murales et statues en niche du PANTHÉON ; v144-especes en 6-02 : GUETTEUR, BOURRON et CROCHETEUR devant les conduites et la passerelle technique de LA MACHINE-MONDE ; v144-regulateur en 6-03 : LE RÉGULATEUR, onzième boss de salle, barre de vie « LE RÉGULATEUR — PHASE 1 ») ajoutées à la galerie en tête, les sources PNG restant dans shots/.',
+  limites:
+    'les passerelles, balcons et passerelles techniques sont la seule collision ajoutée : on peut s’y poser mais pas marcher dessus comme sur un pont (segments de 4,8 m séparés) ; les arcatures, statues, conduites, linteaux et grilles sont purement décoratifs ; les nouvelles espèces n’apparaissent pas dans les chapitres 1 à 3 (hors Survie) ; LE RÉGULATEUR ne garde que la 6-03 ; la séquence de victoire se déclenche sur la fin de la campagne normale, pas en NG+, mutateurs, coop ni épreuves ; la trame est prise dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
+};

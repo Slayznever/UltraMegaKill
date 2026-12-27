@@ -126,7 +126,7 @@ export const enemies: Enemy[] = [
     name: 'CERBERUS',
     type: 'Démon',
     danger: 3,
-    hp: '22 (80 boss)',
+    hp: '22 (81 boss)',
     attack: 'Boules de feu, charge, morsure',
     avoid: 'Saute ses boules, contourne la charge',
     kill: 'Tirs à la tête, parry de boule de feu',

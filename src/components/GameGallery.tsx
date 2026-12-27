@@ -113,7 +113,9 @@ export function GameGallery() {
           5-03), les deux écrans COOP de la v1.33 (CRÉER UNE PARTIE avec le code court UMK-6PDY et
           COPIER LE CODE, REJOINDRE UNE PARTIE avec un seul champ) et les deux vues du gardien
           de 4-08 en v1.34 (L’ŒIL DE LA FAILLE en plein télégraphe du REGARD, puis aveuglé par la
-          LENTILLE DE FAILLE brisée). Les trois captures de la v1.43 (1-07 LE PRÉLUDE relief des murs,
+          LENTILLE DE FAILLE brisée). Les trois captures de la v1.44 (4-02 L’ABÎME passerelles et balcons de fonte,
+          6-02 LA MACHINE-MONDE GUETTEUR, BOURRON et CROCHETEUR, 6-03 LA MACHINE-MONDE LE RÉGULATEUR onzième boss de salle),
+          puis celles de la v1.43 (1-07 LE PRÉLUDE relief des murs,
           2-03 LE COFFRE BONDISSEUR, LUCARNE et TENAILLE, 5-05 LE PANTHÉON LA COURONNE dixième boss de salle),
           puis celles de la v1.42 (5-02 LE PANTHÉON vitrail,
           rideaux de cuivre, SOUDEUR et MARTELEUR ; 6-02 LA MACHINE-MONDE câbles pendants, rouages et
@@ -133,7 +135,7 @@ export function GameGallery() {
           <li className="gcap-item" key={capture.id}>
             <button
               type="button"
-              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v143-') || capture.id.startsWith('v142-') || capture.id.startsWith('v141-') || capture.id.startsWith('v140-') || capture.id.startsWith('v139-') || capture.id.startsWith('v138-') || capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
+              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v144-') || capture.id.startsWith('v143-') || capture.id.startsWith('v142-') || capture.id.startsWith('v141-') || capture.id.startsWith('v140-') || capture.id.startsWith('v139-') || capture.id.startsWith('v138-') || capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
               ref={(node) => {
                 triggers.current[index] = node;
               }}
