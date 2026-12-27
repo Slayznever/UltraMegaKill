@@ -13,6 +13,14 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v151-fosses',
+    src: 'img/captures/v151-fosses.webp',
+    title: 'ESPÈCES v1.51 — 4-02 LES FOSSES : LE RÉPÉTEUR ET L’ACCUMULATEUR EN PLEIN TÉLÉGRAPHE SOUS NÉANT VIOLET',
+    legend:
+      'Salle de 4-02 (LES FOSSES) dans L’ABÎME, build v1.51.0, ambiance NÉANT VIOLET (index 3) : LE RÉPÉTEUR (grand voxel violet, au centre) et L’ACCUMULATEUR (voxel ambre, à sa droite) en pleine télé­graphe. Au sol, le grand cercle violet de 2,0 m de rayon est la cible du RÉPÉTEUR : la position que le joueur occupait 1,2 s plus tôt, juste devant lui ; l’orbe en cloche tombera là 0,95 s plus tard (12 dégâts dans le cercle). L’ACCUMULATEUR arme son cercle ambre (0,8 m + 0,26 m par orbe de sa salve). Un PERFORATEUR est aussi présent dans la salle, hors du cadre. Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle violette de 4-02 LES FOSSES en v1.51 : un grand ennemi voxel violet et un ennemi voxel ambre debout dans la nef, un grand cercle violet tracé au sol devant eux, le joueur et son revolver au premier plan.',
+  },
+  {
     id: 'v150-jube',
     src: 'img/captures/v150-jube.webp',
     title: 'SALLE v1.50 — 5-07 LE TRÔNE VIDE : JUBÉ DES ORANTS, DEUX NIVEAUX DE MARBRE SOUS AURORE D’IVOIRE',
@@ -525,8 +533,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.50 ouvrent la galerie, puis les v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.51 ouvrent la galerie, puis les v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v151-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v150-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v149-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v148-')),
@@ -543,6 +552,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v151-') &&
       !capture.id.startsWith('v150-') &&
       !capture.id.startsWith('v149-') &&
       !capture.id.startsWith('v148-') &&

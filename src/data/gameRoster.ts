@@ -22,6 +22,7 @@ import {
   V146_ENEMY_TYPES,
   V147_ENEMY_TYPES,
   V148_ENEMY_TYPES,
+  V151_ENEMY_TYPES,
   ROSTER_CHAPTER_NAMES,
   chaptersForEnemy,
   type EnemyRosterEntry,
@@ -48,6 +49,7 @@ export {
   V146_ENEMY_TYPES,
   V147_ENEMY_TYPES,
   V148_ENEMY_TYPES,
+  V151_ENEMY_TYPES,
   ROSTER_CHAPTER_NAMES,
   chaptersForEnemy,
 };
