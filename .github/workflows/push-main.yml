@@ -1,5 +1,7 @@
 name: Temp v1.51 push
-on: workflow_dispatch:
+on:
+  workflow_dispatch:
+
 jobs:
   push:
     runs-on: ubuntu-latest
