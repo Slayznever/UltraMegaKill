@@ -292,7 +292,9 @@ export type RoomLayout =
   | 'nef'
   | 'cour'
   | 'cuves'
-  | 'puits';
+  | 'puits'
+  | 'rotonde'
+  | 'conduites';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -314,6 +316,8 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   cour: 'COUR DES PILIERS',
   cuves: 'HALLE AUX CUVES',
   puits: 'PUITS DES PASSERELLES',
+  rotonde: 'ROTONDE DES STATUES',
+  conduites: 'GALERIES DE CONDUITES',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -332,9 +336,10 @@ const LAYOUT_BAG: RoomLayout[] = [
 
 // Sac de la Machine-Monde (chapitre 6, v1.20) : le même équilibre, plus une salle MACHINERIE
 // (bâti central et quatre socles de rouage) à la place d'une salle ouverte.
+// v1.47 (lot 4) : la deuxième salle ouverte devient GALERIES DE CONDUITES (une salle neuve par chapitre).
 const MACHINE_LAYOUT_BAG: RoomLayout[] = [
   'standard',
-  'standard',
+  'conduites',
   'piliers',
   'piliers',
   'couloir',
@@ -348,10 +353,11 @@ const MACHINE_LAYOUT_BAG: RoomLayout[] = [
 // est remplacée par la disposition du chapitre. Les autres salles restent la base du sac.
 // Sac de la Porte de Cuivre (chapitre 7, v1.24) : deux salles PASSAGES (portiques de cuivre) et
 // une salle HERSES (barrières en quinconce) remplacent une salle ouverte, un pilier et un couloir.
+// v1.47 (lot 4) : une des deux salles PASSAGES devient GALERIES DE CONDUITES.
 const COPPER_LAYOUT_BAG: RoomLayout[] = [
   'standard',
   'passages',
-  'passages',
+  'conduites',
   'herses',
   'piliers',
   'couloir',
@@ -403,6 +409,15 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   23: 'cuves',
   5: 'puits',
   32: 'puits',
+  // v1.47 (lot 4) — deux dispositions neuves des chapitres 5 à 7, hors niveaux à gardien de salle :
+  // ROTONDE DES STATUES (Panthéon) en 5-03 (43) et 5-07 (47) ; GALERIES DE CONDUITES en 6-03 (53),
+  // 6-07 (57), 7-03 (63) et 7-07 (67). TURBINES JUMELLES (54) et ENGRENAGES DE CUIVRE (64) restent.
+  43: 'rotonde',
+  47: 'rotonde',
+  53: 'conduites',
+  57: 'conduites',
+  63: 'conduites',
+  67: 'conduites',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -422,6 +437,8 @@ export function roomLayoutFor(level: number): RoomLayout {
     // Même sac de 9 entrées pour tous les chapitres : une salle ouverte devient la salle du chapitre.
     base = LAYOUT_BAG.slice();
     base[0] = CHAPTER_EXTRA_LAYOUT[chapter]!;
+    // v1.47 (lot 4) : le Panthéon remplace un pilier par la ROTONDE DES STATUES.
+    if (chapter === PANTHEON_CHAPTER) base[3] = 'rotonde';
   }
   const bag = base.slice();
   for (let i = bag.length - 1; i > 0; i--) {
@@ -559,6 +576,29 @@ export function layoutBlocks(level: number): LayoutBlock[] {
         blocks.push({ x: x + sx * 1.925, z: cz + sz * 1.925, sx: 1.95, sy: 0.95, sz: 1.95 });
       }
     }
+  } else if (layout === 'rotonde') {
+    // Rotonde des statues (Panthéon, chapitre 5, v1.47 lot 4) : estrade centrale surélevée (0,55 m)
+    // portant six colonnes de marbre (2,5 m) autour d'un obélisque d'or (4,2 m) ; on monte sur
+    // l'estrade par les deux extrémités et l'arène du gardien reste libre.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 5.6, sy: 0.55, sz: 5.6 });
+    blocks.push({ x, z: cz, sx: 1.2, sy: 4.2, sz: 1.2 });
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        blocks.push({ x: x + sx * 2.45, z: cz + sz * 1.05, sx: 1.0, sy: 2.5, sz: 1.0 });
+        blocks.push({ x: x + sx * 1.05, z: cz + sz * 2.45, sx: 1.0, sy: 2.5, sz: 1.0 });
+      }
+    }
+  } else if (layout === 'conduites') {
+    // Galeries de conduites (Machine-Monde et Porte de Cuivre, v1.47 lot 4) : deux galeries latérales
+    // surélevées (1,15 m) le long des murs, quatre piles de conduites (2,2 m) et un collecteur central
+    // bas (0,95 m) que l'on saute ; l'axe et l'arène du gardien restent libres.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * (w - 1.6), z: -l * 0.52, sx: 2.6, sy: 1.15, sz: l * 0.28 });
+      blocks.push({ x: x + side * 3.2, z: -l * 0.42, sx: 1.3, sy: 2.2, sz: 1.3 });
+      blocks.push({ x: x + side * 3.2, z: -l * 0.66, sx: 1.3, sy: 2.2, sz: 1.3 });
+    }
+    blocks.push({ x, z: -l * 0.54, sx: 2.8, sy: 0.95, sz: 1.2 });
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -2981,6 +3021,155 @@ void main() {
     }
   }
 
+  // v1.47 (lot 4) — décor des deux dispositions neuves des chapitres 5 à 7 : ROTONDE DES STATUES
+  // (Panthéon, marbre et or) et GALERIES DE CONDUITES (Machine-Monde et Porte de Cuivre, fonte, cuivre
+  // et turquoise). Déterministe, aucune collision nouvelle (les blocs de la disposition font foi) ;
+  // tout est fusionné par matériau au build comme dressV147Layout.
+  private dressV147bLayout(
+    layout: 'rotonde' | 'conduites',
+    x: number,
+    w: number,
+    l: number,
+    h: number,
+    ch: number,
+    accent: number,
+    accent2: number,
+  ): void {
+    const gold = 0xffd870;
+    const marble: SurfaceKind = ch === 4 ? 'marble' : 'steel';
+    const form: SurfaceKind = ch === 4 ? 'tile' : 'steel';
+    const trim: SurfaceKind = ch === 4 ? 'marble' : 'brass';
+    void accent;
+    void accent2;
+    if (layout === 'rotonde') {
+      const cz = -l * 0.56;
+      // Estrade de marbre : tablette débordante à liseré d'or, marches aux deux extrémités.
+      this.solid(x, 0.5, cz, 5.9, 0.1, 5.9, marble, false);
+      for (const s of [-1, 1]) {
+        this.solid(x, 0, cz + s * 3.18, 2.7, 0.19, 0.5, marble, false);
+        this.solid(x, 0.19, cz + s * 3.0, 2.7, 0.19, 0.42, marble, false);
+        this.lightBar(x, 0.2, cz + s * 3.45, 2.4, 0.04, 0.06, gold, 0.7);
+      }
+      for (const s of [-1, 1]) {
+        this.lightBar(x, 0.62, cz + s * 2.86, 5.4, 0.05, 0.07, gold, 0.9);
+        this.lightBar(x + s * 2.86, 0.62, cz, 0.07, 0.05, 5.4, gold, 0.9);
+      }
+      // Colonnes : bases, chapiteaux et colliers d'or sur les six piliers de marbre.
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          for (const [px, pz] of [[x + sx * 2.45, cz + sz * 1.05], [x + sx * 1.05, cz + sz * 2.45]] as [number, number][]) {
+            this.solid(px, 0.55, pz, 1.26, 0.2, 1.26, trim, false);
+            this.solid(px, 2.5, pz, 1.3, 0.2, 1.3, marble, false);
+            this.solid(px, 2.98, pz, 1.5, 0.16, 1.5, marble, false);
+            this.lightBar(px, 3.18, pz, 1.0, 0.05, 1.0, gold, 0.9);
+            this.addGlow(px, 3.3, pz, gold, 2.0, 1.9, 0.18);
+          }
+        }
+      }
+      // Obélisque d'or : pointe, liserés sur les quatre faces et halo.
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.78, 1.2, 4), this.decoMat(gold, true));
+      tip.position.set(x, 4.8, cz);
+      tip.rotation.y = Math.PI / 4;
+      tip.userData.noShadow = true;
+      this.group.add(tip);
+      this.solid(x, 4.2, cz, 1.46, 0.2, 1.46, trim, false);
+      this.solid(x, 0, cz, 1.5, 0.24, 1.5, trim, false);
+      for (const [ox, oz, sx, sz] of [[0, 0.63, 0.16, 0.05], [0, -0.63, 0.16, 0.05], [0.63, 0, 0.05, 0.16], [-0.63, 0, 0.05, 0.16]] as [number, number, number, number][]) {
+        this.lightBar(x + ox, 2.3, cz + oz, sx, 3.5, sz, 0xffe08a, 0.85);
+      }
+      this.addGlow(x, 4.6, cz, gold, 4.4, 4.0, 0.26);
+      // Lustre annulaire suspendu au-dessus de l'estrade : anneau d'or, six cierges, quatre chaînes.
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.08, 6, 20), this.decoMat(gold, true));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(x, h - 2.5, cz);
+      ring.userData.noShadow = true;
+      this.group.add(ring);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + 0.3;
+        const cx = x + Math.cos(a) * 2.55;
+        const cz2 = cz + Math.sin(a) * 2.55;
+        this.lightBar(cx, h - 2.34, cz2, 0.14, 0.26, 0.14, 0xffe6b0, 0.95);
+        this.addGlow(cx, h - 2.2, cz2, 0xffe0a0, 1.5, 1.5, 0.2);
+      }
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          this.chain(x + sx * 1.8, cz + sz * 1.8, h - 0.72, Math.max(4, Math.floor((h - 3.1) / 0.16)));
+        }
+      }
+      // Deux arcs dorés, deux faisceaux de lumière sur l'estrade et brume dorée basse.
+      this.ceilingArch(x, w - 0.2, cz - 2.6, h, 'marble', gold, Math.min(2.2, h * 0.24));
+      this.ceilingArch(x, w - 0.2, cz + 2.6, h, 'marble', gold, Math.min(2.2, h * 0.24));
+      this.lightShaft(x, cz, h, 1.5, 3.8, 0xffe0a0);
+      this.fogVolume(x, 0.62, cz, 0, 1, 0, 2.6, 2.2, 4.8, 0xffd890, 0.14);
+      this.pulseLamp(this.buildLevel, x, h - 2.9, cz, 0xffe2a8, 42, 26, 1.2);
+      // Corniche d'enceinte à 3,4 m sur les deux murs latéraux, liseré d'or.
+      for (const side of [-1, 1]) {
+        this.solid(x + side * (w - 0.45), 3.4, -l * 0.48, 0.42, 0.24, l * 0.9, marble, false);
+        this.lightBar(x + side * (w - 0.7), 3.54, -l * 0.48, 0.06, 0.06, l * 0.88, gold, 0.6);
+      }
+    } else {
+      // GALERIES DE CONDUITES : fonte et cuivre (Machine-Monde) ou cuivre et turquoise (Porte de Cuivre).
+      const cu = ch === 6 ? 0xffb050 : 0xffa050;
+      const teal = ch === 6 ? 0x7dffc8 : 0x5af0e0;
+      for (const side of [-1, 1]) {
+        const gx = x + side * (w - 1.6);
+        // Galerie : tablette, garde-corps à poteaux, liserés turquoise et bande de danger.
+        this.solid(gx, 1.15, -l * 0.52, 2.74, 0.08, l * 0.26, form, false);
+        this.lightBar(gx - side * 1.42, 1.2, -l * 0.52, 0.08, 0.07, l * 0.26, teal, 0.85);
+        this.lightBar(gx + side * 1.42, 1.2, -l * 0.52, 0.08, 0.07, l * 0.26, teal, 0.85);
+        for (let k = 0; k < 5; k++) {
+          const pz = -l * (0.39 + k * 0.065);
+          this.solid(gx - side * 1.38, 1.23, pz, 0.12, 0.82, 0.12, trim, false);
+          if (k < 4) this.lightBar(gx - side * 1.38, 2.03, pz - l * 0.0325, 0.05, 0.05, l * 0.062, cu, 0.8);
+        }
+        this.floorBand(gx - 1.45, gx + 1.45, -l * 0.65, -l * 0.39, 'hazard');
+        // Piles de conduites : quatre tubes verticaux, deux brides, manomètre luisant, riser au plafond.
+        for (const f of [0.42, 0.66]) {
+          const px = x + side * 3.2;
+          const pz = -l * f;
+          for (const [ox, oz, rr] of [[-0.36, -0.3, 0.2], [0.34, -0.32, 0.16], [-0.32, 0.34, 0.16], [0.36, 0.32, 0.2]] as [number, number, number][]) {
+            this.decoPipe(px + ox, 1.2, pz + oz, 2.4, rr, 'y');
+          }
+          this.decoPipe(px, 2.2 + (h - 2.2) / 2, pz, h - 2.2, 0.22, 'y');
+          for (const y of [0.5, 2.16]) {
+            this.solid(px, y, pz, 1.48, 0.14, 1.48, trim, false);
+            this.lightBar(px, y + 0.16, pz, 1.1, 0.04, 0.55, cu, 0.75);
+          }
+          this.addGlow(px - side * 0.72, 1.55, pz, teal, 2.0, 2.4, 0.22);
+          this.lightBar(px - side * 0.69, 1.95, pz, 0.05, 0.5, 0.5, teal, 0.9);
+        }
+        // Grands collecteurs muraux à 2,7 m et 3,0 m, avec colliers, et corniche d'enceinte.
+        this.decoPipe(x + side * (w - 0.55), 2.7, -l * 0.5, l * 0.62, 0.16, 'z');
+        this.decoPipe(x + side * (w - 0.55), 3.02, -l * 0.5, l * 0.62, 0.1, 'z');
+        for (let k = 0; k < 4; k++) {
+          this.solid(x + side * (w - 0.55), 2.52, -l * (0.26 + k * 0.16), 0.44, 0.66, 0.18, trim, false);
+        }
+        this.solid(x + side * (w - 0.42), 3.3, -l * 0.48, 0.38, 0.22, l * 0.84, form, false);
+        this.lightBar(x + side * (w - 0.64), 3.44, -l * 0.48, 0.06, 0.06, l * 0.82, cu, 0.55);
+      }
+      // Collecteur central bas : platine, tube, liseré et halo.
+      this.solid(x, 0.95, -l * 0.54, 2.94, 0.08, 1.34, trim, false);
+      this.decoPipe(x, 1.36, -l * 0.54, 2.6, 0.26, 'x');
+      this.lightBar(x, 1.0, -l * 0.54, 2.5, 0.05, 0.07, cu, 0.85);
+      this.addGlow(x, 1.5, -l * 0.54, cu, 2.8, 1.8, 0.22);
+      // Traverses de conduites au plafond, d'un mur à l'autre, avec liseré turquoise.
+      for (const f of [0.4, 0.6]) {
+        this.decoPipe(x, h - 1.3, -l * f, w * 2 - 1.2, 0.17, 'x');
+        this.decoPipe(x, h - 1.62, -l * f, w * 2 - 1.2, 0.11, 'x');
+        this.lightBar(x, h - 1.14, -l * f, w * 1.7, 0.05, 0.07, teal, 0.6);
+      }
+      // Deux lampes à arc (cuivre et turquoise), buée qui monte des piles, câble tendu au plafond.
+      this.pulseLamp(this.buildLevel, x, h - 2.2, -l * 0.42, cu, 36, 24, 1.3);
+      this.pulseLamp(this.buildLevel, x, h - 2.2, -l * 0.66, teal, 34, 24, 1.8);
+      for (const side of [-1, 1]) {
+        for (const f of [0.42, 0.66]) {
+          this.fogVolume(x + side * 3.2, 2.25, -l * f, 0, 1, 0, Math.max(1.4, h - 2.6), 0.6, 1.4, teal, 0.14);
+        }
+      }
+      this.cable(new THREE.Vector3(x - w + 1.0, h - 0.8, -l * 0.32), new THREE.Vector3(x + w - 1.0, h - 0.8, -l * 0.72), 1.2, 0.04);
+    }
+  }
+
   // Habillage complet d'une grande salle : arches, colonnes engagées, câbles, bannières,
   // débris, puits de lumière. Déterministe (même salle = même décor) et sans collision.
   private dressHall(
@@ -5213,6 +5402,10 @@ void main() {
     // v1.47 (lot 3) — décor, relief et lumières des quatre dispositions neuves des chapitres 1 à 4.
     if (layout === 'nef' || layout === 'cour' || layout === 'cuves' || layout === 'puits') {
       this.dressV147Layout(layout, x, w, l, h, ch, theme.panel, theme.panel2);
+    }
+    // v1.47 (lot 4) — décor, relief et lumières des deux dispositions neuves des chapitres 5 à 7.
+    if (layout === 'rotonde' || layout === 'conduites') {
+      this.dressV147bLayout(layout, x, w, l, h, ch, theme.panel, theme.panel2);
     }
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
