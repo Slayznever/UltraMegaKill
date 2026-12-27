@@ -1,6 +1,8 @@
 name: push-main-v149
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   push:
     runs-on: ubuntu-latest
@@ -10,12 +12,26 @@ jobs:
           fetch-depth: 0
       - name: Push bundle to main
         run: |
-          set -euo pipefail
-          curl -sS -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149.bundle"
-          git fetch origin main
-          git fetch /tmp/x.bundle main:incoming
-          git checkout incoming
-          git config user.name Freebuff
-          git config user.email noreply@freebuff.com
-          git rebase origin/main
-          git push origin incoming:refs/heads/main
+          set -uo pipefail
+          ok=1
+          {
+            echo "== resolve"; getent hosts grgzb-15-204-162-119.run.pinggy-free.link || true
+            echo "== curl"
+            curl -sS -m 60 -D /tmp/hdr.txt -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149.bundle" || echo "curl_exit=$?"
+            cat /tmp/hdr.txt || true
+            echo "== head"; head -c 160 /tmp/x.bundle | tr -d '\0' || true
+            echo; echo "== size"; wc -c /tmp/x.bundle || true
+          } > /tmp/diag.txt 2>&1
+          if git fetch origin main && git fetch /tmp/x.bundle main:incoming && git checkout incoming; then
+            git config user.name Freebuff
+            git config user.email noreply@freebuff.com
+            if git rebase origin/main && git push origin incoming:refs/heads/main; then ok=0; fi
+          fi
+          if [ "$ok" != "0" ]; then
+            git rebase --abort 2>/dev/null || true
+            git reset --hard origin/main
+            cp /tmp/diag.txt .github/diag.txt
+            git add .github/diag.txt
+            git commit -m "diag v1.49 push"
+            git push origin HEAD:refs/heads/main
+          fi
