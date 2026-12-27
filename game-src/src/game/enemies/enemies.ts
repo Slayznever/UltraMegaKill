@@ -476,6 +476,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   loupe: [1.4, 0.8, 0.4],
   peseor: [1.7, 1.9, 0.5],
   soupape: [2.3, 0.6, 2.0],
+  enrayeur: [0.7, 1.3, 1.9],
+  suintement: [0.9, 1.8, 0.6],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -908,6 +910,8 @@ export class Enemy implements EnemyLike {
   /** v1.55 — LE PESE-OR : axe de la pesée (de la balance vers le joueur, verrouillé au début de l'armement). */
   weighX = 0;
   weighZ = 1;
+  /** v1.58 — LE SUINTEMENT : délai avant la prochaine brûlure de la flaque (0,6 s). */
+  poolCd = 0;
   /** Guêpe : orbite autour du joueur (phase et sens). */
   orbitPhase = 0;
   orbitDir = 1;
@@ -1136,6 +1140,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'peseor' || this.type === 'soupape') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'enrayeur' || this.type === 'suintement') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -1619,6 +1627,8 @@ export class EnemyManager {
   /** COOP : mode invité (affichage des ennemis de l'hôte), envoi des tirs, multiplicateur de PV à deux. */
   /** v1.47 — LE TISSERAND : ralentissement restant du joueur (moitié de vitesse) après un fil traversé. */
   private wireSlowT = 0;
+  /** v1.58 — L'ENRAYEUR : ralentissement restant du joueur (×0,45) après avoir été enrayé (3,0 s). */
+  private gripSlowT = 0;
   /** v1.48 — LA COULÉE : délai avant la prochaine brûlure de la traînée (0,6 s). */
   private trailTick = 0;
   /** v1.51 — LE RÉPÉTEUR : mémoire de la position du joueur ([t, x, z] toutes les 0,04 s, 2,4 s au plus) et horloge de cette mémoire. */
@@ -2399,14 +2409,17 @@ export class EnemyManager {
       for (const e of this.list) {
         // v1.53 — LE BALAYEUR et LA CLOISON (espèces) passent par le même pool borné (40 anneaux au total) : cercles au sol chez l'hôte.
         // v1.54 — LE MIROIR et LA LOUPE passent par le même pool.
+        // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
+        // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement';
         if (!e.alive || (e.type !== 'salle' && !speciesWarn) || e.variant === 'faille') continue;
         if (speciesWarn) {
           if (
             e.state !== 'windup' &&
             !(e.type === 'balayeur' && e.state === 'attack') &&
-            !(e.type === 'miroir' && e.state === 'attack')
+            !(e.type === 'miroir' && e.state === 'attack') &&
+            !(e.type === 'suintement' && e.puddles.length > 0)
           )
             continue;
         } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour') continue;
@@ -2771,6 +2784,7 @@ export class EnemyManager {
     this.updateWires(dt);
     this.updateTrails(dt);
     this.updateSoupirail(dt);
+    this.updateSuintement(dt);
     this.processSplits();
     this.processGemeauSplits();
     this.processBourronSplits();
@@ -3100,6 +3114,12 @@ export class EnemyManager {
         break;
       case 'soupape':
         this.aiSoupape(enemy, dt, dist);
+        break;
+      case 'enrayeur':
+        this.aiEnrayeur(enemy, dt, dist);
+        break;
+      case 'suintement':
+        this.aiSuintement(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -6996,6 +7016,7 @@ export class EnemyManager {
   private updateWires(dt: number): void {
     if (this.netGuest) return;
     if (this.wireSlowT > 0) this.wireSlowT = Math.max(0, this.wireSlowT - dt);
+    if (this.gripSlowT > 0) this.gripSlowT = Math.max(0, this.gripSlowT - dt);
     if (!this.player.isAlive()) return;
     const px = this.player.pos.x;
     const pz = this.player.pos.z;
@@ -8020,6 +8041,164 @@ export class EnemyManager {
       enemy.state = 'windup';
       enemy.stateTime = 0;
       this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
+  // ============================================================ v1.58 — L'ENRAYEUR (chapitre 7), LE SUINTEMENT (chapitre 4)
+  /** L'ENRAYEUR : garde 8 à 14 m, verrouille 0,95 s un cercle bleu de 3,0 m au sol sous le joueur, puis l'enraye : dans le cercle, 8 dégâts non parables et vitesse ×0,45 pendant 3,0 s ; hors du cercle, rien. */
+  private aiEnrayeur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.95;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.95) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const inCircle = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= 3.0;
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), 3.0);
+        if (inCircle) {
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.6, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0x6ab8ff);
+          this.audio.play('charge', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 0.65 });
+          if (this.player.isAlive()) {
+            this.damagePlayer(8, enemy);
+            this.player.addShake(0.18);
+            this.gripSlowT = 3.0;
+          }
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 0.85 });
+        }
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.enrayeur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist < 15 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.78 });
+    }
+  }
+
+  /** LE SUINTEMENT : garde 9 à 15 m, verrouille 0,95 s un cercle vert de 2,4 m au sol sous le joueur, puis y laisse une flaque persistante 4,5 s : 8 dégâts non parables toutes les 0,6 s tant qu'on y reste. */
+  private aiSuintement(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.95;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.95) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        enemy.puddles.push(enemy.lockX, enemy.lockZ, 2.4, 0, 0, 0, 4.5);
+        while (enemy.puddles.length > 21) enemy.puddles.splice(0, 7);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), 2.4);
+        this.fx.sparks(new THREE.Vector3(enemy.lockX, gy + 0.4, enemy.lockZ), new THREE.Vector3(0, 1, 0), 14, 0x9aff6a);
+        this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        enemy.attackCd = rand(3.2, 4.0);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.suintement.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.05;
+    if (enemy.attackCd <= 0 && dist >= 6 && dist < 16 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
+  /** v1.58 — LE SUINTEMENT (hôte) : durée des flaques et brûlure toutes les 0,6 s dans la flaque (8 dégâts). */
+  private updateSuintement(dt: number): void {
+    if (this.netGuest) return;
+    for (const e of this.list) {
+      if (e.type !== 'suintement' || !e.alive) continue;
+      if (e.poolCd > 0) e.poolCd = Math.max(0, e.poolCd - dt);
+      for (let i = 6; i < e.puddles.length; i += 7) e.puddles[i] = e.puddles[i]! - dt;
+      for (let i = 0; i + 6 < e.puddles.length; ) {
+        if (e.puddles[i + 6]! <= 0) e.puddles.splice(i, 7);
+        else i += 7;
+      }
+      if (!this.player.isAlive() || e.poolCd > 0) continue;
+      for (let i = 0; i + 6 < e.puddles.length; i += 7) {
+        const px = e.puddles[i]!;
+        const pz = e.puddles[i + 1]!;
+        const pr = e.puddles[i + 2]!;
+        if (Math.hypot(this.player.pos.x - px, this.player.pos.z - pz) <= pr) {
+          e.poolCd = 0.6;
+          this.damagePlayer(8, e);
+          this.player.addShake(0.14);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.15, this.player.pos.z), new THREE.Vector3(0, 1, 0), 6, 0x9aff6a);
+          break;
+        }
+      }
     }
   }
 
@@ -9460,7 +9639,7 @@ export class EnemyManager {
     }
   }
 
-  // ============================================================ v1.57 — LE TAMBOUR (chapitre 3, 3-04 LES CLOCHES, zone)
+  // ============================================================ v1.57 — LE TAMBOUR (chapitre 3, 3-04 SOUFFLET 03, zone)
   // Deux attaques. BATTUE : télégraphe 1,0 s (cercle sous le gardien 2,4 m et cercle sur la position verrouillée
   // du joueur 3,2 m), puis la frappe : 15 dégâts et recul dans un des cercles, un seul coup. BANDE :
   // télégraphe 0,95 s (cinq cercles le long de l'axe verrouillé), puis la bande de 16 m sur 2,6 m frappe :
@@ -10549,6 +10728,8 @@ export class EnemyManager {
     }
     // v1.47 — LE TISSERAND : un fil traversé ralentit le joueur de moitié pendant 1,5 s.
     if (this.wireSlowT > 0) mul = Math.min(mul, 0.5);
+    // v1.58 — L'ENRAYEUR : un joueur enrayé avance à ×0,45 pendant 3,0 s.
+    if (this.gripSlowT > 0) mul = Math.min(mul, 0.45);
     // v1.47 — LE SOUPIRAIL : une flaque de givre ralentit le joueur de moitié (sans dégâts).
     for (const e of this.list) {
       if (!e.alive || e.type !== 'salle' || e.variant !== 'soupirail') continue;
@@ -10786,6 +10967,29 @@ export class EnemyManager {
       out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(2.2 + k * 1.0), 0xff3ad0, 1]);
       out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(0.7 + k * 0.3), 0xff3ad0, 1]);
       return out.slice(0, 2);
+    }
+    // v1.58 — L'ENRAYEUR (cercle bleu 0x6ab8ff à liseré sombre, 2,0 → 3,0 m au point verrouillé pendant les 0,95 s)
+    // et LE SUINTEMENT (cercle vert 0x9aff6a à liseré sombre, 1,4 → 2,4 m pendant les 0,95 s, puis la flaque
+    // persistante de 2,4 m reste dessinée 4,5 s).
+    if (e.type === 'enrayeur' && e.state === 'windup') {
+      const k = Math.min(1, e.stateTime / 0.95);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(2.0 + k * 1.0), 0x6ab8ff, 1]);
+      return out.slice(0, 1);
+    }
+    if (e.type === 'suintement') {
+      if (e.state === 'windup') {
+        const k = Math.min(1, e.stateTime / 0.95);
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.4 + k * 1.0), 0x9aff6a, 1]);
+      }
+      for (let i = 0; i + 6 < e.puddles.length && out.length < 6; i += 7) {
+        const px = e.puddles[i]!;
+        const pz = e.puddles[i + 1]!;
+        const gy = this.world.groundAt(px, e.pos.y + 1.0, pz);
+        out.push([r2(px), r2(gy + 0.12), r2(pz), r2(e.puddles[i + 2]!), e.puddles[i + 6]! < 0.8 ? 0xd8ffb0 : 0x9aff6a, 1]);
+      }
+      return out.slice(0, 6);
     }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {
@@ -13235,6 +13439,8 @@ export class EnemyManager {
     this.clearCloisons();
     this.playerHist.length = 0;
     this.histT = 0;
+    // v1.58 — un niveau neuf efface le frein de L'ENRAYEUR comme le reste des effets d'ennemis.
+    this.gripSlowT = 0;
     this.clearWaves();
     this.clearZoneFields();
     this.splitQueue.length = 0;

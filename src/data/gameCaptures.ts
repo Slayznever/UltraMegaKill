@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v158-a',
+    src: 'img/captures/v158-a.webp',
+    title: 'ESPÈCE v1.58 — 7-02 LES PASSAGES (LA PORTE DE CUIVRE) : L’ENRAYEUR DE FACE ET SON CERCLE BLEU AUTOUR DU JOUEUR',
+    legend:
+      'Salle de 7-02 LES PASSAGES (LA PORTE DE CUIVRE), build v1.58.0 : L’ENRAYEUR au centre, robot voxel cuivre à moyeu de poitrine bleu et deux lampes bleues en tête, fait face au joueur à environ 7 m ; au premier plan, le cercle bleu clair à liseré sombre de son télégraphe (0x6ab8ff, de 2,0 à 3,0 m de rayon) entoure l’emplacement verrouillé du joueur. Salle sombre aux murs de plaques vert-de-gris, grand engrenage cuivre en haut à gauche, bloc noir à bandes jaunes et caisses au sol, porte rouge au fond, arme du joueur au premier plan à droite. Ni HUD ni texte à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle sombre de 7-02 LES PASSAGES en v1.58 : au centre, L’ENRAYEUR, robot voxel cuivre à moyeu de poitrine bleu, fait face au joueur ; au premier plan, un large cercle bleu clair à liseré sombre entoure l’emplacement du joueur ; engrenage cuivre en haut à gauche, bloc noir à bandes jaunes, porte rouge au fond et arme du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v158-b',
+    src: 'img/captures/v158-b.webp',
+    title: 'SALLE v1.58 — 4-06 SANS FOND (L’ABÎME) : LA 27e DISPOSITION ESTRADE DES NOYÉS, DEUX DEGRÉS, DEUX PILIERS ET QUATRE BLOCS DE COUVERT',
+    legend:
+      'Salle de 4-06 SANS FOND (L’ABÎME), build v1.58.0, disposition ESTRADE DES NOYÉS : au centre, l’estrade de basalte sombre de 5,6 m de côté et 0,55 m de haut, portant deux piliers de 2,1 m à liseré turquoise ; devant elle, deux degrés de 3,6 m de large (0,28 m puis 0,42 m) aux nez soulignés de barres turquoise ; de part et d’autre, quatre blocs de couvert bas de 1,8 m coiffés d’un liseré pâle et turquoise ; salle de L’ABÎME aux murs sombres étoilés, néons turquoise, violet et magenta, engrenage turquoise en haut à gauche, socle lumineux et porte au fond, arme du joueur au premier plan à droite. Ni HUD ni texte à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle sombre bleu-violet de 4-06 SANS FOND en v1.58 : au centre, l’estrade de basalte de la disposition ESTRADE DES NOYÉS, deux piliers à liseré turquoise, deux degrés turquoise devant, blocs de couvert bas à couronnement pâle sur les flancs, engrenage turquoise en haut à gauche, socle lumineux au fond et arme du joueur au premier plan à droite.',
+  },
+  {
     id: 'v157-a',
     src: 'img/captures/v157-a.webp',
     title: 'GARDIEN v1.57 — 3-04 SOUFFLET 03 (LA FOURNAISE, NUIT DE BRAISES ÉTOUFFÉES) : LE TAMBOUR DE FACE ET LES DEUX ANNEAUX AU SOL',
@@ -631,6 +647,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.57 ouvrent la galerie, puis les v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v158-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v157-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v156-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v155-')),
@@ -654,6 +671,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v158-') &&
       !capture.id.startsWith('v157-') &&
       !capture.id.startsWith('v156-') &&
       !capture.id.startsWith('v155-') &&

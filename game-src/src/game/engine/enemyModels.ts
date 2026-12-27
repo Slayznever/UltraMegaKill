@@ -2751,6 +2751,91 @@ const SOUPAPE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- L’ENRAYEUR (v1.58)
+// Frein de la Porte de Cuivre : jambes de fer, torse de cuivre à tambour de frein et moyeu bleu luisant,
+// deux étriers à mâchoires bleues, tête à lampe bleue et levier de retenue dans le dos.
+const ENRAYEUR: Vox[] = (() => {
+  const copper = 0x9a6a3a;
+  const copperHi = 0xd89a52;
+  const copperDk = 0x4a3018;
+  const iron = 0x3a3a40;
+  const ironHi = 0x6a6a74;
+  const glow = 0x6ab8ff;
+  return [
+    b(-0.26, 0.1, 0.04, 0.28, 0.2, 0.5, iron),
+    b(0.26, 0.1, 0.04, 0.28, 0.2, 0.5, iron),
+    b(-0.26, 0.4, 0, 0.2, 0.5, 0.24, ironHi),
+    b(0.26, 0.4, 0, 0.2, 0.5, 0.24, ironHi),
+    b(0, 0.72, 0, 0.62, 0.22, 0.46, copperDk),
+    b(0, 1.12, 0.02, 0.92, 0.86, 0.7, copper),
+    b(0, 1.16, 0.36, 0.74, 0.54, 0.08, copperHi),
+    b(0, 1.14, 0.42, 0.46, 0.46, 0.06, copperDk),
+    b(0, 1.14, 0.46, 0.2, 0.2, 0.06, glow, true),
+    b(0, 1.42, 0.4, 0.3, 0.08, 0.06, copperHi),
+    b(0, 0.86, 0.4, 0.3, 0.08, 0.06, copperHi),
+    b(-0.5, 1.28, 0.06, 0.2, 0.34, 0.34, copperHi),
+    b(0.5, 1.28, 0.06, 0.2, 0.34, 0.34, copperHi),
+    b(-0.56, 0.94, 0.2, 0.18, 0.52, 0.24, iron),
+    b(0.56, 0.94, 0.2, 0.18, 0.52, 0.24, iron),
+    b(-0.56, 0.66, 0.32, 0.26, 0.16, 0.34, copperDk),
+    b(0.56, 0.66, 0.32, 0.26, 0.16, 0.34, copperDk),
+    b(-0.56, 0.66, 0.5, 0.2, 0.06, 0.04, glow, true),
+    b(0.56, 0.66, 0.5, 0.2, 0.06, 0.04, glow, true),
+    b(0, 1.62, 0, 0.24, 0.16, 0.24, iron),
+    b(0, 1.82, 0.02, 0.52, 0.34, 0.46, copperDk),
+    b(0, 1.86, 0.28, 0.38, 0.14, 0.06, iron),
+    b(-0.1, 1.86, 0.32, 0.1, 0.08, 0.04, glow, true),
+    b(0.1, 1.86, 0.32, 0.1, 0.08, 0.04, glow, true),
+    b(0, 2.06, 0.02, 0.2, 0.14, 0.2, copperHi),
+    b(0, 2.2, 0.34, 0.14, 0.08, 0.14, glow, true),
+    b(0, 0.96, -0.4, 0.5, 0.44, 0.12, copperDk),
+    b(0, 1.2, -0.42, 0.16, 0.5, 0.08, copperHi),
+    b(0, 1.34, -0.46, 0.34, 0.1, 0.08, ironHi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE SUINTEMENT (v1.58)
+// Flaque vivante de l’Abîme : jupe de vase, jambes courtes, torse penché à cœur vert luisant, longs bras
+// qui dégoulinent et tête goutteuse à gueule verte.
+const SUINTEMENT: Vox[] = (() => {
+  const ooze = 0x3a5a3a;
+  const oozeHi = 0x5a8a52;
+  const oozeDk = 0x1c2c1c;
+  const mud = 0x2a3320;
+  const glow = 0x9aff6a;
+  const glowHi = 0xd8ffb0;
+  return [
+    b(0, 0.08, 0, 1.1, 0.16, 1.0, oozeDk),
+    b(-0.42, 0.06, 0.3, 0.5, 0.12, 0.5, mud),
+    b(0.44, 0.06, -0.24, 0.46, 0.12, 0.5, mud),
+    b(-0.28, 0.36, 0.06, 0.3, 0.48, 0.36, oozeDk),
+    b(0.28, 0.36, 0.06, 0.3, 0.48, 0.36, oozeDk),
+    b(0, 0.82, 0.04, 0.86, 0.62, 0.7, ooze),
+    b(0, 0.86, 0.36, 0.62, 0.44, 0.12, oozeHi),
+    b(0, 1.02, 0.42, 0.3, 0.3, 0.06, glow, true),
+    b(0, 0.92, 0.42, 0.48, 0.08, 0.06, oozeDk),
+    b(0, 1.18, -0.1, 0.7, 0.26, 0.5, oozeDk),
+    b(-0.56, 1.04, 0.12, 0.24, 0.3, 0.3, ooze),
+    b(0.56, 1.04, 0.12, 0.24, 0.3, 0.3, ooze),
+    b(-0.62, 0.66, 0.22, 0.2, 0.62, 0.22, oozeHi),
+    b(0.62, 0.66, 0.22, 0.2, 0.62, 0.22, oozeHi),
+    b(-0.62, 0.32, 0.3, 0.26, 0.2, 0.28, oozeDk),
+    b(0.62, 0.32, 0.3, 0.26, 0.2, 0.28, oozeDk),
+    b(-0.62, 0.22, 0.42, 0.08, 0.2, 0.08, glowHi, true),
+    b(0.62, 0.22, 0.42, 0.08, 0.2, 0.08, glowHi, true),
+    b(0, 1.36, 0.18, 0.34, 0.18, 0.3, oozeDk),
+    b(0, 1.52, 0.26, 0.62, 0.34, 0.48, ooze),
+    b(0, 1.58, 0.5, 0.5, 0.18, 0.06, oozeDk),
+    b(0, 1.44, 0.52, 0.36, 0.14, 0.08, glow, true),
+    b(-0.16, 1.56, 0.53, 0.1, 0.08, 0.05, glowHi, true),
+    b(0.16, 1.56, 0.53, 0.1, 0.08, 0.05, glowHi, true),
+    b(-0.2, 1.72, 0.2, 0.12, 0.2, 0.12, oozeHi),
+    b(0.2, 1.74, 0.16, 0.12, 0.26, 0.12, oozeHi),
+    b(0, 1.76, 0.34, 0.3, 0.1, 0.14, oozeHi),
+    b(0, 1.44, 0.6, 0.1, 0.26, 0.06, glowHi, true),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2927,6 +3012,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   loupe: LOUPE,
   peseor: PESEOR,
   soupape: SOUPAPE,
+  enrayeur: ENRAYEUR,
+  suintement: SUINTEMENT,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

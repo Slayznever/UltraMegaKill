@@ -1500,7 +1500,7 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.47 ajoute LE SOUPIRAIL (chapitre 2, 2-09) : treizième gardien.
 // La v1.49 ajoute LE FONDEUR (chapitre 3, 3-06) : quatorzième gardien.
 // La v1.52 ajoute LE SONNEUR (chapitre 4, 4-04 LES CLOCHES) : quinzième gardien, l'arène des cloches.
-// La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 LES CLOCHES) : seizième gardien.
+// La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 SOUFFLET 03) : seizième gardien.
 
 export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
@@ -1800,7 +1800,7 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     reward: 'soin',
     rewardText: 'Soin +40 PV',
   },
-  // ---- v1.57 : L'Abîme a un troisième gardien (chapitre 3, 3-04 LES CLOCHES) — LE TAMBOUR
+  // ---- v1.57 : LA FOURNAISE a un troisième gardien (chapitre 3, 3-04 SOUFFLET 03) — LE TAMBOUR
   {
     id: 'tambour',
     name: 'LE TAMBOUR',

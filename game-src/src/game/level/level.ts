@@ -299,7 +299,8 @@ export type RoomLayout =
   | 'tremie'
   | 'pont'
   | 'cloches'
-  | 'terrasses';
+  | 'terrasses'
+  | 'estrade';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -328,6 +329,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   pont: 'PONT DE CUIVRE',
   cloches: 'CLOCHES DE BASALTE',
   terrasses: 'TERRASSES DE MARBRE',
+  estrade: 'ESTRADE DES NOYÉS',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -443,6 +445,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // v1.55 — 26e disposition, TERRASSES DE MARBRE, pour le chapitre 5 (LE PANTHÉON) : 5-03 LE CHŒUR DE MARBRE
   // (42), niveau sans gardien de salle et où LE PESE-OR est posé en dur. La 6-06 (55) garde son décor et son tirage.
   42: 'terrasses',
+  // v1.58 — 27e disposition, ESTRADE DES NOYÉS, pour le chapitre 4 (L'ABÎME) : 4-02 LES FOSSES (31) et
+  // 4-06 SANS FOND (35), deux niveaux sans gardien de salle et sans disposition imposée jusque-là.
+  // La 6-06 (55) garde son décor et son tirage (salle de trame).
+  31: 'estrade',
+  35: 'estrade',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -672,6 +679,21 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       blocks.push({ x: x + side * 5.1, z: -l * 0.5, sx: 7.4, sy: 0.6, sz: l * 0.05 + 0.3 });
       blocks.push({ x: x + side * 5.1, z: -l * 0.57, sx: 7.4, sy: 0.9, sz: l * 0.05 + 0.3 });
       blocks.push({ x: x + side * 3.9, z: -l * 0.27, sx: 0.5, sy: 1.1, sz: l * 0.14 });
+    }
+  } else if (layout === 'estrade') {
+    // Estrade des noyés (Abîme, chapitre 4, v1.58) : une estrade de basalte carrée (0,55 m) au centre de la salle
+    // (z = −0,52 l, 5,6 m de côté) portant deux piliers de 2,1 m ; deux degrés d'accès (0,28 m puis 0,42 m) côté
+    // entrée et quatre blocs de couvert bas (0,95 m) sur les flancs. L'axe central (entrée → estrade) et l'arène
+    // du gardien (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.52;
+    blocks.push({ x, z: cz, sx: 5.6, sy: 0.55, sz: 5.6 });
+    blocks.push({ x: x - 1.75, z: cz, sx: 1.0, sy: 2.1, sz: 1.0 });
+    blocks.push({ x: x + 1.75, z: cz, sx: 1.0, sy: 2.1, sz: 1.0 });
+    blocks.push({ x, z: cz + 4.15, sx: 3.6, sy: 0.28, sz: 0.9 });
+    blocks.push({ x, z: cz + 3.25, sx: 3.6, sy: 0.42, sz: 0.9 });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * (w - 2.2), z: -l * 0.36, sx: 1.8, sy: 0.95, sz: 1.8 });
+      blocks.push({ x: x + side * (w - 2.2), z: -l * 0.74, sx: 1.8, sy: 0.95, sz: 1.8 });
     }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
@@ -1037,6 +1059,27 @@ const V155_FORCED: Record<number, EnemyType> = {
   51: 'soupape', 53: 'soupape', 54: 'soupape', 57: 'soupape',  // 6-02, 6-04, 6-05, 6-08
 };
 
+// v1.58 — les deux nouvelles espèces (LE SUINTEMENT en L'ABÎME, L'ENRAYEUR en LA PORTE DE CUIVRE) entrent dans
+// le pool de leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.47 à v1.55.
+const V158_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [3, 'suintement', 1], [6, 'enrayeur', 1],
+];
+for (const [ch, type, first] of V158_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.58 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (4-04, 4-05, 4-08, 7-03, 7-06) et hors niveaux de fin de chapitre (4-10, 7-10). La 6-06 (55), salle de trame,
+// reste sans espèce v1.58 imposée. Chaque niveau porte un SEPTIÈME emplacement imposé (même effectif : un emplacement
+// existant change de type), à (p.x + 4,0 ; −5,5), sans effacer les placements v1.46 à v1.55.
+const V158_FORCED: Record<number, EnemyType> = {
+  31: 'suintement', 32: 'suintement', 35: 'suintement', 38: 'suintement',   // 4-02, 4-03, 4-06, 4-09
+  61: 'enrayeur', 64: 'enrayeur', 67: 'enrayeur', 68: 'enrayeur',            // 7-02, 7-05, 7-08, 7-09
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1195,6 +1238,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV155, x: Number((p.x - 2.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.58 — placement en dur : un SEPTIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV158 = V158_FORCED[level];
+  if (forcedV158) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 4.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV158;
+      list[at]!.x = Number((p.x + 4.0).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV158, x: Number((p.x + 4.0).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;
@@ -3493,6 +3549,44 @@ void main() {
     this.fogVolume(x, 0.62, -l * 0.47, 0, 1, 0, 2.4, 2.0, 5.0, gold, 0.12);
     this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.3, gold, 40, 24, 1.3);
     this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.56, ivory, 38, 24, 1.8);
+  }
+
+  // v1.58 — ESTRADE DES NOYÉS (Abîme, chapitre 4, 4-02 et 4-06) : décor de l'estrade, des deux degrés, des deux
+  // piliers et des quatre blocs de couvert. Déterministe, aucune collision nouvelle (les blocs de layoutBlocks font
+  // foi), matériaux et kits existants (basalte, barres lumineuses, halos, faisceaux, brume, lampes à arc).
+  private dressV158Layout(x: number, w: number, l: number, h: number): void {
+    const teal = 0x45f0d0;
+    const pale = 0xcfc0ee;
+    const cz = -l * 0.52;
+    // Estrade : tablette de basalte clair sur le nez, liseré turquoise, capuchon et halo sur chaque pilier.
+    this.solid(x, 0.55, cz + 2.82, 5.68, 0.08, 0.1, 'abyss', false);
+    this.lightBar(x, 0.68, cz + 2.88, 5.4, 0.05, 0.07, teal, 0.85);
+    for (const side of [-1, 1]) {
+      const px = x + side * 1.75;
+      this.solid(px, 2.1, cz, 1.12, 0.1, 1.12, 'abyss', false);
+      this.lightBar(px, 2.26, cz, 1.0, 0.05, 0.07, teal, 0.85);
+      this.addGlow(px, 2.4, cz, teal, 1.8, 1.8, 0.2);
+      // Blocs de couvert : couronnement de basalte, liseré pâle et halo.
+      for (const dz of [0.36, 0.74]) {
+        const bx = x + side * (w - 2.2);
+        const bz = -l * dz;
+        this.solid(bx, 0.95, bz, 1.88, 0.08, 1.88, 'abyss', false);
+        this.lightBar(bx, 1.08, bz, 1.5, 0.05, 0.07, pale, 0.75);
+        this.addGlow(bx, 1.24, bz, teal, 1.5, 1.5, 0.16);
+      }
+      this.engagedPillar(x + side * (w - 0.55), cz, h - 1, 'abyss', teal);
+    }
+    // Deux degrés d'accès : tablette et liseré turquoise sur le nez de chaque marche.
+    this.solid(x, 0.42, cz + 3.25, 3.68, 0.06, 0.94, 'abyss', false);
+    this.lightBar(x, 0.52, cz + 3.7, 3.5, 0.05, 0.06, teal, 0.8);
+    this.solid(x, 0.28, cz + 4.15, 3.68, 0.06, 0.94, 'abyss', false);
+    this.lightBar(x, 0.38, cz + 4.6, 3.5, 0.05, 0.06, teal, 0.8);
+    // Brume basse sur l'estrade, faisceau froid, arche de basalte, deux lampes à arc.
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, 2.2, 1.6, 4.0, teal, 0.1);
+    this.lightShaft(x, cz, h, 1.2, 3.2, pale);
+    this.ceilingArch(x, w - 0.2, cz, h, 'abyss', teal, Math.min(2.0, h * 0.22));
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz + 1.2, teal, 38, 24, 1.2);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz - 1.6, pale, 36, 24, 1.9);
   }
 
   // v1.52 — LE SONNEUR (4-04 LES CLOCHES) : quatre cloches de laiton suspendues au plafond de l'arène, aux
@@ -5885,7 +5979,7 @@ void main() {
             ? 'marble'
             : layout === 'pont'
               ? 'brass'
-              : layout === 'cloches'
+              : layout === 'cloches' || layout === 'estrade'
                 ? 'abyss'
                 : 'steel';
       this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, blockKind);
@@ -6007,6 +6101,9 @@ void main() {
     // v1.55 — TERRASSES DE MARBRE (chapitre 5) : liserés d'or sur les trois degrés, urnes lumineuses aux
     // balustrades, deux faisceaux et deux lampes ; marbre et or existants, aucun shader neuf.
     if (layout === 'terrasses') this.dressV155Layout(x, w, l, h);
+    // v1.58 — ESTRADE DES NOYÉS (chapitre 4) : estrade de basalte, deux degrés, deux piliers et quatre blocs de
+    // couvert ; basalte et kits existants, aucun shader neuf.
+    if (layout === 'estrade') this.dressV158Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {
