@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v149-fondeur',
+    src: 'img/captures/v149-fondeur.webp',
+    title: 'GARDIEN DE SALLE v1.49 — 3-06 LA FOURNAISE : LE FONDEUR ET SON BAIN DE FONTE',
+    legend:
+      'Salle de 3-06 (LE CREUSET) dans LA FOURNAISE, build v1.49.0 : LE FONDEUR, gardien de fonte et de cuivre (corps clair, visière orange, épaulières et poings chauffés), en pleine attaque BAIN DE FONTE — le sol brûle, le grand cercle orange de la fournaise et les gerbes de feu se dressent devant lui ; le joueur, en vue première personne, tient son arme. Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle rouge de 3-06 dans LA FOURNAISE en v1.49 : un gardien cubique clair à visière orange et poings luisants, devant des flammes jaunes et un grand cercle orange au sol, le joueur et son arme au premier plan.',
+  },
+  {
+    id: 'v149-fondeur-recover',
+    src: 'img/captures/v149-fondeur-recover.webp',
+    title: 'GARDIEN DE SALLE v1.49 — 3-06 LA FOURNAISE : LA FENÊTRE DE RÉCUPÉRATION DU FONDEUR',
+    legend:
+      'Salle de 3-06 (LE CREUSET) dans LA FOURNAISE, build v1.49.0 : LE FONDEUR pendant sa récupération de 1,6 s après le bain de fonte — il s’ouvre, dégâts ×1,5, et un anneau doré grandit à ses pieds ; le joueur peut tirer. Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle rouge de 3-06 en v1.49 : le gardien à visière orange vu de près par le joueur, arme au premier plan, pendant sa phase de récupération.',
+  },
+  {
     id: 'v148-coulee',
     src: 'img/captures/v148-coulee.webp',
     title: 'NOUVELLE ESPÈCE v1.48 — 5-04 LE PANTHÉON : LA COULÉE',
@@ -495,6 +511,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.45 ouvrent la galerie, puis les v1.44, les v1.43 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v149-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v148-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v147-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v146-')),
@@ -509,6 +526,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v149-') &&
       !capture.id.startsWith('v148-') &&
       !capture.id.startsWith('v147-') &&
       !capture.id.startsWith('v146-') &&

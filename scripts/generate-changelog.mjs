@@ -33,6 +33,17 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 62',
+    title:
+      'JEU V1.49 — LE FONDEUR, QUATORZIÈME GARDIEN DE SALLE EN 3-06 (320 PV, TYPE ZONE) : JET DE FONTE (deux bandes de 9 m, télégraphe 0,9 s, 13 dégâts et recul), BAIN DE FONTE (la salle brûle 2,0 s, trois plaques froides de 1,8 m pour seul refuge, télégraphe 1,2 s), RÉCUPÉRATION 1,6 s À ×1,5 ANNONCÉE PAR UN ANNEAU DORÉ ; code coop 14, télégraphes hôte et invité, herse, soin +40 PV, musée 13/13 → 14/14 ; 84 boss (70 + 14), 14 gardiens ; trame 6-06 HAUTE rejouée à 9,0 ms / 15,1 ms (budget 13 ms respecté, aucun décor retiré)',
+    summary:
+      "Le module de jeu passe en v1.49.0 (vague 62 : LE FONDEUR en 3-06, captures v149-fondeur et v149-fondeur-recover, tableau #render-perf-v149-table, section #v149, bloc #design-v149, journal et version 1.49.0). Aucun chiffre d’équilibrage existant modifié (PV, dégâts, seuils, cadence, vitesse), coop UMK-XXXX (direct, rien d’enregistré) et télégraphes des gardiens côté hôte et côté invité inchangés ; 84 boss (70 de niveau + 14 gardiens), 14 gardiens de salle, musée 14/14, 60 espèces, 21 dispositions, 9 ambiances, 57 crânes.",
+    date: '2026-12-27',
+    subjects: ['Add LE FONDEUR, fourteenth room guardian, for v1.49 (level 3-06)'],
+    pendingSubjects: ['Publish v1.49: LE FONDEUR, captures, perf table, v1.49 section, journal and version 1.49.0'],
+    patterns: [/v1\.49.*journal/i, /Publish v1\.49/i],
+  },
+  {
     tag: 'VAGUE 61',
     title:
       'JEU V1.48 — QUATRE NOUVELLES ESPÈCES POUR LES CHAPITRES 5 À 7 (56 → 60) : LA PRIEURE (soigne ses alliés), LE VOLANT (rayon tournant de 14 m), LE SCELLEUR (sceau de cuivre sous le joueur), LA COULÉE (traînée de métal fondu) ; placement en dur dans quatre niveaux chacune, pools des chapitres 5 à 7, Survie, carnet de chasse, télégraphes au sol aussi côté invité coop ; aucun chiffre d’équilibrage existant modifié ; 60 espèces, 83 boss, 13 gardiens, 21 dispositions, 9 ambiances, musée 13/13, 57 crânes',

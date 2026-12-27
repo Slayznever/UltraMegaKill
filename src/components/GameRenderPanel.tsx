@@ -18,6 +18,8 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { V149_SHOTS } from '../data/gameV149';
+import { DESIGN_V149, RENDER_PERF_V149 } from '../data/gameV149Render';
 import { V148_SHOTS } from '../data/gameV148';
 import { DESIGN_V148, RENDER_PERF_V148 } from '../data/gameV148Render';
 import { V147_SHOTS } from '../data/gameV147';
@@ -650,6 +652,125 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v149">
+          <h5>LECTURE v1.49 — LE FONDEUR, QUATORZIÈME GARDIEN DE SALLE (3-06, 320 PV, TYPE ZONE) : JET DE FONTE, BAIN DE FONTE ET PLAQUES FROIDES, RÉCUPÉRATION 1,6 s À ×1,5 — 84 BOSS, 14 GARDIENS, MUSÉE 14/14</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V149.resume}
+          </p>
+          <p>
+            <b>GARDIEN :</b> {DESIGN_V149.gardien}
+          </p>
+          <p>
+            <b>MÉCANIQUE :</b> {DESIGN_V149.mecanique}
+          </p>
+          <p>
+            <b>TÉLÉGRAPHES HÔTE ET INVITÉ :</b> {DESIGN_V149.telegraphes}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V149.coop}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V149.equilibrage}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V149.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V149.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V149.captures}
+          </p>
+          <div className="v137-shots">
+            {V149_SHOTS.map((shot) => (
+              <figure className="v137-shot" key={shot.id}>
+                <div className="v137-shot__frame">
+                  <img
+                    src={`img/captures/${shot.id}-720.webp`}
+                    srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                    alt={shot.alt}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <span className="v137-shot__title">{shot.title}</span>
+                  <span className="v137-shot__legend">{shot.legend}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V149.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v149-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.49.0 (mesure propre rejouée) comparé à la référence publiée v1.47.0 (lot 4) et à la passe unique v1.48.0. Budget de 13 ms respecté. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.47 (PUBLIÉ)</th>
+                  <th scope="col">HAUT v1.48</th>
+                  <th scope="col">HAUT v1.49</th>
+                  <th scope="col">APPELS v1.47 → v1.49</th>
+                  <th scope="col">TRIANGLES v1.47 → v1.49</th>
+                  <th scope="col">PROGRAMMES v1.47 → v1.49</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V149.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.47">
+                      {formatMs(row.v147.median)} ms / {formatMs(row.v147.p95)} ms
+                    </td>
+                    <td data-label="v1.48">
+                      {formatMs(row.v148.median)} ms / {formatMs(row.v148.p95)} ms
+                    </td>
+                    <td data-label="v1.49">
+                      {formatMs(row.v149.median)} ms / {formatMs(row.v149.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v147.calls} → {row.v149.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {formatCount(row.v147.tris)} → {formatCount(row.v149.tris)}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v147.programs} → {row.v149.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V149.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V149.protocol}
+          </p>
+          <p className="grn-note" data-perf-v149-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V149.before}
+          </p>
+          <p className="grn-note" data-perf-v149-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V149.after}
+          </p>
+          <p className="grn-note" data-perf-v149-note="true">
+            {RENDER_PERF_V149.note}
+          </p>
+          <p className="grn-note" data-perf-v149-caveat="true">
+            {RENDER_PERF_V149.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v148">
