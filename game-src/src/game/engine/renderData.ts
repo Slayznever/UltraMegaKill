@@ -593,7 +593,7 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
   // v1.50 — dixième ambiance, propre au chapitre 7 (index 9) : un reflux de cuivre vert-de-gris —
   // brume dense et froide (0x0e2622, densité 0,017), horizon de patine (0x3a9a86), soleil de cuivre
   // pâle, contre-jour cuivré chaud (0xffa050) opposé au soleil, exposition basse et vignette marquée.
-  // Appliquée aux niveaux du lot du chapitre 7 (7-02 et 7-09) par ambienceIndexForLevel.
+  // Appliquée aux niveaux du lot du chapitre 7 (slots 2 et 9 : 7-03 et 7-10) par ambienceIndexForLevel.
   {
     key: 'reflux-cuivre',
     title: 'REFLUX DE CUIVRE',

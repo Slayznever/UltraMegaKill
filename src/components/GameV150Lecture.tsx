@@ -15,9 +15,11 @@ export function GameV150Lecture() {
       </h3>
       <p className="v150-lecture__lead">
         Chaque chiffre ci-dessous est relu dans game-src (version 1.50.0) : level/level.ts,
-        engine/renderData.ts, levels.ts et version.ts. Aucun chiffre d’équilibrage n’a changé. Deux
-        écarts sont corrigés d’après le code : 5-07 s’appelle LE TRÔNE VIDE (LES MARCHES D’OR est
-        5-08), et REFLUX DE CUIVRE sort sur 7-03 et 7-10 (index 62 et 69), pas sur 7-02 ni 7-09.
+        engine/renderData.ts, levels.ts et version.ts. Aucun chiffre d’équilibrage n’a changé.
+      </p>
+      <p className="v150-lecture__note">
+        corrigé après relecture du code : 5-07 est LE TRÔNE VIDE (LES MARCHES D’OR est 5-08) ; REFLUX
+        DE CUIVRE couvre 7-03 et 7-10 (index 62 et 69), 7-02 et 7-09 gardent SEUIL DE CUIVRE.
       </p>
 
       <h4 className="v150-lecture__sub">

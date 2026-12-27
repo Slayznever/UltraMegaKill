@@ -80,6 +80,19 @@
     overflow-wrap: anywhere;
   }
 
+  .v150-lecture__note {
+    margin: 10px 0 4px;
+    padding: 6px 10px;
+    border-left: 2px solid var(--v63-copper);
+    background: rgba(240, 176, 110, 0.06);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.55;
+    letter-spacing: 0.03em;
+    color: var(--v63-gold);
+    overflow-wrap: anywhere;
+  }
+
   .v150-lecture__sub {
     display: flex;
     align-items: center;
@@ -601,6 +614,7 @@
     }
 
     .v150-lecture__lead,
+    .v150-lecture__note,
     .v150-room__dl dd,
     .v150-ambience__dl dd,
     .v150-perf__frank,
@@ -738,6 +752,7 @@
   }
 
   .v150-lecture__lead,
+  .v150-lecture__note,
   .v150-lecture__sub,
   .v150-room__where,
   .v150-room__tag,

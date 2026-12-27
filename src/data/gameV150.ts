@@ -16,7 +16,7 @@ export const V150_FEATURES: { num: string; title: string; text: string }[] = [
   {
     num: '01',
     title: 'TROIS DISPOSITIONS DE SALLE NEUVES, UNE PAR CHAPITRE 5 À 7 (21 → 24)',
-    text: 'level.ts : RoomLayout et ROOM_LAYOUT_NAMES passent de 21 à 24 entrées ; FORCED_LAYOUT impose une seule salle par disposition, hors niveaux à gardien de salle, hors niveaux de fin de chapitre et hors 6-06 (la salle de trame) : JUBÉ DES ORANTS en 5-07 (index 46, LES MARCHES D’OR, chapitre 5 LE PANTHÉON), TRÉMIE DES ROUAGES en 6-02 (index 51, LES GRANDS ROUAGES, chapitre 6 LA MACHINE-MONDE) et PONT DE CUIVRE en 7-09 (index 68, LE GRAND PASSAGE, chapitre 7 LA PORTE DE CUIVRE). Les 21 dispositions existantes gardent leurs salles et leurs blocs ; la table gameLayouts.ts est régénérée.',
+    text: 'level.ts : RoomLayout et ROOM_LAYOUT_NAMES passent de 21 à 24 entrées ; FORCED_LAYOUT impose une seule salle par disposition, hors niveaux à gardien de salle, hors niveaux de fin de chapitre et hors 6-06 (la salle de trame) : JUBÉ DES ORANTS en 5-07 (index 46, LE TRÔNE VIDE, chapitre 5 LE PANTHÉON), TRÉMIE DES ROUAGES en 6-02 (index 51, LES GRANDS ROUAGES, chapitre 6 LA MACHINE-MONDE) et PONT DE CUIVRE en 7-09 (index 68, LE GRAND PASSAGE, chapitre 7 LA PORTE DE CUIVRE). Les 21 dispositions existantes gardent leurs salles et leurs blocs ; la table gameLayouts.ts est régénérée.',
   },
   {
     num: '02',
@@ -36,7 +36,7 @@ export const V150_FEATURES: { num: string; title: string; text: string }[] = [
   {
     num: '05',
     title: 'REFLUX DE CUIVRE — DIXIÈME AMBIANCE (INDEX 9), PROPRE AU CHAPITRE 7',
-    text: 'engine/renderData.ts : CHAPTER_AMBIENCE gagne une dixième entrée, REFLUX DE CUIVRE (index 9) : lumière ambiante 0x88b0a8 (0,68), hémisphérique 0x9ad8c4 / 0x1a140c (0,8), soleil de cuivre pâle 0xffc080 (0,66), contre-jour cuivré chaud 0xffa050 (0,5) opposé au soleil, lampe 0xffe6c8 (14), brume vert-de-gris 0x0e2622 de densité 0,017, fond 0x081614, dôme zénith 0x06222a / horizon 0x3a9a86 / soleil 0xffc890 / 0,72 d’étoiles, moucherons d’air 0x9fe8cc, environnement PBR 0x2a8a7a / 0x0a1614 / 0xffb060, étalonnage froid (ombre 0,86/1,02/1,1, hautes lumières 1,12/1,02/0,86, exposition 0,8, contraste 1,2, vignette 0,72). ambienceIndexForLevel la donne à 7-02 (61) et 7-09 (68) ; le reste du chapitre 7 garde SEUIL DE CUIVRE.',
+    text: 'engine/renderData.ts : CHAPTER_AMBIENCE gagne une dixième entrée, REFLUX DE CUIVRE (index 9) : lumière ambiante 0x88b0a8 (0,68), hémisphérique 0x9ad8c4 / 0x1a140c (0,8), soleil de cuivre pâle 0xffc080 (0,66), contre-jour cuivré chaud 0xffa050 (0,5) opposé au soleil, lampe 0xffe6c8 (14), brume vert-de-gris 0x0e2622 de densité 0,017, fond 0x081614, dôme zénith 0x06222a / horizon 0x3a9a86 / soleil 0xffc890 / 0,72 d’étoiles, moucherons d’air 0x9fe8cc, environnement PBR 0x2a8a7a / 0x0a1614 / 0xffb060, étalonnage froid (ombre 0,86/1,02/1,1, hautes lumières 1,12/1,02/0,86, exposition 0,8, contraste 1,2, vignette 0,72). ambienceIndexForLevel la donne à 7-03 (index 62) et 7-10 (index 69) ; 7-02 (index 61) et 7-09 (index 68) gardent SEUIL DE CUIVRE (index 6).',
   },
 ];
 

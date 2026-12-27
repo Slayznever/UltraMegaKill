@@ -425,7 +425,7 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   63: 'conduites',
   67: 'conduites',
   // v1.50 — trois dispositions neuves, une par chapitre 5 à 7, hors niveaux à gardien de salle et
-  // hors niveaux de fin de chapitre : JUBÉ DES ORANTS en 5-07 (46, LES MARCHES D'OR), TRÉMIE DES
+  // hors niveaux de fin de chapitre : JUBÉ DES ORANTS en 5-07 (46, LE TRÔNE VIDE), TRÉMIE DES
   // ROUAGES en 6-02 (51, LES GRANDS ROUAGES) et PONT DE CUIVRE en 7-09 (68, LE GRAND PASSAGE).
   // La 6-06 (55) garde son décor et son tirage : c'est la salle de trame.
   46: 'jube',

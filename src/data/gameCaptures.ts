@@ -17,15 +17,15 @@ const CAPTURES: GameCapture[] = [
     src: 'img/captures/v150-jube.webp',
     title: 'SALLE v1.50 — 5-07 LE TRÔNE VIDE : JUBÉ DES ORANTS, DEUX NIVEAUX DE MARBRE SOUS AURORE D’IVOIRE',
     legend:
-      'Salle de 5-07 (LES MARCHES D’OR) dans LE PANTHÉON, build v1.50.0 : nouvelle disposition JUBÉ DES ORANTS — galeries latérales surélevées de 0,9 m reliées par la tribune du fond, quatre balustrades de marbre de 1,35 m dans la nef, garde-corps à poteaux, urns lumineuses, autel à liseré d’or, pilastres de marbre, grands arcs et faisceaux de lumière sous l’ambiance AURORE D’IVOIRE. Vue prise dans le canvas de jeu, sans HUD.',
+      'Salle de 5-07 (LE TRÔNE VIDE) dans LE PANTHÉON, build v1.50.0 : nouvelle disposition JUBÉ DES ORANTS — galeries latérales surélevées de 0,9 m reliées par la tribune du fond, quatre balustrades de marbre de 1,35 m dans la nef, garde-corps à poteaux, urns lumineuses, autel à liseré d’or, pilastres de marbre, grands arcs et faisceaux de lumière sous l’ambiance AURORE D’IVOIRE. Vue prise dans le canvas de jeu, sans HUD.',
     alt: 'Salle 5-07 du PANTHÉON en v1.50 : nef de marbre clair et d’or avec balustrades de marbre au centre, tribune à rambarde et autel lumineux au fond, arcs et faisceaux dorés, le joueur et son arme au premier plan.',
   },
   {
     id: 'v150-pont',
     src: 'img/captures/v150-pont.webp',
-    title: 'SALLE ET AMBIANCE v1.50 — 7-09 LE GRAND PASSAGE : PONT DE CUIVRE SOUS REFLUX DE CUIVRE',
+    title: 'SALLE v1.50 — 7-09 LE GRAND PASSAGE : PONT DE CUIVRE SOUS SEUIL DE CUIVRE',
     legend:
-      'Salle de 7-09 (LE GRAND PASSAGE) dans LA PORTE DE CUIVRE, build v1.50.0 : nouvelle disposition PONT DE CUIVRE — une seule passerelle de 2,6 m à rives de cuivre et bandes de danger franchit la tranchée, garde-fous bas ajourés, chapiteaux à lanterne aux deux extrémités, lueurs vert-de-gris et brume dans la tranchée, chaînes à lanterne au-dessus du pont ; dixième ambiance REFLUX DE CUIVRE (index 9) : brume dense 0x0e2622, horizon de patine, contre-jour cuivré. Vue prise dans le canvas de jeu, sans HUD.',
+      'Salle de 7-09 (LE GRAND PASSAGE) dans LA PORTE DE CUIVRE, build v1.50.0 : nouvelle disposition PONT DE CUIVRE — une seule passerelle de 2,6 m à rives de cuivre et bandes de danger franchit la tranchée, garde-fous bas ajourés, chapiteaux à lanterne aux deux extrémités, lueurs vert-de-gris et brume dans la tranchée, chaînes à lanterne au-dessus du pont ; ambiance SEUIL DE CUIVRE (index 6). La dixième ambiance REFLUX DE CUIVRE (index 9 : brume dense 0x0e2622, horizon de patine, contre-jour cuivré) est donnée par le code à 7-03 et 7-10, pas à 7-09. Vue prise dans le canvas de jeu, sans HUD.',
     alt: 'Salle 7-09 de LA PORTE DE CUIVRE en v1.50 : passerelle étroite bordée de cuivre et de bandes jaunes au-dessus d’une tranchée vert-de-gris, lanternes sur poteaux, brume verte et ennemis de part et d’autre, le joueur et son arme au premier plan.',
   },
   {
