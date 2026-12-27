@@ -18,6 +18,8 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { V152_SHOTS } from '../data/gameV152';
+import { DESIGN_V152, RENDER_PERF_V152 } from '../data/gameV152Render';
 import { V151_SHOTS } from '../data/gameV151';
 import { DESIGN_V151, RENDER_PERF_V151 } from '../data/gameV151Render';
 import { V150_SHOTS } from '../data/gameV150';
@@ -656,6 +658,124 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v152">
+          <h5>LECTURE v1.52 — LE SONNEUR, QUINZIÈME GARDIEN DE SALLE (4-04, 320 PV, TYPE ZONE) : VOLÉE DE CLOCHE, GLAS DES QUATRE CLOCHES, RÉCUPÉRATION 1,5 s À ×1,5 ; CLOCHES DE BASALTE (24 → 25) — 85 BOSS, 15 GARDIENS, MUSÉE 15/15</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V152.resume}
+          </p>
+          <p>
+            <b>GARDIEN :</b> {DESIGN_V152.gardien}
+          </p>
+          <p>
+            <b>MÉCANIQUE :</b> {DESIGN_V152.mecanique}
+          </p>
+          <p>
+            <b>DISPOSITION CLOCHES DE BASALTE :</b> {DESIGN_V152.disposition}
+          </p>
+          <p>
+            <b>TÉLÉGRAPHES HÔTE ET INVITÉ :</b> {DESIGN_V152.telegraphes}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V152.coop}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V152.equilibrage}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V152.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V152.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V152.captures}
+          </p>
+          <div className="v137-shots">
+            {V152_SHOTS.map((shot) => (
+              <figure className="v137-shot" key={shot.id}>
+                <div className="v137-shot__frame">
+                  <img
+                    src={`img/captures/${shot.id}-720.webp`}
+                    srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                    alt={shot.alt}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <span className="v137-shot__title">{shot.title}</span>
+                  <span className="v137-shot__legend">{shot.legend}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V152.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v152-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.52.0 comparé à la référence publiée v1.51.0 (même scène). Budget de 13 ms : médiane respectée, p95 au-dessus. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.51 (PUBLIÉ)</th>
+                  <th scope="col">HAUT v1.52</th>
+                  <th scope="col">APPELS v1.51 → v1.52</th>
+                  <th scope="col">TRIANGLES v1.51 → v1.52</th>
+                  <th scope="col">PROGRAMMES v1.51 → v1.52</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V152.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.51">
+                      {formatMs(row.v151.median)} ms / {formatMs(row.v151.p95)} ms
+                    </td>
+                    <td data-label="v1.52">
+                      {formatMs(row.v152.median)} ms / {formatMs(row.v152.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v151.calls} → {row.v152.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {formatCount(row.v151.tris)} → {formatCount(row.v152.tris)}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v151.programs} → {row.v152.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V152.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V152.protocol}
+          </p>
+          <p className="grn-note" data-perf-v152-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V152.before}
+          </p>
+          <p className="grn-note" data-perf-v152-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V152.after}
+          </p>
+          <p className="grn-note" data-perf-v152-note="true">
+            {RENDER_PERF_V152.note}
+          </p>
+          <p className="grn-note" data-perf-v152-caveat="true">
+            {RENDER_PERF_V152.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v151">

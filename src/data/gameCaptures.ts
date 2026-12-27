@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v152-sonneur',
+    src: 'img/captures/v152-sonneur.webp',
+    title: 'GARDIEN DE SALLE v1.52 — 4-04 LES CLOCHES : LE SONNEUR ET LE TÉLÉGRAPHE DU GLAS SOUS NÉANT VIOLET',
+    legend:
+      'Salle de 4-04 (LES CLOCHES) dans L’ABÎME, build v1.52.0, ambiance NÉANT VIOLET (index 3) : LE SONNEUR (modèle de salle violet, à gauche) en plein télégraphe du GLAS. Au sol, les grands cercles violets sont les zones de 3,4 m sous les cloches de laiton suspendues au plafond par une chaîne : le cercle grandit pendant les 1,1 s d’armement, puis chaque cloche sonne (14 dégâts et recul à moins de 3,4 m d’une cloche). Un TISSERAND du niveau se tient au centre de l’image. Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle violette de 4-04 LES CLOCHES en v1.52 : un grand gardien voxel violet à gauche, des cloches de laiton suspendues au plafond, de grands cercles violets tracés au sol, un ennemi plus petit au centre, le joueur et son revolver au premier plan.',
+  },
+  {
+    id: 'v152-sonneur-recover',
+    src: 'img/captures/v152-sonneur-recover.webp',
+    title: 'GARDIEN DE SALLE v1.52 — 4-04 LES CLOCHES : LA RÉCUPÉRATION DU SONNEUR (1,5 s, DÉGÂTS ×1,5)',
+    legend:
+      'Salle de 4-04 (LES CLOCHES) dans L’ABÎME, build v1.52.0, ambiance NÉANT VIOLET (index 3) : LE SONNEUR pendant sa récupération de 1,5 s après le GLAS — il ne bouge plus, un anneau doré grandit à ses pieds (1,5 m à 2,5 m) et tous les dégâts reçus sont multipliés par 1,5. Les cloches de laiton de l’arène pendent au plafond ; un TISSERAND du niveau se tient à côté de lui. Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle violette de 4-04 en v1.52 : le gardien voxel violet debout dans l’arène avec un anneau doré au sol autour de ses pieds, cloches de laiton suspendues au-dessus, un ennemi plus petit à sa droite, le joueur et son revolver au premier plan.',
+  },
+  {
     id: 'v151-fosses',
     src: 'img/captures/v151-fosses.webp',
     title: 'ESPÈCES v1.51 — 4-02 LES FOSSES : LE RÉPÉTEUR ET L’ACCUMULATEUR EN PLEIN TÉLÉGRAPHE SOUS NÉANT VIOLET',
@@ -533,8 +549,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.51 ouvrent la galerie, puis les v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.52 ouvrent la galerie, puis les v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v152-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v151-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v150-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v149-')),
@@ -552,6 +569,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v152-') &&
       !capture.id.startsWith('v151-') &&
       !capture.id.startsWith('v150-') &&
       !capture.id.startsWith('v149-') &&
