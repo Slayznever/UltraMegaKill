@@ -1497,8 +1497,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // balayant le sol en télégraphe, paupières qui s'ouvrent et se ferment, aveuglé par la LENTILLE DE FAILLE).
 // La v1.42 ajoute LE PILON (chapitre 7, 7-03). La v1.43 ajoute LA COURONNE (chapitre 5, 5-05) : dixième gardien.
 // La v1.44 ajoute LE RÉGULATEUR (chapitre 6, 6-03) : onzième gardien. La v1.46 ajoute LE CONTREPOIDS (chapitre 6, 6-09) : douzième gardien.
+// La v1.47 ajoute LE SOUPIRAIL (chapitre 2, 2-09) : treizième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1739,6 +1740,23 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'BALAYAGE', windup: 0.9, damage: 16, text: 'Bande de télégraphe sur toute la largeur de la nef (0,9 s), puis le poids traverse lentement la salle : 16 dégâts au passage.' },
       { name: 'CHARGE', windup: 0.7, damage: 12, text: 'Quatre cercles tirés dans la salle (0,7 s), puis les poids tombent du plafond : 12 dégâts chacun.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.47 : LE COFFRE a un deuxième gardien (chapitre 2, 2-09) — LE SOUPIRAIL
+  {
+    id: 'soupirail',
+    name: 'LE SOUPIRAIL',
+    subtitle: 'Soufflets de froid du Coffre',
+    chapter: 1,
+    level: 18,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'SOUFFLE DE GIVRE : trois bouches de ventilation fixes crachent à tour de rôle un cône de froid (télégraphe 1,0 s, 12 m de long sur 11 m de large, 14 dégâts et fort recul sur 0,5 s, un seul coup par souffle) ; le cône laisse au sol une flaque de givre 6 s qui ralentit de moitié. Entre deux séries de trois souffles, il s’ouvre 1,4 s (dégâts ×1,5) puis recharge 1,6 à 2,2 s.',
+    attacks: [
+      { name: 'SOUFFLE DE GIVRE', windup: 1.0, damage: 14, text: 'Cône au sol depuis une des trois bouches (télégraphe 1,0 s, 12 m de long sur 11 m de large), puis le froid sort pendant 0,5 s : 14 dégâts et fort recul, un seul coup par souffle. Le cône laisse une flaque de givre 6 s : on y glisse, vitesse réduite de moitié, sans dégâts.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
