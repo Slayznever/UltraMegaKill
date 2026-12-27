@@ -1,0 +1,705 @@
+/* =========================================================
+   VAGUE 60 — lecture de la v1.47 (rendu du site).
+   Chargé après site.css … apex4.css, avant print.css.
+   Passe visuelle : lisibilité des nouveaux blocs de lecture
+   (#lecture-v147 : titres, colonnes, chiffres tabulaires),
+   cartes d'espèce, panneau du gardien, dispositions, ambiances,
+   compteurs, trame, galerie v1.47 et rendu à 390 px.
+   Couleurs : sombre cuivre et rouge du site, texte au moins
+   4,5:1 sur son fond. Tout est dans @media screen : l'impression
+   ne bouge pas. Aucune ancre existante n'est déplacée ni renommée.
+   Mouvement réduit respecté (transitions coupées).
+   ========================================================= */
+
+@media screen {
+  :root {
+    --v60-copper: #f0b06e;
+    --v60-copper-line: rgba(240, 176, 110, 0.4);
+    --v60-copper-soft: rgba(240, 176, 110, 0.22);
+    --v60-red: #e2403c;
+    --v60-red-line: rgba(226, 64, 60, 0.55);
+    --v60-jade: #7ae8da;
+    --v60-jade-line: rgba(122, 232, 218, 0.34);
+    --v60-panel: linear-gradient(180deg, #1a1310 0%, #130e0c 56%, #0f0b0a 100%);
+    --v60-panel-quiet: linear-gradient(180deg, #17110f 0%, #110d0b 100%);
+    --v60-ink: #fff6e7;
+    --v60-body: #ddd3c2;
+    --v60-meta: #b6aa97;
+    --v60-t: 180ms;
+    --v60-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------------- ancres de la vague ---------------- */
+
+  #lecture-v147,
+  #v147,
+  #design-v147,
+  #render-perf-v147-table {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------------- bloc de lecture v1.47 ---------------- */
+
+  .v147-lecture {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid var(--v60-copper-soft);
+    min-width: 0;
+    color: var(--v60-body);
+  }
+
+  .v147-lecture *,
+  .v147-lecture *::before,
+  .v147-lecture *::after {
+    min-width: 0;
+  }
+
+  .v147-lecture__title {
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(226, 64, 60, 0.34);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.6vw, 2.05rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    color: var(--v60-ink);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .v147-lecture__lead {
+    margin: 0 0 4px;
+    max-width: 74ch;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--v60-meta);
+    overflow-wrap: anywhere;
+  }
+
+  .v147-lecture__sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 0 14px;
+    padding: 6px 0 6px 12px;
+    border-left: 3px solid var(--v60-copper);
+    background: linear-gradient(90deg, rgba(240, 176, 110, 0.08), transparent 62%);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.13em;
+    color: #ffd7a6;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- quatre espèces : grille de fiches ---------------- */
+
+  .v147-species {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v147-species__card,
+  .v147-boss,
+  .v147-layout,
+  .v147-ambience,
+  .v147-perf {
+    min-width: 0;
+    padding: 20px 20px 18px;
+    border: 1px solid rgba(247, 242, 232, 0.14);
+    border-radius: 5px;
+    background: var(--v60-panel);
+    box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+  }
+
+  .v147-species__card {
+    position: relative;
+    border-top: 2px solid var(--v60-copper-line);
+    transition: border-color var(--v60-t) ease, transform var(--v60-t) var(--v60-ease),
+      box-shadow var(--v60-t) var(--v60-ease);
+  }
+
+  @media (hover: hover) {
+    .v147-species__card:hover {
+      transform: translateY(-3px);
+      border-color: var(--v60-copper-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(240, 176, 110, 0.55);
+    }
+  }
+
+  .v147-species__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+  }
+
+  .v147-species__head h5,
+  .v147-boss__head h5,
+  .v147-layout__head h5,
+  .v147-ambience h5,
+  .v147-perf h5 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.4rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--v60-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .v147-species__hp {
+    flex: none;
+    padding: 3px 9px;
+    border: 1px solid var(--v60-copper-line);
+    border-radius: 2px;
+    background: rgba(240, 176, 110, 0.1);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #ffd9a8;
+    white-space: nowrap;
+  }
+
+  .v147-species__role {
+    display: block;
+    margin: 5px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f2b273;
+    overflow-wrap: anywhere;
+  }
+
+  .v147-species__dl {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 14px 0 0;
+  }
+
+  .v147-species__dl > div {
+    padding-left: 11px;
+    border-left: 2px solid rgba(240, 176, 110, 0.26);
+  }
+
+  .v147-species__dl dt {
+    margin: 0 0 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #ffd7a6;
+  }
+
+  .v147-species__dl dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v147-species__source {
+    margin: 13px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid rgba(240, 176, 110, 0.18);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: var(--v60-meta);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- LE SOUPIRAIL ---------------- */
+
+  .v147-boss {
+    border-top: 2px solid var(--v60-jade-line);
+    background: linear-gradient(180deg, #111918 0%, #100f0d 46%, #0f0b0a 100%);
+  }
+
+  .v147-boss__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+
+  .v147-boss__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .v147-boss__attacks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .v147-boss__attack {
+    padding: 13px 15px;
+    border: 1px solid rgba(122, 232, 218, 0.26);
+    border-radius: 4px;
+    background: rgba(9, 20, 20, 0.62);
+  }
+
+  .v147-boss__attack h6 {
+    margin: 0 0 5px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #a6f4e8;
+  }
+
+  .v147-boss__attack p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v147-boss__window,
+  .v147-boss__counter {
+    margin: 13px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid rgba(240, 176, 110, 0.36);
+    background: rgba(240, 176, 110, 0.05);
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v147-boss__window b,
+  .v147-boss__counter b {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: #ffd7a6;
+  }
+
+  /* ---------------- six dispositions ---------------- */
+
+  .v147-layouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v147-layout {
+    border-top: 2px solid rgba(226, 64, 60, 0.5);
+    background: var(--v60-panel-quiet);
+    transition: border-color var(--v60-t) ease;
+  }
+
+  @media (hover: hover) {
+    .v147-layout:hover {
+      border-top-color: var(--v60-red);
+    }
+  }
+
+  .v147-layout__head h5 {
+    font-size: 1.24rem;
+  }
+
+  .v147-layout__rooms {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.55;
+    letter-spacing: 0.03em;
+    color: var(--v60-meta);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- deux ambiances ---------------- */
+
+  .v147-ambiences {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v147-ambience {
+    border-top: 2px solid var(--v60-copper-line);
+    padding-bottom: 18px;
+  }
+
+  .v147-ambience h5 {
+    font-size: 1.24rem;
+  }
+
+  .v147-ambience__levels,
+  .v147-ambience__lives {
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    color: #ffd7a6;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v147-ambience__lives {
+    padding-top: 8px;
+    border-top: 1px solid rgba(240, 176, 110, 0.16);
+  }
+
+  .v147-ambience__text {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- compteurs ---------------- */
+
+  .v147-counters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid rgba(240, 176, 110, 0.24);
+    border-radius: 5px;
+    background: rgba(240, 176, 110, 0.2);
+    overflow: hidden;
+  }
+
+  .v147-counters > div {
+    padding: 13px 14px 14px;
+    background: #110d0b;
+  }
+
+  .v147-counters dt {
+    margin: 0 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #ffd7a6;
+  }
+
+  .v147-counters dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- trame du lot 4 ---------------- */
+
+  .v147-perf {
+    border-top: 2px solid var(--v60-copper-line);
+    background: linear-gradient(180deg, #1c1410 0%, #130e0c 60%, #0e0b0a 100%);
+  }
+
+  .v147-perf h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: #ffd7a6;
+  }
+
+  .v147-perf__text {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--v60-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v147-perf__cloud {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- liens internes ---------------- */
+
+  .v147-lecture__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .v147-lecture__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--v60-copper-line);
+    border-radius: 3px;
+    background: rgba(240, 176, 110, 0.05);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #ffd7a6;
+    text-decoration: none;
+    transition: border-color var(--v60-t) ease, background-color var(--v60-t) ease, color var(--v60-t) ease;
+  }
+
+  @media (hover: hover) {
+    .v147-lecture__links a:hover {
+      border-color: var(--v60-red-line);
+      background: rgba(226, 64, 60, 0.12);
+      color: var(--v60-ink);
+    }
+  }
+
+  .v147-lecture__links a:focus-visible {
+    outline: 2px solid #ffd7a6;
+    outline-offset: 2px;
+  }
+
+  /* ---------------- section v1.47 : cartes, trame, galerie ---------------- */
+
+  #v147 .v137-card {
+    border-top: 2px solid var(--v60-copper-line);
+    background: var(--v60-panel);
+    transition: border-color var(--v60-t) ease, box-shadow var(--v60-t) var(--v60-ease),
+      transform var(--v60-t) var(--v60-ease);
+  }
+
+  @media (hover: hover) {
+    #v147 .v137-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--v60-copper-line);
+      box-shadow: 0 22px 36px -24px rgba(0, 0, 0, 0.98), 0 0 50px -24px rgba(226, 64, 60, 0.55);
+    }
+  }
+
+  #v147 .v137-card h3 {
+    color: var(--v60-ink);
+  }
+
+  #v147 .v137-card p {
+    color: var(--v60-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #v147 .v137-card--perf .v137-perf__value {
+    font-variant-numeric: tabular-nums;
+    color: #ffd7a6;
+  }
+
+  #v147 .v137-card--perf .v137-perf__ref {
+    color: var(--v60-meta);
+  }
+
+  #v147 .v137-shots {
+    gap: 16px;
+  }
+
+  #v147 .v137-shot {
+    border: 1px solid var(--v60-copper-soft);
+    border-radius: 5px;
+    background: var(--v60-panel-quiet);
+    box-shadow: 0 18px 34px -26px rgba(0, 0, 0, 0.96);
+    transition: border-color var(--v60-t) ease, box-shadow var(--v60-t) var(--v60-ease);
+  }
+
+  @media (hover: hover) {
+    #v147 .v137-shot:hover {
+      border-color: var(--v60-copper-line);
+      box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.98), 0 0 46px -24px rgba(240, 176, 110, 0.45);
+    }
+
+    #v147 .v137-shot:hover .v137-shot__frame img {
+      transform: scale(1.04);
+    }
+  }
+
+  #v147 .v137-shot__frame {
+    border-bottom: 1px solid var(--v60-copper-soft);
+    background: #050403;
+  }
+
+  #v147 .v137-shot__frame img {
+    transition: transform 420ms var(--v60-ease);
+  }
+
+  #v147 .v137-shot__title {
+    color: var(--v60-ink);
+  }
+
+  #v147 .v137-shot__legend {
+    color: var(--v60-meta);
+  }
+
+  /* galerie générale : les captures v1.47 (et v1.46) portent le liseré cuivre */
+
+  #captures .gcap-card--latest {
+    border-color: var(--v60-copper-line);
+  }
+
+  #captures .gcap-card--latest .gcap-card__legend {
+    color: var(--v60-meta);
+  }
+
+  /* ---------------- 390 px : une colonne, rien qui déborde ---------------- */
+
+  @media screen and (max-width: 1020px) {
+    .v147-boss__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v147-counters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    .v147-species,
+    .v147-layouts,
+    .v147-ambiences,
+    .v147-boss__attacks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #v147 .v137-shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    #lecture-v147,
+    #v147,
+    #design-v147,
+    #render-perf-v147-table {
+      scroll-margin-top: 130px;
+    }
+
+    .v147-lecture {
+      margin-top: 24px;
+      padding-top: 20px;
+    }
+
+    .v147-lecture__title {
+      font-size: 1.28rem;
+      line-height: 1.15;
+      padding-bottom: 10px;
+    }
+
+    .v147-lecture__lead,
+    .v147-species__dl dd,
+    .v147-boss__attack p,
+    .v147-boss__window,
+    .v147-boss__counter,
+    .v147-ambience__text,
+    .v147-perf__cloud,
+    .v147-perf__text,
+    .v147-counters dd {
+      font-size: 0.93rem;
+      line-height: 1.62;
+    }
+
+    .v147-lecture__sub {
+      margin: 24px 0 12px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .v147-species__card,
+    .v147-boss,
+    .v147-layout,
+    .v147-ambience,
+    .v147-perf {
+      padding: 15px 14px 14px;
+    }
+
+    .v147-species__head h5,
+    .v147-boss__head h5,
+    .v147-layout__head h5,
+    .v147-ambience h5,
+    .v147-perf h5 {
+      font-size: 1.16rem;
+    }
+
+    .v147-counters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v147-lecture__links a {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      padding: 12px 12px;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    #v147 .v137-card,
+    #v147 .v137-shot {
+      min-width: 0;
+    }
+
+    #v147 .v137-shot__title,
+    #v147 .v137-shot__legend {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* ---------------- mouvement réduit ---------------- */
+
+  .reduce-motion .v147-species__card,
+  .reduce-motion .v147-layout,
+  .reduce-motion .v147-lecture__links a,
+  .reduce-motion #v147 .v137-card,
+  .reduce-motion #v147 .v137-shot,
+  .reduce-motion #v147 .v137-shot__frame img {
+    transition: none !important;
+  }
+
+  .reduce-motion .v147-species__card:hover,
+  .reduce-motion #v147 .v137-card:hover,
+  .reduce-motion #v147 .v137-shot:hover .v137-shot__frame img {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v147-species__card,
+    .v147-layout,
+    .v147-lecture__links a,
+    #v147 .v137-card,
+    #v147 .v137-shot,
+    #v147 .v137-shot__frame img {
+      transition: none !important;
+    }
+
+    .v147-species__card:hover,
+    #v147 .v137-card:hover,
+    #v147 .v137-shot:hover .v137-shot__frame img {
+      transform: none !important;
+    }
+  }
+}
