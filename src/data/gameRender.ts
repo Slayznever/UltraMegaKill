@@ -6,6 +6,7 @@
 
 import {
   CHAPTER_AMBIENCE,
+  CHAPTER_AMBIENCE_COUNT,
   DEFAULT_MOOD,
   POST_QUALITY,
   ambienceForChapter,
@@ -183,8 +184,7 @@ export interface RenderChapter {
   swatch: { fog: string; zenith: string; horizon: string; sun: string };
 }
 
-/** Les sept ambiances par chapitre (CHAPTER_AMBIENCE, dont SEUIL DE CUIVRE au chapitre 7) avec le nom de leur chapitre et leur palette. */
-export const RENDER_CHAPTERS: RenderChapter[] = CHAPTER_AMBIENCE.map((amb, index) => {
+const buildRenderChapter = (amb: ChapterAmbience, index: number): RenderChapter => {
   const chap = index + 1;
   return {
     key: amb.key,
@@ -210,4 +210,18 @@ export const RENDER_CHAPTERS: RenderChapter[] = CHAPTER_AMBIENCE.map((amb, index
       sun: hex(amb.domeSun),
     },
   };
-});
+};
+
+/** Les sept ambiances de chapitre (CHAPTER_AMBIENCE, dont SEUIL DE CUIVRE au chapitre 7) avec le nom de leur chapitre et leur palette. */
+export const RENDER_CHAPTERS: RenderChapter[] = CHAPTER_AMBIENCE.slice(0, CHAPTER_AMBIENCE_COUNT).map(buildRenderChapter);
+
+/** Codes des niveaux qui prennent chaque ambiance neuve v1.47 (miroir de ambienceIndexForLevel dans renderData.ts). */
+export const RENDER_EXTRA_LEVELS = ['1-04 · 1-08 · 2-03 · 2-05 · 2-08 · 2-10', '3-03 · 3-04 · 3-06 · 3-08 · 3-10 · 4-03 · 4-07 · 4-10'];
+
+/** v1.47 (lot 3) — les deux ambiances neuves des chapitres 1 à 4 (index 7 et 8 de CHAPTER_AMBIENCE). */
+export const RENDER_EXTRA_AMBIENCES: RenderChapter[] = CHAPTER_AMBIENCE.slice(CHAPTER_AMBIENCE_COUNT).map((amb, i) => ({
+  ...buildRenderChapter(amb, 0),
+  num: '1–4',
+  chapterName: i === 0 ? 'CHAPITRES 1 À 2 · AUBE DE CUIVRE' : 'CHAPITRES 3 À 4 · BRAISES ÉTOUFFÉES',
+  codes: RENDER_EXTRA_LEVELS[i] ?? '',
+}));

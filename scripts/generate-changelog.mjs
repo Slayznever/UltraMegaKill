@@ -33,6 +33,24 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 60',
+    title:
+      'JEU V1.47 — LE SOUPIRAIL treizième gardien de salle en 2-09 (300 PV), quatre nouvelles espèces (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND ; 56 au roster), quatre salles neuves pour les chapitres 1 à 4 (NEF DES GALERIES, COUR DES PILIERS, HALLE AUX CUVES, PUITS DES PASSERELLES) et deux pour les chapitres 5 à 7 (ROTONDE DES STATUES, GALERIES DE CONDUITES), deux ambiances neuves (AUBE DE CUIVRE, NUIT DE BRAISES ÉTOUFFÉES), 21 dispositions, 9 ambiances, 83 boss, musée 13/13, 57 crânes',
+    summary:
+      "Le module de jeu passe en v1.47.0 (vague 60, lot 4 : deux salles neuves pour les chapitres 5 à 7, captures v147-nef, v147-cuves, v147-rotonde et v147-conduites, tableau #render-perf-v147-table, section #v147, bloc #design-v147, journal et version 1.47.0). Aucun chiffre d’équilibrage existant modifié (PV, dégâts, seuils, cadence, vitesse), coop UMK-XXXX intact, télégraphes des gardiens côté hôte et côté invité intacts. Trame 6-06 HAUTE : 8,3 ms de médiane / 12,6 ms de p95, 93 appels, 80 916 triangles, 56 programmes (lot 3 : 9,2 ms / 11,4 ms, 75 996 triangles ; v1.46 : 10,7 ms / 23,7 ms, 293 appels, 93 486 triangles). Compteurs : 56 espèces, 83 boss (70 de niveau + 13 gardiens), 13 gardiens de salle, 21 dispositions, 9 ambiances, musée 13/13, 57 crânes, 70 niveaux, 7 chapitres.",
+    date: '2026-12-27',
+    subjects: [
+      'Add four new species for v1.47: REPIQUEUR, LA SOUFFLERIE, LE CLOU and LE TISSERAND',
+      'Fix the v1.47 TISSERAND roster text',
+      'Add LE SOUPIRAIL, thirteenth room guardian, for v1.47 (level 2-09)',
+      'Add four room layouts and two ambiences for chapters 1 to 4 (v1.47 lot 3)',
+      'Add ROTONDE DES STATUES and GALERIES DE CONDUITES, two room layouts for chapters 5 to 7 (v1.47 lot 4)',
+      'Publish v1.47: two room layouts for chapters 5 to 7, captures, perf table, v1.47 section, journal and version 1.47.0',
+    ],
+    pendingSubjects: ['Publish v1.47: two room layouts for chapters 5 to 7, captures, perf table, v1.47 section, journal and version 1.47.0'],
+    patterns: [/v1\.47.*journal/i, /Publish v1\.47/i],
+  },
+  {
     tag: 'VAGUE 59',
     title:
       'Guide : lecture v1.46 dans game-src — les quatre espèces (RIVETEUR 40 PV, PORTE-SCEAU 34 PV, BASCULEUR 30 PV, CLAIRON 28 PV) avec ce qu’elles font, comment les contrer et leurs niveaux, LE CONTREPOIDS douzième gardien de salle (6-09, 315 PV, BALAYAGE, CHARGE, récupération 1,4 s à ×1,5), le métal des armes et l’air par chapitre, liens vers #design-v146, #render-perf-v146-table et le journal',

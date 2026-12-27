@@ -24,27 +24,28 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "herses": "HERSES DE CUIVRE",
   "machoires": "MÂCHOIRES DE PIERRE",
   "turbines": "TURBINES JUMELLES",
-  "engrenages": "ENGRENAGES DE CUIVRE"
+  "engrenages": "ENGRENAGES DE CUIVRE",
+  "nef": "NEF DES GALERIES",
+  "cour": "COUR DES PILIERS",
+  "cuves": "HALLE AUX CUVES",
+  "puits": "PUITS DES PASSERELLES",
+  "rotonde": "ROTONDE DES STATUES",
+  "conduites": "GALERIES DE CONDUITES"
 };
 
-export const GAME_LAYOUT_COUNT = 15;
+export const GAME_LAYOUT_COUNT = 21;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "standard",
     "name": "SALLE OUVERTE",
     "levels": [
-      "1-02",
-      "1-09",
-      "2-05",
-      "3-05",
-      "3-10",
-      "4-04",
-      "4-05",
+      "1-05",
+      "2-03",
+      "4-08",
       "5-06",
       "5-09",
       "6-03",
-      "6-09",
       "7-03"
     ]
   },
@@ -52,15 +53,10 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "piliers",
     "name": "PILIERS",
     "levels": [
-      "1-10",
-      "2-02",
-      "2-08",
-      "3-02",
-      "3-04",
-      "4-03",
-      "4-09",
+      "1-09",
+      "3-05",
+      "4-04",
       "5-03",
-      "5-05",
       "6-07",
       "7-02"
     ]
@@ -69,19 +65,9 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "couloir",
     "name": "COULOIR CENTRAL",
     "levels": [
-      "1-06",
-      "1-08",
-      "2-06",
-      "2-09",
-      "3-03",
-      "3-06",
-      "4-02",
-      "4-06",
+      "1-10",
       "5-02",
-      "5-04",
       "6-02",
-      "6-08",
-      "7-04",
       "7-07"
     ]
   },
@@ -89,17 +75,10 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "galerie",
     "name": "GALERIES SURÉLEVÉES",
     "levels": [
-      "1-04",
-      "1-05",
-      "2-03",
-      "2-07",
-      "3-07",
-      "3-08",
-      "4-08",
-      "4-10",
+      "2-06",
+      "3-03",
+      "4-06",
       "5-07",
-      "5-08",
-      "6-04",
       "6-10",
       "7-09"
     ]
@@ -149,10 +128,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "passages",
     "name": "PASSAGES DE CUIVRE",
-    "levels": [
-      "7-06",
-      "7-08"
-    ]
+    "levels": []
   },
   {
     "id": "herses",
@@ -181,6 +157,71 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "ENGRENAGES DE CUIVRE",
     "levels": [
       "7-05"
+    ]
+  },
+  {
+    "id": "nef",
+    "name": "NEF DES GALERIES",
+    "levels": [
+      "1-02",
+      "1-04",
+      "2-05",
+      "3-08",
+      "3-10",
+      "4-05"
+    ]
+  },
+  {
+    "id": "cour",
+    "name": "COUR DES PILIERS",
+    "levels": [
+      "2-02",
+      "3-02",
+      "4-09"
+    ]
+  },
+  {
+    "id": "cuves",
+    "name": "HALLE AUX CUVES",
+    "levels": [
+      "1-08",
+      "2-08",
+      "2-09",
+      "3-04",
+      "3-06",
+      "4-02"
+    ]
+  },
+  {
+    "id": "puits",
+    "name": "PUITS DES PASSERELLES",
+    "levels": [
+      "1-06",
+      "2-07",
+      "3-07",
+      "4-03",
+      "4-10"
+    ]
+  },
+  {
+    "id": "rotonde",
+    "name": "ROTONDE DES STATUES",
+    "levels": [
+      "5-04",
+      "5-05",
+      "5-08"
+    ]
+  },
+  {
+    "id": "conduites",
+    "name": "GALERIES DE CONDUITES",
+    "levels": [
+      "6-04",
+      "6-08",
+      "6-09",
+      "7-04",
+      "7-06",
+      "7-08"
     ]
   }
 ];

@@ -5,6 +5,7 @@ import {
   QUALITY_STORAGE_KEY,
   GAME_LAYOUTS,
   RENDER_CHAPTERS,
+  RENDER_EXTRA_AMBIENCES,
   RENDER_LEVELS_PER_CHAPTER,
   RENDER_MOOD_ROWS,
   RENDER_PIPELINE,
@@ -17,6 +18,8 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { V147_SHOTS } from '../data/gameV147';
+import { DESIGN_V147, RENDER_PERF_V147 } from '../data/gameV147Render';
 import { V146_SHOTS } from '../data/gameV146';
 import { DESIGN_V146, RENDER_PERF_V146 } from '../data/gameV146Render';
 import { V144_SHOTS } from '../data/gameV144';
@@ -47,7 +50,7 @@ export function GameRenderPanel() {
           Le module v{RENDER_VERSION} ajoute le réglage <b>{QUALITY_SETTING_LABEL}</b> (
           {RENDER_QUALITIES.map((q) => q.label).join(' / ')}) dans les options, mémorisé dans{' '}
           <code>{QUALITY_STORAGE_KEY}</code>, et une ambiance complète par chapitre. Les trois qualités, la chaîne de
-          post-traitement, l’étalonnage et les sept ambiances ci-dessous sont lus dans{' '}
+          post-traitement, l’étalonnage et les neuf ambiances ci-dessous sont lus dans{' '}
           <code>game-src/src/game/engine/renderData.ts</code> et <code>game-src/src/game/settings.ts</code>.
         </p>
       </div>
@@ -645,6 +648,125 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v147">
+          <h5>LECTURE v1.47 — LE SOUPIRAIL TREIZIÈME GARDIEN DE SALLE (2-09, 300 PV), QUATRE NOUVELLES ESPÈCES (56 AU ROSTER), QUATRE SALLES NEUVES POUR LES CHAPITRES 1 À 4, DEUX AMBIANCES NEUVES ET DEUX SALLES NEUVES POUR LES CHAPITRES 5 À 7 (21 DISPOSITIONS, 9 AMBIANCES, 83 BOSS, MUSÉE 13/13)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V147.resume}
+          </p>
+          <p>
+            <b>ESPÈCES :</b> {DESIGN_V147.especes}
+          </p>
+          <p>
+            <b>BOSS DE SALLE :</b> {DESIGN_V147.boss}
+          </p>
+          <p>
+            <b>SALLES, CHAPITRES 1 À 4 :</b> {DESIGN_V147.salles14}
+          </p>
+          <p>
+            <b>SALLES, CHAPITRES 5 À 7 :</b> {DESIGN_V147.salles57}
+          </p>
+          <p>
+            <b>AMBIANCES :</b> {DESIGN_V147.ambiances}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V147.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V147.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V147.captures}
+          </p>
+          <div className="v137-shots">
+            {V147_SHOTS.map((shot) => (
+              <figure className="v137-shot" key={shot.id}>
+                <div className="v137-shot__frame">
+                  <img
+                    src={`img/captures/${shot.id}-720.webp`}
+                    srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                    alt={shot.alt}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <span className="v137-shot__title">{shot.title}</span>
+                  <span className="v137-shot__legend">{shot.legend}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V147.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v147-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.47.0 (lots 3 et 4) comparé à la mesure publiée v1.46.0. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.46 (PUBLIÉ)</th>
+                  <th scope="col">HAUT v1.47 LOT 3</th>
+                  <th scope="col">HAUT v1.47 LOT 4</th>
+                  <th scope="col">APPELS v1.46 → v1.47</th>
+                  <th scope="col">TRIANGLES v1.46 → v1.47</th>
+                  <th scope="col">PROGRAMMES v1.46 → v1.47</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V147.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.46">
+                      {formatMs(row.v146.median)} ms / {formatMs(row.v146.p95)} ms
+                    </td>
+                    <td data-label="v1.47 lot 3">
+                      {formatMs(row.v147a.median)} ms / {formatMs(row.v147a.p95)} ms
+                    </td>
+                    <td data-label="v1.47 lot 4">
+                      {formatMs(row.v147b.median)} ms / {formatMs(row.v147b.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v146.calls} → {row.v147b.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {formatCount(row.v146.tris)} → {formatCount(row.v147b.tris)}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v146.programs} → {row.v147b.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V147.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V147.protocol}
+          </p>
+          <p className="grn-note" data-perf-v147-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V147.before}
+          </p>
+          <p className="grn-note" data-perf-v147-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V147.after}
+          </p>
+          <p className="grn-note" data-perf-v147-note="true">
+            {RENDER_PERF_V147.note}
+          </p>
+          <p className="grn-note" data-perf-v147-caveat="true">
+            {RENDER_PERF_V147.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v146">
@@ -1939,7 +2061,7 @@ export function GameRenderPanel() {
       </div>
 
       <div className="grn-block" id="sim-rendu-ambiances">
-        <p className="kicker">AMBIANCES DES {RENDER_CHAPTERS.length === 7 ? 'SEPT' : RENDER_CHAPTERS.length} CHAPITRES</p>
+        <p className="kicker">AMBIANCES : SEPT PAR CHAPITRE + DEUX NEUVES (v1.47, CHAPITRES 1 À 4)</p>
         <h4 className="subhead">LUMIÈRES, BROUILLARD, DÔME CÉLESTE, PMREM ET ÉTALONNAGE</h4>
         <p className="grn-note">
           Chaque niveau applique l’ambiance de son chapitre (<code>Math.floor(niveau / {RENDER_LEVELS_PER_CHAPTER})</code>
@@ -1947,7 +2069,7 @@ export function GameRenderPanel() {
           régénéré (PMREM) et étalonnage de la passe de composition.
         </p>
         <div className="grn-chapters">
-          {RENDER_CHAPTERS.map((ch) => (
+          {[...RENDER_CHAPTERS, ...RENDER_EXTRA_AMBIENCES].map((ch) => (
             <article key={ch.key} className="grn-chapter" data-chapter={ch.key} data-fog={ch.fogDensity} data-stars={ch.domeStars}>
               <header className="grn-chapter__head">
                 <span className="grn-chapter__num" aria-hidden="true">

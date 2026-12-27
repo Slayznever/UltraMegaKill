@@ -13,6 +13,38 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v147-nef',
+    src: 'img/captures/v147-nef.webp',
+    title: 'SALLE v1.47 — 1-04 LE PRÉLUDE : NEF DES GALERIES SOUS AUBE DE CUIVRE',
+    legend:
+      'Salle de 1-04 dans LE PRÉLUDE, build v1.47.0, ambiance AUBE DE CUIVRE (index 7) : nouvelle disposition NEF DES GALERIES — deux galeries basses le long des murs, quatre piliers hauts, grands arcs de la nef, corniches à liseré, lanternes à chaîne et deux puits de lumière froids. Le sol et les piliers prennent la lumière verte-de-gris de l’ambiance, les liserés restent cuivrés.',
+    alt: 'Salle 1-04 du PRÉLUDE en v1.47 : longue nef haute aux piliers de chaque côté, galeries basses sur les flancs, arcs et corniches lumineuses, lanterne suspendue dans l’axe, sous une lumière froide vert-de-gris à reflets cuivrés.',
+  },
+  {
+    id: 'v147-cuves',
+    src: 'img/captures/v147-cuves.webp',
+    title: 'SALLE ET AMBIANCE v1.47 — 3-04 LA FOURNAISE : HALLE AUX CUVES SOUS NUIT DE BRAISES ÉTOUFFÉES',
+    legend:
+      'Salle de 3-04 dans LA FOURNAISE, build v1.47.0, ambiance NUIT DE BRAISES ÉTOUFFÉES (index 8) : nouvelle disposition HALLE AUX CUVES — deux rangées de trois grosses cuves de fer à couvercle luisant et anneau de chauffe encadrent une allée centrale de 6,6 m. Nuit étoilée, braises lentes, fumée dense et exposition basse donnent une salle rouge sombre, sans lumière franche.',
+    alt: 'Salle 3-04 de LA FOURNAISE en v1.47 : deux rangées de gros cylindres sombres aux couvercles orangés luisants de part et d’autre d’une allée centrale, dans une brume rouge sombre piquée de braises montantes.',
+  },
+  {
+    id: 'v147-rotonde',
+    src: 'img/captures/v147-rotonde.webp',
+    title: 'SALLE v1.47 — 5-04 LE PANTHÉON : ROTONDE DES STATUES',
+    legend:
+      'Salle de 5-04 dans LE PANTHÉON, build v1.47.0 : nouvelle disposition ROTONDE DES STATUES — estrade centrale surélevée de 0,55 m, six colonnes de marbre de 2,5 m autour d’un obélisque d’or de 4,2 m, lustre annulaire à six cierges et deux arcs dorés. Marbre, or et vitraux du chapitre 5.',
+    alt: 'Salle 5-04 du PANTHÉON en v1.47 : estrade de marbre surélevée au centre de la nef, colonnes de marbre à chapiteaux dorés, obélisque d’or sous un lustre annulaire, vitraux colorés sur les murs latéraux et bande rouge au sol devant l’estrade.',
+  },
+  {
+    id: 'v147-conduites',
+    src: 'img/captures/v147-conduites.webp',
+    title: 'SALLE v1.47 — 6-04 LA MACHINE-MONDE : GALERIES DE CONDUITES',
+    legend:
+      'Salle de 6-04 dans LA MACHINE-MONDE, build v1.47.0 : nouvelle disposition GALERIES DE CONDUITES — deux galeries latérales surélevées de 1,15 m avec garde-corps, quatre piles de conduites de 2,2 m à brides et manomètres turquoise, collecteur central bas de 0,95 m que l’on saute, collecteurs muraux et traverses de conduites au plafond. Fonte, cuivre et turquoise du chapitre 6.',
+    alt: 'Salle 6-04 de LA MACHINE-MONDE en v1.47 : halle de fonte à grandes roues dentées dorées au mur, piles de conduites verticales à liserés turquoise, galeries latérales surélevées et tubes traversant le plafond.',
+  },
+  {
     id: 'v146-especes',
     src: 'img/captures/v146-especes.webp',
     title: 'ESPÈCES v1.46 — 5-02 LE PANTHÉON : RIVETEUR, PORTE-SCEAU, BASCULEUR ET CLAIRON',
@@ -447,6 +479,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.45 ouvrent la galerie, puis les v1.44, les v1.43 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v147-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v146-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v145-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v144-')),
@@ -459,6 +492,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v147-') &&
       !capture.id.startsWith('v146-') &&
       !capture.id.startsWith('v145-') &&
       !capture.id.startsWith('v144-') &&
