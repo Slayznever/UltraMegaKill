@@ -1,7 +1,8 @@
 import { V159_FEATURES, V159_PERF, V159_SHOTS } from '../data/gameV159';
 import { SectionHead } from './ui';
+import { GameV159Lecture } from './GameV159Lecture';
 
-/** VAGUE 66 — section de la v1.59.0 : LE BOUTOIR et LA RONDE (72 → 74 espèces), COULOIR DES MARTYRS (28e disposition, 5-02 et 5-06), deux captures, trame 6-06 HAUTE, compteurs relus. */
+/** VAGUE 66 — section de la v1.59.0 : LE BOUTOIR et LA RONDE (72 → 74 espèces), COULOIR DES MARTYRS (28e disposition, 5-02 et 5-06), deux captures, trame 6-06 HAUTE, compteurs relus, lecture #lecture-v159. */
 export function GameV159Section() {
   return (
     <section id="v159" className="guide-section v144" aria-labelledby="v159-title">
@@ -71,6 +72,8 @@ export function GameV159Section() {
           </figure>
         ))}
       </div>
+
+      <GameV159Lecture />
     </section>
   );
 }
