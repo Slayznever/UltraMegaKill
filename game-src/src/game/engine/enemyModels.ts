@@ -2925,6 +2925,87 @@ const RONDE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE MORTIER (v1.60)
+// Artillerie de l'Abîme : affût de fer sur chenilles, cuve de basalte, tube incliné vers le ciel à
+// bouche ambre, œil de veille sous le tube, deux obus de réserve dans le dos.
+const MORTIER: Vox[] = (() => {
+  const iron = 0x3a3440;
+  const ironHi = 0x5a5468;
+  const ironDk = 0x221e28;
+  const abyss = 0x4a3a6a;
+  const abyssHi = 0x7a62a8;
+  const amber = 0xb86a2a;
+  const glow = 0xffb040;
+  const glowHi = 0xffe0a0;
+  return [
+    b(0, 0.12, 0, 1.0, 0.24, 1.1, ironDk),
+    b(-0.56, 0.22, 0.02, 0.3, 0.44, 1.2, iron),
+    b(0.56, 0.22, 0.02, 0.3, 0.44, 1.2, iron),
+    b(-0.56, 0.44, 0.3, 0.32, 0.08, 0.3, amber),
+    b(0.56, 0.44, 0.3, 0.32, 0.08, 0.3, amber),
+    b(-0.56, 0.44, -0.4, 0.32, 0.08, 0.3, amber),
+    b(0.56, 0.44, -0.4, 0.32, 0.08, 0.3, amber),
+    b(0, 0.62, 0, 0.82, 0.6, 0.82, abyss),
+    b(0, 0.66, 0.42, 0.56, 0.36, 0.08, abyssHi),
+    b(0, 0.96, 0.18, 0.5, 0.3, 0.54, ironDk),
+    b(0, 1.2, 0.36, 0.44, 0.34, 0.46, ironHi),
+    b(0, 1.5, 0.52, 0.4, 0.36, 0.42, iron),
+    b(0, 1.78, 0.66, 0.42, 0.2, 0.4, ironHi),
+    b(0, 1.86, 0.68, 0.3, 0.1, 0.3, glow, true),
+    b(0, 1.98, 0.68, 0.18, 0.06, 0.18, glowHi, true),
+    b(-0.36, 0.92, 0.3, 0.16, 0.34, 0.3, iron),
+    b(0.36, 0.92, 0.3, 0.16, 0.34, 0.3, iron),
+    b(-0.14, 1.06, 0.5, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.14, 1.06, 0.5, 0.1, 0.08, 0.06, glowHi, true),
+    b(-0.24, 1.0, -0.46, 0.2, 0.56, 0.2, amber),
+    b(0.24, 1.0, -0.46, 0.2, 0.56, 0.2, amber),
+    b(-0.24, 1.3, -0.46, 0.12, 0.08, 0.12, glow, true),
+    b(0.24, 1.3, -0.46, 0.12, 0.08, 0.12, glow, true),
+    b(0, 0.66, -0.44, 0.5, 0.42, 0.14, ironDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE CHANTRE (v1.60)
+// Soutien du Panthéon : longue robe d'ivoire à liseré d'or, étole, capuche sombre à yeux d'or, un bras
+// levé portant une flamme de chant et un livre ouvert dans l'autre main, auréole d'or au-dessus du front.
+const CHANTRE: Vox[] = (() => {
+  const ivory = 0xe0d2b0;
+  const ivoryHi = 0xf4ecd4;
+  const ivoryDk = 0x9a8a66;
+  const gold = 0xd8b048;
+  const goldDk = 0x7a6224;
+  const dark = 0x2a241c;
+  const glow = 0xffe070;
+  const glowHi = 0xfff8d0;
+  return [
+    b(0, 0.08, 0, 0.92, 0.16, 0.76, goldDk),
+    b(0, 0.5, -0.02, 0.78, 0.72, 0.62, ivory),
+    b(0, 0.52, 0.33, 0.3, 0.62, 0.06, gold),
+    b(0, 1.02, 0, 0.66, 0.42, 0.48, ivoryHi),
+    b(0, 1.06, 0.27, 0.3, 0.26, 0.06, gold),
+    b(-0.44, 1.16, 0.02, 0.24, 0.26, 0.32, gold),
+    b(0.44, 1.16, 0.02, 0.24, 0.26, 0.32, gold),
+    b(-0.52, 1.32, 0.1, 0.16, 0.4, 0.18, ivoryDk),
+    b(-0.54, 1.58, 0.2, 0.14, 0.34, 0.16, ivory),
+    b(-0.56, 1.84, 0.3, 0.18, 0.18, 0.18, gold),
+    b(-0.56, 1.96, 0.3, 0.1, 0.14, 0.1, glowHi, true),
+    b(0.5, 1.02, 0.14, 0.16, 0.44, 0.2, ivoryDk),
+    b(0.54, 0.86, 0.34, 0.34, 0.08, 0.34, goldDk),
+    b(0.54, 0.92, 0.36, 0.28, 0.05, 0.28, glowHi, true),
+    b(0, 1.42, 0.02, 0.34, 0.2, 0.3, ivoryDk),
+    b(0, 1.6, 0.04, 0.44, 0.34, 0.42, ivory),
+    b(0, 1.64, 0.24, 0.32, 0.24, 0.08, dark),
+    b(-0.09, 1.66, 0.29, 0.08, 0.07, 0.04, glow, true),
+    b(0.09, 1.66, 0.29, 0.08, 0.07, 0.04, glow, true),
+    b(0, 1.84, 0.02, 0.22, 0.1, 0.22, ivoryHi),
+    b(-0.3, 2.04, 0.02, 0.12, 0.1, 0.1, glow, true),
+    b(0.3, 2.04, 0.02, 0.12, 0.1, 0.1, glow, true),
+    b(0, 2.12, 0.02, 0.2, 0.1, 0.1, glow, true),
+    b(-0.18, 1.5, -0.32, 0.16, 0.6, 0.16, ivoryDk),
+    b(0.18, 1.5, -0.32, 0.16, 0.6, 0.16, ivoryDk),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -3105,6 +3186,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   suintement: SUINTEMENT,
   boutoir: BOUTOIR,
   ronde: RONDE,
+  mortier: MORTIER,
+  chantre: CHANTRE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

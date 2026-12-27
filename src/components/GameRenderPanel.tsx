@@ -18,6 +18,7 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { DESIGN_V160, RENDER_PERF_V160 } from '../data/gameV160Render';
 import { DESIGN_V159, RENDER_PERF_V159 } from '../data/gameV159Render';
 import { DESIGN_V158, RENDER_PERF_V158 } from '../data/gameV158Render';
 import { DESIGN_V157, RENDER_PERF_V157 } from '../data/gameV157Render';
@@ -669,6 +670,105 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v160">
+          <h5>LECTURE v1.60 — DEUX ESPÈCES NEUVES (74 → 76 : LE MORTIER EN 4-02 4-03 4-06 4-09, 44 PV, OBUS EN CLOCHE 16 DÉGÂTS, TÉLÉGRAPHE 1,05 s ; LE CHANTRE EN 5-02 5-04 5-07 5-08, 42 PV, RENFORT 24 POINTS PENDANT 6,0 s SUR QUATRE ALLIÉS, TÉLÉGRAPHE 1,0 s) ET 17e GARDIEN DE SALLE LE NOYEUR EN 4-07 LE SILENCE (L’ABÎME, 325 PV, MARÉE, BOURBIER, CRUE À 50 % PUIS NOYADE, SOIN +40 PV, COOP 17) — 76 ESPÈCES, 28 DISPOSITIONS, 70 NIVEAUX, 70 BOSS DE NIVEAU, 17 GARDIENS, 87 BOSS, 57 CRÂNES, 10 AMBIANCES, MUSÉE 17/17 — TRAME 6-06 HAUTE 7,2 ms / 8,8 ms (NON-RÉGRESSION SOUS LE BUDGET DE 13 ms, SALLE NON TOUCHÉE, PAS UN GAIN)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V160.resume}
+          </p>
+          <p>
+            <b>LE MORTIER :</b> {DESIGN_V160.mortier}
+          </p>
+          <p>
+            <b>LE CHANTRE :</b> {DESIGN_V160.chantre}
+          </p>
+          <p>
+            <b>LE NOYEUR :</b> {DESIGN_V160.noyeur}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V160.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V160.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V160.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V160.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V160.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V160.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V160.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v160-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.59.0 → v1.60.0. Vivants : 12 au départ et 10 à la fin en v1.59, 12 au départ et 11 à la fin en v1.60. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Non-régression sous le budget de 13 ms, pas un gain : la 6-06 n’est pas touchée par la v1.60.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.59 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.60 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V160.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.59">
+                      {formatMs(row.v159.median)} ms / {formatMs(row.v159.p95)} ms
+                    </td>
+                    <td data-label="v1.60">
+                      {formatMs(row.v160.median)} ms / {formatMs(row.v160.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v159.calls} → {row.v160.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v159.programs} → {row.v160.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v159.lights} → {row.v160.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V160.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V160.protocol}
+          </p>
+          <p className="grn-note" data-perf-v160-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V160.before}
+          </p>
+          <p className="grn-note" data-perf-v160-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V160.after}
+          </p>
+          <p className="grn-note" data-perf-v160-note="true">
+            {RENDER_PERF_V160.note}
+          </p>
+          <p className="grn-note" data-perf-v160-caveat="true">
+            {RENDER_PERF_V160.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V160.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v159">
