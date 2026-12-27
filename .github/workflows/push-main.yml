@@ -13,8 +13,17 @@ jobs:
           ref: main
       - name: Fetch bundle and push
         run: |
+          set +e
           git config user.name Freebuff
           git config user.email cloud@freebuff.local
-          git -c http.extraHeader="X-Pinggy-No-Screen: true" fetch https://nrzwy-15-204-162-119.free.pinggy.net/x156.bundle main
-          git merge --no-ff --no-edit -m "Merge v1.56 commits from bundle" FETCH_HEAD
-          git push origin main
+          ( git -c http.extraHeader="X-Pinggy-No-Screen: true" fetch -v https://nrzwy-15-204-162-119.free.pinggy.net/x156.bundle main && git merge --no-ff --no-edit -m "Merge v1.56 commits from bundle" FETCH_HEAD && git push origin main ) > /tmp/out.txt 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "rc=$rc" >> /tmp/out.txt
+            git checkout -b diag156 origin/main
+            cp /tmp/out.txt err156.txt
+            git add err156.txt
+            git commit -m "diag v1.56 push"
+            git push origin diag156
+            exit 1
+          fi
