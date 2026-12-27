@@ -1495,8 +1495,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.30 ajoute LE BRASIER (chapitre 1, zone : flambée en ligne et pluie de braises). La v1.34 ajoute
 // L'ŒIL DE LA FAILLE (chapitre 4, 4-08, zone : l'ŒIL DE LA FAILLE du décor devient le gardien, regard
 // balayant le sol en télégraphe, paupières qui s'ouvrent et se ferment, aveuglé par la LENTILLE DE FAILLE).
+// La v1.42 ajoute LE PILON (chapitre 7, 7-03). La v1.43 ajoute LA COURONNE (chapitre 5, 5-05) : dixième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1683,6 +1684,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'PLUIE DE CUIVRE', windup: 0.75, damage: 11, text: 'Cinq orbes de cuivre tombent du plafond autour du joueur, parables.' },
       { name: 'COUP DE PILON', windup: 0.85, damage: 12, text: 'Anneau au sol de 8,5 m autour de lui ; recule ou saute hors de l’anneau.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.43 : le Panthéon a un second gardien (chapitre 5, 5-05) — LA COURONNE
+  {
+    id: 'couronne',
+    name: 'LA COURONNE',
+    subtitle: 'Cime du Panthéon',
+    chapter: 4,
+    level: 44,
+    hp: 290,
+    attackType: 'zone',
+    attackTypes: ['melee', 'zone'],
+    attackSummary: 'RUÉE DORÉE en ligne droite (télégraphe 0,6 s, 14 m/s sur 12 m au plus, 14 dégâts) et PLUIE D’OR : trois cercles verrouillés autour du joueur (0,8 s), orbes parables (10 dégâts chacune).',
+    attacks: [
+      { name: 'RUÉE DORÉE', windup: 0.6, damage: 14, text: 'Charge de 12 m à 14 m/s dans l’axe verrouillé (trait doré) ; s’arrête au mur, un pas de côté suffit.' },
+      { name: 'PLUIE D’OR', windup: 0.8, damage: 10, text: 'Trois cercles dorés verrouillés autour du joueur, orbes parables tombant du plafond.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

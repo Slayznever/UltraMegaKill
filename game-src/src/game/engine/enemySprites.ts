@@ -52,6 +52,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'ventouse',
   'soudeur',
   'marteleur',
+  'bondisseur',
+  'lucarne',
+  'tenaille',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -98,6 +101,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   ventouse: 0x2e360e,
   soudeur: 0x0a3a40,
   marteleur: 0x3a2210,
+  bondisseur: 0x2e360e,
+  lucarne: 0x2e1640,
+  tenaille: 0x0c3a32,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

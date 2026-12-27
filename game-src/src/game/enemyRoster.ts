@@ -6,7 +6,8 @@
 // + 4 nouvelles espèces de la v1.26 (HARPON, PENDU, RICOCHEUR, PAVIOS) + 4 nouvelles espèces de la
 // v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) + 4 nouvelles espèces de la v1.29 (RAFALE, SOURICIÈRE,
 // BOUCLIER, SOUFFLET) + 2 nouvelles espèces de la v1.31 (JOUTEUR, JETEUR) + 2 nouvelles espèces de la v1.32
-// (REMPART, VENTOUSE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// (REMPART, VENTOUSE) + 2 de la v1.42 (SOUDEUR, MARTELEUR) + 3 de la v1.43 (BONDISSEUR, LUCARNE,
+// TENAILLE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -52,6 +53,9 @@ export type EnemyType =
   | 'ventouse'
   | 'soudeur'
   | 'marteleur'
+  | 'bondisseur'
+  | 'lucarne'
+  | 'tenaille'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -92,7 +96,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -685,6 +689,49 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xc07a3e, corpseColor: 0x5a3416, heal: 26, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.42',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.43)
+  {
+    type: 'bondisseur',
+    name: 'BONDISSEUR',
+    role: 'Sauteur par-dessus les couverts',
+    tag: 'BONDISSEUR — IL SAUTE PAR-DESSUS LES COUVERTS',
+    behavior: 'Sauteur des chapitres 1 à 3 : il garde 8 à 13 m, s’accroupit 0,55 s (anneau à ses pieds), puis saute en cloche jusqu’à 12 m et retombe sur le point verrouillé autour du joueur : 10 dégâts dans 3,2 m et poussée de 5 m/s. Le saut passe au-dessus du décor bas (caisses, piliers, galeries) ; il reste ensuite 0,9 s au sol, vulnérable.',
+    counter: 'Quitte le cercle d’arrivée pendant le saut (un pas ou un dash) ; un couvert ne l’arrête pas, seule la distance compte. Pendant sa récupération (0,9 s), il est sans défense.',
+    survivalWave: 10,
+    fromChapter: 0,
+    since: '1-06',
+    hp: 34, speed: 4.8, radius: 0.62, height: 2.0, headY: 1.72, headR: 0.32,
+    color: 0x8aa04a, corpseColor: 0x44502a, heal: 20, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.43',
+  },
+  {
+    type: 'lucarne',
+    name: 'LUCARNE',
+    role: 'Tireuse par ouverture',
+    tag: 'LUCARNE — SON TIR SORT D’UNE AUTRE OUVERTURE',
+    behavior: 'Tireuse des chapitres 1 à 3 : elle garde 9 à 14 m, télégraphie 0,8 s (cercle lumineux à 2,6 m sur le flanc du joueur), puis ouvre une lucarne à cet endroit et tire au travers une orbe rapide (9 dégâts, 20 m/s, parable). Le tir ne sort pas de son corps mais de l’ouverture : changer de côté ou bouger suffit à l’éviter. Elle reste immobile pendant l’ouverture et recharge 2,4 à 3,0 s.',
+    counter: 'Le cercle lumineux montre où la lucarne s’ouvre et l’orbe part de là : sors de son axe ou dash latéralement ; l’orbe se pare au passage. Elle ne bouge pas pendant son ouverture.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '2-03',
+    hp: 24, speed: 4.0, radius: 0.56, height: 1.95, headY: 1.72, headR: 0.32,
+    color: 0xb86ac8, corpseColor: 0x5a2c64, heal: 18, points: 450, ranged: 20,
+    newcomer: true, wave: 'v1.43',
+  },
+  {
+    type: 'tenaille',
+    name: 'TENAILLE',
+    role: 'Pince-bouclier qui change de côté',
+    tag: 'TENAILLE — SA PINCE CHANGE DE CÔTÉ APRÈS CHAQUE COUP',
+    behavior: 'Porte-pince des chapitres 1 à 3 : il avance avec une grande pince tenue comme un bouclier d’un côté (les tirs venant de ce flanc sont bloqués). À portée, il ouvre la pince 0,6 s (frappe en arc frontal de 3,4 m, 11 dégâts, parable), puis la referme de l’autre côté pendant 1,2 s : le flanc qui était protégé devient nu, l’autre se couvre. Explosions, railcannon et corps à corps passent outre la pince.',
+    counter: 'Vise le flanc opposé à la pince : il change de côté après chaque frappe. Un dash hors des 3,4 m pendant l’ouverture, ou une parade, annule le coup.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '3-04',
+    hp: 38, speed: 3.1, radius: 0.66, height: 2.1, headY: 1.8, headR: 0.34,
+    color: 0x4a9a86, corpseColor: 0x214a42, heal: 22, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.43',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -728,6 +775,9 @@ export const V132_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.42 — Les deux espèces ajoutées par la vague v1.42 (SOUDEUR, MARTELEUR). */
 export const V142_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.42').map((e) => e.type);
 
+/** v1.43 — Les trois espèces ajoutées par la vague v1.43 (BONDISSEUR, LUCARNE, TENAILLE). */
+export const V143_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.43').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -755,4 +805,5 @@ export const ENEMY_ROSTER_STATS = {
   v131: ENEMY_ROSTER.filter((e) => e.wave === 'v1.31').length,
   v132: ENEMY_ROSTER.filter((e) => e.wave === 'v1.32').length,
   v142: ENEMY_ROSTER.filter((e) => e.wave === 'v1.42').length,
+  v143: ENEMY_ROSTER.filter((e) => e.wave === 'v1.43').length,
 };

@@ -1969,6 +1969,104 @@ const MARTELEUR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- BONDISSEUR (v1.43)
+// Sauteur olive : longues pattes arrière à ressort, buste penché, tête à cornes et ventre clair.
+const BONDISSEUR: Vox[] = (() => {
+  const hide = 0x7a8f3e;
+  const hideDk = 0x3e4a1e;
+  const hideHi = 0xa8c05a;
+  const belly = 0xc8c08a;
+  const steel = 0x5c6670;
+  const glow = 0xd8ff5a;
+  return [
+    b(-0.34, 0.3, -0.1, 0.24, 0.6, 0.26, hideDk),
+    b(0.34, 0.3, -0.1, 0.24, 0.6, 0.26, hideDk),
+    b(-0.4, 0.2, -0.26, 0.16, 0.4, 0.16, steel),
+    b(0.4, 0.2, -0.26, 0.16, 0.4, 0.16, steel),
+    b(-0.28, 0.06, 0.16, 0.26, 0.12, 0.48, hideDk),
+    b(0.28, 0.06, 0.16, 0.26, 0.12, 0.48, hideDk),
+    b(0, 0.78, 0.06, 0.6, 0.5, 0.44, hide),
+    b(0, 0.74, 0.24, 0.38, 0.34, 0.12, belly),
+    b(-0.26, 0.6, 0.3, 0.2, 0.2, 0.34, hideHi),
+    b(0.26, 0.6, 0.3, 0.2, 0.2, 0.34, hideHi),
+    b(0, 1.18, 0.16, 0.44, 0.36, 0.44, hide),
+    b(0, 1.22, 0.4, 0.3, 0.16, 0.08, glow, true),
+    b(-0.18, 1.44, 0.1, 0.08, 0.34, 0.08, hideHi),
+    b(0.18, 1.44, 0.1, 0.08, 0.34, 0.08, hideHi),
+    b(-0.3, 1.3, 0.02, 0.14, 0.14, 0.14, hideDk),
+    b(0.3, 1.3, 0.02, 0.14, 0.14, 0.14, hideDk),
+    b(0, 0.9, -0.28, 0.26, 0.3, 0.18, hideDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LUCARNE (v1.43)
+// Veilleuse violette : robe longue, capuche, lanterne-ouverture tenue devant elle (anneau de laiton et
+// disque lumineux) d’où sort son tir.
+const LUCARNE: Vox[] = (() => {
+  const robe = 0x8a4aa8;
+  const robeDk = 0x46245c;
+  const robeHi = 0xc080e0;
+  const brass = 0xc8a04a;
+  const steelDk = 0x2a2233;
+  const glow = 0xe0a8ff;
+  const eye = 0xfff0c0;
+  return [
+    b(0, 0.5, 0, 0.68, 1.0, 0.54, robeDk),
+    b(0, 0.14, 0.04, 0.78, 0.28, 0.62, robeDk),
+    b(0, 0.9, 0.02, 0.56, 0.56, 0.46, robe),
+    b(0, 1.0, 0.24, 0.36, 0.36, 0.08, robeHi),
+    b(-0.36, 1.04, 0.14, 0.16, 0.56, 0.2, robe),
+    b(0.36, 1.08, 0.2, 0.16, 0.56, 0.2, robe),
+    b(0, 1.56, 0.04, 0.44, 0.4, 0.44, robeDk),
+    b(0, 1.62, 0.28, 0.28, 0.16, 0.06, steelDk),
+    b(-0.1, 1.62, 0.32, 0.08, 0.08, 0.04, eye, true),
+    b(0.1, 1.62, 0.32, 0.08, 0.08, 0.04, eye, true),
+    b(0, 1.82, 0.02, 0.3, 0.14, 0.3, robeHi),
+    b(0.42, 1.26, 0.44, 0.1, 0.5, 0.1, brass),
+    b(0.42, 1.52, 0.44, 0.36, 0.1, 0.1, brass),
+    b(0.42, 1.52, 0.44, 0.06, 0.42, 0.06, brass),
+    b(0.42, 1.52, 0.48, 0.28, 0.3, 0.08, glow, true),
+    b(0, 0.6, -0.32, 0.32, 0.5, 0.14, robe),
+  ];
+})();
+
+// --------------------------------------------------------------- TENAILLE (v1.43)
+// Chevalier-crabe turquoise : torse large, casque à visière claire, pince géante à droite (bouclier
+// mobile) et pince fine à gauche.
+const TENAILLE: Vox[] = (() => {
+  const shell = 0x3f8f7c;
+  const shellDk = 0x1c4a40;
+  const shellHi = 0x6ecfb4;
+  const steel = 0x687880;
+  const steelDk = 0x2a3238;
+  const brass = 0xc0a050;
+  const glow = 0x7af0d8;
+  return [
+    b(-0.28, 0.24, 0, 0.26, 0.48, 0.4, shellDk),
+    b(0.28, 0.24, 0, 0.26, 0.48, 0.4, shellDk),
+    b(-0.28, 0.08, 0.12, 0.3, 0.16, 0.44, steelDk),
+    b(0.28, 0.08, 0.12, 0.3, 0.16, 0.44, steelDk),
+    b(0, 0.86, 0, 0.86, 0.8, 0.6, shell),
+    b(0, 0.98, 0.3, 0.52, 0.4, 0.1, shellHi),
+    b(0, 0.72, 0.32, 0.26, 0.14, 0.08, glow, true),
+    b(-0.58, 1.16, 0.06, 0.3, 0.3, 0.44, shellHi),
+    b(0.58, 1.2, 0.06, 0.3, 0.3, 0.44, shellHi),
+    b(0.72, 0.98, 0.34, 0.5, 0.9, 0.2, shellHi),
+    b(0.72, 1.44, 0.44, 0.56, 0.16, 0.34, brass),
+    b(0.96, 1.16, 0.44, 0.2, 0.7, 0.34, shellDk),
+    b(0.72, 0.62, 0.46, 0.42, 0.14, 0.3, glow, true),
+    b(-0.62, 0.92, 0.26, 0.24, 0.24, 0.52, shell),
+    b(-0.62, 1.0, 0.56, 0.16, 0.12, 0.36, brass),
+    b(-0.62, 0.86, 0.56, 0.16, 0.1, 0.36, brass),
+    b(0, 1.54, 0.04, 0.48, 0.42, 0.46, shellDk),
+    b(0, 1.56, 0.3, 0.36, 0.12, 0.06, glow, true),
+    b(0, 1.78, 0.04, 0.3, 0.12, 0.3, brass),
+    b(-0.2, 1.84, 0.04, 0.1, 0.16, 0.1, shellHi),
+    b(0.2, 1.84, 0.04, 0.1, 0.16, 0.1, shellHi),
+    b(0, 1.0, -0.34, 0.54, 0.44, 0.18, shellDk),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -2012,6 +2110,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   ventouse: VENTOUSE,
   soudeur: SOUDEUR,
   marteleur: MARTELEUR,
+  bondisseur: BONDISSEUR,
+  lucarne: LUCARNE,
+  tenaille: TENAILLE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

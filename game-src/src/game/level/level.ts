@@ -618,27 +618,28 @@ export interface LevelSpawn {
 // Les deux espèces v1.18 : Bombardier au Coffre (2-08), Lameur à la Fournaise (3-05).
 // Les deux espèces v1.21 : Mineur au Coffre (2-08), Bobine à la Machine-Monde (6-07).
 // Les quatre espèces v1.22 : Fouisseur au Coffre (2-06), Sosie à la Fournaise (3-07), Aimant au Panthéon (5-06), Carillon à la Machine-Monde (6-08).
+// Les trois espèces v1.43 (chapitres 1 à 3) : BONDISSEUR dès 1-06, LUCARNE dès 2-03, TENAILLE dès 3-04.
 const CHAPTER_POOLS: EnemyType[][][] = [
   [
     ['filth', 'filth', 'stray', 'schism'],
     ['filth', 'stray', 'schism', 'schism', 'drone', 'guepe'],
-    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
-    ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'sentry', 'drone', 'guepe', 'martyr'],
-    ['filth', 'schism', 'streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'ballista', 'rafale', 'souriciere', 'bouclier', 'soufflet'],
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr', 'bondisseur'],
+    ['filth', 'stray', 'schism', 'streetcleaner', 'soldier', 'sentry', 'drone', 'guepe', 'martyr', 'bondisseur', 'lucarne'],
+    ['filth', 'schism', 'streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'ballista', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'bondisseur', 'lucarne'],
   ],
   [
     ['filth', 'stray', 'schism', 'soldier', 'guepe', 'martyr'],
-    ['stray', 'schism', 'streetcleaner', 'drone', 'sentry', 'guepe', 'ballista'],
-    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier', 'bombardier', 'fouisseur'],
-    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier', 'mineur', 'fouisseur'],
-    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe', 'mineur', 'fouisseur', 'rafale', 'souriciere', 'bouclier', 'soufflet'],
+    ['stray', 'schism', 'streetcleaner', 'drone', 'sentry', 'guepe', 'ballista', 'lucarne'],
+    ['filth', 'schism', 'soldier', 'soldier', 'sentry', 'cerberus', 'martyr', 'ballista', 'belier', 'bombardier', 'fouisseur', 'lucarne', 'bondisseur'],
+    ['streetcleaner', 'cerberus', 'soldier', 'drone', 'malicious', 'sentry', 'guepe', 'belier', 'ballista', 'bombardier', 'mineur', 'fouisseur', 'lucarne', 'bondisseur'],
+    ['filth', 'schism', 'streetcleaner', 'streetcleaner', 'cerberus', 'malicious', 'soldier', 'sentry', 'belier', 'bombardier', 'martyr', 'guepe', 'mineur', 'fouisseur', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'lucarne', 'bondisseur'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'guepe', 'tisseur'],
-    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus', 'martyr', 'ballista', 'bombardier', 'tisseur', 'lameur'],
-    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'bombardier', 'tisseur', 'lameur', 'sosie'],
-    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'bombardier', 'martyr', 'lameur', 'sosie'],
-    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'bombardier', 'lameur', 'guepe', 'sosie', 'rafale', 'souriciere', 'bouclier', 'soufflet'],
+    ['filth', 'streetcleaner', 'soldier', 'drone', 'cerberus', 'martyr', 'ballista', 'bombardier', 'tisseur', 'lameur', 'tenaille'],
+    ['streetcleaner', 'cerberus', 'soldier', 'sentry', 'malicious', 'belier', 'guepe', 'bombardier', 'tisseur', 'lameur', 'sosie', 'tenaille', 'lucarne'],
+    ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'bombardier', 'martyr', 'lameur', 'sosie', 'tenaille', 'bondisseur'],
+    ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'bombardier', 'lameur', 'guepe', 'sosie', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'tenaille', 'bondisseur', 'lucarne'],
   ],
   [
     ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
@@ -854,6 +855,14 @@ export class Level {
   private emberVents: { level: number; x: number; y: number; z: number; timer: number; period: number; color?: number }[] = [];
   /** v1.42 : néons, vitraux et braises lumineuses qui palpitent (matériau additif, cadence et scintillement propres). */
   private pulsers: { mat: THREE.MeshBasicMaterial; base: number; amp: number; speed: number; phase: number; flicker: number }[] = [];
+  /** v1.43 : brume volumétrique légère — cônes additifs fusionnés par niveau (lampes, gueules). */
+  private fogSpecs: { level: number; x: number; y: number; z: number; dx: number; dy: number; dz: number; len: number; r0: number; r1: number; color: number; strength: number }[] = [];
+  private fogMat: THREE.ShaderMaterial | null = null;
+  private fogMeshes: THREE.Mesh[] = [];
+  /** v1.43 : zones poussiéreuses (faisceaux, nefs) et halo de poussière qui suit la caméra. */
+  private dustZones: { level: number; x: number; z: number; r: number }[] = [];
+  private dustHalo: THREE.Sprite | null = null;
+  private dustAmt = 0;
   /** Buses de vapeur (v1.20) : position, niveau propriétaire et cadence du jet. */
   private steamJets: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   /** Lampes à arc (v1.20) : PointLight locale du niveau actif dont l'intensité pulse. */
@@ -1349,6 +1358,181 @@ export class Level {
     this.hooks.onSecretUnlocked(c.level, c.kind);
   }
 
+  /** v1.43 : enregistre un volume de brume (cône additif le long de `dir`, du rayon r0 au rayon r1). */
+  private fogVolume(x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number, r0: number, r1: number, color: number, strength: number): void {
+    this.fogSpecs.push({ level: this.buildLevel, x, y, z, dx, dy, dz, len, r0, r1, color, strength });
+  }
+
+  /** v1.43 : zone poussiéreuse d'un niveau (le halo de poussière s'allume quand la caméra y entre). */
+  private dustZone(x: number, z: number, r: number): void {
+    this.dustZones.push({ level: this.buildLevel, x, z, r });
+  }
+
+  // v1.43 : fusionne les volumes de brume en un maillage additif par niveau (un appel de dessin par niveau actif).
+  // Le shader éclaire les bords du cône (rim) et éteint la brume loin de la source : lecture volumétrique, coût minime.
+  private finalizeFog(): void {
+    if (this.fogSpecs.length === 0) return;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `attribute float fade;
+varying vec3 vColor;
+varying float vFade;
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  vColor = color;
+  vFade = fade;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vN = normalize(mat3(modelMatrix) * normal);
+  vV = normalize(cameraPosition - wp.xyz);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}`,
+      fragmentShader: `uniform float uTime;
+varying vec3 vColor;
+varying float vFade;
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  float rim = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+  // Brume légère : bords du cône plus denses, cœur presque transparent ; jamais un volume plein.
+  float a = vFade * (0.12 + 0.88 * rim) * 0.42 * (0.9 + 0.1 * sin(uTime * 0.9 + vFade * 6.0));
+  if (!gl_FrontFacing) a *= 0.55;
+  gl_FragColor = vec4(vColor * a, 1.0);
+}`,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+    });
+    this.fogMat = mat;
+    const byLevel = new Map<number, typeof this.fogSpecs>();
+    for (const s of this.fogSpecs) {
+      const arr = byLevel.get(s.level) ?? [];
+      arr.push(s);
+      byLevel.set(s.level, arr);
+    }
+    const segs = 9;
+    const rings = 4;
+    const dir = new THREE.Vector3();
+    const up = new THREE.Vector3();
+    const u = new THREE.Vector3();
+    const v = new THREE.Vector3();
+    for (const [level, specs] of byLevel) {
+      const pos: number[] = [];
+      const nor: number[] = [];
+      const col: number[] = [];
+      const fad: number[] = [];
+      const c = new THREE.Color();
+      for (const s of specs) {
+        dir.set(s.dx, s.dy, s.dz).normalize();
+        if (Math.abs(dir.y) > 0.95) up.set(1, 0, 0);
+        else up.set(0, 1, 0);
+        u.crossVectors(dir, up).normalize();
+        v.crossVectors(dir, u).normalize();
+        c.set(s.color).multiplyScalar(s.strength * 0.5);
+        const P = (t: number, a: number, out: THREE.Vector3): THREE.Vector3 => {
+          const rad = s.r0 + (s.r1 - s.r0) * t;
+          const ox = Math.cos(a) * rad;
+          const oy = Math.sin(a) * rad;
+          return out.set(
+            s.x + dir.x * s.len * t + u.x * ox + v.x * oy,
+            s.y + dir.y * s.len * t + u.y * ox + v.y * oy,
+            s.z + dir.z * s.len * t + u.z * ox + v.z * oy,
+          );
+        };
+        const N = (a: number, out: THREE.Vector3): THREE.Vector3 => {
+          const ox = Math.cos(a);
+          const oy = Math.sin(a);
+          return out.set(u.x * ox + v.x * oy, u.y * ox + v.y * oy, u.z * ox + v.z * oy);
+        };
+        const pA = new THREE.Vector3();
+        const pB = new THREE.Vector3();
+        const pC = new THREE.Vector3();
+        const nA = new THREE.Vector3();
+        const nB = new THREE.Vector3();
+        const push = (p: THREE.Vector3, n: THREE.Vector3, t: number): void => {
+          pos.push(p.x, p.y, p.z);
+          nor.push(n.x, n.y, n.z);
+          col.push(c.r, c.g, c.b);
+          fad.push(Math.pow(1 - t, 1.6));
+        };
+        for (let j = 0; j < rings - 1; j++) {
+          const t0 = j / (rings - 1);
+          const t1 = (j + 1) / (rings - 1);
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            P(t0, a0, pA);
+            P(t1, a0, pB);
+            P(t1, a1, pC);
+            N(a0, nA);
+            N(a1, nB);
+            push(pA, nA, t0);
+            push(pB, nA, t1);
+            push(pC, nB, t1);
+            P(t0, a1, pC);
+            push(pA, nA, t0);
+            push(pB, nB, t1);
+            push(pC, nB, t0);
+          }
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
+      geo.setAttribute('fade', new THREE.BufferAttribute(new Float32Array(fad), 1));
+      geo.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.frustumCulled = false;
+      mesh.userData.lvl = level;
+      mesh.userData.noShadow = true;
+      mesh.renderOrder = 3;
+      mesh.visible = false;
+      this.group.add(mesh);
+      this.heavyDeco.push(mesh);
+      this.fogMeshes.push(mesh);
+    }
+  }
+
+  // v1.43 : halo de poussière qui suit la caméra quand elle traverse une zone poussiéreuse (un seul sprite).
+  private updateDustHalo(dt: number, playerPos: THREE.Vector3): void {
+    if (this.fogMat) this.fogMat.uniforms.uTime!.value = this.time;
+    let inZone = false;
+    for (const dz of this.dustZones) {
+      if (dz.level !== this.activeLevel) continue;
+      const dx = playerPos.x - dz.x;
+      const dzz = playerPos.z - dz.z;
+      if (dx * dx + dzz * dzz < dz.r * dz.r) {
+        inZone = true;
+        break;
+      }
+    }
+    const target = inZone && this.quality !== 'low' ? 1 : 0;
+    this.dustAmt = damp(this.dustAmt, target, 1.6, dt);
+    if (this.dustAmt < 0.01 && !inZone) {
+      if (this.dustHalo && this.dustHalo.visible) this.dustHalo.visible = false;
+      return;
+    }
+    if (!this.dustHalo) {
+      const sp = new THREE.Sprite(this.glowMat(0xffe2b8, 0.09));
+      sp.scale.set(11, 11, 1);
+      sp.renderOrder = 2;
+      this.scene.add(sp);
+      this.dustHalo = sp;
+    }
+    const ch = Math.floor(this.activeLevel / LEVELS_PER_CHAPTER);
+    const tint = [0xffb070, 0xffd890, 0xff9a50, 0xb48cff, 0xffe6b8, 0x9ae8e0, 0xffc080][clamp(ch, 0, 6)]!;
+    const mat = this.dustHalo.material as THREE.SpriteMaterial;
+    mat.color.setHex(tint);
+    mat.opacity = 0.085 * this.dustAmt * (0.9 + 0.1 * Math.sin(this.time * 0.8));
+    this.dustHalo.position.set(playerPos.x, playerPos.y + 1.55, playerPos.z);
+    const sc = 10.5 + Math.sin(this.time * 0.5) * 1.2;
+    this.dustHalo.scale.set(sc, sc, 1);
+    this.dustHalo.visible = true;
+  }
+
   // Luminaire suspendu : boîtier sombre, dalle émissive et halo additif (faux bloom).
   private ceilLight(
     x: number,
@@ -1376,6 +1560,8 @@ export class Level {
       this.group.add(cap);
     }
     this.addGlow(x, y - 0.6, z, color, length * 1.9 * glow, 2.1 * glow, 0.34);
+    // v1.43 : brume légère sous le luminaire (cône additif, la source d'abord puis l'extinction).
+    this.fogVolume(x, y - 0.16, z, 0, -1, 0, 3.4, Math.min(0.55, length * 0.22 + 0.2), Math.min(2.7, length * 0.7 + 0.9), color, 0.15 * glow);
   }
 
   // Barre lumineuse fine (mur, plafond, bord de plateforme).
@@ -1662,6 +1848,8 @@ export class Level {
       for (const [color, list] of byColor) makeStackBatch(collarGeo, this.decoMat(color), list, 1.46, level, true);
       for (const [glow, list] of byGlow) makeStackBatch(ringGeo, this.decoMat(glow, true), list, 1.58, level, false);
     }
+    // v1.43 : volumes de brume fusionnés par niveau.
+    this.finalizeFog();
   }
 
   /** Met à jour les matrices d'instance d'un lot de rouages (rotation autour de l'axe propre, puis alignement). */
@@ -2386,6 +2574,8 @@ export class Level {
   // Faisceau de lumière (oculus) : cône additif du plafond jusqu'au sol.
   private lightShaft(x: number, z: number, h: number, rTop: number, rBottom: number, color: number): void {
     this.shaftSpecs.push({ x, z, h, rTop, rBottom, color });
+    // v1.43 : le faisceau rend la nef poussiéreuse (halo de poussière autour de la caméra).
+    this.dustZone(x, z, Math.max(4.6, rBottom * 1.8));
     const mat = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
@@ -2563,6 +2753,8 @@ export class Level {
     // v1.42 : objets animés propres aux chapitres 4 à 7, posés contre les murs ou sous le plafond
     // (aucune collision, aucun blocage des tirs : ce sont des meshes décoratifs sans boîte).
     this.dressChapterAnim(cx, w, zA, zB, h, ch, pal.main, pal.alt, farFromAvoid);
+    // v1.43 : la grande salle est une zone poussiéreuse (halo de poussière autour de la caméra).
+    if (len >= 12) this.dustZone(cx, zA + len * 0.5, Math.min(10, Math.max(5, w * 0.8)));
   }
 
   // v1.42 : habillage animé par chapitre — braises violettes de l'Abîme, rideaux de cuivre et vitraux
@@ -2650,6 +2842,114 @@ export class Level {
         this.flickerNeon(cx + side * (w - 0.42), Math.min(h - 1.9, 5.0) + 0.9, z, 0.5, 0.08, 0.22, main, 8.1);
       }
     }
+  }
+
+  // v1.43 : relief réel des chapitres 1 à 3 — la géométrie dépasse des murs et du sol : corniches,
+  // tuyaux courants, niches à lampe, seuils, grilles affleurantes et poutres secondaires. Placement
+  // déterministe par chapitre et par salle ; jamais devant la herse, un bloc de couverture, une
+  // plateforme secrète ni dans les coins à crâne (fond de salle). Seules les corniches ont une
+  // collision (on peut s'y poser) ; le reste est décoratif et ne bloque ni passage ni tir.
+  private dressChapterRelief(
+    x: number,
+    w: number,
+    l: number,
+    h: number,
+    ch: number,
+    blocks: LayoutBlock[],
+    accent: number,
+    accent2: number,
+  ): void {
+    if (ch > 2) return;
+    const zDoor = -l * 0.34;
+    const zMin = -l + 6.4;
+    const zMax = -1.4;
+    const clearOf = (px: number, pz: number, r: number): boolean => {
+      if (Math.abs(pz - zDoor) < 2.8) return false;
+      if (pz < zMin || pz > zMax) return false;
+      return !inLayoutBlocks(blocks, px, pz, r);
+    };
+    const wallFace = w - 0.3;
+    const stone: SurfaceKind = ch === 1 ? 'brass' : ch === 2 ? 'steel' : 'concrete';
+    const trim: SurfaceKind = ch === 1 ? 'steel' : ch === 2 ? 'brass' : 'steel';
+    const pipe: SurfaceKind = ch === 1 ? 'brass' : 'steel';
+    const nicheBack = this.decoMat(ch === 1 ? 0x1a1610 : ch === 2 ? 0x1c1210 : 0x14100c, true);
+    const lampColor = ch === 1 ? (accent2 || 0xffc040) : ch === 2 ? 0xff8a3a : 0xffb070;
+    for (const side of [-1, 1]) {
+      // 1) Corniches : segments de 4,4 m à 2,75 m du sol, 0,42 m de saillie, collision (on s'y pose).
+      for (let z = -l + 5.6; z <= -3.4; z += 5.0) {
+        const zc = z + 2.2;
+        const cx = x + side * (wallFace - 0.21);
+        if (!clearOf(cx, zc, 1.0)) continue;
+        this.solid(cx, 2.75, +zc, 0.42, 0.32, 4.4, stone, true);
+        this.solid(x + side * (wallFace - 0.1), 2.62, +zc, 0.2, 0.13, 4.4, trim, false);
+        for (const e of [-1, 1]) this.solid(x + side * (wallFace - 0.15), 2.3, zc + e * 2.0, 0.3, 0.32, 0.34, stone, false);
+      }
+      // 2) Tuyaux qui courent le long du mur : deux conduites (3,46 m et 3,66 m) avec colliers.
+      const segLen = 5.6;
+      const total = zMax - zMin;
+      const n = Math.max(1, Math.floor(total / segLen));
+      const span = total / n;
+      for (const [py, pr, kind] of [[3.46, 0.1, pipe], [3.66, 0.07, pipe]] as [number, number, SurfaceKind][]) {
+        for (let i = 0; i < n; i++) {
+          const zc = zMin + (i + 0.5) * span;
+          this.decoPipe(x + side * (wallFace - 0.26), py, zc, span - 0.26, pr, 'z');
+          this.solid(x + side * (wallFace - 0.26), py - 0.07, zc - span * 0.34, pr * 2.6, 0.14, 0.18, trim, false);
+          if (i % 2 === 0) this.solid(x + side * (wallFace - 0.2), py - 0.03, zc + span * 0.18, pr * 2.2, 0.06, 0.12, 'steel', false);
+        }
+      }
+      // 3) Niches murales à lampe : cadre en saillie, fond sombre, lampe et halo à l'intérieur.
+      for (const [nzF, nw] of [[-l * 0.22, 1.35], [-l * 0.64, 1.35]] as [number, number][]) {
+        let nz = nzF + (side > 0 ? -l * 0.06 : 0);
+        if (Math.abs(nz - zDoor) < 3.0) nz += nz > zDoor ? 3.2 : -3.2;
+        const nx = x + side * (wallFace - 0.17);
+        if (!clearOf(nx, nz, 1.3)) continue;
+        const ny = 1.55;
+        const depth = 0.34;
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, nw - 0.16, nw - 0.16), nicheBack);
+        back.position.set(x + side * (wallFace - 0.07), ny, nz);
+        back.userData.noShadow = true;
+        this.group.add(back);
+        this.solid(x + side * (wallFace - depth / 2), ny + nw / 2, nz, depth, 0.14, nw + 0.28, stone, false);
+        this.solid(x + side * (wallFace - depth / 2), ny - nw / 2 - 0.14, nz, depth, 0.14, nw + 0.28, stone, false);
+        for (const e of [-1, 1]) this.solid(x + side * (wallFace - depth / 2), ny - nw / 2, nz + e * (nw / 2), depth, nw, 0.14, stone, false);
+        this.lightBar(x + side * (wallFace - 0.12), ny + 0.06, nz, 0.05, 0.42, 0.42, lampColor, 0.9);
+        this.addGlow(x + side * (wallFace - 0.36), ny, nz, lampColor, 2.0, 2.0, 0.26);
+        this.floorBand(x + side * (wallFace - 0.75), x + side * (wallFace - 0.15), nz - 0.55, nz + 0.55, 'hazard');
+      }
+      // 4) Seuils et petites marches au pied du mur (aucune collision : on passe par-dessus).
+      for (const f of [0.16, 0.78]) {
+        const tz = -l * f;
+        const tx = x + side * (w - 2.2);
+        if (!clearOf(tx, tz, 1.2)) continue;
+        this.solid(tx, 0, tz, 1.8, 0.09, 0.72, 'steel', false);
+        this.solid(tx, 0.09, tz - 0.56, 2.2, 0.05, 0.48, stone, false);
+      }
+      // 5) Grilles au sol : plaques en fonte à cadre d'acier, affleurantes (aucune collision).
+      for (const f of [0.3, 0.58]) {
+        const gz = -l * f + (side > 0 ? -l * 0.08 : 0);
+        const gx = x + side * (w - 3.1);
+        if (!clearOf(gx, gz, 1.5)) continue;
+        this.solid(gx, 0, gz, 2.0, 0.045, 1.3, 'grate', false);
+        this.solid(gx - 1.05, 0, gz, 0.12, 0.06, 1.44, 'steel', false);
+        this.solid(gx + 1.05, 0, gz, 0.12, 0.06, 1.44, 'steel', false);
+        this.solid(gx, 0, gz - 0.7, 2.22, 0.06, 0.12, 'steel', false);
+        this.solid(gx, 0, gz + 0.7, 2.22, 0.06, 0.12, 'steel', false);
+      }
+    }
+    // Seuil de la porte d'entrée (franchi sans collision) et liseré au sol.
+    this.solid(x, 0, -0.62, 5.4, 0.06, 0.5, 'steel', false);
+    this.floorBand(x - 2.7, x + 2.7, -0.92, -0.88, 'hazard');
+    // 6) Poutres secondaires au plafond : deux liernes longitudinales et deux sablières contre les murs.
+    if (h >= 6) {
+      for (const side of [-1, 1]) {
+        this.solid(x + side * w * 0.5, h - 0.84, -l * 0.5, 0.26, 0.34, l - 3.2, 'steel', false);
+        this.solid(x + side * (wallFace - 0.14), h - 0.52, -l * 0.5, 0.28, 0.3, l - 1.6, stone, false);
+        for (const e of [-1, 1]) {
+          this.solid(x + side * w * 0.5, h - 1.16, -l * 0.5 + e * (l * 0.5 - 3.2), 0.5, 0.34, 0.4, trim, false);
+        }
+      }
+    }
+    void accent;
   }
 
   // Enseigne peinte au canvas (texte net, original, français).
@@ -3688,6 +3988,8 @@ export class Level {
       this.trackHeavy(maw);
       this.lightBar(x, jawY + 0.34, jawZ + 0.56, Math.min(6.0, w * 1.35), 0.1, 0.08, 0xffa050, 1.0);
       this.addGlow(x, jawY + 0.1, jawZ + 0.9, 0xff7a3a, 7.0, 3.2, 0.26);
+      // v1.43 : la gueule exhale une brume chaude (cône additif vers le centre de la salle).
+      this.fogVolume(x, jawY + 0.1, jawZ + 1.0, 0, -0.32, 1, 5.5, 1.3, 3.1, 0xff7a3a, 0.2);
       // Braise montante au pied des murs.
       this.lightBar(x - w + 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff5a3a, 0.36);
       this.lightBar(x + w - 0.4, 0.06, -l * 0.5, 0.08, 0.03, l * 0.82, 0xff5a3a, 0.36);
@@ -3784,6 +4086,8 @@ export class Level {
           this.group.add(fg);
           this.trackHeavy(fg);
           this.addGlow(mx - side * 0.86, 1.1, fz, 0xff7a30, 3.2, 2.6, 0.24);
+          // v1.43 : brume de la gueule de four (cône additif vers la nef).
+          this.fogVolume(mx - side * 0.5, 1.2, fz, -side, 0.08, 0, 3.6, 0.8, 1.9, 0xff7a30, 0.2);
           this.floorBand(x + side * (w - 1.7), x + side * (w - 0.9), fz - 1.2, fz + 1.2, 'hazard');
         }
         // Conduits de fonte verticaux le long de chaque paroi.
@@ -4417,6 +4721,8 @@ export class Level {
     this.group.add(l2);
     // Les lampes à arc de la Machine-Monde (pulseLamp) sont déjà dans la liste : on les garde.
     this.procLights.set(info.index, [...(this.procLights.get(info.index) ?? []), l1, l2]);
+    // v1.43 : relief réel des chapitres 1 à 3 (corniches, tuyaux, niches à lampe, seuils, grilles, poutres).
+    this.dressChapterRelief(x, w, l, h, ch, blocks, theme.panel, theme.panel2);
 
     // Chambre du portail.
     const ex = -l - 9;
@@ -5936,6 +6242,8 @@ export class Level {
     // v1.23 : budget d'éclairage et de halos (niveau actif, 3 lampes les plus proches en HAUT) et rouages instanciés.
     this.updateLightAndGlowBudget(playerPos);
     this.updateGears(this.time);
+    // v1.43 : brume des lampes et des gueules (animation lente) et halo de poussière autour de la caméra.
+    this.updateDustHalo(dt, playerPos);
     // v1.39 : décors animés — pièces suspendues, pistons, poussière des faisceaux, lave qui ondule, braises.
     for (const sw of this.swings) sw.obj.rotation[sw.axis] = Math.sin(this.time * sw.speed + sw.phase) * sw.amp;
     for (const b of this.bobs) b.obj.position.y = b.baseY + Math.sin(this.time * b.speed + b.phase) * b.amp;
@@ -6524,6 +6832,16 @@ export class Level {
     this.shaftDustBase = null;
     this.shaftDustSeed = null;
     this.emberVents.length = 0;
+    this.fogSpecs.length = 0;
+    this.fogMeshes.length = 0;
+    this.fogMat = null;
+    this.dustZones.length = 0;
+    if (this.dustHalo) {
+      this.scene.remove(this.dustHalo);
+      (this.dustHalo.material as THREE.SpriteMaterial).dispose();
+      this.dustHalo = null;
+    }
+    this.dustAmt = 0;
     this.glows.length = 0;
     this.glowPick.length = 0;
     this.gearSpecs.length = 0;

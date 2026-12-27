@@ -91,8 +91,9 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.27 — Deux de plus, chapitres 2 et 3 : VERROU (mêlée simple) et VEILLEUR (tir).
  *  v1.30 — Un de plus, chapitre 1 : BRASIER (zone, flammes et braises).
  *  v1.34 — Un de plus, chapitre 4 en 4-08 : FAILLE (l'ŒIL DE LA FAILLE du décor, zone : regard balayant).
- *  v1.42 — Un de plus, chapitre 7 en 7-03 : PILON (zone, orbes de cuivre en pluie et anneau au sol). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon';
+ *  v1.42 — Un de plus, chapitre 7 en 7-03 : PILON (zone, orbes de cuivre en pluie et anneau au sol).
+ *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -104,13 +105,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   brasier: 'BRASIER',
   faille: 'ŒIL DE LA FAILLE',
   pilon: 'PILON',
+  couronne: 'COURONNE',
 };
-/** v1.27 / v1.30 / v1.34 / v1.42 — Variante de boss de salle ↔ numéro de snapshot coop (1..9). */
+/** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 — Variante de boss de salle ↔ numéro de snapshot coop (1..10). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : 9;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : 10;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -431,6 +433,9 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   pavios: [2.4, 0.8, 0.6],
   soudeur: [0.7, 2.1, 2.2],
   marteleur: [2.5, 1.4, 0.6],
+  bondisseur: [1.7, 2.0, 0.6],
+  lucarne: [2.3, 1.0, 2.4],
+  tenaille: [0.8, 2.0, 1.8],
 };
 
 class TypeVisuals {
@@ -471,6 +476,7 @@ class TypeVisuals {
     brasier: new THREE.Color(1.75, 0.8, 0.42),
     faille: new THREE.Color(0.55, 1.35, 1.6),
     pilon: new THREE.Color(1.6, 0.92, 0.5),
+    couronne: new THREE.Color(1.85, 1.45, 0.62),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -482,6 +488,7 @@ class TypeVisuals {
     brasier: new THREE.Color(2.2, 1.0, 0.5),
     faille: new THREE.Color(0.7, 1.9, 2.2),
     pilon: new THREE.Color(2.1, 1.3, 0.6),
+    couronne: new THREE.Color(2.3, 1.8, 0.7),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -623,6 +630,8 @@ class TypeVisuals {
         enemy.type === 'salle'
           ? enemy.variant === 'pilon'
             ? 1.22
+            : enemy.variant === 'couronne'
+              ? 1.08
             : enemy.variant === 'briseur'
             ? 1.32
             : enemy.variant === 'oeil'
@@ -816,6 +825,8 @@ export class Enemy implements EnemyLike {
   /** Bélier : distance parcourue pendant la charge, joueur déjà touché. */
   chargeDist = 0;
   chargeHit = false;
+  /** TENAILLE (v1.43) : flanc couvert par la pince (+1 = droite, -1 = gauche) ; elle change de côté après chaque frappe. */
+  shieldSide = 1;
   /** Nouveaux boss (v1.16) : motif propre (frappe sismique, décret radiant, danse des lames). */
   patternMove: '' | 'titanSlam' | 'duelDash' = '';
   patternCd = 2.8;
@@ -941,6 +952,12 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'pendu') this.bobY = 0;
+    if (this.type === 'bondisseur') this.attackCd = rand(1.4, 2.2);
+    if (this.type === 'lucarne' || this.type === 'tenaille') {
+      this.attackCd = rand(1.1, 1.8);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'tenaille') this.shieldSide = 1;
   }
 
   get headPos(): THREE.Vector3 {
@@ -1071,6 +1088,25 @@ export class Enemy implements EnemyLike {
         this.lastSource = info.source;
         this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0x8ad8ff);
         this.manager.audio.play('bone', { volume: 0.4, pitch: 2.0, pan: this.manager.panFor(this.pos) });
+        return;
+      }
+    }
+    // TENAILLE (v1.43) : la pince sert de bouclier d'un flanc (shieldSide). Elle s'ouvre pendant le
+    // télégraphe et la frappe, puis se referme de l'autre côté : le flanc qui était protégé devient nu.
+    // Les dégâts lourds (explosion, railcannon, corps à corps, environnement, renvoi) passent outre.
+    if (this.type === 'tenaille' && !this.stunned && this.state !== 'windup' && this.state !== 'attack') {
+      const heavy =
+        info.source === 'explosion' ||
+        info.source === 'rail' ||
+        info.source === 'melee' ||
+        info.source === 'environment' ||
+        info.source === 'reflect';
+      const side = Math.cos(this.yaw) * info.dir.x - Math.sin(this.yaw) * info.dir.z;
+      if (!heavy && side * this.shieldSide > 0.05) {
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0x7ae0c8);
+        this.manager.audio.play('bone', { volume: 0.4, pitch: 2.05, pan: this.manager.panFor(this.pos) });
         return;
       }
     }
@@ -2578,6 +2614,15 @@ export class EnemyManager {
         break;
       case 'marteleur':
         this.aiMarteleur(enemy, dt, dist);
+        break;
+      case 'bondisseur':
+        this.aiBondisseur(enemy, dt, dist);
+        break;
+      case 'lucarne':
+        this.aiLucarne(enemy, dt, dist);
+        break;
+      case 'tenaille':
+        this.aiTenaille(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -5433,6 +5478,265 @@ export class EnemyManager {
     }
   }
 
+  // BONDISSEUR (v1.43, chapitres 1 à 3) : garde 8 à 13 m, s'accroupit 0,55 s (anneau à ses pieds), puis
+  // saute en cloche jusqu'à 12 m par-dessus le décor bas. Le cercle d'arrivée est verrouillé autour du
+  // joueur (3,2 m) : 10 dégâts et poussée de 5 m/s à la retombée. Il reste 0,9 s au sol, vulnérable.
+  private aiBondisseur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.55;
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      // Cercle d'arrivée : il grandit jusqu'à la retombée.
+      this.fx.ring(new THREE.Vector3(enemy.lockX, enemy.pos.y + 0.1, enemy.lockZ), 1.2 + (enemy.stateTime / 0.55) * 2.0);
+      if (enemy.stateTime >= 0.55) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.leapFrom.copy(enemy.pos);
+        this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.55 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      const flight = 0.62;
+      const t = Math.min(1, enemy.stateTime / flight);
+      enemy.pos.x = enemy.leapFrom.x + (enemy.leapTo.x - enemy.leapFrom.x) * t;
+      enemy.pos.z = enemy.leapFrom.z + (enemy.leapTo.z - enemy.leapFrom.z) * t;
+      enemy.pos.y = enemy.leapFrom.y + Math.sin(Math.PI * t) * 3.4;
+      enemy.yaw = Math.atan2(enemy.leapTo.x - enemy.leapFrom.x, enemy.leapTo.z - enemy.leapFrom.z);
+      enemy.bobY = 0;
+      if (t >= 1) {
+        // Retombée : jamais dans un mur ni dans un couvert.
+        if (this.world.pointSolid(enemy.pos.x, enemy.leapFrom.y + 0.6, enemy.pos.z, enemy.radius)) {
+          enemy.pos.x = enemy.leapFrom.x;
+          enemy.pos.z = enemy.leapFrom.z;
+        }
+        enemy.pos.y = this.world.groundAt(enemy.pos.x, enemy.leapFrom.y + 0.6, enemy.pos.z);
+        const d2 = Math.hypot(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z);
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.15, enemy.pos.z), 3.2);
+        this.audio.play('slam', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        if (d2 < 3.2) {
+          this.damagePlayer(10, enemy);
+          const len = Math.max(d2, 0.001);
+          this.player.vel.x += ((this.player.pos.x - enemy.pos.x) / len) * 5;
+          this.player.vel.z += ((this.player.pos.z - enemy.pos.z) / len) * 5;
+        }
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.2);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.9) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.bobY = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.bondisseur.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 5.2)) * 0.07;
+    if (enemy.attackCd <= 0 && dist < 14) {
+      // Point d'arrivée : le joueur, décalé de sa vitesse, à 12 m au plus ; hors d'un mur.
+      let tx = this.player.pos.x + this.player.vel.x * 0.22;
+      let tz = this.player.pos.z + this.player.vel.z * 0.22;
+      const lx = tx - enemy.pos.x;
+      const lz = tz - enemy.pos.z;
+      const ll = Math.hypot(lx, lz);
+      if (ll > 12) {
+        tx = enemy.pos.x + (lx / ll) * 12;
+        tz = enemy.pos.z + (lz / ll) * 12;
+      }
+      if (this.world.pointSolid(tx, enemy.pos.y + 0.6, tz, enemy.radius + 0.1)) {
+        tx = this.player.pos.x;
+        tz = this.player.pos.z;
+      }
+      enemy.lockX = tx;
+      enemy.lockZ = tz;
+      enemy.leapTo.set(tx, enemy.pos.y, tz);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.3 });
+    }
+  }
+
+  // LUCARNE (v1.43, chapitres 1 à 3) : garde 9 à 14 m, télégraphie 0,8 s, ouvre une lucarne à 2,6 m sur
+  // le flanc du joueur (cercle lumineux verrouillé) et tire au travers une orbe rapide (9 dégâts, 20 m/s,
+  // parable). Le tir sort de l'ouverture, pas de son corps. Immobile pendant l'ouverture, recharge 2,4 à 3,0 s.
+  private aiLucarne(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.8;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      // La lucarne s'ouvre : le cercle lumineux marque l'ouverture, d'où partira l'orbe.
+      const op = new THREE.Vector3(enemy.lockX, enemy.pos.y + 1.3, enemy.lockZ);
+      this.fx.ring(new THREE.Vector3(enemy.lockX, enemy.pos.y + 0.1, enemy.lockZ), 0.9 + (enemy.stateTime / 0.8) * 0.7);
+      if (enemy.stateTime >= 0.8) {
+        const dir = new THREE.Vector3(
+          this.player.pos.x - op.x,
+          this.player.pos.y + 1.0 - op.y,
+          this.player.pos.z - op.z,
+        ).normalize();
+        this.spawnProjectile(op.clone(), dir, 9, 20, true, 'orb', 0, 0xd08aff, 1.05);
+        this.fx.ring(op, 1.1);
+        this.fx.sparks(op, new THREE.Vector3(0, 1, 0), 6, 0xd08aff);
+        this.audio.play('shotgun', { volume: 0.42, pan: this.panFor(enemy.pos), pitch: 1.55 });
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.0);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.lucarne.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.06;
+    if (enemy.attackCd <= 0 && dist < 18 && this.canSee(enemy)) {
+      // Ouverture sur le flanc du joueur (2,6 m sur le côté), jamais dans un mur.
+      let ox = this.player.pos.x - uz * 2.6 * enemy.orbitDir;
+      let oz = this.player.pos.z + ux * 2.6 * enemy.orbitDir;
+      if (this.world.pointSolid(ox, 1.3, oz, 0.4)) {
+        ox = this.player.pos.x + uz * 2.6 * enemy.orbitDir;
+        oz = this.player.pos.z - ux * 2.6 * enemy.orbitDir;
+      }
+      if (this.world.pointSolid(ox, 1.3, oz, 0.4)) {
+        ox = this.player.pos.x;
+        oz = this.player.pos.z;
+      }
+      enemy.lockX = ox;
+      enemy.lockZ = oz;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.45 });
+    }
+  }
+
+  // TENAILLE (v1.43, chapitres 1 à 3) : avance avec sa pince sur un flanc (shieldSide) qui bloque les
+  // tirs légers. À portée, il ouvre la pince 0,6 s (frappe en arc frontal de 3,4 m, 11 dégâts, parable),
+  // puis la referme de l'autre côté pendant 1,2 s : le flanc protégé change, l'autre devient nu.
+  private aiTenaille(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 3.2);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.6;
+      enemy.parryWindow = enemy.stateTime > 0.25;
+      this.moveGround(enemy, 0, 0, 0.3, dt);
+      if (dist < 3.4 && enemy.stateTime > 0.62) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        const dx = this.player.pos.x - enemy.pos.x;
+        const dz = this.player.pos.z - enemy.pos.z;
+        const len = Math.max(dist, 0.001);
+        const facing = Math.sin(enemy.yaw) * dx + Math.cos(enemy.yaw) * dz;
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 1.0), 2.8);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+        if (facing > -0.2 * len) {
+          this.damagePlayer(11, enemy);
+          this.player.vel.x += (dx / len) * 5;
+          this.player.vel.z += (dz / len) * 5;
+        }
+      } else if (enemy.stateTime > 1.0) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        enemy.shieldSide = -enemy.shieldSide;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.35) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.shieldSide = -enemy.shieldSide;
+        enemy.attackCd = rand(2.4, 3.0);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.2) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const nx = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const nz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    const fx = Math.sin(enemy.yaw);
+    const fz = Math.cos(enemy.yaw);
+    const adv = dist > 2.9 ? Math.max(0.25, fx * nx + fz * nz) : 0;
+    this.moveGround(enemy, fx * adv + sep.x, fz * adv + sep.z, CFG.tenaille.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 4)) * 0.03;
+    if (dist < 3.2 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.9 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -5451,6 +5755,7 @@ export class EnemyManager {
     else if (enemy.variant === 'veilleur') this.aiSalleVeilleur(enemy, dt, dist);
     else if (enemy.variant === 'faille') this.aiSalleFaille(enemy, dt, dist);
     else if (enemy.variant === 'pilon') this.aiSallePilon(enemy, dt, dist);
+    else if (enemy.variant === 'couronne') this.aiSalleCouronne(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -6212,6 +6517,125 @@ export class EnemyManager {
       enemy.state = 'windup';
       enemy.stateTime = 0;
       this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.55 });
+    }
+  }
+
+  // COURONNE (chapitre 5, 5-05, v1.43, zone) : RUÉE DORÉE en ligne droite (télégraphe 0,6 s, trait dans
+  // l'axe verrouillé, 14 m/s sur 12 m au plus, 14 dégâts au contact, poussée 8 m/s, s'arrête au mur) et
+  // PLUIE D'OR : trois cercles verrouillés autour du joueur (0,8 s), orbes parables (10 dégâts chacune).
+  private aiSalleCouronne(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.8);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const windup = enemy.nextAtk === 0 ? 0.6 : 0.8;
+      if (enemy.nextAtk === 0) {
+        if (enemy.volley.length === 0) {
+          enemy.volley.push(this.player.pos.x, this.player.pos.z);
+        }
+        // Trait d'alerte dans l'axe verrouillé.
+        this.fx.tracer(
+          new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z),
+          new THREE.Vector3(enemy.pos.x + Math.sin(enemy.yaw) * 12, enemy.pos.y + 1.0, enemy.pos.z + Math.cos(enemy.yaw) * 12),
+          0xffd040,
+          0.1,
+          0.14,
+        );
+      } else {
+        if (enemy.volley.length === 0) {
+          enemy.volley.push(this.player.pos.x, this.player.pos.z);
+          for (let i = 0; i < 2; i++) {
+            const a = (i / 2) * Math.PI * 2 + 0.7;
+            enemy.volley.push(this.player.pos.x + Math.sin(a) * 2.6, this.player.pos.z + Math.cos(a) * 2.6);
+          }
+        }
+        for (let i = 0; i < 3; i++) {
+          const tx = enemy.volley[i * 2] ?? this.player.pos.x;
+          const tz = enemy.volley[i * 2 + 1] ?? this.player.pos.z;
+          this.fx.ring(new THREE.Vector3(tx, enemy.pos.y + 0.1, tz), 1.2 + (enemy.stateTime / windup) * 1.0);
+        }
+      }
+      if (enemy.stateTime >= windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        enemy.patternT = 0;
+        if (enemy.nextAtk === 0) {
+          this.audio.play('charge', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 1.3 });
+        } else {
+          const gy = this.player.pos.y;
+          for (let i = 0; i < 3; i++) {
+            const tx = enemy.volley[i * 2] ?? this.player.pos.x;
+            const tz = enemy.volley[i * 2 + 1] ?? this.player.pos.z;
+            this.spawnProjectile(new THREE.Vector3(tx, gy + 15, tz), new THREE.Vector3(0, -1, 0), 10, 11, true, 'orb', i * 0.12, 0xffd870, 1.05);
+          }
+          enemy.volley.length = 0;
+          this.audio.play('shotgun', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.8 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.nextAtk === 0 && enemy.patternT < 12 && enemy.dashCombo === 0) {
+        const fx = Math.sin(enemy.yaw);
+        const fz = Math.cos(enemy.yaw);
+        const step = 14 * dt;
+        enemy.patternT += step;
+        const beforeX = enemy.pos.x;
+        const beforeZ = enemy.pos.z;
+        this.moveGround(enemy, fx, fz, 14, dt);
+        if (Math.hypot(enemy.pos.x - beforeX, enemy.pos.z - beforeZ) < step * 0.4) enemy.patternT = 99;
+        if (dist < 2.2) {
+          enemy.dashCombo = 1;
+          this.damagePlayer(14, enemy);
+          const len = Math.max(dist, 0.001);
+          this.player.vel.x += ((this.player.pos.x - enemy.pos.x) / len) * 8;
+          this.player.vel.z += ((this.player.pos.z - enemy.pos.z) / len) * 8;
+        }
+        if (Math.floor(enemy.stateTime * 12) !== Math.floor((enemy.stateTime - dt) * 12)) {
+          this.fx.steam(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.4, enemy.pos.z), 2);
+        }
+        return;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.volley.length = 0;
+        enemy.attackCd = enemy.nextAtk === 0 ? rand(1.6, 2.2) : rand(1.5, 2.0);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 11) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 7) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.35;
+      dz = ux * enemy.orbitDir * 0.35;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.75, dt);
+    enemy.bobY = 0.22 + Math.sin(enemy.anim * 2.2) * 0.1;
+    if (enemy.attackCd <= 0 && dist < 16) {
+      enemy.nextAtk = dist < 8 ? (Math.random() < 0.6 ? 0 : 1) : Math.random() < 0.4 ? 0 : 1;
+      enemy.volley.length = 0;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.6 });
     }
   }
 
