@@ -46,6 +46,7 @@ const WAVES = [
       '[skip ci] Remove temporary v1.53 push workflow',
       'Add LE MIROIR and LA LOUPE, two new species for v1.54',
       '[skip ci] Remove temporary v1.54 push workflow',
+      'Read v1.54 in wave 66: LE MIROIR and LA LOUPE lecture, gallery captures and counter fixes',
     ],
     pendingSubjects: [
       'Add LE BALAYEUR and LA CLOISON, two new species for v1.53',
