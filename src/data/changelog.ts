@@ -24,8 +24,9 @@ export const changelog: ChangelogWave[] = [
     summary: "Le module de jeu passe en v1.49.0 (vague 62 : LE FONDEUR en 3-06, captures v149-fondeur et v149-fondeur-recover, tableau #render-perf-v149-table, section #v149, bloc #design-v149, journal et version 1.49.0). Aucun chiffre d’équilibrage existant modifié (PV, dégâts, seuils, cadence, vitesse), coop UMK-XXXX (direct, rien d’enregistré) et télégraphes des gardiens côté hôte et côté invité inchangés ; 84 boss (70 de niveau + 14 gardiens), 14 gardiens de salle, musée 14/14, 60 espèces, 21 dispositions, 9 ambiances, 57 crânes.",
     date: "2026-12-27",
     commits: [
-      { hash: "ffb88e0", date: "2026-12-27", subject: "Publish v1.49: LE FONDEUR, captures, perf table, v1.49 section, journal and version 1.49.0" },
-      { hash: "929e30c", date: "2026-12-27", subject: "Add LE FONDEUR, fourteenth room guardian, for v1.49 (level 3-06)" },
+      { hash: "be503cb", date: "2026-12-27", subject: "Point the v1.49 journal to the real hashes of main" },
+      { hash: "85f8ee8", date: "2026-12-27", subject: "Publish v1.49: LE FONDEUR, captures, perf table, v1.49 section, journal and version 1.49.0" },
+      { hash: "2bf984d", date: "2026-12-27", subject: "Add LE FONDEUR, fourteenth room guardian, for v1.49 (level 3-06)" },
     ],
   },
   {
@@ -1100,4 +1101,4 @@ export const changelog: ChangelogWave[] = [
 ];
 
 /** Older commits not detailed in the journal (setup of the guide and the game module). */
-export const changelogOlder = { count: 122, from: "2026-12-14", to: "2026-12-27" };
+export const changelogOlder = { count: 123, from: "2026-12-14", to: "2026-12-27" };
