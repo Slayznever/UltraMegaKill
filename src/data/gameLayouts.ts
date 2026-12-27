@@ -35,10 +35,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "tremie": "TRÉMIE DES ROUAGES",
   "pont": "PONT DE CUIVRE",
   "cloches": "CLOCHES DE BASALTE",
-  "terrasses": "TERRASSES DE MARBRE"
+  "terrasses": "TERRASSES DE MARBRE",
+  "estrade": "ESTRADE DES NOYÉS"
 };
 
-export const GAME_LAYOUT_COUNT = 26;
+export const GAME_LAYOUT_COUNT = 27;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -79,7 +80,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "2-06",
       "3-03",
-      "4-06",
       "6-10"
     ]
   },
@@ -186,8 +186,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "2-08",
       "2-09",
       "3-04",
-      "3-06",
-      "4-02"
+      "3-06"
     ]
   },
   {
@@ -256,6 +255,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "TERRASSES DE MARBRE",
     "levels": [
       "5-03"
+    ]
+  },
+  {
+    "id": "estrade",
+    "name": "ESTRADE DES NOYÉS",
+    "levels": [
+      "4-02",
+      "4-06"
     ]
   }
 ];

@@ -11,7 +11,7 @@
 // BASCULEUR, CLAIRON) + 4 de la v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) + 4 de la v1.48 (LA PRIEURE,
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
 // chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE)
-// + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -85,6 +85,8 @@ export type EnemyType =
   | 'loupe'
   | 'peseor'
   | 'soupape'
+  | 'enrayeur'
+  | 'suintement'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -125,7 +127,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1119,6 +1121,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x6a5a62, corpseColor: 0x30262c, heal: 22, points: 540, ranged: 0,
     newcomer: true, wave: 'v1.55',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.58)
+  {
+    type: 'enrayeur',
+    name: 'L’ENRAYEUR',
+    role: 'Frein de cuivre : ralentit tes jambes',
+    tag: 'L’ENRAYEUR — RESTE DANS SON CERCLE ET IL TE COLLE AU SOL : SORS-EN PENDANT LES 0,95 s',
+    behavior: 'Frein de LA PORTE DE CUIVRE (chapitre 7) : il garde 8 à 14 m, s’arrête et verrouille pendant 0,95 s un cercle bleu (0x6ab8ff) de 3,0 m de rayon au sol là où tu te trouves. À la fin des 0,95 s, il enraye : si tu es dans le cercle (3,0 m ou moins du point verrouillé), tu prends 8 dégâts non parables et tes jambes sont freinées : vitesse ×0,45 pendant 3,0 s ; hors du cercle, clic sans dégât. Recharge 2,8 à 3,6 s. Survie vague 18 (1 au plus jusqu’à la vague 19, 2 dès la vague 20).',
+    counter: 'Sors du cercle de 3,0 m pendant les 0,95 s (plus de 3,0 m du point verrouillé) : le cercle ne bouge plus après le verrouillage. Un dash traverse les 3,0 m sans être enrayé. Enrayé, tu avances à ×0,45 pendant 3,0 s : évite les autres cercles pendant ce temps.',
+    survivalWave: 18,
+    fromChapter: 6,
+    since: '7-02',
+    hp: 40, speed: 3.2, radius: 0.62, height: 2.25, headY: 1.86, headR: 0.3,
+    color: 0x9a6a3a, corpseColor: 0x4a3018, heal: 22, points: 530, ranged: 0,
+    newcomer: true, wave: 'v1.58',
+  },
+  {
+    type: 'suintement',
+    name: 'LE SUINTEMENT',
+    role: 'Flaque vivante : laisse un cercle qui brûle',
+    tag: 'LE SUINTEMENT — IL LAISSE UNE FLAQUE AU SOL : SORS-EN, ELLE BRÛLE 4,5 s',
+    behavior: 'Flaque de L’ABÎME (chapitre 4) : il garde 9 à 15 m, s’arrête et verrouille pendant 0,95 s un cercle vert (0x9aff6a) de 2,4 m de rayon au sol là où tu te trouves. À la fin des 0,95 s, le cercle devient une flaque persistante de 2,4 m qui reste 4,5 s : tant que tu y restes, tu prends 8 dégâts non parables toutes les 0,6 s (le premier coup tombe dès que tu es dedans). Recharge 3,2 à 4,0 s. Survie vague 18 (1 au plus jusqu’à la vague 19, 2 dès la vague 20).',
+    counter: 'Sors du cercle de 2,4 m pendant les 0,95 s, ou sors de la flaque dès qu’elle se pose : elle reste 4,5 s et frappe toutes les 0,6 s tant que tu es dedans. La flaque juge la distance au sol, pas la hauteur : sauter ne suffit pas, sors du cercle.',
+    survivalWave: 18,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 48, speed: 2.8, radius: 0.66, height: 1.9, headY: 1.54, headR: 0.32,
+    color: 0x5a8a52, corpseColor: 0x1c2c1c, heal: 22, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.58',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1189,6 +1220,9 @@ export const V154_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.55 — Les deux espèces ajoutées par la vague v1.55 (LE PESE-OR, LA SOUPAPE). */
 export const V155_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.55').map((e) => e.type);
 
+/** v1.58 — Les deux espèces ajoutées par la vague v1.58 (L’ENRAYEUR, LE SUINTEMENT). */
+export const V158_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.58').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1225,4 +1259,5 @@ export const ENEMY_ROSTER_STATS = {
   v153: ENEMY_ROSTER.filter((e) => e.wave === 'v1.53').length,
   v154: ENEMY_ROSTER.filter((e) => e.wave === 'v1.54').length,
   v155: ENEMY_ROSTER.filter((e) => e.wave === 'v1.55').length,
+  v158: ENEMY_ROSTER.filter((e) => e.wave === 'v1.58').length,
 };
