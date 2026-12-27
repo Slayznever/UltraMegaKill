@@ -1,0 +1,25 @@
+/* =========================================================
+   VAGUE 66 — lecture de la v1.52 refaite dans le style de
+   #lecture-v151 (omega.css). Chargé après omega.css, avant
+   print.css. Une seule règle suffit : les fiches v152
+   (LE SONNEUR, CLOCHES DE BASALTE) se lisent sur une colonne
+   pleine largeur, depuis les classes v151-* déjà stylées à
+   1440 et 390 px. Aucune ancre existante n'est déplacée.
+   ========================================================= */
+
+@media screen {
+  .v152-lecture .v151-species {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v152-lecture .v152-layout {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  @media (hover: hover) {
+    .v152-lecture .v152-layout:hover {
+      border-color: var(--v64-amber-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(255, 192, 80, 0.5);
+    }
+  }
+}
