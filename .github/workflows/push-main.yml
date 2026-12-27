@@ -16,7 +16,14 @@ jobs:
           set +e
           git config user.name Freebuff
           git config user.email cloud@freebuff.local
-          ( git -c http.extraHeader="X-Pinggy-No-Screen: true" fetch -v https://nrzwy-15-204-162-119.free.pinggy.net/x156.bundle main && git merge --no-ff --no-edit -m "Merge v1.56 commits from bundle" FETCH_HEAD && git push origin main ) > /tmp/out.txt 2>&1
+          : > /tmp/out.txt
+          for url in https://uiajj-15-204-162-119.run.pinggy-free.link/x156.bundle https://nrzwy-15-204-162-119.free.pinggy.net/x156.bundle; do
+            echo "try $url" >> /tmp/out.txt
+            curl -sS -m 90 -H "X-Pinggy-No-Screen: true" -H "Accept: application/octet-stream" -o /tmp/x.bundle -w "curl_http=%{http_code} size=%{size_download} type=%{content_type}\n" "$url" >> /tmp/out.txt 2>&1
+            if head -c 6 /tmp/x.bundle | grep -q "# v2 git"; then echo BUNDLE_OK >> /tmp/out.txt; break; fi
+            echo "head: $(head -c 200 /tmp/x.bundle | tr '\n' ' ')" >> /tmp/out.txt
+          done
+          ( git fetch -v /tmp/x.bundle main && git merge --no-ff --no-edit -m "Merge v1.56 commits from bundle" FETCH_HEAD && git push origin main ) >> /tmp/out.txt 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
             echo "rc=$rc" >> /tmp/out.txt
