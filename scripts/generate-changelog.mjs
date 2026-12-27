@@ -33,6 +33,17 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 54',
+    title:
+      'Guide : passe visuelle apex2.css (simulateur et chapitres, musée, carnet de chasse, galerie avec vignettes, loupe et modale de comparaison, recherche Ctrl+K à groupes lisibles, barre du haut en 390 px) et compteurs v1.43 partout (45 espèces, 10 gardiens de salle, 80 boss)',
+    summary:
+      "Le guide reçoit sa passe visuelle de fin d’année après la vague 53 (v1.43.0), sans trou dans la numérotation : les vagues 52 et 53 du 26–27 décembre portaient la passe apex.css puis la section v1.43. RENDU DU SITE : nouvelle couche src/styles/apex2.css chargée après apex.css, avant print.css, entièrement dans @media screen (impression intacte) — SIMULATEUR : état du module et chapitres en cartes à accent de chapitre, compteurs en tête de section plus lisibles ; MUSÉE : jauge de complétion à filet cuivre, compteurs et critères en encarts, chapitres à liseré de couleur ; CARNET DE CHASSE : jauge, 45 titres en grille avec titre équipé en or, 45 objectifs en cartes à état VALIDÉ / EN COURS / À FAIRE et progression contrastée ; GALERIE : vignettes à cadre cuivre, loupe en pastille de verre, modale en deux volets (capture à gauche, légende à droite) pour comparer les captures en passant de l’une à l’autre avec les flèches ; RECHERCHE CTRL+K : panneau plus large, filtres en pastilles, groupes à en-tête collant et compteur, résultats en cartes (métadonnée en étiquette, titre et résumé plus lisibles, ligne active rouge et cuivre) ; BARRE DU HAUT en 390 px : deux rangées nettes (marque, puis recherche, quatre interrupteurs et JOUER sur une seule ligne). COMPTEURS v1.43 : le bestiaire du module annonce 45 espèces (les nouveautés v1.42 SOUDEUR et MARTELEUR et v1.43 BONDISSEUR, LUCARNE et TENAILLE sont nommées dans l’introduction, filtre NOUVEAUTÉS v1.16–v1.43), la note des boss de salle du bestiaire cite LE PILON 7-03 (v1.42) et LA COURONNE 5-05 (v1.43), le commentaire des sentinelles renvoie aux 45 espèces (v1.43), et les commentaires des boss par type d’attaque passent à 70 + 10 = 80 boss. Aucun chiffre de jeu, aucune légende et aucun texte de lore ne sont modifiés ; le relevé « 174 corniches » n’est pas affiché faute de source lisible dans game-src. Le journal reste généré depuis git et les hashs réels sont écrits par le commit suivant.",
+    date: '2026-12-27',
+    subjects: ['Give the guide the v1.43 visual pass in wave 54 and complete the counters'],
+    pendingSubjects: ['Give the guide the v1.43 visual pass in wave 54 and complete the counters'],
+    patterns: [/wave 54/i],
+  },
+  {
     tag: 'VAGUE 53',
     title:
       'Guide : v1.43.0 — relief réel dans les chapitres 1 à 3 (corniches, tuyaux, niches à lampe, seuils, grilles, poutres), trois nouvelles espèces (BONDISSEUR, LUCARNE, TENAILLE), LA COURONNE dixième boss de salle, brume volumétrique légère et halo de poussière, section v1.43, lecture v1.43, tableau trame 6-06 HAUTE à 6,0 ms et trois captures en galerie',
