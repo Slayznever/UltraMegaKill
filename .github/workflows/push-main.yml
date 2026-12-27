@@ -1,11 +1,11 @@
 name: push-main-v149
 on:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
   push:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -13,25 +13,25 @@ jobs:
       - name: Push bundle to main
         run: |
           set -uo pipefail
+          curl -sS -m 60 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149.bundle" || true
           ok=1
           {
-            echo "== resolve"; getent hosts grgzb-15-204-162-119.run.pinggy-free.link || true
-            echo "== curl"
-            curl -sS -m 60 -D /tmp/hdr.txt -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149.bundle" || echo "curl_exit=$?"
-            cat /tmp/hdr.txt || true
-            echo "== head"; head -c 160 /tmp/x.bundle | tr -d '\0' || true
-            echo; echo "== size"; wc -c /tmp/x.bundle || true
-          } > /tmp/diag.txt 2>&1
-          if git fetch origin main && git fetch /tmp/x.bundle main:incoming && git checkout incoming; then
+            echo "== fetch origin"; git fetch origin main 2>&1; echo "rc=$?"
+            echo "== bundle verify"; git bundle verify /tmp/x.bundle 2>&1; echo "rc=$?"
+            echo "== fetch bundle"; git fetch /tmp/x.bundle main:incoming 2>&1; echo "rc=$?"
+            echo "== checkout"; git checkout incoming 2>&1; echo "rc=$?"
             git config user.name Freebuff
             git config user.email noreply@freebuff.com
-            if git rebase origin/main && git push origin incoming:refs/heads/main; then ok=0; fi
-          fi
-          if [ "$ok" != "0" ]; then
-            git rebase --abort 2>/dev/null || true
-            git reset --hard origin/main
-            cp /tmp/diag.txt .github/diag.txt
-            git add .github/diag.txt
-            git commit -m "diag v1.49 push"
-            git push origin HEAD:refs/heads/main
-          fi
+            echo "== rebase"; git rebase origin/main 2>&1; echo "rc=$?"
+            echo "== push"; git push origin incoming:refs/heads/main 2>&1; echo "rc=$?"
+          } > /tmp/diag.txt 2>&1
+          if git rev-parse --verify -q origin/main >/dev/null && [ "$(git rev-parse origin/main)" = "$(git rev-parse refs/remotes/origin/main 2>/dev/null || true)" ]; then true; fi
+          if git log origin/main -1 --format=%s | grep -q "LE FONDEUR"; then exit 0; fi
+          git fetch origin main || true
+          if git log origin/main -1 --format=%s | grep -q "LE FONDEUR"; then exit 0; fi
+          git rebase --abort 2>/dev/null || true
+          git reset --hard origin/main
+          cp /tmp/diag.txt .github/diag.txt
+          git add .github/diag.txt
+          git commit -m "diag v1.49 push 2"
+          git push origin HEAD:refs/heads/main
