@@ -273,6 +273,7 @@ export class AmbienceParticles {
   private readonly mat: THREE.PointsMaterial;
   private readonly count: number;
   private rise = 0.4;
+  private kind: 'embers' | 'dust' | 'midges' = 'embers';
   private time = 0;
   private readonly HX = 15;
   private readonly HY_TOP = 10;
@@ -315,6 +316,9 @@ export class AmbienceParticles {
     this.baseCol.set(amb.airColor);
     this.mat.size = amb.airSize;
     this.rise = amb.airRise;
+    this.kind = amb.airKind;
+    // Très léger : chaque famille a sa propre densité d'opacité (une seule famille par ambiance).
+    this.mat.opacity = this.kind === 'embers' ? 0.72 : this.kind === 'midges' ? 0.62 : 0.4;
   }
 
   update(dt: number, center: THREE.Vector3): void {
@@ -327,9 +331,23 @@ export class AmbienceParticles {
     for (let i = 0; i < this.count; i++) {
       const s0 = this.seed[i * 2]!;
       const s1 = this.seed[i * 2 + 1]!;
-      let x = this.pos[i * 3]! + Math.sin(t * 0.55 + s0) * 0.32 * step;
-      let y = this.pos[i * 3 + 1]! + this.rise * s1 * step;
-      let z = this.pos[i * 3 + 2]! + Math.cos(t * 0.41 + s0 * 1.7) * 0.32 * step;
+      // v1.46 : mouvement par famille — braises qui montent en vacillant, poussière presque immobile, moucherons qui tournoient.
+      let x = this.pos[i * 3]!;
+      let y = this.pos[i * 3 + 1]!;
+      let z = this.pos[i * 3 + 2]!;
+      if (this.kind === 'midges') {
+        x += (Math.sin(t * 3.4 * s1 + s0) * 0.9 + Math.sin(t * 8.1 + s0 * 2.3) * 0.35) * step;
+        y += (this.rise * s1 + Math.sin(t * 4.7 * s1 + s0 * 1.9) * 0.55) * step;
+        z += (Math.cos(t * 2.9 * s1 + s0 * 1.3) * 0.9 + Math.cos(t * 7.3 + s0) * 0.35) * step;
+      } else if (this.kind === 'dust') {
+        x += Math.sin(t * 0.3 + s0) * 0.16 * step;
+        y += (this.rise + Math.sin(t * 0.37 + s0 * 1.3) * 0.04) * s1 * step;
+        z += Math.cos(t * 0.26 + s0 * 1.7) * 0.16 * step;
+      } else {
+        x += Math.sin(t * 0.9 + s0) * (0.28 + 0.35 * Math.sin(t * 0.7 + s0 * 2.0)) * step;
+        y += this.rise * s1 * step;
+        z += Math.cos(t * 0.75 + s0 * 1.7) * 0.3 * step;
+      }
       const rx = x - center.x;
       if (rx > this.HX) x -= spanX;
       else if (rx < -this.HX) x += spanX;
@@ -343,8 +361,18 @@ export class AmbienceParticles {
       this.pos[i * 3 + 1] = y;
       this.pos[i * 3 + 2] = z;
       // v1.40 : chaque particule vit à son rythme (braise qui rougeoie, poussière qui passe dans la lumière).
+      // Scintillement par famille : braise qui rougeoie vite, poussière qui passe dans la lumière, reflet bref du moucheron.
       const tw = 0.5 + 0.5 * Math.sin(t * 1.7 * s1 + s0 * 3.1);
-      const br = 0.45 + 0.7 * tw * tw;
+      let br: number;
+      if (this.kind === 'embers') {
+        const hot = 0.5 + 0.5 * Math.sin(t * 4.6 * s1 + s0 * 5.0);
+        br = 0.35 + 0.95 * hot * hot;
+      } else if (this.kind === 'midges') {
+        const glint = Math.pow(0.5 + 0.5 * Math.sin(t * 5.2 * s1 + s0 * 4.1), 6.0);
+        br = 0.22 + 0.95 * glint;
+      } else {
+        br = 0.28 + 0.4 * tw * tw;
+      }
       this.col[i * 3] = this.baseCol.r * br;
       this.col[i * 3 + 1] = this.baseCol.g * br;
       this.col[i * 3 + 2] = this.baseCol.b * br;

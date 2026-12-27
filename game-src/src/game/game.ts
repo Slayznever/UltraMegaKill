@@ -3629,6 +3629,8 @@ export class Game {
     this.dirLight.intensity = this.ambience.dirInt * (hi ? 1.55 : 1);
     this.rim.intensity = this.ambience.rimInt * (hi ? 1.3 : 1);
     this.scene.environmentIntensity = hi ? 1.0 : 0.72;
+    // v1.46 : particules d'air (braises, poussière, moucherons) coupées en qualité BAS (aucun coût).
+    this.air.points.visible = q !== 'low';
   }
 
   // Ambiance du chapitre courant : lumières, brouillard, dôme, reflets PBR et étalonnage.
@@ -9526,7 +9528,7 @@ export class Game {
     const now = performance.now() / 1000;
     this.skyDome.update(now);
     this.skyDome.mesh.position.copy(this.camera.position);
-    this.air.update(dt, this.camera.position);
+    if (this.air.points.visible) this.air.update(dt, this.camera.position);
     this.mist.update(dt, this.camera.position);
     // La lumière directionnelle suit le joueur pour garder une carte d'ombre nette. v1.35 : la carte
     // d'ombre (2048², PCF doux) est cuite une seule fois puis réutilisée tant que le joueur reste à

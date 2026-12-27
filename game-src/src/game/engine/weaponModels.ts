@@ -68,30 +68,44 @@ void main() {
   float d2 = max(dot(N, L2), 0.0);
   float d3 = max(dot(N, L3), 0.0);
   float hemi = 0.5 + 0.5 * N.y;
-  vec3 amb = mix(vec3(0.024, 0.024, 0.03), vec3(0.08, 0.09, 0.115), hemi);
+  vec3 amb = mix(vec3(0.03, 0.03, 0.038), vec3(0.085, 0.095, 0.12), hemi);
   // v1.39 : la lumière de l'arme suit l'ambiance du chapitre (ambiante et clé teintées, reflets rim).
-  vec3 light = amb * (0.45 + 0.75 * max(uAmb.r, max(uAmb.g, uAmb.b)))
-    + uAmb * vec3(1.0, 0.9, 0.76) * d1 * 1.25
-    + vec3(0.45, 0.56, 0.78) * d2 * 0.22
-    + vec3(0.9, 0.46, 0.24) * d3 * 0.28;
+  // v1.46 : moins de lumière plate (le métal se détache par ses reflets, pas par un bain blanc).
+  vec3 light = amb * (0.3 + 0.55 * max(uAmb.r, max(uAmb.g, uAmb.b)))
+    + uAmb * vec3(1.0, 0.9, 0.76) * d1 * 1.05
+    + vec3(0.45, 0.56, 0.78) * d2 * 0.12
+    + vec3(0.9, 0.46, 0.24) * d3 * 0.18;
   float n = hash(vLocal * 170.0);
-  light *= mix(1.0, 0.88 + 0.24 * n, uDetail);
+  // v1.46 : usure et rayures fines calculées dans le shader (aucun triangle ni texture en plus) :
+  // taches de métal nu, grain et griffes directionnelles le long du canon, lissées par uDetail.
+  float wear = hash(floor(vLocal * vec3(44.0, 44.0, 44.0)) + 3.1);
+  float scratches = hash(floor(vec3(vLocal.x * 460.0, vLocal.y * 44.0, vLocal.z * 30.0)));
+  float grain = hash(floor(vLocal * 210.0));
+  float bare = smoothstep(0.84, 1.0, wear) * 0.5 + smoothstep(0.94, 1.0, scratches) * 0.42 + step(0.972, grain) * 0.3;
+  float wearMask = clamp(bare * clamp(uMetal * 1.35, 0.0, 1.0) * uDetail * 2.0, 0.0, 0.85);
+  light *= mix(1.0, 0.9 + 0.2 * n, uDetail) * (1.0 - wearMask * 0.42);
   vec3 col = uColor * light;
-  float shin = mix(10.0, 110.0, 1.0 - uRough);
+  col += vec3(0.3, 0.32, 0.35) * wearMask * (0.16 + 0.3 * d1);
+  // v1.46 : reflets directionnels plus serrés (spéculaire étroite sur le métal), moins de lumière plate.
+  float shin = mix(22.0, 300.0, 1.0 - uRough);
   vec3 H1 = normalize(L1 + V);
-  float spec = pow(max(dot(N, H1), 0.0), shin) * mix(0.1, 1.05, uMetal) * (1.0 - uRough * 0.35);
+  float spec = pow(max(dot(N, H1), 0.0), shin) * mix(0.04, 0.62, uMetal) * (1.0 - uRough * 0.3);
   vec3 H2 = normalize(L2 + V);
-  float spec2 = pow(max(dot(N, H2), 0.0), shin * 0.7) * uMetal * 0.22;
-  col += mix(vec3(1.0, 0.95, 0.86), uRim * 1.1 + 0.2, 0.5) * spec + uRim * spec2 * 1.25;
-  col += uRim * uAmb * 0.05 * (1.0 - uRough);
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  float spec2 = pow(max(dot(N, H2), 0.0), shin * 0.75) * uMetal * 0.1;
+  // Les rayures accrochent la lumière rasante : éclat fin sur les griffes.
+  float scratchSpec = smoothstep(0.9, 1.0, scratches) * wearMask * (0.25 + 0.75 * d1);
+  // v1.46 : reflet teinté par le métal (acier, laiton, chrome) — les facettes plates ne blanchissent plus.
+  vec3 specCol = mix(uColor * 3.2 + vec3(0.05, 0.055, 0.06), uRim * 0.85 + 0.22, 0.3);
+  col += specCol * (spec + scratchSpec * 0.3) + uRim * spec2 * 0.9;
+  col += uRim * uAmb * 0.02 * (1.0 - uRough);
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.6);
   float lum = max(uAmb.r, max(uAmb.g, uAmb.b));
-  col += (uColor * 0.95 + uRim * 0.34) * rim * (0.36 + 0.3 * lum);
+  col += (uColor * 0.75 + uRim * 0.1) * rim * (0.22 + 0.2 * lum);
   // v1.40 : reflet animé — une bande de lumière glisse lentement le long du canon et du cuivre, plus nette sur le métal.
-  float sweep = pow(max(0.0, sin(vLocal.y * 7.5 + vLocal.z * 5.0 - uTime * 1.9 + vLocal.x * 2.0)), 14.0);
-  float glint = sweep * (0.22 + 0.95 * uMetal) * (0.3 + 0.5 * lum);
-  col += (uColor * 1.15 + vec3(0.34, 0.36, 0.4)) * glint;
-  col += uEmissive * uEmissiveIntensity * 1.5;
+  float sweep = pow(max(0.0, sin(vLocal.y * 7.5 + vLocal.z * 5.0 - uTime * 1.9 + vLocal.x * 2.0)), 20.0);
+  float glint = sweep * (0.12 + 0.5 * uMetal) * (0.3 + 0.5 * lum);
+  col += (uColor * 1.6 + vec3(0.08, 0.085, 0.095)) * glint;
+  col += uEmissive * uEmissiveIntensity * 1.0;
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
 `;
@@ -172,22 +186,25 @@ function std(
 function makeMats(accent: number): Mats {
   const darkAccent = new THREE.Color(accent).multiplyScalar(0.32).getHex();
   return {
-    // v1.36 : acier et chrome plus polis (reflets nets), accent et lentille plus lumineux — même silhouette.
-    steel: std(0x3c4046, 0.86, 0.26, 0, 1, 0.2),
-    lightSteel: std(0x6b7077, 0.9, 0.2, 0, 1, 0.16),
-    darkSteel: std(0x1d2025, 0.7, 0.36, 0, 1, 0.24),
-    black: std(0x0a0b0d, 0.4, 0.5, 0, 1, 0.28),
-    polymer: std(0x15161a, 0.08, 0.82, 0, 1, 0.4),
-    rubber: std(0x08090a, 0.04, 0.92, 0, 1, 0.25),
-    chrome: std(0xa2a8ae, 0.95, 0.1, 0, 1, 0.12),
-    brass: std(0xc08c38, 0.86, 0.24, 0, 1, 0.16),
-    wood: std(0x552e1a, 0.06, 0.64, 0, 1, 0.5),
+    // v1.46 : métaux plus sombres et saturés (le revolver ne sort plus blanc et plat), usure lue par le shader.
+    // v1.46 : le shader sort en gamma 1/2,2 ; les teintes de base sont donc très sombres pour donner un vrai métal
+    // (acier bleuté, canon noir, laiton profond) qui se détache d'un mur clair sans blanchir.
+    steel: std(0x101318, 0.88, 0.24, 0, 1, 0.34),
+    lightSteel: std(0x1f242b, 0.92, 0.18, 0, 1, 0.26),
+    darkSteel: std(0x07080b, 0.74, 0.34, 0, 1, 0.34),
+    black: std(0x040506, 0.42, 0.5, 0, 1, 0.3),
+    polymer: std(0x090a0c, 0.08, 0.82, 0, 1, 0.4),
+    rubber: std(0x040405, 0.04, 0.92, 0, 1, 0.25),
+    chrome: std(0x333942, 0.96, 0.1, 0, 1, 0.18),
+    brass: std(0x4c3410, 0.9, 0.22, 0, 1, 0.26),
+    wood: std(0x24110a, 0.06, 0.64, 0, 1, 0.5),
     accent: std(accent, 0.42, 0.34, accent, 0.12, 0.2),
-    accentGlow: std(accent, 0.2, 0.26, accent, 1.75, 0),
+    // v1.46 : parties émissives colorées (fente, voyant, canon) — teinte propre à chaque arme, sous le seuil de brûlure du bloom.
+    accentGlow: std(accent, 0.2, 0.22, accent, 1.1, 0),
     accentDark: std(darkAccent, 0.32, 0.5, accent, 0.04, 0.25),
-    lens: std(0x0a141a, 0.3, 0.06, accent, 2.2, 0),
-    glove: std(0x1e1a1b, 0.06, 0.85, 0, 1, 0.3),
-    cuff: std(0x74160f, 0.08, 0.75, 0, 1, 0.35),
+    lens: std(0x0a141a, 0.3, 0.06, accent, 1.5, 0),
+    glove: std(0x0d0b0c, 0.06, 0.85, 0, 1, 0.3),
+    cuff: std(0x360b07, 0.08, 0.75, 0, 1, 0.35),
     flash: std(0x1b1d21, 0.2, 0.7, 0, 1, 0.25),
   };
 }
