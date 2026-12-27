@@ -1,0 +1,839 @@
+/* =========================================================
+   VAGUE 63 — lecture de la v1.50 (rendu du site).
+   Chargé après site.css … apex7.css, avant print.css.
+   Passe visuelle : lisibilité du bloc #lecture-v150 (titres,
+   colonnes, chiffres tabulaires), fiches des trois salles
+   neuves (JUBÉ DES ORANTS, TRÉMIE DES ROUAGES, PONT DE
+   CUIVRE), fiche de l'ambiance REFLUX DE CUIVRE, panneau
+   des chiffres, compteurs, trame de la 6-06 HAUTE, section
+   #v150, galerie v1.50, rendu à 390 px, mouvement réduit
+   et impression. Couleurs : sombre cuivre, vert-de-gris et
+   rouge du site, texte au moins 4,5:1 sur son fond.
+   Aucune ancre existante n'est déplacée ni renommée.
+   ========================================================= */
+
+@media screen {
+  :root {
+    --v63-copper: #f0b06e;
+    --v63-copper-line: rgba(240, 176, 110, 0.4);
+    --v63-copper-soft: rgba(240, 176, 110, 0.22);
+    --v63-patina: #8fe6d2;
+    --v63-patina-line: rgba(143, 230, 210, 0.5);
+    --v63-patina-soft: rgba(143, 230, 210, 0.2);
+    --v63-red: #e2403c;
+    --v63-red-line: rgba(226, 64, 60, 0.55);
+    --v63-gold: #ffd7a6;
+    --v63-ink: #fff6e7;
+    --v63-body: #ddd3c2;
+    --v63-meta: #b6aa97;
+    --v63-panel: linear-gradient(180deg, #171413 0%, #110f0e 56%, #0d0c0b 100%);
+    --v63-panel-quiet: linear-gradient(180deg, #141211 0%, #0f0d0c 100%);
+    --v63-t: 180ms;
+    --v63-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------------- ancres de la vague ---------------- */
+
+  #lecture-v150,
+  #v150,
+  #design-v150,
+  #render-perf-v150-table {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------------- bloc de lecture v1.50 ---------------- */
+
+  .v150-lecture {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid var(--v63-patina-soft);
+    min-width: 0;
+    color: var(--v63-body);
+  }
+
+  .v150-lecture *,
+  .v150-lecture *::before,
+  .v150-lecture *::after {
+    min-width: 0;
+  }
+
+  .v150-lecture__title {
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(226, 64, 60, 0.34);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.6vw, 2.05rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    color: var(--v63-ink);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .v150-lecture__lead {
+    margin: 0 0 4px;
+    max-width: 78ch;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--v63-meta);
+    overflow-wrap: anywhere;
+  }
+
+  .v150-lecture__sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 0 14px;
+    padding: 6px 0 6px 12px;
+    border-left: 3px solid var(--v63-patina);
+    background: linear-gradient(90deg, rgba(143, 230, 210, 0.09), transparent 62%);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.13em;
+    color: var(--v63-gold);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- fiches des salles et de l'ambiance ---------------- */
+
+  .v150-room,
+  .v150-ambience,
+  .v150-numbers__card,
+  .v150-perf {
+    min-width: 0;
+    padding: 20px 20px 18px;
+    border: 1px solid rgba(247, 242, 232, 0.14);
+    border-radius: 5px;
+    background: var(--v63-panel);
+    box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+  }
+
+  .v150-rooms {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .v150-room {
+    position: relative;
+    border-top: 2px solid var(--v63-copper-line);
+    transition: border-color var(--v63-t) ease, box-shadow var(--v63-t) var(--v63-ease);
+  }
+
+  .v150-ambience {
+    position: relative;
+    border-top: 2px solid var(--v63-patina-line);
+    background: linear-gradient(180deg, #121716 0%, #0f1211 58%, #0c0e0e 100%);
+    transition: border-color var(--v63-t) ease, box-shadow var(--v63-t) var(--v63-ease);
+  }
+
+  @media (hover: hover) {
+    .v150-room:hover {
+      border-color: var(--v63-copper-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(240, 176, 110, 0.55);
+    }
+
+    .v150-ambience:hover {
+      border-color: var(--v63-patina-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(143, 230, 210, 0.45);
+    }
+  }
+
+  .v150-room__head,
+  .v150-ambience__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+
+  .v150-room__rank {
+    flex: none;
+    padding: 2px 7px;
+    border: 1px solid var(--v63-copper-line);
+    border-radius: 2px;
+    background: rgba(240, 176, 110, 0.1);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #ffd9a8;
+  }
+
+  .v150-room__name,
+  .v150-ambience__head h5,
+  .v150-numbers__card h5,
+  .v150-perf h5 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--v63-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .v150-room__code,
+  .v150-ambience__index {
+    flex: none;
+    margin-left: auto;
+    padding: 3px 9px;
+    border: 1px solid var(--v63-copper-line);
+    border-radius: 2px;
+    background: rgba(240, 176, 110, 0.1);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #ffd9a8;
+    white-space: nowrap;
+  }
+
+  .v150-ambience__index {
+    border-color: var(--v63-patina-line);
+    background: rgba(143, 230, 210, 0.1);
+    color: #c4f3e8;
+  }
+
+  .v150-room__where,
+  .v150-ambience__role {
+    display: block;
+    margin: 5px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f2b273;
+    overflow-wrap: anywhere;
+  }
+
+  .v150-ambience__role {
+    color: var(--v63-patina);
+  }
+
+  .v150-room__tag {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 3px 8px;
+    border: 1px solid rgba(226, 64, 60, 0.5);
+    border-radius: 2px;
+    background: rgba(226, 64, 60, 0.1);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #ffb5a8;
+    overflow-wrap: anywhere;
+  }
+
+  .v150-room__dl,
+  .v150-ambience__dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 16px 0 0;
+  }
+
+  .v150-room__dl > div,
+  .v150-ambience__dl > div {
+    padding-left: 12px;
+    border-left: 2px solid rgba(240, 176, 110, 0.26);
+  }
+
+  .v150-ambience__dl > div {
+    border-left-color: rgba(143, 230, 210, 0.3);
+  }
+
+  .v150-room__dl dt,
+  .v150-ambience__dl dt {
+    margin: 0 0 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--v63-gold);
+  }
+
+  .v150-ambience__dl dt {
+    color: #c4f3e8;
+  }
+
+  .v150-room__dl dd,
+  .v150-ambience__dl dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.64;
+    color: var(--v63-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v150-room__source {
+    margin: 13px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid rgba(240, 176, 110, 0.18);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: var(--v63-meta);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- panneau des chiffres ---------------- */
+
+  .v150-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v150-numbers__card {
+    border-top: 2px solid rgba(226, 64, 60, 0.5);
+    background: var(--v63-panel-quiet);
+    transition: border-color var(--v63-t) ease;
+  }
+
+  .v150-numbers__card--ambience {
+    border-top-color: var(--v63-patina-line);
+  }
+
+  @media (hover: hover) {
+    .v150-numbers__card:hover {
+      border-top-color: var(--v63-red);
+    }
+
+    .v150-numbers__card--ambience:hover {
+      border-top-color: var(--v63-patina);
+    }
+  }
+
+  .v150-numbers__card h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--v63-gold);
+    line-height: 1.2;
+  }
+
+  .v150-numbers__dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin: 14px 0 0;
+    border: 1px solid rgba(240, 176, 110, 0.22);
+    border-radius: 4px;
+    background: rgba(240, 176, 110, 0.18);
+    overflow: hidden;
+  }
+
+  .v150-numbers__dl > div {
+    display: grid;
+    grid-template-columns: minmax(96px, 0.34fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 11px;
+    background: #0e0c0b;
+  }
+
+  .v150-numbers__dl dt {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v63-gold);
+    overflow-wrap: anywhere;
+  }
+
+  .v150-numbers__dl dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--v63-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- compteurs ---------------- */
+
+  .v150-counters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid rgba(240, 176, 110, 0.24);
+    border-radius: 5px;
+    background: rgba(240, 176, 110, 0.2);
+    overflow: hidden;
+  }
+
+  .v150-counters > div {
+    padding: 13px 14px 14px;
+    background: #0e0c0b;
+  }
+
+  .v150-counters dt {
+    margin: 0 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--v63-gold);
+  }
+
+  .v150-counters dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--v63-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- trame de la v1.50 ---------------- */
+
+  .v150-perf {
+    border-top: 2px solid var(--v63-patina-line);
+    background: linear-gradient(180deg, #131615 0%, #0f1110 58%, #0c0d0d 100%);
+  }
+
+  .v150-perf__ok {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 10px;
+    border: 1px solid rgba(154, 224, 255, 0.55);
+    border-radius: 2px;
+    background: rgba(154, 224, 255, 0.1);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #c8ecff;
+    overflow-wrap: anywhere;
+  }
+
+  .v150-perf h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--v63-gold);
+    line-height: 1.2;
+  }
+
+  .v150-perf__text {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--v63-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v150-perf__frank {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid rgba(240, 176, 110, 0.6);
+    background: rgba(240, 176, 110, 0.07);
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v63-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- liens internes ---------------- */
+
+  .v150-lecture__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .v150-lecture__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--v63-copper-line);
+    border-radius: 3px;
+    background: rgba(240, 176, 110, 0.05);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v63-gold);
+    text-decoration: none;
+    transition: border-color var(--v63-t) ease, background-color var(--v63-t) ease, color var(--v63-t) ease;
+  }
+
+  @media (hover: hover) {
+    .v150-lecture__links a:hover {
+      border-color: var(--v63-red-line);
+      background: rgba(226, 64, 60, 0.12);
+      color: var(--v63-ink);
+    }
+  }
+
+  .v150-lecture__links a:focus-visible {
+    outline: 2px solid var(--v63-gold);
+    outline-offset: 2px;
+  }
+
+  /* ---------------- section v1.50 : cartes, trame, captures ---------------- */
+
+  #v150 .v137-card {
+    border-top: 2px solid var(--v63-copper-line);
+    background: var(--v63-panel);
+    transition: border-color var(--v63-t) ease, box-shadow var(--v63-t) var(--v63-ease),
+      transform var(--v63-t) var(--v63-ease);
+  }
+
+  @media (hover: hover) {
+    #v150 .v137-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--v63-copper-line);
+      box-shadow: 0 22px 36px -24px rgba(0, 0, 0, 0.98), 0 0 50px -24px rgba(226, 64, 60, 0.55);
+    }
+  }
+
+  #v150 .v137-card h3 {
+    color: var(--v63-ink);
+  }
+
+  #v150 .v137-card p {
+    color: var(--v63-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #v150 .v137-card--perf .v137-perf__value {
+    font-variant-numeric: tabular-nums;
+    color: #c8ecff;
+  }
+
+  #v150 .v137-card--perf .v137-perf__ref {
+    color: var(--v63-meta);
+  }
+
+  #v150 .v137-shots {
+    gap: 16px;
+  }
+
+  #v150 .v137-shot {
+    border: 1px solid var(--v63-copper-soft);
+    border-radius: 5px;
+    background: var(--v63-panel-quiet);
+    box-shadow: 0 18px 34px -26px rgba(0, 0, 0, 0.96);
+    transition: border-color var(--v63-t) ease, box-shadow var(--v63-t) var(--v63-ease);
+  }
+
+  @media (hover: hover) {
+    #v150 .v137-shot:hover {
+      border-color: var(--v63-copper-line);
+      box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.98), 0 0 46px -24px rgba(240, 176, 110, 0.45);
+    }
+
+    #v150 .v137-shot:hover .v137-shot__frame img {
+      transform: scale(1.04);
+    }
+  }
+
+  #v150 .v137-shot__frame {
+    border-bottom: 1px solid var(--v63-copper-soft);
+    background: #050403;
+  }
+
+  #v150 .v137-shot__frame img {
+    transition: transform 420ms var(--v63-ease);
+  }
+
+  #v150 .v137-shot__title {
+    color: var(--v63-ink);
+  }
+
+  #v150 .v137-shot__legend {
+    color: var(--v63-meta);
+  }
+
+  /* ---------------- tablettes et 390 px ---------------- */
+
+  @media screen and (max-width: 1020px) {
+    .v150-numbers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v150-counters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    #v150 .v137-shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    #lecture-v150,
+    #v150,
+    #design-v150,
+    #render-perf-v150-table {
+      scroll-margin-top: 130px;
+    }
+
+    .v150-lecture {
+      margin-top: 24px;
+      padding-top: 20px;
+    }
+
+    .v150-lecture__title {
+      font-size: 1.28rem;
+      line-height: 1.15;
+      padding-bottom: 10px;
+    }
+
+    .v150-lecture__lead,
+    .v150-room__dl dd,
+    .v150-ambience__dl dd,
+    .v150-perf__frank,
+    .v150-perf__text,
+    .v150-counters dd {
+      font-size: 0.93rem;
+      line-height: 1.62;
+    }
+
+    .v150-lecture__sub {
+      margin: 24px 0 12px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .v150-room,
+    .v150-ambience,
+    .v150-numbers__card,
+    .v150-perf {
+      padding: 15px 14px 14px;
+    }
+
+    .v150-room__name,
+    .v150-ambience__head h5,
+    .v150-perf h5 {
+      font-size: 1.16rem;
+    }
+
+    .v150-room__code,
+    .v150-ambience__index {
+      margin-left: 0;
+      white-space: normal;
+    }
+
+    .v150-numbers__card h5 {
+      font-size: 1.05rem;
+    }
+
+    .v150-numbers__dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .v150-numbers__dl dd {
+      font-size: 12px;
+    }
+
+    .v150-counters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v150-lecture__links a {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      padding: 12px 12px;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    #v150 .v137-card,
+    #v150 .v137-shot {
+      min-width: 0;
+    }
+
+    #v150 .v137-shot__title,
+    #v150 .v137-shot__legend {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* ---------------- mouvement réduit ---------------- */
+
+  .reduce-motion .v150-room,
+  .reduce-motion .v150-ambience,
+  .reduce-motion .v150-numbers__card,
+  .reduce-motion .v150-lecture__links a,
+  .reduce-motion #v150 .v137-card,
+  .reduce-motion #v150 .v137-shot,
+  .reduce-motion #v150 .v137-shot__frame img {
+    transition: none !important;
+  }
+
+  .reduce-motion .v150-room:hover,
+  .reduce-motion .v150-ambience:hover,
+  .reduce-motion #v150 .v137-card:hover,
+  .reduce-motion #v150 .v137-shot:hover .v137-shot__frame img {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v150-room,
+    .v150-ambience,
+    .v150-numbers__card,
+    .v150-lecture__links a,
+    #v150 .v137-card,
+    #v150 .v137-shot,
+    #v150 .v137-shot__frame img {
+      transition: none !important;
+    }
+
+    .v150-room:hover,
+    .v150-ambience:hover,
+    #v150 .v137-card:hover,
+    #v150 .v137-shot:hover .v137-shot__frame img {
+      transform: none !important;
+    }
+  }
+}
+
+/* =========================================================
+   IMPRESSION — le bloc de lecture et la section v1.50
+   restent lisibles sur papier : texte noir sur blanc,
+   fiches, panneau des chiffres, compteurs et tableaux qui
+   ne se coupent pas au milieu, animations et ombres retirées.
+   ========================================================= */
+
+@media print {
+  #lecture-v150,
+  #v150 {
+    color: #111 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .v150-lecture__title,
+  .v150-room__name,
+  .v150-ambience__head h5,
+  .v150-numbers__card h5,
+  .v150-perf h5,
+  #v150 .v137-card h3,
+  #v150 .v137-shot__title {
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+
+  .v150-lecture__lead,
+  .v150-lecture__sub,
+  .v150-room__where,
+  .v150-room__tag,
+  .v150-room__dl dt,
+  .v150-room__dl dd,
+  .v150-room__source,
+  .v150-ambience__role,
+  .v150-ambience__dl dt,
+  .v150-ambience__dl dd,
+  .v150-numbers__dl dt,
+  .v150-numbers__dl dd,
+  .v150-counters dt,
+  .v150-counters dd,
+  .v150-perf__ok,
+  .v150-perf__text,
+  .v150-perf__frank,
+  #v150 .v137-card p,
+  #v150 .v137-shot__legend {
+    color: #111 !important;
+    background: transparent !important;
+  }
+
+  .v150-lecture__sub {
+    border-left-color: #000 !important;
+    background: none !important;
+  }
+
+  .v150-rooms,
+  .v150-numbers {
+    display: block !important;
+    columns: 1 !important;
+  }
+
+  .v150-room,
+  .v150-ambience,
+  .v150-numbers__card,
+  .v150-perf,
+  .v150-counters,
+  .v150-counters > div,
+  .v150-numbers__dl,
+  .v150-numbers__dl > div,
+  #v150 .v137-card,
+  #v150 .v137-shot {
+    background: #fff !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #777 !important;
+  }
+
+  .v150-room,
+  .v150-ambience,
+  .v150-numbers__card,
+  .v150-perf,
+  #v150 .v137-card,
+  #v150 .v137-shot {
+    margin: 0 0 8pt !important;
+  }
+
+  .v150-numbers__dl {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v150-numbers__dl > div {
+    padding: 2pt 0 !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v150-counters {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v150-counters > div {
+    padding: 2pt 0 !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v150-room,
+  .v150-ambience,
+  .v150-numbers__card,
+  #v150 .v137-card,
+  #v150 .v137-shot {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .v150-lecture__links {
+    display: none !important;
+  }
+
+  #v150 .v137-shot__frame img {
+    transform: none !important;
+    max-width: 100% !important;
+  }
+}

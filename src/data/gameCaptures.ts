@@ -525,8 +525,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les trois captures v1.45 ouvrent la galerie, puis les v1.44, les v1.43 et le reste dans l’ordre existant. */
+/** Les captures v1.50 ouvrent la galerie, puis les v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v150-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v149-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v148-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v147-')),
@@ -542,6 +543,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v150-') &&
       !capture.id.startsWith('v149-') &&
       !capture.id.startsWith('v148-') &&
       !capture.id.startsWith('v147-') &&
