@@ -478,6 +478,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   soupape: [2.3, 0.6, 2.0],
   enrayeur: [0.7, 1.3, 1.9],
   suintement: [0.9, 1.8, 0.6],
+  boutoir: [2.6, 1.0, 0.5],
+  ronde: [1.5, 1.1, 2.2],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -1144,6 +1146,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'enrayeur' || this.type === 'suintement') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'boutoir' || this.type === 'ronde') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -2412,7 +2418,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' || e.type === 'boutoir' || e.type === 'ronde';
         if (!e.alive || (e.type !== 'salle' && !speciesWarn) || e.variant === 'faille') continue;
         if (speciesWarn) {
           if (
@@ -3120,6 +3126,12 @@ export class EnemyManager {
         break;
       case 'suintement':
         this.aiSuintement(enemy, dt, dist);
+        break;
+      case 'boutoir':
+        this.aiBoutoir(enemy, dt, dist);
+        break;
+      case 'ronde':
+        this.aiRonde(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -8202,6 +8214,188 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.59 — LE BOUTOIR (chapitre 3), LA RONDE (chapitre 6)
+  /** LE BOUTOIR : garde 8 à 14 m, verrouille 0,95 s un couloir rouge 0xff5a3c de 16 m (six cercles de 1,5 m de rayon), puis charge à 19 m/s sur 16 m : 15 dégâts non parables à 1,9 m ou moins pendant la charge, 1,0 s de récupération. */
+  private aiBoutoir(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 7);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.95;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.02 + Math.sin(enemy.anim * 26) * 0.025;
+      if (enemy.stateTime >= 0.95) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.chargeDist = 0;
+        enemy.chargeHit = false;
+        const spd = 19;
+        enemy.vel.set(enemy.weighX * spd, 0, enemy.weighZ * spd);
+        enemy.yaw = Math.atan2(enemy.weighX, enemy.weighZ);
+        this.audio.play('ramCharge', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 0.72 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      enemy.velocityY -= 26 * dt;
+      this.tmp.set(enemy.vel.x * dt, enemy.velocityY * dt, enemy.vel.z * dt);
+      const res = { grounded: false, ceiling: false, wallX: 0, wallZ: 0 };
+      this.world.moveBox(enemy.pos, enemy.radius, enemy.height, this.tmp, res);
+      enemy.grounded = res.grounded;
+      if (res.grounded && enemy.velocityY < 0) enemy.velocityY = 0;
+      const wallHit = res.wallX !== 0 || res.wallZ !== 0;
+      enemy.chargeDist += Math.hypot(enemy.vel.x, enemy.vel.z) * dt;
+      enemy.yaw = Math.atan2(enemy.vel.x, enemy.vel.z);
+      this.fx.steam(enemy.pos.clone().setY(enemy.pos.y + 0.25), 1);
+      if (!enemy.chargeHit && dist < 1.9) {
+        enemy.chargeHit = true;
+        this.damagePlayer(15, enemy);
+        const inv = 1 / Math.max(dist, 0.001);
+        this.player.vel.x += (this.player.pos.x - enemy.pos.x) * inv * 12;
+        this.player.vel.z += (this.player.pos.z - enemy.pos.z) * inv * 12;
+        this.player.addShake(0.36);
+        this.audio.play('ramHit', { volume: 0.72, pan: this.panFor(enemy.pos), pitch: 1.2 });
+      }
+      if (wallHit || enemy.chargeDist > 16 || enemy.stateTime > 1.4) {
+        enemy.vel.set(0, 0, 0);
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        if (wallHit) {
+          const back = new THREE.Vector3(-Math.sin(enemy.yaw), 0.4, -Math.cos(enemy.yaw)).normalize();
+          this.fx.sparks(enemy.pos.clone().setY(enemy.pos.y + 1.5), back, 14, 0xffa070);
+          this.fx.ring(enemy.pos.clone(), 2.6);
+          this.audio.play('ramHit', { volume: 0.9, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      if (enemy.stateTime > 1.0) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.0, 3.8);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    this.facePlayer(enemy, dt, 7);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.boutoir.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 4.2)) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist < 16 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      const d = Math.hypot(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z) || 1;
+      enemy.weighX = (enemy.lockX - enemy.pos.x) / d;
+      enemy.weighZ = (enemy.lockZ - enemy.pos.z) / d;
+      enemy.yaw = Math.atan2(enemy.weighX, enemy.weighZ);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.72 });
+    }
+  }
+
+  /** LA RONDE : garde 9 à 14 m, verrouille un cercle violet 0xc9a0ff (1,4 → 2,4 m, 0,95 s) sur ta position, frappe 8 dégâts non parables s'il se referme sur toi, puis enchaîne deux autres cercles sur ta nouvelle position ; 0,35 s puis recharge 3,0 à 3,8 s. */
+  private aiRonde(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 7);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.95;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 5.0) * 0.04;
+      if (enemy.stateTime >= 0.95) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), 2.4);
+        const inCircle = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= 2.4;
+        if (inCircle) {
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.6, this.player.pos.z), new THREE.Vector3(0, 1, 0), 8, 0xc9a0ff);
+          this.audio.play('charge', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.8 });
+          if (this.player.isAlive()) {
+            this.damagePlayer(8, enemy);
+            this.player.addShake(0.12);
+          }
+        } else {
+          this.audio.play('click', { volume: 0.3, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        }
+        enemy.nextAtk += 1;
+        if (enemy.nextAtk >= 3) {
+          enemy.nextAtk = 0;
+          enemy.state = 'attack';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(3.0, 3.8);
+        } else {
+          enemy.lockX = this.player.pos.x;
+          enemy.lockZ = this.player.pos.z;
+          enemy.stateTime = 0;
+          this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.82 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.0, 3.8);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 7);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.ronde.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.8) * 0.05;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist < 15 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.nextAtk = 0;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.86 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -10990,6 +11184,26 @@ export class EnemyManager {
         out.push([r2(px), r2(gy + 0.12), r2(pz), r2(e.puddles[i + 2]!), e.puddles[i + 6]! < 0.8 ? 0xd8ffb0 : 0x9aff6a, 1]);
       }
       return out.slice(0, 6);
+    }
+    // v1.59 — LE BOUTOIR (couloir rouge 0xff5a3c à liseré sombre, six cercles de 1,5 m de rayon, centrés de 2,4
+    // à 15,4 m devant lui sur l'axe verrouillé) et LA RONDE (cercle violet 0xc9a0ff à liseré sombre, 1,4 → 2,4 m,
+    // 0,95 s par battement, re-verrouillé à chaque battement).
+    if (e.type === 'boutoir' && e.state === 'windup') {
+      const k = Math.min(1, e.stateTime / 0.95);
+      for (let i = 1; i <= 6; i++) {
+        const d = 2.4 + (i - 1) * 2.6;
+        const px = e.pos.x + e.weighX * d;
+        const pz = e.pos.z + e.weighZ * d;
+        const gy = this.world.groundAt(px, e.pos.y + 1.0, pz);
+        out.push([r2(px), r2(gy + 0.1), r2(pz), r2(1.0 + k * 0.5), 0xff5a3c, 1]);
+      }
+      return out.slice(0, 6);
+    }
+    if (e.type === 'ronde' && e.state === 'windup') {
+      const k = Math.min(1, e.stateTime / 0.95);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.4 + k * 1.0), 0xc9a0ff, 1]);
+      return out.slice(0, 1);
     }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {

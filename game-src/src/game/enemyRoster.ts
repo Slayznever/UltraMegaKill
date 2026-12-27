@@ -11,7 +11,8 @@
 // BASCULEUR, CLAIRON) + 4 de la v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) + 4 de la v1.48 (LA PRIEURE,
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
 // chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE)
-// + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME)
+// + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -87,6 +88,8 @@ export type EnemyType =
   | 'soupape'
   | 'enrayeur'
   | 'suintement'
+  | 'boutoir'
+  | 'ronde'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -127,7 +130,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1150,6 +1153,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x5a8a52, corpseColor: 0x1c2c1c, heal: 22, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.58',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.59)
+  {
+    type: 'boutoir',
+    name: 'LE BOUTOIR',
+    role: 'Charge en couloir : verrouille une voie droite',
+    tag: 'LE BOUTOIR — UN COULOIR ROUGE DROIT DEVANT TOI : SORS-EN PENDANT LES 0,95 s',
+    behavior: 'Bélier de LA FOURNAISE (chapitre 3) : il garde 8 à 14 m, s’arrête et verrouille pendant 0,95 s un couloir rouge (0xff5a3c) à liseré sombre au sol, droit devant lui jusqu’à 16 m (six cercles de 1,0 à 1,5 m de rayon, centrés de 2,4 à 15,4 m). À la fin des 0,95 s, il charge droit devant lui à 19 m/s sur 16 m : quiconque est à 1,9 m ou moins de lui pendant la charge prend 15 dégâts non parables et est repoussé ; hors du couloir, la charge passe. S’il frappe un mur, il s’arrête ; sinon il s’arrête au bout des 16 m. Il reste ensuite 1,0 s sans bouger, vulnérable. Recharge 3,0 à 3,8 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Sors du couloir rouge pendant les 0,95 s : le couloir ne bouge plus après le verrouillage. Un pas de côté de plus de 1,5 m suffit ; le dash traverse le couloir. Pendant la charge il ne tourne pas : contourne-le par le flanc. Après la charge, il reste 1,0 s immobile.',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-03',
+    hp: 52, speed: 3.0, radius: 0.66, height: 2.2, headY: 1.94, headR: 0.34,
+    color: 0xb0543a, corpseColor: 0x4a2418, heal: 22, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.59',
+  },
+  {
+    type: 'ronde',
+    name: 'LA RONDE',
+    role: 'Triple verrou : trois cercles sous tes pieds, un par 0,95 s',
+    tag: 'LA RONDE — TROIS CERCLES SOUS TES PIEDS, UN PAR 0,95 s : BOUGE SANS ARRÊT',
+    behavior: 'Sentinelle de LA MACHINE-MONDE (chapitre 6) : elle garde 9 à 14 m, s’arrête et verrouille un premier cercle violet (0xc9a0ff) à liseré sombre au sol, sur ta position, pendant 0,95 s (rayon 1,4 → 2,4 m). À la fin des 0,95 s, si tu es dans les 2,4 m, tu prends 8 dégâts non parables. Elle verrouille aussitôt un deuxième cercle sur ta nouvelle position, 0,95 s, 8 dégâts s’il se referme sur toi, puis un troisième : trois cercles d’affilée, un par 0,95 s. Après le troisième, elle reste 0,35 s sans bouger, puis recharge 3,0 à 3,8 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Ne t’arrête jamais pendant la ronde : chaque cercle est verrouillé là où tu te trouves au moment où le précédent se referme, et ne bouge plus. Marche ou dash hors des 2,4 m à chaque battement : un cercle manqué ne fait aucun dégât. Elle ne bouge pas pendant les trois battements.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 44, speed: 2.9, radius: 0.6, height: 2.05, headY: 1.64, headR: 0.32,
+    color: 0x7a6ab0, corpseColor: 0x2c2448, heal: 22, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.59',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1223,6 +1255,9 @@ export const V155_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.58 — Les deux espèces ajoutées par la vague v1.58 (L’ENRAYEUR, LE SUINTEMENT). */
 export const V158_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.58').map((e) => e.type);
 
+/** v1.59 — Les deux espèces ajoutées par la vague v1.59 (LE BOUTOIR, LA RONDE). */
+export const V159_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.59').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1260,4 +1295,5 @@ export const ENEMY_ROSTER_STATS = {
   v154: ENEMY_ROSTER.filter((e) => e.wave === 'v1.54').length,
   v155: ENEMY_ROSTER.filter((e) => e.wave === 'v1.55').length,
   v158: ENEMY_ROSTER.filter((e) => e.wave === 'v1.58').length,
+  v159: ENEMY_ROSTER.filter((e) => e.wave === 'v1.59').length,
 };

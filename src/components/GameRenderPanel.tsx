@@ -18,6 +18,7 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { DESIGN_V159, RENDER_PERF_V159 } from '../data/gameV159Render';
 import { DESIGN_V158, RENDER_PERF_V158 } from '../data/gameV158Render';
 import { DESIGN_V157, RENDER_PERF_V157 } from '../data/gameV157Render';
 import { V156_SHOTS } from '../data/gameV156';
@@ -668,6 +669,105 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v159">
+          <h5>LECTURE v1.59 — DEUX ESPÈCES NEUVES (72 → 74 : LE BOUTOIR EN 3-03 3-05 3-07 3-08, 52 PV, COULOIR ROUGE 0,95 s / 15 DÉGÂTS / CHARGE 19 m/s SUR 16 m ; LA RONDE EN 6-02 6-04 6-05 6-08, 44 PV, TROIS CERCLES VIOLETS 0,95 s / 8 DÉGÂTS CHACUN), 28e DISPOSITION COULOIR DES MARTYRS (5-02, 5-06) — 74 ESPÈCES, 28 DISPOSITIONS, 70 NIVEAUX, 70 BOSS DE NIVEAU, 16 GARDIENS, 86 BOSS, 57 CRÂNES, 10 AMBIANCES, MUSÉE 16/16 — TRAME 6-06 HAUTE 11,4 ms / 16,0 ms (NON-RÉGRESSION, BUDGET 13 ms)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V159.resume}
+          </p>
+          <p>
+            <b>LE BOUTOIR :</b> {DESIGN_V159.boutoir}
+          </p>
+          <p>
+            <b>LA RONDE :</b> {DESIGN_V159.ronde}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V159.placement}
+          </p>
+          <p>
+            <b>COULOIR DES MARTYRS :</b> {DESIGN_V159.martyrs}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V159.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V159.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V159.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V159.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V159.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V159.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v159-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.58.0 → v1.59.0. Vivants : 12 au départ et 11 à la fin en v1.58, 12 au départ et 10 à la fin en v1.59. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Non-régression sous le budget de 13 ms, pas un gain ; le pool du chapitre 6 reçoit LA RONDE.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.58 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.59 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V159.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.58">
+                      {formatMs(row.v158.median)} ms / {formatMs(row.v158.p95)} ms
+                    </td>
+                    <td data-label="v1.59">
+                      {formatMs(row.v159.median)} ms / {formatMs(row.v159.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v158.calls} → {row.v159.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v158.programs} → {row.v159.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v158.lights} → {row.v159.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V159.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V159.protocol}
+          </p>
+          <p className="grn-note" data-perf-v159-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V159.before}
+          </p>
+          <p className="grn-note" data-perf-v159-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V159.after}
+          </p>
+          <p className="grn-note" data-perf-v159-note="true">
+            {RENDER_PERF_V159.note}
+          </p>
+          <p className="grn-note" data-perf-v159-caveat="true">
+            {RENDER_PERF_V159.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V159.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v158">

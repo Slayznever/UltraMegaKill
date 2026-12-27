@@ -7,6 +7,7 @@ import {
   roomBossChapterName,
   roomBossLevelCode,
 } from '../data/gameRoomBosses';
+import { ENEMY_ROSTER_STATS } from '../data/gameRoster';
 import { audio } from '../lib/audio';
 
 /** Boss de salle (v1.26–v1.57) : les seize gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
@@ -46,7 +47,7 @@ export function GameRoomBosses() {
           L’ŒIL DE LA FAILLE (v1.34) est l’ŒIL DU DÉCOR de 4-08 qui devient le gardien : paupières qui s’ouvrent et se
           ferment pour annoncer les phases, regard qui balaie le sol en télégraphe avant de frapper, et LENTILLE DE FAILLE
           (objet de la salle, 6 PV) à casser pour l’aveugler 6 s et l’ouvrir aux dégâts. Télégraphes visibles des deux
-          côtés en coop. Ils ne sont pas des espèces du bestiaire (les 72 espèces restent
+          côtés en coop. Ils ne sont pas des espèces du bestiaire (les {ENEMY_ROSTER_STATS.total} espèces restent
           seules dans <code>enemyRoster.ts</code>), mais ils comptent au musée et dans la page « boss par type d’attaque » :
           {ROOM_BOSS_STATS.levelBosses} boss de niveau + {ROOM_BOSS_STATS.count} boss de salle = {ROOM_BOSS_STATS.totalBosses}{' '}
           boss. Tout est lu dans <code>{ROOM_BOSS_SOURCE}</code>.

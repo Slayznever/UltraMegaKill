@@ -652,6 +652,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 16) pool.push('peseor', 'soupape');
   // Nouvelles espèces (v1.58) : L'ENRAYEUR et LE SUINTEMENT rejoignent la Survie à la vague 18.
   if (wave >= 18) pool.push('enrayeur', 'suintement');
+  // Nouvelles espèces (v1.59) : LE BOUTOIR et LA RONDE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('boutoir', 'ronde');
   return pool;
 }
 
@@ -723,6 +725,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'soupape') return wave >= 18 ? 2 : 1;
   if (type === 'enrayeur') return wave >= 20 ? 2 : 1;
   if (type === 'suintement') return wave >= 20 ? 2 : 1;
+  if (type === 'boutoir') return wave >= 16 ? 2 : 1;
+  if (type === 'ronde') return wave >= 16 ? 2 : 1;
   return 99;
 }
 

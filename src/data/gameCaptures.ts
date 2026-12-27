@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v159-a',
+    src: 'img/captures/v159-a.webp',
+    title: 'ESPÈCE v1.59 — 3-03 LE CREUSET (LA FOURNAISE) : LE BOUTOIR DE FACE ET LE COULOIR DE CERCLES ROUGES DE SON TÉLÉGRAPHE',
+    legend:
+      'Salle de 3-03 LE CREUSET (LA FOURNAISE), build v1.59.0 : LE BOUTOIR de face au centre, robot voxel brun cuivre et rouille, torse carré à carré orange lumineux au centre, tête à deux petites lampes orange, bras à pinces ; deux volutes de vapeur blanche montent à ses flancs. De lui jusqu’au joueur, une file de grands cercles rouges à liseré noir (le couloir de son télégraphe) court au sol au centre de l’image. Murs rouge sombre couverts de veines rouge-orange, plafond noir barré de poutres orange avec deux disques jaunes cerclés d’orange, panneau et porte sombres à barre orange au fond, blocs gris sombres sur les deux flancs, caisse noire à bande jaune à gauche, sol veiné orange, arme du joueur au premier plan à droite. Ni HUD ni texte d’interface à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle rouge sombre de 3-03 LE CREUSET en v1.59 : au centre, LE BOUTOIR, robot voxel brun cuivre et rouille à carré orange lumineux au torse et deux lampes orange sur la tête, fait face au joueur ; de lui jusqu’au joueur, une file de grands cercles rouges à liseré noir au sol ; murs à veines rouge-orange, plafond noir à poutres orange et deux disques jaunes, blocs gris sombres sur les flancs, caisse noire à bande jaune à gauche, arme du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v159-b',
+    src: 'img/captures/v159-b.webp',
+    title: 'ESPÈCE v1.59 — 6-02 LES GRANDS ROUAGES (LA MACHINE-MONDE) : LA RONDE ET LE GRAND CERCLE VIOLET DE SON TROISIÈME BATTEMENT AU PREMIER PLAN',
+    legend:
+      'Salle de 6-02 LES GRANDS ROUAGES (LA MACHINE-MONDE), build v1.59.0 : LA RONDE au centre-gauche, automate voxel violet à jupe, torse violet et tête en cloche plus claire, petite barre lumineuse au sommet ; au premier plan, un grand anneau violet pâle à liseré noir entoure l’emplacement du joueur ; un autre anneau, orange, se voit au sol au milieu de l’image. Rouages turquoise sur les murs de gauche et de droite, plafond orange traversé de poutres, banderoles claires pendues en hauteur, écran turquoise à droite, portique à barre jaune au fond, sol gris, arme du joueur au premier plan à droite. Ni HUD ni texte d’interface à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle turquoise et cuivre de 6-02 LES GRANDS ROUAGES en v1.59 : au centre-gauche, LA RONDE, automate voxel violet à tête en cloche plus claire ; au premier plan, un grand anneau violet pâle à liseré noir autour du joueur et un anneau orange au sol au milieu ; rouages turquoise aux murs, plafond orange à poutres, banderoles claires, écran turquoise à droite, arme du joueur au premier plan à droite.',
+  },
+  {
     id: 'v158-a',
     src: 'img/captures/v158-a.webp',
     title: 'ESPÈCE v1.58 — 7-02 LES PASSAGES (LA PORTE DE CUIVRE) : L’ENRAYEUR DE FACE ET L’ARC DE SON CERCLE BLEU AU PREMIER PLAN',
@@ -647,6 +663,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.57 ouvrent la galerie, puis les v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v159-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v158-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v157-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v156-')),
@@ -671,6 +688,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v159-') &&
       !capture.id.startsWith('v158-') &&
       !capture.id.startsWith('v157-') &&
       !capture.id.startsWith('v156-') &&

@@ -2836,6 +2836,95 @@ const SUINTEMENT: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE BOUTOIR (v1.59)
+// Bélier de la Fournaise : jambes de fer, torse de fonte rougie, étaux aux poings, tête de bélier à
+// front blindé et cornes en V pointées de rouge, cheminée de braise dans le dos.
+const BOUTOIR: Vox[] = (() => {
+  const iron = 0x3a2c28;
+  const ironHi = 0x6a4a3e;
+  const rust = 0xb0543a;
+  const rustHi = 0xe0784a;
+  const rustDk = 0x4a2418;
+  const glow = 0xff5a3c;
+  const glowHi = 0xffc080;
+  return [
+    b(-0.34, 0.1, 0, 0.34, 0.2, 0.56, iron),
+    b(0.34, 0.1, 0, 0.34, 0.2, 0.56, iron),
+    b(-0.34, 0.42, 0, 0.26, 0.46, 0.3, ironHi),
+    b(0.34, 0.42, 0, 0.26, 0.46, 0.3, ironHi),
+    b(0, 0.72, 0, 0.7, 0.24, 0.5, rustDk),
+    b(0, 1.2, 0.02, 1.0, 0.86, 0.74, rust),
+    b(0, 1.24, 0.4, 0.8, 0.56, 0.08, rustHi),
+    b(0, 1.18, 0.46, 0.5, 0.3, 0.06, rustDk),
+    b(0, 1.2, 0.5, 0.22, 0.14, 0.06, glow, true),
+    b(-0.58, 1.42, 0.06, 0.24, 0.44, 0.44, rustHi),
+    b(0.58, 1.42, 0.06, 0.24, 0.44, 0.44, rustHi),
+    b(-0.66, 0.96, 0.24, 0.2, 0.7, 0.26, iron),
+    b(0.66, 0.96, 0.24, 0.2, 0.7, 0.26, iron),
+    b(-0.66, 0.58, 0.42, 0.34, 0.2, 0.4, rustDk),
+    b(0.66, 0.58, 0.42, 0.34, 0.2, 0.4, rustDk),
+    b(-0.66, 0.58, 0.64, 0.28, 0.06, 0.04, glow, true),
+    b(0.66, 0.58, 0.64, 0.28, 0.06, 0.04, glow, true),
+    b(0, 1.72, 0.08, 0.3, 0.2, 0.32, iron),
+    b(0, 1.94, 0.2, 0.56, 0.4, 0.56, rustDk),
+    b(0, 2.06, 0.46, 0.66, 0.26, 0.14, rustHi),
+    b(0, 1.94, 0.52, 0.42, 0.16, 0.08, iron),
+    b(-0.14, 1.96, 0.56, 0.14, 0.08, 0.04, glow, true),
+    b(0.14, 1.96, 0.56, 0.14, 0.08, 0.04, glow, true),
+    b(-0.4, 2.14, 0.32, 0.16, 0.34, 0.16, rustHi),
+    b(0.4, 2.14, 0.32, 0.16, 0.34, 0.16, rustHi),
+    b(-0.48, 2.34, 0.36, 0.14, 0.16, 0.14, glowHi, true),
+    b(0.48, 2.34, 0.36, 0.14, 0.16, 0.14, glowHi, true),
+    b(0, 1.3, -0.42, 0.5, 0.5, 0.14, rustDk),
+    b(0, 1.5, -0.48, 0.18, 0.5, 0.1, rustHi),
+    b(0, 1.78, -0.44, 0.3, 0.1, 0.12, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA RONDE (v1.59)
+// Horloge de la Machine-Monde : jupe de fer, cadran à trois lampes violettes (les trois temps),
+// deux bras-balanciers à contrepoids, tête-cloche à battant lumineux.
+const RONDE: Vox[] = (() => {
+  const iron = 0x35304a;
+  const ironHi = 0x5a5482;
+  const brass = 0x7a6ab0;
+  const brassDk = 0x2c2448;
+  const brassHi = 0xa898e0;
+  const glow = 0xc9a0ff;
+  const glowHi = 0xf0e0ff;
+  return [
+    b(0, 0.08, 0, 0.9, 0.16, 0.86, brassDk),
+    b(-0.3, 0.2, 0.24, 0.34, 0.2, 0.4, iron),
+    b(0.3, 0.2, 0.24, 0.34, 0.2, 0.4, iron),
+    b(0, 0.5, 0, 0.72, 0.5, 0.64, iron),
+    b(0, 0.56, 0.32, 0.56, 0.3, 0.08, brass),
+    b(-0.2, 0.56, 0.37, 0.1, 0.1, 0.04, glow, true),
+    b(0, 0.56, 0.37, 0.1, 0.1, 0.04, glow, true),
+    b(0.2, 0.56, 0.37, 0.1, 0.1, 0.04, glow, true),
+    b(0, 0.98, 0, 0.5, 0.5, 0.46, brass),
+    b(0, 1.04, 0.24, 0.36, 0.32, 0.08, brassDk),
+    b(0, 1.04, 0.28, 0.12, 0.12, 0.05, glowHi, true),
+    b(-0.48, 1.06, 0.04, 0.2, 0.3, 0.3, brassHi),
+    b(0.48, 1.06, 0.04, 0.2, 0.3, 0.3, brassHi),
+    b(-0.58, 0.72, 0.12, 0.16, 0.5, 0.2, ironHi),
+    b(0.58, 0.72, 0.12, 0.16, 0.5, 0.2, ironHi),
+    b(-0.58, 0.42, 0.2, 0.22, 0.16, 0.26, brassDk),
+    b(0.58, 0.42, 0.2, 0.22, 0.16, 0.26, brassDk),
+    b(-0.58, 0.42, 0.34, 0.14, 0.08, 0.04, glow, true),
+    b(0.58, 0.42, 0.34, 0.14, 0.08, 0.04, glow, true),
+    b(0, 1.42, 0.02, 0.3, 0.16, 0.3, iron),
+    b(0, 1.66, 0.02, 0.6, 0.4, 0.54, brassDk),
+    b(0, 1.62, 0.28, 0.4, 0.22, 0.08, brass),
+    b(-0.12, 1.64, 0.33, 0.1, 0.1, 0.04, glowHi, true),
+    b(0.12, 1.64, 0.33, 0.1, 0.1, 0.04, glowHi, true),
+    b(0, 1.92, 0.02, 0.44, 0.14, 0.4, brassHi),
+    b(0, 2.06, 0.02, 0.16, 0.18, 0.16, glow, true),
+    b(0, 1.3, 0.3, 0.1, 0.14, 0.08, glowHi, true),
+    b(0, 0.9, -0.36, 0.4, 0.46, 0.14, brassDk),
+    b(0, 1.1, -0.42, 0.2, 0.2, 0.1, ironHi),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -3014,6 +3103,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   soupape: SOUPAPE,
   enrayeur: ENRAYEUR,
   suintement: SUINTEMENT,
+  boutoir: BOUTOIR,
+  ronde: RONDE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
