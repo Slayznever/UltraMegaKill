@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v148-coulee',
+    src: 'img/captures/v148-coulee.webp',
+    title: 'NOUVELLE ESPÈCE v1.48 — 5-04 LE PANTHÉON : LA COULÉE',
+    legend:
+      'Salle de 5-04 dans LE PANTHÉON, build v1.48.0 : LA COULÉE au premier plan, limace de métal fondu au dos de scories cuivrées et au ventre incandescent, dans la salle dorée du Panthéon (colonnes de marbre à chapiteaux dorés, engrenage d’or au mur, bannières, banquettes de bois). Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle 5-04 du PANTHÉON en v1.48 : au premier plan une limace de métal orange vif aux yeux luisants, devant une salle de colonnes de marbre et d’or, un ennemi violet à bouclier et une sentinelle bleue au fond.',
+  },
+  {
+    id: 'v148-prieure',
+    src: 'img/captures/v148-prieure.webp',
+    title: 'NOUVELLE ESPÈCE v1.48 — 5-02 LE PANTHÉON : LA PRIEURE ET SON CERCLE DE SOIN',
+    legend:
+      'Salle de 5-02 dans LE PANTHÉON, build v1.48.0 : LA PRIEURE, prieure d’or et de marbre (robe claire, voile doré, auréole dressée derrière la tête, mains levées), au centre de son cercle de soin blanc-doré pendant ses 0,9 s d’armement. Vue prise dans le canvas de jeu, sans HUD.',
+    alt: 'Salle 5-02 du PANTHÉON en v1.48 : au centre, une silhouette d’or et de marbre les bras levés dans un anneau clair au sol, entourée de colonnes de marbre, de bannières rouges et d’un engrenage d’or mural.',
+  },
+  {
     id: 'v147-nef',
     src: 'img/captures/v147-nef.webp',
     title: 'SALLE v1.47 — 1-04 LE PRÉLUDE : NEF DES GALERIES SOUS AUBE DE CUIVRE',
@@ -479,6 +495,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.45 ouvrent la galerie, puis les v1.44, les v1.43 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v148-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v147-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v146-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v145-')),
@@ -492,6 +509,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v148-') &&
       !capture.id.startsWith('v147-') &&
       !capture.id.startsWith('v146-') &&
       !capture.id.startsWith('v145-') &&

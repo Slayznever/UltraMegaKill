@@ -17,6 +17,7 @@ import {
   V144_ENEMY_TYPES,
   V146_ENEMY_TYPES,
   V147_ENEMY_TYPES,
+  V148_ENEMY_TYPES,
   ROSTER_SOURCE,
   rosterChapters,
   rosterSinceLabel,
@@ -46,11 +47,12 @@ const V143_NAMES = V143_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => e
 const V144_NAMES = V144_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V146_NAMES = V146_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V147_NAMES = V147_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V148_NAMES = V148_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46 et v1.47) : les 56 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
+/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47 et v1.48) : les 60 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -78,12 +80,12 @@ export function GameRosterSection() {
         <p className="glv__lead">
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
-          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} — entrent progressivement dans les
+          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} —, en v1.48 — {V148_NAMES} — entrent progressivement dans les
           salles au fil des chapitres et dans les vagues de la Survie. Les SENTINELLES, mini-boss de salle des chapitres 3 à 7, et les treize BOSS DE SALLE (v1.26, v1.27, v1.30, v1.34, v1.42, v1.43, v1.44, v1.46 et v1.47, un par chapitre 1 à 7, un second dans L’ABÎME, un second dans LA PORTE DE CUIVRE, LA COURONNE dans LE PANTHÉON, LE RÉGULATEUR et LE CONTREPOIDS dans LA MACHINE-MONDE) ne sont pas des espèces du roster : ils ne sont pas comptés dans les {ENEMY_ROSTER_STATS.total}. Il en existe trois types : la SENTINELLE brute de mêlée (3-03, 3-07, 4-04, 4-08, 5-04, 5-08, 6-04, 6-08 ; FRAPPE SISMIQUE et SALVE EN ÉVENTAIL), la SENTINELLE TIREUSE à distance (3-06, 4-06, 5-06, 6-05 ; VISÉE PERFORANTE et PLUIE DE BOULETS) et, depuis la v1.24, la SENTINELLE ZONE (6-03, 6-09, 7-02, 7-05, 7-08, 7-10) : elle télégraphie puis pose un champ de force temporaire de 2,6 m qui blesse et ralentit sans jamais bloquer le portail. Les trois portent une barre de vie nommée, des attaques télégraphiées, donnent 4 éclats de sanctuaire et un soin de +40 PV, avec une chance de crâne d’or — sans réserve de munitions. Les archétypes de boss de la v1.19 — {V119_ARCHETYPES} — et de la v1.24 — le MÉTAMORPHE et l’INVOCATEUR — ne sont
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
         <p className="grn-note">
-          Les BOSS DE SALLE (LE BRASIER 1-09 en v1.30, LE VERROU 2-07 et LE VEILLEUR 3-09 en v1.27, LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, L’ŒIL DE LA FAILLE 4-08 en v1.34, LE PILON 7-03 en v1.42, LA COURONNE 5-05 en v1.43, LE RÉGULATEUR 6-03 en v1.44, LE CONTREPOIDS 6-09 en v1.46 et LE SOUPIRAIL 2-09 en v1.47) ne
+          Les BOSS DE SALLE (LE BRASIER 1-09 en v1.30, LE VERROU 2-07 et LE VEILLEUR 3-09 en v1.27, LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, L’ŒIL DE LA FAILLE 4-08 en v1.34, LE PILON 7-03 en v1.42, LA COURONNE 5-05 en v1.43, LE RÉGULATEUR 6-03 en v1.44, LE CONTREPOIDS 6-09 en v1.46 et LE SOUPIRAIL 2-09 en v1.47, et LA PRIEURE, LE VOLANT, LE SCELLEUR et LA COULÉE en v1.48) ne ne
           sont pas des espèces du roster : ils ont leur propre section,{' '}
           <a href="#sim-boss-room" onClick={() => audio.click()}>
             BOSS DE SALLE — LA SALLE QUI SE FERME
@@ -105,7 +107,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.47 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.48 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 

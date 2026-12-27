@@ -33,6 +33,17 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 61',
+    title:
+      'JEU V1.48 — QUATRE NOUVELLES ESPÈCES POUR LES CHAPITRES 5 À 7 (56 → 60) : LA PRIEURE (soigne ses alliés), LE VOLANT (rayon tournant de 14 m), LE SCELLEUR (sceau de cuivre sous le joueur), LA COULÉE (traînée de métal fondu) ; placement en dur dans quatre niveaux chacune, pools des chapitres 5 à 7, Survie, carnet de chasse, télégraphes au sol aussi côté invité coop ; aucun chiffre d’équilibrage existant modifié ; 60 espèces, 83 boss, 13 gardiens, 21 dispositions, 9 ambiances, musée 13/13, 57 crânes',
+    summary:
+      "Le module de jeu passe en v1.48.0 (vague 61 : quatre espèces neuves pour les chapitres 5 à 7, captures v148-coulee et v148-prieure, tableau #render-perf-v148-table, section #v148, bloc #design-v148, journal et version 1.48.0). Aucun chiffre d’équilibrage existant modifié (PV, dégâts, seuils, cadence, vitesse), coop UMK-XXXX (direct, rien d’enregistré) et télégraphes des gardiens côté hôte et côté invité inchangés. Trame 6-06 HAUTE : 19,9 ms de médiane / 24,7 ms de p95, 247 appels, 106 578 triangles, 73 programmes (9 vivants, une passe) — budget de 13 ms DÉPASSÉ face à la référence v1.47 lot 4 (8,3 ms / 12,6 ms · 93 appels · 80 916 triangles · 56 programmes) ; aucun décor retiré. Compteurs : 60 espèces, 83 boss (70 de niveau + 13 gardiens), 13 gardiens de salle, 21 dispositions, 9 ambiances, musée 13/13, 57 crânes, 70 niveaux, 7 chapitres.",
+    date: '2026-12-27',
+    subjects: ['Add four new species for v1.48: LA PRIEURE, LE VOLANT, LE SCELLEUR and LA COULÉE'],
+    pendingSubjects: ['Publish v1.48: four new species, captures, perf table, v1.48 section, journal and version 1.48.0'],
+    patterns: [/v1\.48.*journal/i, /Publish v1\.48/i],
+  },
+  {
     tag: 'VAGUE 60',
     title:
       'JEU V1.47 — LE SOUPIRAIL treizième gardien de salle en 2-09 (300 PV), quatre nouvelles espèces (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND ; 56 au roster), quatre salles neuves pour les chapitres 1 à 4 (NEF DES GALERIES, COUR DES PILIERS, HALLE AUX CUVES, PUITS DES PASSERELLES) et deux pour les chapitres 5 à 7 (ROTONDE DES STATUES, GALERIES DE CONDUITES), deux ambiances neuves (AUBE DE CUIVRE, NUIT DE BRAISES ÉTOUFFÉES), 21 dispositions, 9 ambiances, 83 boss, musée 13/13, 57 crânes',
