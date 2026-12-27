@@ -2551,6 +2551,64 @@ const GRAVEUR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE BALAYEUR (v1.53)
+// Machine turquoise de la Machine-Monde : châssis sur deux chenilles, tourelle à œil luisant, deux cheminées et un balai de fonte à l'avant.
+const BALAYEUR: Vox[] = (() => {
+  const teal = 0x3ac4b8;
+  const tealDk = 0x1c4a48;
+  const tealHi = 0x8af0e4;
+  const iron = 0x2e3a3a;
+  const glow = 0x7af0e0;
+  return [
+    b(-0.52, 0.22, 0, 0.34, 0.44, 1.0, iron),
+    b(0.52, 0.22, 0, 0.34, 0.44, 1.0, iron),
+    b(0, 0.72, 0, 0.96, 0.62, 0.86, teal),
+    b(0, 0.72, 0.44, 0.7, 0.34, 0.12, iron),
+    b(0, 0.76, 0.52, 0.5, 0.16, 0.06, glow, true),
+    b(0, 1.18, -0.06, 0.68, 0.36, 0.6, tealDk),
+    b(0, 1.44, 0.02, 0.44, 0.2, 0.44, teal),
+    b(0, 1.5, 0.26, 0.34, 0.12, 0.08, glow, true),
+    b(-0.66, 1.06, -0.2, 0.3, 0.3, 0.5, tealDk),
+    b(0.66, 1.06, -0.2, 0.3, 0.3, 0.5, tealDk),
+    b(-0.66, 1.24, -0.2, 0.26, 0.12, 0.42, tealHi),
+    b(0.66, 1.24, -0.2, 0.26, 0.12, 0.42, tealHi),
+    b(-0.56, 0.5, 0.7, 0.5, 0.16, 0.24, tealHi),
+    b(0.56, 0.5, 0.7, 0.5, 0.16, 0.24, tealHi),
+    b(0, 0.5, 0.74, 0.66, 0.16, 0.24, teal),
+    b(0, 0.5, 0.86, 0.56, 0.08, 0.08, glow, true),
+    b(0, 0.36, -0.52, 0.7, 0.3, 0.24, tealDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LA CLOISON (v1.53)
+// Ouvrière de la Porte de Cuivre : buste cuivré, visière orange, grand panneau de cuivre porté devant elle et sac de rivets dans le dos.
+const CLOISON: Vox[] = (() => {
+  const copper = 0xc8843a;
+  const copperDk = 0x5a3418;
+  const copperHi = 0xf0b070;
+  const iron = 0x2e2420;
+  const glow = 0xffb050;
+  return [
+    b(-0.3, 0.42, 0, 0.3, 0.84, 0.36, copperDk),
+    b(0.3, 0.42, 0, 0.3, 0.84, 0.36, copperDk),
+    b(0, 1.0, 0, 0.86, 0.92, 0.62, copper),
+    b(0, 1.12, 0.34, 0.46, 0.46, 0.12, copperHi),
+    b(0, 1.12, 0.42, 0.26, 0.26, 0.08, iron),
+    b(0, 1.5, 0.04, 0.6, 0.24, 0.48, copperDk),
+    b(0, 1.74, 0.08, 0.44, 0.38, 0.42, copper),
+    b(0, 1.8, 0.3, 0.34, 0.14, 0.08, glow, true),
+    b(-0.52, 1.16, 0.62, 1.05, 1.5, 0.14, copperHi),
+    b(-0.52, 1.16, 0.7, 0.9, 1.3, 0.06, copper),
+    b(-0.52, 1.98, 0.62, 1.15, 0.14, 0.2, copperDk),
+    b(-0.52, 0.4, 0.62, 1.15, 0.14, 0.2, copperDk),
+    b(-0.02, 1.2, 0.5, 0.14, 0.5, 0.2, copperDk),
+    b(0.66, 1.2, 0.16, 0.3, 0.66, 0.3, copperDk),
+    b(0.66, 0.9, 0.3, 0.26, 0.26, 0.26, copperHi),
+    b(0, 0.32, -0.42, 0.74, 0.44, 0.24, copperDk),
+    b(0, 0.6, -0.42, 0.36, 0.22, 0.2, copperHi),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2721,6 +2779,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   perforateur: PERFORATEUR,
   accumulateur: ACCUMULATEUR,
   graveur: GRAVEUR,
+  balayeur: BALAYEUR,
+  cloison: CLOISON,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

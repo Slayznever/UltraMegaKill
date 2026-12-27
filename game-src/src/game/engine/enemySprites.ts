@@ -74,6 +74,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'perforateur',
   'accumulateur',
   'graveur',
+  'balayeur',
+  'cloison',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -142,6 +144,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   perforateur: 0x3a3428,
   accumulateur: 0x3e2e0e,
   graveur: 0x3a2210,
+  balayeur: 0x1c4a48,
+  cloison: 0x3a2410,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

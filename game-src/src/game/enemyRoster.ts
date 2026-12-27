@@ -10,7 +10,7 @@
 // TENAILLE) + 3 de la v1.44 (GUETTEUR, BOURRON, CROCHETEUR, chapitres 4 à 7) + 4 de la v1.46 (RIVETEUR, PORTE-SCEAU,
 // BASCULEUR, CLAIRON) + 4 de la v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) + 4 de la v1.48 (LA PRIEURE,
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
-// chapitres 4 à 7), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -78,6 +78,8 @@ export type EnemyType =
   | 'perforateur'
   | 'accumulateur'
   | 'graveur'
+  | 'balayeur'
+  | 'cloison'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -118,7 +120,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1025,6 +1027,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd07a3a, corpseColor: 0x5c3418, heal: 22, points: 530, ranged: 0,
     newcomer: true, wave: 'v1.51',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.53)
+  {
+    type: 'balayeur',
+    name: 'LE BALAYEUR',
+    role: 'Rideau de courant qui balaie la salle',
+    tag: 'LE BALAYEUR — SON RIDEAU DE COURANT BALAIE LA SALLE VERS L’ENTRÉE : RECULE OU TRAVERSE AU DASH',
+    behavior: 'Machine de LA MACHINE-MONDE (chapitre 6) : il garde 8 à 14 m, s’arrête et télégraphie 0,9 s (six cercles turquoise au sol, sur la largeur de la salle, à sa ligne de départ), puis un rideau de courant de 28 m de large part de lui et balaie la salle vers l’entrée (du côté où le joueur entre) à 9,5 m/s pendant 3,2 s : 12 dégâts si le rideau te traverse, non parable, un dash passe au travers. Recharge 2,8 à 3,6 s. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Recule devant le rideau ou traverse-le au dash : il ne s’arrête pas et ne se pare pas. Abats-le pendant sa recharge ou pendant les 3,2 s où il reste immobile.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 36, speed: 2.6, radius: 0.7, height: 2.2, headY: 1.9, headR: 0.36,
+    color: 0x4fe0d0, corpseColor: 0x1c4a48, heal: 22, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.53',
+  },
+  {
+    type: 'cloison',
+    name: 'LA CLOISON',
+    role: 'Dresse une cloison de cuivre qui coupe la ligne de vue',
+    tag: 'LA CLOISON — ELLE DRESSE UNE CLOISON DE CUIVRE QUI COUPE LES TIRS ET LA LIGNE DE VUE',
+    behavior: 'Ouvrière de LA PORTE DE CUIVRE (chapitre 7) : elle ne frappe pas. Elle garde 7 à 13 m, télégraphie 0,9 s (cercle cuivre au sol, à 2,6 m devant elle sur la ligne vers le joueur), puis dresse une cloison de cuivre de 2,6 m de large sur 1,9 m de haut qui reste 6 s : les tirs du joueur comme ceux des autres ennemis s’arrêtent dessus, et elle ne voit plus le joueur tant qu’elle tient. Recharge 2,2 à 3,0 s après la pose ; jamais deux cloisons à la fois par elle. Survie vague 16 (1 au plus jusqu’à la vague 17, 2 dès la vague 18).',
+    counter: 'Contourne la cloison (2,6 m de large) ou abats-la pendant qu’elle télégraphie : la cloison tombe avec elle. Le corps à corps, le contournement ou une position de flanc passent à côté du mur.',
+    survivalWave: 16,
+    fromChapter: 6,
+    since: '7-02',
+    hp: 38, speed: 2.8, radius: 0.66, height: 2.15, headY: 1.88, headR: 0.36,
+    color: 0xc8843a, corpseColor: 0x5a3418, heal: 22, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.53',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1086,6 +1117,9 @@ export const V148_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.51 — Les quatre espèces ajoutées par la vague v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR). */
 export const V151_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.51').map((e) => e.type);
 
+/** v1.53 — Les deux espèces ajoutées par la vague v1.53 (LE BALAYEUR, LA CLOISON). */
+export const V153_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.53').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1119,4 +1153,5 @@ export const ENEMY_ROSTER_STATS = {
   v147: ENEMY_ROSTER.filter((e) => e.wave === 'v1.47').length,
   v148: ENEMY_ROSTER.filter((e) => e.wave === 'v1.48').length,
   v151: ENEMY_ROSTER.filter((e) => e.wave === 'v1.51').length,
+  v153: ENEMY_ROSTER.filter((e) => e.wave === 'v1.53').length,
 };

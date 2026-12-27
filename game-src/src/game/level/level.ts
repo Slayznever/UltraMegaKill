@@ -959,6 +959,27 @@ const V151_FORCED: Record<number, EnemyType> = {
 
 // v1.51 — les pools des chapitres 4 à 7 reçoivent aussi l'espèce neuve de leur chapitre (voir V151_POOL_CHAPTER).
 
+// v1.53 — les deux nouvelles espèces (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) entrent dans
+// le pool de leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.48 et v1.51.
+const V153_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [5, 'balayeur', 1], [6, 'cloison', 1],
+];
+for (const [ch, type, first] of V153_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.53 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (6-03, 6-07, 6-09, 7-03, 7-06) et hors niveaux de fin de chapitre (6-10, 7-10). La 6-06 (55), salle de trame, reste
+// sans espèce v1.53 imposée. Chaque niveau porte un QUATRIÈME emplacement imposé (même effectif : un emplacement
+// existant change de type), sans effacer les placements v1.46 à v1.51.
+const V153_FORCED: Record<number, EnemyType> = {
+  51: 'balayeur', 53: 'balayeur', 54: 'balayeur', 57: 'balayeur',      // 6-02, 6-04, 6-05, 6-08
+  61: 'cloison', 63: 'cloison', 66: 'cloison', 67: 'cloison',           // 7-02, 7-04, 7-07, 7-08
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1078,6 +1099,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV151, x: Number((p.x + 0.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.53 — placement en dur : un QUATRIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV153 = V153_FORCED[level];
+  if (forcedV153) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 1.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV153;
+      list[at]!.x = Number((p.x - 0.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV153, x: Number((p.x - 0.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;

@@ -643,6 +643,9 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('repeteur');
   if (wave >= 14) pool.push('perforateur', 'accumulateur');
   if (wave >= 16) pool.push('graveur');
+  // Nouvelles espèces (v1.53) : LE BALAYEUR rejoint la Survie à la vague 14, LA CLOISON à la vague 16.
+  if (wave >= 14) pool.push('balayeur');
+  if (wave >= 16) pool.push('cloison');
   return pool;
 }
 
@@ -706,6 +709,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'perforateur') return wave >= 16 ? 2 : 1;
   if (type === 'accumulateur') return wave >= 16 ? 2 : 1;
   if (type === 'graveur') return wave >= 18 ? 2 : 1;
+  if (type === 'balayeur') return wave >= 16 ? 2 : 1;
+  if (type === 'cloison') return wave >= 18 ? 2 : 1;
   return 99;
 }
 
@@ -8233,6 +8238,7 @@ export class Game {
       en: this.enemies.netSnapshotEnemies(),
       pr: this.enemies.netSnapshotProjectiles(),
       ms: this.enemies.netSnapshotMines(),
+      cl: this.enemies.netSnapshotCloisons(),
       lb: this.enemies.netSnapshotLobs(),
       ev: this.coopEvents.splice(0, this.coopEvents.length),
     };
@@ -8782,6 +8788,8 @@ export class Game {
     if (Array.isArray(msg.pr)) this.enemies.netApplyProjectiles(msg.pr as number[]);
     // v1.22 : l'invité voit les mines du Mineur posées par l'hôte (purement visuel : dégâts calculés par l'hôte).
     if (Array.isArray(msg.ms)) this.enemies.netApplyMines(msg.ms as number[]);
+    // v1.53 : l'invité voit les cloisons de cuivre de LA CLOISON dressées par l'hôte (affichage seul).
+    if (Array.isArray(msg.cl)) this.enemies.netApplyCloisons(msg.cl as number[]);
     // v1.32 : l'invité voit aussi voler les orbes en cloche du JETEUR et leur cercle d'impact (affichage seul).
     if (Array.isArray(msg.lb)) this.enemies.netApplyLobs(msg.lb as number[]);
     const boss = this.enemies.getBoss();

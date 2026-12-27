@@ -468,6 +468,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   perforateur: [1.3, 1.2, 0.9],
   accumulateur: [1.3, 1.0, 0.4],
   graveur: [1.3, 0.8, 0.4],
+  balayeur: [0.5, 1.3, 1.25],
+  cloison: [1.3, 0.9, 0.5],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -877,6 +879,10 @@ export class Enemy implements EnemyLike {
   /** Baliste : point visé verrouillé. */
   lockX = 0;
   lockZ = 0;
+  /** v1.53 — LE BALAYEUR : le rideau a déjà touché le joueur pendant ce balayage (un seul coup par rideau). */
+  curtainHit = false;
+  /** v1.53 — LA CLOISON : axe de la cloison à venir (0 = mur mince en x, 1 = mur mince en z). */
+  plateAxis = 0;
   /** Guêpe : orbite autour du joueur (phase et sens). */
   orbitPhase = 0;
   orbitDir = 1;
@@ -1090,6 +1096,14 @@ export class Enemy implements EnemyLike {
     }
     if (this.type === 'graveur') {
       this.attackCd = rand(1.2, 2.0);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'balayeur') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'cloison') {
+      this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
   }
@@ -1581,6 +1595,21 @@ export class EnemyManager {
   private partnerContactCd = 0;
   /** Mines du Mineur (v1.21) : posées au sol, s'arment puis explosent au contact (joueur, coéquipier, ennemis). */
   private mines: { active: boolean; x: number; y: number; z: number; arm: number; ttl: number; mesh: THREE.Mesh }[] = [];
+  /** v1.53 — LA CLOISON : cloisons de cuivre dressées (boîte solide du monde + mesh, 6 s, 8 emplacements au plus). */
+  private cloisons: {
+    active: boolean;
+    ownerId: number;
+    x: number;
+    y: number;
+    z: number;
+    sx: number;
+    sz: number;
+    ttl: number;
+    box: ReturnType<World['addBox']> | null;
+    mesh: THREE.Mesh | null;
+  }[] = [];
+  private cloisonGeo: THREE.BoxGeometry | null = null;
+  private cloisonMat: THREE.MeshLambertMaterial | null = null;
   /** JETEUR (v1.31) : orbes en cloche (vol balistique, puis explosion de zone au point verrouillé). */
   private lobs: {
     active: boolean;
@@ -1963,6 +1992,8 @@ export class EnemyManager {
     }
   }
 
+  // (Les cloisons de LA CLOISON sont juste au-dessus, avec les mines.)
+
   /** COOP invité : crée un ennemi d'affichage à partir du snapshot de l'hôte. */
   private netCreateEnemy(s: {
     i: number;
@@ -2284,8 +2315,12 @@ export class EnemyManager {
     let n = 0;
     if (!low) {
       for (const e of this.list) {
-        if (!e.alive || e.type !== 'salle' || e.variant === 'faille') continue;
-        if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur') continue;
+        // v1.53 — LE BALAYEUR et LA CLOISON (espèces) passent par le même pool borné (40 anneaux au total) : cercles au sol chez l'hôte.
+        const speciesWarn = e.type === 'balayeur' || e.type === 'cloison';
+        if (!e.alive || (e.type !== 'salle' && !speciesWarn) || e.variant === 'faille') continue;
+        if (speciesWarn) {
+          if (e.state !== 'windup' && !(e.type === 'balayeur' && e.state === 'attack')) continue;
+        } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur') continue;
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
           let mesh = this.salleRings[n];
@@ -2618,6 +2653,7 @@ export class EnemyManager {
     this.updateProjectiles(dt);
     this.updateLaser(dt);
     this.updateMines(dt);
+    this.updateCloisons(dt);
     this.updateLobs(dt);
     this.updateWaves(dt);
     this.updateZoneFields(dt);
@@ -2935,6 +2971,12 @@ export class EnemyManager {
         break;
       case 'graveur':
         this.aiGraveur(enemy, dt, dist);
+        break;
+      case 'balayeur':
+        this.aiBalayeur(enemy, dt, dist);
+        break;
+      case 'cloison':
+        this.aiCloison(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -7440,6 +7482,142 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.53 — LE BALAYEUR (chapitre 6), LA CLOISON (chapitre 7)
+  /** LE BALAYEUR : garde 8 à 14 m, télégraphie 0,9 s (six cercles turquoise au sol sur la largeur de la salle), puis un rideau de courant part de sa ligne et balaie la salle vers la sortie à 9,5 m/s pendant 3,2 s : 12 dégâts si le rideau traverse le joueur (non parable, un dash passe au travers). */
+  private aiBalayeur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.9) {
+        enemy.curtainHit = false;
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.25 });
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.12, enemy.lockZ), 1.2);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const z = enemy.lockZ + Math.min(3.2, enemy.stateTime) * 9.5;
+      if (!enemy.curtainHit && this.player.isAlive() && !this.player.dashing) {
+        if (Math.abs(this.player.pos.z - z) <= 0.6 && Math.abs(this.player.pos.x - enemy.pos.x) <= 14 && Math.abs(this.player.pos.y - enemy.pos.y) < 2.0) {
+          enemy.curtainHit = true;
+          this.damagePlayer(12, enemy);
+          this.player.addShake(0.2);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.6, this.player.pos.z), new THREE.Vector3(0, 1, 0), 10, 0x7af0e0);
+        }
+      }
+      if (enemy.stateTime >= 3.2) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.balayeur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 20 && this.canSee(enemy)) {
+      enemy.lockZ = enemy.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.95 });
+    }
+  }
+
+  /** LA CLOISON : garde 7 à 13 m, télégraphie 0,9 s (cercle cuivre à 2,6 m devant elle, sur la ligne vers le joueur), puis dresse une cloison de cuivre de 2,6 m de large sur 1,9 m de haut qui reste 6 s (tirs et ligne de vue coupés). */
+  private aiCloison(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.9) {
+        const lx = enemy.lockX;
+        const lz = enemy.lockZ;
+        const gy = this.world.groundAt(lx, enemy.pos.y + 1.0, lz);
+        const clearOfPlayer = Math.abs(this.player.pos.x - lx) > 1.6 || Math.abs(this.player.pos.z - lz) > 1.6;
+        const sameLevel = Math.abs(gy - enemy.pos.y) < 1.2 && !this.world.pointSolid(lx, gy + 0.9, lz, 0.4);
+        if (clearOfPlayer && sameLevel) this.dropCloison(enemy, lx, lz);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.2, 3.0);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    const hasPlate = this.cloisons.some((c) => c.active && c.ownerId === enemy.id);
+    if (hasPlate) {
+      // Derrière sa cloison : elle glisse de côté, sans avancer vers le joueur.
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    } else if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 7) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.cloison.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && !hasPlate && dist >= 5 && dist < 16 && this.canSee(enemy)) {
+      const lx = enemy.pos.x + ux * 2.6;
+      const lz = enemy.pos.z + uz * 2.6;
+      enemy.lockX = lx;
+      enemy.lockZ = lz;
+      enemy.plateAxis = Math.abs(ux) >= Math.abs(uz) ? 0 : 1;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -10004,6 +10182,18 @@ export class EnemyManager {
       for (const k of [-2, -1, 1, 2]) out.push([r2(e.lockX), r2(gy), r2(e.lockZ + k * 1.8), 0.9, 0xffb050]);
       return out;
     }
+    // v1.53 — LE BALAYEUR (rideau de courant : six cercles turquoise sur la largeur de la salle, à sa ligne de départ
+    // puis au front mobile) et LA CLOISON (cercle cuivre de la cloison à venir, à 2,6 m devant elle).
+    if (e.type === 'balayeur' && (e.state === 'windup' || e.state === 'attack')) {
+      const fz = e.state === 'windup' ? e.lockZ : e.lockZ + Math.min(3.2, e.stateTime) * 9.5;
+      for (const dx of [-8, -4.8, -1.6, 1.6, 4.8, 8]) out.push([r2(e.pos.x + dx), r2(e.pos.y + 0.1), r2(fz), 1.3, 0x7af0e0]);
+      return out;
+    }
+    if (e.type === 'cloison' && e.state === 'windup') {
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), 1.4, 0xffb050]);
+      return out;
+    }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {
       const hw = this.naveHalf(e);
@@ -10585,6 +10775,122 @@ export class EnemyManager {
     for (const mine of this.mines) {
       mine.active = false;
       mine.mesh.visible = false;
+    }
+  }
+
+  // v1.53 — LA CLOISON : pool de cloisons de cuivre (géométrie et matériau partagés, 8 au plus).
+  private ensureCloisonPool(count: number): void {
+    if (!this.cloisonGeo) {
+      this.cloisonGeo = new THREE.BoxGeometry(1, 1, 1);
+      this.cloisonMat = new THREE.MeshLambertMaterial({ color: 0xb8742e });
+    }
+    while (this.cloisons.length < Math.min(8, count)) {
+      const mesh = new THREE.Mesh(this.cloisonGeo, this.cloisonMat!);
+      mesh.visible = false;
+      this.scene.add(mesh);
+      this.cloisons.push({ active: false, ownerId: 0, x: 0, y: 0, z: 0, sx: 2.6, sz: 0.3, ttl: 0, box: null, mesh });
+    }
+  }
+
+  // Dresse une cloison de cuivre solide (boîte du monde, tag « cloison ») : elle arrête les tirs et coupe la ligne de vue 6 s.
+  private dropCloison(enemy: Enemy, lx: number, lz: number): void {
+    this.ensureCloisonPool(this.cloisons.length + 1);
+    let c = this.cloisons.find((x) => !x.active) ?? null;
+    if (!c && this.cloisons.length > 0) c = this.cloisons.reduce((a, b) => (a.ttl < b.ttl ? a : b));
+    if (!c) return;
+    if (c.active) this.releaseCloison(c);
+    const gy = this.world.groundAt(lx, enemy.pos.y + 1.0, lz);
+    const sx = enemy.plateAxis === 0 ? 0.3 : 2.6;
+    const sz = enemy.plateAxis === 0 ? 2.6 : 0.3;
+    c.active = true;
+    c.ownerId = enemy.id;
+    c.x = lx;
+    c.y = gy;
+    c.z = lz;
+    c.sx = sx;
+    c.sz = sz;
+    c.ttl = 6;
+    c.box = this.world.addBox(new THREE.Vector3(lx - sx / 2, gy, lz - sz / 2), new THREE.Vector3(lx + sx / 2, gy + 1.9, lz + sz / 2), 'cloison');
+    if (c.mesh) {
+      c.mesh.position.set(lx, gy + 0.95, lz);
+      c.mesh.scale.set(sx, 1.9, sz);
+      c.mesh.visible = true;
+    }
+    this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    this.fx.ring(new THREE.Vector3(lx, gy + 0.12, lz), 1.3);
+  }
+
+  private releaseCloison(c: { active: boolean; box: ReturnType<World['addBox']> | null; mesh: THREE.Mesh | null }): void {
+    if (c.box) {
+      this.world.remove(c.box);
+      c.box = null;
+    }
+    c.active = false;
+    if (c.mesh) c.mesh.visible = false;
+  }
+
+  private clearCloisons(): void {
+    for (const c of this.cloisons) {
+      if (c.box) {
+        this.world.remove(c.box);
+        c.box = null;
+      }
+      c.active = false;
+      if (c.mesh) c.mesh.visible = false;
+    }
+  }
+
+  // Cloisons actives (hôte) : 6 s de pose, retirées si leur propriétaire meurt.
+  private updateCloisons(dt: number): void {
+    if (this.netGuest) return;
+    for (const c of this.cloisons) {
+      if (!c.active) continue;
+      c.ttl -= dt;
+      const owner = this.list.find((e) => e.id === c.ownerId);
+      if (c.ttl <= 0 || !owner || !owner.alive) this.releaseCloison(c);
+    }
+  }
+
+  /** COOP hôte : cloisons actives de LA CLOISON (x, y, z, largeur x, largeur z) pour l'invité. */
+  netSnapshotCloisons(): number[] {
+    const out: number[] = [];
+    for (const c of this.cloisons) {
+      if (!c.active) continue;
+      out.push(Math.round(c.x * 100) / 100, Math.round(c.y * 100) / 100, Math.round(c.z * 100) / 100, c.sx, c.sz);
+    }
+    return out;
+  }
+
+  /** COOP invité : cloisons de l'hôte — affichage seul, la boîte solide n'existe que chez l'hôte. */
+  netApplyCloisons(flat: number[]): void {
+    if (!this.netGuest) return;
+    const n = Math.floor(flat.length / 5);
+    this.ensureCloisonPool(n);
+    for (let i = 0; i < this.cloisons.length; i++) {
+      const c = this.cloisons[i]!;
+      if (i >= n) {
+        c.active = false;
+        if (c.mesh) c.mesh.visible = false;
+        continue;
+      }
+      const x = flat[i * 5]!;
+      const y = flat[i * 5 + 1]!;
+      const z = flat[i * 5 + 2]!;
+      const sx = flat[i * 5 + 3]!;
+      const sz = flat[i * 5 + 4]!;
+      c.active = true;
+      c.ownerId = 0;
+      c.x = x;
+      c.y = y;
+      c.z = z;
+      c.sx = sx;
+      c.sz = sz;
+      c.ttl = 6;
+      if (c.mesh) {
+        c.mesh.position.set(x, y + 0.95, z);
+        c.mesh.scale.set(sx, 1.9, sz);
+        c.mesh.visible = true;
+      }
     }
   }
 
@@ -12266,6 +12572,7 @@ export class EnemyManager {
     this.partnerContactCd = 0;
     this.clearProjectiles();
     this.clearMines();
+    this.clearCloisons();
     this.playerHist.length = 0;
     this.histT = 0;
     this.clearWaves();
@@ -12300,6 +12607,15 @@ export class EnemyManager {
     this.zoneFields.length = 0;
     this.zoneGeo?.dispose();
     this.zoneGeo = null;
+    for (const c of this.cloisons) {
+      if (c.mesh) {
+        this.scene.remove(c.mesh);
+        (c.mesh.material as THREE.Material).dispose();
+      }
+    }
+    this.cloisons.length = 0;
+    this.cloisonGeo?.dispose();
+    this.cloisonGeo = null;
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].dispose(this.scene);
     }
