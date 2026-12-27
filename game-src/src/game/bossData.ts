@@ -1499,8 +1499,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.44 ajoute LE RÉGULATEUR (chapitre 6, 6-03) : onzième gardien. La v1.46 ajoute LE CONTREPOIDS (chapitre 6, 6-09) : douzième gardien.
 // La v1.47 ajoute LE SOUPIRAIL (chapitre 2, 2-09) : treizième gardien.
 // La v1.49 ajoute LE FONDEUR (chapitre 3, 3-06) : quatorzième gardien.
+// La v1.52 ajoute LE SONNEUR (chapitre 4, 4-04 LES CLOCHES) : quinzième gardien, l'arène des cloches.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1776,6 +1777,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'JET DE FONTE', windup: 0.9, damage: 13, text: 'Bande de 9 m de long sur 2,6 m de large devant lui, direction verrouillée au début de l’armement (télégraphe 0,9 s, quatre cercles orange au sol) ; le jet de fonte sort 0,5 s : 13 dégâts et recul, un seul coup par jet. Deux jets d’affilée.' },
       { name: 'BAIN DE FONTE', windup: 1.2, damage: 9, text: 'Toute la salle brûle 2,0 s : hors des trois plaques froides (cercles bleu clair de 1,8 m), le joueur prend 9 dégâts toutes les 0,6 s. Les trois plaques s’allument pendant le télégraphe de 1,2 s. Puis le fondeur s’ouvre 1,6 s (dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.52 : l'Abîme a un troisième gardien (chapitre 4, 4-04 LES CLOCHES) — LE SONNEUR
+  {
+    id: 'sonneur',
+    name: 'LE SONNEUR',
+    subtitle: 'Sonneur des cloches noyées',
+    chapter: 3,
+    level: 33,
+    hp: 320,
+    attackType: 'zone',
+    attackTypes: ['zone', 'tir'],
+    attackSummary: 'VOLÉE DE CLOCHE : cinq orbes parables en éventail (télégraphe 0,9 s, 8 dégâts chacune, 16 m/s) et GLAS : les quatre cloches de l’arène sonnent (télégraphe 1,1 s, cercle de 3,4 m sous chaque cloche, 14 dégâts) ; récupération 1,5 s (dégâts ×1,5, anneau doré).',
+    attacks: [
+      { name: 'VOLÉE DE CLOCHE', windup: 0.9, damage: 8, text: 'Cinq orbes violettes en éventail, parables, lancées dans l’axe verrouillé du joueur ; quatre cercles violets marquent l’axe.' },
+      { name: 'GLAS', windup: 1.1, damage: 14, text: 'Les quatre cloches suspendues de l’arène sonnent : un cercle violet grandit sous chacune (1,0 m à 3,4 m) ; qui se tient à moins de 3,4 m d’une cloche prend 14 dégâts et un recul, un seul coup par GLAS. Puis il s’ouvre 1,5 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

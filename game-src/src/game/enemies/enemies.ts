@@ -94,7 +94,7 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.42 — Un de plus, chapitre 7 en 7-03 : PILON (zone, orbes de cuivre en pluie et anneau au sol).
  *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or).
  *  v1.44 — Un de plus, chapitre 6 en 6-03 : REGULATEUR (tir et mêlée, balayage de cinq orbes et presse en ligne). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur';
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -111,13 +111,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   contrepoids: 'CONTREPOIDS',
   soupirail: 'SOUPIRAIL',
   fondeur: 'FONDEUR',
+  sonneur: 'SONNEUR',
 };
 /** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 — Variante de boss de salle ↔ numéro de snapshot coop (1..11). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : 14;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : 15;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -128,6 +129,10 @@ const SOUPIRAIL_HALF = 5.5;
 const FONDEUR_JET_LEN = 9;
 const FONDEUR_JET_HALF = 1.3;
 const FONDEUR_PLATE_R = 1.8;
+/** v1.52 — LE SONNEUR : rayon de la zone du GLAS sous chaque cloche (m), et les quatre cloches de l'arène
+ *  (décalages [dx, dz] depuis le point d'apparition du gardien : x = p.x, z = zDoor + 5 ; mêmes valeurs dans level/level.ts). */
+const SONNEUR_BELL_R = 3.4;
+const SONNEUR_BELL_OFFS: [number, number][] = [[-4.8, 0], [4.8, 0], [0, 3.6], [0, -3.6]];
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -512,6 +517,7 @@ class TypeVisuals {
     contrepoids: new THREE.Color(1.5, 0.95, 0.75),
     soupirail: new THREE.Color(0.75, 1.35, 1.95),
     fondeur: new THREE.Color(1.7, 1.0, 0.55),
+    sonneur: new THREE.Color(1.15, 0.9, 1.75),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -528,6 +534,7 @@ class TypeVisuals {
     contrepoids: new THREE.Color(2.0, 1.3, 0.95),
     soupirail: new THREE.Color(1.0, 1.9, 2.4),
     fondeur: new THREE.Color(2.2, 1.25, 0.6),
+    sonneur: new THREE.Color(1.7, 1.05, 2.3),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -679,6 +686,8 @@ class TypeVisuals {
               ? 1.24
             : enemy.variant === 'fondeur'
               ? 1.26
+            : enemy.variant === 'sonneur'
+              ? 1.22
             : enemy.variant === 'briseur'
             ? 1.32
             : enemy.variant === 'oeil'
@@ -929,6 +938,7 @@ export class Enemy implements EnemyLike {
   /** v1.47 — LA SOUFFLERIE : direction du cône, verrouillée au début de l'armement. */
   coneDirX = 0;
   coneDirZ = 1;
+  /** v1.52 — LE SONNEUR : aucun champ propre (les cloches se lisent depuis spawnPoint et les constantes SONNEUR_*). */
   /** v1.49 — LE FONDEUR : les trois plaques froides ([x, z] × 3) du bain de fonte et délai avant la prochaine brûlure (0,6 s). */
   plates: number[] = [];
   burnCd = 0;
@@ -1142,6 +1152,8 @@ export class Enemy implements EnemyLike {
     if (this.type === 'salle' && this.variant === 'soupirail' && this.state === 'recover') amount *= 1.5;
     // v1.49 — FONDEUR : après le bain de fonte, il s'ouvre 1,6 s : dégâts ×1,5.
     if (this.type === 'salle' && this.variant === 'fondeur' && this.state === 'recover') amount *= 1.5;
+    // v1.52 — SONNEUR : après le GLAS, il s'ouvre 1,5 s : dégâts ×1,5.
+    if (this.type === 'salle' && this.variant === 'sonneur' && this.state === 'recover') amount *= 1.5;
     // v1.46 — PORTE-SCEAU : le sceau absorbe les tirs légers (revolver, clous, pièces) tant qu'il a des PV ;
     // les coups lourds (explosion, rail, mêlée, environnement, renvoi, arc, fouet) et les tirs à la tête le traversent.
     if (this.sealHp > 0 && !info.headshot) {
@@ -2273,7 +2285,7 @@ export class EnemyManager {
     if (!low) {
       for (const e of this.list) {
         if (!e.alive || e.type !== 'salle' || e.variant === 'faille') continue;
-        if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur') continue;
+        if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur') continue;
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
           let mesh = this.salleRings[n];
@@ -7451,6 +7463,7 @@ export class EnemyManager {
     else if (enemy.variant === 'contrepoids') this.aiSalleContrepoids(enemy, dt, dist);
     else if (enemy.variant === 'soupirail') this.aiSalleSoupirail(enemy, dt, dist);
     else if (enemy.variant === 'fondeur') this.aiSalleFondeur(enemy, dt, dist);
+    else if (enemy.variant === 'sonneur') this.aiSalleSonneur(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -8760,6 +8773,136 @@ export class EnemyManager {
     enemy.nextAtk = 1;
   }
 
+  // ============================================================ v1.52 — LE SONNEUR (chapitre 4, 4-04, zone)
+  // Deux attaques. VOLÉE DE CLOCHE : télégraphe 0,9 s (cercle violet à ses pieds et trois cercles le long de
+  // l'axe verrouillé), puis cinq orbes parables en éventail (8 dégâts chacune, 16 m/s). GLAS : télégraphe
+  // 1,1 s (un cercle violet sous chacune des quatre cloches suspendues de l'arène), puis chaque cloche sonne :
+  // 14 dégâts et recul à qui se tient à moins de 3,4 m d'une cloche, un seul coup par GLAS. Puis RÉCUPÉRATION
+  // 1,5 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,1 s. Les cloches sont le décor de l'arène : elles
+  // blessent ; les stèles de la disposition CLOCHES DE BASALTE couvrent des orbes.
+  private aiSalleSonneur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.4);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.telegraph = enemy.nextAtk === 1 ? 1.1 : 0.9;
+      if (enemy.stateTime >= enemy.telegraph) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        if (enemy.nextAtk === 0) {
+          const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.7, enemy.pos.z);
+          const dx = enemy.volley[0] ?? 0;
+          const dz = enemy.volley[1] ?? 1;
+          const base = Math.atan2(dx, dz);
+          for (let i = -2; i <= 2; i++) {
+            const a = base + i * 0.17;
+            const dir = new THREE.Vector3(Math.sin(a), 0.03 - Math.abs(i) * 0.012, Math.cos(a)).normalize();
+            this.spawnProjectile(origin.clone(), dir, 8, 16, true, 'orb', 0, 0xc9a0ff, 1.05);
+          }
+          this.audio.play('shotgun', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        } else {
+          // GLAS : les quatre cloches de l'arène sonnent en même temps.
+          for (const [ox, oz] of SONNEUR_BELL_OFFS) {
+            const bx = enemy.spawnPoint.x + ox;
+            const bz = enemy.spawnPoint.z + oz;
+            this.fx.ring(new THREE.Vector3(bx, enemy.pos.y + 0.15, bz), SONNEUR_BELL_R);
+            this.fx.smoke(new THREE.Vector3(bx, enemy.pos.y + 0.8, bz), 1.6, 0.9, 0xc9a0ff);
+            if (!enemy.dashCombo && this.player.isAlive() && Math.abs(this.player.pos.y - enemy.pos.y) < 2.6) {
+              const px = this.player.pos.x - bx;
+              const pz = this.player.pos.z - bz;
+              if (Math.hypot(px, pz) <= SONNEUR_BELL_R) {
+                enemy.dashCombo = 1;
+                this.damagePlayer(14, enemy);
+                const kl = Math.hypot(px, pz) || 1;
+                this.player.vel.x += (px / kl) * 10;
+                this.player.vel.z += (pz / kl) * 10;
+                this.player.addShake(0.3);
+              }
+            }
+          }
+          this.audio.play('slam', { volume: 0.7, pan: this.panFor(enemy.pos), pitch: 0.55 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= (enemy.nextAtk === 0 ? 0.4 : 0.55)) {
+        enemy.volley.length = 0;
+        enemy.patternCount += 1;
+        if (enemy.patternCount < 2) {
+          this.startSonneurGlas(enemy);
+        } else {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // 1,5 s : il s'ouvre, dégâts ×1,5 (voir takeDamage) ; anneau doré au sol.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        // Recharge posée ici : attackCd se décrémente à chaque image (update commun), donc la pause
+        // réelle entre la fin de l'anneau doré et la VOLÉE suivante vaut bien 1,5 à 2,1 s.
+        enemy.attackCd = rand(1.5, 2.1);
+      }
+      return;
+    }
+    // chase : il flotte autour du joueur ; recharge 1,5 à 2,1 s entre deux cycles.
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.3;
+      dz = ux * enemy.orbitDir * 0.3;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.55, dt);
+    enemy.bobY = 0.15 + Math.sin(enemy.anim * 2.4) * 0.06;
+    if (enemy.attackCd <= 0 && dist < 26) {
+      enemy.patternCount = 0;
+      this.startSonneurVolley(enemy);
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.5 });
+    }
+  }
+
+  /** v1.52 — SONNEUR : arme la VOLÉE DE CLOCHE dans la direction verrouillée vers le joueur. */
+  private startSonneurVolley(enemy: Enemy): void {
+    let dx = this.player.pos.x - enemy.pos.x;
+    let dz = this.player.pos.z - enemy.pos.z;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.6) {
+      dx = 0;
+      dz = 1;
+    } else {
+      dx /= len;
+      dz /= len;
+    }
+    enemy.volley = [dx, dz];
+    enemy.yaw = Math.atan2(dx, dz);
+    enemy.state = 'windup';
+    enemy.stateTime = 0;
+    enemy.nextAtk = 0;
+  }
+
+  /** v1.52 — SONNEUR : arme le GLAS (les quatre cloches de l'arène). */
+  private startSonneurGlas(enemy: Enemy): void {
+    enemy.volley.length = 0;
+    enemy.state = 'windup';
+    enemy.stateTime = 0;
+    enemy.nextAtk = 1;
+  }
+
   // CONTREPOIDS (chapitre 6, 6-09, v1.46, zone) : poids suspendu au plafond qui bascule au-dessus de la nef.
   // BALAYAGE : bande de télégraphe sur toute la largeur de la nef (0,9 s), puis le poids traverse la nef
   // (16 dégâts au passage). CHARGE : quatre points tirés dans la salle (télégraphe 0,7 s), puis les poids
@@ -9896,6 +10039,42 @@ export class EnemyManager {
         }
       }
       return out.slice(0, 6);
+    }
+    // v1.52 — SONNEUR : VOLÉE DE CLOCHE (cercle violet à ses pieds + trois cercles le long de l'axe verrouillé),
+    // GLAS (un cercle sous chacune des quatre cloches de l'arène, qui grandit pendant 1,1 s puis reste plein
+    // 0,55 s) et RÉCUPÉRATION (anneau doré de 1,5 m à 2,5 m pendant 1,5 s).
+    if (e.type === 'salle' && e.variant === 'sonneur') {
+      if (e.state === 'recover') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.5 + Math.min(1, e.stateTime / 1.5) * 1.0), 0xffe08a]);
+        return out;
+      }
+      if (e.state === 'windup' || e.state === 'attack') {
+        if (e.nextAtk === 1) {
+          const k = e.state === 'attack' ? 1 : Math.min(1, 0.3 + (e.stateTime / 1.1) * 0.7);
+          for (const [ox, oz] of SONNEUR_BELL_OFFS) {
+            out.push([
+              r2(e.spawnPoint.x + ox),
+              r2(e.pos.y + 0.1),
+              r2(e.spawnPoint.z + oz),
+              r2(SONNEUR_BELL_R * k),
+              e.state === 'attack' ? 0xffb050 : 0xc9a0ff,
+            ]);
+          }
+          return out;
+        }
+        if (e.volley.length >= 2) {
+          out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.0 + Math.min(1, e.stateTime / 0.9) * 1.0), 0xc9a0ff]);
+          const dx = e.volley[0]!;
+          const dz = e.volley[1]!;
+          const k = e.state === 'attack' ? 1 : Math.min(1, 0.35 + e.stateTime * 0.75);
+          for (let i = 1; i <= 3; i++) {
+            const d = 4 * i;
+            out.push([r2(e.pos.x + dx * d), r2(e.pos.y + 0.1), r2(e.pos.z + dz * d), r2(0.9 * k), 0xc9a0ff]);
+          }
+          return out.slice(0, 6);
+        }
+      }
+      return out;
     }
     // v1.49 — FONDEUR : BAIN DE FONTE (les trois plaques froides en bleu clair + les cercles orange de la fournaise),
     // RÉCUPÉRATION (anneau doré de la fenêtre de dégâts) et JET DE FONTE (quatre cercles le long de la bande de 9 m).

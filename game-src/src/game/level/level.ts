@@ -297,7 +297,8 @@ export type RoomLayout =
   | 'conduites'
   | 'jube'
   | 'tremie'
-  | 'pont';
+  | 'pont'
+  | 'cloches';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -324,6 +325,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   jube: 'JUBÉ DES ORANTS',
   tremie: 'TRÉMIE DES ROUAGES',
   pont: 'PONT DE CUIVRE',
+  cloches: 'CLOCHES DE BASALTE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -431,6 +433,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   46: 'jube',
   51: 'tremie',
   68: 'pont',
+  // v1.52 — une disposition neuve pour le chapitre 4 (L'ABÎME), CLOCHES DE BASALTE : 4-04 LES CLOCHES
+  // (33), salle du gardien LE SONNEUR, et 4-07 LE SILENCE (36). Les 24 autres dispositions gardent leurs
+  // niveaux ; la 6-06 (55) garde son décor et son tirage (salle de trame).
+  33: 'cloches',
+  36: 'cloches',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -642,6 +649,14 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * ((w + 1.3) / 2), z: -l * 0.52, sx: w - 1.3, sy: 0.9, sz: l * 0.42 });
       blocks.push({ x: x + side * 2.8, z: -l * 0.86, sx: 1.8, sy: 1.6, sz: 1.8 });
+    }
+  } else if (layout === 'cloches') {
+    // Cloches de basalte (Abîme, chapitre 4, v1.52) : quatre stèles de basalte en deux paires dans la nef
+    // (deux stèles de 1,5 m à x ± 3,0, puis deux murets de 3,2 m à x ± 4,4) ; l'axe central (6 m) et
+    // l'arène du gardien (z de −0,34 l à 0, cloches suspendues) restent libres.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 3.0, z: -l * 0.46, sx: 1.5, sy: 1.5, sz: 1.5 });
+      blocks.push({ x: x + side * 4.4, z: -l * 0.68, sx: 1.4, sy: 0.85, sz: 3.2 });
     }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
@@ -3294,6 +3309,46 @@ void main() {
   // la disposition font foi) ; tout réutilise les matériaux et kits existants (mêmes programmes de
   // shader : marbre, laiton, acier, cuivre, barres lumineuses, halos, brume) et se fusionne par
   // matériau au build comme dressV147Layout.
+  // v1.52 — décor de la disposition CLOCHES DE BASALTE (Abîme, chapitre 4) : chaque stèle de basalte porte une
+  // cloche de laiton (fût, jupe, cerveau, battant) avec liseré et halo violets ; deux lampes à arc. Déterministe,
+  // aucune collision nouvelle (les blocs de la disposition font foi), matériaux et shaders existants.
+  private dressV152Layout(x: number, l: number, h: number, seed: number, accent: number): void {
+    for (const side of [-1, 1]) {
+      const tops: [number, number, number][] = [
+        [x + side * 3.0, -l * 0.46, 1.5],
+        [x + side * 4.4, -l * 0.68, 0.85],
+      ];
+      for (const [bx, bz, top] of tops) {
+        this.solid(bx, top, bz, 0.7, 0.55, 0.7, 'brass', false);
+        this.solid(bx, top + 0.55, bz, 0.92, 0.22, 0.92, 'brass', false);
+        this.solid(bx, top + 0.77, bz, 0.22, 0.24, 0.22, 'steel', false);
+        this.lightBar(bx, top + 0.3, bz, 0.76, 0.05, 0.76, 0xb46cff, 0.8);
+        this.addGlow(bx, top + 0.5, bz, accent, 2.4, 2.0, 0.22);
+      }
+    }
+    this.pulseLamp(seed, x, Math.min(h - 2.2, 3.8), -l * 0.48, accent, 40, 24, 1.4);
+    this.pulseLamp(seed, x, Math.min(h - 2.2, 3.8), -l * 0.68, 0x45f0d0, 34, 22, 1.9);
+  }
+
+  // v1.52 — LE SONNEUR (4-04 LES CLOCHES) : quatre cloches de laiton suspendues au plafond de l'arène, aux
+  // mêmes décalages que SONNEUR_BELL_OFFS dans enemies.ts (depuis (p.x, zDoor + 5), zDoor = −0,34 l). Aucune
+  // collision (solid avec collide = false) : ce sont les cloches du GLAS, le télégraphe est dessiné au sol.
+  private dressSonneurBells(x: number, l: number, h: number): void {
+    void l;
+    const zAnchor = -l * 0.34 + 5.0;
+    const bellY = Math.min(h - 3.4, 3.9);
+    for (const [ox, oz] of [[-4.8, 0], [4.8, 0], [0, 3.6], [0, -3.6]] as [number, number][]) {
+      const bx = x + ox;
+      const bz = zAnchor + oz;
+      this.chain(bx, bz, h - 0.3, Math.max(4, Math.round((h - 0.8 - (bellY + 1.95)) / 0.155)));
+      this.solid(bx, bellY + 0.95, bz, 0.9, 0.75, 0.9, 'brass', false);
+      this.solid(bx, bellY + 1.7, bz, 0.55, 0.35, 0.55, 'brass', false);
+      this.solid(bx, bellY, bz, 0.22, 0.22, 0.22, 'steel', false);
+      this.lightBar(bx, bellY + 0.35, bz, 0.96, 0.06, 0.96, 0xc9a0ff, 0.85);
+      this.addGlow(bx, bellY + 1.0, bz, 0xc9a0ff, 3.0, 2.6, 0.24);
+    }
+  }
+
   private dressV150Layout(
     layout: 'jube' | 'tremie' | 'pont',
     x: number,
@@ -5623,7 +5678,7 @@ void main() {
       // v1.50 : matière des blocs de la disposition — basalte pour les mâchoires, marbre pour le jubé,
       // laiton/cuivre pour le pont de cuivre, acier pour le reste (tremie comprise).
       const blockKind: SurfaceKind =
-        fang ? 'concrete' : layout === 'jube' ? 'marble' : layout === 'pont' ? 'brass' : 'steel';
+        fang ? 'concrete' : layout === 'jube' ? 'marble' : layout === 'pont' ? 'brass' : layout === 'cloches' ? 'abyss' : 'steel';
       this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, blockKind);
       // Liseré lumineux et bande de sol : la couverture reste lisible dans la pénombre.
       if (b.sx > b.sz) this.lightBar(b.x, b.sy + 0.03, b.z, b.sx * 0.72, 0.05, 0.1, theme.panel2, 0.75);
@@ -5733,6 +5788,12 @@ void main() {
     // v1.50 — décor, relief et lumières des trois dispositions neuves des chapitres 5 à 7.
     if (layout === 'jube' || layout === 'tremie' || layout === 'pont') {
       this.dressV150Layout(layout, x, w, l, h, ch, theme.panel, theme.panel2);
+    }
+    // v1.52 — CLOCHES DE BASALTE (chapitre 4) : cloches de laiton sur les stèles ; dans la salle du SONNEUR
+    // (4-04), quatre cloches suspendues au plafond marquent les zones du GLAS.
+    if (layout === 'cloches') {
+      this.dressV152Layout(x, l, h, info.index + 1, theme.panel);
+      if (roomBossForLevel(info.index)?.id === 'sonneur') this.dressSonneurBells(x, l, h);
     }
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
