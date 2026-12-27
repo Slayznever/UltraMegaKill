@@ -590,6 +590,61 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       curve: 0.22,
     },
   },
+  // v1.50 — dixième ambiance, propre au chapitre 7 (index 9) : un reflux de cuivre vert-de-gris —
+  // brume dense et froide (0x0e2622, densité 0,017), horizon de patine (0x3a9a86), soleil de cuivre
+  // pâle, contre-jour cuivré chaud (0xffa050) opposé au soleil, exposition basse et vignette marquée.
+  // Appliquée aux niveaux du lot du chapitre 7 (7-02 et 7-09) par ambienceIndexForLevel.
+  {
+    key: 'reflux-cuivre',
+    title: 'REFLUX DE CUIVRE',
+    ambient: 0x88b0a8,
+    ambientInt: 0.68,
+    hemiSky: 0x9ad8c4,
+    hemiGround: 0x1a140c,
+    hemiInt: 0.8,
+    dirColor: 0xffc080,
+    dirInt: 0.66,
+    dirPos: [0.45, 0.8, 0.35],
+    rimColor: 0xffa050,
+    rimInt: 0.5,
+    rimPos: [-0.6, 0.35, -0.72],
+    lampColor: 0xffe6c8,
+    lampInt: 14,
+    fog: 0x0e2622,
+    fogDensity: 0.017,
+    bg: 0x081614,
+    domeTop: 0x06222a,
+    domeHorizon: 0x3a9a86,
+    domeBottom: 0x081412,
+    domeSun: 0xffc890,
+    domeSunDir: [0.4, 0.12, -0.9],
+    domeStars: 0.72,
+    airColor: 0x9fe8cc,
+    airSize: 0.062,
+    airRise: 0.2,
+    airKind: 'midges',
+    envSky: 0x2a8a7a,
+    envGround: 0x0a1614,
+    envAccent: 0xffb060,
+    mood: {
+      tint: [0.92, 1.04, 1.0],
+      exposure: 0.8,
+      lift: [0.0, 0.008, 0.006],
+      contrast: 1.2,
+      saturation: 1.08,
+      bloom: 0.56,
+      bloomThreshold: 0.82,
+      vignette: 0.72,
+      grain: 0.05,
+      scan: 0.15,
+      aberration: 0.001,
+      shadowTint: [0.86, 1.02, 1.1],
+      highTint: [1.12, 1.02, 0.86],
+      bloomTint: [0.7, 1.0, 0.9],
+      streak: 0.12,
+      curve: 0.22,
+    },
+  },
 ];
 
 // Nombre d'ambiances historiques, une par chapitre jouable (le chapitre 7 réutilise « cuivre »).
@@ -612,6 +667,8 @@ export function ambienceIndexForLevel(level: number): number {
     if (ch === 1 && (slot === 2 || slot === 4 || slot === 7 || slot === 9)) return 7;
     if (ch === 2 && (slot === 2 || slot === 3 || slot === 5 || slot === 7 || slot === 9)) return 8;
     if (ch === 3 && (slot === 2 || slot === 6 || slot === 9)) return 8;
+    // v1.50 : REFLUX DE CUIVRE (index 9), dixième ambiance, pour les niveaux du lot du chapitre 7.
+    if (ch === 6 && (slot === 2 || slot === 9)) return 9;
   }
   return Math.max(0, Math.min(CHAPTER_AMBIENCE_COUNT - 1, ch));
 }

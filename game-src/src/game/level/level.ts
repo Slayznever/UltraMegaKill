@@ -294,7 +294,10 @@ export type RoomLayout =
   | 'cuves'
   | 'puits'
   | 'rotonde'
-  | 'conduites';
+  | 'conduites'
+  | 'jube'
+  | 'tremie'
+  | 'pont';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -318,6 +321,9 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   puits: 'PUITS DES PASSERELLES',
   rotonde: 'ROTONDE DES STATUES',
   conduites: 'GALERIES DE CONDUITES',
+  jube: 'JUBÉ DES ORANTS',
+  tremie: 'TRÉMIE DES ROUAGES',
+  pont: 'PONT DE CUIVRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -418,6 +424,13 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   57: 'conduites',
   63: 'conduites',
   67: 'conduites',
+  // v1.50 — trois dispositions neuves, une par chapitre 5 à 7, hors niveaux à gardien de salle et
+  // hors niveaux de fin de chapitre : JUBÉ DES ORANTS en 5-07 (46, LES MARCHES D'OR), TRÉMIE DES
+  // ROUAGES en 6-02 (51, LES GRANDS ROUAGES) et PONT DE CUIVRE en 7-09 (68, LE GRAND PASSAGE).
+  // La 6-06 (55) garde son décor et son tirage : c'est la salle de trame.
+  46: 'jube',
+  51: 'tremie',
+  68: 'pont',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -599,6 +612,37 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       blocks.push({ x: x + side * 3.2, z: -l * 0.66, sx: 1.3, sy: 2.2, sz: 1.3 });
     }
     blocks.push({ x, z: -l * 0.54, sx: 2.8, sy: 0.95, sz: 1.2 });
+  } else if (layout === 'jube') {
+    // Jubé des orants (Panthéon, chapitre 5, v1.50) : deux galeries latérales surélevées (0,9 m) reliées
+    // par une tribune au fond (deux niveaux reliés : on monte par les galeries ou la tribune), et quatre
+    // balustrades de marbre (1,35 m) dans la nef : couvertures basses, allée centrale de 2,8 m libre.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * (w - 1.9), z: -l * 0.64, sx: 3.4, sy: 0.9, sz: l * 0.36 });
+    }
+    blocks.push({ x, z: -l * 0.82, sx: (w - 1.9) * 2, sy: 0.9, sz: 2.2 });
+    for (const fz of [0.34, 0.52]) {
+      for (const side of [-1, 1]) {
+        blocks.push({ x: x + side * 2.2, z: -l * fz, sx: 1.6, sy: 1.35, sz: 0.7 });
+      }
+    }
+  } else if (layout === 'tremie') {
+    // Trémie des rouages (Machine-Monde, chapitre 6, v1.50) : une tranchée sombre (0,95 m) barre la salle
+    // en travers (z = −0,5 l, 3,4 m de profondeur) ; deux passerelles étroites de 1,9 m la franchissent
+    // à x ± 2,05 m ; deux piliers de rouages (1,6 m) couvrent l'arrière de la salle.
+    const cz = -l * 0.5;
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * ((w + 3.0) / 2), z: cz, sx: w - 3.0, sy: 0.95, sz: 3.4 });
+      blocks.push({ x: x + side * (w - 2.8), z: -l * 0.78, sx: 2.0, sy: 1.6, sz: 2.0 });
+    }
+    blocks.push({ x, z: cz, sx: 2.2, sy: 0.95, sz: 3.4 });
+  } else if (layout === 'pont') {
+    // Pont de cuivre (Porte de Cuivre, chapitre 7, v1.50) : une tranchée de 0,9 m longe l'axe sur la
+    // travée centrale (z de −0,31 l à −0,73 l) ; seule une passerelle de 2,6 m la traverse ; deux piliers
+    // de cuivre (1,6 m) couvrent la sortie du pont.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * ((w + 1.3) / 2), z: -l * 0.52, sx: w - 1.3, sy: 0.9, sz: l * 0.42 });
+      blocks.push({ x: x + side * 2.8, z: -l * 0.86, sx: 1.8, sy: 1.6, sz: 1.8 });
+    }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -3206,6 +3250,207 @@ void main() {
     }
   }
 
+  // v1.50 — décor des trois dispositions neuves des chapitres 5 à 7 : JUBÉ DES ORANTS (Panthéon,
+  // marbre et or), TRÉMIE DES ROUAGES (Machine-Monde, acier, cuivre et turquoise) et PONT DE CUIVRE
+  // (Porte de Cuivre, cuivre et vert-de-gris). Déterministe, aucune collision nouvelle (les blocs de
+  // la disposition font foi) ; tout réutilise les matériaux et kits existants (mêmes programmes de
+  // shader : marbre, laiton, acier, cuivre, barres lumineuses, halos, brume) et se fusionne par
+  // matériau au build comme dressV147Layout.
+  private dressV150Layout(
+    layout: 'jube' | 'tremie' | 'pont',
+    x: number,
+    w: number,
+    l: number,
+    h: number,
+    ch: number,
+    accent: number,
+    accent2: number,
+  ): void {
+    const cold = accent2 || 0xffc040;
+    void ch;
+    if (layout === 'jube') {
+      const gold = 0xffd870;
+      const ivory = 0xfff2d8;
+      // Galeries latérales : tablette de marbre débordante, liseré d'or, garde-corps à poteaux et
+      // pilastres engagés contre les murs.
+      for (const side of [-1, 1]) {
+        const gx = x + side * (w - 1.9);
+        this.solid(gx, 0.9, -l * 0.64, 3.44, 0.08, l * 0.36 + 0.06, 'marble', false);
+        this.lightBar(gx - side * 1.64, 0.99, -l * 0.64, 0.07, 0.06, l * 0.34, gold, 0.85);
+        this.lightBar(gx + side * 1.64, 0.99, -l * 0.64, 0.07, 0.06, l * 0.34, gold, 0.6);
+        this.lightBar(gx - side * 1.62, 1.76, -l * 0.64, 0.06, 0.06, l * 0.35, ivory, 0.8);
+        for (let k = 0; k < 6; k++) {
+          const pz = -l * (0.47 + k * 0.066);
+          this.solid(gx - side * 1.62, 0.96, pz, 0.14, 0.78, 0.14, 'marble', false);
+        }
+        for (const f of [0.5, 0.66, 0.82]) {
+          this.engagedPillar(x + side * (w - 0.55), -l * f, h - 1.1, 'marble', gold);
+        }
+        this.fogVolume(gx, 1.1, -l * 0.64, 0, 1, 0, 1.8, 2.2, 0.9, gold, 0.12);
+      }
+      // Tribune du fond : tablette, balustrade ajourée, autel de marbre à liseré d'or, candélabres.
+      this.solid(x, 0.9, -l * 0.82, (w - 1.9) * 2, 0.08, 2.24, 'marble', false);
+      this.lightBar(x, 0.99, -l * 0.82 + 1.13, (w - 1.9) * 1.8, 0.06, 0.07, gold, 0.9);
+      this.lightBar(x, 1.76, -l * 0.82 + 1.08, (w - 1.9) * 2 - 0.4, 0.06, 0.06, ivory, 0.8);
+      for (let k = -3; k <= 3; k++) {
+        this.solid(x + k * 1.5, 0.96, -l * 0.82 + 1.08, 0.14, 0.78, 0.14, 'marble', false);
+      }
+      this.solid(x, 0.9, -l * 0.82, 1.8, 0.9, 1.0, 'brass', false);
+      this.solid(x, 1.8, -l * 0.82, 2.1, 0.14, 1.3, 'marble', false);
+      this.lightBar(x, 1.99, -l * 0.82, 1.7, 0.06, 0.06, gold, 0.95);
+      this.addGlow(x, 2.2, -l * 0.82, gold, 3.4, 3.0, 0.24);
+      for (const side of [-1, 1]) {
+        this.chain(x + side * 3.4, -l * 0.82, h - 0.72, Math.max(4, Math.floor((h - 2.4) / 0.16)));
+        this.lightBar(x + side * 3.4, h - 2.26, -l * 0.82, 0.34, 0.36, 0.34, gold, 0.9);
+        this.addGlow(x + side * 3.4, h - 2.2, -l * 0.82, gold, 2.0, 2.0, 0.22);
+      }
+      // Balustrades de la nef : couronnement, liseré et urne lumineuse à chaque extrémité.
+      for (const fz of [0.34, 0.52]) {
+        for (const side of [-1, 1]) {
+          const bx = x + side * 2.2;
+          const bz = -l * fz;
+          this.solid(bx, 1.35, bz, 1.72, 0.14, 0.82, 'marble', false);
+          this.lightBar(bx, 1.52, bz, 1.44, 0.06, 0.07, gold, 0.9);
+          for (const e of [-1, 1]) {
+            this.solid(bx + e * 0.74, 0, bz, 0.16, 1.62, 0.86, 'marble', false);
+            this.lightBar(bx + e * 0.74, 1.66, bz, 0.16, 0.12, 0.16, ivory, 0.95);
+            this.addGlow(bx + e * 0.74, 1.74, bz, ivory, 1.5, 1.5, 0.22);
+          }
+        }
+      }
+      // Grands arcs, faisceaux de lumière froids sur la nef et lampes à arc dorées.
+      this.ceilingArch(x, w - 0.2, -l * 0.3, h, 'marble', gold, Math.min(2.2, h * 0.24));
+      this.ceilingArch(x, w - 0.2, -l * 0.58, h, 'marble', cold, Math.min(2.2, h * 0.24));
+      this.lightShaft(x, -l * 0.42, h, 1.3, 3.6, ivory);
+      this.lightShaft(x, -l * 0.72, h, 1.3, 3.6, ivory);
+      this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.42, gold, 40, 24, 1.3);
+      this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.78, ivory, 38, 24, 1.8);
+      this.fogVolume(x, 0.5, -l * 0.42, 0, 1, 0, 2.4, 2.0, 5.0, gold, 0.12);
+      this.cable(new THREE.Vector3(x - w + 1.0, h - 0.8, -l * 0.34), new THREE.Vector3(x + w - 1.0, h - 0.8, -l * 0.62), 1.2, 0.04);
+    } else if (layout === 'tremie') {
+      const cu = 0xffa050;
+      const teal = 0x5af0e0;
+      const cz = -l * 0.5;
+      // Tranchée : trois plaques noires mates au sommet des blocs, liserés turquoise, lueur et buée froide.
+      for (const side of [-1, 1]) {
+        const px = x + side * ((w + 3.0) / 2);
+        const hole = new THREE.Mesh(new THREE.BoxGeometry(w - 3.3, 0.04, 3.1), this.decoMat(0x03080a, true));
+        hole.position.set(px, 0.99, cz);
+        hole.userData.noShadow = true;
+        this.group.add(hole);
+        this.lightBar(px, 1.01, cz + 1.58, w - 4.0, 0.05, 0.07, teal, 0.75);
+        this.lightBar(px, 1.01, cz - 1.58, w - 4.0, 0.05, 0.07, teal, 0.55);
+        for (const e of [-1, 1]) {
+          this.lightBar(px + e * (w - 3.75), 1.01, cz, 0.07, 0.05, 3.0, teal, 0.6);
+        }
+        this.addGlow(px, 1.25, cz, teal, 4.6, 2.4, 0.2);
+        this.fogVolume(px, 1.0, cz, 0, 1, 0, 3.2, 1.8, 0.7, teal, 0.17);
+        this.gearWheel(px, 1.1, cz, 0.78, side > 0 ? 0xd8a850 : cu, 'y', side * 0.8);
+      }
+      {
+        const hole = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.04, 3.1), this.decoMat(0x03080a, true));
+        hole.position.set(x, 0.99, cz);
+        hole.userData.noShadow = true;
+        this.group.add(hole);
+        this.addGlow(x, 1.3, cz, teal, 3.4, 2.2, 0.22);
+        this.fogVolume(x, 1.0, cz, 0, 1, 0, 2.6, 1.5, 0.6, teal, 0.17);
+      }
+      // Passerelles étroites : bandes de danger et liseré cuivré sur les deux rives de chaque pont.
+      for (const side of [-1, 1]) {
+        const bx = x + side * 2.05;
+        this.lightBar(bx - 0.94, 0.05, cz, 0.07, 0.05, 3.3, cu, 0.9);
+        this.lightBar(bx + 0.94, 0.05, cz, 0.07, 0.05, 3.3, cu, 0.9);
+        this.floorBand(bx - 0.86, bx - 0.72, cz - 1.65, cz + 1.65, 'hazard');
+        this.floorBand(bx + 0.72, bx + 0.86, cz - 1.65, cz + 1.65, 'hazard');
+      }
+      // Piliers de rouages : tablette, rouage horizontal, liseré, buée et conduite de vapeur.
+      for (const side of [-1, 1]) {
+        const gx = x + side * (w - 2.8);
+        const gz = -l * 0.78;
+        this.solid(gx, 1.6, gz, 2.14, 0.12, 2.14, 'steel', false);
+        this.lightBar(gx, 1.76, gz + 1.02, 1.8, 0.05, 0.07, cu, 0.9);
+        this.lightBar(gx, 1.76, gz - 1.02, 1.8, 0.05, 0.07, cu, 0.6);
+        this.gearWheel(gx, 1.72, gz, 0.58, side > 0 ? 0x5ad8cc : 0xe8a050, 'y', side * 1.1);
+        this.lightBar(gx - side * 0.98, 0.85, gz, 0.06, 1.4, 0.6, teal, 0.85);
+        this.addGlow(gx, 2.0, gz, teal, 2.8, 2.2, 0.22);
+        this.steamStack(this.buildLevel, gx + side * 1.35, 0, gz - side * 0.4, 0xb86a30, teal);
+      }
+      // Traverses de conduites au plafond, câble et deux lampes à arc.
+      for (const f of [0.38, 0.64]) {
+        this.decoPipe(x, h - 1.3, -l * f, w * 2 - 1.2, 0.17, 'x');
+        this.lightBar(x, h - 1.14, -l * f, w * 1.7, 0.05, 0.07, teal, 0.6);
+      }
+      this.cable(new THREE.Vector3(x - w + 1.0, h - 0.8, -l * 0.3), new THREE.Vector3(x + w - 1.0, h - 0.8, -l * 0.72), 1.2, 0.04);
+      this.pulseLamp(this.buildLevel, x, h - 2.2, -l * 0.36, cu, 38, 24, 1.4);
+      this.pulseLamp(this.buildLevel, x, h - 2.2, -l * 0.66, teal, 34, 24, 1.9);
+    } else {
+      // PONT DE CUIVRE : tranchée de cuivre le long de l'axe, passerelle centrale, piliers de sortie.
+      const cu = 0xffb050;
+      const patina = 0x7dffc8;
+      const zc = -l * 0.52;
+      const half = l * 0.21;
+      for (const side of [-1, 1]) {
+        const px = x + side * ((w + 1.3) / 2);
+        const hole = new THREE.Mesh(new THREE.BoxGeometry(w - 1.6, 0.04, l * 0.42 - 0.3), this.decoMat(0x040a08, true));
+        hole.position.set(px, 0.94, zc);
+        hole.userData.noShadow = true;
+        this.group.add(hole);
+        this.lightBar(px, 0.97, zc + half - 0.05, w - 2.2, 0.05, 0.07, cu, 0.8);
+        this.lightBar(px, 0.97, zc - half + 0.05, w - 2.2, 0.05, 0.07, cu, 0.55);
+        for (let k = 0; k < 3; k++) {
+          const fz = zc + (k - 1) * l * 0.11;
+          this.addGlow(px, 1.2, fz, patina, 3.6, 2.0, 0.18);
+          this.fogVolume(px, 0.95, fz, 0, 1, 0, 2.6, 1.8, 0.55, patina, 0.16);
+        }
+      }
+      // Passerelle de 2,6 m : rives de cuivre, bandes de danger et garde-fous bas ajourés.
+      for (const side of [-1, 1]) {
+        const bx = x + side * 1.28;
+        this.lightBar(bx, 0.06, zc, 0.08, 0.06, l * 0.41, cu, 0.9);
+        this.floorBand(bx - 0.2, bx - 0.05, zc - half + 0.2, zc + half - 0.2, 'hazard');
+        for (let k = 0; k < 4; k++) {
+          const pz = zc + (k - 1.5) * l * 0.095;
+          this.solid(bx, 0.06, pz, 0.12, 0.82, 0.12, 'brass', false);
+        }
+        this.lightBar(bx, 0.9, zc, 0.06, 0.05, l * 0.36, patina, 0.85);
+      }
+      // Chapiteaux à lanterne aux deux extrémités de la passerelle.
+      for (const sz of [-1, 1]) {
+        for (const sx of [-1, 1]) {
+          const px = x + sx * 1.36;
+          const pz = zc + sz * (half + 0.36);
+          this.solid(px, 0, pz, 0.22, 1.9, 0.22, 'brass', false);
+          this.lightBar(px, 1.96, pz, 0.3, 0.24, 0.3, patina, 0.95);
+          this.addGlow(px, 1.98, pz, patina, 1.8, 1.8, 0.24);
+        }
+      }
+      // Piliers de sortie : tablette, liseré cuivré, conduite verticale et lueur chaude.
+      for (const side of [-1, 1]) {
+        const gx = x + side * 2.8;
+        const gz = -l * 0.86;
+        this.solid(gx, 1.6, gz, 1.94, 0.12, 1.94, 'brass', false);
+        this.lightBar(gx, 1.76, gz + 0.92, 1.6, 0.05, 0.07, cu, 0.9);
+        this.lightBar(gx, 1.76, gz - 0.92, 1.6, 0.05, 0.07, cu, 0.6);
+        this.lightBar(gx - side * 0.88, 0.82, gz, 0.06, 1.4, 0.6, cu, 0.85);
+        this.decoPipe(gx + side * 0.72, 2.2 + (h - 2.2) / 2, gz, h - 2.2, 0.14, 'y');
+        this.addGlow(gx, 1.95, gz, cu, 2.8, 2.2, 0.22);
+      }
+      // Grands arcs de cuivre, chaînes à lanterne au-dessus du pont et deux lampes à arc.
+      this.ceilingArch(x, w - 0.2, -l * 0.36, h, 'steel', cu, Math.min(2.2, h * 0.24));
+      this.ceilingArch(x, w - 0.2, -l * 0.68, h, 'steel', patina, Math.min(2.2, h * 0.24));
+      for (const f of [0.42, 0.62]) {
+        this.chain(x, -l * f, h - 0.72, 6);
+        this.lightBar(x, h - 2.02, -l * f, 0.5, 0.44, 0.5, patina, 0.9);
+        this.addGlow(x, h - 2.0, -l * f, patina, 2.6, 2.4, 0.24);
+        this.fogVolume(x, h - 2.1, -l * f, 0, -1, 0, 2.6, 0.6, 2.2, patina, 0.12);
+      }
+      this.cable(new THREE.Vector3(x - w + 0.6, h - 0.8, -l * 0.3), new THREE.Vector3(x + w - 0.6, h - 0.8, -l * 0.72), 1.1, 0.04);
+      this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.36, cu, 38, 24, 1.3);
+      this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.74, patina, 34, 24, 1.8);
+      this.fogVolume(x, 0.4, zc, 0, 1, 0, 2.2, 1.6, 4.0, cu, 0.12);
+    }
+  }
+
   // Habillage complet d'une grande salle : arches, colonnes engagées, câbles, bannières,
   // débris, puits de lumière. Déterministe (même salle = même décor) et sans collision.
   private dressHall(
@@ -5337,7 +5582,11 @@ void main() {
     // bas qui changent le combat — couverts contre les projectiles, couloirs, haute main.
     for (const b of blocks) {
       const fang = layout === 'machoires';
-      this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, fang ? 'concrete' : 'steel');
+      // v1.50 : matière des blocs de la disposition — basalte pour les mâchoires, marbre pour le jubé,
+      // laiton/cuivre pour le pont de cuivre, acier pour le reste (tremie comprise).
+      const blockKind: SurfaceKind =
+        fang ? 'concrete' : layout === 'jube' ? 'marble' : layout === 'pont' ? 'brass' : 'steel';
+      this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, blockKind);
       // Liseré lumineux et bande de sol : la couverture reste lisible dans la pénombre.
       if (b.sx > b.sz) this.lightBar(b.x, b.sy + 0.03, b.z, b.sx * 0.72, 0.05, 0.1, theme.panel2, 0.75);
       else this.lightBar(b.x, b.sy + 0.03, b.z, 0.1, 0.05, b.sz * 0.72, theme.panel2, 0.75);
@@ -5442,6 +5691,10 @@ void main() {
     // v1.47 (lot 4) — décor, relief et lumières des deux dispositions neuves des chapitres 5 à 7.
     if (layout === 'rotonde' || layout === 'conduites') {
       this.dressV147bLayout(layout, x, w, l, h, ch, theme.panel, theme.panel2);
+    }
+    // v1.50 — décor, relief et lumières des trois dispositions neuves des chapitres 5 à 7.
+    if (layout === 'jube' || layout === 'tremie' || layout === 'pont') {
+      this.dressV150Layout(layout, x, w, l, h, ch, theme.panel, theme.panel2);
     }
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
