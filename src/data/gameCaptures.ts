@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v153-a',
+    src: 'img/captures/v153-a.webp',
+    title: 'ESPÈCES v1.53 — 6-02 LES GRANDS ROUAGES : LE BALAYEUR ET SON TÉLÉGRAPHE DE RIDEAU DE COURANT SOUS CŒUR DE CUIVRE',
+    legend:
+      'Salle de 6-02 (LES GRANDS ROUAGES) dans LA MACHINE-MONDE, build v1.53.0, ambiance CŒUR DE CUIVRE (index 5) : LE BALAYEUR (voxel turquoise, au centre) en plein télégraphe (0,9 s). Au sol, les six cercles turquoise (0x7af0e0) de 1,3 m de rayon marquent sa ligne de départ : centres à x ± 1,6, ± 4,8 et ± 8 m de son axe. À la fin des 0,9 s, le rideau de courant de 28 m de large part de cette ligne et balaie la salle vers l’entrée à 9,5 m/s pendant 3,2 s (12 dégâts, non parable, le dash passe). Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle dorée de 6-02 LES GRANDS ROUAGES en v1.53 : un ennemi voxel turquoise debout au centre devant des engrenages, six cercles turquoise tracés au sol sur une ligne, le pistolet du joueur au premier plan.',
+  },
+  {
+    id: 'v153-b',
+    src: 'img/captures/v153-b.webp',
+    title: 'ESPÈCES v1.53 — 7-04 LE PONT DE LAMES : LA CLOISON ET SA CLOISON DE CUIVRE SOUS SEUIL DE CUIVRE',
+    legend:
+      'Salle de 7-04 (LE PONT DE LAMES) dans LA PORTE DE CUIVRE, build v1.53.0, ambiance SEUIL DE CUIVRE (index 6) : LA CLOISON (voxel cuivre, à gauche) et la cloison de cuivre qu’elle vient de dresser (2,6 m de large, 1,9 m de haut, 0,3 m d’épaisseur, à droite), avec le cercle cuivre (0xffb050) de 1,4 m de rayon au point de pose, à 2,6 m devant elle. La cloison tient 6 s : elle arrête les tirs du joueur (raycast) comme ceux des autres ennemis et coupe la ligne de vue ; elle ne blesse pas. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 7-04 LE PONT DE LAMES en v1.53 : un ennemi voxel cuivre à gauche, un grand mur de cuivre bas à droite avec un cercle cuivre au sol devant lui, le pistolet du joueur au premier plan.',
+  },
+  {
     id: 'v152-sonneur',
     src: 'img/captures/v152-sonneur.webp',
     title: 'GARDIEN DE SALLE v1.52 — 4-04 LES CLOCHES : LE SONNEUR ET LE TÉLÉGRAPHE DU GLAS SOUS NÉANT VIOLET',
@@ -549,8 +565,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.52 ouvrent la galerie, puis les v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.53 ouvrent la galerie, puis les v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v153-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v152-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v151-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v150-')),
@@ -569,6 +586,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v153-') &&
       !capture.id.startsWith('v152-') &&
       !capture.id.startsWith('v151-') &&
       !capture.id.startsWith('v150-') &&
