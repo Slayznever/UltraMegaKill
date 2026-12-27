@@ -94,7 +94,7 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.42 — Un de plus, chapitre 7 en 7-03 : PILON (zone, orbes de cuivre en pluie et anneau au sol).
  *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or).
  *  v1.44 — Un de plus, chapitre 6 en 6-03 : REGULATEUR (tir et mêlée, balayage de cinq orbes et presse en ligne). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur';
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -108,13 +108,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   pilon: 'PILON',
   couronne: 'COURONNE',
   regulateur: 'RÉGULATEUR',
+  contrepoids: 'CONTREPOIDS',
 };
 /** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 — Variante de boss de salle ↔ numéro de snapshot coop (1..11). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : 11;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : 12;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -487,6 +488,7 @@ class TypeVisuals {
     pilon: new THREE.Color(1.6, 0.92, 0.5),
     couronne: new THREE.Color(1.85, 1.45, 0.62),
     regulateur: new THREE.Color(1.15, 1.75, 1.62),
+    contrepoids: new THREE.Color(1.5, 0.95, 0.75),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -500,6 +502,7 @@ class TypeVisuals {
     pilon: new THREE.Color(2.1, 1.3, 0.6),
     couronne: new THREE.Color(2.3, 1.8, 0.7),
     regulateur: new THREE.Color(1.45, 2.2, 2.0),
+    contrepoids: new THREE.Color(2.0, 1.3, 0.95),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -645,6 +648,8 @@ class TypeVisuals {
               ? 1.08
             : enemy.variant === 'regulateur'
               ? 1.14
+            : enemy.variant === 'contrepoids'
+              ? 1.2
             : enemy.variant === 'briseur'
             ? 1.32
             : enemy.variant === 'oeil'
@@ -878,6 +883,8 @@ export class Enemy implements EnemyLike {
   sealOwner = 0;
   /** v1.46 — PORTE-SCEAU : dégâts de tirs légers encore absorbés par le sceau. */
   sealHp = 0;
+  /** v1.46 — CONTREPOIDS : demi-largeur de la nef mesurée autour du gardien (0 = pas encore mesurée). */
+  nave = 0;
   /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
   arcTarget: THREE.Vector3 | null = null;
   private manager: EnemyManager;
@@ -1037,6 +1044,8 @@ export class Enemy implements EnemyLike {
       this.manager.audio.play('coinBounce', { volume: 0.45, pitch: 0.8, pan: this.manager.panFor(this.pos) });
       return;
     }
+    // v1.46 — CONTREPOIDS : le point faible n'est découvert que pendant la récupération entre deux balancements : dégâts ×1,5.
+    if (this.type === 'salle' && this.variant === 'contrepoids' && this.state === 'recover') amount *= 1.5;
     // v1.46 — PORTE-SCEAU : le sceau absorbe les tirs légers (revolver, clous, pièces) tant qu'il a des PV ;
     // les coups lourds (explosion, rail, mêlée, environnement, renvoi, arc, fouet) et les tirs à la tête le traversent.
     if (this.sealHp > 0 && !info.headshot) {
@@ -6414,6 +6423,7 @@ export class EnemyManager {
     else if (enemy.variant === 'pilon') this.aiSallePilon(enemy, dt, dist);
     else if (enemy.variant === 'couronne') this.aiSalleCouronne(enemy, dt, dist);
     else if (enemy.variant === 'regulateur') this.aiSalleRegulateur(enemy, dt, dist);
+    else if (enemy.variant === 'contrepoids') this.aiSalleContrepoids(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -7406,6 +7416,155 @@ export class EnemyManager {
     }
   }
 
+  // CONTREPOIDS (chapitre 6, 6-09, v1.46, zone) : poids suspendu au plafond qui bascule au-dessus de la nef.
+  // BALAYAGE : bande de télégraphe sur toute la largeur de la nef (0,9 s), puis le poids traverse la nef
+  // (16 dégâts au passage). CHARGE : quatre points tirés dans la salle (télégraphe 0,7 s), puis les poids
+  // tombent du plafond (12 dégâts chacun). Récupération 1,4 s entre deux balancements : point faible
+  // découvert (dégâts ×1,5). Recharge 1,6 à 2,2 s.
+  private aiSalleContrepoids(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.2);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const windup = enemy.nextAtk === 0 ? 0.9 : 0.7;
+      if (enemy.nextAtk === 0) {
+        if (enemy.volley.length === 0) {
+          const hw = this.naveHalf(enemy);
+          // Bande verrouillée à la hauteur du joueur, bornée autour du gardien.
+          const lz = Math.max(enemy.pos.z - 12, Math.min(enemy.pos.z + 12, this.player.pos.z));
+          enemy.lockZ = lz;
+          enemy.volley.push(hw, lz);
+        }
+        const hw = enemy.volley[0] ?? 6;
+        const lz = enemy.volley[1] ?? enemy.pos.z;
+        this.fx.tracer(
+          new THREE.Vector3(enemy.pos.x - hw, enemy.pos.y + 0.4, lz),
+          new THREE.Vector3(enemy.pos.x + hw, enemy.pos.y + 0.4, lz),
+          0xffb050,
+          0.12,
+          0.14,
+        );
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.1, enemy.pos.z), 1.4 + (enemy.stateTime / windup) * 1.0);
+      } else {
+        if (enemy.volley.length === 0) {
+          const hw = this.naveHalf(enemy);
+          for (let i = 0; i < 4; i++) {
+            let tx = enemy.pos.x;
+            let tz = enemy.pos.z + 3;
+            for (let k = 0; k < 8; k++) {
+              tx = enemy.pos.x + (Math.random() * 2 - 1) * Math.max(1.5, hw - 1.6);
+              tz = enemy.pos.z + 1.0 + Math.random() * 8.5;
+              if (!this.world.pointSolid(tx, enemy.pos.y + 1.0, tz, 0.5)) break;
+            }
+            enemy.volley.push(tx, tz);
+          }
+        }
+        for (let i = 0; i < 4; i++) {
+          const tx = enemy.volley[i * 2] ?? enemy.pos.x;
+          const tz = enemy.volley[i * 2 + 1] ?? enemy.pos.z;
+          this.fx.ring(new THREE.Vector3(tx, enemy.pos.y + 0.1, tz), 1.0 + (enemy.stateTime / windup) * 0.8);
+        }
+      }
+      if (enemy.stateTime >= windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        enemy.patternT = 0;
+        if (enemy.nextAtk === 0) {
+          this.audio.play('charge', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 1.1 });
+        } else {
+          for (let i = 0; i < 4; i++) {
+            const tx = enemy.volley[i * 2] ?? enemy.pos.x;
+            const tz = enemy.volley[i * 2 + 1] ?? enemy.pos.z;
+            const gy = this.world.groundAt(tx, enemy.pos.y + 2.0, tz);
+            this.spawnProjectile(new THREE.Vector3(tx, gy + 15, tz), new THREE.Vector3(0, -1, 0), 12, 13, true, 'orb', i * 0.12, 0xffb060, 1.3);
+          }
+          enemy.volley.length = 0;
+          this.audio.play('shotgun', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.7 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.nextAtk === 0) {
+        // Le poids traverse la nef de gauche à droite (ou l'inverse) en 1,4 s.
+        this.moveGround(enemy, 0, 0, 0, dt);
+        const hw = this.naveHalf(enemy);
+        const sgn = enemy.orbitDir >= 0 ? 1 : -1;
+        const prog = Math.min(1, enemy.stateTime / 1.4);
+        const x = enemy.pos.x - sgn * hw + sgn * prog * 2 * hw;
+        if (Math.floor(enemy.stateTime * 14) !== Math.floor((enemy.stateTime - dt) * 14)) {
+          this.fx.ring(new THREE.Vector3(x, enemy.pos.y + 0.1, enemy.lockZ), 1.7);
+          this.fx.steam(new THREE.Vector3(x, enemy.pos.y + 0.3, enemy.lockZ), 1);
+        }
+        if (enemy.dashCombo === 0 && Math.abs(this.player.pos.x - x) < 1.3 && Math.abs(this.player.pos.z - enemy.lockZ) < 1.9) {
+          enemy.dashCombo = 1;
+          this.damagePlayer(16, enemy);
+          this.player.vel.x += sgn * 7;
+          this.player.addShake(0.25);
+        }
+        if (enemy.stateTime > 1.4) {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.volley.length = 0;
+          enemy.attackCd = rand(1.6, 2.2);
+        }
+        return;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.6, 2.2);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // 1,4 s de récupération : le point faible (le crochet sous le poids) est découvert, dégâts ×1,5.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // chase : le poids reste suspendu au-dessus de la salle et se balance doucement.
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.3;
+      dz = ux * enemy.orbitDir * 0.3;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.6, dt);
+    enemy.bobY = 0.24 + Math.sin(enemy.anim * 2.0) * 0.1;
+    if (enemy.attackCd <= 0 && dist < 24) {
+      enemy.nextAtk = Math.random() < 0.55 ? 0 : 1;
+      enemy.volley.length = 0;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.55 });
+    }
+  }
+
+  /** v1.46 — CONTREPOIDS : demi-largeur de la nef autour du gardien (mesure les murs par pas de 0,5 m). */
+  private naveHalf(enemy: Enemy): number {
+    if (enemy.nave > 0) return enemy.nave;
+    let right = 0;
+    while (right < 20 && !this.world.pointSolid(enemy.pos.x + right + 0.5, enemy.pos.y + 1.0, enemy.pos.z, 0.2)) right += 0.5;
+    let left = 0;
+    while (left < 20 && !this.world.pointSolid(enemy.pos.x - left - 0.5, enemy.pos.y + 1.0, enemy.pos.z, 0.2)) left += 0.5;
+    enemy.nave = Math.max(2, Math.min(right, left));
+    return enemy.nave;
+  }
+
   // LIEN (chapitre 7, contrôle) : se téléporte près du joueur toutes les 4 s ; ATTRACTION (télégraphe
   // 0,7 s, cercle d'alerte, tire le joueur vers lui à 5,2 m/s pendant 1 s, 4 dégâts par 0,5 s) et
   // 3 orbes parables (télégraphe 0,5 s, 8 dégâts, 13 m/s).
@@ -8269,6 +8428,14 @@ export class EnemyManager {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.0 + Math.min(1, e.stateTime / 0.7) * 1.2), 0x9ae0ff]);
       return out;
     }
+    // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
+    if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {
+      const hw = this.naveHalf(e);
+      const sgn = e.orbitDir >= 0 ? 1 : -1;
+      const x = e.pos.x - sgn * hw + sgn * Math.min(1, e.stateTime / 1.4) * 2 * hw;
+      out.push([r2(x), r2(e.pos.y + 0.1), r2(e.lockZ), 1.8, 0xffe08a]);
+      return out;
+    }
     if (e.state !== 'windup') return out;
     // v1.26 — Télégraphes des nouvelles espèces (HARPON, PENDU, RICOCHEUR) et des boss de salle.
     if (e.type === 'harpon' && e.state === 'windup') {
@@ -8329,7 +8496,7 @@ export class EnemyManager {
       return out;
     }
     if (e.type === 'salle') {
-      // v1.45 — chaque attaque des onze gardiens porte une marque au sol lisible (cercle au gardien,
+      // v1.45 — chaque attaque des gardiens porte une marque au sol lisible (cercle au gardien,
       // cercle de zone, ou trois cercles le long de la trajectoire d'une charge / d'un trait).
       const fx = Math.sin(e.yaw);
       const fz = Math.cos(e.yaw);
@@ -8431,6 +8598,26 @@ export class EnemyManager {
             const tz = e.volley[i * 2 + 1] ?? e.pos.z;
             const gy = this.world.groundAt(tx, this.player.pos.y + 2, tz);
             out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.8, 0xffd870]);
+          }
+        }
+      } else if (e.variant === 'contrepoids') {
+        // v1.46 — CONTREPOIDS : bande de télégraphe sur toute la largeur de la nef (5 cercles) puis
+        // les quatre cercles des charges ; pendant le balayage, le cercle du poids qui traverse.
+        if (e.state === 'windup') {
+          if (e.nextAtk === 0) {
+            const hw = e.volley[0] ?? 6;
+            const lz = e.volley[1] ?? e.lockZ;
+            for (let i = 0; i < 5; i++) {
+              const tx = e.pos.x - hw + (i / 4) * 2 * hw;
+              out.push([r2(tx), r2(e.pos.y + 0.1), r2(lz), r2(1.6 + Math.min(1, e.stateTime / 0.9) * 0.25), 0xffb050]);
+            }
+          } else {
+            for (let i = 0; i < 4; i++) {
+              const tx = e.volley[i * 2] ?? e.pos.x;
+              const tz = e.volley[i * 2 + 1] ?? e.pos.z;
+              const gy = this.world.groundAt(tx, this.player.pos.y + 2, tz);
+              out.push([r2(tx), r2(gy + 0.1), r2(tz), 2.0, 0xff8a4a]);
+            }
           }
         }
       }

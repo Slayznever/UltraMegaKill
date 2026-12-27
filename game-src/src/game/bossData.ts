@@ -1496,9 +1496,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // L'ŒIL DE LA FAILLE (chapitre 4, 4-08, zone : l'ŒIL DE LA FAILLE du décor devient le gardien, regard
 // balayant le sol en télégraphe, paupières qui s'ouvrent et se ferment, aveuglé par la LENTILLE DE FAILLE).
 // La v1.42 ajoute LE PILON (chapitre 7, 7-03). La v1.43 ajoute LA COURONNE (chapitre 5, 5-05) : dixième gardien.
-// La v1.44 ajoute LE RÉGULATEUR (chapitre 6, 6-03) : onzième gardien.
+// La v1.44 ajoute LE RÉGULATEUR (chapitre 6, 6-03) : onzième gardien. La v1.46 ajoute LE CONTREPOIDS (chapitre 6, 6-09) : douzième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1721,6 +1721,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'BALAYAGE', windup: 0.7, damage: 8, text: 'Cinq orbes en éventail, parables, lancées dans l’axe du joueur ; un pas de côté ou une parade suffit.' },
       { name: 'PRESSE', windup: 0.6, damage: 13, text: 'Charge de 10 m à 13 m/s dans l’axe verrouillé (trait turquoise) ; s’arrête au mur, un pas de côté suffit.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.46 : la Machine-Monde a un troisième gardien (chapitre 6, 6-09) — LE CONTREPOIDS
+  {
+    id: 'contrepoids',
+    name: 'LE CONTREPOIDS',
+    subtitle: 'Poids suspendu de la Machine-Monde',
+    chapter: 5,
+    level: 58,
+    hp: 315,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'BALAYAGE : le poids traverse toute la largeur de la nef (télégraphe 0,9 s, bande au sol, 16 dégâts au passage) et CHARGE : quatre poids largués du plafond (télégraphe 0,7 s, cercles au sol, 12 dégâts chacun).',
+    attacks: [
+      { name: 'BALAYAGE', windup: 0.9, damage: 16, text: 'Bande de télégraphe sur toute la largeur de la nef (0,9 s), puis le poids traverse lentement la salle : 16 dégâts au passage.' },
+      { name: 'CHARGE', windup: 0.7, damage: 12, text: 'Quatre cercles tirés dans la salle (0,7 s), puis les poids tombent du plafond : 12 dégâts chacun.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
