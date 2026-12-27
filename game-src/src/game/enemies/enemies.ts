@@ -480,6 +480,15 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   tisserand: [0.8, 0.6, 1.2],
 };
 
+// v1.56 : temporaires réutilisés par TypeVisuals.update() (aucune allocation par image).
+const VIS_M = new THREE.Matrix4();
+const VIS_Q = new THREE.Quaternion();
+const VIS_E = new THREE.Euler();
+const VIS_S = new THREE.Vector3();
+const VIS_P = new THREE.Vector3();
+const VIS_SM = new THREE.Matrix4();
+const VIS_SQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+
 class TypeVisuals {
   body: THREE.InstancedMesh;
   glow: THREE.InstancedMesh;
@@ -627,21 +636,24 @@ class TypeVisuals {
   }
 
   update(): void {
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
-    const scale = new THREE.Vector3();
-    const p = new THREE.Vector3();
-    const sm = new THREE.Matrix4();
-    const sq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-    let colorDirty = false;
     // v1.26 — Un type sans ennemi vivant ni cadavre ne dessine rien : corps et lueur masqués (moins
     // d'appels de dessin par niveau, sans changer le rendu).
+    // v1.56 — sortie immédiate avant toute allocation : 70 types passent ici à chaque image, la plupart
+    // sans instance ; les temporaires sont réutilisés d'une image à l'autre (moins de déchets pour le GC).
     const show = this.used.size > 0;
     if (this.body.visible !== show) this.body.visible = show;
     if (this.glow.visible !== show) this.glow.visible = show;
     if (this.shadows.visible !== show) this.shadows.visible = show;
     if (this.corpses.visible !== this.corpseLive > 0) this.corpses.visible = this.corpseLive > 0;
+    if (!show) return;
+    const m = VIS_M;
+    const q = VIS_Q;
+    const e = VIS_E;
+    const scale = VIS_S;
+    const p = VIS_P;
+    const sm = VIS_SM;
+    const sq = VIS_SQ;
+    let colorDirty = false;
     for (const [slot, enemy] of this.used) {
       if (!enemy.alive) {
         this.release(slot);

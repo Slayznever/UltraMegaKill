@@ -18,6 +18,8 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { V156_SHOTS } from '../data/gameV156';
+import { DESIGN_V156, RENDER_PERF_V156 } from '../data/gameV156Render';
 import { V155_SHOTS } from '../data/gameV155';
 import { DESIGN_V155, RENDER_PERF_V155 } from '../data/gameV155Render';
 import { V154_SHOTS } from '../data/gameV154Render';
@@ -664,6 +666,115 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v156">
+          <h5>LECTURE v1.56 — PERFORMANCE SEULE : GEL DES MATRICES STATIQUES DU NIVEAU, ENNEMIS, PARTICULES, INDEX PAR NIVEAU — TRAME 6-06 HAUTE APPARIÉE DE 15,1 ms / 19,5 ms (v1.55.0) À 12,3 ms / 20,4 ms (v1.56.0), MÉDIANE SOUS 13 ms SANS MARGE NETTE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V156.resume}
+          </p>
+          <p>
+            <b>CE QUI A ÉTÉ MESURÉ :</b> {DESIGN_V156.mesure}
+          </p>
+          <p>
+            <b>OPTIMISÉ :</b> {DESIGN_V156.optimisation}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V156.equilibrage}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V156.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V156.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V156.captures}
+          </p>
+          <div className="v137-shots">
+            {V156_SHOTS.map((shot) => (
+              <figure className="v137-shot" key={shot.id}>
+                <div className="v137-shot__frame">
+                  <img
+                    src={`img/captures/${shot.id}-720.webp`}
+                    srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                    alt={shot.alt}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <span className="v137-shot__title">{shot.title}</span>
+                  <span className="v137-shot__legend">{shot.legend}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V156.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v156-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 LE CARILLON (ms, médiane / p95), appels de dessin, programmes et lumières : v1.55.0 (60be8ec) comparée à v1.56.0, mesure APPARIÉE (même graine 20261227, mêmes vivants : 12 au départ, 11 à la fin, même méthode, même machine, en alternance). 3 passes avant, 4 passes après ; valeurs = médiane des passes ; p95 = médiane des p95 des passes. Budget de 13 ms : médiane tenue (12,3 ms) sans marge nette (une passe à 14,9 ms), p95 au-dessus. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900, profile(24, 6) par onglet neuf.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.55 APPARIÉE (3 PASSES)</th>
+                  <th scope="col">HAUT v1.56 APPARIÉE (4 PASSES)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V156.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.55">
+                      {formatMs(row.v155.median)} ms / {formatMs(row.v155.p95)} ms
+                    </td>
+                    <td data-label="v1.56">
+                      {formatMs(row.v156.median)} ms / {formatMs(row.v156.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v155.calls} → {row.v156.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v155.programs} → {row.v156.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v155.lights} → {row.v156.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V156.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V156.protocol}
+          </p>
+          <p className="grn-note" data-perf-v156-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V156.before}
+          </p>
+          <p className="grn-note" data-perf-v156-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V156.after}
+          </p>
+          <p className="grn-note" data-perf-v156-note="true">
+            {RENDER_PERF_V156.note}
+          </p>
+          <p className="grn-note" data-perf-v156-caveat="true">
+            {RENDER_PERF_V156.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v155">

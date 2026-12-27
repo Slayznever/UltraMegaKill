@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v156-a',
+    src: 'img/captures/v156-a.webp',
+    title: 'TRAME v1.56 — 6-06 LE CARILLON (LA MACHINE-MONDE, CŒUR DE CUIVRE), HAUTE : RENDU INCHANGÉ APRÈS LE GEL DES MATRICES STATIQUES',
+    legend:
+      'Salle de 6-06 LE CARILLON dans LA MACHINE-MONDE, build v1.56.0, qualité HAUTE, après 80 pas de marche depuis l’entrée (z = 6 vers z = −4). Colonnes, néons turquoise et orange du plafond, halos, deux anneaux turquoise au sol, socle central, ennemis (dont MARTYR, SOLDIER, SCHISM, SOUDEUR, MALICIOUS FACE, BASCULEUR), arme du joueur et sang au sol : tout le décor et les effets de la v1.55.0 sont là, aucun retiré, aucune qualité baissée. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 6-06 LE CARILLON en v1.56 : colonnes sombres, néons turquoise et orange au plafond, deux grands anneaux turquoise au sol, socle central avec l’enseigne, plusieurs ennemis voxel devant, le revolver du joueur au premier plan et une tache de sang au sol.',
+  },
+  {
+    id: 'v156-b',
+    src: 'img/captures/v156-b.webp',
+    title: 'TRAME v1.56 — 5-03 LE CHŒUR DE MARBRE (LE PANTHÉON, AURORE D’IVOIRE), HAUTE : TERRASSES DE MARBRE ET LE PESE-OR, RENDU INCHANGÉ',
+    legend:
+      'Salle de 5-03 LE CHŒUR DE MARBRE dans LE PANTHÉON, build v1.56.0, qualité HAUTE, disposition TERRASSES DE MARBRE : LE PESE-OR (balance voxel jaune) au premier plan devant le joueur, le grand PESE-OR de marbre sur son socle devant l’enseigne LE CHŒUR DE MARBRE, terrasses à degrés, balustrades, colonnes, vitraux et néons, arme du joueur. Autre chapitre, autre ambiance, autre disposition : même rendu qu’en v1.55.0. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 5-03 LE CHŒUR DE MARBRE en v1.56 : au premier plan une balance voxel jaune, derrière un grand socle de marbre éclairé devant l’enseigne LE CHŒUR DE MARBRE, des terrasses et balustrades claires, des colonnes dorées, des vitraux colorés et le revolver du joueur.',
+  },
+  {
     id: 'v155-a',
     src: 'img/captures/v155-a.webp',
     title: 'ESPÈCES v1.55 — 5-03 LE CHŒUR DE MARBRE (LE PANTHÉON, AURORE D’IVOIRE) : LE PESE-OR, TERRASSES DE MARBRE ET LES DEUX CERCLES JAUNE-VERT',
@@ -599,6 +615,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.55 ouvrent la galerie, puis les v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v156-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v155-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v154-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v153-')),
@@ -620,6 +637,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v156-') &&
       !capture.id.startsWith('v155-') &&
       !capture.id.startsWith('v154-') &&
       !capture.id.startsWith('v153-') &&
