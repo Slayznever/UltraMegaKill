@@ -35,7 +35,7 @@ export const ROOM_BOSS_STATS = {
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
   namedHealthBar: true,
-  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 12. */
+  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 17. */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
   /** 70 boss de niveau + 17 boss de salle = 87 boss dans la page « boss par type d’attaque ». */
@@ -86,7 +86,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
     title: 'SECTION « BOSS DE SALLE » : 0/17 À 17/17 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 70 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/17 à 17/17 gardiens vaincus, et 87 boss au total (70 de niveau + 17 de salle) dans la page « boss par type d’attaque ».',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 76 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/17 à 17/17 gardiens vaincus, et 87 boss au total (70 de niveau + 17 de salle) dans la page « boss par type d’attaque ».',
   },
   {
     id: 'coop',

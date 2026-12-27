@@ -1,7 +1,8 @@
 import { V160_FEATURES, V160_PERF, V160_SHOTS } from '../data/gameV160';
 import { SectionHead } from './ui';
+import { GameV160Lecture } from './GameV160Lecture';
 
-/** VAGUE 66 — section de la v1.60.0 : LE MORTIER et LE CHANTRE (74 → 76 espèces), 17e gardien LE NOYEUR en 4-07 LE SILENCE (musée 17/17), deux captures, trame 6-06 HAUTE, compteurs relus. */
+/** VAGUE 66 — section de la v1.60.0 : LE MORTIER et LE CHANTRE (74 → 76 espèces), 17e gardien LE NOYEUR en 4-07 LE SILENCE (musée 17/17), deux captures, trame 6-06 HAUTE, compteurs relus, lecture #lecture-v160. */
 export function GameV160Section() {
   return (
     <section id="v160" className="guide-section v144" aria-labelledby="v160-title">
@@ -71,6 +72,8 @@ export function GameV160Section() {
           </figure>
         ))}
       </div>
+
+      <GameV160Lecture />
     </section>
   );
 }
