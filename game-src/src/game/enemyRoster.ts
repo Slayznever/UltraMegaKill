@@ -12,7 +12,8 @@
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
 // chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE)
 // + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME)
-// + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) + 2 de la v1.60 (LE MORTIER en L’ABÎME, LE CHANTRE en LE PANTHÉON),
+// chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -90,6 +91,8 @@ export type EnemyType =
   | 'suintement'
   | 'boutoir'
   | 'ronde'
+  | 'mortier'
+  | 'chantre'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -130,7 +133,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1182,6 +1185,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x7a6ab0, corpseColor: 0x2c2448, heal: 22, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.59',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.60)
+  {
+    type: 'mortier',
+    name: 'LE MORTIER',
+    role: 'Artillerie en cloche : pilonne par-dessus le couvert',
+    tag: 'LE MORTIER — SON OBUS PASSE PAR-DESSUS LE COUVERT ET TOMBE SUR LE CERCLE : BOUGE',
+    behavior: 'Artillerie de L’ABÎME (chapitre 4) : il garde 10 à 18 m et n’a pas besoin de te voir — il verrouille ta position tant que tu es à 24 m ou moins, même derrière un pilier ou un bloc. Il s’arrête et télégraphie 1,05 s (cercle ambre 0xffb040 à liseré sombre au sol, rayon 2,8 m, sur l’endroit verrouillé), puis tire un obus en cloche qui retombe 0,75 s plus tard sur ce cercle : 16 dégâts au centre, qui diminuent avec la distance jusqu’à 10,4 au bord, non parables. L’obus passe au-dessus des murs et des couverts. Recharge 3,0 à 3,8 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Change de place dès que le cercle ambre apparaît : il est verrouillé sur ta position d’alors et ne bouge plus. Un pas de plus de 2,8 m suffit ; le couvert ne t’abrite pas, l’obus passe par-dessus. Il ne bouge pas pendant qu’il arme et télégraphie.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 44, speed: 2.6, radius: 0.68, height: 2.2, headY: 1.86, headR: 0.34,
+    color: 0xc87830, corpseColor: 0x5a3214, heal: 22, points: 550, ranged: 24,
+    newcomer: true, wave: 'v1.60',
+  },
+  {
+    type: 'chantre',
+    name: 'LE CHANTRE',
+    role: 'Soutien : renforce les ennemis proches',
+    tag: 'LE CHANTRE — SON CHANT DORE UN ANNEAU AUX ENNEMIS PROCHES : COUPE-LE VITE',
+    behavior: 'Soutien du PANTHÉON (chapitre 5) : il ne frappe pas. Il garde 9 à 15 m et, dès qu’un allié à 7,0 m ou moins n’est pas encore renforcé, s’arrête et télégraphie 1,0 s (cercle doré 0xffe070 à liseré sombre au sol, rayon 2,0 → 7,0 m, autour de lui). À la fin des 1,0 s, le chant lie jusqu’à quatre alliés vivants dans les 7,0 m : chacun reçoit un RENFORT de 24 points qui absorbe les dégâts suivants et dure 6,0 s, marqué par un anneau doré à ses pieds. Un allié déjà renforcé ne le reçoit pas ; lui-même n’est jamais renforcé. Recharge 4,0 à 5,0 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Coupe le chantre en premier : sans lui, les autres n’ont pas de renfort. L’anneau doré sous un ennemi montre les 24 points de renfort et leurs 6,0 s : un renfort tombé à zéro ne revient qu’au prochain chant. Le cercle de 7,0 m montre la portée du chant.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 42, speed: 3.0, radius: 0.62, height: 2.15, headY: 1.84, headR: 0.34,
+    color: 0xe0c060, corpseColor: 0x5c4a1c, heal: 22, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.60',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1258,6 +1290,9 @@ export const V158_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.59 — Les deux espèces ajoutées par la vague v1.59 (LE BOUTOIR, LA RONDE). */
 export const V159_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.59').map((e) => e.type);
 
+/** v1.60 — Les deux espèces ajoutées par la vague v1.60 (LE MORTIER, LE CHANTRE). */
+export const V160_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.60').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1296,4 +1331,5 @@ export const ENEMY_ROSTER_STATS = {
   v155: ENEMY_ROSTER.filter((e) => e.wave === 'v1.55').length,
   v158: ENEMY_ROSTER.filter((e) => e.wave === 'v1.58').length,
   v159: ENEMY_ROSTER.filter((e) => e.wave === 'v1.59').length,
+  v160: ENEMY_ROSTER.filter((e) => e.wave === 'v1.60').length,
 };

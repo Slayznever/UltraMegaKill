@@ -1129,6 +1129,27 @@ const V159_FORCED: Record<number, EnemyType> = {
   51: 'ronde', 53: 'ronde', 54: 'ronde', 57: 'ronde',           // 6-02, 6-04, 6-05, 6-08
 };
 
+// v1.60 — les deux nouvelles espèces (LE MORTIER en L'ABÎME, LE CHANTRE en LE PANTHÉON) entrent dans le pool de
+// leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.47 à v1.59.
+const V160_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [3, 'mortier', 1], [4, 'chantre', 1],
+];
+for (const [ch, type, first] of V160_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.60 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (4-04, 4-05, 4-08, 5-05, 5-09) et hors niveaux de fin de chapitre (4-10, 5-10). La 6-06 (55), salle de trame,
+// reste sans espèce v1.60 imposée. Chaque niveau porte un NEUVIÈME emplacement imposé (même effectif : un emplacement
+// existant change de type), à (p.x + 5,5 ; −5,5), sans effacer les placements v1.46 à v1.59.
+const V160_FORCED: Record<number, EnemyType> = {
+  31: 'mortier', 32: 'mortier', 35: 'mortier', 38: 'mortier',   // 4-02 LES FOSSES, 4-03 LE LAC NOIR, 4-06 SANS FOND, 4-09 LA DERNIÈRE PORTE
+  41: 'chantre', 43: 'chantre', 46: 'chantre', 47: 'chantre',   // 5-02 LES COLONNES, 5-04 LA NEF BLANCHE, 5-07 LE TRÔNE VIDE, 5-08 LES MARCHES D’OR
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1313,6 +1334,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV159, x: Number((p.x - 4.0).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.60 — placement en dur : un NEUVIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV160 = V160_FORCED[level];
+  if (forcedV160) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 5.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV160;
+      list[at]!.x = Number((p.x + 5.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV160, x: Number((p.x + 5.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;

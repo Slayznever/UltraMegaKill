@@ -1501,8 +1501,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.49 ajoute LE FONDEUR (chapitre 3, 3-06) : quatorzième gardien.
 // La v1.52 ajoute LE SONNEUR (chapitre 4, 4-04 LES CLOCHES) : quinzième gardien, l'arène des cloches.
 // La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 SOUFFLET 03) : seizième gardien.
+// La v1.60 ajoute LE NOYEUR (chapitre 3 = L'ABÎME, 4-07 LE SILENCE) : dix-septième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1814,6 +1815,25 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'BATTUE', windup: 1.0, damage: 15, text: 'Cercle de 2,4 m sous le gardien et cercle de 3,2 m sur la position verrouillée du joueur (télégraphe 1,0 s, cercles ambre à liseré sombre) ; le tambour frappe : 15 dégâts et recul dans un des cercles, un seul coup par BATTUE.' },
       { name: 'BANDE', windup: 0.95, damage: 12, text: 'Bande de 16 m de long sur 2,6 m de large dans l’axe verrouillé au début de l’armement (télégraphe 0,95 s, cinq cercles ambre à liseré sombre) ; la bande frappe : 12 dégâts et recul, un seul coup par BANDE. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.60 : L'ABÎME a un quatrième gardien (chapitre 4, 4-07 LE SILENCE) — LE NOYEUR
+  {
+    id: 'noyeur',
+    name: 'LE NOYEUR',
+    subtitle: 'Noyeur du silence',
+    chapter: 3,
+    level: 36,
+    hp: 325,
+    attackType: 'zone',
+    attackTypes: ['zone', 'controle'],
+    attackSummary: 'MARÉE : quatre cercles bleus (télégraphe 0,95 s : 2,4 / 4,6 / 6,8 / 9,0 m), puis une onde part de lui de 2,4 à 9,0 m en 1,0 s (12 dégâts au passage du front, un saut l’évite) et BOURBIER : quatre cercles verrouillés de 1,9 m (télégraphe 1,0 s, 11 dégâts, un seul coup). À 50 % de ses PV ou moins, CRUE (télégraphe 1,0 s, cercle de 1,4 à 9,0 m) : phase 2, il gagne NOYADE (cercle de 3,4 m sur ta position, télégraphe 1,05 s, 15 dégâts) et recharge plus vite (1,3 à 1,8 s au lieu de 1,6 à 2,2 s) ; récupération 1,4 s (dégâts ×1,5, anneau doré).',
+    attacks: [
+      { name: 'MARÉE', windup: 0.95, damage: 12, text: 'Quatre cercles bleus à 2,4 / 4,6 / 6,8 / 9,0 m (télégraphe 0,95 s, liseré sombre) ; l’onde part de lui et grandit de 2,4 à 9,0 m en 1,0 s : 12 dégâts non parables au passage du front, un seul coup par MARÉE. Sauter (pieds à 0,85 m ou plus) ou sortir des 9,0 m l’évite.' },
+      { name: 'BOURBIER', windup: 1.0, damage: 11, text: 'Quatre cercles de 1,9 m verrouillés au sol (sous le joueur puis trois autour, télégraphe 1,0 s, bleu clair à liseré sombre) ; un seul coup de 11 dégâts non parables si tu te tiens dans l’un d’eux.' },
+      { name: 'NOYADE', windup: 1.05, damage: 15, text: 'Phase 2 seulement : cercle de 3,4 m verrouillé sur ta position (télégraphe 1,05 s, bleu profond à liseré sombre) ; 15 dégâts non parables si tu restes dedans. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
