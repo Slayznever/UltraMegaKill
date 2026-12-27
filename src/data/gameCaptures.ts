@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v157-a',
+    src: 'img/captures/v157-a.webp',
+    title: 'GARDIEN v1.57 — 3-04 LES CLOCHES (LA FOURNAISE, NUIT DE BRAISES ÉTOUFFÉES) : LE TAMBOUR ET LE TÉLÉGRAPHE DE LA BATTUE',
+    legend:
+      'Salle de 3-04 LES CLOCHES dans LA FOURNAISE, build v1.57.0, ambiance NUIT DE BRAISES ÉTOUFFÉES : LE TAMBOUR (16e gardien de salle, 315 PV, type zone, voxel de salle teinté or) debout au centre, en plein télégraphe de la BATTUE. Au sol, deux cercles ambre 0xffd24a à liseré sombre 0x10140a : le cercle de 2,4 m sous le gardien et celui de 3,2 m sur la position verrouillée du joueur (au premier plan). Murs rouges sombres à veines incandescentes, sol de braises, arme du joueur au premier plan à droite, sans HUD. Capture prise en 1440×900.',
+    alt: 'Salle rouge sombre de 3-04 LES CLOCHES en v1.57 : au centre, un gardien voxel doré, LE TAMBOUR, debout dans deux cercles ambre bordés de sombre tracés au sol, l’un de 2,4 m sous lui et l’autre de 3,2 m au premier plan ; murs à veines rouges, sol de braises, arme du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v157-b',
+    src: 'img/captures/v157-b.webp',
+    title: 'SALLE v1.57 — 3-04 LES CLOCHES (LA FOURNAISE) : LA HERSE DE SALLE FERMÉE ET LE TAMBOUR',
+    legend:
+      'Salle de 3-04 LES CLOCHES dans LA FOURNAISE, build v1.57.0 : la herse de la salle du gardien est fermée (grande plaque d’acier riveté sombre qui barre la salle de part en part, reflet au centre), LE TAMBOUR (voxel doré, 315 PV) se tient debout à gauche, sol de braises rouges, arme du joueur au premier plan à droite, sans HUD. Capture prise en 1440×900.',
+    alt: 'Salle de 3-04 LES CLOCHES en v1.57 : la herse d’acier riveté fermée barre le fond de la salle, le gardien voxel doré LE TAMBOUR se tient à gauche, sol de braises rouges et arme du joueur au premier plan à droite.',
+  },
+  {
     id: 'v156-a',
     src: 'img/captures/v156-a.webp',
     title: 'TRAME v1.56 — 6-06 LE CARILLON (LA MACHINE-MONDE, CŒUR DE CUIVRE), HAUTE : RENDU INCHANGÉ APRÈS LE GEL DES MATRICES STATIQUES',

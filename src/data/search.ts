@@ -371,6 +371,15 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
   {
+    id: 'v157',
+    meta: 'SECTION 01 · LE JEU · VAGUE 66',
+    title: 'V1.57 — CORRECTIF DES CRÂNES D’OR ET DE L’OBJET DE LORE (mark → markTree, level.ts) ET 16e GARDIEN DE SALLE LE TAMBOUR EN 3-04 LES CLOCHES (315 PV, TYPE ZONE, BATTUE 1,0 s / 15 DÉGÂTS, BANDE 0,95 s / 12 DÉGÂTS, COOP 16) — 16 GARDIENS, 86 BOSS, MUSÉE 16/16',
+    rank: 'V1.57 TAMBOUR 3-04 CRÂNES D OR OBJET DE LORE 16 GARDIENS',
+    sub: 'Correctif : les crânes d’or (c.mesh) et l’objet de lore (secretObject) passent de mark() à markTree() dans level/level.ts ; leurs enfants, gelés par matrixWorldAutoUpdate = false, ne suivaient plus la rotation ni l’oscillation du parent ; vérifié par la matrice monde d’un enfant du crâne (6-04) et celle de l’objet de lore (Prélude). 16e gardien de salle : LE TAMBOUR en 3-04 LES CLOCHES (LA FOURNAISE, niveau 23, ambiance NUIT DE BRAISES ÉTOUFFÉES), qui n’avait ni gardien ni second boss, 315 PV, type zone, BATTUE (télégraphe 1,0 s, cercles ambre à liseré sombre de 2,4 m et 3,2 m, 15 dégâts) et BANDE (télégraphe 0,95 s, 16 m sur 2,6 m, 12 dégâts), récupération 1,4 s à ×1,5, recharge 1,6 à 2,2 s, herse commune, soin +40 PV, code coop 16 ; aucun PV, dégât, seuil ni vitesse existant touché. Captures v157-a (LE TAMBOUR et son télégraphe) et v157-b (la herse fermée, le gardien), trame 6-06 HAUTE 14,7 ms / 18,9 ms (236 appels, 101 492 triangles, 55 programmes, 8 lumières).',
+    extra:
+      'v1.57 v157 tambour le tambour 16e gardien de salle 3-04 3-04 les cloches la fournaise niveau 23 nuit de braises etouffees 315 pv type zone battue 1,0 s 2,4 m 3,2 m 15 degats bande 0,95 s 16 m 2,6 m 12 degats recuperation 1,4 s 1,5 recharge 1,6 2,2 s 0xffd24a 0x10140a liseré sombre 6e champ tg code coop 16 soin +40 pv herse room_bosses 16 gardiens 86 boss 70 16 musee 16/16 chapitres 3-04 3-06 3-09 twin_boss 24 46 correctif cranes d or c.mesh secretObject mark markTree matrixworldautoupdate level.ts mergeStaticGeometry rotation oscillation 6-04 prelude 70 especes 26 dispositions 10 ambiances 57 cranes 70 niveaux 7 chapitres trame 6-06 haute 14,7 ms 18,9 ms 236 appels 101 492 triangles 55 programmes 8 lumieres 12 vivants 11 fin 1.57.0 captures v157-a v157-b design-v157 render-perf-v157-table',
+  },
+  {
     id: 'v156',
     meta: 'SECTION 01 · LE JEU · VAGUE 66',
     title: 'V1.56 — PERFORMANCE SEULE : TRAME 6-06 HAUTE APPARIÉE DE 15,1 ms / 19,5 ms (v1.55.0) À 12,3 ms / 20,4 ms (v1.56.0), MÉDIANE SOUS 13 ms SANS MARGE NETTE',
