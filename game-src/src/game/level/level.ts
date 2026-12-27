@@ -300,7 +300,8 @@ export type RoomLayout =
   | 'pont'
   | 'cloches'
   | 'terrasses'
-  | 'estrade';
+  | 'estrade'
+  | 'martyrs';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -330,6 +331,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   cloches: 'CLOCHES DE BASALTE',
   terrasses: 'TERRASSES DE MARBRE',
   estrade: 'ESTRADE DES NOYÉS',
+  martyrs: 'COULOIR DES MARTYRS',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -450,6 +452,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // La 6-06 (55) garde son décor et son tirage (salle de trame).
   31: 'estrade',
   35: 'estrade',
+  // v1.59 — 28e disposition, COULOIR DES MARTYRS, pour le chapitre 5 (LE PANTHÉON) : 5-02 LES COLONNES (41) et
+  // 5-06 LA COURONNE (45), deux niveaux sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55)
+  // garde son décor et son tirage (salle de trame).
+  41: 'martyrs',
+  45: 'martyrs',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -695,6 +702,27 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       blocks.push({ x: x + side * (w - 2.2), z: -l * 0.36, sx: 1.8, sy: 0.95, sz: 1.8 });
       blocks.push({ x: x + side * (w - 2.2), z: -l * 0.74, sx: 1.8, sy: 0.95, sz: 1.8 });
     }
+  } else if (layout === 'martyrs') {
+    // Couloir des martyrs (Panthéon, chapitre 5, v1.59) : deux murs de marbre (1,15 m) à x ± 2,2 m de z = −0,42 l
+    // à −0,72 l forment un couloir central de 3,6 m de large, ouvert aux deux bouts ; un muret de couvert de 0,95 m
+    // (3,2 m de large) se dresse derrière le couloir, sur le flanc gauche à x − 4,0 m, z = −0,80 l ; sur le flanc
+    // droit, une galerie surélevée de 0,95 m (2,8 m de large, z de −0,43 l à −0,73 l) se gravit par deux degrés de
+    // 0,32 m et 0,64 m côté entrée ; sur le flanc gauche, deux blocs de couvert bas (0,95 m) à z = −0,46 l et −0,70 l.
+    // Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres.
+    // Huit blocs, tous solides (layoutBlocks).
+    const cz = -l * 0.57;
+    const zf = -l * 0.43;
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 2.2, z: cz, sx: 0.8, sy: 1.15, sz: l * 0.3 });
+    }
+    blocks.push({ x: x - 4.0, z: -l * 0.8, sx: 3.2, sy: 0.95, sz: 0.8 });
+    const gx = x + (w - 1.8);
+    blocks.push({ x: gx, z: -l * 0.58, sx: 2.8, sy: 0.95, sz: l * 0.3 });
+    blocks.push({ x: gx, z: zf + 0.5, sx: 2.8, sy: 0.64, sz: 0.9 });
+    blocks.push({ x: gx, z: zf + 1.4, sx: 2.8, sy: 0.32, sz: 0.9 });
+    const lx = x - (w - 2.2);
+    blocks.push({ x: lx, z: -l * 0.46, sx: 1.6, sy: 0.95, sz: 1.6 });
+    blocks.push({ x: lx, z: -l * 0.7, sx: 1.6, sy: 0.95, sz: 1.6 });
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -1080,6 +1108,27 @@ const V158_FORCED: Record<number, EnemyType> = {
   61: 'enrayeur', 64: 'enrayeur', 67: 'enrayeur', 68: 'enrayeur',            // 7-02, 7-05, 7-08, 7-09
 };
 
+// v1.59 — les deux nouvelles espèces (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) entrent dans
+// le pool de leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.47 à v1.58.
+const V159_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [2, 'boutoir', 1], [5, 'ronde', 1],
+];
+for (const [ch, type, first] of V159_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.59 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (3-06, 3-09, 6-03, 6-07, 6-09) et hors niveaux de fin de chapitre (3-10, 6-10). La 6-06 (55), salle de trame,
+// reste sans espèce v1.59 imposée. Chaque niveau porte un HUITIÈME emplacement imposé (même effectif : un emplacement
+// existant change de type), à (p.x − 4,0 ; −5,5), sans effacer les placements v1.46 à v1.58.
+const V159_FORCED: Record<number, EnemyType> = {
+  22: 'boutoir', 24: 'boutoir', 26: 'boutoir', 27: 'boutoir',   // 3-03, 3-05, 3-07, 3-08
+  51: 'ronde', 53: 'ronde', 54: 'ronde', 57: 'ronde',           // 6-02, 6-04, 6-05, 6-08
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1251,6 +1300,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV158, x: Number((p.x + 4.0).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.59 — placement en dur : un HUITIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV159 = V159_FORCED[level];
+  if (forcedV159) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 4.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV159;
+      list[at]!.x = Number((p.x - 4.0).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV159, x: Number((p.x - 4.0).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;
@@ -3587,6 +3649,66 @@ void main() {
     this.ceilingArch(x, w - 0.2, cz, h, 'abyss', teal, Math.min(2.0, h * 0.22));
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz + 1.2, teal, 38, 24, 1.2);
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz - 1.6, pale, 36, 24, 1.9);
+  }
+
+  // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
+  // du fond, de la galerie surélevée et de ses deux degrés, des deux blocs de couvert.
+  // Déterministe, aucune collision nouvelle (les huit blocs de layoutBlocks font foi), matériaux et kits existants
+  // (marbre, or, ivoire, barres lumineuses, halos, faisceaux, brume, arche, lampes à arc, piliers de salle).
+  private dressV159Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffd870;
+    const ivory = 0xfff2d8;
+    const cz = -l * 0.57;
+    const zf = -l * 0.43;
+    // Couloir central : couronnement de marbre, liseré d'or sur la crête, nez clair vers le couloir, deux
+    // poteaux à urne lumineuse aux deux extrémités de chaque mur.
+    for (const side of [-1, 1]) {
+      const wx = x + side * 2.2;
+      this.solid(wx, 1.15, cz, 0.9, 0.08, l * 0.3 + 0.06, 'marble', false);
+      this.lightBar(wx, 1.27, cz, 0.08, 0.05, l * 0.28, gold, 0.85);
+      this.lightBar(wx - side * 0.43, 0.62, cz, 0.05, 0.06, l * 0.26, ivory, 0.5);
+      for (const e of [-1, 1]) {
+        const pz = cz + e * l * 0.16;
+        this.solid(wx, 0, pz, 0.96, 1.5, 0.3, 'marble', false);
+        this.lightBar(wx, 0.72, pz + e * 0.15, 0.07, 0.5, 0.05, ivory, 0.75);
+        this.lightBar(wx, 1.58, pz, 0.24, 0.12, 0.24, ivory, 0.95);
+        this.addGlow(wx, 1.68, pz, gold, 1.6, 1.6, 0.22);
+      }
+      this.engagedPillar(x + side * (w - 0.55), -l * 0.46, h - 1.1, 'marble', gold);
+      this.engagedPillar(x + side * (w - 0.55), -l * 0.7, h - 1.1, 'marble', gold);
+    }
+    // Muret de couvert derrière le couloir (flanc gauche, x − 4,0 m) : tablette de marbre, liseré d'or, halo.
+    this.solid(x - 4.0, 0.95, -l * 0.8, 3.28, 0.08, 0.86, 'marble', false);
+    this.lightBar(x - 4.0, 1.07, -l * 0.8, 2.9, 0.06, 0.07, gold, 0.85);
+    this.addGlow(x - 4.0, 1.32, -l * 0.8, ivory, 2.6, 2.0, 0.18);
+    // Galerie droite : tablette de marbre, liseré d'or sur la rive du couloir, garde-corps à poteaux et
+    // main courante d'ivoire, deux degrés à nez doré côté entrée.
+    const gx = x + (w - 1.8);
+    this.solid(gx, 0.95, -l * 0.58, 2.88, 0.08, l * 0.3 + 0.06, 'marble', false);
+    this.lightBar(gx - 1.38, 1.07, -l * 0.58, 0.07, 0.06, l * 0.28, gold, 0.85);
+    this.lightBar(gx, 1.07, -l * 0.73, 2.6, 0.05, 0.07, gold, 0.6);
+    this.lightBar(gx - 1.38, 1.74, -l * 0.58, 0.06, 0.06, l * 0.28, ivory, 0.7);
+    for (let k = 0; k < 5; k++) {
+      this.solid(gx - 1.38, 0.95, -l * (0.455 + k * 0.06), 0.14, 0.78, 0.14, 'marble', false);
+    }
+    for (const [top, zc] of [[0.64, zf + 0.5], [0.32, zf + 1.4]] as [number, number][]) {
+      this.solid(gx, top, zc, 2.88, 0.06, 0.92, 'marble', false);
+      this.lightBar(gx, top + 0.05, zc + 0.42, 2.6, 0.05, 0.06, gold, 0.85);
+    }
+    // Blocs de couvert du flanc gauche : couronnement de marbre, liseré d'or et halo d'ivoire.
+    for (const fz of [0.46, 0.7]) {
+      const bx = x - (w - 2.2);
+      const bz = -l * fz;
+      this.solid(bx, 0.95, bz, 1.68, 0.08, 1.68, 'marble', false);
+      this.lightBar(bx, 1.07, bz, 1.34, 0.05, 0.07, gold, 0.75);
+      this.addGlow(bx, 1.24, bz, ivory, 1.5, 1.5, 0.16);
+    }
+    // Arche de marbre sur le couloir, faisceau froid, brume dorée basse, deux lampes à arc.
+    this.ceilingArch(x, w - 0.2, cz, h, 'marble', gold, Math.min(2.2, h * 0.24));
+    this.lightShaft(x, cz, h, 1.2, 3.2, ivory);
+    this.fogVolume(x, 0.6, cz, 0, 1, 0, 1.7, 2.0, 4.0, gold, 0.1);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, zf + 1.8, gold, 40, 24, 1.3);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.72, ivory, 38, 24, 1.8);
   }
 
   // v1.52 — LE SONNEUR (4-04 LES CLOCHES) : quatre cloches de laiton suspendues au plafond de l'arène, aux
@@ -5975,7 +6097,7 @@ void main() {
       const blockKind: SurfaceKind =
         fang
           ? 'concrete'
-          : layout === 'jube' || layout === 'terrasses'
+          : layout === 'jube' || layout === 'terrasses' || layout === 'martyrs'
             ? 'marble'
             : layout === 'pont'
               ? 'brass'
@@ -6104,6 +6226,9 @@ void main() {
     // v1.58 — ESTRADE DES NOYÉS (chapitre 4) : estrade de basalte, deux degrés, deux piliers et quatre blocs de
     // couvert ; basalte et kits existants, aucun shader neuf.
     if (layout === 'estrade') this.dressV158Layout(x, w, l, h);
+    // v1.59 — COULOIR DES MARTYRS (chapitre 5) : murs du couloir, muret du fond, galerie et ses deux degrés,
+    // blocs de couvert ; marbre et or existants, aucun shader neuf.
+    if (layout === 'martyrs') this.dressV159Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {

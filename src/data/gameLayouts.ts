@@ -36,10 +36,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "pont": "PONT DE CUIVRE",
   "cloches": "CLOCHES DE BASALTE",
   "terrasses": "TERRASSES DE MARBRE",
-  "estrade": "ESTRADE DES NOYÉS"
+  "estrade": "ESTRADE DES NOYÉS",
+  "martyrs": "COULOIR DES MARTYRS"
 };
 
-export const GAME_LAYOUT_COUNT = 27;
+export const GAME_LAYOUT_COUNT = 28;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -49,7 +50,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "1-05",
       "2-03",
       "4-08",
-      "5-06",
       "5-09",
       "6-03",
       "7-03"
@@ -70,7 +70,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "COULOIR CENTRAL",
     "levels": [
       "1-10",
-      "5-02",
       "7-07"
     ]
   },
@@ -263,6 +262,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "4-02",
       "4-06"
+    ]
+  },
+  {
+    "id": "martyrs",
+    "name": "COULOIR DES MARTYRS",
+    "levels": [
+      "5-02",
+      "5-06"
     ]
   }
 ];
