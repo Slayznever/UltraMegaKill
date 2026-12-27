@@ -50,7 +50,7 @@ const WAVES = [
       'Publish v1.53: LE BALAYEUR, LA CLOISON, captures, perf table, v1.53 section, journal and version 1.53.0',
       'Read v1.52 in wave 66: LE SONNEUR, CLOCHES DE BASALTE, numbers, perf and counters',
     ],
-    patterns: [/Publish v1\.53/i, /LE BALAYEUR/i, /LA CLOISON/i, /Read v1\.52 in wave 66/i, /Point the wave 66 journal/i],
+    patterns: [/Publish v1\.53/i, /LE BALAYEUR/i, /LA CLOISON/i, /Read v1\.52 in wave 66/i, /Point the wave 66 journal/i, /Reread v1\.53 in wave 66/i],
   },
   {
     tag: 'VAGUE 65',
