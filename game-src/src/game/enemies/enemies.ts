@@ -450,6 +450,10 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   portesceau: [0.3, 0.9, 0.7],
   basculeur: [0.8, 0.4, 0.9],
   clairon: [0.7, 0.7, 0.4],
+  prieure: [1.2, 1.0, 0.5],
+  volant: [0.5, 0.9, 1.2],
+  sceleur: [1.2, 0.7, 0.4],
+  coulee: [1.2, 0.5, 0.2],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -898,6 +902,14 @@ export class Enemy implements EnemyLike {
   /** v1.47 — LE TISSERAND : fils actifs ([ax, az, bx, bz] par fil, deux au plus) et fil en cours de pose. */
   wires: number[] = [];
   wireDraft: number[] = [];
+  /** v1.48 — LE SCELLEUR : sceau posé au sol (x, z) et temps restant ; LE VOLANT : angle du rayon, touche déjà portée ; LA COULÉE : traînée ([x, z, t restant] par tache) et délai avant la prochaine tache. */
+  sealX = 0;
+  sealZ = 0;
+  sealT = 0;
+  sweepAngle = 0;
+  sweepHit = false;
+  trail: number[] = [];
+  trailCd = 0;
   /** v1.47 — LA SOUFFLERIE : direction du cône, verrouillée au début de l'armement. */
   coneDirX = 0;
   coneDirZ = 1;
@@ -1025,6 +1037,16 @@ export class Enemy implements EnemyLike {
       this.attackCd = rand(0.8, 1.4);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
+    if (this.type === 'prieure') {
+      this.attackCd = rand(1.0, 1.6);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'volant') this.attackCd = rand(1.0, 1.5);
+    if (this.type === 'sceleur') {
+      this.attackCd = rand(0.8, 1.4);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'coulee') this.attackCd = rand(0.8, 1.4);
   }
 
   get headPos(): THREE.Vector3 {
@@ -1477,6 +1499,8 @@ export class EnemyManager {
   /** COOP : mode invité (affichage des ennemis de l'hôte), envoi des tirs, multiplicateur de PV à deux. */
   /** v1.47 — LE TISSERAND : ralentissement restant du joueur (moitié de vitesse) après un fil traversé. */
   private wireSlowT = 0;
+  /** v1.48 — LA COULÉE : délai avant la prochaine brûlure de la traînée (0,6 s). */
+  private trailTick = 0;
   private netGuest = false;
   private netSink: ((enemy: Enemy, amount: number, info: HitInfo) => void) | null = null;
   /** v1.34 — ŒIL DE LA FAILLE : l'aveuglement vient de finir, la LENTILLE DE FAILLE doit se reformer. */
@@ -2542,6 +2566,7 @@ export class EnemyManager {
     this.updateWaves(dt);
     this.updateZoneFields(dt);
     this.updateWires(dt);
+    this.updateTrails(dt);
     this.updateSoupirail(dt);
     this.processSplits();
     this.processGemeauSplits();
@@ -2830,6 +2855,18 @@ export class EnemyManager {
         break;
       case 'tisserand':
         this.aiTisserand(enemy, dt, dist);
+        break;
+      case 'prieure':
+        this.aiPrieure(enemy, dt, dist);
+        break;
+      case 'volant':
+        this.aiVolant(enemy, dt, dist);
+        break;
+      case 'sceleur':
+        this.aiSceleur(enemy, dt, dist);
+        break;
+      case 'coulee':
+        this.aiCoulee(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -6751,6 +6788,299 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.48 — LA PRIEURE, LE VOLANT, LE SCELLEUR, LA COULÉE
+  /** LA PRIEURE : ne frappe jamais ; toutes les 3,2 à 3,8 s, arme 0,9 s (cercle doré) puis soigne 12 PV jusqu'à deux alliés dans 9 m. */
+  private aiPrieure(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.0, 1.6);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 14) * 0.04;
+      if (enemy.stateTime >= 0.9) {
+        const near = this.list
+          .filter((o) => o.alive && o !== enemy && !o.boss && o.type !== 'salle' && o.hp < o.maxHp && Math.hypot(o.pos.x - enemy.pos.x, o.pos.z - enemy.pos.z) <= 9)
+          .sort((a, b) => Math.hypot(a.pos.x - enemy.pos.x, a.pos.z - enemy.pos.z) - Math.hypot(b.pos.x - enemy.pos.x, b.pos.z - enemy.pos.z))
+          .slice(0, 2);
+        for (const o of near) {
+          o.hp = Math.min(o.maxHp, o.hp + 12);
+          o.hitFlash = 0;
+          this.fx.sparks(new THREE.Vector3(o.pos.x, o.pos.y + o.height * 0.6, o.pos.z), new THREE.Vector3(0, 1, 0), 10, 0xffd870);
+        }
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.12), 1.8);
+        this.fx.flash(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.5, enemy.pos.z), 1.8, 0xffe090);
+        this.audio.play('parry', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.6 });
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.2, 3.8);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // chase : elle garde ses distances (recule sous 8 m, avance au-delà de 13 m, tourne entre les deux).
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.9;
+      dz = -uz * 0.9;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.5, dz + sep.z * 0.5, CFG.prieure.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.2) * 0.04;
+    if (enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.7 });
+    }
+  }
+
+  /** LE VOLANT : arme 0,9 s (rayon verrouillé vers le joueur), puis le rayon fait un tour complet en 1,2 s (12 dégâts + poussée, une fois par tour, moyeu sûr sous 1,3 m). */
+  private aiVolant(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.0, 1.5);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 12) * 0.03;
+      if (enemy.stateTime >= 0.9) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.sweepHit = false;
+        this.fx.flash(new THREE.Vector3(enemy.pos.x + Math.cos(enemy.sweepAngle) * 2, enemy.pos.y + 1.0, enemy.pos.z + Math.sin(enemy.sweepAngle) * 2), 2.0, 0x7ae0ff);
+        this.audio.play('revolver', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.6 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.sweepAngle += (Math.PI * 2 * dt) / 1.2;
+      if (!enemy.sweepHit && this.player.isAlive()) {
+        const px = this.player.pos.x - enemy.pos.x;
+        const pz = this.player.pos.z - enemy.pos.z;
+        const d = Math.hypot(px, pz);
+        if (d > 1.3 && d <= 14 && Math.abs(this.player.pos.y - enemy.pos.y) < 2.4) {
+          const ang = Math.atan2(pz, px);
+          const diff = Math.atan2(Math.sin(ang - enemy.sweepAngle), Math.cos(ang - enemy.sweepAngle));
+          if (Math.abs(diff) < 0.09) {
+            enemy.sweepHit = true;
+            const nx = px / d;
+            const nz = pz / d;
+            this.damagePlayer(12, enemy);
+            this.player.vel.x += nx * 10;
+            this.player.vel.z += nz * 10;
+            this.player.addShake(0.2);
+            this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(nx, 0.4, nz), 10, 0x7ae0ff);
+          }
+        }
+      }
+      if (enemy.stateTime >= 1.2) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.0, 3.8);
+      }
+      return;
+    }
+    // chase : immobile la plupart du temps ; il roule vers le joueur au-delà de 12 m.
+    this.facePlayer(enemy, dt, 4);
+    if (dist > 12) {
+      const sep = this.separation(enemy);
+      const ux = (this.player.pos.x - enemy.pos.x) / dist;
+      const uz = (this.player.pos.z - enemy.pos.z) / dist;
+      this.moveGround(enemy, ux + sep.x * 0.5, uz + sep.z * 0.5, CFG.volant.speed, dt);
+    }
+    if (enemy.attackCd <= 0 && dist < 16) {
+      enemy.sweepAngle = Math.atan2(this.player.pos.z - enemy.pos.z, this.player.pos.x - enemy.pos.x);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
+  /** LE SCELLEUR : arme 0,7 s, pose un sceau de 1,0 m sous le joueur ; le joueur doit rester dans le cercle 1,5 s, sinon le sceau éclate (12 dégâts). */
+  private aiSceleur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.sealT > 0) {
+      enemy.sealT = Math.max(0, enemy.sealT - dt);
+      if (this.player.isAlive() && Math.hypot(this.player.pos.x - enemy.sealX, this.player.pos.z - enemy.sealZ) > 1.0) {
+        const at = new THREE.Vector3(enemy.sealX, enemy.pos.y + 0.8, enemy.sealZ);
+        enemy.sealT = 0;
+        this.fx.explosion(at, 2.6);
+        this.fx.ring(new THREE.Vector3(enemy.sealX, enemy.pos.y + 0.12, enemy.sealZ), 1.6);
+        this.audio.play('explosion', { volume: 0.6, pan: this.panFor(at) });
+        this.damagePlayer(12, enemy);
+        this.player.addShake(0.2);
+      } else if (enemy.sealT <= 0) {
+        this.fx.flash(new THREE.Vector3(enemy.sealX, enemy.pos.y + 0.3, enemy.sealZ), 1.2, 0xffe090);
+      }
+    }
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.8, 1.4);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.7;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 16) * 0.03;
+      if (enemy.stateTime >= 0.7) {
+        enemy.sealX = this.player.pos.x;
+        enemy.sealZ = this.player.pos.z;
+        enemy.sealT = 1.5;
+        this.fx.ring(new THREE.Vector3(enemy.sealX, enemy.pos.y + 0.12, enemy.sealZ), 1.0);
+        this.fx.flash(new THREE.Vector3(enemy.sealX, enemy.pos.y + 0.5, enemy.sealZ), 1.4, 0xffd070);
+        this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.7 });
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.2, 4.0);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.9;
+      dz = -uz * 0.9;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.5, dz + sep.z * 0.5, CFG.sceleur.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 7)) * 0.04;
+    if (enemy.attackCd <= 0 && dist <= 15 && enemy.sealT <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+    }
+  }
+
+  /** LA COULÉE : rampe vers le joueur (2,0 m/s) et laisse une tache de métal fondu tous les 0,45 s (3,2 s au sol) ; sous 2,0 m, s'écrase (0,55 s, 9 dégâts dans 2,2 m). */
+  private aiCoulee(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.8, 1.4);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.55;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 30) * 0.03;
+      if (enemy.stateTime >= 0.55) {
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.12), 2.2);
+        this.fx.flash(enemy.pos.clone().setY(enemy.pos.y + 0.8), 2.2, 0xff7a30);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+        this.damageAreaPlayer(enemy.pos, 2.2, 9);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.trailCd = 0.9;
+        enemy.attackCd = rand(1.6, 2.2);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 8);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    if (dist > 2.0) {
+      this.moveGround(enemy, ux + sep.x * 0.4, uz + sep.z * 0.4, CFG.coulee.speed, dt);
+    }
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 5)) * 0.04;
+    if (enemy.trailCd > 0) enemy.trailCd = Math.max(0, enemy.trailCd - dt);
+    if (enemy.trailCd <= 0) {
+      enemy.trailCd = 0.45;
+      enemy.trail.push(enemy.pos.x, enemy.pos.z, 3.2);
+      while (enemy.trail.length > 8 * 3) enemy.trail.splice(0, 3);
+    }
+    if (dist < 2.0 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    }
+  }
+
+  /** v1.48 — LA COULÉE (hôte) : les taches de métal fondu vieillissent et brûlent (4 dégâts toutes les 0,6 s tant qu'on reste dessus). */
+  private updateTrails(dt: number): void {
+    if (this.trailTick > 0) this.trailTick = Math.max(0, this.trailTick - dt);
+    for (const e of this.list) {
+      if (e.type !== 'coulee' || e.trail.length === 0) continue;
+      for (let i = 2; i < e.trail.length; i += 3) e.trail[i] = (e.trail[i] ?? 0) - dt;
+      while (e.trail.length >= 3 && (e.trail[2] ?? 0) <= 0) e.trail.splice(0, 3);
+    }
+    if (this.netGuest || !this.player.isAlive() || this.trailTick > 0) return;
+    const px = this.player.pos.x;
+    const pz = this.player.pos.z;
+    for (const e of this.list) {
+      if (!e.alive || e.type !== 'coulee') continue;
+      for (let i = 0; i + 2 < e.trail.length; i += 3) {
+        if (Math.hypot(px - e.trail[i]!, pz - e.trail[i + 1]!) < 0.85 && Math.abs(this.player.pos.y - e.pos.y) < 2.0) {
+          this.trailTick = 0.6;
+          this.damagePlayer(4, e);
+          this.fx.sparks(new THREE.Vector3(px, this.player.pos.y + 0.2, pz), new THREE.Vector3(0, 1, 0), 6, 0xff7a30);
+          return;
+        }
+      }
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -8973,6 +9303,28 @@ export class EnemyManager {
         }
         return out;
       }
+    }
+    // v1.48 — LA PRIEURE (cercle doré de son soin), LE VOLANT (rayon turquoise armé puis en rotation, moyeu sûr),
+    // LE SCELLEUR (sceau doré sous le joueur) et LA COULÉE (taches de métal fondu).
+    if (e.type === 'prieure' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.9 + Math.min(1, e.stateTime / 0.9) * 0.9), 0xffe090]);
+      return out;
+    }
+    if (e.type === 'volant' && (e.state === 'windup' || e.state === 'attack')) {
+      for (let i = 1; i <= 4; i++) {
+        const d = (14 * i) / 4;
+        out.push([r2(e.pos.x + Math.cos(e.sweepAngle) * d), r2(e.pos.y + 0.1), r2(e.pos.z + Math.sin(e.sweepAngle) * d), 0.6, 0x7ae0ff]);
+      }
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 1.3, 0x7ae0ff]);
+      return out;
+    }
+    if (e.type === 'sceleur' && e.sealT > 0) {
+      out.push([r2(e.sealX), r2(e.pos.y + 0.1), r2(e.sealZ), 1.0, 0xffd070]);
+      return out;
+    }
+    if (e.type === 'coulee' && e.trail.length > 0) {
+      for (let i = 0; i + 2 < e.trail.length; i += 3) out.push([r2(e.trail[i]!), r2(e.pos.y + 0.1), r2(e.trail[i + 1]!), 0.85, 0xff7a30]);
+      return out;
     }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {

@@ -2314,6 +2314,127 @@ const TISSERAND: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA PRIEURE (v1.48)
+// Prieure d'or et de marbre : longue robe, voile, auréole dressée derrière la tête, mains levées vers le ciel.
+const PRIEURE: Vox[] = (() => {
+  const gold = 0xd8b860;
+  const goldDk = 0x6a5320;
+  const goldHi = 0xffe8a0;
+  const marble = 0xf0e8d8;
+  const glow = 0xfff0b0;
+  return [
+    b(-0.21, 0.4, 0, 0.27, 0.8, 0.33, goldDk),
+    b(0.21, 0.4, 0, 0.27, 0.8, 0.33, goldDk),
+    b(0, 0.9, -0.03, 0.9, 1.15, 0.66, marble),
+    b(0, 0.98, 0.3, 0.6, 0.9, 0.24, gold),
+    b(0, 1.5, 0, 0.66, 0.36, 0.45, gold),
+    b(0, 1.86, 0.03, 0.45, 0.45, 0.42, marble),
+    b(0, 2.17, 0, 0.57, 0.2, 0.54, goldHi),
+    b(0, 2.06, 0.24, 0.3, 0.24, 0.1, glow, true),
+    b(-0.72, 1.72, 0.18, 0.3, 0.78, 0.3, gold),
+    b(0.72, 1.72, 0.18, 0.3, 0.78, 0.3, gold),
+    b(-0.72, 2.18, 0.3, 0.27, 0.27, 0.27, goldHi),
+    b(0.72, 2.18, 0.3, 0.27, 0.27, 0.27, goldHi),
+    b(-0.72, 2.34, 0.3, 0.15, 0.15, 0.15, glow, true),
+    b(0.72, 2.34, 0.3, 0.15, 0.15, 0.15, glow, true),
+    b(0, 2.34, -0.3, 1.5, 0.15, 0.15, goldHi),
+    b(-0.75, 2.34, -0.3, 0.15, 0.45, 0.15, goldHi),
+    b(0.75, 2.34, -0.3, 0.15, 0.45, 0.15, goldHi),
+    b(0, 2.79, -0.3, 0.15, 0.45, 0.15, goldHi),
+    b(0, 0.3, 0, 1.1, 0.3, 0.9, goldDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE VOLANT (v1.48)
+// Volant d'engrenage turquoise : grand disque à rayons monté sur un axe de fonte, moyeu lumineux, socle à roulettes.
+const VOLANT: Vox[] = (() => {
+  const steel = 0x5a94a8;
+  const steelDk = 0x24404c;
+  const steelHi = 0x9ae0ff;
+  const iron = 0x3a4e58;
+  const glow = 0x7ae0ff;
+  const ring: Vox[] = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ring.push(b(Math.cos(a) * 0.96, 1.5 + Math.sin(a) * 0.96, 0, 0.36, 0.36, 0.3, steel));
+  }
+  return [
+    ...ring,
+    b(-0.62, 1.5, 0, 0.72, 0.24, 0.24, steelDk),
+    b(0.62, 1.5, 0, 0.72, 0.24, 0.24, steelDk),
+    b(0, 1.94, 0, 0.24, 0.62, 0.24, steelDk),
+    b(0, 1.06, 0, 0.24, 0.62, 0.24, steelDk),
+    b(-0.5, 1.86, 0, 0.24, 0.24, 0.24, steelDk),
+    b(0.5, 1.86, 0, 0.24, 0.24, 0.24, steelDk),
+    b(-0.5, 1.14, 0, 0.24, 0.24, 0.24, steelDk),
+    b(0.5, 1.14, 0, 0.24, 0.24, 0.24, steelDk),
+    b(0, 1.5, 0.12, 0.5, 0.5, 0.36, steelHi),
+    b(0, 1.5, 0.28, 0.24, 0.24, 0.14, glow, true),
+    b(0, 0.52, 0, 0.36, 1.0, 0.36, iron),
+    b(0, 0.12, 0, 1.0, 0.24, 1.3, steelDk),
+    b(-0.42, 0.12, 0.48, 0.24, 0.24, 0.24, iron),
+    b(0.42, 0.12, 0.48, 0.24, 0.24, 0.24, iron),
+    b(-0.42, 0.12, -0.48, 0.24, 0.24, 0.24, iron),
+    b(0.42, 0.12, -0.48, 0.24, 0.24, 0.24, iron),
+  ];
+})();
+
+// --------------------------------------------------------------- LE SCELLEUR (v1.48)
+// Sceleur de cuivre : buste court, bras tenant un tampon à sceau levé au-dessus d'une enclume minuscule, disque gravé sur la poitrine.
+const SCELLEUR: Vox[] = (() => {
+  const copper = 0xc87a3a;
+  const copperDk = 0x5a3216;
+  const copperHi = 0xf0b070;
+  const dk = 0x2a1a10;
+  const glow = 0xffd070;
+  return [
+    b(-0.3, 0.33, 0, 0.3, 0.66, 0.36, copperDk),
+    b(0.3, 0.33, 0, 0.3, 0.66, 0.36, copperDk),
+    b(0, 0.92, 0, 0.92, 0.6, 0.7, copper),
+    b(0, 1.2, 0.03, 0.68, 0.36, 0.56, copperDk),
+    b(0, 1.5, 0.03, 0.45, 0.42, 0.42, copper),
+    b(0, 1.81, 0.03, 0.33, 0.22, 0.33, copperHi),
+    b(0, 1.48, 0.3, 0.3, 0.1, 0.08, glow, true),
+    b(0, 0.95, 0.37, 0.36, 0.36, 0.1, copperHi),
+    b(0, 0.95, 0.43, 0.2, 0.2, 0.06, dk),
+    b(-0.66, 1.3, 0.22, 0.3, 0.62, 0.3, copper),
+    b(0.66, 1.3, 0.22, 0.3, 0.62, 0.3, copper),
+    b(0, 1.24, 0.52, 0.56, 0.22, 0.56, copperDk),
+    b(0, 1.4, 0.52, 0.22, 0.3, 0.22, copperHi),
+    b(0, 1.58, 0.52, 0.42, 0.12, 0.42, glow, true),
+    b(0, 0.42, -0.5, 0.7, 0.45, 0.24, copperDk),
+    b(0, 0.7, -0.5, 0.36, 0.3, 0.2, copperHi),
+  ];
+})();
+
+// --------------------------------------------------------------- LA COULÉE (v1.48)
+// Limace de métal fondu : corps bas et long, dos de scories cuivrées, ventre incandescent qui laisse la traînée.
+const COULEE: Vox[] = (() => {
+  const slag = 0xb8682a;
+  const slagDk = 0x4a2812;
+  const slagHi = 0xe89a50;
+  const crust = 0x2a1a12;
+  const glow = 0xff7a30;
+  return [
+    b(0, 0.3, 0.1, 1.1, 0.42, 0.8, slag),
+    b(0, 0.5, 0.1, 0.8, 0.34, 0.6, slagHi),
+    b(-0.9, 0.42, 0.1, 0.5, 0.48, 0.66, slagDk),
+    b(0.9, 0.42, 0.1, 0.5, 0.48, 0.66, slagDk),
+    b(-1.2, 0.34, 0.1, 0.3, 0.34, 0.44, crust),
+    b(1.2, 0.34, 0.1, 0.3, 0.34, 0.44, crust),
+    b(0, 0.74, -0.1, 0.5, 0.3, 0.45, crust),
+    b(-0.36, 0.8, 0.15, 0.3, 0.24, 0.3, slagDk),
+    b(0.36, 0.8, 0.15, 0.3, 0.24, 0.3, slagDk),
+    b(0, 0.16, 0.1, 0.8, 0.14, 0.56, glow, true),
+    b(-0.7, 0.2, 0.1, 0.24, 0.14, 0.4, glow, true),
+    b(0.7, 0.2, 0.1, 0.24, 0.14, 0.4, glow, true),
+    b(-0.35, 1.02, 0.2, 0.12, 0.12, 0.08, glow, true),
+    b(0.35, 1.02, 0.2, 0.12, 0.12, 0.08, glow, true),
+    b(-0.3, 0.66, 0.48, 0.2, 0.2, 0.14, slag),
+    b(0.3, 0.66, 0.48, 0.2, 0.2, 0.14, slag),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2476,6 +2597,10 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   soufflerie: SOUFFLERIE,
   clou: CLOU,
   tisserand: TISSERAND,
+  prieure: PRIEURE,
+  volant: VOLANT,
+  sceleur: SCELLEUR,
+  coulee: COULEE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

@@ -67,6 +67,10 @@ export type EnemyType =
   | 'soufflerie'
   | 'clou'
   | 'tisserand'
+  | 'prieure'
+  | 'volant'
+  | 'sceleur'
+  | 'coulee'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -107,7 +111,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -900,6 +904,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x8a7ab8, corpseColor: 0x3a3058, heal: 28, points: 560, ranged: 12,
     newcomer: true, wave: 'v1.47',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.48)
+  {
+    type: 'prieure',
+    name: 'LA PRIEURE',
+    role: 'Prieure dorée qui soigne les autres',
+    tag: 'LA PRIEURE — ELLE NE FRAPPE PAS : ELLE SOIGNE LES AUTRES, TÉLÉGRAPHE DORÉ 0,9 s',
+    behavior: 'Prieure du chapitre 5 : elle ne frappe jamais. Elle garde ses distances : elle avance si le joueur est à plus de 13 m, recule s’il est à moins de 8 m, et tourne autour de lui entre les deux (2,9 m/s). Toutes les 3,2 à 3,8 s, elle s’arrête et lève les mains 0,9 s (cercle doré à ses pieds), puis soigne jusqu’à deux alliés vivants dans 9 m : 12 PV chacun, sans dépasser leur maximum (elle ne se soigne pas elle-même et ne soigne pas les gardiens de salle). Un coup reçu pendant qu’elle lève les mains ne l’interrompt pas. Seule, elle n’a plus aucune action offensive. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Tue-la d’abord : sans elle, les autres ne récupèrent plus rien. Son soin est petit (12 PV) et elle ne se soigne pas elle-même.',
+    survivalWave: 14,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 34, speed: 2.9, radius: 0.55, height: 1.95, headY: 1.6, headR: 0.3,
+    color: 0xd8b860, corpseColor: 0x6a5320, heal: 18, points: 420, ranged: 0,
+    newcomer: true, wave: 'v1.48',
+  },
+  {
+    type: 'volant',
+    name: 'LE VOLANT',
+    role: 'Volant d’engrenage à rayon tournant',
+    tag: 'LE VOLANT — IL ARME 0,9 s, PUIS SON RAYON FAIT UN TOUR COMPLET EN 1,2 s',
+    behavior: 'Volant du chapitre 6 : immobile la plupart du temps, il roule vers le joueur à 1,4 m/s quand il est à plus de 12 m. Toutes les 3,0 à 3,8 s, il arme 0,9 s (rayon turquoise au sol, 14 m, direction verrouillée vers le joueur au début de l’armement), puis son rayon fait un tour complet en 1,2 s (12 dégâts et une poussée, une seule fois par tour). Le moyeu est sûr : à moins de 1,3 m du volant, le rayon ne touche pas. Au-delà de 14 m, il ne porte pas non plus. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Recule à plus de 14 m, ou colle-toi au volant (moins de 1,3 m : le moyeu ne blesse pas). Sinon, décale-toi pendant les 0,9 s d’armement : le rayon part dans la direction verrouillée et tourne à vitesse fixe.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 62, speed: 1.4, radius: 0.7, height: 2.2, headY: 1.8, headR: 0.32,
+    color: 0x5a94a8, corpseColor: 0x24404c, heal: 30, points: 600, ranged: 14,
+    newcomer: true, wave: 'v1.48',
+  },
+  {
+    type: 'sceleur',
+    name: 'LE SCELLEUR',
+    role: 'Pose un sceau de cuivre sous le joueur : rester dedans',
+    tag: 'LE SCELLEUR — IL POSE UN SCEAU DE CUIVRE SOUS TOI : RESTE DEDANS 1,5 s OU IL ÉCLATE',
+    behavior: 'Sceleur de la Porte de Cuivre : il garde 9 à 14 m (3,2 m/s), s’arrête, arme 0,7 s (cercle cuivré à ses pieds), puis pose un sceau de 1,0 m de rayon sous les pieds du joueur (télégraphe doré : la position est prise à la fin de l’armement, pas au début). Le sceau attend 1,5 s : si le joueur sort du cercle avant la fin, le sceau éclate (12 dégâts) ; s’il reste dedans jusqu’au bout, il s’efface sans rien faire. Un seul sceau à la fois, recharge 3,2 à 4,0 s. Survie vague 16 (1 au plus jusqu’à la vague 17, 2 dès la vague 18).',
+    counter: 'Reste dans le cercle doré 1,5 s : le sceau s’efface. Ou tue le sceleur pendant qu’il arme.',
+    survivalWave: 16,
+    fromChapter: 6,
+    since: '7-02',
+    hp: 42, speed: 3.2, radius: 0.56, height: 1.9, headY: 1.55, headR: 0.3,
+    color: 0xc87a3a, corpseColor: 0x5a3216, heal: 20, points: 460, ranged: 0,
+    newcomer: true, wave: 'v1.48',
+  },
+  {
+    type: 'coulee',
+    name: 'LA COULÉE',
+    role: 'Limace de métal qui laisse une traînée brûlante',
+    tag: 'LA COULÉE — ELLE LAISSE UNE TRAÎNÉE DE MÉTAL FONDU QUI BRÛLE',
+    behavior: 'Limace de métal, répartie sur les chapitres 5 à 7 : elle rampe vers le joueur à 2,0 m/s et laisse derrière elle une traînée de cuivre fondu qui reste 3,2 s au sol (une tache tous les 0,45 s, 1,7 m de large, télégraphe orange). Marcher dedans brûle : 4 dégâts toutes les 0,6 s tant qu’on y reste. À moins de 2,0 m, elle s’écrase au sol : 0,55 s de télégraphe (cercle rouge de 2,2 m), puis 9 dégâts dans le cercle, et elle ne laisse plus de traînée pendant 0,9 s. Survie vague 12 (2 au plus jusqu’à la vague 13, 3 dès la vague 14).',
+    counter: 'Ne marche pas dans la traînée orange : contourne-la ou attends 3 s. Elle est lente : recule et tire. Son écrasement se lit 0,55 s à l’avance.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 70, speed: 2.0, radius: 0.75, height: 1.5, headY: 1.1, headR: 0.3,
+    color: 0xb8682a, corpseColor: 0x4a2812, heal: 26, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.48',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -954,6 +1015,9 @@ export const V146_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 
 /** v1.47 — Les quatre espèces ajoutées par la vague v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND). */
 export const V147_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.47').map((e) => e.type);
+
+/** v1.48 — Les quatre espèces ajoutées par la vague v1.48 (LA PRIEURE, LE VOLANT, LE SCELLEUR, LA COULÉE). */
+export const V148_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.48').map((e) => e.type);
 
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;

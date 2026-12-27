@@ -851,6 +851,30 @@ const V147_FORCED: Record<number, EnemyType> = {
   31: 'tisserand', 32: 'tisserand', 33: 'tisserand', 35: 'tisserand',
 };
 
+// v1.48 — les quatre nouvelles espèces (LA PRIEURE, LE VOLANT, LE SCELLEUR, LA COULÉE) entrent dans
+// les pools des chapitres 5 à 7 ; LA COULÉE est répartie sur les trois chapitres, à partir du 2e palier.
+const V148_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [4, 'prieure', 1], [5, 'volant', 1], [6, 'sceleur', 1],
+  [4, 'coulee', 2], [5, 'coulee', 2], [6, 'coulee', 2],
+];
+for (const [ch, type, first] of V148_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.48 — placement en dur : quatre niveaux précis par espèce, hors niveaux à gardien de salle
+// (5-05, 5-09, 6-03, 6-07, 6-09, 7-03, 7-06) et hors niveaux de fin de chapitre (5-10, 6-10, 7-10).
+// Chaque niveau porte un SECOND emplacement imposé (même effectif : un emplacement existant change de type),
+// pour ne jamais effacer les placements v1.46 et v1.47.
+const V148_FORCED: Record<number, EnemyType> = {
+  41: 'prieure', 42: 'prieure', 45: 'prieure', 46: 'prieure',      // 5-02, 5-03, 5-06, 5-07
+  51: 'volant', 53: 'volant', 54: 'volant', 57: 'volant',           // 6-02, 6-04, 6-05, 6-08
+  61: 'sceleur', 63: 'sceleur', 66: 'sceleur', 67: 'sceleur',       // 7-02, 7-04, 7-07, 7-08
+  43: 'coulee', 55: 'coulee', 60: 'coulee', 68: 'coulee',           // 5-04, 6-06, 7-01, 7-09
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -945,6 +969,18 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedType, x: Number((p.x + 1.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.48 — placement en dur : un SECOND emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV148 = V148_FORCED[level];
+  if (forcedV148) {
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(forcedType && s.type === forcedType && s.z === -5.5 && s.x === Number((p.x + 1.5).toFixed(2))));
+    if (at >= 0) {
+      list[at]!.type = forcedV148;
+      list[at]!.x = Number((p.x - 1.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV148, x: Number((p.x - 1.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;
