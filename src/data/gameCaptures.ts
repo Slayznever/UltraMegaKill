@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v155-a',
+    src: 'img/captures/v155-a.webp',
+    title: 'ESPÈCES v1.55 — 5-03 LE CHŒUR DE MARBRE (LE PANTHÉON, AURORE D’IVOIRE) : LE PESE-OR, TERRASSES DE MARBRE ET LES DEUX CERCLES JAUNE-VERT',
+    legend:
+      'Salle de 5-03 LE CHŒUR DE MARBRE dans LE PANTHÉON, build v1.55.0, ambiance AURORE D’IVOIRE, disposition TERRASSES DE MARBRE : LE PESE-OR (balance voxel dorée, au centre, devant l’enseigne LE CHŒUR DE MARBRE) en plein armement. Au sol, le grand cercle jaune-vert (0xf4ff4a), doublé de son liseré sombre, entoure le joueur au premier plan : c’est le cercle tracé derrière le point verrouillé ; le petit cercle marque ce point verrouillé, 4 m devant le joueur. Deux terrasses de marbre à trois degrés et deux balustrades blanches encadrent la nef, liserés d’or sur le nez des marches. Arme du joueur au premier plan. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle dorée de 5-03 LE CHŒUR DE MARBRE en v1.55 : au centre, devant l’enseigne du fond, une balance voxel dorée à deux plateaux ; au sol, un grand anneau jaune-vert bordé de sombre entoure le joueur au premier plan et un petit anneau marque le centre de la salle ; de part et d’autre, deux terrasses de marbre à degrés et deux balustrades blanches ; le revolver du joueur au premier plan.',
+  },
+  {
+    id: 'v155-b',
+    src: 'img/captures/v155-b.webp',
+    title: 'ESPÈCES v1.55 — 6-02 LES GRANDS ROUAGES (LA MACHINE-MONDE, CŒUR DE CUIVRE) : LA SOUPAPE ET LES DEUX CERCLES MAGENTA',
+    legend:
+      'Salle de 6-02 LES GRANDS ROUAGES dans LA MACHINE-MONDE, build v1.55.0, ambiance CŒUR DE CUIVRE, disposition TRÉMIE : LA SOUPAPE (voxel gris à œil magenta, au centre, perchée sur le bloc central surélevé devant l’enseigne LES GRANDS ROUAGES) en plein armement. Au sol, devant le joueur qui a reculé hors du cercle, le grand cercle magenta (0xff3ad0), 3,2 m de rayon à la fin de l’armement, et le petit cercle central (1,0 m), chacun doublé de son liseré sombre. Deux plateformes basses encadrent la salle, néons turquoise au plafond, arme du joueur au premier plan. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 6-02 LES GRANDS ROUAGES en v1.55 : au centre, sur le bloc central surélevé, un ennemi voxel gris à œil magenta ; au sol devant le joueur, un grand anneau magenta bordé de sombre et un petit anneau magenta concentrique ; deux plateformes basses de part et d’autre, l’enseigne LES GRANDS ROUAGES au fond, le revolver du joueur au premier plan.',
+  },
+  {
     id: 'v154-a',
     src: 'img/captures/v154-a.webp',
     title: 'ESPÈCES v1.54 — 2-03 COFFRE-FORT 02 (LE COFFRE, HEURE BLEUE) : LE MIROIR ET LA FILE DE CERCLES DORÉS',
@@ -583,6 +599,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.54 ouvrent la galerie, puis les v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v155-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v154-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v153-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v152-')),
@@ -603,6 +620,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v155-') &&
       !capture.id.startsWith('v154-') &&
       !capture.id.startsWith('v153-') &&
       !capture.id.startsWith('v152-') &&

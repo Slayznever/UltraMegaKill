@@ -18,6 +18,8 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { V155_SHOTS } from '../data/gameV155';
+import { DESIGN_V155, RENDER_PERF_V155 } from '../data/gameV155Render';
 import { V154_SHOTS } from '../data/gameV154Render';
 import { DESIGN_V154, RENDER_PERF_V154 } from '../data/gameV154Render';
 import { V153_SHOTS } from '../data/gameV153';
@@ -662,6 +664,124 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v155">
+          <h5>LECTURE v1.55 — DEUX ESPÈCES NEUVES (68 → 70) : LE PESE-OR (5-03, LE PANTHÉON ; RESTER OU RECULER COÛTE 12 DÉGÂTS, AVANCER OU SE DÉCALER DE PLUS DE 2,0 m T’EN SORT) ET LA SOUPAPE (6-02, LA MACHINE-MONDE ; CERCLE DE 3,2 m AU SOL, 12 DÉGÂTS AU SOL DEDANS, SAUT, DASH OU BLOC À 0,6 m T’EN SORT), 26e DISPOSITION TERRASSES DE MARBRE EN 5-03 — TRAME 6-06 HAUTE À 14,7 ms DE MÉDIANE / 27,5 ms DE p95</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V155.resume}
+          </p>
+          <p>
+            <b>ESPÈCES :</b> {DESIGN_V155.especes}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V155.placement}
+          </p>
+          <p>
+            <b>26e DISPOSITION :</b> {DESIGN_V155.disposition}
+          </p>
+          <p>
+            <b>SURVIE :</b> {DESIGN_V155.survie}
+          </p>
+          <p>
+            <b>TÉLÉGRAPHES HÔTE ET INVITÉ :</b> {DESIGN_V155.telegraphes}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V155.equilibrage}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V155.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V155.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V155.captures}
+          </p>
+          <div className="v137-shots">
+            {V155_SHOTS.map((shot) => (
+              <figure className="v137-shot" key={shot.id}>
+                <div className="v137-shot__frame">
+                  <img
+                    src={`img/captures/${shot.id}-720.webp`}
+                    srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                    alt={shot.alt}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <span className="v137-shot__title">{shot.title}</span>
+                  <span className="v137-shot__legend">{shot.legend}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V155.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v155-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 LE CARILLON (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.55.0 comparé à la référence publiée v1.54.0 (même salle, même disposition, même ambiance, même espèce imposée ; pool du chapitre 6 changé par LA SOUPAPE, scène non appariée : 12 vivants au départ, 11 à la fin du profil). Budget de 13 ms : médiane et p95 au-dessus. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.54 (PUBLIÉ)</th>
+                  <th scope="col">HAUT v1.55</th>
+                  <th scope="col">APPELS v1.54 → v1.55</th>
+                  <th scope="col">TRIANGLES v1.54 → v1.55</th>
+                  <th scope="col">PROGRAMMES v1.54 → v1.55</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V155.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.54">
+                      {formatMs(row.v154.median)} ms / {formatMs(row.v154.p95)} ms
+                    </td>
+                    <td data-label="v1.55">
+                      {formatMs(row.v155.median)} ms / {formatMs(row.v155.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v154.calls} → {row.v155.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {formatCount(row.v154.tris)} → {formatCount(row.v155.tris)}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v154.programs} → {row.v155.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V155.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V155.protocol}
+          </p>
+          <p className="grn-note" data-perf-v155-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V155.before}
+          </p>
+          <p className="grn-note" data-perf-v155-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V155.after}
+          </p>
+          <p className="grn-note" data-perf-v155-note="true">
+            {RENDER_PERF_V155.note}
+          </p>
+          <p className="grn-note" data-perf-v155-caveat="true">
+            {RENDER_PERF_V155.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v154">
