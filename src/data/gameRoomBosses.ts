@@ -30,7 +30,7 @@ export const ROOM_BOSS_STATS = {
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
-  chapterCodes: 'chapitres 1 à 7, trois dans L’ABÎME (4-05, 4-08 et 5-05) et deux dans LA PORTE DE CUIVRE (7-03 et 7-06) ; LE RÉGULATEUR en 6-03 (v1.44) est le second gardien de LA MACHINE-MONDE',
+  chapterCodes: 'chapitres 1 à 7 : un dans chacun des chapitres 1 à 3, puis deux dans chacun des chapitres 4 à 7 — L’ABÎME (4-05, 4-08), LE PANTHÉON (5-05, 5-09), LA MACHINE-MONDE (6-03 LE RÉGULATEUR v1.44, 6-07) et LA PORTE DE CUIVRE (7-03, 7-06)',
   /** Points de base du type 'salle' dans enemies.ts CFG.salle (awardPoints garde max(500, points)). */
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
@@ -86,7 +86,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
     title: 'SECTION « BOSS DE SALLE » : 0/11 À 11/11 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 48 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/11 VAINCUS · 11 GARDIENS, CHAPITRES 1 À 7 — TROIS DANS L’ABÎME (4-05, 4-08, 5-05) ». En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 48 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/11 VAINCUS · 11 GARDIENS, CHAPITRES 1 À 7 — TROIS DANS L’ABÎME (4-05, 4-08, 5-05) » (le libellé du musée dans game.ts cite 5-05, qui est en réalité dans LE PANTHÉON ; les onze gardiens se répartissent en deux par chapitre 4 à 7, un par chapitre 1 à 3). En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
   },
   {
     id: 'coop',

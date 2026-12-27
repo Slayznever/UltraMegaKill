@@ -25,7 +25,7 @@ const CAPTURES: GameCapture[] = [
     src: 'img/captures/v144-especes.webp',
     title: 'ESPÈCES v1.44 — 6-02 LA MACHINE-MONDE : GUETTEUR, BOURRON ET CROCHETEUR',
     legend:
-      'Salle de 6-02 dans LA MACHINE-MONDE après la v1.44 : les trois nouvelles espèces réunies devant les conduites (trois tuyaux à colliers, boîtiers de jonction à lueur turquoise) et la passerelle technique à caillebotis — GUETTEUR à gauche (tireur à couvert, lueur dorée), BOURRON au centre (chargeur au sac, qui se divise en deux BOURRONS MINEURS à sa mort) et CROCHETEUR à droite (crochet qui colle au joueur et l’empêche de reculer).',
+      'Salle de 6-02 dans LA MACHINE-MONDE après la v1.44 : les trois nouvelles espèces réunies devant les conduites (trois tuyaux à colliers, boîtiers de jonction à lueur turquoise) et la passerelle technique à caillebotis — GUETTEUR à gauche (tireur à couvert, lueur bleue), BOURRON au centre (chargeur au sac, qui se divise en deux BOURRONS MINEURS à sa mort) et CROCHETEUR à droite (crochet qui colle au joueur et l’empêche de reculer).',
     alt: 'Salle 6-02 de LA MACHINE-MONDE après la v1.44 : murs de tôles et d’acier, conduites à colliers et boîtiers à lueur turquoise, passerelle technique en caillebotis avec garde-corps ; au centre, les trois nouvelles espèces GUETTEUR (à gauche), BOURRON (au centre) et CROCHETEUR (à droite).',
   },
   {

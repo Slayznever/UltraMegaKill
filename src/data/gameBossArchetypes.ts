@@ -70,11 +70,11 @@ export const BOSS_ATTACK_TYPE_GROUPS: BossAttackTypeGroup[] = ATTACK_TYPES.map((
 });
 
 export const BOSS_ATTACK_TYPE_STATS = {
-  /** 70 boss de niveau + 10 boss de salle = 80. */
+  /** 70 boss de niveau + 11 boss de salle = 81. */
   bosses: BOSS_ATTACK_TYPE_GROUPS.reduce((sum, group) => sum + group.count, 0),
   levelBosses: gameBossDetails.length,
   roomBosses: ROOM_BOSSES.length,
-  /** Somme des six types résumé : doit faire 80 (70 + 10). */
+  /** Somme des six types résumé : doit faire 81 (70 + 11). */
   sum: ATTACK_TYPES.reduce((sum, type) => sum + BOSS_ATTACK_TYPE_TOTAL_COUNTS[type], 0),
   /** Total par type (boss de niveau + boss de salle). */
   counts: BOSS_ATTACK_TYPE_TOTAL_COUNTS,

@@ -1,0 +1,236 @@
+/* =========================================================
+   VAGUE 56 — micro-passe visuelle de la v1.44 (rendu du site).
+   Chargé après site.css … apex.css et apex2.css, avant print.css.
+   Aucun texte, aucun chiffre, aucun nom ni date n'est modifié :
+   seulement la section v1.44 (cartes, carte trame, captures),
+   la carte de LE RÉGULATEUR dans la page des boss de salle,
+   les ancres #v144 / #design-v144 / #render-perf-v144-table et
+   la lisibilité en 390 px. Tout est dans @media screen :
+   l'impression ne bouge pas. Mouvement réduit respecté.
+   ========================================================= */
+
+@media screen {
+  :root {
+    --t56: 190ms;
+    --ease56: cubic-bezier(0.2, 0.9, 0.25, 1);
+    --edge56: rgba(240, 176, 110, 0.42);
+    --jade56: rgba(90, 240, 224, 0.55);
+  }
+
+  /* ---------------- ancres de la vague ---------------- */
+
+  #v144,
+  #design-v144,
+  #render-perf-v144-table,
+  #sim-room-boss-regulateur {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------------- section v1.44 ---------------- */
+
+  .v144 .v137-card::before {
+    background: linear-gradient(180deg, #ffd08c, var(--red-bright) 45%, var(--copper) 78%, transparent);
+  }
+
+  .v144 .v137-card__num {
+    color: #ffd7a6;
+  }
+
+  .v144 .v137-card {
+    transition: border-color var(--t56) ease, box-shadow var(--t56) var(--ease56),
+      transform var(--t56) var(--ease56), background-color var(--t56) ease;
+  }
+
+  @media (hover: hover) {
+    .v144 .v137-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--edge56);
+    }
+
+    .v144 .v137-card--perf:hover {
+      box-shadow: inset 0 2px 0 rgba(240, 176, 110, 0.85), 0 22px 34px -22px rgba(0, 0, 0, 0.98),
+        0 0 64px -20px rgba(226, 43, 55, 0.7);
+    }
+
+    .v144 .v137-shot:hover .v137-shot__frame img {
+      transform: scale(1.045);
+    }
+  }
+
+  /* la carte trame respire doucement : la valeur de médiane s'allume */
+  .v144 .v137-card--perf .v137-perf__value {
+    animation: v56-glow 3.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes v56-glow {
+    from {
+      text-shadow: 0 0 0 rgba(255, 190, 120, 0);
+    }
+    to {
+      text-shadow: 0 0 18px rgba(255, 190, 120, 0.45);
+    }
+  }
+
+  /* les trois captures v1.44 : cadre net, zoom très léger */
+  .v144 .v137-shot__frame {
+    overflow: hidden;
+    border-radius: 3px;
+  }
+
+  .v144 .v137-shot__frame img {
+    transition: transform 480ms var(--ease56), filter 300ms ease;
+  }
+
+  /* ---------------- boss de salle : LE RÉGULATEUR (v1.44) ---------------- */
+
+  .grb-card[data-room-boss='regulateur'] {
+    border-top-color: var(--jade56);
+    transition: border-color var(--t56) ease, box-shadow var(--t56) var(--ease56),
+      transform var(--t56) var(--ease56);
+  }
+
+  @media (hover: hover) {
+    .grb-card[data-room-boss='regulateur']:hover {
+      border-color: var(--jade56);
+      box-shadow: 0 0 0 1px rgba(90, 240, 224, 0.18), 0 18px 30px -22px rgba(0, 0, 0, 0.95);
+    }
+  }
+
+  /* ---------------- lecture #design-v144 et tableau de trame ---------------- */
+
+  #design-v144 {
+    border-left: 2px solid rgba(240, 176, 110, 0.5);
+    padding-left: 18px;
+  }
+
+  #design-v144 .grn-note,
+  #design-v144 p,
+  #design-v144 li {
+    overflow-wrap: anywhere;
+  }
+
+  #render-perf-v144-table {
+    border-left: 2px solid var(--jade56);
+  }
+
+  #render-perf-v144-table th,
+  #render-perf-v144-table td {
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- 390 px : plus lisible, aucun débordement ---------------- */
+
+  @media screen and (max-width: 640px) {
+    #v144,
+    #design-v144,
+    #render-perf-v144-table {
+      scroll-margin-top: 130px;
+    }
+
+    #design-v144 {
+      padding-left: 12px;
+    }
+
+    .v144 .v137-card {
+      padding: 15px 15px 15px;
+    }
+
+    .v144 .v137-card h3 {
+      font-size: 1.08rem;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .v144 .v137-card p {
+      font-size: 0.92rem;
+      line-height: 1.62;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+
+    .v144 .v137-card--perf .v137-perf__value {
+      font-size: clamp(2rem, 12vw, 2.7rem);
+    }
+
+    .v144 .v137-perf__label,
+    .v144 .v137-perf__meta,
+    .v144 .v137-perf__ref {
+      overflow-wrap: anywhere;
+    }
+
+    .v144 .v137-shots {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .v144 .v137-shot:last-child {
+      grid-column: auto;
+    }
+
+    .v144 .v137-shot__title {
+      font-size: 0.86rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .v144 .v137-shot__legend {
+      font-size: 0.82rem;
+      line-height: 1.58;
+      overflow-wrap: anywhere;
+    }
+
+    .v144 .v137-more a {
+      display: block;
+      width: 100%;
+      padding: 12px 12px;
+      text-align: center;
+      line-height: 1.45;
+      white-space: normal;
+    }
+
+    #design-v144 .grn-note,
+    #design-v144 p,
+    #design-v144 li {
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    #render-perf-v144-table th,
+    #render-perf-v144-table td {
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+  }
+
+  /* ---------------- mouvement réduit : rien ne bouge ---------------- */
+
+  .reduce-motion .v144 .v137-card,
+  .reduce-motion .v144 .v137-shot__frame img,
+  .reduce-motion .grb-card[data-room-boss='regulateur'],
+  .reduce-motion .v144 .v137-card--perf .v137-perf__value {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .reduce-motion .v144 .v137-card:hover,
+  .reduce-motion .v144 .v137-shot:hover .v137-shot__frame img {
+    transform: none !important;
+    text-shadow: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v144 .v137-card,
+    .v144 .v137-shot__frame img,
+    .grb-card[data-room-boss='regulateur'],
+    .v144 .v137-card--perf .v137-perf__value {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .v144 .v137-card:hover,
+    .v144 .v137-shot:hover .v137-shot__frame img {
+      transform: none !important;
+      text-shadow: none !important;
+    }
+  }
+}
