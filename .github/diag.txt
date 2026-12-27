@@ -1,18 +1,48 @@
-== resolve
-172.232.25.247  lin.us.1.a.pinggy.click grgzb-15-204-162-119.run.pinggy-free.link
-== curl
-HTTP/1.0 200 OK
-Connection: close
-Content-Length: 819318
-Content-Type: application/octet-stream
-Date: Sun, 27 Dec 2026 08:10:19 GMT
-Last-Modified: Sun, 27 Dec 2026 08:07:15 GMT
-Server: SimpleHTTP/0.6 Python/3.12.3
-X-Frame-Options: SAMEORIGIN
-
-== head
-# v2 git bundle
--b9f0fe3f4b8e9309e6891c2416012ffc14524bb8 Publish v1.48: four new species, captures, perf table, v1.48 section, journal and version 1.48.0
-ca4d1
-== size
-819318 /tmp/x.bundle
+== fetch origin
+From https://github.com/Slayznever/UltraMegaKill
+ * branch            main       -> FETCH_HEAD
+rc=0
+== bundle verify
+/tmp/x.bundle is okay
+The bundle contains this ref:
+ca4d1220f4ad3fd67e6227af188254158344f9ae refs/heads/main
+The bundle requires this ref:
+b9f0fe3f4b8e9309e6891c2416012ffc14524bb8 
+The bundle uses this hash algorithm: sha1
+rc=0
+== fetch bundle
+From /tmp/x.bundle
+ * [new branch]      main       -> incoming
+rc=0
+== checkout
+Switched to branch 'incoming'
+rc=0
+== rebase
+warning: skipped previously applied commit 29e3a94
+hint: use --reapply-cherry-picks to include skipped commits
+hint: Disable this message with "git config set advice.skippedCherryPicks false"
+Rebasing (1/2)Rebasing (2/2)Auto-merging dist/index.html
+CONFLICT (content): Merge conflict in dist/index.html
+Auto-merging scripts/generate-changelog.mjs
+Auto-merging src/components/SectionNav.tsx
+Auto-merging src/data/changelog.ts
+CONFLICT (content): Merge conflict in src/data/changelog.ts
+Auto-merging src/data/search.ts
+CONFLICT (content): Merge conflict in src/data/search.ts
+error: could not apply ca4d122... Publish v1.49: LE FONDEUR, captures, perf table, v1.49 section, journal and version 1.49.0
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply ca4d122... # Publish v1.49: LE FONDEUR, captures, perf table, v1.49 section, journal and version 1.49.0
+rc=1
+== push
+To https://github.com/Slayznever/UltraMegaKill
+ ! [rejected]        incoming -> main (non-fast-forward)
+error: failed to push some refs to 'https://github.com/Slayznever/UltraMegaKill'
+hint: Updates were rejected because a pushed branch tip is behind its remote
+hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+hint: before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+rc=1
