@@ -891,7 +891,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     name: 'LE TISSERAND',
     role: 'Fil coupant mur à mur',
     tag: 'LE TISSERAND — IL TEND UN FIL QUI COUPE ET RALENTIT',
-    behavior: 'Tisseur du chapitre 4 : il se poste à 7 à 12 m, s’immobilise et tend un fil entre deux murs de la salle (2,5 s pour le poser, télégraphe lumineux le long du trajet). Le fil coupe : 7 dégâts et le joueur est ralenti de moitié pendant 1,5 s s’il le traverse. Deux fils au maximum, en plus de sa marche à 2,6 m/s (3,0 m/s hors pose) ; tous les fils tombent quand il meurt. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    behavior: 'Tisseur du chapitre 4 : il se poste à 7 à 12 m, s’immobilise et tend un fil entre deux murs de la salle (2,5 s pour le poser, télégraphe lumineux le long du trajet). Le fil coupe : 7 dégâts et le joueur est ralenti de moitié pendant 1,5 s s’il le traverse. Deux fils au maximum, en plus de sa marche à 2,6 m/s ; tous les fils tombent quand il meurt. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
     counter: 'Tue-le vite : ses fils tombent avec lui. Sinon, passe par un endroit de la salle où il n’y a pas de fil, ou saute par-dessus.',
     survivalWave: 14,
     fromChapter: 3,
