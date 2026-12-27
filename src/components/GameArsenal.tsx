@@ -63,6 +63,13 @@ export function GameArsenal() {
           défi du jour, salle d’entraînement et coop, il est offert d’office. Depuis la v1.25, BRAS passe sur la touche
           B ; 7, 8, 9 choisissent toujours un bras directement.
         </p>
+        <p className="garm__note" data-arsenal-v146="true">
+          <b>ASPECT v1.46 :</b> chaque arme à feu a maintenant un vrai métal. Dans weaponModels.ts, shader du matériau des
+          armes seulement : couleurs de base plus sombres (acier, acier clair, canon, chrome, laiton, bois, gant, manchette),
+          usure et rayures calculées dans le shader (aucun triangle en plus), reflets plus serrés et teintés par le métal,
+          et parties émissives colorées par arme (fente, voyant, lentille) dont l’émission est baissée pour ressortir sur un
+          mur clair sans brûler. Aucun dégât, cadence ni mode changé ; mêmes {totalModes} modes réels ci-dessous.
+        </p>
       </div>
 
       <div className="garm__grid">

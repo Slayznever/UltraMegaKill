@@ -33,6 +33,35 @@ const rawLog = execFileSync('git', ['log', '--date=short', '--pretty=format:%h|%
  */
 const WAVES = [
   {
+    tag: 'VAGUE 58',
+    title:
+      'Guide : v1.46.0 — quatre nouvelles espèces (RIVETEUR 40 PV, PORTE-SCEAU 34 PV, BASCULEUR 30 PV, CLAIRON 28 PV; 52 au roster), LE CONTREPOIDS douzième gardien de salle en 6-09 (315 PV; 82 boss, musée 12/12), métal des armes plus sombre et usé, vie dans l’air par ambiance, section v1.46, lecture v1.46, tableau trame 6-06 HAUTE et captures (v146-especes, v146-contrepoids, v146-air, v146-arme)',
+    summary:
+      "Le guide suit la v1.46.0 (vague 58, sans trou dans la numérotation : la vague 57 portait la v1.45). SECTION v1.46 : nouvelle section courte (#v146) après LE JEU et entrée « v1.46 » dans le sommaire — quatre cartes (quatre espèces, LE CONTREPOIDS douzième gardien, métal des armes, vie dans l’air) et une carte trame de la salle 6-06 en qualité HAUTE avec la vague d’ennemis réveillée (10,7 ms de médiane, 23,7 ms de p95, 293 appels, 93 486 triangles, 54 programmes) ; quatre captures réelles 1440×900 en WebP (v146-especes en 5-02 avec les cercles au sol, v146-contrepoids en 6-09 pendant le télégraphe du BALAYAGE, v146-air avec les moucherons de cuivre du chapitre 6, v146-arme en 7-03), chacune aussi en 720×450, en tête de la galerie. LECTURE v1.46 (#design-v146) et TABLEAU #render-perf-v146-table dans le rendu 3D : trame 6-06 HAUTE de la v1.46.0 (10,7 ms de médiane / 23,7 ms de p95, 293 appels, 93 486 triangles, 54 programmes, navigateur cloud Chromium, ANGLE Metal Apple M4 Pro, 1440×900, profile(16, 6), 12 ennemis vivants) comparée au chiffre publié v1.45 (13,5 ms / 18,5 ms, 314 appels, 95 956 triangles, 51 programmes) ; deux passes distinctes, aucun gain ni perte revendiqué. COMPTEURS ET DONNÉES relus dans game-src : 52 espèces (enemyRoster.ts, 48 avant), RIVETEUR 40 PV, PORTE-SCEAU 34 PV, BASCULEUR 30 PV, CLAIRON 28 PV dans le bestiaire (ENEMY_ROSTER_STATS, vague v1.46), 12 gardiens de salle et 82 boss (70 de niveau + 12 de salle, ROOM_BOSSES), musée 12/12, LE CONTREPOIDS en 6-09 (315 PV, type zone, soin +40 PV, code coop 12) dans les gardiens de salle, arsenal complété d’une note d’aspect v1.46 ; journal : JEU V1.46 et VAGUE 58 ; recherche et simulateur à jour. Version du jeu : GAME_VERSION 1.46.0.",
+    date: '2026-12-27',
+    subjects: ['Publish v1.46: captures, perf table, v1.46 section, journal and version 1.46.0'],
+    pendingSubjects: ['Publish v1.46: captures, perf table, v1.46 section, journal and version 1.46.0'],
+    patterns: [/v1\.46 journal/, /Publish v1\.46/i],
+  },
+  {
+    tag: 'JEU V1.46',
+    title:
+      'QUATRE ESPÈCES, UN POIDS, DU MÉTAL ET DE L’AIR : RIVETEUR 40 PV, PORTE-SCEAU 34 PV, BASCULEUR 30 PV, CLAIRON 28 PV (52 au roster), LE CONTREPOIDS douzième gardien de salle en 6-09 (315 PV, balayage et charge), métal des armes plus sombre et usé avec émissifs colorés baissés, vie dans l’air par ambiance (braises, poussière, moucherons de cuivre)',
+    summary:
+      "Le module de jeu passe en v1.46.0. QUATRE ESPÈCES, UN POIDS, DU MÉTAL ET DE L’AIR APRÈS LA v1.45, sans modifier aucun dégât, PV, cadence, vitesse, seuil de rang, préventive, hitbox ni texte de règle existants, sans toucher au coop v1.33.1 ni au gardien de la 4-08, sans dépendance ajoutée. ESPÈCES (enemyRoster.ts, enemies.ts, enemyModels.ts, enemySprites.ts, level.ts, game.ts) : RIVETEUR (40 PV, rayon 0,66, dès 5-02) — tourelle ancrée, télégraphe 0,6 s, rafale de trois orbes rapides et parables (7 dégâts chacune, 19 m/s), recharge 2,2 à 2,9 s ; PORTE-SCEAU (34 PV, 3,2 m/s, dès 5-03) — ne tire pas, sceau sur deux alliés dans 6 m qui absorbe les tirs légers (14 dégâts) ; BASCULEUR (30 PV, 4,2 m/s, dès 5-04) — téléportation à 2,4 m dans le dos, télégraphe 0,55 s, 9 dégâts dans 3,3 m, récupération 1,4 s ; CLAIRON (28 PV, 3,4 m/s, dès 5-05) — garde 8 à 13 m, télégraphe 0,7 s, onde en anneau de 18 m à 7,5 m/s pendant 2,4 s, 9 dégâts au passage, recharge 2,6 à 3,4 s ; toutes en Survie vague 12, au musée et au carnet ; roster de 52 espèces. BOSS DE SALLE : LE CONTREPOIDS (6-09, 315 PV, type zone, soin +40 PV, code coop 12) — BALAYAGE 0,9 s, bande au sol sur toute la largeur de la nef, 16 dégâts au passage ; CHARGE 0,7 s, quatre cercles, quatre poids du plafond, 12 dégâts chacun ; 12 gardiens, 82 boss (70 + 12), musée 12/12. ARMES (engine/weaponModels.ts) : métal plus sombre, usure et rayures dans le fragment shader sans triangle en plus, spéculaire plus serré et teinté, parties émissives colorées par arme à émission baissée (accentGlow 1,1, lens 1,5) sans toucher au bloom général. AIR (engine/renderData.ts, engine/ambience.ts) : une famille par chapitre dans un nuage de 180 points — braises aux chapitres 1 et 3, poussière aux chapitres 4 et 5 (poussière froide au chapitre 2), moucherons de cuivre aux chapitres 6 et 7 ; masquées en qualité BAS. TRAME : 6-06 HAUTE, vague réveillée (Chromium cloud, ANGLE Metal Apple M4 Pro, 1440×900, profile(16, 6), 12 ennemis vivants) : 10,7 ms de médiane / 23,7 ms de p95, 293 appels, 93 486 triangles, 54 programmes, passe distincte de celle de la v1.45 (13,5 ms / 18,5 ms). GAME_VERSION 1.46.0. CAPTURES : v146-especes, v146-contrepoids, v146-air, v146-arme.",
+    date: '2026-12-27',
+    subjects: [
+      'Add four new species for v1.46: RIVETEUR, PORTE-SCEAU, BASCULEUR and CLAIRON',
+      'Add LE CONTREPOIDS, twelfth room guardian, for v1.46 (level 6-09)',
+      'Give weapons a darker worn metal, per-chapter air particles, v1.46 gun capture',
+    ],
+    pendingSubjects: [
+      'Add four new species for v1.46: RIVETEUR, PORTE-SCEAU, BASCULEUR and CLAIRON',
+      'Add LE CONTREPOIDS, twelfth room guardian, for v1.46 (level 6-09)',
+      'Give weapons a darker worn metal, per-chapter air particles, v1.46 gun capture',
+    ],
+  },
+  {
     tag: 'VAGUE 57',
     title:
       'Guide : v1.45.0 — lumière des modèles clairs (bloom, tone mapping, halation, halo de proximité), deux nouvelles dispositions de salle (TURBINES JUMELLES 6-05, ENGRENAGES DE CUIVRE 7-05, 15 en tout), télégraphes au sol des onze gardiens de salle (hôte et invité), section v1.45, lecture v1.45, tableau trame 6-06 HAUTE et captures (v145-nuit, v145-decor, v145-garde, v144-especes refaite)',

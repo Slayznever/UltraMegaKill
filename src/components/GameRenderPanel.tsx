@@ -17,6 +17,8 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { V146_SHOTS } from '../data/gameV146';
+import { DESIGN_V146, RENDER_PERF_V146 } from '../data/gameV146Render';
 import { V144_SHOTS } from '../data/gameV144';
 import { V143_SHOTS } from '../data/gameV143';
 import { V142_SHOTS } from '../data/gameV142';
@@ -643,6 +645,118 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v146">
+          <h5>LECTURE v1.46 — QUATRE NOUVELLES ESPÈCES (RIVETEUR, PORTE-SCEAU, BASCULEUR, CLAIRON), LE CONTREPOIDS DOUZIÈME GARDIEN DE SALLE (6-09, 315 PV), LE MÉTAL DES ARMES ET LA VIE DANS L’AIR, TABLEAU TRAME 6-06 HAUTE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V146.resume}
+          </p>
+          <p>
+            <b>ESPÈCES :</b> {DESIGN_V146.especes}
+          </p>
+          <p>
+            <b>BOSS DE SALLE :</b> {DESIGN_V146.boss}
+          </p>
+          <p>
+            <b>ARMES :</b> {DESIGN_V146.armes}
+          </p>
+          <p>
+            <b>AIR :</b> {DESIGN_V146.air}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V146.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V146.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V146.captures}
+          </p>
+          <div className="v137-shots">
+            {V146_SHOTS.map((shot) => (
+              <figure className="v137-shot" key={shot.id}>
+                <div className="v137-shot__frame">
+                  <img
+                    src={`img/captures/${shot.id}-720.webp`}
+                    srcSet={`img/captures/${shot.id}-720.webp 720w, ${shot.src} 1440w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1020px) 46vw, 30vw"
+                    alt={shot.alt}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <span className="v137-shot__title">{shot.title}</span>
+                  <span className="v137-shot__legend">{shot.legend}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p>
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V146.limites}
+          </p>
+          <div className="gsn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v146-table">
+              <caption>
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.46.0 comparé au chiffre publié v1.45.0. Environnement : navigateur cloud Chromium, chaîne gl ANGLE Metal Apple M4 Pro, canvas et rendu interne 1440×900, profile(16, 6), vague d’ennemis réveillée (12 vivants) — deux passes distinctes, pas une comparaison de machines.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.45 (PUBLIÉ)</th>
+                  <th scope="col">HAUT v1.46 (VAGUE 58)</th>
+                  <th scope="col">APPELS v1.45 → v1.46</th>
+                  <th scope="col">TRIANGLES v1.45 → v1.46</th>
+                  <th scope="col">PROGRAMMES v1.45 → v1.46</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V146.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.45">
+                      {formatMs(row.v145.median)} ms / {formatMs(row.v145.p95)} ms
+                    </td>
+                    <td data-label="v1.46">
+                      {formatMs(row.v146.median)} ms / {formatMs(row.v146.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v145.calls} → {row.v146.calls}
+                    </td>
+                    <td data-label="TRIANGLES">
+                      {formatCount(row.v145.tris)} → {formatCount(row.v146.tris)}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v145.programs} → {row.v146.programs}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V146.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V146.protocol}
+          </p>
+          <p className="grn-note" data-perf-v146-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V146.before}
+          </p>
+          <p className="grn-note" data-perf-v146-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V146.after}
+          </p>
+          <p className="grn-note" data-perf-v146-note="true">
+            {RENDER_PERF_V146.note}
+          </p>
+          <p className="grn-note" data-perf-v146-caveat="true">
+            {RENDER_PERF_V146.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v145">

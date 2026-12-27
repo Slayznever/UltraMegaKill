@@ -21,24 +21,24 @@ export function roomBossChapterName(def: RoomBossDef): string {
   return CHAPTERS[def.chapter]?.name ?? `CHAPITRE ${def.chapter + 1}`;
 }
 
-/** Chiffres communs aux onze boss de salle, lus dans bossData.ts et game.ts. */
+/** Chiffres communs aux douze boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
-  /** La plage réelle des onze gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
+  /** La plage réelle des douze gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
   hpRangeMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpRangeMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
-  chapterCodes: 'chapitres 1 à 7 : un dans chacun des chapitres 1 à 3, puis deux dans chacun des chapitres 4 à 7 — L’ABÎME (4-05, 4-08), LE PANTHÉON (5-05, 5-09), LA MACHINE-MONDE (6-03 LE RÉGULATEUR v1.44, 6-07) et LA PORTE DE CUIVRE (7-03, 7-06)',
+  chapterCodes: 'chapitres 1 à 7 : un dans chacun des chapitres 1 à 3, deux dans L’ABÎME (4-05, 4-08), LE PANTHÉON (5-05, 5-09) et LA PORTE DE CUIVRE (7-03, 7-06), et trois dans LA MACHINE-MONDE (6-03 LE RÉGULATEUR v1.44, 6-07, 6-09 LE CONTREPOIDS v1.46)',
   /** Points de base du type 'salle' dans enemies.ts CFG.salle (awardPoints garde max(500, points)). */
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
   namedHealthBar: true,
-  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 11. */
+  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur 12. */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
-  /** 70 boss de niveau + 11 boss de salle = 81 boss dans la page « boss par type d’attaque ». */
+  /** 70 boss de niveau + 12 boss de salle = 82 boss dans la page « boss par type d’attaque ». */
   levelBosses: 70,
   totalBosses: 70 + ROOM_BOSSES.length,
 } as const;
@@ -56,7 +56,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'emplacement',
     kicker: 'UNE HERSE PAR NIVEAU CONCERNÉ',
     title: 'LA SALLE INTERMÉDIAIRE VA DE zDoor = −0,34 × LONGUEUR À L’ENTRÉE',
-    text: 'Onze niveaux ont une salle de boss de salle : 1-09 (LE BRASIER), 2-07 (LE VERROU), 3-09 (LE VEILLEUR), 4-05 (LE BRISEUR), 4-08 (L’ŒIL DE LA FAILLE), 5-05 (LA COURONNE), 5-09 (L’ŒIL DE SALLE), 6-03 (LE RÉGULATEUR, v1.44), 6-07 (LA FORGE), 7-03 (LE PILON) et 7-06 (LE LIEN) — un par chapitre 1 à 7, un second dans L’ABÎME (4-08), un second dans LE PANTHÉON (5-05, v1.43), un second dans LA MACHINE-MONDE (6-03, v1.44) et un second dans LA PORTE DE CUIVRE (7-03). Dans level/level.ts, roomBossForLevel(index) construit à zDoor = −0,34 × longueur de la salle une herse d’acier (solid « room-gate ») de 2 × largeur − 0,8 m, haute de hauteur − 0,9 m et épaisse de 0,5 m. Elle naît invisible et traversable (boîte de collision désactivée) : la salle reste ouverte tant que le joueur n’y entre pas.',
+    text: 'Douze niveaux ont une salle de boss de salle : 1-09 (LE BRASIER), 2-07 (LE VERROU), 3-09 (LE VEILLEUR), 4-05 (LE BRISEUR), 4-08 (L’ŒIL DE LA FAILLE), 5-05 (LA COURONNE), 5-09 (L’ŒIL DE SALLE), 6-03 (LE RÉGULATEUR, v1.44), 6-07 (LA FORGE), 6-09 (LE CONTREPOIDS, v1.46), 7-03 (LE PILON) et 7-06 (LE LIEN) — un par chapitre 1 à 7, un second dans L’ABÎME (4-08), un second dans LE PANTHÉON (5-05, v1.43), un second dans LA PORTE DE CUIVRE (7-03) et un troisième dans LA MACHINE-MONDE (6-09, v1.46, après 6-03 en v1.44). Dans level/level.ts, roomBossForLevel(index) construit à zDoor = −0,34 × longueur de la salle une herse d’acier (solid « room-gate ») de 2 × largeur − 0,8 m, haute de hauteur − 0,9 m et épaisse de 0,5 m. Elle naît invisible et traversable (boîte de collision désactivée) : la salle reste ouverte tant que le joueur n’y entre pas.',
   },
   {
     id: 'fermeture',
@@ -85,14 +85,14 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
   {
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
-    title: 'SECTION « BOSS DE SALLE » : 0/11 À 11/11 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 48 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/11 VAINCUS · 11 GARDIENS, CHAPITRES 1 À 7 — TROIS DANS L’ABÎME (4-05, 4-08, 5-05) » (le libellé du musée dans game.ts cite 5-05, qui est en réalité dans LE PANTHÉON ; les onze gardiens se répartissent en deux par chapitre 4 à 7, un par chapitre 1 à 3). En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
+    title: 'SECTION « BOSS DE SALLE » : 0/12 À 12/12 VAINCUS',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 52 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1, avec une fiche par gardien (defeated / seen / unknown) et le compteur « BOSS DE SALLE — x/12 VAINCUS · 12 GARDIENS, CHAPITRES 1 À 7 — TROIS DANS L’ABÎME (4-05, 4-08, 5-05) » (le libellé du musée dans game.ts cite trois gardiens dans L’ABÎME dont 5-05, qui est en réalité dans LE PANTHÉON ; les douze gardiens se répartissent en un par chapitre 1 à 3, deux dans L’ABÎME, deux dans LE PANTHÉON, trois dans LA MACHINE-MONDE et deux dans LA PORTE DE CUIVRE). En coop ou en Boss Rush, roomBossRecord n’écrit rien : la coop reste hors classement et le musée reste solo.',
   },
   {
     id: 'coop',
     kicker: 'COOP',
     title: 'LA HERSE ET LE BOSS SONT DIFFUSÉS À L’INVITÉ',
-    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 11 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9, LA COURONNE le code 10, LE RÉGULATEUR le code 11) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
+    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 12 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9, LA COURONNE le code 10, LE RÉGULATEUR le code 11, LE CONTREPOIDS le code 12) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
   },
   {
     id: 'faille',

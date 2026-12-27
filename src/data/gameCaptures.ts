@@ -13,6 +13,38 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v146-especes',
+    src: 'img/captures/v146-especes.webp',
+    title: 'ESPÈCES v1.46 — 5-02 LE PANTHÉON : RIVETEUR, PORTE-SCEAU, BASCULEUR ET CLAIRON',
+    legend:
+      'Salle de 5-02 dans LE PANTHÉON, build v1.46.0 : les quatre nouvelles espèces réunies face à la caméra — RIVETEUR (tourelle claire à cœur lumineux, au premier plan), PORTE-SCEAU (vert à tablette d’or), BASCULEUR (violet) et CLAIRON (vert-laiton à pavillon) — avec leurs cercles de télégraphe au sol.',
+    alt: 'Salle 5-02 de LE PANTHÉON en v1.46 : les quatre nouvelles espèces debout dans un couloir rouge, RIVETEUR clair au premier plan avec sa capsule lumineuse, PORTE-SCEAU vert, BASCULEUR violet et CLAIRON jaune-vert, et des cercles de télégraphe bleu clair sur le sol.',
+  },
+  {
+    id: 'v146-contrepoids',
+    src: 'img/captures/v146-contrepoids.webp',
+    title: 'GARDIEN v1.46 — 6-09 LA MACHINE-MONDE : LE CONTREPOIDS, TÉLÉGRAPHE DU BALAYAGE',
+    legend:
+      'Salle de 6-09 dans LA MACHINE-MONDE, build v1.46.0 : LE CONTREPOIDS (315 PV, douzième gardien de salle) pendant le télégraphe de 0,9 s de son BALAYAGE — la bande au sol traverse toute la largeur de la nef avant que le poids ne passe (16 dégâts au passage).',
+    alt: 'Salle 6-09 de LA MACHINE-MONDE en v1.46 : LE CONTREPOIDS, grand gardien de salle cuivré, debout sous sa barre de vie rouge, avec la bande de télégraphe claire et les cercles au sol devant lui, deux grands rouages dorés sur les murs.',
+  },
+  {
+    id: 'v146-air',
+    src: 'img/captures/v146-air.webp',
+    title: 'AIR v1.46 — LA VIE DANS L’AIR : MOUCHERONS DE CUIVRE',
+    legend:
+      'Build v1.46.0 : une famille de particules par ambiance, un seul nuage de 180 points par salle. Ici les moucherons de cuivre des chapitres 6 et 7 (0xe8a55a / 0xd8964c) qui tournoient et scintillent dans la lumière de LA MACHINE-MONDE.',
+    alt: 'Salle de LA MACHINE-MONDE en v1.46 : de petits points cuivrés lumineux en suspension dans l’air de la salle, visibles sur les murs sombres et le sol.',
+  },
+  {
+    id: 'v146-arme',
+    src: 'img/captures/v146-arme.webp',
+    title: 'ARME v1.46 — REVOLVER PIERCER : MÉTAL SOMBRE, RAYURES ET FENTE BLEUE',
+    legend:
+      'Build v1.46.0 : le revolver PIERCER en main face à une paroi claire de 7-03 — métal plus sombre, usure et rayures calculées dans le shader, reflets teintés par le métal, fente et voyant bleus à émission baissée pour ressortir sans brûler. Même shader pour toutes les armes de main, aucun triangle en plus.',
+    alt: 'Vue à la première personne en v1.46 : le revolver PIERCER sombre et rayé tenu en main droite, fente bleue lumineuse le long du canon, devant un mur clair éclairé ; HUD REVOLVER PIERCER en bas à droite.',
+  },
+  {
     id: 'v145-nuit',
     src: 'img/captures/v145-nuit.webp',
     title: 'LUMIÈRE v1.45 — 6-02 LA MACHINE-MONDE : LES TROIS ESPÈCES PROCHES, NETTES',
@@ -415,6 +447,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.45 ouvrent la galerie, puis les v1.44, les v1.43 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v146-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v145-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v144-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v143-')),
@@ -426,6 +459,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v146-') &&
       !capture.id.startsWith('v145-') &&
       !capture.id.startsWith('v144-') &&
       !capture.id.startsWith('v143-') &&
