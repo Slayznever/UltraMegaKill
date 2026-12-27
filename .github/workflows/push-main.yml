@@ -1,0 +1,28 @@
+name: Temp v1.51 push
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push bundle after rebase
+        run: |
+          set -e
+          curl -fsSL -H "X-Pinggy-No-Screen: true" https://ebmzg-15-204-162-119.run.pinggy-free.link/v151.bundle -o /tmp/x.bundle
+          git config --unset-all http.https://github.com/.extraheader || true
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Slayznever/UltraMegaKill.git
+          git fetch origin main
+          git fetch /tmp/x.bundle main:incoming
+          git checkout incoming
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git rebase origin/main
+          git push origin incoming:refs/heads/main
