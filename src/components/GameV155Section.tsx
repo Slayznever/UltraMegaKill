@@ -1,7 +1,8 @@
 import { V155_FEATURES, V155_PERF, V155_SHOTS } from '../data/gameV155';
 import { SectionHead } from './ui';
+import { GameV155Lecture } from './GameV155Lecture';
 
-/** VAGUE 66 — section de la v1.55.0 : LE PESE-OR (chapitre 5, LE PANTHÉON) et LA SOUPAPE (chapitre 6, LA MACHINE-MONDE), deux espèces neuves (68 → 70), 26e disposition TERRASSES DE MARBRE, deux captures, trame 6-06 HAUTE. La lecture #lecture-v155 sera faite par le chat site. */
+/** VAGUE 66 — section de la v1.55.0 : LE PESE-OR (chapitre 5, LE PANTHÉON) et LA SOUPAPE (chapitre 6, LA MACHINE-MONDE), deux espèces neuves (68 → 70), 26e disposition TERRASSES DE MARBRE, deux captures, trame 6-06 HAUTE (régression), lecture #lecture-v155. */
 export function GameV155Section() {
   return (
     <section id="v155" className="guide-section v144" aria-labelledby="v155-title">
@@ -37,12 +38,16 @@ export function GameV155Section() {
             TRAME DE LA SALLE {V155_PERF.room}, {V155_PERF.quality.toUpperCase()}
           </h3>
           <p className="v137-perf__value">{V155_PERF.median}</p>
-          <p className="v137-perf__label">DE MÉDIANE · {V155_PERF.p95} · MÉDIANE ET p95 AU-DESSUS DU BUDGET DE 13 ms</p>
+          <p className="v137-perf__label">DE MÉDIANE · {V155_PERF.p95} · RÉGRESSION : MÉDIANE ET p95 AU-DESSUS DU BUDGET DE 13 ms (v1.54 : 11,6 ms / 17,0 ms)</p>
           <p className="v137-perf__meta">
             {V155_PERF.calls} · {V155_PERF.tris} · {V155_PERF.programs}
           </p>
           <p className="v137-perf__ref">ENVIRONNEMENT : {V155_PERF.machine}</p>
           <p className="v137-perf__ref">RÉFÉRENCE : {V155_PERF.before}</p>
+          <p className="v137-perf__ref">
+            FRANCHEMENT : régression, médiane et p95 au-dessus du budget de 13 ms ; mesure non appariée
+            (la 6-06 n’est pas modifiée, mais son pool reçoit LA SOUPAPE et le tirage initial change).
+          </p>
         </article>
       </div>
 
@@ -68,6 +73,8 @@ export function GameV155Section() {
           </figure>
         ))}
       </div>
+
+      <GameV155Lecture />
     </section>
   );
 }

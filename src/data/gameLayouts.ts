@@ -33,10 +33,12 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "conduites": "GALERIES DE CONDUITES",
   "jube": "JUBÉ DES ORANTS",
   "tremie": "TRÉMIE DES ROUAGES",
-  "pont": "PONT DE CUIVRE"
+  "pont": "PONT DE CUIVRE",
+  "cloches": "CLOCHES DE BASALTE",
+  "terrasses": "TERRASSES DE MARBRE"
 };
 
-export const GAME_LAYOUT_COUNT = 24;
+export const GAME_LAYOUT_COUNT = 26;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -58,8 +60,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-09",
       "3-05",
-      "4-04",
-      "5-03",
       "6-07",
       "7-02"
     ]
@@ -114,9 +114,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "ilots",
     "name": "ÎLOTS SÉPARÉS",
-    "levels": [
-      "4-07"
-    ]
+    "levels": []
   },
   {
     "id": "colonnade",
@@ -243,6 +241,21 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "PONT DE CUIVRE",
     "levels": [
       "7-09"
+    ]
+  },
+  {
+    "id": "cloches",
+    "name": "CLOCHES DE BASALTE",
+    "levels": [
+      "4-04",
+      "4-07"
+    ]
+  },
+  {
+    "id": "terrasses",
+    "name": "TERRASSES DE MARBRE",
+    "levels": [
+      "5-03"
     ]
   }
 ];

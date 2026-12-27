@@ -86,7 +86,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
     title: 'SECTION « BOSS DE SALLE » : 0/15 À 15/15 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 68 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/15 à 15/15 gardiens vaincus, et 85 boss au total (70 de niveau + 15 de salle) dans la page « boss par type d’attaque ».',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 70 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/15 à 15/15 gardiens vaincus, et 85 boss au total (70 de niveau + 15 de salle) dans la page « boss par type d’attaque ».',
   },
   {
     id: 'coop',

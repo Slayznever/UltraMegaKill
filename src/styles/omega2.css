@@ -65,6 +65,36 @@
     border-top-color: var(--v64-copper-line);
   }
 
+  /* VAGUE 66 — lecture v1.55 dans le même style : fiches sur une colonne,
+     couleurs par nouveauté (or du PESE-OR, magenta de LA SOUPAPE, marbre des TERRASSES). */
+  .v155-lecture .v151-species {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v155-lecture .v151-species__card[data-v155-species='peseor'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v155-lecture .v151-species__card[data-v155-species='soupape'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v155-lecture .v151-species__card[data-v155-species='terrasses'] {
+    border-top-color: var(--v64-red-line);
+  }
+
+  .v155-lecture .v151-numbers__card[data-v155-mechanics='peseor'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v155-lecture .v151-numbers__card[data-v155-mechanics='soupape'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v155-lecture .v151-numbers__card[data-v155-mechanics='terrasses'] {
+    border-top-color: var(--v64-red-line);
+  }
+
   @media (hover: hover) {
     .v152-lecture .v152-layout:hover {
       border-color: var(--v64-amber-line);

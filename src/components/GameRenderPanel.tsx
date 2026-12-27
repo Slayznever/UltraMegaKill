@@ -726,7 +726,7 @@ export function GameRenderPanel() {
           <div className="gsn-table-wrap">
             <table className="gsn-table grn-table" id="render-perf-v155-table">
               <caption>
-                Trame HAUTE de la salle 6-06 LE CARILLON (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.55.0 comparé à la référence publiée v1.54.0 (même salle, même disposition, même ambiance, même espèce imposée ; pool du chapitre 6 changé par LA SOUPAPE, scène non appariée : 12 vivants au départ, 11 à la fin du profil). Budget de 13 ms : médiane et p95 au-dessus. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+                Trame HAUTE de la salle 6-06 LE CARILLON (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.55.0 comparé à la référence publiée v1.54.0 (même salle, même disposition, même ambiance, même espèce imposée ; pool du chapitre 6 changé par LA SOUPAPE, scène non appariée : 12 vivants au départ, 11 à la fin du profil). RÉGRESSION : médiane (14,7 ms) et p95 (27,5 ms) au-dessus du budget de 13 ms et au-dessus de la v1.54 (11,6 ms / 17,0 ms) ; mesure unique dans un navigateur cloud, non appariée. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
               </caption>
               <thead>
                 <tr>
