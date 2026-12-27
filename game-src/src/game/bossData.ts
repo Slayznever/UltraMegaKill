@@ -422,7 +422,7 @@ export const BOSS_DEFS: Record<BossKind, BossDef> = {
     attackType: 'mixte',
     attackTypes: ['tir', 'melee', 'zone', 'controle'],
     attackSummary: 'Grosses orbes de feu par 3, ruées lourdes à 26 dégâts et pluie de 5 scories ; COURONNE DE FEU : doubles anneaux de 14 flammes.',
-    name: 'LE CREUSET',
+    name: 'LE FONDEUR',
     subtitle: 'CŒUR DE FONTE',
     introLine: 'ENTRE. LE FOUR EST CHAUD.',
     phase2Title: 'PHASE 2 — LE FOYER EXPLOSE',
@@ -1498,8 +1498,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.42 ajoute LE PILON (chapitre 7, 7-03). La v1.43 ajoute LA COURONNE (chapitre 5, 5-05) : dixième gardien.
 // La v1.44 ajoute LE RÉGULATEUR (chapitre 6, 6-03) : onzième gardien. La v1.46 ajoute LE CONTREPOIDS (chapitre 6, 6-09) : douzième gardien.
 // La v1.47 ajoute LE SOUPIRAIL (chapitre 2, 2-09) : treizième gardien.
+// La v1.49 ajoute LE FONDEUR (chapitre 3, 3-06) : quatorzième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1757,6 +1758,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'SOUFFLE DE GIVRE : trois bouches de ventilation fixes crachent à tour de rôle un cône de froid (télégraphe 1,0 s, 12 m de long sur 11 m de large, 14 dégâts et fort recul sur 0,5 s, un seul coup par souffle) ; le cône laisse au sol une flaque de givre 6 s qui ralentit de moitié. Entre deux séries de trois souffles, il s’ouvre 1,4 s (dégâts ×1,5) puis recharge 1,6 à 2,2 s.',
     attacks: [
       { name: 'SOUFFLE DE GIVRE', windup: 1.0, damage: 14, text: 'Cône au sol depuis une des trois bouches (télégraphe 1,0 s, 12 m de long sur 11 m de large), puis le froid sort pendant 0,5 s : 14 dégâts et fort recul, un seul coup par souffle. Le cône laisse une flaque de givre 6 s : on y glisse, vitesse réduite de moitié, sans dégâts.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.49 : LA FOURNAISE a un deuxième gardien (chapitre 3, 3-06) — LE FONDEUR
+  {
+    id: 'fondeur',
+    name: 'LE FONDEUR',
+    subtitle: 'Fondeur de la Fournaise',
+    chapter: 2,
+    level: 25,
+    hp: 320,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'JET DE FONTE : deux jets en ligne de suite (télégraphe 0,9 s, 9 m de long sur 2,6 m de large, 13 dégâts et recul, un seul coup par jet). Puis BAIN DE FONTE : télégraphe 1,2 s (les trois plaques froides de la salle s’allument en bleu clair), le sol brûle 2,0 s : 9 dégâts toutes les 0,6 s hors des trois plaques froides (1,8 m chacune). Après le bain, il s’ouvre 1,6 s (anneau doré, dégâts ×1,5), puis recharge 1,4 à 2,0 s avant la série suivante.',
+    attacks: [
+      { name: 'JET DE FONTE', windup: 0.9, damage: 13, text: 'Bande de 9 m de long sur 2,6 m de large devant lui, direction verrouillée au début de l’armement (télégraphe 0,9 s, quatre cercles orange au sol) ; le jet de fonte sort 0,5 s : 13 dégâts et recul, un seul coup par jet. Deux jets d’affilée.' },
+      { name: 'BAIN DE FONTE', windup: 1.2, damage: 9, text: 'Toute la salle brûle 2,0 s : hors des trois plaques froides (cercles bleu clair de 1,8 m), le joueur prend 9 dégâts toutes les 0,6 s. Les trois plaques s’allument pendant le télégraphe de 1,2 s. Puis le fondeur s’ouvre 1,6 s (dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

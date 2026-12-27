@@ -94,7 +94,7 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.42 — Un de plus, chapitre 7 en 7-03 : PILON (zone, orbes de cuivre en pluie et anneau au sol).
  *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or).
  *  v1.44 — Un de plus, chapitre 6 en 6-03 : REGULATEUR (tir et mêlée, balayage de cinq orbes et presse en ligne). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail';
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -110,19 +110,24 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   regulateur: 'RÉGULATEUR',
   contrepoids: 'CONTREPOIDS',
   soupirail: 'SOUPIRAIL',
+  fondeur: 'FONDEUR',
 };
 /** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 — Variante de boss de salle ↔ numéro de snapshot coop (1..11). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : 13;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : 14;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
 /** v1.47 — LE SOUPIRAIL : longueur du cône de froid (m) et demi-largeur au bout (m). */
 const SOUPIRAIL_LEN = 12;
 const SOUPIRAIL_HALF = 5.5;
+/** v1.49 — LE FONDEUR : bande du jet de fonte (9 m de long, demi-largeur 1,3 m) et rayon des plaques froides (1,8 m). */
+const FONDEUR_JET_LEN = 9;
+const FONDEUR_JET_HALF = 1.3;
+const FONDEUR_PLATE_R = 1.8;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -502,6 +507,7 @@ class TypeVisuals {
     regulateur: new THREE.Color(1.15, 1.75, 1.62),
     contrepoids: new THREE.Color(1.5, 0.95, 0.75),
     soupirail: new THREE.Color(0.75, 1.35, 1.95),
+    fondeur: new THREE.Color(1.7, 1.0, 0.55),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -517,6 +523,7 @@ class TypeVisuals {
     regulateur: new THREE.Color(1.45, 2.2, 2.0),
     contrepoids: new THREE.Color(2.0, 1.3, 0.95),
     soupirail: new THREE.Color(1.0, 1.9, 2.4),
+    fondeur: new THREE.Color(2.2, 1.25, 0.6),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -666,6 +673,8 @@ class TypeVisuals {
               ? 1.2
             : enemy.variant === 'soupirail'
               ? 1.24
+            : enemy.variant === 'fondeur'
+              ? 1.26
             : enemy.variant === 'briseur'
             ? 1.32
             : enemy.variant === 'oeil'
@@ -913,6 +922,9 @@ export class Enemy implements EnemyLike {
   /** v1.47 — LA SOUFFLERIE : direction du cône, verrouillée au début de l'armement. */
   coneDirX = 0;
   coneDirZ = 1;
+  /** v1.49 — LE FONDEUR : les trois plaques froides ([x, z] × 3) du bain de fonte et délai avant la prochaine brûlure (0,6 s). */
+  plates: number[] = [];
+  burnCd = 0;
   /** v1.47 — LE SOUPIRAIL : positions des trois bouches fixes ([x, z] × 3) et flaques de givre ([x1, z1, r1, x2, z2, r2, ttl] × 3). */
   vents: number[] = [];
   puddles: number[] = [];
@@ -1105,6 +1117,8 @@ export class Enemy implements EnemyLike {
     if (this.type === 'salle' && this.variant === 'contrepoids' && this.state === 'recover') amount *= 1.5;
     // v1.47 — SOUPIRAIL : entre deux séries de souffles, il s'ouvre 1,4 s : dégâts ×1,5.
     if (this.type === 'salle' && this.variant === 'soupirail' && this.state === 'recover') amount *= 1.5;
+    // v1.49 — FONDEUR : après le bain de fonte, il s'ouvre 1,6 s : dégâts ×1,5.
+    if (this.type === 'salle' && this.variant === 'fondeur' && this.state === 'recover') amount *= 1.5;
     // v1.46 — PORTE-SCEAU : le sceau absorbe les tirs légers (revolver, clous, pièces) tant qu'il a des PV ;
     // les coups lourds (explosion, rail, mêlée, environnement, renvoi, arc, fouet) et les tirs à la tête le traversent.
     if (this.sealHp > 0 && !info.headshot) {
@@ -2230,7 +2244,7 @@ export class EnemyManager {
     if (!low) {
       for (const e of this.list) {
         if (!e.alive || e.type !== 'salle' || e.variant === 'faille') continue;
-        if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail') continue;
+        if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur') continue;
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
           let mesh = this.salleRings[n];
@@ -7103,6 +7117,7 @@ export class EnemyManager {
     else if (enemy.variant === 'regulateur') this.aiSalleRegulateur(enemy, dt, dist);
     else if (enemy.variant === 'contrepoids') this.aiSalleContrepoids(enemy, dt, dist);
     else if (enemy.variant === 'soupirail') this.aiSalleSoupirail(enemy, dt, dist);
+    else if (enemy.variant === 'fondeur') this.aiSalleFondeur(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -8246,6 +8261,172 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.49 — LE FONDEUR (chapitre 3, 3-06, zone)
+  // Deux JETS DE FONTE d'affilée (télégraphe 0,9 s, bande de 9 m sur 2,6 m, 13 dégâts + recul, un coup
+  // par jet), puis BAIN DE FONTE : télégraphe 1,2 s (les trois plaques froides s'allument), le sol brûle
+  // 2,0 s (9 dégâts toutes les 0,6 s hors des trois plaques de 1,8 m). Après le bain, il s'ouvre 1,6 s
+  // (anneau doré, dégâts ×1,5), puis recharge 1,4 à 2,0 s : la fenêtre de dégâts existe et se voit.
+  private aiSalleFondeur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.2);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.telegraph = enemy.nextAtk === 1 ? 1.2 : 0.9;
+      if (enemy.stateTime >= enemy.telegraph) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        enemy.burnCd = 0;
+        this.audio.play('slam', { volume: enemy.nextAtk === 1 ? 0.7 : 0.6, pan: this.panFor(enemy.pos), pitch: enemy.nextAtk === 1 ? 0.55 : 1.35 });
+        if (enemy.nextAtk === 1) this.fx.flash(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z), 4.0, 0xff8a3a);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.nextAtk === 1) {
+        // BAIN DE FONTE : le sol brûle 2,0 s ; les trois plaques froides sont les seuls refuges.
+        if (enemy.burnCd > 0) enemy.burnCd = Math.max(0, enemy.burnCd - dt);
+        if (this.player.isAlive() && this.player.pos.y < enemy.pos.y + 1.6) {
+          let safe = false;
+          for (let i = 0; i + 1 < enemy.plates.length; i += 2) {
+            if (Math.hypot(this.player.pos.x - enemy.plates[i]!, this.player.pos.z - enemy.plates[i + 1]!) <= FONDEUR_PLATE_R) {
+              safe = true;
+              break;
+            }
+          }
+          if (!safe && enemy.burnCd <= 0) {
+            enemy.burnCd = 0.6;
+            this.damagePlayer(9, enemy);
+            this.player.addShake(0.18);
+            this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.15, this.player.pos.z), new THREE.Vector3(0, 1, 0), 6, 0xff7a30);
+          }
+        }
+        if (Math.floor(enemy.stateTime * 10) !== Math.floor((enemy.stateTime - dt) * 10)) {
+          for (let i = 0; i < 3; i++) {
+            const a = enemy.anim * 1.7 + i * 2.09;
+            this.fx.smoke(new THREE.Vector3(enemy.pos.x + Math.cos(a) * 5.5, enemy.pos.y + 0.4, enemy.pos.z + Math.sin(a) * 5.5), 1.2, 1.1, 0xff9a4a);
+          }
+        }
+        if (enemy.stateTime >= 2.0) {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(1.4, 2.0);
+          enemy.plates.length = 0;
+          this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.12), 2.2);
+        }
+        return;
+      }
+      // JET DE FONTE : bande de 9 m sur 2,6 m, 0,5 s, un seul coup par jet.
+      const dx = enemy.volley[0] ?? 0;
+      const dz = enemy.volley[1] ?? 1;
+      const px = this.player.pos.x - enemy.pos.x;
+      const pz = this.player.pos.z - enemy.pos.z;
+      const along = px * dx + pz * dz;
+      const side = Math.abs(px * -dz + pz * dx);
+      const inJet = along > -0.3 && along <= FONDEUR_JET_LEN && side <= FONDEUR_JET_HALF + 0.3 && Math.abs(this.player.pos.y - enemy.pos.y) < 2.4;
+      if (Math.floor(enemy.stateTime * 12) !== Math.floor((enemy.stateTime - dt) * 12)) {
+        for (let i = 1; i <= 3; i++) {
+          const d = (FONDEUR_JET_LEN * i) / 3.4;
+          this.fx.smoke(new THREE.Vector3(enemy.pos.x + dx * d, enemy.pos.y + 0.8, enemy.pos.z + dz * d), 1.2, 1.0, 0xff9a4a);
+        }
+      }
+      if (!enemy.dashCombo && inJet) {
+        enemy.dashCombo = 1;
+        this.damagePlayer(13, enemy);
+        this.player.vel.x += dx * 12;
+        this.player.vel.z += dz * 12;
+        this.player.addShake(0.3);
+      }
+      if (enemy.stateTime >= 0.5) {
+        enemy.volley.length = 0;
+        enemy.patternCount += 1;
+        if (enemy.patternCount < 2) {
+          this.startFondeurJet(enemy);
+        } else {
+          this.startFondeurBurn(enemy);
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // 1,6 s : il s'ouvre, dégâts ×1,5 (voir takeDamage) ; anneau doré au sol.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // chase : il flotte au centre de la salle ; recharge 1,4 à 2,0 s entre deux séries.
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.3;
+      dz = ux * enemy.orbitDir * 0.3;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.55, dt);
+    enemy.bobY = 0.15 + Math.sin(enemy.anim * 2.4) * 0.06;
+    if (enemy.attackCd <= 0 && dist < 26) {
+      enemy.patternCount = 0;
+      enemy.nextAtk = 0;
+      this.startFondeurJet(enemy);
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.45 });
+    }
+  }
+
+  /** v1.49 — FONDEUR : arme un JET DE FONTE dans la direction verrouillée vers le joueur. */
+  private startFondeurJet(enemy: Enemy): void {
+    let dx = this.player.pos.x - enemy.pos.x;
+    let dz = this.player.pos.z - enemy.pos.z;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.6) {
+      dx = 0;
+      dz = 1;
+    } else {
+      dx /= len;
+      dz /= len;
+    }
+    enemy.volley = [dx, dz];
+    enemy.yaw = Math.atan2(dx, dz);
+    enemy.state = 'windup';
+    enemy.stateTime = 0;
+    enemy.nextAtk = 0;
+  }
+
+  /** v1.49 — FONDEUR : pose les trois plaques froides (autour de lui, hors des murs) et arme le BAIN DE FONTE. */
+  private startFondeurBurn(enemy: Enemy): void {
+    if (enemy.plates.length === 0) {
+      const bx = enemy.pos.x;
+      const bz = enemy.pos.z;
+      const offs: [number, number][] = [[-5.0, -1.5], [5.0, -1.5], [0, -6.0]];
+      for (const [ox, oz] of offs) {
+        let fx = bx + ox;
+        let fz = bz + oz;
+        if (this.world.pointSolid(fx, enemy.pos.y + 1.0, fz, 0.5)) {
+          fx = bx + ox * 0.5;
+          fz = bz + oz * 0.5;
+        }
+        if (this.world.pointSolid(fx, enemy.pos.y + 1.0, fz, 0.5)) {
+          fx = bx;
+          fz = bz + 2.5;
+        }
+        enemy.plates.push(fx, fz);
+      }
+    }
+    enemy.state = 'windup';
+    enemy.stateTime = 0;
+    enemy.nextAtk = 1;
+  }
+
   // CONTREPOIDS (chapitre 6, 6-09, v1.46, zone) : poids suspendu au plafond qui bascule au-dessus de la nef.
   // BALAYAGE : bande de télégraphe sur toute la largeur de la nef (0,9 s), puis le poids traverse la nef
   // (16 dégâts au passage). CHARGE : quatre points tirés dans la salle (télégraphe 0,7 s), puis les poids
@@ -9361,6 +9542,50 @@ export class EnemyManager {
         }
       }
       return out.slice(0, 6);
+    }
+    // v1.49 — FONDEUR : BAIN DE FONTE (les trois plaques froides en bleu clair + les cercles orange de la fournaise),
+    // RÉCUPÉRATION (anneau doré de la fenêtre de dégâts) et JET DE FONTE (quatre cercles le long de la bande de 9 m).
+    if (e.type === 'salle' && e.variant === 'fondeur') {
+      if (e.state === 'windup' && e.nextAtk === 1) {
+        for (let i = 0; i + 1 < e.plates.length && out.length < 3; i += 2) {
+          out.push([r2(e.plates[i]!), r2(e.pos.y + 0.1), r2(e.plates[i + 1]!), FONDEUR_PLATE_R, 0x9ae0ff]);
+        }
+        const grow = Math.min(1, e.stateTime / 1.2);
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(5 + grow * 3), 0xff8a3a]);
+        out.push([r2(e.pos.x - 5), r2(e.pos.y + 0.1), r2(e.pos.z - 2), r2(4.5 + grow * 2), 0xff8a3a]);
+        out.push([r2(e.pos.x + 5), r2(e.pos.y + 0.1), r2(e.pos.z - 2), r2(4.5 + grow * 2), 0xff8a3a]);
+        return out.slice(0, 6);
+      }
+      if (e.state === 'attack' && e.nextAtk === 1) {
+        for (let i = 0; i + 1 < e.plates.length && out.length < 3; i += 2) {
+          out.push([r2(e.plates[i]!), r2(e.pos.y + 0.1), r2(e.plates[i + 1]!), FONDEUR_PLATE_R, 0x9ae0ff]);
+        }
+        const k = Math.max(0, 1 - e.stateTime / 2.0);
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 9, 0xffb050]);
+        if (k > 0) out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.5 + k * 1.5), 0xffe08a]);
+        return out.slice(0, 6);
+      }
+      if (e.state === 'recover') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.5 + Math.min(1, e.stateTime / 1.6) * 1.0), 0xffe08a]);
+        return out;
+      }
+      if ((e.state === 'windup' || e.state === 'attack') && e.volley.length >= 2) {
+        const dx = e.volley[0]!;
+        const dz = e.volley[1]!;
+        const k = e.state === 'attack' ? 1 : Math.min(1, 0.35 + e.stateTime * 0.75);
+        for (let i = 1; i <= 4; i++) {
+          const d = (FONDEUR_JET_LEN * i) / 4;
+          out.push([
+            r2(e.pos.x + dx * d),
+            r2(e.pos.y + 0.1),
+            r2(e.pos.z + dz * d),
+            r2(FONDEUR_JET_HALF * k),
+            e.state === 'attack' ? 0xffe0a0 : 0xff9a3a,
+          ]);
+        }
+        return out.slice(0, 6);
+      }
+      return out;
     }
     if (e.state !== 'windup') return out;
     // v1.26 — Télégraphes des nouvelles espèces (HARPON, PENDU, RICOCHEUR) et des boss de salle.
