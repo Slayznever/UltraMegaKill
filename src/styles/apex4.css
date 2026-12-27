@@ -1,0 +1,397 @@
+/* =========================================================
+   VAGUE 59 — lecture de la v1.46 (rendu du site).
+   Chargé après site.css … apex3.css, avant print.css.
+   Aucun texte, aucun chiffre, aucun nom ni date n'est modifié :
+   seulement le bloc #lecture-v146 (quatre espèces, LE CONTREPOIDS,
+   les armes et l'air), les ancres de la vague et la lisibilité
+   en 390 px. Tout est dans @media screen : l'impression ne bouge
+   pas. Aucune animation : rien à couper en mouvement réduit.
+   ========================================================= */
+
+@media screen {
+  :root {
+    --v59-copper: rgba(240, 176, 110, 0.5);
+    --v59-edge: rgba(240, 176, 110, 0.32);
+    --v59-jade: rgba(90, 240, 224, 0.5);
+    --v59-panel: rgba(18, 14, 12, 0.62);
+  }
+
+  /* ---------------- ancres de la vague ---------------- */
+
+  #lecture-v146,
+  #v146,
+  #design-v146,
+  #render-perf-v146-table {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------------- bloc de lecture v1.46 ---------------- */
+
+  .v146-lecture {
+    margin-top: 30px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(240, 176, 110, 0.22);
+    min-width: 0;
+  }
+
+  .v146-lecture__title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    color: #fff6e7;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-lecture__lead {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #c8bfb0;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-lecture__sub {
+    margin: 26px 0 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--v59-copper);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    color: #ffd7a6;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- quatre espèces : grille de fiches ---------------- */
+
+  .v146-species {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .v146-species__card,
+  .v146-boss,
+  .v146-arms__card {
+    min-width: 0;
+    padding: 18px 18px 16px;
+    border: 1px solid rgba(247, 242, 232, 0.14);
+    border-radius: 4px;
+    background: var(--v59-panel);
+    box-shadow: 0 18px 34px -26px rgba(0, 0, 0, 0.95);
+  }
+
+  .v146-species__card {
+    border-top: 2px solid var(--v59-edge);
+  }
+
+  .v146-species__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .v146-species__head h5,
+  .v146-boss__head h5,
+  .v146-arms__card h5 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.32rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: #fff6e7;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-species__hp {
+    flex: none;
+    padding: 3px 8px;
+    border: 1px solid var(--v59-edge);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #ffd9a8;
+    white-space: nowrap;
+  }
+
+  .v146-species__role {
+    display: block;
+    margin: 4px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #e2a06a;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-species__dl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0 0;
+  }
+
+  .v146-species__dl > div {
+    min-width: 0;
+    padding-left: 10px;
+    border-left: 2px solid rgba(240, 176, 110, 0.24);
+  }
+
+  .v146-species__dl dt {
+    margin: 0 0 3px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #ffd7a6;
+  }
+
+  .v146-species__dl dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #c8bfb0;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-species__source {
+    margin: 12px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(240, 176, 110, 0.18);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
+    color: rgba(247, 242, 232, 0.46);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- LE CONTREPOIDS ---------------- */
+
+  .v146-boss {
+    border-top: 2px solid var(--v59-jade);
+  }
+
+  .v146-boss__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+
+  .v146-boss__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .v146-boss__attacks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .v146-boss__attack {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(90, 240, 224, 0.22);
+    border-radius: 3px;
+    background: rgba(10, 18, 18, 0.5);
+  }
+
+  .v146-boss__attack h6 {
+    margin: 0 0 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #8ef0e2;
+  }
+
+  .v146-boss__attack p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #c8bfb0;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-boss__window,
+  .v146-boss__counter {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #c8bfb0;
+    overflow-wrap: anywhere;
+  }
+
+  .v146-boss__window b,
+  .v146-boss__counter b {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #ffd7a6;
+  }
+
+  /* ---------------- les armes et l'air ---------------- */
+
+  .v146-arms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .v146-arms__card {
+    border-top: 2px solid var(--v59-edge);
+  }
+
+  .v146-arms__card h5 {
+    font-size: 1.02rem;
+    line-height: 1.2;
+  }
+
+  .v146-arms__card p {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #c8bfb0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- liens internes ---------------- */
+
+  .v146-lecture__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .v146-lecture__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--v59-edge);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #ffd7a6;
+    text-decoration: none;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .v146-lecture__links a:hover {
+      border-color: var(--v59-copper);
+      background: rgba(240, 176, 110, 0.08);
+    }
+  }
+
+  /* ---------------- 390 px : une colonne, rien qui déborde ---------------- */
+
+  @media screen and (max-width: 760px) {
+    /* état du simulateur : la colonne unique ne doit pas se dilater sur un mot long */
+    .sim-section .sim-state {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sim-section .sim-state__item {
+      min-width: 0;
+      grid-column: auto;
+    }
+
+    .sim-section .sim-state__item h4,
+    .sim-section .sim-state__item p {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .v146-species,
+    .v146-arms,
+    .v146-boss__attacks,
+    .v146-boss__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    #lecture-v146,
+    #v146,
+    #design-v146,
+    #render-perf-v146-table {
+      scroll-margin-top: 130px;
+    }
+
+    .v146-lecture {
+      margin-top: 22px;
+      padding-top: 20px;
+    }
+
+    .v146-lecture__title {
+      font-size: 1.25rem;
+      line-height: 1.15;
+    }
+
+    .v146-lecture__lead,
+    .v146-species__dl dd,
+    .v146-boss__attack p,
+    .v146-boss__window,
+    .v146-boss__counter,
+    .v146-arms__card p {
+      font-size: 0.92rem;
+      line-height: 1.62;
+    }
+
+    .v146-species__card,
+    .v146-boss,
+    .v146-arms__card {
+      padding: 14px 14px 13px;
+    }
+
+    .v146-species__head h5,
+    .v146-boss__head h5 {
+      font-size: 1.14rem;
+    }
+
+    .v146-lecture__sub {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .v146-lecture__links a {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      padding: 11px 12px;
+      text-align: center;
+      line-height: 1.45;
+    }
+  }
+
+  /* ---------------- mouvement réduit ---------------- */
+
+  .reduce-motion .v146-lecture__links a {
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v146-lecture__links a {
+      transition: none !important;
+    }
+  }
+}

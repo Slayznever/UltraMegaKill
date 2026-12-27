@@ -1,7 +1,8 @@
 import { V146_FEATURES, V146_PERF, V146_SHOTS } from '../data/gameV146';
 import { SectionHead } from './ui';
+import { GameV146Lecture } from './GameV146Lecture';
 
-/** VAGUE 58 — courte section : la vague v1.46.0 (quatre espèces, LE CONTREPOIDS, métal des armes, air) en quatre cartes, quatre captures et la trame de 6-06. */
+/** VAGUE 58 — courte section : la vague v1.46.0 (quatre espèces, LE CONTREPOIDS, métal des armes, air) en quatre cartes, quatre captures et la trame de 6-06. VAGUE 59 — lecture détaillée des quatre espèces, de LE CONTREPOIDS, des armes et de l’air. */
 export function GameV146Section() {
   return (
     <section id="v146" className="guide-section v144" aria-labelledby="v146-title">
@@ -67,11 +68,7 @@ export function GameV146Section() {
         ))}
       </div>
 
-      <p className="v137-more">
-        <a href="#design-v146">
-          LIRE LA LECTURE v1.46 ET LE TABLEAU TRAME DANS LE RENDU 3D <span aria-hidden="true">→</span>
-        </a>
-      </p>
+      <GameV146Lecture />
     </section>
   );
 }
