@@ -24,8 +24,8 @@ export const changelog: ChangelogWave[] = [
     summary: "Le module de jeu passe en v1.48.0 (vague 61 : quatre espèces neuves pour les chapitres 5 à 7, captures v148-coulee et v148-prieure, tableau #render-perf-v148-table, section #v148, bloc #design-v148, journal et version 1.48.0). Aucun chiffre d’équilibrage existant modifié (PV, dégâts, seuils, cadence, vitesse), coop UMK-XXXX (direct, rien d’enregistré) et télégraphes des gardiens côté hôte et côté invité inchangés. Trame 6-06 HAUTE : 19,9 ms de médiane / 24,7 ms de p95, 247 appels, 106 578 triangles, 73 programmes (9 vivants, une passe) — budget de 13 ms DÉPASSÉ face à la référence v1.47 lot 4 (8,3 ms / 12,6 ms · 93 appels · 80 916 triangles · 56 programmes) ; aucun décor retiré. Compteurs : 60 espèces, 83 boss (70 de niveau + 13 gardiens), 13 gardiens de salle, 21 dispositions, 9 ambiances, musée 13/13, 57 crânes, 70 niveaux, 7 chapitres.",
     date: "2026-12-27",
     commits: [
-      { hash: "c82be49", date: "2026-12-27", subject: "Publish v1.48: four new species, captures, perf table, v1.48 section, journal and version 1.48.0" },
-      { hash: "6834585", date: "2026-12-27", subject: "Add four new species for v1.48: LA PRIEURE, LE VOLANT, LE SCELLEUR and LA COULÉE" },
+      { hash: "b9f0fe3", date: "2026-12-27", subject: "Publish v1.48: four new species, captures, perf table, v1.48 section, journal and version 1.48.0" },
+      { hash: "09af2f8", date: "2026-12-27", subject: "Add four new species for v1.48: LA PRIEURE, LE VOLANT, LE SCELLEUR and LA COULÉE" },
     ],
   },
   {
