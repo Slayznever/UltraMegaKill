@@ -13,6 +13,30 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v145-nuit',
+    src: 'img/captures/v145-nuit.webp',
+    title: 'LUMIÈRE v1.45 — 6-02 LA MACHINE-MONDE : LES TROIS ESPÈCES PROCHES, NETTES',
+    legend:
+      'Salle de 6-02 dans LA MACHINE-MONDE après la v1.45 : les trois espèces proches de la caméra ne brûlent plus — LE CROCHETEUR (orange, à gauche), LE BOURRON (rose, au centre) et LE GUETTEUR (violet, derrière) gardent leurs volumes, leurs faces et leurs couleurs. Bloom réduit de 55 % au plus fort sur les pixels très clairs, halation réduite de 72 %, épaulement doux des hautes lumières avant ACES et halo additif réduit de 55 % près d’une source : l’ambiance turquoise et cuivre de la salle est conservée.',
+    alt: 'Salle 6-02 de LA MACHINE-MONDE après la v1.45 : dans la lumière turquoise de la salle, LE CROCHETEUR orange et LE BOURRON rose se tiennent à quelques mètres de la caméra, LE GUETTEUR violet derrière eux ; les modèles sont nets et détaillés, rouages dorés muraux, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v145-decor',
+    src: 'img/captures/v145-decor.webp',
+    title: 'DÉCOR v1.45 — 7-05 LA PORTE DE CUIVRE : ENGRENAGES DE CUIVRE',
+    legend:
+      'Salle de 7-05 (LA SALLE DES SERRURES) dans LA PORTE DE CUIVRE après la v1.45 : nouvelle disposition ENGRENAGES DE CUIVRE — quatre socles bas à rouage (1,9 × 1,15 × 1,9 m) en losange, chacun surmonté d’un rouage de cuivre horizontal, deux buses de vapeur et deux lampes à arc cuivrées en plus du relief du chapitre (linteaux, grilles de cuivre, grands rouages muraux). La nef centrale et les passages latéraux restent libres ; les socles ont une collision propre.',
+    alt: 'Salle 7-05 de LA PORTE DE CUIVRE après la v1.45 : dans une lumière cuivre et turquoise, quatre socles bas à rouage de cuivre (dont deux au premier plan à gauche et à droite), buses de vapeur, grands rouages dorés sur les murs, barreaux et linteaux de cuivre au plafond, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v145-garde',
+    src: 'img/captures/v145-garde.webp',
+    title: 'GARDIEN v1.45 — 7-03 LA PORTE DE CUIVRE : LE PILON EN GARDE, MARQUE AU SOL',
+    legend:
+      'Salle de 7-03 dans LA PORTE DE CUIVRE après la v1.45 : LE PILON (330 PV, boss de salle du chapitre 7) en pleine préventive du COUP DE PILON — son anneau au sol de 8,5 m est dessiné pendant 0,85 s avant l’impact, chez l’hôte comme chez l’invité en coop (snapshot des anneaux de télégraphe). Barre de vie « LE PILON — PHASE 1 », décor de cuivre et rouages dorés de la salle.',
+    alt: 'Salle 7-03 de LA PORTE DE CUIVRE après la v1.45 : LE PILON, gardien de salle orange et cuivre debout au centre face au joueur, barre de vie rouge « LE PILON » en haut de l’écran, anneau de télégraphe doré au sol autour de lui, grands rouages dorés muraux, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'v144-relief',
     src: 'img/captures/v144-relief.webp',
     title: 'RELIEF v1.44 — 5-02 LE PANTHÉON : ARCUTURES ET STATUES EN NICHE',
@@ -23,9 +47,9 @@ const CAPTURES: GameCapture[] = [
   {
     id: 'v144-especes',
     src: 'img/captures/v144-especes.webp',
-    title: 'ESPÈCES v1.44 — 6-02 LA MACHINE-MONDE : GUETTEUR, BOURRON ET CROCHETEUR',
+    title: 'ESPÈCES v1.44 — 6-02 LA MACHINE-MONDE : GUETTEUR, BOURRON ET CROCHETEUR (CAPTURE REFAITE EN v1.45)',
     legend:
-      'Salle de 6-02 dans LA MACHINE-MONDE après la v1.44 : les trois nouvelles espèces réunies devant les conduites (trois tuyaux à colliers, boîtiers de jonction à lueur turquoise) et la passerelle technique à caillebotis — GUETTEUR à gauche (tireur à couvert, lueur bleue), BOURRON au centre (chargeur au sac, qui se divise en deux BOURRONS MINEURS à sa mort) et CROCHETEUR à droite (crochet qui colle au joueur et l’empêche de reculer).',
+      'Capture refaite après la correction de lumière v1.45 (bloom et halo réduits sur les surfaces proches très claires) : les trois espèces ne brûlent plus. Salle de 6-02 dans LA MACHINE-MONDE après la v1.44 : les trois nouvelles espèces réunies devant les conduites (trois tuyaux à colliers, boîtiers de jonction à lueur turquoise) et la passerelle technique à caillebotis — GUETTEUR à gauche (tireur à couvert, lueur bleue), BOURRON au centre (chargeur au sac, qui se divise en deux BOURRONS MINEURS à sa mort) et CROCHETEUR à droite (crochet qui colle au joueur et l’empêche de reculer).',
     alt: 'Salle 6-02 de LA MACHINE-MONDE après la v1.44 : murs de tôles et d’acier, conduites à colliers et boîtiers à lueur turquoise, passerelle technique en caillebotis avec garde-corps ; au centre, les trois nouvelles espèces GUETTEUR (à gauche), BOURRON (au centre) et CROCHETEUR (à droite).',
   },
   {
@@ -389,8 +413,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les trois captures v1.41 ouvrent la galerie, puis les v1.40, les v1.39, les v1.38, les v1.37 et le reste dans l’ordre existant. */
+/** Les trois captures v1.45 ouvrent la galerie, puis les v1.44, les v1.43 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v145-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v144-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v143-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v142-')),
@@ -401,6 +426,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v145-') &&
       !capture.id.startsWith('v144-') &&
       !capture.id.startsWith('v143-') &&
       !capture.id.startsWith('v142-') &&

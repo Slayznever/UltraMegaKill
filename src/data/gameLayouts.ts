@@ -22,10 +22,12 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "colonnade": "COLONNADE CENTRALE",
   "passages": "PASSAGES DE CUIVRE",
   "herses": "HERSES DE CUIVRE",
-  "machoires": "MÂCHOIRES DE PIERRE"
+  "machoires": "MÂCHOIRES DE PIERRE",
+  "turbines": "TURBINES JUMELLES",
+  "engrenages": "ENGRENAGES DE CUIVRE"
 };
 
-export const GAME_LAYOUT_COUNT = 13;
+export const GAME_LAYOUT_COUNT = 15;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -59,10 +61,8 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "4-09",
       "5-03",
       "5-05",
-      "6-05",
       "6-07",
-      "7-02",
-      "7-05"
+      "7-02"
     ]
   },
   {
@@ -167,6 +167,20 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-07",
       "2-04"
+    ]
+  },
+  {
+    "id": "turbines",
+    "name": "TURBINES JUMELLES",
+    "levels": [
+      "6-05"
+    ]
+  },
+  {
+    "id": "engrenages",
+    "name": "ENGRENAGES DE CUIVRE",
+    "levels": [
+      "7-05"
     ]
   }
 ];

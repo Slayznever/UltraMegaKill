@@ -1078,3 +1078,66 @@ export const DESIGN_V144 = {
   limites:
     'les passerelles, balcons et passerelles techniques sont la seule collision ajoutée : on peut s’y poser mais pas marcher dessus comme sur un pont (segments de 4,8 m séparés) ; les arcatures, statues, conduites, linteaux et grilles sont purement décoratifs ; les nouvelles espèces n’apparaissent pas dans les chapitres 1 à 3 (hors Survie) ; LE RÉGULATEUR ne garde que la 6-03 ; la séquence de victoire se déclenche sur la fin de la campagne normale, pas en NG+, mutateurs, coop ni épreuves ; la trame est prise dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
 };
+
+export interface PerfV145Row {
+  code: string;
+  mark?: string;
+  /** Build v1.44.0 (HAUT, 1440×900, profile(16, 6), vague d'ennemis réveillée). */
+  v144: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.45.0 (HAUT, 1440×900, profile(16, 6), vague d'ennemis réveillée). */
+  v145: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.45 — lumière (bloom, tone mapping, halation, halo de proximité), deux dispositions de salle
+ * (TURBINES JUMELLES 6-05, ENGRENAGES DE CUIVRE 7-05), télégraphes au sol des onze gardiens de salle :
+ * un passage de mesure ciblé sur la salle 6-06 en qualité HAUTE avec la vague d'ennemis réveillée,
+ * comparé au build v1.44.0 pris avec le même protocole.
+ */
+export const RENDER_PERF_V145 = {
+  version: 'v1.45',
+  measured: true,
+  highBudgetMs: 14,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que la mesure publiée v1.42 et celle de la v1.44.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE forcée (g.applyQuality(« high ») : ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), boucle rAF coupée (cancelAnimationFrame), g.begin(55) (6-06), 100 pas de simulation (1/60 s) depuis le sas : la vague d’ennemis de la salle est réveillée et en place (12 ennemis vivants au départ du relevé, 12 pendant la mesure, vérifié par g.enemies.getAliveCount()), puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes).',
+  before:
+    'v1.44.0 (même poste, même protocole, vague d’ennemis réveillée) : 11,1 ms de médiane / 26,0 ms de p95, 290 appels de dessin, 90 422 triangles, 53 programmes.',
+  after:
+    'v1.45.0 : 13,5 ms de médiane / 18,5 ms de p95, 314 appels de dessin, 95 956 triangles, 51 programmes (update 2,6 ms, scène 10,4 ms, bloom 0,1 ms, FXAA 0,1 ms), vague d’ennemis réveillée (12 vivants au départ, 12 pendant la mesure). Budget HAUT de 14 ms tenu de justesse (13,5 ms), marge de 0,5 ms.',
+  note:
+    'CE QUE LA v1.45 CHANGE CÔTÉ COÛT : le correctif de lumière est un épaulement de plus dans le shader de composition et deux masques par pixel (aucune passe, aucune lecture de plus) ; le halo de proximité est un calcul de distance sur les ennemis et projectiles vivants hors shader ; les deux nouvelles dispositions réutilisent les blocs, rouages, buses et lampes existants, fusionnés au build de la salle ; les marques au sol des gardiens sont un pool de 40 anneaux réutilisés, dessiné seulement pendant les préventives. Qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048²), aucun décor retiré, aucune dépendance ajoutée.',
+  caveat:
+    'CE QUE CES CHIFFRES DISENT VRAIMENT : même poste et même protocole que la mesure publiée v1.42 et celle de la v1.44 (Chromium cloud, chaîne gl ANGLE Metal Apple M4 Pro, 1440×900, profile(16, 6), boucle rAF coupée, vague d’ennemis en place). La médiane de 13,5 ms tient le budget de 14 ms de 0,5 ms : c’est dans le budget, mais sans grande marge — l’écart de 2,4 ms avec la v1.44 vient surtout de la scène (10,4 ms contre 8,3 ms) et de la file d’attente du navigateur cloud partagé, pas d’une baisse de qualité ; le p95 de 18,5 ms est meilleur que celui de la v1.44 (26,0 ms). Aucun décor retiré, aucune qualité baissée, aucune dépendance ajoutée ; coop v1.33.1 et gardien de la 4-08 intacts.',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 14 ms',
+      v144: { median: 11.1, p95: 26.0, calls: 290, tris: 90422, programs: 53 },
+      v145: { median: 13.5, p95: 18.5, calls: 314, tris: 95956, programs: 51 },
+    },
+  ] as PerfV145Row[],
+};
+
+export const DESIGN_V145 = {
+  version: 'v1.45',
+  resume:
+    'LUMIÈRE ET CONTENU DE SALLE — la lumière trop forte sur les modèles clairs est corrigée (moins de bloom et de halation sur les surfaces proches très claires, épaulement doux des hautes lumières avant ACES, halo additif réduit quand la caméra est près d’une source), deux dispositions de salle rejoignent les treize existantes (TURBINES JUMELLES en 6-05, ENGRENAGES DE CUIVRE en 7-05, quinze dispositions au total avec la salle ouverte), et chacune des attaques des onze gardiens de salle porte une marque au sol lisible au moins 0,5 s avant l’impact, chez l’hôte comme chez l’invité en coop. Sans toucher à aucun chiffre d’équilibrage, à une hitbox, à un texte de règle, au coop v1.33.1 ni au gardien de la 4-08 ; aucune dépendance ajoutée.',
+  lumiere:
+    'LUMIÈRE (post.ts, game.ts) : dans la passe de composition, la luminance HDR du pixel (max des trois canaux, avant tone mapping) donne un masque « chaud » (smoothstep de 1,15 à 2,4) : le bloom ajouté est multiplié par (1 − 0,55 × chaud) et la halation par (1 − 0,72 × chaud). Le tone mapping garde ACES mais reçoit désormais une entrée à épaulement doux : au-delà de 0,9 (linéaire), chaque canal est compressé par over × (1 − 1 / (1 + 0,9 × over)) — les valeurs sous 0,9 sont inchangées, donc l’image ne s’assombrit pas — puis ACES. Enfin le halo additif est multiplié par (1 − 0,55 × uHaloNear) : game.ts appelle post.setHaloNear(enemies.nearGlowFactor(camera.position)) à chaque image ; nearGlowFactor vaut 1 quand la caméra est à moins de 2,2 m d’un ennemi vivant ou d’un projectile actif, et 0 au-delà de 7,2 m. Rien n’est retiré de l’ambiance : les lampes, braises, explosions et tracers gardent leur bloom, seules les surfaces déjà brûlantes et le voisinage immédiat des sources sont calmés.',
+  dispositions:
+    'DEUX NOUVELLES DISPOSITIONS (level.ts : RoomLayout, ROOM_LAYOUT_NAMES, FORCED_LAYOUT, layoutBlocks, décor de salle) — 13 dispositions avant, 15 après. TURBINES JUMELLES (6-05, index 54, La Machine-Monde) : deux cages de turbine basses (2,6 × 1,35 × 2,6 m) à x ± 2,6 m et z = −0,44 × longueur, un pupitre bas (2,2 × 1,0 × 1,8 m) au fond à z = −0,70 × longueur ; l’axe central (2,6 m) et les bas-côtés restent libres ; rouage sur chaque cage (turquoise à droite, cuivre à gauche), rouage sur le pupitre, deux buses de vapeur, lampe à arc et lueur turquoise. ENGRENAGES DE CUIVRE (7-05, index 64, La Porte de Cuivre) : quatre socles à rouage bas (1,9 × 1,15 × 1,9 m) en losange, à x ± 3,3 m / z = −0,32 × longueur et x ± 2,0 m / z = −0,58 × longueur ; la nef centrale (4,7 m puis 2,1 m) et les passages latéraux restent libres ; quatre rouages de cuivre, deux buses de vapeur, deux lampes cuivrées. Collision propre (layoutBlocks → solid + bande « danger » + liseré), posées hors herse, hors coins à crâne et sans bloquer la porte de sortie ; les autres salles gardent leur disposition (la table gameLayouts.ts est régénérée par scripts/generate-layouts.mjs).',
+  telegraphes:
+    'TÉLÉGRAPHES DES ONZE GARDIENS (enemies.ts : groundRings, updateSalleWarnings, netSnapshotEnemies, netApplyEnemies) : chaque attaque porte une marque au sol au moins 0,5 s avant l’impact. BRASIER : FLAMBÉE 0,8 s (cercle au gardien + trois cercles le long du trait), BRAISES 0,9 s (trois cercles aux points de chute) ; VERROU : FRAPPE 0,8 s (cercle 1,8 → 3,4 m), CHARGE 0,6 s (cercle + trois cercles dans l’axe) ; VEILLEUR : TRIO 0,7 s et REGARD 0,85 s (cercle) ; ŒIL DE LA FAILLE : REGARD 1,5 s (quatre cercles le long de la bande + balayage) ; BRISEUR : FENDRE 0,7 s (cercle 1,6 → 3,4 m), RUÉE 0,55 s (cercle + trois cercles dans l’axe) ; ŒIL : SALVE 0,6 s et VISÉE 0,9 s (cercle) ; FORGE : PLUIE 0,7 s (quatre cercles), ANNEAU 0,8 s (anneau de 9,5 m) ; LIEN : ATTRACTION 0,7 s (cercle 5 → 14 m, puis anneau de 14 m pendant l’attraction), ORBES 0,5 s (cercle) ; PILON : PLUIE DE CUIVRE 0,75 s (cinq cercles), COUP DE PILON 0,85 s (anneau de 8,5 m) ; COURONNE : RUÉE DORÉE 0,6 s (cercle + trois cercles dans l’axe), PLUIE D’OR 0,8 s (trois cercles) ; RÉGULATEUR : BALAYAGE 0,7 s (cercle 1,2 → 2,4 m), PRESSE 0,6 s (cercle + trois cercles dans l’axe). Côté hôte, updateSalleWarnings dessine ces cercles dans un pool de 40 anneaux réutilisés (masqué en qualité BAS), hors ŒIL DE LA FAILLE qui garde son dessin propre ; côté invité, les mêmes cercles passent par le snapshot coop (champ tg, jusqu’à 6 anneaux par ennemi, pool de 28 anneaux). Aucune préventive raccourcie, aucun dégât changé.',
+  coop:
+    'COOP v1.33.1 : la table des variantes de boss de salle reste 1 à 11 ; le snapshot accepte six anneaux de télégraphe par ennemi au lieu de quatre (guestRings en dessine jusqu’à 28) ; les nouvelles dispositions et le correctif de lumière sont locaux et identiques chez les deux joueurs ; aucune règle, aucun dégât ni aucune hitbox ne changent.',
+  equilibrage:
+    'ÉQUILIBRAGE ET INTÉGRITÉ : aucun dégât, PV, vitesse, seuil de rang, préventive, hitbox, collisionneur ni texte de règle existants modifiés ; les seules collisions ajoutées sont celles des deux nouvelles dispositions (socles de turbines et d’engrenages, comme les autres blocs de salle) ; ŒIL DE LA FAILLE de 4-08 et coop v1.33.1 intacts ; aucune dépendance ajoutée ; aucun décor retiré ; qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048²).',
+  perf:
+    'Voir le tableau trame v1.45 ci-dessous : 13,5 ms de médiane / 18,5 ms de p95 sur 6-06 en HAUTE avec la vague d’ennemis réveillée (12 vivants), 314 appels, 95 956 triangles, 51 programmes, contre la trame v1.44 au même protocole (11,1 ms / 26,0 ms, 290 appels, 90 422 triangles, 53 programmes). Budget de 14 ms tenu de 0,5 ms, sans baisse de qualité.',
+  captures:
+    'Trois vues 1440×900 du build v1.45 en WebP (v145-nuit en 6-02 : les trois espèces proches et nettes après le correctif de lumière ; v145-decor en 7-05 : la disposition ENGRENAGES DE CUIVRE de LA PORTE DE CUIVRE ; v145-garde en 7-03 : LE PILON en garde avec sa marque au sol) ajoutées en tête de la galerie, et v144-especes refaite avec la lumière corrigée ; les sources PNG restent dans shots/.',
+  limites:
+    'les cercles de télégraphe sont masqués en qualité BAS (la préventive reste lisible par la pose, les tracers et le son) ; la ruée du BRISEUR, la charge du VERROU, la PRESSE du RÉGULATEUR, la ruée de la COURONNE et la FLAMBÉE du BRASIER sont marquées par trois cercles le long de l’axe et non par un rectangle continu ; les cinq cercles de la pluie du PILON passent par le snapshot coop à six anneaux au plus ; l’anneau du COUP DE PILON (8,5 m) peut sortir du champ quand on est collé au gardien ; la trame est prise dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique, et la médiane de 13,5 ms n’a que 0,5 ms de marge sous le budget de 14 ms.',
+};
