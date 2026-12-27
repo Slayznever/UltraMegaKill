@@ -89,6 +89,8 @@ uniform float uBloom;
 uniform float uBloomOn;
 // v1.41 : halation filmique — frange chaude autour des hautes lumières (même échantillon de bloom).
 uniform float uHalo;
+// v1.45 : proximité de la caméra à une source lumineuse (0 = loin, 1 = tout près) — baisse du halo additif.
+uniform float uHaloNear;
 // v1.38 : étalonnage par chapitre — virage ombres / hautes lumières, teinte du halo, traînée anamorphique, courbe en S.
 uniform vec3 uShadowTint;
 uniform vec3 uHighTint;
@@ -156,6 +158,10 @@ void main() {
   }
 
   // Bloom (déjà linéaire, ajouté avant le tone mapping pour un halo HDR).
+  // v1.45 : les surfaces proches très claires (HDR > 1,15) reçoivent moins de bloom et de halo additif :
+  // le modèle garde ses formes au lieu de brûler. Les zones sombres et moyennes gardent tout l'effet.
+  float sceneHot = max(col.r, max(col.g, col.b));
+  float hot = smoothstep(1.15, 2.4, sceneHot);
   if (uBloomOn > 0.5) {
     vec3 bloom = texture2D(tBloom, uv).rgb * uBloomTint;
     // v1.38 : traînée horizontale anamorphique autour des hautes lumières.
@@ -167,13 +173,19 @@ void main() {
         (texture2D(tBloom, uv + sx * 2.0).rgb + texture2D(tBloom, uv - sx * 2.0).rgb) * 0.62;
       bloom += st * (uStreak / 4.1) * uBloomTint;
     }
-    col += bloom * uBloom;
+    col += bloom * uBloom * (1.0 - 0.55 * hot);
     // v1.41 : halation — frange rouge-orangée autour des lampes, braises et explosions, sans lecture de plus.
-    col += bloom * vec3(1.0, 0.34, 0.16) * uHalo;
+    // v1.45 : halation réduite sur les surfaces brûlantes et quand la caméra est près d'une source.
+    col += bloom * vec3(1.0, 0.34, 0.16) * uHalo * (1.0 - 0.55 * uHaloNear) * (1.0 - 0.72 * hot);
   }
 
   // Exposition + teinte du chapitre, puis tone mapping filmique (ACES).
-  col = aces(col * uExposure * uTint);
+  // v1.45 : épaulement doux des hautes lumières au-delà de 0,9 (linéaire) — les surfaces très claires
+  // gardent leur détail ; tout ce qui est sous 0,9 n'est pas touché, l'image ne s'assombrit pas.
+  vec3 hdr = col * uExposure * uTint;
+  vec3 over = max(hdr - vec3(0.9), vec3(0.0));
+  hdr -= over * (1.0 - 1.0 / (1.0 + over * 0.9));
+  col = aces(hdr);
 
   // Encodage gamma (sRGB approché) puis étalonnage subjectif.
   col = pow(col, vec3(1.0 / 2.2));
@@ -363,6 +375,7 @@ export class PostFX {
         uBloom: { value: 0.48 },
         uBloomOn: { value: 1 },
         uHalo: { value: 0.22 },
+        uHaloNear: { value: 0 },
         uShadowTint: { value: new THREE.Vector3(0.94, 0.98, 1.06) },
         uHighTint: { value: new THREE.Vector3(1.05, 1.008, 0.95) },
         uBloomTint: { value: new THREE.Vector3(1, 1, 1) },
@@ -627,6 +640,11 @@ export class PostFX {
 
   setFlash(v: number): void {
     this.set('uFlash', v);
+  }
+
+  /** v1.45 : proximité de la caméra à une source lumineuse (0 = loin, 1 = tout près) — baisse le halo additif. */
+  setHaloNear(v: number): void {
+    this.set('uHaloNear', v < 0 ? 0 : v > 1 ? 1 : v);
   }
 
   /** v1.40 : fondu au noir des transitions de niveau (0 = image normale, 1 = noir). */

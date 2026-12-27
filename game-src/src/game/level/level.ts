@@ -286,7 +286,9 @@ export type RoomLayout =
   | 'colonnade'
   | 'passages'
   | 'herses'
-  | 'machoires';
+  | 'machoires'
+  | 'turbines'
+  | 'engrenages';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -302,6 +304,8 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   passages: 'PASSAGES DE CUIVRE',
   herses: 'HERSES DE CUIVRE',
   machoires: 'MÂCHOIRES DE PIERRE',
+  turbines: 'TURBINES JUMELLES',
+  engrenages: 'ENGRENAGES DE CUIVRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -358,9 +362,13 @@ const CHAPTER_EXTRA_LAYOUT: Record<number, RoomLayout> = {
 
 // v1.30 — Dispositions imposées : MÂCHOIRES DE PIERRE en 1-07 (index 6) et 2-04 (index 13), une salle
 // de chaque chapitre 1 et 2. Les autres niveaux gardent leur tirage déterministe.
+// v1.45 — TURBINES JUMELLES en 6-05 (index 54, La Machine-Monde) et ENGRENAGES DE CUIVRE en 7-05
+// (index 64, La Porte de Cuivre) : deux dispositions imposées de plus, les autres gardent leur tirage.
 const FORCED_LAYOUT: Record<number, RoomLayout> = {
   6: 'machoires',
   13: 'machoires',
+  54: 'turbines',
+  64: 'engrenages',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -466,6 +474,20 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     // quinconce (quatre dents puis trois) ; on passe en zigzag entre les dents, jamais par un mur.
     for (const dx of [-3.9, -1.3, 1.3, 3.9]) blocks.push({ x: x + dx, z: -l * 0.24, sx: 1.25, sy: 1.3, sz: 1.25 });
     for (const dx of [-2.6, 0, 2.6]) blocks.push({ x: x + dx, z: -l * 0.48, sx: 1.25, sy: 1.3, sz: 1.25 });
+  } else if (layout === 'turbines') {
+    // Turbines jumelles (La Machine-Monde, v1.45, 6-05) : deux cages de turbine basses (1,35 m) de part
+    // et d'autre de l'axe, puis un pupitre bas au fond ; l'axe central (2,6 m) et les bas-côtés restent libres.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 2.6, z: -l * 0.44, sx: 2.6, sy: 1.35, sz: 2.6 });
+    }
+    blocks.push({ x, z: -l * 0.7, sx: 2.2, sy: 1.0, sz: 1.8 });
+  } else if (layout === 'engrenages') {
+    // Engrenages de cuivre (La Porte de Cuivre, v1.45, 7-05) : quatre socles à rouage (1,15 m) en losange ;
+    // la nef centrale (4,7 m puis 2,1 m) et les passages latéraux restent libres.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 3.3, z: -l * 0.32, sx: 1.9, sy: 1.15, sz: 1.9 });
+      blocks.push({ x: x + side * 2.0, z: -l * 0.58, sx: 1.9, sy: 1.15, sz: 1.9 });
+    }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -4843,6 +4865,27 @@ void main() {
       this.pulseLamp(info.index, x, 3.8, -l * 0.22, 0xffe08a, 40, 24, 1.2);
       this.pulseLamp(info.index, x, 3.8, -l * 0.62, 0xfff2d8, 44, 26, 1.7);
       this.gearWheel(x, 1.59, -l * 0.42, 0.5, 0xe8c060, 'y', 0.6);
+    } else if (layout === 'turbines') {
+      // Turbines jumelles (v1.45, La Machine-Monde) : rouage sur chaque cage, buse de vapeur derrière
+      // chacune et lampe à arc turquoise sur l'axe.
+      for (const side of [-1, 1]) {
+        this.gearWheel(x + side * 2.6, 1.39, -l * 0.44, 0.72, side > 0 ? 0x5ad8cc : 0xe8a050, 'y', side * 1.1);
+        this.steamStack(info.index, x + side * 4.25, 0, -l * 0.44, 0xb86a30, 0x5af0e0);
+      }
+      this.gearWheel(x, 1.04, -l * 0.7, 0.46, 0xe8a050, 'y', 0.8);
+      this.pulseLamp(info.index, x, 3.8, -l * 0.5, 0x5af0e0, 46, 26, 1.6);
+      this.addGlow(x, 1.5, -l * 0.7, 0x5af0e0, 3.0, 2.0, 0.2);
+    } else if (layout === 'engrenages') {
+      // Engrenages de cuivre (v1.45, La Porte de Cuivre) : un rouage horizontal sur chacun des quatre
+      // socles, deux buses de vapeur et deux lampes à arc cuivrées.
+      const copper = [0xe8a050, 0xffb860, 0xe8a050, 0xffb860];
+      for (const side of [-1, 1]) {
+        this.gearWheel(x + side * 3.3, 1.19, -l * 0.32, 0.62, copper[side > 0 ? 1 : 0]!, 'y', side * 0.95);
+        this.gearWheel(x + side * 2.0, 1.19, -l * 0.58, 0.62, copper[side > 0 ? 3 : 2]!, 'y', -side * 0.95);
+        this.steamStack(info.index, x + side * (w - 2.8), 0, -l * 0.3, 0xb87040, 0xffb070);
+      }
+      this.pulseLamp(info.index, x, 3.7, -l * 0.32, 0xffb070, 42, 24, 1.4);
+      this.pulseLamp(info.index, x, 3.7, -l * 0.6, 0xffd8a0, 38, 24, 1.9);
     }
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).

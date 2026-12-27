@@ -9686,6 +9686,8 @@ export class Game {
     this.hemi.intensity = amb.hemiInt * lk;
     this.dirLight.intensity = amb.dirInt * (this.settings.quality === 'high' ? 1.55 : 1) * lk;
     this.lamp.intensity = amb.lampInt * lk;
+    // v1.45 : halo additif réduit quand la caméra est près d'une source lumineuse (ennemi, projectile).
+    this.post.setHaloNear(this.level && this.state === 'playing' ? this.enemies.nearGlowFactor(this.camera.position) : 0);
     this.post.render(this.scene, this.camera, performance.now() / 1000);
   }
 

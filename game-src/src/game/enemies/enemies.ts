@@ -1942,7 +1942,7 @@ export class EnemyManager {
       if (e.type === 'gemeau') e.gen = s.g === 1 ? 1 : 0;
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
-        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 4).map((r) => r.slice(0, 5));
+        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 6).map((r) => r.slice(0, 5));
       } else if (e.tg.length > 0) {
         e.tg = [];
       }
@@ -2104,6 +2104,60 @@ export class EnemyManager {
   private clearGuestRings(): void {
     for (const m of this.guestRings) m.visible = false;
     for (const e of this.list) e.tg = [];
+  }
+
+  // v1.45 — HÔTE : marques au sol des gardiens de salle (mêmes cercles que ceux envoyés à l'invité en coop :
+  // cercle au gardien, cercle de zone, ou trois cercles le long d'une charge / d'un trait). Pool réutilisé,
+  // masquées en QUALITÉ BAS. Purement visuel : aucun dégât ni collision. Le REGARD de l'ŒIL DE LA FAILLE
+  // garde son dessin propre (updateFaille).
+  private salleRings: THREE.Mesh[] = [];
+  private salleRingGeo: THREE.RingGeometry | null = null;
+  private updateSalleWarnings(): void {
+    if (this.netGuest) return;
+    const low = (this.fx as unknown as { quality?: string }).quality === 'low';
+    let n = 0;
+    if (!low) {
+      for (const e of this.list) {
+        if (!e.alive || e.type !== 'salle' || e.variant === 'faille') continue;
+        if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack')) continue;
+        for (const r of this.groundRings(e)) {
+          if (n >= 40) break;
+          let mesh = this.salleRings[n];
+          if (!mesh) {
+            if (!this.salleRingGeo) this.salleRingGeo = new THREE.RingGeometry(0.82, 1, 36);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xffb050, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false });
+            mesh = new THREE.Mesh(this.salleRingGeo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.frustumCulled = false;
+            mesh.renderOrder = 2;
+            this.scene.add(mesh);
+            this.salleRings.push(mesh);
+          }
+          (mesh.material as THREE.MeshBasicMaterial).color.setHex(Math.floor(r[4] ?? 0xffb050));
+          mesh.position.set(r[0]!, r[1]!, r[2]!);
+          mesh.scale.set(r[3]!, r[3]!, 1);
+          mesh.visible = true;
+          n++;
+        }
+      }
+    }
+    for (let i = n; i < this.salleRings.length; i++) this.salleRings[i]!.visible = false;
+  }
+
+  /** v1.45 : proximité de la caméra à une source lumineuse (0 = loin, 1 = tout près) pour baisser le halo. */
+  nearGlowFactor(cam: THREE.Vector3): number {
+    let best = 8;
+    for (const e of this.list) {
+      if (!e.alive || e.type === 'target') continue;
+      const d = e.pos.distanceTo(cam);
+      if (d < best) best = d;
+    }
+    for (const p of this.projectiles) {
+      if (!p.active) continue;
+      const d = p.pos.distanceTo(cam);
+      if (d < best) best = d;
+    }
+    return clamp(1 - (best - 2.2) / 5.0, 0, 1);
   }
 
   private netUpdateProjectilesRemote(dt: number): void {
@@ -2408,6 +2462,7 @@ export class EnemyManager {
     }
     this.updateBossVisual(dt);
     this.updateFaille(dt);
+    this.updateSalleWarnings();
 
     // Ambiance : grognements pannés pour entendre les ennemis dans le dos.
     this.growlTimer -= dt;
@@ -7951,6 +8006,16 @@ export class EnemyManager {
       return out;
     }
     if (e.type === 'salle') {
+      // v1.45 — chaque attaque des onze gardiens porte une marque au sol lisible (cercle au gardien,
+      // cercle de zone, ou trois cercles le long de la trajectoire d'une charge / d'un trait).
+      const fx = Math.sin(e.yaw);
+      const fz = Math.cos(e.yaw);
+      const lane = (from: number, step: number, n: number, r: number, color: number): void => {
+        for (let i = 0; i < n; i++) {
+          const d = from + i * step;
+          out.push([r2(e.pos.x + fx * d), r2(e.pos.y + 0.1), r2(e.pos.z + fz * d), r, color]);
+        }
+      };
       if (e.variant === 'verrou' && e.state === 'windup') {
         out.push([
           r2(e.pos.x),
@@ -7959,6 +8024,7 @@ export class EnemyManager {
           r2(e.nextAtk === 0 ? 1.8 + Math.min(1, e.stateTime / 0.8) * 1.6 : 1.4),
           e.nextAtk === 0 ? 0xffb050 : 0xff8a3a,
         ]);
+        if (e.nextAtk === 1) lane(3.5, 2.75, 3, 1.5, 0xff8a3a);
       } else if (e.variant === 'veilleur' && e.state === 'windup') {
         out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.85) * 1.2), 0xb46cff]);
       } else if (e.variant === 'briseur' && e.state === 'windup') {
@@ -7969,6 +8035,7 @@ export class EnemyManager {
           r2(e.nextAtk === 0 ? 1.6 + Math.min(1, e.stateTime / 0.7) * 1.8 : 1.4),
           e.nextAtk === 0 ? 0xff6a4a : 0xffb050,
         ]);
+        if (e.nextAtk === 1) lane(4, 3.5, 3, 1.6, 0xffb050);
       } else if (e.variant === 'oeil' && e.state === 'windup') {
         out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.9) * 1.0), 0xff4a6a]);
       } else if (e.variant === 'forge' && e.state === 'windup') {
@@ -7998,9 +8065,11 @@ export class EnemyManager {
           r2(e.nextAtk === 0 ? 1.2 + Math.min(1, e.stateTime / 0.7) * 1.2 : 1.6),
           e.nextAtk === 0 ? 0x5af0e0 : 0x8affd0,
         ]);
+        if (e.nextAtk === 1) lane(4, 3, 3, 1.6, 0x8affd0);
       } else if (e.variant === 'brasier' && e.state === 'windup') {
         if (e.nextAtk === 0) {
           out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.8 + Math.min(1, e.stateTime / 0.8) * 1.4), 0xff8a3a]);
+          lane(4, 4, 3, 2.0, 0xff8a3a);
         } else {
           for (let i = 0; i < 3; i++) {
             const tx = e.volley[i * 2] ?? e.pos.x;
@@ -8009,8 +8078,40 @@ export class EnemyManager {
             out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.9, 0xffb050]);
           }
         }
+      } else if (e.variant === 'pilon' && e.state === 'windup') {
+        // v1.45 — PILON : cinq cercles de la pluie de cuivre, ou anneau du coup de pilon (8,5 m).
+        if (e.nextAtk === 0) {
+          for (let i = 0; i < 5; i++) {
+            const tx = e.volley[i * 2] ?? e.pos.x;
+            const tz = e.volley[i * 2 + 1] ?? e.pos.z;
+            const gy = this.world.groundAt(tx, this.player.pos.y + 2, tz);
+            out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.8, 0xffb050]);
+          }
+        } else {
+          out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 8.5, 0xffb050]);
+        }
+      } else if (e.variant === 'couronne' && e.state === 'windup') {
+        // v1.45 — COURONNE : cercle du gardien et trois cercles dans l'axe de la ruée dorée, ou
+        // trois cercles de la pluie d'or.
+        if (e.nextAtk === 0) {
+          out.push([
+            r2(e.pos.x),
+            r2(e.pos.y + 0.1),
+            r2(e.pos.z),
+            r2(1.6 + Math.min(1, e.stateTime / 0.6) * 1.0),
+            0xffd040,
+          ]);
+          lane(4, 4, 3, 1.8, 0xffd040);
+        } else {
+          for (let i = 0; i < 3; i++) {
+            const tx = e.volley[i * 2] ?? e.pos.x;
+            const tz = e.volley[i * 2 + 1] ?? e.pos.z;
+            const gy = this.world.groundAt(tx, this.player.pos.y + 2, tz);
+            out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.8, 0xffd870]);
+          }
+        }
       }
-      return out.slice(0, 4);
+      return out.slice(0, 6);
     }
     if (e.state !== 'windup') return out;
     if (e.type === 'fouisseur') {
