@@ -17,16 +17,16 @@ const CAPTURES: GameCapture[] = [
     src: 'img/captures/v156-a.webp',
     title: 'TRAME v1.56 — 6-06 LE CARILLON (LA MACHINE-MONDE, CŒUR DE CUIVRE), HAUTE : RENDU INCHANGÉ APRÈS LE GEL DES MATRICES STATIQUES',
     legend:
-      'Salle de 6-06 LE CARILLON dans LA MACHINE-MONDE, build v1.56.0, qualité HAUTE, après 80 pas de marche depuis l’entrée (z = 6 vers z = −4). Colonnes, néons turquoise et orange du plafond, halos, deux anneaux turquoise au sol, socle central, ennemis (dont MARTYR, SOLDIER, SCHISM, SOUDEUR, MALICIOUS FACE, BASCULEUR), arme du joueur et sang au sol : tout le décor et les effets de la v1.55.0 sont là, aucun retiré, aucune qualité baissée. Vue prise dans le canvas de jeu (g.captureFrame()).',
-    alt: 'Salle de 6-06 LE CARILLON en v1.56 : colonnes sombres, néons turquoise et orange au plafond, deux grands anneaux turquoise au sol, socle central avec l’enseigne, plusieurs ennemis voxel devant, le revolver du joueur au premier plan et une tache de sang au sol.',
+      'Salle de 6-06 LE CARILLON dans LA MACHINE-MONDE, build v1.56.0, qualité HAUTE : colonnes sombres à dalles turquoise, néons turquoise et orange au plafond, deux anneaux turquoise tracés au sol de part et d’autre, bandes jaunes et noires au sol, ennemis voxel bleus devant, losanges jaunes en suspension, socles et caisses au fond, cônes lumineux orange au premier plan à gauche, arme du joueur au premier plan à droite. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 6-06 LE CARILLON en v1.56 : colonnes sombres à dalles turquoise, néons turquoise et orange au plafond, deux anneaux turquoise au sol, bandes jaunes et noires, ennemis voxel bleus devant, losanges jaunes en suspension, cônes lumineux orange au premier plan à gauche et l’arme du joueur au premier plan à droite.',
   },
   {
     id: 'v156-b',
     src: 'img/captures/v156-b.webp',
     title: 'TRAME v1.56 — 5-03 LE CHŒUR DE MARBRE (LE PANTHÉON, AURORE D’IVOIRE), HAUTE : TERRASSES DE MARBRE ET LE PESE-OR, RENDU INCHANGÉ',
     legend:
-      'Salle de 5-03 LE CHŒUR DE MARBRE dans LE PANTHÉON, build v1.56.0, qualité HAUTE, disposition TERRASSES DE MARBRE : LE PESE-OR (balance voxel jaune) au premier plan devant le joueur, le grand PESE-OR de marbre sur son socle devant l’enseigne LE CHŒUR DE MARBRE, terrasses à degrés, balustrades, colonnes, vitraux et néons, arme du joueur. Autre chapitre, autre ambiance, autre disposition : même rendu qu’en v1.55.0. Vue prise dans le canvas de jeu (g.captureFrame()).',
-    alt: 'Salle de 5-03 LE CHŒUR DE MARBRE en v1.56 : au premier plan une balance voxel jaune, derrière un grand socle de marbre éclairé devant l’enseigne LE CHŒUR DE MARBRE, des terrasses et balustrades claires, des colonnes dorées, des vitraux colorés et le revolver du joueur.',
+      'Salle de 5-03 LE CHŒUR DE MARBRE dans LE PANTHÉON, build v1.56.0, qualité HAUTE, disposition TERRASSES DE MARBRE : au premier plan, une balance voxel jaune ; derrière, un socle de marbre blanc lumineux portant l’enseigne LE CHŒUR DE MARBRE et une grande machine voxel grise à œil rouge ; un ennemi voxel rose à gauche et un voxel turquoise à droite ; terrasses et balustrades de marbre clair des deux côtés, colonnes dorées, vitraux colorés à droite, mur bleu sombre à gauche, plafond à arches dorées ; arme du joueur au premier plan à droite. Vue prise dans le canvas de jeu (g.captureFrame()).',
+    alt: 'Salle de 5-03 LE CHŒUR DE MARBRE en v1.56 : au premier plan une balance voxel jaune, derrière un socle de marbre blanc lumineux portant l’enseigne LE CHŒUR DE MARBRE et une grande machine voxel grise à œil rouge, un ennemi voxel rose à gauche et un voxel turquoise à droite, des terrasses et balustrades de marbre clair, des colonnes dorées, des vitraux colorés, un plafond à arches dorées et l’arme du joueur au premier plan à droite.',
   },
   {
     id: 'v155-a',

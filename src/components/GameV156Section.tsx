@@ -1,7 +1,8 @@
 import { V156_FEATURES, V156_PERF, V156_SHOTS } from '../data/gameV156';
 import { SectionHead } from './ui';
+import { GameV156Lecture } from './GameV156Lecture';
 
-/** VAGUE 66 — section de la v1.56.0 : lot de performance seule, trame 6-06 HAUTE appariée (15,1 → 12,3 ms de médiane), deux captures du rendu inchangé. */
+/** VAGUE 66 — section de la v1.56.0 : lot de performance seule, trame 6-06 HAUTE appariée (15,1 → 12,3 ms de médiane), deux captures du rendu inchangé, lecture #lecture-v156. */
 export function GameV156Section() {
   return (
     <section id="v156" className="guide-section v144" aria-labelledby="v156-title">
@@ -31,7 +32,7 @@ export function GameV156Section() {
         ))}
         <article className="v137-card v137-card--perf">
           <span className="v137-card__num" aria-hidden="true">
-            06
+            07
           </span>
           <h3>
             TRAME DE LA SALLE {V156_PERF.room}, {V156_PERF.quality.toUpperCase()}
@@ -69,6 +70,8 @@ export function GameV156Section() {
           </figure>
         ))}
       </div>
+
+      <GameV156Lecture />
     </section>
   );
 }

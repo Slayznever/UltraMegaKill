@@ -95,6 +95,48 @@
     border-top-color: var(--v64-red-line);
   }
 
+  /* VAGUE 66 — lecture v1.56 (performance seule) : fiches sur une colonne, une couleur par optimisation,
+     colonnes AVANT / APRÈS de la mesure appariée. */
+  .v156-lecture .v151-species {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v156-lecture .v151-species__card[data-v156-opt='matrices'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v156-lecture .v151-species__card[data-v156-opt='ennemis'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v156-lecture .v151-species__card[data-v156-opt='particules'] {
+    border-top-color: var(--v64-red-line);
+  }
+
+  .v156-lecture .v151-species__card[data-v156-opt='index'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v156-lecture .v151-numbers__card[data-v156-paired='before'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v156-lecture .v151-numbers__card[data-v156-paired='after'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v156-lecture .v151-numbers__card[data-v156-mechanics='before-after'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v156-lecture .v151-numbers__card[data-v156-mechanics='counters'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v156-lecture .v151-numbers__card[data-v156-mechanics='published'] {
+    border-top-color: var(--v64-red-line);
+  }
+
   @media (hover: hover) {
     .v152-lecture .v152-layout:hover {
       border-color: var(--v64-amber-line);
