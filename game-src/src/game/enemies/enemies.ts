@@ -472,6 +472,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   cloison: [1.3, 0.9, 0.5],
   miroir: [1.3, 1.15, 0.6],
   loupe: [1.4, 0.8, 0.4],
+  peseor: [1.7, 1.9, 0.5],
+  soupape: [2.3, 0.6, 2.0],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -885,6 +887,9 @@ export class Enemy implements EnemyLike {
   curtainHit = false;
   /** v1.53 — LA CLOISON : axe de la cloison à venir (0 = mur mince en x, 1 = mur mince en z). */
   plateAxis = 0;
+  /** v1.55 — LE PESE-OR : axe de la pesée (de la balance vers le joueur, verrouillé au début de l'armement). */
+  weighX = 0;
+  weighZ = 1;
   /** Guêpe : orbite autour du joueur (phase et sens). */
   orbitPhase = 0;
   orbitDir = 1;
@@ -1109,6 +1114,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'miroir' || this.type === 'loupe') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'peseor' || this.type === 'soupape') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -2165,7 +2174,7 @@ export class EnemyManager {
       if (e.type === 'gemeau') e.gen = s.g === 1 ? 1 : 0;
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
-        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 10).map((r) => r.slice(0, 5));
+        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 10).map((r) => r.slice(0, 6));
       } else if (e.tg.length > 0) {
         e.tg = [];
       }
@@ -2293,10 +2302,13 @@ export class EnemyManager {
   // masqués en QUALITÉ BAS. Purement visuel : les dégâts restent calculés par l'hôte.
   private guestRings: THREE.Mesh[] = [];
   private guestRingGeo: THREE.RingGeometry | null = null;
+  /** v1.55 : liserés sombres côté invité (mêmes règles que salleSocles chez l'hôte). */
+  private guestSocles: THREE.Mesh[] = [];
   private updateRemoteRings(): void {
     if (!this.netGuest) return;
     const low = (this.fx as unknown as { quality?: string }).quality === 'low';
     let n = 0;
+    let ns = 0;
     if (!low) {
       for (const e of this.list) {
         if (e.state === 'dead' || e.tg.length === 0) continue;
@@ -2313,19 +2325,40 @@ export class EnemyManager {
             this.scene.add(mesh);
             this.guestRings.push(mesh);
           }
-          (mesh.material as THREE.MeshBasicMaterial).color.setHex(Math.floor(r[4] ?? 0xffb050));
+          const gmat = mesh.material as THREE.MeshBasicMaterial;
+          gmat.color.setHex(Math.floor(r[4] ?? 0xffb050));
+          const gveille = (r[5] ?? 0) > 0;
+          gmat.opacity = gveille ? 1 : 0.82;
           mesh.position.set(r[0]!, r[1]!, r[2]!);
           mesh.scale.set(r[3]!, r[3]!, 1);
           mesh.visible = true;
           n++;
+          if (gveille) {
+            let sm = this.guestSocles[ns];
+            if (!sm) {
+              const smat = new THREE.MeshBasicMaterial({ color: 0x10140a, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
+              sm = new THREE.Mesh(this.guestRingGeo!, smat);
+              sm.rotation.x = -Math.PI / 2;
+              sm.frustumCulled = false;
+              sm.renderOrder = 1;
+              this.scene.add(sm);
+              this.guestSocles.push(sm);
+            }
+            sm.position.set(r[0]!, r[1]! - 0.01, r[2]!);
+            sm.scale.set(r[3]! * 1.07, r[3]! * 1.07, 1);
+            sm.visible = true;
+            ns++;
+          }
         }
       }
     }
     for (let i = n; i < this.guestRings.length; i++) this.guestRings[i]!.visible = false;
+    for (let i = ns; i < this.guestSocles.length; i++) this.guestSocles[i]!.visible = false;
   }
 
   private clearGuestRings(): void {
     for (const m of this.guestRings) m.visible = false;
+    for (const m of this.guestSocles) m.visible = false;
     for (const e of this.list) e.tg = [];
   }
 
@@ -2335,15 +2368,19 @@ export class EnemyManager {
   // garde son dessin propre (updateFaille).
   private salleRings: THREE.Mesh[] = [];
   private salleRingGeo: THREE.RingGeometry | null = null;
+  /** v1.55 : liserés sombres sous les télégraphes à 6e champ (LE PESE-OR, LA SOUPAPE), pool né de 40. */
+  private salleSocles: THREE.Mesh[] = [];
   private updateSalleWarnings(): void {
     if (this.netGuest) return;
     const low = (this.fx as unknown as { quality?: string }).quality === 'low';
     let n = 0;
+    let ns = 0;
     if (!low) {
       for (const e of this.list) {
         // v1.53 — LE BALAYEUR et LA CLOISON (espèces) passent par le même pool borné (40 anneaux au total) : cercles au sol chez l'hôte.
         // v1.54 — LE MIROIR et LA LOUPE passent par le même pool.
-        const speciesWarn = e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe';
+        const speciesWarn =
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape';
         if (!e.alive || (e.type !== 'salle' && !speciesWarn) || e.variant === 'faille') continue;
         if (speciesWarn) {
           if (
@@ -2366,15 +2403,37 @@ export class EnemyManager {
             this.scene.add(mesh);
             this.salleRings.push(mesh);
           }
-          (mesh.material as THREE.MeshBasicMaterial).color.setHex(Math.floor(r[4] ?? 0xffb050));
+          const mat = mesh.material as THREE.MeshBasicMaterial;
+          mat.color.setHex(Math.floor(r[4] ?? 0xffb050));
+          // v1.55 — finition : LE PESE-OR et LA SOUPAPE passent à opacité 1 et reçoivent un liseré sombre
+          // (0x10140a, 7 % plus large, 1 cm plus bas) pour tenir sur les sols clairs (or d'AURORE D'IVOIRE, cuivre de CŒUR DE CUIVRE).
+          const veille = (r[5] ?? 0) > 0;
+          mat.opacity = veille ? 1 : 0.82;
           mesh.position.set(r[0]!, r[1]!, r[2]!);
           mesh.scale.set(r[3]!, r[3]!, 1);
           mesh.visible = true;
           n++;
+          if (veille) {
+            let sm = this.salleSocles[ns];
+            if (!sm) {
+              const smat = new THREE.MeshBasicMaterial({ color: 0x10140a, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
+              sm = new THREE.Mesh(this.salleRingGeo!, smat);
+              sm.rotation.x = -Math.PI / 2;
+              sm.frustumCulled = false;
+              sm.renderOrder = 1;
+              this.scene.add(sm);
+              this.salleSocles.push(sm);
+            }
+            sm.position.set(r[0]!, r[1]! - 0.01, r[2]!);
+            sm.scale.set(r[3]! * 1.07, r[3]! * 1.07, 1);
+            sm.visible = true;
+            ns++;
+          }
         }
       }
     }
     for (let i = n; i < this.salleRings.length; i++) this.salleRings[i]!.visible = false;
+    for (let i = ns; i < this.salleSocles.length; i++) this.salleSocles[i]!.visible = false;
   }
 
   /** v1.45 : proximité de la caméra à une source lumineuse (0 = loin, 1 = tout près) pour baisser le halo. */
@@ -3015,6 +3074,12 @@ export class EnemyManager {
         break;
       case 'loupe':
         this.aiLoupe(enemy, dt, dist);
+        break;
+      case 'peseor':
+        this.aiPeseor(enemy, dt, dist);
+        break;
+      case 'soupape':
+        this.aiSoupape(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -7791,6 +7856,153 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.55 — LE PESE-OR (chapitre 5), LA SOUPAPE (chapitre 6)
+  /** LE PESE-OR : garde 9 à 15 m, télégraphie 0,9 s deux cercles jaune-vert (un sous le joueur verrouillé, rayon 1,4 → 2,0 m ; un derrière lui, tangent sous ses pieds, centré à 5,6 m sur l'axe balance → joueur, rayon 4,4 → 5,6 m), puis pèse les pas : 12 dégâts non parables si le joueur est resté dans le premier ou s'il est dans le second (recul). */
+  private aiPeseor(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.9) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const dx = this.player.pos.x - enemy.lockX;
+        const dz = this.player.pos.z - enemy.lockZ;
+        const bx = enemy.lockX + enemy.weighX * 5.6;
+        const bz = enemy.lockZ + enemy.weighZ * 5.6;
+        const stay = Math.hypot(dx, dz) <= 2.0;
+        const retreat = Math.hypot(this.player.pos.x - bx, this.player.pos.z - bz) <= 5.6;
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), 2.0);
+        if (stay || retreat) {
+          this.fx.ring(new THREE.Vector3(bx, gy + 0.12, bz), 5.6);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.6, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0xf4ff4a);
+          this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.45 });
+          if (this.player.isAlive()) {
+            this.damagePlayer(12, enemy);
+            this.player.addShake(0.2);
+          }
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 0.75 });
+        }
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.peseor.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist < 18 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.weighX = ux;
+      enemy.weighZ = uz;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    }
+  }
+
+  /** LA SOUPAPE : garde 9 à 14 m, verrouille 0,9 s un cercle magenta de 3,2 m de rayon au sol sous le joueur (et un petit cercle central de 1,0 m), puis la vapeur jaillit : 12 dégâts non parables à qui se tient au sol dans les 3,2 m ; un saut, un dash ou un appui à 0,6 m ou plus au-dessus du sol passe au-dessus. */
+  private aiSoupape(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.9) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const floorY = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+        const inCircle = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= 3.2;
+        const low = this.player.pos.y - floorY < 0.6;
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), 3.2);
+        this.fx.sparks(new THREE.Vector3(enemy.lockX, gy + 0.5, enemy.lockZ), new THREE.Vector3(0, 1, 0), 16, 0xff3ad0);
+        if (inCircle && low) {
+          this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.25 });
+          if (this.player.isAlive()) {
+            this.damagePlayer(12, enemy);
+            this.player.addShake(0.2);
+          }
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        }
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.soupape.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist < 16 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -10392,6 +10604,28 @@ export class EnemyManager {
       out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), 2.4, 0xff9a40]);
       return out;
     }
+    // v1.55 — LE PESE-OR (deux cercles jaune-vert 0xf4ff4a pendant l'armement : un sous le joueur verrouillé,
+    // rayon 1,4 → 2,0 m ; un derrière lui, tangent sous ses pieds, centré à 5,6 m sur l'axe balance → joueur,
+    // rayon 4,4 → 5,6 m) et LA SOUPAPE (deux cercles magenta 0xff3ad0 concentriques au point verrouillé :
+    // extérieur 2,2 → 3,2 m, buse 0,7 → 1,0 m).
+    if (e.type === 'peseor' && e.state === 'windup') {
+      const k = Math.min(1, e.stateTime / 0.9);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      const bx = e.lockX + e.weighX * 5.6;
+      const bz = e.lockZ + e.weighZ * 5.6;
+      const gy2 = this.world.groundAt(bx, e.pos.y + 1.0, bz);
+      // 6e champ = 1 : liseré sombre sous le cercle (updateSalleWarnings / updateRemoteRings).
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.4 + k * 0.6), 0xf4ff4a, 1]);
+      out.push([r2(bx), r2(gy2 + 0.1), r2(bz), r2(4.4 + k * 1.2), 0xf4ff4a, 1]);
+      return out.slice(0, 2);
+    }
+    if (e.type === 'soupape' && e.state === 'windup') {
+      const k = Math.min(1, e.stateTime / 0.9);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(2.2 + k * 1.0), 0xff3ad0, 1]);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(0.7 + k * 0.3), 0xff3ad0, 1]);
+      return out.slice(0, 2);
+    }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {
       const hw = this.naveHalf(e);
@@ -12808,6 +13042,11 @@ export class EnemyManager {
       (m.material as THREE.Material).dispose();
     }
     this.guestRings.length = 0;
+    for (const m of this.guestSocles) {
+      this.scene.remove(m);
+      (m.material as THREE.Material).dispose();
+    }
+    this.guestSocles.length = 0;
     this.guestRingGeo?.dispose();
     this.guestRingGeo = null;
     for (const f of this.zoneFields) {

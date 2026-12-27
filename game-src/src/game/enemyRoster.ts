@@ -10,7 +10,8 @@
 // TENAILLE) + 3 de la v1.44 (GUETTEUR, BOURRON, CROCHETEUR, chapitres 4 à 7) + 4 de la v1.46 (RIVETEUR, PORTE-SCEAU,
 // BASCULEUR, CLAIRON) + 4 de la v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) + 4 de la v1.48 (LA PRIEURE,
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
-// chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE)
+// + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -82,6 +83,8 @@ export type EnemyType =
   | 'cloison'
   | 'miroir'
   | 'loupe'
+  | 'peseor'
+  | 'soupape'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -122,7 +125,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1087,6 +1090,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xe07a30, corpseColor: 0x5a2c12, heal: 22, points: 500, ranged: 0,
     newcomer: true, wave: 'v1.54',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.55)
+  {
+    type: 'peseor',
+    name: 'LE PESE-OR',
+    role: 'Balance d’or : pèse tes pas',
+    tag: 'LE PESE-OR — IL PÈSE TES PAS : SI TU RESTES OU SI TU RECULES, IL FRAPPE',
+    behavior: 'Balance du PANTHÉON (chapitre 5) : elle garde 9 à 15 m, s’arrête et télégraphie 0,9 s deux cercles jaune-vert (0xf4ff4a) : un cercle sous tes pieds au verrouillage (rayon 1,4 → 2,0 m) et un grand cercle derrière toi, tangent sous tes pieds (rayon 4,4 → 5,6 m), centré à 5,6 m de toi sur l’axe qui va de la balance à toi (il va donc jusqu’à 11,2 m derrière toi). À la fin des 0,9 s, elle pèse tes pas : si tu es encore dans le cercle sous tes pieds (tu n’as pas bougé) ou dans le grand cercle derrière toi (tu as reculé), elle frappe : 12 dégâts non parables. Avancer vers elle de plus de 2,0 m ou te décaler de plus de 2,0 m sur le côté sans reculer t’en sort ; par l’arrière, seul un dash ou une glissade franchit les 11,2 m. Recharge 2,8 à 3,6 s. Survie vague 16 (1 au plus jusqu’à la vague 17, 2 dès la vague 18).',
+    counter: 'Ne reste pas planté et ne recule pas : plus de 2,0 m vers la balance ou plus de 2,0 m sur le côté (sans reculer) pendant les 0,9 s te sort des deux cercles. Le grand cercle va jusqu’à 11,2 m derrière toi : un dash ou une glissade peut le franchir par l’arrière. Elle ne bouge pas pendant qu’elle arme.',
+    survivalWave: 16,
+    fromChapter: 4,
+    since: '5-03',
+    hp: 38, speed: 3.1, radius: 0.62, height: 2.15, headY: 1.62, headR: 0.34,
+    color: 0xd8b048, corpseColor: 0x5a4a1e, heal: 22, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.55',
+  },
+  {
+    type: 'soupape',
+    name: 'LA SOUPAPE',
+    role: 'Buse à vapeur : frappe le sol, pas les airs',
+    tag: 'LA SOUPAPE — ELLE FRAIT LE SOL SOUS TES PIEDS : SAUTE, QUITTE LE CERCLE OU MONTE',
+    behavior: 'Buse de LA MACHINE-MONDE (chapitre 6) : elle garde 9 à 14 m, s’arrête et verrouille pendant 0,9 s un cercle magenta (0xff3ad0) de 3,2 m de rayon au sol là où tu te trouves, doublé d’un petit cercle central de 1,0 m (la buse). À la fin des 0,9 s, la vapeur jaillit du sol : 12 dégâts non parables à qui se tient au sol dans les 3,2 m. Un saut, un dash ou un appui sur un bloc surélevé (pieds à 0,6 m ou plus au-dessus du sol) passe au-dessus ; hors du cercle aussi. Recharge 2,8 à 3,6 s. Survie vague 16 (1 au plus jusqu’à la vague 17, 2 dès la vague 18).',
+    counter: 'Saute au bon moment, quitte les 3,2 m ou grimpe sur un bloc : la vapeur ne frappe que les pieds au sol. Elle ne bouge pas pendant qu’elle arme.',
+    survivalWave: 16,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 44, speed: 3.4, radius: 0.64, height: 2.1, headY: 1.72, headR: 0.34,
+    color: 0x6a5a62, corpseColor: 0x30262c, heal: 22, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.55',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1154,6 +1186,9 @@ export const V153_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.54 — Les deux espèces ajoutées par la vague v1.54 (LE MIROIR, LA LOUPE). */
 export const V154_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.54').map((e) => e.type);
 
+/** v1.55 — Les deux espèces ajoutées par la vague v1.55 (LE PESE-OR, LA SOUPAPE). */
+export const V155_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.55').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1189,4 +1224,5 @@ export const ENEMY_ROSTER_STATS = {
   v151: ENEMY_ROSTER.filter((e) => e.wave === 'v1.51').length,
   v153: ENEMY_ROSTER.filter((e) => e.wave === 'v1.53').length,
   v154: ENEMY_ROSTER.filter((e) => e.wave === 'v1.54').length,
+  v155: ENEMY_ROSTER.filter((e) => e.wave === 'v1.55').length,
 };

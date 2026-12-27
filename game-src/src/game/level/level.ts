@@ -298,7 +298,8 @@ export type RoomLayout =
   | 'jube'
   | 'tremie'
   | 'pont'
-  | 'cloches';
+  | 'cloches'
+  | 'terrasses';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -326,6 +327,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   tremie: 'TRÉMIE DES ROUAGES',
   pont: 'PONT DE CUIVRE',
   cloches: 'CLOCHES DE BASALTE',
+  terrasses: 'TERRASSES DE MARBRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -438,6 +440,9 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // niveaux ; la 6-06 (55) garde son décor et son tirage (salle de trame).
   33: 'cloches',
   36: 'cloches',
+  // v1.55 — 26e disposition, TERRASSES DE MARBRE, pour le chapitre 5 (LE PANTHÉON) : 5-03 LE CHŒUR DE MARBRE
+  // (42), niveau sans gardien de salle et où LE PESE-OR est posé en dur. La 6-06 (55) garde son décor et son tirage.
+  42: 'terrasses',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -657,6 +662,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * 3.0, z: -l * 0.46, sx: 1.5, sy: 1.5, sz: 1.5 });
       blocks.push({ x: x + side * 4.4, z: -l * 0.68, sx: 1.4, sy: 0.85, sz: 3.2 });
+    }
+  } else if (layout === 'terrasses') {
+    // Terrasses de marbre (Panthéon, chapitre 5, v1.55) : trois degrés de marbre (0,3 m, 0,6 m puis 0,9 m) au
+    // fond de la salle, de z = −0,41 l à −0,60 l, coupés par un escalier central de 2,8 m ; deux balustrades
+    // basses (1,1 m) bordent la nef à x ± 3,9 de z = −0,20 l à −0,34 l. Le sas d'entrée (z de 0 à −7 m) reste libre.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 5.1, z: -l * 0.43, sx: 7.4, sy: 0.3, sz: l * 0.05 + 0.3 });
+      blocks.push({ x: x + side * 5.1, z: -l * 0.5, sx: 7.4, sy: 0.6, sz: l * 0.05 + 0.3 });
+      blocks.push({ x: x + side * 5.1, z: -l * 0.57, sx: 7.4, sy: 0.9, sz: l * 0.05 + 0.3 });
+      blocks.push({ x: x + side * 3.9, z: -l * 0.27, sx: 0.5, sy: 1.1, sz: l * 0.14 });
     }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
@@ -1001,6 +1016,27 @@ const V154_FORCED: Record<number, EnemyType> = {
   21: 'loupe', 23: 'loupe', 24: 'loupe', 27: 'loupe',          // 3-02, 3-04, 3-05, 3-08
 };
 
+// v1.55 — les deux nouvelles espèces (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) entrent dans le
+// pool de leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.47 à v1.54.
+const V155_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [4, 'peseor', 1], [5, 'soupape', 1],
+];
+for (const [ch, type, first] of V155_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.55 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (5-05, 5-09, 6-03, 6-07, 6-09) et hors niveaux de fin de chapitre (5-10, 6-10). La 6-06 (55), salle de trame,
+// reste sans espèce v1.55 imposée. Chaque niveau porte un SIXIÈME emplacement imposé (même effectif : un emplacement
+// existant change de type), à (p.x − 2,5 ; −5,5), sans effacer les placements v1.46 à v1.54.
+const V155_FORCED: Record<number, EnemyType> = {
+  42: 'peseor', 43: 'peseor', 45: 'peseor', 47: 'peseor',      // 5-03, 5-04, 5-06, 5-08
+  51: 'soupape', 53: 'soupape', 54: 'soupape', 57: 'soupape',  // 6-02, 6-04, 6-05, 6-08
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1146,6 +1182,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV154, x: Number((p.x + 2.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.55 — placement en dur : un SIXIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV155 = V155_FORCED[level];
+  if (forcedV155) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 3.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV155;
+      list[at]!.x = Number((p.x - 2.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV155, x: Number((p.x - 2.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;
@@ -3396,6 +3445,42 @@ void main() {
     }
     this.pulseLamp(seed, x, Math.min(h - 2.2, 3.8), -l * 0.48, accent, 40, 24, 1.4);
     this.pulseLamp(seed, x, Math.min(h - 2.2, 3.8), -l * 0.68, 0x45f0d0, 34, 22, 1.9);
+  }
+
+  // v1.55 — TERRASSES DE MARBRE (Panthéon, chapitre 5, 5-03) : décor des trois degrés et des deux balustrades.
+  // Déterministe, aucune collision nouvelle (les blocs de layoutBlocks font foi), matériaux et kits existants
+  // (marbre, or, barres lumineuses, halos, faisceaux, brume, lampes à arc).
+  private dressV155Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffd870;
+    const ivory = 0xfff2d8;
+    // Trois degrés : liseré d'or sur le nez de chaque marche et tablette de marbre débordante.
+    for (const side of [-1, 1]) {
+      const tx = x + side * 5.1;
+      for (const [fz, top] of [[0.43, 0.3], [0.5, 0.6], [0.57, 0.9]] as [number, number][]) {
+        this.solid(tx, top, -l * fz, 7.44, 0.06, l * 0.05 + 0.34, 'marble', false);
+        this.lightBar(tx, top + 0.04, -l * fz + (l * 0.05 + 0.34) / 2 - 0.05, 7.2, 0.05, 0.06, gold, 0.85);
+      }
+      // Balustrade : couronnement de marbre, liseré d'or, urne lumineuse à chaque extrémité.
+      const bx = x + side * 3.9;
+      const bz = -l * 0.27;
+      this.solid(bx, 1.1, bz, 0.6, 0.1, l * 0.14, 'marble', false);
+      this.lightBar(bx, 1.17, bz, 0.07, 0.06, l * 0.13, gold, 0.85);
+      for (const e of [-1, 1]) {
+        this.solid(bx, 0, bz + e * (l * 0.07), 0.66, 1.42, 0.3, 'marble', false);
+        this.lightBar(bx, 1.47, bz + e * (l * 0.07), 0.2, 0.1, 0.2, ivory, 0.95);
+        this.addGlow(bx, 1.56, bz + e * (l * 0.07), gold, 1.6, 1.6, 0.22);
+      }
+      this.engagedPillar(x + side * (w - 0.55), -l * 0.3, h - 1, 'marble', gold);
+    }
+    // Tablier du fond au-delà du troisième degré : liseré et urne centrale.
+    this.lightBar(x, 0.94, -l * 0.6, 7.2, 0.05, 0.07, gold, 0.7);
+    this.addGlow(x, 1.4, -l * 0.475, ivory, 3.0, 2.4, 0.18);
+    // Deux faisceaux de lumière froids sur les terrasses, brume dorée basse, deux lampes à arc.
+    this.ceilingArch(x, w - 0.2, -l * 0.42, h, 'marble', gold, Math.min(2.2, h * 0.24));
+    this.lightShaft(x, -l * 0.47, h, 1.3, 3.4, ivory);
+    this.fogVolume(x, 0.62, -l * 0.47, 0, 1, 0, 2.4, 2.0, 5.0, gold, 0.12);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.3, gold, 40, 24, 1.3);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.56, ivory, 38, 24, 1.8);
   }
 
   // v1.52 — LE SONNEUR (4-04 LES CLOCHES) : quatre cloches de laiton suspendues au plafond de l'arène, aux
@@ -5746,7 +5831,15 @@ void main() {
       // v1.50 : matière des blocs de la disposition — basalte pour les mâchoires, marbre pour le jubé,
       // laiton/cuivre pour le pont de cuivre, acier pour le reste (tremie comprise).
       const blockKind: SurfaceKind =
-        fang ? 'concrete' : layout === 'jube' ? 'marble' : layout === 'pont' ? 'brass' : layout === 'cloches' ? 'abyss' : 'steel';
+        fang
+          ? 'concrete'
+          : layout === 'jube' || layout === 'terrasses'
+            ? 'marble'
+            : layout === 'pont'
+              ? 'brass'
+              : layout === 'cloches'
+                ? 'abyss'
+                : 'steel';
       this.solid(b.x, 0, b.z, b.sx, b.sy, b.sz, blockKind);
       // Liseré lumineux et bande de sol : la couverture reste lisible dans la pénombre.
       if (b.sx > b.sz) this.lightBar(b.x, b.sy + 0.03, b.z, b.sx * 0.72, 0.05, 0.1, theme.panel2, 0.75);
@@ -5863,6 +5956,9 @@ void main() {
       this.dressV152Layout(x, l, h, info.index + 1, theme.panel);
       if (roomBossForLevel(info.index)?.id === 'sonneur') this.dressSonneurBells(x, l, h);
     }
+    // v1.55 — TERRASSES DE MARBRE (chapitre 5) : liserés d'or sur les trois degrés, urnes lumineuses aux
+    // balustrades, deux faisceaux et deux lampes ; marbre et or existants, aucun shader neuf.
+    if (layout === 'terrasses') this.dressV155Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {
