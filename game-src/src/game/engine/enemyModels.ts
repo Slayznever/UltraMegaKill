@@ -2609,6 +2609,77 @@ const CLOISON: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE MIROIR (v1.54)
+// Automate coffre-fort du Coffre : caisse de laiton, serrure à cadran, grande glace cerclée d'acier tenue devant lui.
+const MIROIR: Vox[] = (() => {
+  const brass = 0xc8b060;
+  const brassDk = 0x4e3f1a;
+  const brassHi = 0xf0d890;
+  const iron = 0x3a4048;
+  const ironDk = 0x22262c;
+  const glass = 0x9ad8e8;
+  const glassHi = 0xd8f4ff;
+  const glow = 0xffe9a0;
+  return [
+    b(-0.3, 0.34, 0, 0.3, 0.68, 0.34, brassDk),
+    b(0.3, 0.34, 0, 0.3, 0.68, 0.34, brassDk),
+    b(-0.3, 0.06, 0.1, 0.34, 0.12, 0.46, ironDk),
+    b(0.3, 0.06, 0.1, 0.34, 0.12, 0.46, ironDk),
+    b(0, 0.98, 0, 0.96, 0.66, 0.66, brass),
+    b(0, 1.02, 0.35, 0.72, 0.44, 0.08, brassDk),
+    b(0, 1.02, 0.4, 0.24, 0.24, 0.06, brassHi),
+    b(0, 0.98, 0.43, 0.1, 0.1, 0.04, ironDk),
+    b(0, 1.36, 0.02, 0.72, 0.12, 0.56, brassHi),
+    b(-0.38, 1.0, 0.42, 0.22, 0.5, 0.22, brassDk),
+    b(0.38, 1.0, 0.42, 0.22, 0.5, 0.22, brassDk),
+    b(0, 1.5, 0.1, 0.62, 0.22, 0.5, brassDk),
+    b(0, 1.64, 0.2, 0.44, 0.3, 0.4, brass),
+    b(-0.12, 1.66, 0.41, 0.1, 0.08, 0.04, glow, true),
+    b(0.12, 1.66, 0.41, 0.1, 0.08, 0.04, glow, true),
+    b(0, 1.22, 0.62, 0.9, 1.3, 0.1, iron),
+    b(0, 1.22, 0.68, 0.74, 1.12, 0.05, glass),
+    b(-0.18, 1.42, 0.71, 0.3, 0.5, 0.03, glassHi),
+    b(0, 1.92, 0.62, 1.0, 0.12, 0.16, brassHi),
+    b(0, 0.52, 0.62, 1.0, 0.12, 0.16, brassHi),
+    b(0, 1.22, 0.69, 0.72, 0.06, 0.04, glow, true),
+    b(0, 0.52, -0.36, 0.8, 0.3, 0.24, brassDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LA LOUPE (v1.54)
+// Fournaise à lentille : corps de fonte, gueule braise, grand verre convexe cerclé de fer porté à deux mains.
+const LOUPE: Vox[] = (() => {
+  const iron = 0x5a3a24;
+  const ironDk = 0x2e1c12;
+  const ironHi = 0x9a6a3a;
+  const ember = 0xd86a2a;
+  const glass = 0xffb050;
+  const glassHi = 0xffe08a;
+  return [
+    b(-0.3, 0.34, 0, 0.3, 0.68, 0.34, ironDk),
+    b(0.3, 0.34, 0, 0.3, 0.68, 0.34, ironDk),
+    b(-0.3, 0.06, 0.1, 0.34, 0.12, 0.46, ironDk),
+    b(0.3, 0.06, 0.1, 0.34, 0.12, 0.46, ironDk),
+    b(0, 0.9, 0, 0.86, 0.6, 0.56, iron),
+    b(0, 0.92, 0.3, 0.5, 0.3, 0.06, ember),
+    b(0, 0.92, 0.34, 0.3, 0.12, 0.04, glassHi, true),
+    b(0, 1.24, 0.02, 0.66, 0.16, 0.48, ironHi),
+    b(-0.42, 1.1, 0.34, 0.2, 0.46, 0.24, ironDk),
+    b(0.42, 1.1, 0.34, 0.2, 0.46, 0.24, ironDk),
+    b(-0.36, 1.52, 0.02, 0.14, 0.28, 0.14, ironDk),
+    b(0.36, 1.52, 0.02, 0.14, 0.28, 0.14, ironDk),
+    b(0, 1.62, 0.06, 0.58, 0.32, 0.5, iron),
+    b(0, 1.66, 0.32, 0.4, 0.2, 0.08, ember),
+    b(0, 1.66, 0.36, 0.2, 0.08, 0.04, glassHi, true),
+    b(0, 1.12, 0.56, 0.8, 0.8, 0.1, ironDk),
+    b(0, 1.12, 0.63, 0.6, 0.6, 0.06, glass),
+    b(0, 1.12, 0.67, 0.26, 0.26, 0.04, glassHi, true),
+    b(-0.44, 1.12, 0.5, 0.14, 0.2, 0.16, ironHi),
+    b(0.44, 1.12, 0.5, 0.14, 0.2, 0.16, ironHi),
+    b(0, 0.36, -0.36, 0.7, 0.4, 0.22, ironDk),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2781,6 +2852,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   graveur: GRAVEUR,
   balayeur: BALAYEUR,
   cloison: CLOISON,
+  miroir: MIROIR,
+  loupe: LOUPE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

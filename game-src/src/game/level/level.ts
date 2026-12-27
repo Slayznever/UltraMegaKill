@@ -980,6 +980,27 @@ const V153_FORCED: Record<number, EnemyType> = {
   61: 'cloison', 63: 'cloison', 66: 'cloison', 67: 'cloison',           // 7-02, 7-04, 7-07, 7-08
 };
 
+// v1.54 — les deux nouvelles espèces (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE) entrent dans le pool de
+// leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.47.
+const V154_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [1, 'miroir', 1], [2, 'loupe', 1],
+];
+for (const [ch, type, first] of V154_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.54 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (2-07, 2-09, 3-06, 3-09) et hors niveaux de fin de chapitre (2-10, 3-10). Chaque niveau porte un CINQUIÈME emplacement
+// imposé (même effectif : un emplacement existant change de type), à (p.x + 2,5 ; −5,5), sans effacer les placements
+// v1.46 à v1.53.
+const V154_FORCED: Record<number, EnemyType> = {
+  12: 'miroir', 13: 'miroir', 14: 'miroir', 17: 'miroir',      // 2-03, 2-04, 2-05, 2-08
+  21: 'loupe', 23: 'loupe', 24: 'loupe', 27: 'loupe',          // 3-02, 3-04, 3-05, 3-08
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1112,6 +1133,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV153, x: Number((p.x - 0.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.54 — placement en dur : un CINQUIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV154 = V154_FORCED[level];
+  if (forcedV154) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 2.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV154;
+      list[at]!.x = Number((p.x + 2.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV154, x: Number((p.x + 2.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;

@@ -76,6 +76,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'graveur',
   'balayeur',
   'cloison',
+  'miroir',
+  'loupe',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -146,6 +148,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   graveur: 0x3a2210,
   balayeur: 0x1c4a48,
   cloison: 0x3a2410,
+  miroir: 0x3e3416,
+  loupe: 0x3a1e0a,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

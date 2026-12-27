@@ -470,6 +470,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   graveur: [1.3, 0.8, 0.4],
   balayeur: [0.5, 1.3, 1.25],
   cloison: [1.3, 0.9, 0.5],
+  miroir: [1.3, 1.15, 0.6],
+  loupe: [1.4, 0.8, 0.4],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -1106,6 +1108,10 @@ export class Enemy implements EnemyLike {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
+    if (this.type === 'miroir' || this.type === 'loupe') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
   }
 
   get headPos(): THREE.Vector3 {
@@ -1293,6 +1299,26 @@ export class Enemy implements EnemyLike {
         this.lastSource = info.source;
         this.manager.fx.sparks(info.point, info.dir.clone().negate(), 9, 0x7ae0c8);
         this.manager.audio.play('bone', { volume: 0.4, pitch: 2.05, pan: this.manager.panFor(this.pos) });
+        return;
+      }
+    }
+    // v1.54 — LE MIROIR : glace levée (état attack) → les tirs légers venant de face ne le blessent pas,
+    // ils repartent vers le joueur en orbe dorée parable (miroirReflect, une par 0,2 s). Les coups lourds
+    // (explosion, railcannon, corps à corps, environnement, renvoi, arc, fouet) et le dos passent toujours.
+    if (this.type === 'miroir' && this.state === 'attack' && !this.stunned) {
+      const heavy =
+        info.source === 'explosion' ||
+        info.source === 'rail' ||
+        info.source === 'melee' ||
+        info.source === 'environment' ||
+        info.source === 'reflect' ||
+        info.source === 'arc' ||
+        info.source === 'whiplash';
+      const facing = Math.sin(this.yaw) * info.dir.x + Math.cos(this.yaw) * info.dir.z;
+      if (!heavy && facing < -0.2) {
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.manager.miroirReflect(this, info.point);
         return;
       }
     }
@@ -2316,10 +2342,16 @@ export class EnemyManager {
     if (!low) {
       for (const e of this.list) {
         // v1.53 — LE BALAYEUR et LA CLOISON (espèces) passent par le même pool borné (40 anneaux au total) : cercles au sol chez l'hôte.
-        const speciesWarn = e.type === 'balayeur' || e.type === 'cloison';
+        // v1.54 — LE MIROIR et LA LOUPE passent par le même pool.
+        const speciesWarn = e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe';
         if (!e.alive || (e.type !== 'salle' && !speciesWarn) || e.variant === 'faille') continue;
         if (speciesWarn) {
-          if (e.state !== 'windup' && !(e.type === 'balayeur' && e.state === 'attack')) continue;
+          if (
+            e.state !== 'windup' &&
+            !(e.type === 'balayeur' && e.state === 'attack') &&
+            !(e.type === 'miroir' && e.state === 'attack')
+          )
+            continue;
         } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur') continue;
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
@@ -2977,6 +3009,12 @@ export class EnemyManager {
         break;
       case 'cloison':
         this.aiCloison(enemy, dt, dist);
+        break;
+      case 'miroir':
+        this.aiMiroir(enemy, dt, dist);
+        break;
+      case 'loupe':
+        this.aiLoupe(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -7618,6 +7656,141 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.54 — LE MIROIR (chapitre 2), LA LOUPE (chapitre 3)
+  /** LE MIROIR : garde 9 à 14 m, télégraphie 0,9 s (cercle doré à ses pieds et trois cercles dorés le long de la ligne vers le joueur), puis tient sa glace 1,3 s : les tirs légers venant de face repartent en orbe dorée parable (7 dégâts, 18 m/s, une par 0,2 s) ; les coups lourds et le dos passent (takeDamage). Recharge 2,8 à 3,6 s. */
+  private aiMiroir(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.9) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        this.audio.play('click', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.3 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 1.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.miroir.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist < 18 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+    }
+  }
+
+  /** LA LOUPE : garde 9 à 14 m, verrouille 0,9 s un foyer de 2,4 m de rayon au sol là où se tient le joueur (cercle orange) ; s'il reste dans le cercle jusqu'au bout, 12 dégâts non parables ; s'il en sort avant, le foyer s'éteint (récupération 0,5 s). Recharge 2,8 à 3,6 s. */
+  private aiLoupe(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const d = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ);
+      if (d > 2.4) {
+        // Le joueur est sorti du cercle : le foyer s'éteint sans blesser.
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 0.7 });
+        return;
+      }
+      if (enemy.stateTime >= 0.9) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), 2.4);
+        this.fx.sparks(new THREE.Vector3(enemy.lockX, gy + 0.5, enemy.lockZ), new THREE.Vector3(0, 1, 0), 16, 0xff9a40);
+        this.audio.play('slam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.35 });
+        if (this.player.isAlive() && d <= 2.4) {
+          this.damagePlayer(12, enemy);
+          this.player.addShake(0.2);
+        }
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.loupe.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist < 18 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -10194,6 +10367,31 @@ export class EnemyManager {
       out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), 1.4, 0xffb050]);
       return out;
     }
+    // v1.54 — LE MIROIR (cercle doré à ses pieds et trois cercles dorés le long de la ligne vers le joueur pendant
+    // l'armement ; cercle doré à ses pieds pendant que la glace est levée) et LA LOUPE (cercle orange 0xff9a40 de
+    // 2,4 m de rayon au point verrouillé pendant l'armement).
+    if (e.type === 'miroir') {
+      if (e.state === 'attack') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 1.2, 0xffd870]);
+        return out;
+      }
+      if (e.state === 'windup') {
+        const ux = this.player.pos.x - e.pos.x;
+        const uz = this.player.pos.z - e.pos.z;
+        const len = Math.hypot(ux, uz) || 1;
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.9 + Math.min(1, e.stateTime / 0.9) * 0.6), 0xffd870]);
+        for (const d of [2.5, 5.0, 7.5]) {
+          out.push([r2(e.pos.x + (ux / len) * d), r2(e.pos.y + 0.1), r2(e.pos.z + (uz / len) * d), 0.7, 0xffd870]);
+        }
+        return out.slice(0, 4);
+      }
+      return out;
+    }
+    if (e.type === 'loupe' && e.state === 'windup') {
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), 2.4, 0xff9a40]);
+      return out;
+    }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {
       const hw = this.naveHalf(e);
@@ -10701,6 +10899,20 @@ export class EnemyManager {
     }
     const p = this.partner;
     if (p && p.alive() && p.pos.distanceTo(enemy.pos) < 3.4) p.onDamage(8 * this.dmgMul(), enemy.pos.clone());
+  }
+
+  /** v1.54 — LE MIROIR : la glace levée renvoie un tir léger venant de face en orbe dorée parable (7 dégâts, 18 m/s, une par 0,2 s). */
+  miroirReflect(enemy: Enemy, point: THREE.Vector3): void {
+    if (this.netGuest) return;
+    this.fx.sparks(point, new THREE.Vector3(0, 1, 0), 8, 0xffe9a0);
+    if (enemy.guardCd > 0) return;
+    enemy.guardCd = 0.2;
+    const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY, enemy.pos.z);
+    const target = this.player.pos.clone().setY(this.player.pos.y + 1);
+    const dir = target.sub(origin).normalize();
+    this.spawnProjectile(origin, dir, 7, 18, true, 'orb', 0, 0xffe9a0, 1.05);
+    this.audio.play('coinBounce', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.35 });
+    this.audio.play('revolver', { volume: 0.25, pan: this.panFor(enemy.pos), pitch: 1.75 });
   }
 
   /** v1.27 — NOCTURNE : obscurité (0..1) autour d'un point. 1 à moins de 3 m, 0 au-delà de 8 m d'une NOCTURNE vivante. */

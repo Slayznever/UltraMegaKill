@@ -646,6 +646,8 @@ function survivalPool(wave: number): EnemyType[] {
   // Nouvelles espèces (v1.53) : LE BALAYEUR rejoint la Survie à la vague 14, LA CLOISON à la vague 16.
   if (wave >= 14) pool.push('balayeur');
   if (wave >= 16) pool.push('cloison');
+  // Nouvelles espèces (v1.54) : LE MIROIR et LA LOUPE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('miroir', 'loupe');
   return pool;
 }
 
@@ -711,6 +713,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'graveur') return wave >= 18 ? 2 : 1;
   if (type === 'balayeur') return wave >= 16 ? 2 : 1;
   if (type === 'cloison') return wave >= 18 ? 2 : 1;
+  if (type === 'miroir') return wave >= 14 ? 3 : 2;
+  if (type === 'loupe') return wave >= 14 ? 3 : 2;
   return 99;
 }
 

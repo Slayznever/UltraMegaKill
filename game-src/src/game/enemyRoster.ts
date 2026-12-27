@@ -10,7 +10,7 @@
 // TENAILLE) + 3 de la v1.44 (GUETTEUR, BOURRON, CROCHETEUR, chapitres 4 à 7) + 4 de la v1.46 (RIVETEUR, PORTE-SCEAU,
 // BASCULEUR, CLAIRON) + 4 de la v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) + 4 de la v1.48 (LA PRIEURE,
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
-// chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -80,6 +80,8 @@ export type EnemyType =
   | 'graveur'
   | 'balayeur'
   | 'cloison'
+  | 'miroir'
+  | 'loupe'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -120,7 +122,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1056,6 +1058,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xc8843a, corpseColor: 0x5a3418, heal: 22, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.53',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.54)
+  {
+    type: 'miroir',
+    name: 'LE MIROIR',
+    role: 'Glace à tirs : renvoie les balles',
+    tag: 'LE MIROIR — QUAND SA GLACE EST LEVÉE, TES BALLES TE REVIENNENT',
+    behavior: 'Automate de LE COFFRE (chapitre 2) : il garde 9 à 14 m, s’arrête et télégraphie 0,9 s (cercle doré à ses pieds et trois cercles dorés le long de la ligne vers le joueur), puis tient sa glace 1,3 s : les tirs légers qui l’atteignent de face ne le blessent pas, ils repartent vers le joueur en orbe dorée parable (7 dégâts, 18 m/s, une seule par 0,2 s). Les explosions, la railcannon, le corps à corps et le dos passent toujours. Recharge 2,8 à 3,6 s.',
+    counter: 'Ne tire pas sur sa glace pendant les 1,3 s où elle est levée : attends qu’elle retombe ou tire-lui dans le dos. Une explosion, la railcannon ou un coup au corps à corps passent la glace à tout moment ; l’orbe renvoyée se pare.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-03',
+    hp: 34, speed: 3.2, radius: 0.58, height: 2.05, headY: 1.78, headR: 0.32,
+    color: 0xc8b060, corpseColor: 0x5a4a1e, heal: 20, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.54',
+  },
+  {
+    type: 'loupe',
+    name: 'LA LOUPE',
+    role: 'Foyer qui brûle l’endroit où tu restes',
+    tag: 'LA LOUPE — ELLE CONCENTRE LA FOURNAISE LÀ OÙ TU RESTES : SORS DU CERCLE',
+    behavior: 'Fournaise de LA FOURNAISE (chapitre 3) : elle garde 9 à 14 m, s’arrête et verrouille pendant 0,9 s un foyer de 2,4 m de rayon au sol, là où tu te trouves (cercle orange). Si tu restes dans le cercle jusqu’au bout, le foyer éclate : 12 dégâts, non parable. Si tu sors du cercle avant la fin des 0,9 s, le foyer s’éteint sans blesser et elle récupère 0,5 s. Recharge 2,8 à 3,6 s.',
+    counter: 'Bouge dès que le cercle orange apparaît sous tes pieds : sortir des 2,4 m avant la fin des 0,9 s éteint le foyer sans dégât. Elle ne bouge pas pendant qu’elle arme.',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-02',
+    hp: 40, speed: 3.0, radius: 0.6, height: 2.0, headY: 1.75, headR: 0.32,
+    color: 0xe07a30, corpseColor: 0x5a2c12, heal: 22, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.54',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1120,6 +1151,9 @@ export const V151_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.53 — Les deux espèces ajoutées par la vague v1.53 (LE BALAYEUR, LA CLOISON). */
 export const V153_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.53').map((e) => e.type);
 
+/** v1.54 — Les deux espèces ajoutées par la vague v1.54 (LE MIROIR, LA LOUPE). */
+export const V154_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.54').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1154,4 +1188,5 @@ export const ENEMY_ROSTER_STATS = {
   v148: ENEMY_ROSTER.filter((e) => e.wave === 'v1.48').length,
   v151: ENEMY_ROSTER.filter((e) => e.wave === 'v1.51').length,
   v153: ENEMY_ROSTER.filter((e) => e.wave === 'v1.53').length,
+  v154: ENEMY_ROSTER.filter((e) => e.wave === 'v1.54').length,
 };
