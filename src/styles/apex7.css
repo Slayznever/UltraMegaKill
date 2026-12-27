@@ -1,0 +1,840 @@
+/* =========================================================
+   VAGUE 62 — lecture de la v1.49 (rendu du site).
+   Chargé après site.css … apex5.css et apex6.css, avant print.css.
+   Passe visuelle : lisibilité du bloc #lecture-v149 (titres,
+   colonnes, chiffres tabulaires), fiche du gardien LE FONDEUR,
+   panneau des chiffres, carte des 14 gardiens de salle,
+   compteurs, trame de la 6-06 HAUTE, section #v149, galerie
+   v1.49, rendu à 390 px, mouvement réduit et impression.
+   Couleurs : sombre cuivre et rouge du site, texte au moins
+   4,5:1 sur son fond. Aucune ancre existante n'est déplacée
+   ni renommée.
+   ========================================================= */
+
+@media screen {
+  :root {
+    --v62-copper: #f0b06e;
+    --v62-copper-line: rgba(240, 176, 110, 0.4);
+    --v62-copper-soft: rgba(240, 176, 110, 0.22);
+    --v62-red: #e2403c;
+    --v62-red-line: rgba(226, 64, 60, 0.55);
+    --v62-gold: #ffd7a6;
+    --v62-ember: #ff9a4a;
+    --v62-cool: #9ae0ff;
+    --v62-ink: #fff6e7;
+    --v62-body: #ddd3c2;
+    --v62-meta: #b6aa97;
+    --v62-panel: linear-gradient(180deg, #1a1310 0%, #130e0c 56%, #0f0b0a 100%);
+    --v62-panel-quiet: linear-gradient(180deg, #17110f 0%, #110d0b 100%);
+    --v62-t: 180ms;
+    --v62-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------------- ancres de la vague ---------------- */
+
+  #lecture-v149,
+  #v149,
+  #design-v149,
+  #render-perf-v149-table {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------------- bloc de lecture v1.49 ---------------- */
+
+  .v149-lecture {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid var(--v62-copper-soft);
+    min-width: 0;
+    color: var(--v62-body);
+  }
+
+  .v149-lecture *,
+  .v149-lecture *::before,
+  .v149-lecture *::after {
+    min-width: 0;
+  }
+
+  .v149-lecture__title {
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(226, 64, 60, 0.34);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.6vw, 2.05rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    color: var(--v62-ink);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .v149-lecture__lead {
+    margin: 0 0 4px;
+    max-width: 74ch;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--v62-meta);
+    overflow-wrap: anywhere;
+  }
+
+  .v149-lecture__sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 0 14px;
+    padding: 6px 0 6px 12px;
+    border-left: 3px solid var(--v62-copper);
+    background: linear-gradient(90deg, rgba(240, 176, 110, 0.08), transparent 62%);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.13em;
+    color: var(--v62-gold);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- fiche du gardien ---------------- */
+
+  .v149-boss,
+  .v149-mechanics__card,
+  .v149-guardians,
+  .v149-perf {
+    min-width: 0;
+    padding: 20px 20px 18px;
+    border: 1px solid rgba(247, 242, 232, 0.14);
+    border-radius: 5px;
+    background: var(--v62-panel);
+    box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+  }
+
+  .v149-boss {
+    position: relative;
+    border-top: 2px solid var(--v62-copper-line);
+    transition: border-color var(--v62-t) ease, box-shadow var(--v62-t) var(--v62-ease);
+  }
+
+  @media (hover: hover) {
+    .v149-boss:hover {
+      border-color: var(--v62-copper-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(240, 176, 110, 0.55);
+    }
+  }
+
+  .v149-boss__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+  }
+
+  .v149-boss__head h5,
+  .v149-mechanics__card h5,
+  .v149-perf h5 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--v62-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .v149-boss__hp {
+    flex: none;
+    padding: 3px 9px;
+    border: 1px solid var(--v62-copper-line);
+    border-radius: 2px;
+    background: rgba(240, 176, 110, 0.1);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #ffd9a8;
+    white-space: nowrap;
+  }
+
+  .v149-boss__role {
+    display: block;
+    margin: 5px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f2b273;
+    overflow-wrap: anywhere;
+  }
+
+  .v149-boss__dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 16px 0 0;
+  }
+
+  .v149-boss__dl > div {
+    padding-left: 12px;
+    border-left: 2px solid rgba(240, 176, 110, 0.26);
+  }
+
+  .v149-boss__dl dt {
+    margin: 0 0 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--v62-gold);
+  }
+
+  .v149-boss__dl dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.64;
+    color: var(--v62-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v149-boss__source {
+    margin: 13px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid rgba(240, 176, 110, 0.18);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: var(--v62-meta);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- panneau des chiffres ---------------- */
+
+  .v149-mechanics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .v149-mechanics__card {
+    border-top: 2px solid rgba(226, 64, 60, 0.5);
+    background: var(--v62-panel-quiet);
+    transition: border-color var(--v62-t) ease;
+  }
+
+  @media (hover: hover) {
+    .v149-mechanics__card:hover {
+      border-top-color: var(--v62-red);
+    }
+  }
+
+  .v149-mechanics__card h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--v62-gold);
+  }
+
+  .v149-mechanics__dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 14px 0 0;
+    border: 1px solid rgba(240, 176, 110, 0.22);
+    border-radius: 4px;
+    background: rgba(240, 176, 110, 0.18);
+    overflow: hidden;
+  }
+
+  .v149-mechanics__dl > div {
+    display: grid;
+    grid-template-columns: minmax(96px, 0.36fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 11px;
+    background: #110d0b;
+  }
+
+  .v149-mechanics__dl dt {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v62-gold);
+    overflow-wrap: anywhere;
+  }
+
+  .v149-mechanics__dl dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--v62-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- carte des gardiens 13 → 14 ---------------- */
+
+  .v149-guardians {
+    border-top: 2px solid var(--v62-copper-line);
+    background: var(--v62-panel-quiet);
+  }
+
+  .v149-guardians__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid rgba(240, 176, 110, 0.22);
+    border-radius: 4px;
+    background: rgba(240, 176, 110, 0.18);
+    overflow: hidden;
+  }
+
+  .v149-guardians__row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: 8px 12px;
+    background: #110d0b;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--v62-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v149-guardians__num {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v62-meta);
+  }
+
+  .v149-guardians__name {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--v62-gold);
+    overflow-wrap: anywhere;
+  }
+
+  .v149-guardians__meta {
+    color: var(--v62-body);
+    overflow-wrap: anywhere;
+  }
+
+  .v149-guardians__tag {
+    padding: 2px 7px;
+    border: 1px solid rgba(255, 154, 74, 0.65);
+    border-radius: 2px;
+    background: rgba(255, 154, 74, 0.14);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #ffc28f;
+    white-space: nowrap;
+  }
+
+  .v149-guardians__row.is-new {
+    background: linear-gradient(90deg, rgba(255, 154, 74, 0.16), rgba(226, 64, 60, 0.08) 70%, #110d0b 100%);
+    box-shadow: inset 3px 0 0 var(--v62-ember);
+  }
+
+  .v149-guardians__row.is-new .v149-guardians__num {
+    color: #ffc28f;
+  }
+
+  /* ---------------- compteurs ---------------- */
+
+  .v149-counters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid rgba(240, 176, 110, 0.24);
+    border-radius: 5px;
+    background: rgba(240, 176, 110, 0.2);
+    overflow: hidden;
+  }
+
+  .v149-counters > div {
+    padding: 13px 14px 14px;
+    background: #110d0b;
+  }
+
+  .v149-counters dt {
+    margin: 0 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--v62-gold);
+  }
+
+  .v149-counters dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--v62-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- trame de la v1.49 ---------------- */
+
+  .v149-perf {
+    border-top: 2px solid var(--v62-copper-line);
+    background: linear-gradient(180deg, #171310 0%, #120e0c 58%, #0e0b0a 100%);
+  }
+
+  .v149-perf__ok {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 10px;
+    border: 1px solid rgba(154, 224, 255, 0.55);
+    border-radius: 2px;
+    background: rgba(154, 224, 255, 0.1);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #c8ecff;
+    overflow-wrap: anywhere;
+  }
+
+  .v149-perf h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--v62-gold);
+    line-height: 1.2;
+  }
+
+  .v149-perf__text {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--v62-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v149-perf__frank {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid rgba(240, 176, 110, 0.6);
+    background: rgba(240, 176, 110, 0.07);
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v62-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- liens internes ---------------- */
+
+  .v149-lecture__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .v149-lecture__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--v62-copper-line);
+    border-radius: 3px;
+    background: rgba(240, 176, 110, 0.05);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v62-gold);
+    text-decoration: none;
+    transition: border-color var(--v62-t) ease, background-color var(--v62-t) ease, color var(--v62-t) ease;
+  }
+
+  @media (hover: hover) {
+    .v149-lecture__links a:hover {
+      border-color: var(--v62-red-line);
+      background: rgba(226, 64, 60, 0.12);
+      color: var(--v62-ink);
+    }
+  }
+
+  .v149-lecture__links a:focus-visible {
+    outline: 2px solid var(--v62-gold);
+    outline-offset: 2px;
+  }
+
+  /* ---------------- section v1.49 : cartes, trame, captures ---------------- */
+
+  #v149 .v137-card {
+    border-top: 2px solid var(--v62-copper-line);
+    background: var(--v62-panel);
+    transition: border-color var(--v62-t) ease, box-shadow var(--v62-t) var(--v62-ease),
+      transform var(--v62-t) var(--v62-ease);
+  }
+
+  @media (hover: hover) {
+    #v149 .v137-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--v62-copper-line);
+      box-shadow: 0 22px 36px -24px rgba(0, 0, 0, 0.98), 0 0 50px -24px rgba(226, 64, 60, 0.55);
+    }
+  }
+
+  #v149 .v137-card h3 {
+    color: var(--v62-ink);
+  }
+
+  #v149 .v137-card p {
+    color: var(--v62-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #v149 .v137-card--perf .v137-perf__value {
+    font-variant-numeric: tabular-nums;
+    color: #c8ecff;
+  }
+
+  #v149 .v137-card--perf .v137-perf__ref {
+    color: var(--v62-meta);
+  }
+
+  #v149 .v137-shots {
+    gap: 16px;
+  }
+
+  #v149 .v137-shot {
+    border: 1px solid var(--v62-copper-soft);
+    border-radius: 5px;
+    background: var(--v62-panel-quiet);
+    box-shadow: 0 18px 34px -26px rgba(0, 0, 0, 0.96);
+    transition: border-color var(--v62-t) ease, box-shadow var(--v62-t) var(--v62-ease);
+  }
+
+  @media (hover: hover) {
+    #v149 .v137-shot:hover {
+      border-color: var(--v62-copper-line);
+      box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.98), 0 0 46px -24px rgba(240, 176, 110, 0.45);
+    }
+
+    #v149 .v137-shot:hover .v137-shot__frame img {
+      transform: scale(1.04);
+    }
+  }
+
+  #v149 .v137-shot__frame {
+    border-bottom: 1px solid var(--v62-copper-soft);
+    background: #050403;
+  }
+
+  #v149 .v137-shot__frame img {
+    transition: transform 420ms var(--v62-ease);
+  }
+
+  #v149 .v137-shot__title {
+    color: var(--v62-ink);
+  }
+
+  #v149 .v137-shot__legend {
+    color: var(--v62-meta);
+  }
+
+  /* ---------------- 390 px et tablettes ---------------- */
+
+  @media screen and (max-width: 1020px) {
+    .v149-mechanics__dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v149-counters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .v149-guardians__row {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+
+    .v149-guardians__meta {
+      grid-column: 2;
+    }
+
+    .v149-guardians__tag {
+      grid-column: 2;
+      justify-self: start;
+      white-space: normal;
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    #v149 .v137-shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    #lecture-v149,
+    #v149,
+    #design-v149,
+    #render-perf-v149-table {
+      scroll-margin-top: 130px;
+    }
+
+    .v149-lecture {
+      margin-top: 24px;
+      padding-top: 20px;
+    }
+
+    .v149-lecture__title {
+      font-size: 1.28rem;
+      line-height: 1.15;
+      padding-bottom: 10px;
+    }
+
+    .v149-lecture__lead,
+    .v149-boss__dl dd,
+    .v149-perf__frank,
+    .v149-perf__text,
+    .v149-counters dd {
+      font-size: 0.93rem;
+      line-height: 1.62;
+    }
+
+    .v149-lecture__sub {
+      margin: 24px 0 12px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .v149-boss,
+    .v149-mechanics__card,
+    .v149-guardians,
+    .v149-perf {
+      padding: 15px 14px 14px;
+    }
+
+    .v149-boss__head h5,
+    .v149-mechanics__card h5,
+    .v149-perf h5 {
+      font-size: 1.16rem;
+    }
+
+    .v149-mechanics__dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .v149-counters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v149-guardians__row {
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+
+    .v149-lecture__links a {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      padding: 12px 12px;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    #v149 .v137-card,
+    #v149 .v137-shot {
+      min-width: 0;
+    }
+
+    #v149 .v137-shot__title,
+    #v149 .v137-shot__legend {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* ---------------- mouvement réduit ---------------- */
+
+  .reduce-motion .v149-boss,
+  .reduce-motion .v149-mechanics__card,
+  .reduce-motion .v149-lecture__links a,
+  .reduce-motion #v149 .v137-card,
+  .reduce-motion #v149 .v137-shot,
+  .reduce-motion #v149 .v137-shot__frame img {
+    transition: none !important;
+  }
+
+  .reduce-motion .v149-boss:hover,
+  .reduce-motion #v149 .v137-card:hover,
+  .reduce-motion #v149 .v137-shot:hover .v137-shot__frame img {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v149-boss,
+    .v149-mechanics__card,
+    .v149-lecture__links a,
+    #v149 .v137-card,
+    #v149 .v137-shot,
+    #v149 .v137-shot__frame img {
+      transition: none !important;
+    }
+
+    .v149-boss:hover,
+    #v149 .v137-card:hover,
+    #v149 .v137-shot:hover .v137-shot__frame img {
+      transform: none !important;
+    }
+  }
+}
+
+/* =========================================================
+   IMPRESSION — le bloc de lecture et la section v1.49
+   restent lisibles sur papier : texte noir sur blanc,
+   fiches, liste des gardiens et tableaux qui ne se coupent
+   pas au milieu, animations et ombres retirées.
+   ========================================================= */
+
+@media print {
+  #lecture-v149,
+  #v149 {
+    color: #111 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .v149-lecture__title,
+  .v149-perf h5,
+  .v149-boss__head h5,
+  .v149-mechanics__card h5,
+  #v149 .v137-card h3,
+  #v149 .v137-shot__title {
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+
+  .v149-lecture__lead,
+  .v149-lecture__sub,
+  .v149-boss__role,
+  .v149-boss__dl dt,
+  .v149-boss__dl dd,
+  .v149-boss__source,
+  .v149-mechanics__dl dt,
+  .v149-mechanics__dl dd,
+  .v149-guardians__num,
+  .v149-guardians__name,
+  .v149-guardians__meta,
+  .v149-guardians__tag,
+  .v149-counters dt,
+  .v149-counters dd,
+  .v149-perf__ok,
+  .v149-perf__text,
+  .v149-perf__frank,
+  #v149 .v137-card p,
+  #v149 .v137-shot__legend {
+    color: #111 !important;
+    background: transparent !important;
+  }
+
+  .v149-lecture__sub {
+    border-left-color: #000 !important;
+    background: none !important;
+  }
+
+  .v149-mechanics {
+    display: block !important;
+    columns: 1 !important;
+  }
+
+  .v149-boss,
+  .v149-mechanics__card,
+  .v149-guardians,
+  .v149-perf,
+  .v149-counters,
+  .v149-counters > div,
+  .v149-mechanics__dl,
+  .v149-mechanics__dl > div,
+  #v149 .v137-card,
+  #v149 .v137-shot {
+    background: #fff !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #777 !important;
+  }
+
+  .v149-boss,
+  .v149-mechanics__card,
+  .v149-guardians,
+  .v149-perf,
+  #v149 .v137-card,
+  #v149 .v137-shot {
+    margin: 0 0 8pt !important;
+  }
+
+  .v149-mechanics__dl {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v149-mechanics__dl > div {
+    padding: 2pt 0 !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v149-guardians__list {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v149-guardians__row {
+    display: block !important;
+    padding: 2pt 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v149-counters {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v149-counters > div {
+    padding: 2pt 0 !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v149-boss,
+  .v149-mechanics__card,
+  #v149 .v137-card,
+  #v149 .v137-shot {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .v149-lecture__links {
+    display: none !important;
+  }
+
+  #v149 .v137-shot__frame img {
+    transform: none !important;
+    max-width: 100% !important;
+  }
+}

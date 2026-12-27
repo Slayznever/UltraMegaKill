@@ -135,7 +135,7 @@ export function GameGallery() {
           <li className="gcap-item" key={capture.id}>
             <button
               type="button"
-              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v148-') || capture.id.startsWith('v147-') || capture.id.startsWith('v146-') || capture.id.startsWith('v144-') || capture.id.startsWith('v143-') || capture.id.startsWith('v142-') || capture.id.startsWith('v141-') || capture.id.startsWith('v140-') || capture.id.startsWith('v139-') || capture.id.startsWith('v138-') || capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
+              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v149-') || capture.id.startsWith('v148-') || capture.id.startsWith('v147-') || capture.id.startsWith('v146-') || capture.id.startsWith('v144-') || capture.id.startsWith('v143-') || capture.id.startsWith('v142-') || capture.id.startsWith('v141-') || capture.id.startsWith('v140-') || capture.id.startsWith('v139-') || capture.id.startsWith('v138-') || capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
               ref={(node) => {
                 triggers.current[index] = node;
               }}

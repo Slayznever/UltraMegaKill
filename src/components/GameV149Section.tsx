@@ -1,5 +1,6 @@
 import { V149_FEATURES, V149_PERF, V149_SHOTS } from '../data/gameV149';
 import { SectionHead } from './ui';
+import { GameV149Lecture } from './GameV149Lecture';
 
 /** VAGUE 62 — section de la v1.49.0 : LE FONDEUR, quatorzième gardien de salle (3-06, LA FOURNAISE), deux captures, trame 6-06 HAUTE. */
 export function GameV149Section() {
@@ -69,17 +70,7 @@ export function GameV149Section() {
         ))}
       </div>
 
-      <p className="v137-more v146-lecture__links">
-        <a href="#design-v149">
-          LIRE LA v1.49 DANS LE RENDU 3D <span aria-hidden="true">→</span>
-        </a>
-        <a href="#render-perf-v149-table">
-          TABLEAU TRAME v1.49 (6-06 HAUTE) <span aria-hidden="true">→</span>
-        </a>
-        <a href="#journal">
-          JOURNAL DE LA VAGUE 62 <span aria-hidden="true">→</span>
-        </a>
-      </p>
+      <GameV149Lecture />
     </section>
   );
 }

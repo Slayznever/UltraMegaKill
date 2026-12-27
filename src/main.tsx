@@ -14,6 +14,7 @@ import './styles/apex3.css';
 import './styles/apex4.css';
 import './styles/apex5.css';
 import './styles/apex6.css';
+import './styles/apex7.css';
 import './styles/print.css';
 
 createRoot(document.getElementById('root')!).render(
