@@ -30,10 +30,13 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "cuves": "HALLE AUX CUVES",
   "puits": "PUITS DES PASSERELLES",
   "rotonde": "ROTONDE DES STATUES",
-  "conduites": "GALERIES DE CONDUITES"
+  "conduites": "GALERIES DE CONDUITES",
+  "jube": "JUBÉ DES ORANTS",
+  "tremie": "TRÉMIE DES ROUAGES",
+  "pont": "PONT DE CUIVRE"
 };
 
-export const GAME_LAYOUT_COUNT = 21;
+export const GAME_LAYOUT_COUNT = 24;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -67,7 +70,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-10",
       "5-02",
-      "6-02",
       "7-07"
     ]
   },
@@ -78,9 +80,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "2-06",
       "3-03",
       "4-06",
-      "5-07",
-      "6-10",
-      "7-09"
+      "6-10"
     ]
   },
   {
@@ -222,6 +222,27 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "7-04",
       "7-06",
       "7-08"
+    ]
+  },
+  {
+    "id": "jube",
+    "name": "JUBÉ DES ORANTS",
+    "levels": [
+      "5-07"
+    ]
+  },
+  {
+    "id": "tremie",
+    "name": "TRÉMIE DES ROUAGES",
+    "levels": [
+      "6-02"
+    ]
+  },
+  {
+    "id": "pont",
+    "name": "PONT DE CUIVRE",
+    "levels": [
+      "7-09"
     ]
   }
 ];
