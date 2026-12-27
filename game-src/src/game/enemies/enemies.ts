@@ -446,6 +446,10 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   portesceau: [0.3, 0.9, 0.7],
   basculeur: [0.8, 0.4, 0.9],
   clairon: [0.7, 0.7, 0.4],
+  repiqueur: [0.4, 1.0, 0.6],
+  soufflerie: [1.2, 0.6, 0.3],
+  clou: [1.3, 0.4, 0.3],
+  tisserand: [0.8, 0.6, 1.2],
 };
 
 class TypeVisuals {
@@ -883,6 +887,12 @@ export class Enemy implements EnemyLike {
   sealOwner = 0;
   /** v1.46 — PORTE-SCEAU : dégâts de tirs légers encore absorbés par le sceau. */
   sealHp = 0;
+  /** v1.47 — LE TISSERAND : fils actifs ([ax, az, bx, bz] par fil, deux au plus) et fil en cours de pose. */
+  wires: number[] = [];
+  wireDraft: number[] = [];
+  /** v1.47 — LA SOUFFLERIE : direction du cône, verrouillée au début de l'armement. */
+  coneDirX = 0;
+  coneDirZ = 1;
   /** v1.46 — CONTREPOIDS : demi-largeur de la nef mesurée autour du gardien (0 = pas encore mesurée). */
   nave = 0;
   /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
@@ -995,6 +1005,15 @@ export class Enemy implements EnemyLike {
     if (this.type === 'riveteur') this.attackCd = rand(0.5, 0.9);
     if (this.type === 'basculeur') this.attackCd = rand(0.6, 1.0);
     if (this.type === 'clairon') this.attackCd = rand(0.8, 1.4);
+    if (this.type === 'repiqueur') {
+      this.attackCd = rand(0.5, 0.9);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'soufflerie') this.attackCd = rand(0.8, 1.3);
+    if (this.type === 'tisserand') {
+      this.attackCd = rand(0.8, 1.4);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
   }
 
   get headPos(): THREE.Vector3 {
@@ -1034,6 +1053,11 @@ export class Enemy implements EnemyLike {
       this.lastSource = info.source;
       this.lastHeadshot = info.headshot;
       return;
+    }
+    // v1.47 — REPIQUEUR : tout coup (corps à corps, tir, explosion) le décroche ; il tombe 1 s.
+    if (this.type === 'repiqueur' && this.alive && this.state !== 'spawn' && this.state !== 'recover') {
+      this.state = 'recover';
+      this.stateTime = 0;
     }
     // ŒIL DE LA FAILLE (v1.34) : paupières fermées = aucun dégât. Seule la LENTILLE DE FAILLE brisée
     // dans la salle l'aveugle 6 s (failleBlind > 0) et l'ouvre alors à tous les tirs.
@@ -1438,6 +1462,8 @@ export class EnemyManager {
   private mutBossRate = 1;
   private mutEnrageAt = 0.2;
   /** COOP : mode invité (affichage des ennemis de l'hôte), envoi des tirs, multiplicateur de PV à deux. */
+  /** v1.47 — LE TISSERAND : ralentissement restant du joueur (moitié de vitesse) après un fil traversé. */
+  private wireSlowT = 0;
   private netGuest = false;
   private netSink: ((enemy: Enemy, amount: number, info: HitInfo) => void) | null = null;
   /** v1.34 — ŒIL DE LA FAILLE : l'aveuglement vient de finir, la LENTILLE DE FAILLE doit se reformer. */
@@ -2502,6 +2528,7 @@ export class EnemyManager {
     this.updateLobs(dt);
     this.updateWaves(dt);
     this.updateZoneFields(dt);
+    this.updateWires(dt);
     this.processSplits();
     this.processGemeauSplits();
     this.processBourronSplits();
@@ -2777,6 +2804,18 @@ export class EnemyManager {
         break;
       case 'clairon':
         this.aiClairon(enemy, dt, dist);
+        break;
+      case 'repiqueur':
+        this.aiRepiqueur(enemy, dt, dist);
+        break;
+      case 'soufflerie':
+        this.aiSoufflerie(enemy, dt, dist);
+        break;
+      case 'clou':
+        this.aiClou(enemy, dt, dist);
+        break;
+      case 'tisserand':
+        this.aiTisserand(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -6403,6 +6442,301 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.47 — REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND
+  /** REPIQUEUR : crabe au sol collé aux surfaces, trait droit et lent (5 dégâts, 16 m/s), télégraphe 0,45 s, recharge 1,6 à 2,2 s. */
+  private aiRepiqueur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.5, 0.9);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // Décroché : 1 s au sol, sans riposter, puis il remonte.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0;
+      if (enemy.stateTime > 1.0) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.0, 1.6);
+      }
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.45;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.45) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z);
+        const dir = new THREE.Vector3(
+          this.player.pos.x - origin.x,
+          this.player.pos.y + 1.0 - origin.y,
+          this.player.pos.z - origin.z,
+        ).normalize();
+        this.spawnProjectile(origin, dir, 5, 16, true, 'orb', 0, 0xa8ffb0, 0.8);
+        this.audio.play('revolver', { volume: 0.3, pan: this.panFor(enemy.pos), pitch: 1.5 });
+        enemy.attackCd = rand(1.6, 2.2);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.25) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // chase : déplacement en crabe (pas de côté), le long du mur ou du pilier dès qu'il en touche un.
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = -uz * enemy.orbitDir;
+    let dz = ux * enemy.orbitDir;
+    if (dist > 12) {
+      dx += ux * 0.7;
+      dz += uz * 0.7;
+    }
+    const probe = 0.9;
+    if (this.world.pointSolid(enemy.pos.x + dx * probe, enemy.pos.y + 0.8, enemy.pos.z + dz * probe, enemy.radius)) {
+      // Surface devant : il glisse le long (ou rebrousse chemin si le mur ferme le passage).
+      if (this.world.pointSolid(enemy.pos.x + ux * probe, enemy.pos.y + 0.8, enemy.pos.z + uz * probe, enemy.radius)) enemy.orbitDir *= -1;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.5, dz + sep.z * 0.5, CFG.repiqueur.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 6)) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 16 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+    }
+  }
+
+  /** LA SOUFFLERIE : gonfle 0,9 s sans se retourner, puis cône de vapeur de 9 m sur 11 m (8 dégâts + poussée), recharge 2,4 à 3,0 s. */
+  private aiSoufflerie(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.8, 1.3);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      // Direction verrouillée à l'armement : elle ne peut pas se retourner pendant qu'elle gonfle.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 18) * 0.04;
+      if (enemy.stateTime >= 0.9) {
+        const ox = enemy.pos.x;
+        const oz = enemy.pos.z;
+        const cdx = enemy.coneDirX;
+        const cdz = enemy.coneDirZ;
+        const px = this.player.pos.x - ox;
+        const pz = this.player.pos.z - oz;
+        const along = px * cdx + pz * cdz;
+        const side = Math.abs(px * -cdz + pz * cdx);
+        const halfW = (5.5 * Math.max(0, along)) / 9;
+        const inCone = along > -0.3 && along <= 9 && side <= halfW + 0.3 && Math.abs(this.player.pos.y - enemy.pos.y) < 2.2;
+        for (let i = 1; i <= 4; i++) {
+          const d = (9 * i) / 4;
+          this.fx.smoke(new THREE.Vector3(ox + cdx * d, enemy.pos.y + 1.2, oz + cdz * d), 4 - i * 0.5, 1.1, 0xf0d8b8);
+        }
+        this.fx.flash(new THREE.Vector3(ox + cdx * 1.2, enemy.pos.y + 1.3, oz + cdz * 1.2), 2.2, 0xffb050);
+        this.audio.play('slam', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.7 });
+        if (inCone) {
+          this.damagePlayer(8, enemy);
+          // Poussée : le joueur est repoussé le long du cône (12 m/s de vapeur).
+          this.player.vel.x += cdx * 14;
+          this.player.vel.z += cdz * 14;
+          this.player.addShake(0.25);
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.0);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // chase : immobile la plupart du temps ; elle avance lentement si le joueur est à plus de 11 m.
+    if (dist > 11) {
+      const sep = this.separation(enemy);
+      const ux = (this.player.pos.x - enemy.pos.x) / dist;
+      const uz = (this.player.pos.z - enemy.pos.z) / dist;
+      this.facePlayer(enemy, dt, 4);
+      this.moveGround(enemy, ux + sep.x * 0.5, uz + sep.z * 0.5, CFG.soufflerie.speed, dt);
+    }
+    if (enemy.attackCd <= 0 && dist < 12) {
+      enemy.coneDirX = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+      enemy.coneDirZ = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 1;
+      enemy.yaw = Math.atan2(enemy.coneDirX, enemy.coneDirZ);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.6 });
+    }
+  }
+
+  /** LE CLOU : court vers le joueur ; à moins de 2 m, se plante, télégraphie 0,8 s (cercle 2,6 m) et explose (18 dégâts) en mourant. */
+  private aiClou(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.8;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = Math.sin(enemy.anim * 40) * 0.03;
+      if (enemy.stateTime >= 0.8) this.clouBoom(enemy);
+      return;
+    }
+    this.facePlayer(enemy, dt, 12);
+    if (dist < 2.0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('fuseLight', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 1.4 });
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, ux + sep.x * 0.4, uz + sep.z * 0.4, CFG.clou.speed, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 9)) * 0.06;
+  }
+
+  /** LE CLOU : explosion de 2,6 m, 18 dégâts, puis il meurt (sans butin ni compteur de kill). */
+  private clouBoom(enemy: Enemy): void {
+    if (!enemy.alive) return;
+    const pos = enemy.pos.clone().setY(enemy.pos.y + 0.8);
+    this.fx.explosion(pos, 3.2);
+    this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.15), 2.6);
+    this.fx.flash(pos, 3.2, 0xff6a3a);
+    this.audio.play('explosion', { volume: 0.9, pan: this.panFor(enemy.pos) });
+    this.damageAreaPlayer(enemy.pos, 2.6, 18);
+    this.player.addShake(0.3);
+    enemy.hp = 0;
+    enemy.alive = false;
+    enemy.state = 'dead';
+  }
+
+  /** LE TISSERAND : se poste à 7-12 m, pose un fil mur à mur en 2,5 s (télégraphe le long du trajet), deux fils au plus. */
+  private aiTisserand(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.8, 1.4);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 2.5;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 2.5) {
+        if (enemy.wireDraft.length === 4) {
+          enemy.wires.push(enemy.wireDraft[0]!, enemy.wireDraft[1]!, enemy.wireDraft[2]!, enemy.wireDraft[3]!);
+          while (enemy.wires.length > 8) enemy.wires.splice(0, 4);
+        }
+        enemy.wireDraft = [];
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+        this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 7) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.5, dz + sep.z * 0.5, CFG.tisserand.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.06;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist <= 14 && enemy.wires.length < 8) {
+      // Fil : deux points sur les murs, de part et d'autre de la salle, à hauteur d'homme.
+      const perpX = -uz;
+      const perpZ = ux;
+      const o = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.05, enemy.pos.z);
+      const hitA = this.world.raycast(o, new THREE.Vector3(perpX, 0, perpZ), 24, undefined, true);
+      const hitB = this.world.raycast(o, new THREE.Vector3(-perpX, 0, -perpZ), 24, undefined, true);
+      const reachA = Math.min(hitA ? hitA.t : 8, 14) * 0.98;
+      const reachB = Math.min(hitB ? hitB.t : 8, 14) * 0.98;
+      enemy.wireDraft = [
+        enemy.pos.x + perpX * reachA,
+        enemy.pos.z + perpZ * reachA,
+        enemy.pos.x - perpX * reachB,
+        enemy.pos.z - perpZ * reachB,
+      ];
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.3 });
+    }
+  }
+
+  /** v1.47 — LE TISSERAND (hôte) : les fils actifs coupent (7 dégâts) et ralentissent (moitié, 1,5 s) ; ils tombent avec lui. */
+  private updateWires(dt: number): void {
+    if (this.netGuest) return;
+    if (this.wireSlowT > 0) this.wireSlowT = Math.max(0, this.wireSlowT - dt);
+    if (!this.player.isAlive()) return;
+    const px = this.player.pos.x;
+    const pz = this.player.pos.z;
+    for (const e of this.list) {
+      if (!e.alive || e.type !== 'tisserand') continue;
+      for (let i = 0; i + 3 < e.wires.length; i += 4) {
+        const ax = e.wires[i]!;
+        const az = e.wires[i + 1]!;
+        const bx = e.wires[i + 2]!;
+        const bz = e.wires[i + 3]!;
+        const vx = bx - ax;
+        const vz = bz - az;
+        const len2 = vx * vx + vz * vz;
+        const t = len2 > 0.0001 ? Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / len2)) : 0;
+        const cx = ax + vx * t;
+        const cz = az + vz * t;
+        if (Math.hypot(px - cx, pz - cz) < 0.5 && Math.abs(this.player.pos.y - e.pos.y) < 2.2) {
+          this.wireSlowT = 1.5;
+          this.damagePlayer(7, e);
+          this.fx.sparks(new THREE.Vector3(cx, e.pos.y + 1.1, cz), new THREE.Vector3(vx, 0.4, vz).normalize(), 8, 0xff9ae0);
+        }
+      }
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -8336,6 +8670,8 @@ export class EnemyManager {
       if (!f.active) continue;
       if (Math.hypot(x - f.x, z - f.z) <= f.r) mul = Math.min(mul, 0.65);
     }
+    // v1.47 — LE TISSERAND : un fil traversé ralentit le joueur de moitié pendant 1,5 s.
+    if (this.wireSlowT > 0) mul = Math.min(mul, 0.5);
     return mul;
   }
 
@@ -8427,6 +8763,38 @@ export class EnemyManager {
     if (e.type === 'clairon' && e.state === 'windup') {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.0 + Math.min(1, e.stateTime / 0.7) * 1.2), 0x9ae0ff]);
       return out;
+    }
+    // v1.47 — REPIQUEUR (cercle vert pâle du trait), LA SOUFFLERIE (cône : trois cercles le long de l'axe),
+    // LE CLOU (cercle rouge de 2,6 m) et LE TISSERAND (six cercles le long du fil en pose, puis des fils actifs).
+    if (e.type === 'repiqueur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.7 + Math.min(1, e.stateTime / 0.45) * 0.6), 0xa8ffb0]);
+      return out;
+    }
+    if (e.type === 'soufflerie' && e.state === 'windup') {
+      for (let i = 1; i <= 3; i++) {
+        const d = (9 * i) / 3;
+        out.push([r2(e.pos.x + e.coneDirX * d), r2(e.pos.y + 0.1), r2(e.pos.z + e.coneDirZ * d), r2((5.5 * i) / 3), 0xffb050]);
+      }
+      return out;
+    }
+    if (e.type === 'clou' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.6 + Math.min(1, e.stateTime / 0.8) * 2.0), 0xff4a3a]);
+      return out;
+    }
+    if (e.type === 'tisserand') {
+      const lines: number[][] = [];
+      if (e.state === 'windup' && e.wireDraft.length === 4) lines.push(e.wireDraft);
+      for (let i = 0; i + 3 < e.wires.length; i += 4) lines.push(e.wires.slice(i, i + 4));
+      if (lines.length > 0) {
+        const per = lines.length === 1 ? 6 : 3;
+        for (const w of lines) {
+          for (let i = 1; i <= per; i++) {
+            const t = i / (per + 1);
+            out.push([r2(w[0]! + (w[2]! - w[0]!) * t), r2(e.pos.y + 0.1), r2(w[1]! + (w[3]! - w[1]!) * t), 0.55, e.state === 'windup' ? 0xff9ae0 : 0xe8d8ff]);
+          }
+        }
+        return out;
+      }
     }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {

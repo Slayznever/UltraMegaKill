@@ -62,6 +62,10 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'portesceau',
   'basculeur',
   'clairon',
+  'repiqueur',
+  'soufflerie',
+  'clou',
+  'tisserand',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -118,6 +122,10 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   portesceau: 0x0e3a32,
   basculeur: 0x2a1c46,
   clairon: 0x3e3416,
+  repiqueur: 0x123a26,
+  soufflerie: 0x3a1e0e,
+  clou: 0x3e1410,
+  tisserand: 0x261e44,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

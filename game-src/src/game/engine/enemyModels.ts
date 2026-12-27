@@ -2202,6 +2202,118 @@ const CLAIRON: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- REPIQUEUR (v1.47)
+// Crabe vert-de-gris : carapace basse, pinces hautes, rangée d'yeux pâles ; il longe les surfaces.
+const REPIQUEUR: Vox[] = (() => {
+  const shell = 0x4a9a6a;
+  const shellDk = 0x1e4630;
+  const shellHi = 0x8ad8a8;
+  const claw = 0x2e6a4a;
+  const glow = 0xa8ffb0;
+  return [
+    b(-0.48, 0.27, 0.3, 0.3, 0.54, 0.3, shellDk),
+    b(0.48, 0.27, 0.3, 0.3, 0.54, 0.3, shellDk),
+    b(-0.54, 0.27, -0.36, 0.3, 0.54, 0.3, shellDk),
+    b(0.54, 0.27, -0.36, 0.3, 0.54, 0.3, shellDk),
+    b(0, 0.86, 0, 1.3, 0.78, 1.15, shell),
+    b(0, 1.02, 0.26, 0.9, 0.44, 0.7, shellHi),
+    b(0, 0.8, -0.62, 0.72, 0.42, 0.16, shellDk),
+    b(-0.92, 0.78, 0.5, 0.52, 0.34, 0.84, claw),
+    b(0.92, 0.78, 0.5, 0.52, 0.34, 0.84, claw),
+    b(-0.92, 0.86, 1.16, 0.3, 0.44, 0.48, shellHi),
+    b(0.92, 0.86, 1.16, 0.3, 0.44, 0.48, shellHi),
+    b(-0.3, 1.38, 0.6, 0.18, 0.24, 0.18, shellDk),
+    b(0.3, 1.38, 0.6, 0.18, 0.24, 0.18, shellDk),
+    b(-0.3, 1.48, 0.72, 0.14, 0.14, 0.08, glow, true),
+    b(0.3, 1.48, 0.72, 0.14, 0.14, 0.08, glow, true),
+    b(0, 1.3, 0.24, 0.42, 0.2, 0.5, shellDk),
+    b(0, 1.36, 0.5, 0.2, 0.12, 0.08, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA SOUFFLERIE (v1.47)
+// Soufflet de fonderie : gros corps de fonte cuivrée, bouche ronde à lèvres claires, cœur incandescent.
+const SOUFFLERIE: Vox[] = (() => {
+  const iron = 0xb86a3a;
+  const ironDk = 0x5a2f1a;
+  const ironHi = 0xe8a060;
+  const dark = 0x1a1210;
+  const glow = 0xffb050;
+  return [
+    b(-0.52, 0.26, 0, 0.42, 0.52, 0.6, ironDk),
+    b(0.52, 0.26, 0, 0.42, 0.52, 0.6, ironDk),
+    b(0, 0.76, 0, 1.35, 0.75, 1.2, ironDk),
+    b(0, 1.5, -0.06, 1.65, 1.05, 1.35, iron),
+    b(0, 1.6, 0.36, 1.05, 0.6, 0.66, ironHi),
+    b(0, 1.74, 0.84, 1.2, 0.75, 0.42, ironDk),
+    b(0, 1.74, 1.08, 0.93, 0.51, 0.12, dark),
+    b(0, 1.74, 1.14, 0.66, 0.3, 0.09, glow, true),
+    b(-0.87, 1.5, 0.3, 0.2, 0.75, 0.75, ironDk),
+    b(0.87, 1.5, 0.3, 0.2, 0.75, 0.75, ironDk),
+    b(0, 2.16, -0.03, 1.05, 0.27, 1.05, ironHi),
+    b(0, 2.43, 0, 0.5, 0.45, 0.5, ironDk),
+    b(0, 2.5, 0.27, 0.3, 0.2, 0.12, glow, true),
+    b(-0.45, 0.48, -0.69, 0.48, 0.45, 0.2, ironDk),
+    b(0.45, 0.48, -0.69, 0.48, 0.45, 0.2, ironDk),
+    b(0, 1.2, -0.74, 0.8, 0.8, 0.2, ironDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE CLOU (v1.47)
+// Clou de chair et de fer rouge : pointe d'acier en haut, fût trapu, cœur rouge qui bat avant l'explosion.
+const CLOU: Vox[] = (() => {
+  const iron = 0xb04a3a;
+  const ironDk = 0x4a1e18;
+  const ironHi = 0xe88a6a;
+  const steel = 0xd0d4dc;
+  const glow = 0xff5a3a;
+  return [
+    b(-0.3, 0.33, 0, 0.3, 0.66, 0.36, ironDk),
+    b(0.3, 0.33, 0, 0.3, 0.66, 0.36, ironDk),
+    b(0, 0.9, 0, 0.84, 0.54, 0.75, iron),
+    b(0, 1.23, 0.06, 0.63, 0.42, 0.6, ironDk),
+    b(0, 1.62, 0.06, 0.45, 0.5, 0.45, iron),
+    b(0, 1.95, 0.06, 0.27, 0.36, 0.27, steel),
+    b(0, 2.19, 0.06, 0.12, 0.24, 0.12, steel),
+    b(0, 0.9, 0.42, 0.4, 0.3, 0.12, glow, true),
+    b(-0.21, 1.5, 0.36, 0.12, 0.12, 0.09, glow, true),
+    b(0.21, 1.5, 0.36, 0.12, 0.12, 0.09, glow, true),
+    b(-0.54, 0.75, -0.3, 0.27, 0.3, 0.6, ironDk),
+    b(0.54, 0.75, -0.3, 0.27, 0.3, 0.6, ironDk),
+    b(0, 0.45, -0.45, 0.3, 0.75, 0.24, ironHi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE TISSERAND (v1.47)
+// Araignée de soie violette : longues pattes fines, fuseau dressé, glandes à fil lumineuses à ses flancs.
+const TISSERAND: Vox[] = (() => {
+  const shell = 0x8a7ab8;
+  const shellDk = 0x3a3058;
+  const shellHi = 0xc8b8f0;
+  const thread = 0xe8d8ff;
+  const glow = 0xff9ae0;
+  return [
+    b(-0.45, 0.78, 0, 0.18, 1.35, 0.18, shellDk),
+    b(0.45, 0.78, 0, 0.18, 1.35, 0.18, shellDk),
+    b(-0.69, 0.78, 0.48, 0.18, 1.35, 0.18, shellDk),
+    b(0.69, 0.78, 0.48, 0.18, 1.35, 0.18, shellDk),
+    b(-0.21, 0.18, 0.6, 0.21, 0.3, 0.21, shell),
+    b(0.21, 0.18, 0.6, 0.21, 0.3, 0.21, shell),
+    b(0, 1.72, -0.18, 1.2, 1.5, 1.08, shell),
+    b(0, 1.95, 0.24, 0.75, 0.75, 0.3, shellHi),
+    b(0, 1.29, -0.75, 0.75, 0.75, 0.33, shellDk),
+    b(-0.93, 1.87, 0.33, 0.39, 0.39, 0.75, shellDk),
+    b(0.93, 1.87, 0.33, 0.39, 0.39, 0.75, shellDk),
+    b(-0.93, 1.92, 0.78, 0.21, 0.21, 0.24, thread, true),
+    b(0.93, 1.92, 0.78, 0.21, 0.21, 0.24, thread, true),
+    b(0, 2.67, -0.03, 0.66, 0.54, 0.66, shellDk),
+    b(-0.18, 2.73, 0.33, 0.15, 0.15, 0.09, glow, true),
+    b(0.18, 2.73, 0.33, 0.15, 0.15, 0.09, glow, true),
+    b(0, 3.06, -0.09, 0.45, 0.24, 0.45, shellHi),
+    b(0, 3.3, -0.09, 0.21, 0.3, 0.21, thread, true),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2360,6 +2472,10 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   portesceau: PORTESCEAU,
   basculeur: BASCULEUR,
   clairon: CLAIRON,
+  repiqueur: REPIQUEUR,
+  soufflerie: SOUFFLERIE,
+  clou: CLOU,
+  tisserand: TISSERAND,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

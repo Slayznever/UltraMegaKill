@@ -63,6 +63,10 @@ export type EnemyType =
   | 'portesceau'
   | 'basculeur'
   | 'clairon'
+  | 'repiqueur'
+  | 'soufflerie'
+  | 'clou'
+  | 'tisserand'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -103,7 +107,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -839,6 +843,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xc0a850, corpseColor: 0x5a4a1e, heal: 20, points: 500, ranged: 0,
     newcomer: true, wave: 'v1.46',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.47)
+  {
+    type: 'repiqueur',
+    name: 'REPIQUEUR',
+    role: 'Crabe des murs et des piliers',
+    tag: 'REPIQUEUR — IL LONGE LES SURFACES ET TIRE UN TRAIT DROIT ET LENT',
+    behavior: 'Rôdeur du chapitre 1 : il se déplace en crabe le long des murs et des piliers, collé à la surface la plus proche (il reste au sol : le moteur ne lui fait pas grimper les murs). Toutes les 1,6 à 2,2 s, il télégraphie 0,45 s (cercle vert pâle à ses pieds) puis tire un petit trait droit et lent (5 dégâts, 16 m/s). Un coup au corps à corps ou un tir le décroche : il tombe au sol et reste 1 s sans riposter avant de remonter. Survie vague 12 (2 au plus jusqu’à la vague 15, 3 dès la vague 16).',
+    counter: 'Un tir ou une touche au corps à corps le décroche : il reste 1 s au sol, offert aux coups. Sinon, un pas de côté suffit pour laisser passer le trait, lent et droit.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-02',
+    hp: 26, speed: 3.0, radius: 0.55, height: 1.7, headY: 1.3, headR: 0.28,
+    color: 0x4a9a6a, corpseColor: 0x1e4630, heal: 12, points: 380, ranged: 16,
+    newcomer: true, wave: 'v1.47',
+  },
+  {
+    type: 'soufflerie',
+    name: 'LA SOUFFLERIE',
+    role: 'Souffle de vapeur en cône',
+    tag: 'LA SOUFFLERIE — ELLE GONFLE 0,9 s PUIS SOUFFLE UN CÔNE DE VAPEUR BRÛLANTE',
+    behavior: 'Soufflet du chapitre 2 : immobile la plupart du temps, elle se traîne vers le joueur à 1,8 m/s quand il est à plus de 11 m. Elle gonfle 0,9 s (sa bouche s’illumine, télégraphe au sol en cône orienté vers le joueur au début de l’armement : elle ne peut pas se retourner pendant ce temps), puis envoie un cône de vapeur brûlante de 9 m de long sur 11 m de large (12 m/s, la vapeur) : 8 dégâts et une poussée qui repousse le joueur. Recharge 2,4 à 3,0 s. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Passe sur les flancs : elle ne peut pas se retourner vite. Ou attaque-la pendant qu’elle gonfle, elle reste immobile 0,9 s.',
+    survivalWave: 14,
+    fromChapter: 1,
+    since: '2-02',
+    hp: 48, speed: 1.8, radius: 0.72, height: 2.0, headY: 1.6, headR: 0.32,
+    color: 0xb86a3a, corpseColor: 0x5a2f1a, heal: 26, points: 520, ranged: 9,
+    newcomer: true, wave: 'v1.47',
+  },
+  {
+    type: 'clou',
+    name: 'LE CLOU',
+    role: 'Chargeur qui se fait sauter',
+    tag: 'LE CLOU — IL SE PLANTE À MOINS DE 2 m, TÉLÉGRAPHIE 0,8 s ET EXPLOSE',
+    behavior: 'Chargeur du chapitre 3 : il court vers le joueur à 5,2 m/s. À moins de 2 m, il se plante au sol et télégraphie 0,8 s (cercle rouge de 2,6 m), puis explose : 18 dégâts dans le cercle, et il meurt. Tué avant de se planter, il ne fait rien. Il n’a pas d’autre attaque. Survie vague 12 (2 au plus jusqu’à la vague 13, 3 dès la vague 14).',
+    counter: 'Tue-le pendant sa course, ou sors du cercle rouge de 2,6 m avant la fin des 0,8 s.',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-02',
+    hp: 22, speed: 5.2, radius: 0.5, height: 1.6, headY: 1.25, headR: 0.28,
+    color: 0xb04a3a, corpseColor: 0x4a1e18, heal: 12, points: 360, ranged: 0,
+    newcomer: true, wave: 'v1.47',
+  },
+  {
+    type: 'tisserand',
+    name: 'LE TISSERAND',
+    role: 'Fil coupant mur à mur',
+    tag: 'LE TISSERAND — IL TEND UN FIL QUI COUPE ET RALENTIT',
+    behavior: 'Tisseur du chapitre 4 : il se poste à 7 à 12 m, s’immobilise et tend un fil entre deux murs de la salle (2,5 s pour le poser, télégraphe lumineux le long du trajet). Le fil coupe : 7 dégâts et le joueur est ralenti de moitié pendant 1,5 s s’il le traverse. Deux fils au maximum, en plus de sa marche à 2,6 m/s (3,0 m/s hors pose) ; tous les fils tombent quand il meurt. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Tue-le vite : ses fils tombent avec lui. Sinon, passe par un endroit de la salle où il n’y a pas de fil, ou saute par-dessus.',
+    survivalWave: 14,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 56, speed: 2.6, radius: 0.6, height: 2.1, headY: 1.7, headR: 0.32,
+    color: 0x8a7ab8, corpseColor: 0x3a3058, heal: 28, points: 560, ranged: 12,
+    newcomer: true, wave: 'v1.47',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -891,6 +952,9 @@ export const V144_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.46 — Les quatre espèces ajoutées par la vague v1.46 (RIVETEUR, PORTE-SCEAU, BASCULEUR, CLAIRON). */
 export const V146_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.46').map((e) => e.type);
 
+/** v1.47 — Les quatre espèces ajoutées par la vague v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND). */
+export const V147_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.47').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -921,4 +985,5 @@ export const ENEMY_ROSTER_STATS = {
   v143: ENEMY_ROSTER.filter((e) => e.wave === 'v1.43').length,
   v144: ENEMY_ROSTER.filter((e) => e.wave === 'v1.44').length,
   v146: ENEMY_ROSTER.filter((e) => e.wave === 'v1.46').length,
+  v147: ENEMY_ROSTER.filter((e) => e.wave === 'v1.47').length,
 };

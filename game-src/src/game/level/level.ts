@@ -721,6 +721,25 @@ const V146_FORCED: Record<number, EnemyType> = {
   44: 'clairon', 49: 'clairon', 52: 'clairon', 62: 'clairon',
 };
 
+// v1.47 — les quatre nouvelles espèces (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) entrent dans
+// les pools des chapitres 1 à 4 à partir du deuxième palier (paliers 2 à 5 : dès le 2e niveau du chapitre).
+const V147_POOL_CHAPTER: [number, EnemyType][] = [[0, 'repiqueur'], [1, 'soufflerie'], [2, 'clou'], [3, 'tisserand']];
+for (const [ch, type] of V147_POOL_CHAPTER) {
+  for (let stage = 1; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.47 — placement en dur : chacune des quatre espèces est posée dans 4 niveaux précis de son chapitre
+// (mêmes emplacements que la v1.46 : un emplacement de la salle, même effectif, à 5,5 m de l'entrée).
+const V147_FORCED: Record<number, EnemyType> = {
+  1: 'repiqueur', 2: 'repiqueur', 3: 'repiqueur', 5: 'repiqueur',
+  11: 'soufflerie', 12: 'soufflerie', 13: 'soufflerie', 15: 'soufflerie',
+  21: 'clou', 22: 'clou', 23: 'clou', 25: 'clou',
+  31: 'tisserand', 32: 'tisserand', 33: 'tisserand', 35: 'tisserand',
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -806,7 +825,7 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     }
   }
   // v1.46 — placement en dur : un emplacement de la salle porte l'espèce imposée (même effectif).
-  const forcedType = V146_FORCED[level];
+  const forcedType = V146_FORCED[level] ?? V147_FORCED[level];
   if (forcedType) {
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise');
     if (at >= 0) {
