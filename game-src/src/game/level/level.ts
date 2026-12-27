@@ -704,6 +704,23 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   ],
 ];
 
+// v1.46 — les quatre nouvelles espèces (RIVETEUR, PORTE-SCEAU, BASCULEUR, CLAIRON) entrent dans les
+// pools des chapitres 5, 6 et 7 (tous les paliers, mêmes effectifs).
+for (const ch of [4, 5, 6]) {
+  for (const stage of CHAPTER_POOLS[ch] ?? []) {
+    stage.push('riveteur', 'portesceau', 'basculeur', 'clairon');
+  }
+}
+
+// v1.46 — placement en dur : chacune des quatre espèces est posée dans 4 niveaux précis
+// (au centre de la salle, à 5,5 m de l'entrée : hors herse et hors blocs).
+const V146_FORCED: Record<number, EnemyType> = {
+  41: 'riveteur', 45: 'riveteur', 54: 'riveteur', 64: 'riveteur',
+  42: 'portesceau', 47: 'portesceau', 53: 'portesceau', 56: 'portesceau',
+  43: 'basculeur', 48: 'basculeur', 51: 'basculeur', 61: 'basculeur',
+  44: 'clairon', 49: 'clairon', 52: 'clairon', 62: 'clairon',
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -786,6 +803,18 @@ export function generatedSpawns(level: number): LevelSpawn[] {
         }
       }
       if (far >= 0) list[far]!.elite = true;
+    }
+  }
+  // v1.46 — placement en dur : un emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedType = V146_FORCED[level];
+  if (forcedType) {
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise');
+    if (at >= 0) {
+      list[at]!.type = forcedType;
+      list[at]!.x = Number((p.x + 1.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedType, x: Number((p.x + 1.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;

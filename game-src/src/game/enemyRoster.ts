@@ -59,6 +59,10 @@ export type EnemyType =
   | 'guetteur'
   | 'bourron'
   | 'crocheteur'
+  | 'riveteur'
+  | 'portesceau'
+  | 'basculeur'
+  | 'clairon'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -99,7 +103,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -778,6 +782,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xc07a4a, corpseColor: 0x5e3418, heal: 22, points: 510, ranged: 0,
     newcomer: true, wave: 'v1.44',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.46)
+  {
+    type: 'riveteur',
+    name: 'RIVETEUR',
+    role: 'Tourelle ancrée en rafale',
+    tag: 'RIVETEUR — IL S’ANCRE AU SOL ET TIRE UNE RAFALE DE TROIS ORBES',
+    behavior: 'Tourelle des chapitres 5 à 7 : il se plante au sol et ne bouge plus. Dès qu’il voit le joueur à 22 m, il télégraphie 0,6 s (cercle bleu clair à ses pieds), puis tire une rafale de trois orbes rapides et parables (7 dégâts chacune, 19 m/s) et recharge 2,2 à 2,9 s. Son point faible est la capsule lumineuse au sommet, qui dépasse de la tourelle et prend les tirs à la tête.',
+    counter: 'La tourelle ne bouge pas : sers-toi des couverts ou tourne autour. Vise la capsule lumineuse du sommet (tirs à la tête) ou passe par un flanc pendant sa recharge.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 40, speed: 0, radius: 0.66, height: 2.0, headY: 1.72, headR: 0.26,
+    color: 0x8a94a8, corpseColor: 0x3a404c, heal: 26, points: 520, ranged: 24,
+    newcomer: true, wave: 'v1.46',
+  },
+  {
+    type: 'portesceau',
+    name: 'PORTE-SCEAU',
+    role: 'Aura de sceau sur deux alliés',
+    tag: 'PORTE-SCEAU — SON SCEAU ABSORBE LES TIRS LÉGERS DE DEUX ALLIÉS',
+    behavior: 'Porteur des chapitres 5 à 7 : il ne tire pas. Tant qu’il vit, il entoure jusqu’à deux alliés les plus proches dans 6 m d’un sceau qui absorbe les tirs légers (14 dégâts) ; une fois brisé, le sceau ne revient pas tant que le porteur reste en vie. Le tuer, l’éloigner de plus de 6 m ou porter un coup lourd (explosion, railcannon, corps à corps, tête) traverse le sceau.',
+    counter: 'Abats le PORTE-SCEAU d’abord : tous ses sceaux tombent avec lui. Sinon, perce le sceau avec des tirs soutenus, ou utilise une explosion, la railcannon, le corps à corps ou un tir à la tête.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-03',
+    hp: 34, speed: 3.2, radius: 0.6, height: 2.15, headY: 1.75, headR: 0.32,
+    color: 0x2f8a72, corpseColor: 0x16403a, heal: 22, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.46',
+  },
+  {
+    type: 'basculeur',
+    name: 'BASCULEUR',
+    role: 'Téléporteur dans le dos',
+    tag: 'BASCULEUR — IL SE TÉLÉPORTE DANS TON DOS, PUIS IL RÉCUPÈRE',
+    behavior: 'Traqueur des chapitres 5 à 7 : il orbite, puis se téléporte à 2,4 m dans le dos du joueur (anneau violet), télégraphie 0,55 s (cercle au sol), puis frappe (9 dégâts dans 3,3 m) et reste 1,4 s en récupération, immobile et vulnérable, avant de repartir.',
+    counter: 'Un dash ou un demi-tour pendant les 0,55 s du télégraphe l’envoie dans le vide ; pendant sa récupération de 1,4 s, il ne bouge plus et prend tous les coups.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 30, speed: 4.2, radius: 0.56, height: 2.0, headY: 1.72, headR: 0.32,
+    color: 0x7a5aa8, corpseColor: 0x2e1e4a, heal: 20, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.46',
+  },
+  {
+    type: 'clairon',
+    name: 'CLAIRON',
+    role: 'Onde sonore en anneau lent',
+    tag: 'CLAIRON — SON ONDE LARGE ET LENTE SE SAUTE AU DASH',
+    behavior: 'Sonneur des chapitres 5 à 7 : il garde 8 à 13 m, télégraphie 0,7 s (cercle bleu pâle à ses pieds), puis sonne une onde sonore en anneau de 18 m qui met 2,4 s à se propager (7,5 m/s) : 9 dégâts au passage, un dash ou un saut passe au-dessus. Recharge 2,6 à 3,4 s.',
+    counter: 'L’anneau est lent : un dash au moment où le front arrive passe au travers. Abats-le pendant sa récupération ou dès que tu es collé à lui.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-05',
+    hp: 28, speed: 3.4, radius: 0.62, height: 2.1, headY: 1.76, headR: 0.34,
+    color: 0xc0a850, corpseColor: 0x5a4a1e, heal: 20, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.46',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -827,6 +888,9 @@ export const V143_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.44 — Les trois espèces ajoutées par la vague v1.44 (GUETTEUR, BOURRON, CROCHETEUR). */
 export const V144_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.44').map((e) => e.type);
 
+/** v1.46 — Les quatre espèces ajoutées par la vague v1.46 (RIVETEUR, PORTE-SCEAU, BASCULEUR, CLAIRON). */
+export const V146_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.46').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -856,4 +920,5 @@ export const ENEMY_ROSTER_STATS = {
   v142: ENEMY_ROSTER.filter((e) => e.wave === 'v1.42').length,
   v143: ENEMY_ROSTER.filter((e) => e.wave === 'v1.43').length,
   v144: ENEMY_ROSTER.filter((e) => e.wave === 'v1.44').length,
+  v146: ENEMY_ROSTER.filter((e) => e.wave === 'v1.46').length,
 };

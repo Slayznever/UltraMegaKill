@@ -2067,6 +2067,141 @@ const TENAILLE: Vox[] = (() => {
   ];
 })();
 
+
+// --------------------------------------------------------------- RIVETEUR (v1.46)
+// Tourelle ancrée gris-bleu : trépied lourd, fût riveté, trois canons courts et capsule lumineuse au sommet (point faible).
+const RIVETEUR: Vox[] = (() => {
+  const steel = 0x8a94a8;
+  const steelDk = 0x3a404c;
+  const steelHi = 0xc0cadc;
+  const glow = 0x9ad8ff;
+  const rivet = 0xd8a850;
+  return [
+    b(-0.5, 0.08, 0, 0.22, 0.16, 0.7, steelDk),
+    b(0.5, 0.08, 0, 0.22, 0.16, 0.7, steelDk),
+    b(0, 0.08, 0.42, 0.22, 0.16, 0.6, steelDk),
+    b(0, 0.3, 0, 0.5, 0.4, 0.5, steelDk),
+    b(0, 0.72, 0, 0.3, 0.5, 0.3, steel),
+    b(-0.28, 1.02, 0, 0.24, 0.16, 0.24, rivet),
+    b(0.28, 1.02, 0, 0.24, 0.16, 0.24, rivet),
+    b(0, 1.1, 0, 0.84, 0.5, 0.7, steel),
+    b(0, 1.12, 0.38, 0.56, 0.3, 0.1, steelHi),
+    b(-0.26, 1.1, 0.44, 0.1, 0.1, 0.04, glow, true),
+    b(0.26, 1.1, 0.44, 0.1, 0.1, 0.04, glow, true),
+    b(-0.2, 1.1, 0.62, 0.12, 0.12, 0.5, steelDk),
+    b(0, 1.1, 0.62, 0.12, 0.12, 0.56, steelDk),
+    b(0.2, 1.1, 0.62, 0.12, 0.12, 0.5, steelDk),
+    b(0, 1.2, -0.4, 0.5, 0.34, 0.2, steelDk),
+    b(0, 1.72, 0, 0.34, 0.3, 0.34, steelHi),
+    b(0, 1.72, 0.16, 0.2, 0.16, 0.08, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- PORTE-SCEAU (v1.46)
+// Porteur en robe verte : grand manteau, table de sceau d'or tenue haut à droite, disque de sceau lumineux.
+const PORTESCEAU: Vox[] = (() => {
+  const robe = 0x2f6a5c;
+  const robeDk = 0x16403a;
+  const robeHi = 0x62b8a0;
+  const gold = 0xd8b050;
+  const seal = 0x8affe0;
+  const glow = 0x7ad8ff;
+  return [
+    b(-0.24, 0.12, 0, 0.24, 0.24, 0.4, robeDk),
+    b(0.24, 0.12, 0, 0.24, 0.24, 0.4, robeDk),
+    b(0, 0.72, 0, 0.72, 1.0, 0.5, robe),
+    b(0, 0.86, 0.26, 0.4, 0.6, 0.08, robeHi),
+    b(0, 0.46, 0.26, 0.56, 0.1, 0.08, gold),
+    b(-0.46, 1.0, 0.1, 0.2, 0.7, 0.26, robeDk),
+    b(0.46, 1.0, 0.1, 0.2, 0.7, 0.26, robeDk),
+    b(-0.5, 0.66, 0.2, 0.2, 0.2, 0.22, robeHi),
+    b(0.5, 1.36, 0.2, 0.2, 0.2, 0.22, robeHi),
+    b(0.52, 1.5, 0.44, 0.5, 0.66, 0.12, gold),
+    b(0.52, 1.62, 0.52, 0.3, 0.34, 0.06, seal, true),
+    b(0.52, 1.46, 0.52, 0.36, 0.06, 0.05, robeDk),
+    b(-0.52, 1.0, 0.3, 0.16, 0.3, 0.16, gold),
+    b(0, 1.5, 0.04, 0.46, 0.44, 0.44, robeDk),
+    b(0, 1.55, 0.28, 0.34, 0.16, 0.06, robeHi),
+    b(-0.1, 1.56, 0.32, 0.08, 0.08, 0.04, glow, true),
+    b(0.1, 1.56, 0.32, 0.08, 0.08, 0.04, glow, true),
+    b(0, 1.76, 0, 0.5, 0.12, 0.48, robeHi),
+    b(0, 1.88, -0.04, 0.3, 0.14, 0.3, gold),
+    b(0, 2.06, -0.04, 0.16, 0.2, 0.16, seal, true),
+    b(0, 1.2, -0.36, 0.4, 0.5, 0.22, robeDk),
+  ];
+})();
+
+// --------------------------------------------------------------- BASCULEUR (v1.46)
+// Traqueur violet penché, capeline en arrière, lame de bascule et yeux roses.
+const BASCULEUR: Vox[] = (() => {
+  const cloth = 0x6a4a9a;
+  const clothDk = 0x2e1e4a;
+  const clothHi = 0x9a78d8;
+  const steel = 0x9aa4b8;
+  const steelDk = 0x3a4050;
+  const glow = 0xff8ae0;
+  return [
+    b(-0.22, 0.3, 0, 0.22, 0.6, 0.26, clothDk),
+    b(0.22, 0.3, 0, 0.22, 0.6, 0.26, clothDk),
+    b(-0.22, 0.07, 0.1, 0.26, 0.14, 0.4, steelDk),
+    b(0.22, 0.07, 0.1, 0.26, 0.14, 0.4, steelDk),
+    b(0, 0.9, 0.04, 0.6, 0.62, 0.42, cloth),
+    b(0, 1.02, 0.28, 0.32, 0.4, 0.08, clothHi),
+    b(0, 1.22, -0.2, 0.56, 0.7, 0.2, clothDk),
+    b(-0.62, 0.86, -0.2, 0.36, 1.0, 0.12, clothHi),
+    b(-0.4, 1.1, 0.06, 0.18, 0.5, 0.22, cloth),
+    b(0.4, 1.1, 0.06, 0.18, 0.5, 0.22, cloth),
+    b(0.4, 0.8, 0.3, 0.16, 0.22, 0.2, clothDk),
+    b(0.52, 0.86, 0.62, 0.1, 0.14, 0.5, steel),
+    b(0.52, 0.86, 0.9, 0.08, 0.1, 0.3, steelDk),
+    b(-0.4, 0.7, 0.26, 0.16, 0.16, 0.16, steelDk),
+    b(0, 1.5, 0.02, 0.4, 0.4, 0.42, clothDk),
+    b(0, 1.56, 0.24, 0.3, 0.14, 0.06, clothHi),
+    b(-0.1, 1.57, 0.28, 0.08, 0.08, 0.04, glow, true),
+    b(0.1, 1.57, 0.28, 0.08, 0.08, 0.04, glow, true),
+    b(0, 1.74, 0, 0.44, 0.14, 0.44, clothHi),
+    b(0, 1.88, -0.04, 0.28, 0.18, 0.28, clothDk),
+    b(0, 1.3, -0.36, 0.34, 0.34, 0.12, steelDk),
+  ];
+})();
+
+// --------------------------------------------------------------- CLAIRON (v1.46)
+// Sonneur de laiton : grand pavillon de corne en avant, double embouchure lumineuse, robe sombre.
+const CLAIRON: Vox[] = (() => {
+  const brass = 0xb89a4a;
+  const brassDk = 0x5a4a1e;
+  const brassHi = 0xe8d07a;
+  const cloth = 0x4a3a5a;
+  const clothDk = 0x241c30;
+  const glow = 0x9ae0ff;
+  return [
+    b(-0.24, 0.26, 0, 0.22, 0.52, 0.28, clothDk),
+    b(0.24, 0.26, 0, 0.22, 0.52, 0.28, clothDk),
+    b(-0.24, 0.07, 0.1, 0.26, 0.14, 0.42, brassDk),
+    b(0.24, 0.07, 0.1, 0.26, 0.14, 0.42, brassDk),
+    b(0, 0.82, 0, 0.66, 0.62, 0.46, cloth),
+    b(0, 0.94, 0.24, 0.36, 0.38, 0.1, brass),
+    b(-0.42, 1.08, 0.06, 0.18, 0.5, 0.24, cloth),
+    b(0.42, 1.08, 0.06, 0.18, 0.5, 0.24, cloth),
+    b(-0.44, 0.8, 0.26, 0.18, 0.2, 0.22, brass),
+    b(0.44, 0.8, 0.26, 0.18, 0.2, 0.22, brass),
+    b(0, 1.06, 0.62, 0.3, 0.3, 0.5, brassDk),
+    b(0, 1.06, 0.92, 0.62, 0.62, 0.34, brass),
+    b(0, 1.06, 1.12, 0.84, 0.84, 0.14, brassHi),
+    b(0, 1.06, 1.2, 0.56, 0.56, 0.08, 0x101014),
+    b(0, 1.06, 1.26, 0.2, 0.2, 0.06, glow, true),
+    b(0.3, 1.06, 0.6, 0.1, 0.14, 0.3, glow, true),
+    b(-0.3, 1.06, 0.6, 0.1, 0.14, 0.3, glow, true),
+    b(0, 1.46, 0.02, 0.42, 0.4, 0.42, clothDk),
+    b(0, 1.52, 0.26, 0.32, 0.14, 0.06, brass),
+    b(-0.1, 1.54, 0.3, 0.08, 0.08, 0.04, glow, true),
+    b(0.1, 1.54, 0.3, 0.08, 0.08, 0.04, glow, true),
+    b(0, 1.72, 0, 0.46, 0.14, 0.46, brassDk),
+    b(-0.2, 1.86, 0, 0.12, 0.22, 0.12, brassHi),
+    b(0.2, 1.86, 0, 0.12, 0.22, 0.12, brassHi),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2221,6 +2356,10 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   guetteur: GUETTEUR,
   bourron: BOURRON,
   crocheteur: CROCHETEUR,
+  riveteur: RIVETEUR,
+  portesceau: PORTESCEAU,
+  basculeur: BASCULEUR,
+  clairon: CLAIRON,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

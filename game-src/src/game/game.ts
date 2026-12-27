@@ -630,6 +630,8 @@ function survivalPool(wave: number): EnemyType[] {
   // Nouvelles espèces (v1.44) : GUETTEUR et BOURRON rejoignent la Survie à la vague 12, CROCHETEUR à la vague 14.
   if (wave >= 12) pool.push('guetteur', 'bourron');
   if (wave >= 14) pool.push('crocheteur');
+  // Nouvelles espèces (v1.46) : RIVETEUR, PORTE-SCEAU, BASCULEUR et CLAIRON rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('riveteur', 'portesceau', 'basculeur', 'clairon');
   return pool;
 }
 
@@ -677,6 +679,10 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'guetteur') return wave >= 16 ? 3 : 2;
   if (type === 'bourron') return wave >= 14 ? 3 : 2;
   if (type === 'crocheteur') return wave >= 14 ? 3 : 2;
+  if (type === 'riveteur') return wave >= 14 ? 3 : 2;
+  if (type === 'portesceau') return wave >= 14 ? 2 : 1;
+  if (type === 'basculeur') return wave >= 14 ? 3 : 2;
+  if (type === 'clairon') return wave >= 14 ? 2 : 1;
   return 99;
 }
 

@@ -441,6 +441,10 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   guetteur: [0.9, 1.4, 2.4],
   bourron: [2.4, 1.0, 1.8],
   crocheteur: [2.6, 1.3, 0.6],
+  riveteur: [0.6, 0.8, 1.0],
+  portesceau: [0.3, 0.9, 0.7],
+  basculeur: [0.8, 0.4, 0.9],
+  clairon: [0.7, 0.7, 0.4],
 };
 
 class TypeVisuals {
@@ -870,6 +874,10 @@ export class Enemy implements EnemyLike {
   /** v1.34 — ŒIL DE LA FAILLE : paupières (1 = ouvertes, 0 = fermées) et aveuglement restant en secondes. */
   failleOpen = 0;
   failleBlind = 0;
+  /** v1.46 — PORTE-SCEAU : porteur du sceau (0 = aucun, > 0 = actif, < 0 = brisé lié au porteur -id). */
+  sealOwner = 0;
+  /** v1.46 — PORTE-SCEAU : dégâts de tirs légers encore absorbés par le sceau. */
+  sealHp = 0;
   /** v1.22 — COOP invité : cible de l'arc de la Bobine copiée du snapshot de l'hôte. */
   arcTarget: THREE.Vector3 | null = null;
   private manager: EnemyManager;
@@ -974,6 +982,12 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'bourron') this.attackCd = rand(0.9, 1.5);
+    if (this.type === 'portesceau' || this.type === 'basculeur' || this.type === 'clairon') {
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'riveteur') this.attackCd = rand(0.5, 0.9);
+    if (this.type === 'basculeur') this.attackCd = rand(0.6, 1.0);
+    if (this.type === 'clairon') this.attackCd = rand(0.8, 1.4);
   }
 
   get headPos(): THREE.Vector3 {
@@ -1022,6 +1036,31 @@ export class Enemy implements EnemyLike {
       this.manager.fx.sparks(info.point, info.dir.clone().negate(), 8, 0x7af0e0);
       this.manager.audio.play('coinBounce', { volume: 0.45, pitch: 0.8, pan: this.manager.panFor(this.pos) });
       return;
+    }
+    // v1.46 — PORTE-SCEAU : le sceau absorbe les tirs légers (revolver, clous, pièces) tant qu'il a des PV ;
+    // les coups lourds (explosion, rail, mêlée, environnement, renvoi, arc, fouet) et les tirs à la tête le traversent.
+    if (this.sealHp > 0 && !info.headshot) {
+      const heavy =
+        info.source === 'explosion' || info.source === 'rail' || info.source === 'melee' ||
+        info.source === 'environment' || info.source === 'reflect' || info.source === 'arc' ||
+        info.source === 'whiplash';
+      if (!heavy) {
+        const absorbed = Math.min(this.sealHp, amount);
+        this.sealHp -= absorbed;
+        amount -= absorbed;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 6, 0x7ad8ff);
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.lastHeadshot = false;
+        if (this.sealHp <= 0) {
+          this.sealHp = 0;
+          this.sealOwner = -Math.abs(this.sealOwner);
+          this.manager.audio.play('coinBounce', { volume: 0.55, pitch: 1.3, pan: this.manager.panFor(this.pos) });
+        } else {
+          this.manager.audio.play('coinBounce', { volume: 0.35, pitch: 1.7, pan: this.manager.panFor(this.pos) });
+        }
+        if (amount <= 0.01) return;
+      }
     }
     // Cible d'entraînement : jamais détruite, elle accuse chaque touche (étincelles + son).
     if (this.type === 'target') {
@@ -1667,7 +1706,7 @@ export class EnemyManager {
     // au carillon vivant le plus proche, pour que l'invité les dessine au sol comme l'hôte.
     const waveRings = new Map<number, number[][]>();
     if (!this.netGuest) {
-      const owners = this.list.filter((e) => e.alive && (e.type === 'sentinelle' || e.type === 'carillon'));
+      const owners = this.list.filter((e) => e.alive && (e.type === 'sentinelle' || e.type === 'carillon' || e.type === 'clairon'));
       for (const w of this.waves) {
         if (!w.active || owners.length === 0) continue;
         let best = owners[0]!;
@@ -2462,6 +2501,7 @@ export class EnemyManager {
     }
     this.updateBossVisual(dt);
     this.updateFaille(dt);
+    this.updateSeals();
     this.updateSalleWarnings();
 
     // Ambiance : grognements pannés pour entendre les ennemis dans le dos.
@@ -2716,6 +2756,18 @@ export class EnemyManager {
         break;
       case 'crocheteur':
         this.aiCrocheteur(enemy, dt, dist);
+        break;
+      case 'riveteur':
+        this.aiRiveteur(enemy, dt, dist);
+        break;
+      case 'portesceau':
+        this.aiPortesceau(enemy, dt, dist);
+        break;
+      case 'basculeur':
+        this.aiBasculeur(enemy, dt, dist);
+        break;
+      case 'clairon':
+        this.aiClairon(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -6084,6 +6136,264 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.46 — RIVETEUR, PORTE-SCEAU, BASCULEUR, CLAIRON
+  /** RIVETEUR : tourelle immobile, télégraphe 0,6 s, rafale de 3 orbes rapides, point faible au sommet. */
+  private aiRiveteur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 8);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.5, 0.9);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.6;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.6) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.3, enemy.pos.z);
+        const dir = new THREE.Vector3(
+          this.player.pos.x - origin.x,
+          this.player.pos.y + 1.0 - origin.y,
+          this.player.pos.z - origin.z,
+        ).normalize();
+        for (let i = 0; i < 3; i++) {
+          this.spawnProjectile(origin.clone(), dir.clone(), 7, 19, true, 'orb', i * 0.14, 0x9ad8ff, 1.0);
+        }
+        this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.5 });
+        enemy.attackCd = rand(2.2, 2.9);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    // chase : plantée au sol, elle ne bouge jamais ; elle arme dès qu'elle voit le joueur à 22 m.
+    this.moveGround(enemy, 0, 0, 0, dt);
+    enemy.bobY = 0;
+    if (enemy.attackCd <= 0 && dist < 22 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.9 });
+    }
+  }
+
+  /** PORTE-SCEAU : ne tire pas ; il garde ses alliés dans l'aura de 6 m (sceaux gérés par updateSeals). */
+  private aiPortesceau(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 4);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.7;
+      dz = -uz * 0.7;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.portesceau.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.05;
+  }
+
+  /** BASCULEUR : se téléporte dans le dos du joueur, télégraphe 0,55 s, coup, puis 1,4 s de récupération vulnérable. */
+  private aiBasculeur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.6, 1.0);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      this.facePlayer(enemy, dt, 12);
+      enemy.telegraph = 0.55;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.55) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        if (dist < 3.3) this.damagePlayer(9, enemy);
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.8, enemy.pos.z), 2.6);
+        this.player.addShake(0.2);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.25) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // 1,4 s de récupération : immobile et vulnérable.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.3, 1.9);
+      }
+      return;
+    }
+    // chase : il orbite, puis se téléporte dès que son attaque est prête.
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(
+      enemy,
+      -uz * enemy.orbitDir * 0.5 + sep.x * 0.5,
+      ux * enemy.orbitDir * 0.5 + sep.z * 0.5,
+      CFG.basculeur.speed * 0.5,
+      dt,
+    );
+    enemy.bobY = Math.sin(enemy.anim * 3.2) * 0.06;
+    if (enemy.attackCd <= 0) {
+      // Derrière le joueur : 2,4 m dans son dos (le joueur regarde vers -z quand yaw = 0).
+      const fx2 = Math.sin(this.player.yaw);
+      const fz2 = Math.cos(this.player.yaw);
+      const tx = this.player.pos.x + fx2 * 2.4;
+      const tz = this.player.pos.z + fz2 * 2.4;
+      const gy = this.world.groundAt(tx, enemy.pos.y + 2.0, tz);
+      if (gy > -20 && !this.world.pointSolid(tx, gy + 1.0, tz, enemy.radius + 0.1)) {
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z), 1.2);
+        enemy.pos.set(tx, gy, tz);
+        this.fx.ring(new THREE.Vector3(tx, gy + 1.0, tz), 1.4);
+        enemy.yaw = Math.atan2(this.player.pos.x - tx, this.player.pos.z - tz);
+        enemy.state = 'windup';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.0, 2.6);
+        this.audio.play('click', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.5 });
+      } else {
+        enemy.attackCd = 0.3;
+      }
+    }
+  }
+
+  /** CLAIRON : onde sonore en anneau large et lent (18 m en 2,4 s), télégraphe 0,7 s, esquivable au dash. */
+  private aiClairon(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 3);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(0.8, 1.4);
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.7;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.7) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const wg = this.world.groundAt(enemy.pos.x, enemy.pos.y + 0.5, enemy.pos.z);
+        // Onde large et lente : 18 m en 2,4 s (7,5 m/s), 9 dégâts au front.
+        this.spawnWave(enemy.pos.x, wg, enemy.pos.z, 18, 7.5, 9, 0x9ae0ff);
+        this.audio.play('slam', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 0.55 });
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.clairon.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.07;
+    if (enemy.attackCd <= 0 && dist < 16) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.45 });
+    }
+  }
+
+  /** v1.46 — PORTE-SCEAU (hôte) : entretient les sceaux (2 alliés les plus proches dans 6 m, 14 dégâts absorbés). */
+  private updateSeals(): void {
+    if (this.netGuest) return;
+    // Retire les sceaux dont le porteur est mort ou à plus de 6,4 m (> 6 m + marge).
+    for (const e of this.list) {
+      if (e.sealOwner === 0) continue;
+      const owner = this.list.find((o) => o.id === Math.abs(e.sealOwner));
+      if (!owner || !owner.alive || owner.type !== 'portesceau' || Math.hypot(owner.pos.x - e.pos.x, owner.pos.z - e.pos.z) > 6.4) {
+        e.sealHp = 0;
+        e.sealOwner = 0;
+      }
+    }
+    for (const owner of this.list) {
+      if (!owner.alive || owner.type !== 'portesceau') continue;
+      const best: { e: Enemy; d: number }[] = [];
+      for (const e of this.list) {
+        if (e === owner || !e.alive || e.boss || e.type === 'salle' || e.type === 'sentinelle' || e.type === 'target' || e.type === 'portesceau') continue;
+        const d = Math.hypot(e.pos.x - owner.pos.x, e.pos.z - owner.pos.z);
+        if (d <= 6) best.push({ e, d });
+      }
+      best.sort((a, b) => a.d - b.d);
+      let n = 0;
+      for (const s of best) {
+        if (n >= 2) break;
+        // sealOwner > 0 : sceau actif ; sealOwner < 0 : sceau brisé, il ne revient pas tant que le porteur vit.
+        if (s.e.sealOwner === 0) {
+          s.e.sealOwner = owner.id;
+          s.e.sealHp = 14;
+        }
+        n++;
+      }
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -7944,6 +8254,19 @@ export class EnemyManager {
     }
     if (e.type === 'crocheteur' && e.state === 'windup') {
       out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.55) * 2.4), 0xffa050]);
+      return out;
+    }
+    // v1.46 — RIVETEUR (cercle bleu clair de rafale), BASCULEUR (cercle violet de coup) et CLAIRON (cercle bleu pâle d'onde).
+    if (e.type === 'riveteur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.9 + Math.min(1, e.stateTime / 0.6) * 0.8), 0x9ad8ff]);
+      return out;
+    }
+    if (e.type === 'basculeur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.9 + Math.min(1, e.stateTime / 0.55) * 1.8), 0xff8ae0]);
+      return out;
+    }
+    if (e.type === 'clairon' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.0 + Math.min(1, e.stateTime / 0.7) * 1.2), 0x9ae0ff]);
       return out;
     }
     if (e.state !== 'windup') return out;
