@@ -485,9 +485,133 @@ export const CHAPTER_AMBIENCE: ChapterAmbience[] = [
       curve: 0.2,
     },
   },
+  // v1.47 (lot 3) — deux ambiances de plus pour les chapitres 1 à 4 (index 7 et 8) : une aube de
+  // cuivre froide (ciel vert-de-gris, horizon de cuivre, contre-jour cyan) et une nuit de braises
+  // étouffées (nuit étoilée, fumée dense, braises lentes, exposition basse).
+  {
+    key: 'aube-cuivre',
+    title: 'AUBE DE CUIVRE',
+    ambient: 0x9cc4bc,
+    ambientInt: 0.7,
+    hemiSky: 0xd8a078,
+    hemiGround: 0x10262a,
+    hemiInt: 0.78,
+    dirColor: 0xe89a64,
+    dirInt: 0.62,
+    dirPos: [-0.72, 0.5, 0.3],
+    rimColor: 0x4fe0c8,
+    rimInt: 0.52,
+    rimPos: [0.66, 0.4, -0.66],
+    lampColor: 0xffe2c4,
+    lampInt: 12,
+    fog: 0x10282a,
+    fogDensity: 0.014,
+    bg: 0x0a1a1c,
+    domeTop: 0x0e3240,
+    domeHorizon: 0xe08a5a,
+    domeBottom: 0x0c1a1c,
+    domeSun: 0xffc890,
+    domeSunDir: [-0.62, 0.1, -0.78],
+    domeStars: 0.28,
+    airColor: 0xbfe8dc,
+    airSize: 0.05,
+    airRise: 0.14,
+    airKind: 'dust',
+    envSky: 0xe08a5a,
+    envGround: 0x0c1c1e,
+    envAccent: 0x4fe0c8,
+    mood: {
+      tint: [0.94, 1.03, 1.02],
+      exposure: 0.86,
+      lift: [0.0, 0.008, 0.01],
+      contrast: 1.16,
+      saturation: 1.04,
+      bloom: 0.54,
+      bloomThreshold: 0.82,
+      vignette: 0.66,
+      grain: 0.038,
+      scan: 0.14,
+      aberration: 0.0009,
+      shadowTint: [0.86, 1.02, 1.1],
+      highTint: [1.12, 1.02, 0.9],
+      bloomTint: [0.7, 1.0, 0.95],
+      streak: 0.1,
+      curve: 0.2,
+    },
+  },
+  {
+    key: 'braises-eteintes',
+    title: 'NUIT DE BRAISES ÉTOUFFÉES',
+    ambient: 0x8a7c86,
+    ambientInt: 0.58,
+    hemiSky: 0xa86a5a,
+    hemiGround: 0x140c0c,
+    hemiInt: 0.62,
+    dirColor: 0xb86848,
+    dirInt: 0.5,
+    dirPos: [0.3, 0.62, 0.72],
+    rimColor: 0xff5a2a,
+    rimInt: 0.36,
+    rimPos: [-0.34, 0.5, -0.8],
+    lampColor: 0xffcf9c,
+    lampInt: 14,
+    fog: 0x1c1112,
+    fogDensity: 0.019,
+    bg: 0x100a0c,
+    domeTop: 0x0c0812,
+    domeHorizon: 0x6a2a18,
+    domeBottom: 0x0a0708,
+    domeSun: 0xd85a30,
+    domeSunDir: [0.26, 0.08, -0.94],
+    domeStars: 0.85,
+    airColor: 0xff7a3a,
+    airSize: 0.085,
+    airRise: 0.24,
+    airKind: 'embers',
+    envSky: 0x5a2418,
+    envGround: 0x0a0808,
+    envAccent: 0xff6a34,
+    mood: {
+      tint: [1.04, 0.94, 0.92],
+      exposure: 0.74,
+      lift: [0.012, 0.004, 0.006],
+      contrast: 1.24,
+      saturation: 0.9,
+      bloom: 0.6,
+      bloomThreshold: 0.86,
+      vignette: 0.8,
+      grain: 0.06,
+      scan: 0.16,
+      aberration: 0.0011,
+      shadowTint: [0.9, 0.94, 1.12],
+      highTint: [1.14, 0.96, 0.86],
+      bloomTint: [1.0, 0.6, 0.4],
+      streak: 0.08,
+      curve: 0.22,
+    },
+  },
 ];
 
+// Nombre d'ambiances historiques, une par chapitre jouable (le chapitre 7 réutilise « cuivre »).
+export const CHAPTER_AMBIENCE_COUNT = 7;
+
 export function ambienceForChapter(ch: number): ChapterAmbience {
-  const idx = Math.max(0, Math.min(CHAPTER_AMBIENCE.length - 1, Math.floor(ch)));
+  const idx = Math.max(0, Math.min(CHAPTER_AMBIENCE_COUNT - 1, Math.floor(ch)));
   return CHAPTER_AMBIENCE[idx]!;
+}
+
+// v1.47 (lot 3) — index d'ambiance d'un niveau : une partie des niveaux des chapitres 1 à 4 prend
+// AUBE DE CUIVRE (7) ou NUIT DE BRAISES ÉTOUFFÉES (8) ; les autres gardent l'ambiance du chapitre.
+// Les salles historiques (slot 0) gardent toujours l'ambiance de leur chapitre.
+export function ambienceIndexForLevel(level: number): number {
+  const lv = Math.max(0, Math.floor(level));
+  const ch = Math.floor(lv / 10);
+  const slot = lv % 10;
+  if (slot !== 0) {
+    if (ch === 0 && (slot === 3 || slot === 7)) return 7;
+    if (ch === 1 && (slot === 2 || slot === 4 || slot === 7 || slot === 9)) return 7;
+    if (ch === 2 && (slot === 2 || slot === 3 || slot === 5 || slot === 7 || slot === 9)) return 8;
+    if (ch === 3 && (slot === 2 || slot === 6 || slot === 9)) return 8;
+  }
+  return Math.max(0, Math.min(CHAPTER_AMBIENCE_COUNT - 1, ch));
 }

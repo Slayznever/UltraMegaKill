@@ -4,9 +4,9 @@
 // Les données pures (ChapterAmbience, CHAPTER_AMBIENCE, ambienceForChapter) vivent dans renderData.ts.
 
 import * as THREE from 'three';
-import { CHAPTER_AMBIENCE, ambienceForChapter, type ChapterAmbience } from './renderData';
+import { CHAPTER_AMBIENCE, CHAPTER_AMBIENCE_COUNT, ambienceForChapter, ambienceIndexForLevel, type ChapterAmbience } from './renderData';
 
-export { CHAPTER_AMBIENCE, ambienceForChapter };
+export { CHAPTER_AMBIENCE, CHAPTER_AMBIENCE_COUNT, ambienceForChapter, ambienceIndexForLevel };
 export type { ChapterAmbience };
 
 // ------------------------------------------------------------------ dôme céleste

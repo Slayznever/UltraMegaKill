@@ -288,7 +288,11 @@ export type RoomLayout =
   | 'herses'
   | 'machoires'
   | 'turbines'
-  | 'engrenages';
+  | 'engrenages'
+  | 'nef'
+  | 'cour'
+  | 'cuves'
+  | 'puits';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -306,6 +310,10 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   machoires: 'MÂCHOIRES DE PIERRE',
   turbines: 'TURBINES JUMELLES',
   engrenages: 'ENGRENAGES DE CUIVRE',
+  nef: 'NEF DES GALERIES',
+  cour: 'COUR DES PILIERS',
+  cuves: 'HALLE AUX CUVES',
+  puits: 'PUITS DES PASSERELLES',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -352,6 +360,21 @@ const COPPER_LAYOUT_BAG: RoomLayout[] = [
   'piliers',
 ];
 
+// v1.47 (lot 3) — Sac des chapitres 1 à 4 : quatre dispositions neuves (NEF, COUR, CUVES, PUITS)
+// remplacent une salle ouverte, un pilier, un couloir et une galerie du sac de base ; le tirage
+// reste déterministe et la salle du chapitre (CHAPTER_EXTRA_LAYOUT) garde sa place.
+const EARLY_LAYOUT_BAG: RoomLayout[] = [
+  'standard',
+  'nef',
+  'piliers',
+  'cour',
+  'couloir',
+  'cuves',
+  'galerie',
+  'puits',
+  'standard',
+];
+
 const CHAPTER_EXTRA_LAYOUT: Record<number, RoomLayout> = {
   0: 'cables',
   1: 'coffres',
@@ -364,11 +387,22 @@ const CHAPTER_EXTRA_LAYOUT: Record<number, RoomLayout> = {
 // de chaque chapitre 1 et 2. Les autres niveaux gardent leur tirage déterministe.
 // v1.45 — TURBINES JUMELLES en 6-05 (index 54, La Machine-Monde) et ENGRENAGES DE CUIVRE en 7-05
 // (index 64, La Porte de Cuivre) : deux dispositions imposées de plus, les autres gardent leur tirage.
+// v1.47 (lot 3) — quatre dispositions neuves des chapitres 1 à 4, deux salles chacune :
+// NEF DES GALERIES en 1-04 (3) et 3-08 (27), COUR DES PILIERS en 2-02 (11) et 4-09 (38),
+// HALLE AUX CUVES en 2-08 (17) et 3-04 (23), PUITS DES PASSERELLES en 1-06 (5) et 4-03 (32).
 const FORCED_LAYOUT: Record<number, RoomLayout> = {
   6: 'machoires',
   13: 'machoires',
   54: 'turbines',
   64: 'engrenages',
+  3: 'nef',
+  27: 'nef',
+  11: 'cour',
+  38: 'cour',
+  17: 'cuves',
+  23: 'cuves',
+  5: 'puits',
+  32: 'puits',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -380,7 +414,11 @@ export function roomLayoutFor(level: number): RoomLayout {
   let base = LAYOUT_BAG;
   if (chapter === MACHINE_CHAPTER) base = MACHINE_LAYOUT_BAG;
   else if (chapter === COPPER_CHAPTER) base = COPPER_LAYOUT_BAG;
-  else if (CHAPTER_EXTRA_LAYOUT[chapter]) {
+  else if (chapter <= 3) {
+    // Chapitres 1 à 4 (v1.47, lot 3) : sac à quatre dispositions neuves.
+    base = EARLY_LAYOUT_BAG.slice();
+    base[0] = CHAPTER_EXTRA_LAYOUT[chapter]!;
+  } else if (CHAPTER_EXTRA_LAYOUT[chapter]) {
     // Même sac de 9 entrées pour tous les chapitres : une salle ouverte devient la salle du chapitre.
     base = LAYOUT_BAG.slice();
     base[0] = CHAPTER_EXTRA_LAYOUT[chapter]!;
@@ -487,6 +525,39 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * 3.3, z: -l * 0.32, sx: 1.9, sy: 1.15, sz: 1.9 });
       blocks.push({ x: x + side * 2.0, z: -l * 0.58, sx: 1.9, sy: 1.15, sz: 1.9 });
+    }
+  } else if (layout === 'nef') {
+    // Nef des galeries (chapitres 1 à 4, v1.47, lot 3) : deux galeries basses (0,85 m) le long des murs
+    // et quatre piliers hauts (2,5 m) dans la nef ; l'axe central (4,5 m) et l'arène du gardien restent libres.
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * (w - 1.3), z: -l * 0.48, sx: 2.6, sy: 0.85, sz: l * 0.72 });
+      blocks.push({ x: x + side * 3.0, z: -l * 0.38, sx: 1.5, sy: 2.5, sz: 1.5 });
+      blocks.push({ x: x + side * 3.0, z: -l * 0.64, sx: 1.5, sy: 2.5, sz: 1.5 });
+    }
+  } else if (layout === 'cour') {
+    // Cour des piliers (chapitres 1 à 4, v1.47, lot 3) : grille de neuf piliers (3 × 3) hauts de 2,3 m ;
+    // couloirs de 3,9 m entre les colonnes ; l'arène du gardien (z de −0,34 l à 0) reste vide.
+    for (const dz of [0.42, 0.54, 0.66]) {
+      for (const dx of [-5.4, 0, 5.4]) {
+        blocks.push({ x: x + dx, z: -l * dz, sx: 1.5, sy: 2.3, sz: 1.5 });
+      }
+    }
+  } else if (layout === 'cuves') {
+    // Halle aux cuves (chapitres 1 à 4, v1.47, lot 3) : deux rangées de trois grosses cuves (2,6 m de
+    // diamètre, 3 m de haut) ; l'allée centrale (6,6 m) et les bas-côtés restent libres.
+    for (const dz of [0.42, 0.58, 0.72]) {
+      for (const side of [-1, 1]) {
+        blocks.push({ x: x + side * 4.6, z: -l * dz, sx: 2.6, sy: 3.0, sz: 2.6 });
+      }
+    }
+  } else if (layout === 'puits') {
+    // Puits des passerelles (chapitres 1 à 4, v1.47, lot 3) : quatre regards du puits (1,95 m de côté,
+    // 0,95 m de haut) autour d'une croix de passerelles de 1,9 m de large ; on traverse le puits en croix.
+    const cz = -l * 0.56;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        blocks.push({ x: x + sx * 1.925, z: cz + sz * 1.925, sx: 1.95, sy: 0.95, sz: 1.95 });
+      }
     }
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
@@ -2704,6 +2775,210 @@ void main() {
       this.trackHeavy(bar);
     }
     this.addGlow(cx, h - 0.6, cz, accent, halfW * 1.4, 2.6, 0.16);
+  }
+
+  // v1.47 (lot 3) — décor des quatre dispositions neuves des chapitres 1 à 4 (NEF DES GALERIES,
+  // COUR DES PILIERS, HALLE AUX CUVES, PUITS DES PASSERELLES) : relief, corniches, câbles, cuves et
+  // passerelles. Déterministe, aucune collision nouvelle (les blocs de la disposition font foi) ;
+  // tout est fusionné par matériau au build (solid décoratif, barres lumineuses, halos, brume).
+  private dressV147Layout(
+    layout: 'nef' | 'cour' | 'cuves' | 'puits',
+    x: number,
+    w: number,
+    l: number,
+    h: number,
+    ch: number,
+    accent: number,
+    accent2: number,
+  ): void {
+    const cold = accent2 || 0xffc040;
+    const rng = mulberry32(ch * 977 + (layout === 'nef' ? 11 : layout === 'cour' ? 23 : layout === 'cuves' ? 37 : 53));
+    const metal: SurfaceKind = ch === 3 ? 'abyss' : ch === 2 ? 'steel' : 'brass';
+    const stone: SurfaceKind = ch === 3 ? 'abyss' : ch === 1 ? 'tile' : ch === 2 ? 'steel' : 'concrete';
+    const rim = ch === 0 ? 0xffb070 : ch === 1 ? 0xffc040 : ch === 2 ? 0xffd040 : 0x45f0d0;
+    if (layout === 'nef') {
+      // Colonnes engagées du sol au plafond, deux corniches par côté (galerie basse et haut de nef).
+      const colH = h - 1.2;
+      for (const side of [-1, 1]) {
+        for (const f of [0.09, 0.2, 0.32, 0.56, 0.8, 0.95]) {
+          this.engagedPillar(x + side * (w - 0.85), -l * f, colH, stone, rim);
+        }
+        this.solid(x + side * (w - 1.3), 2.92, -l * 0.48, 0.5, 0.28, l * 0.74, stone, false);
+        this.lightBar(x + side * (w - 2.82), 0.92, -l * 0.48, 0.07, 0.07, l * 0.7, accent, 0.85);
+        this.lightBar(x + side * (w - 0.62), 3.16, -l * 0.48, 0.08, 0.06, l * 0.72, cold, 0.8);
+        this.solid(x + side * (w - 0.55), h - 2.1, -l * 0.46, 0.42, 0.24, l * 0.82, metal, false);
+        this.lightBar(x + side * (w - 0.82), h - 1.95, -l * 0.46, 0.06, 0.06, l * 0.8, rim, 0.55);
+      }
+      // Grands arcs de la nef : quatre travées, plus hautes que l'habillage commun.
+      for (const f of [0.18, 0.39, 0.6, 0.83]) {
+        this.ceilingArch(x, w - 0.2, -l * f, h, metal, f === 0.39 || f === 0.6 ? cold : accent, Math.min(2.4, h * 0.26));
+      }
+      // Deux puits de lumière froids tombent de la voûte sur l'axe de la nef.
+      this.lightShaft(x, -l * 0.3, h, 1.3, 3.4, cold);
+      this.lightShaft(x, -l * 0.68, h, 1.3, 3.4, cold);
+      // Câbles tendus d'une corniche à l'autre et lanternes de chaîne dans l'axe.
+      for (const f of [0.25, 0.5, 0.74]) {
+        this.cable(new THREE.Vector3(x - w + 1.5, 3.08, -l * f), new THREE.Vector3(x + w - 1.5, 3.08, -l * f), 1.2, 0.04);
+        this.chain(x, -l * f - 1.3, h - 0.72, 5);
+        this.lightBar(x, h - 1.92, -l * f - 1.3, 0.55, 0.5, 0.55, rim, 0.9);
+        this.addGlow(x, h - 1.92, -l * f - 1.3, rim, 2.6, 2.4, 0.26);
+      }
+      // Chapiteaux et socles à liseré sur les quatre piliers de la nef.
+      for (const side of [-1, 1]) {
+        for (const f of [0.38, 0.64]) {
+          const px = x + side * 3.0;
+          const pz = -l * f;
+          this.solid(px, 2.5, pz, 1.74, 0.16, 1.74, stone, false);
+          this.solid(px, 0, pz, 1.72, 0.12, 1.72, metal, false);
+          this.lightBar(px, 2.71, pz, 1.3, 0.05, 1.3, accent, 0.85);
+        }
+      }
+      // Brume basse de la nef, sous les galeries.
+      this.fogVolume(x, 0.5, -l * 0.5, 0, 1, 0, 2.6, 2.2, 5.5, cold, 0.12);
+    } else if (layout === 'cour') {
+      // Chapiteaux, socles et liserés des neuf piliers ; certains reçoivent un collier de lumière.
+      let pi = 0;
+      for (const dz of [0.42, 0.54, 0.66]) {
+        for (const dx of [-5.4, 0, 5.4]) {
+          const px = x + dx;
+          const pz = -l * dz;
+          this.solid(px, 2.3, pz, 1.78, 0.2, 1.78, stone, false);
+          this.solid(px, 2.06, pz, 1.62, 0.1, 1.62, metal, false);
+          this.solid(px, 0, pz, 1.76, 0.14, 1.76, metal, false);
+          this.lightBar(px, 2.54, pz, 1.2, 0.05, 1.2, accent, 0.9);
+          this.addGlow(px, 2.25, pz, accent, 2.2, 1.8, 0.15);
+          if (pi % 2 === 0) this.lightBar(px, 1.25, pz + 0.78, 0.32, 0.7, 0.05, cold, 0.85);
+          pi++;
+        }
+      }
+      // Guirlandes de câbles entre les piliers d'une même rangée et de la rangée au mur.
+      for (const dz of [0.42, 0.54, 0.66]) {
+        const pz = -l * dz;
+        for (const sx of [-1, 1]) {
+          this.cable(new THREE.Vector3(x + sx * 0.75, 2.7, pz), new THREE.Vector3(x + sx * 5.4 - sx * 0.75, 2.7, pz), 0.7, 0.04);
+          this.cable(new THREE.Vector3(x + sx * 5.4, 2.5, pz), new THREE.Vector3(x + sx * (w - 0.4), 3.1, pz + (rng() - 0.5) * 1.2), 0.55, 0.035);
+        }
+      }
+      // Deux lanternes tendues au-dessus des allées, entre les rangées.
+      for (const f of [0.36, 0.6]) {
+        const pz = -l * f;
+        this.chain(x, pz, h - 0.72, 6);
+        this.lightBar(x, h - 2.0, pz, 0.6, 0.55, 0.6, rim, 0.9);
+        this.addGlow(x, h - 2.0, pz, rim, 2.8, 2.6, 0.26);
+        this.fogVolume(x, h - 2.1, pz, 0, -1, 0, 2.8, 0.6, 2.4, cold, 0.13);
+      }
+      // Corniche d'enceinte à 3,3 m sur les deux murs latéraux et le fond.
+      for (const side of [-1, 1]) {
+        this.solid(x + side * (w - 0.45), 3.3, -l * 0.48, 0.42, 0.24, l * 0.9, stone, false);
+        this.lightBar(x + side * (w - 0.7), 3.44, -l * 0.48, 0.06, 0.06, l * 0.88, cold, 0.6);
+      }
+      this.cable(new THREE.Vector3(x - w + 0.6, h - 0.8, -l * 0.3), new THREE.Vector3(x + w - 0.6, h - 0.8, -l * 0.72), 1.0, 0.04);
+      this.cable(new THREE.Vector3(x + w - 0.6, h - 0.8, -l * 0.3), new THREE.Vector3(x - w + 0.6, h - 0.8, -l * 0.72), 1.3, 0.04);
+    } else if (layout === 'cuves') {
+      // Chaque cuve : cylindre de fer, triple cerclage, couvercle luisant, riser vers le plafond et buée.
+      const cols = [cold, accent, cold, accent, cold, accent];
+      let ci = 0;
+      for (const dz of [0.42, 0.58, 0.72]) {
+        for (const side of [-1, 1]) {
+          const cx = x + side * 4.6;
+          const cz = -l * dz;
+          const col = cols[ci % cols.length]!;
+          const g = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.36, 2.84, 14), this.surfaceMat(metal));
+          body.position.y = 1.46;
+          g.add(body);
+          for (const y of [0.24, 1.48, 2.74]) {
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.18, 14, 1, true), this.surfaceMat(stone));
+            band.position.y = y;
+            g.add(band);
+          }
+          g.position.set(cx, 0, cz);
+          this.group.add(g);
+          this.trackHeavy(g);
+          // Couvercle : disque luisant et anneau de chauffe.
+          const lid = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.24, 0.1, 14), this.decoMat(col, true));
+          lid.position.set(cx, 2.93, cz);
+          lid.userData.noShadow = true;
+          this.group.add(lid);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.34, 0.05, 5, 16), this.decoMat(col, true));
+          ring.rotation.x = Math.PI / 2;
+          ring.position.set(cx, 2.9, cz);
+          ring.userData.noShadow = true;
+          this.group.add(ring);
+          // Liseré vertical côté allée, halo au-dessus, buée qui monte et riser jusqu'au plafond.
+          this.lightBar(cx - side * 1.39, 1.5, cz, 0.06, 2.0, 0.5, col, 0.9);
+          this.addGlow(cx, 3.2, cz, col, 3.0, 2.4, 0.24);
+          this.fogVolume(cx, 3.0, cz, 0, 1, 0, Math.max(1.6, h - 3.6), 0.7, 1.5, col, 0.16);
+          this.decoPipe(cx + side * 0.7, 3.0 + (h - 3.0) / 2, cz, h - 3.0, 0.09, 'y');
+          // Câble de chaîne entre la cuve et la voûte voisine.
+          this.cable(new THREE.Vector3(cx, 3.6, cz), new THREE.Vector3(cx - side * 2.4, h - 0.7, cz + (dz === 0.58 ? 2.2 : -2.2)), 0.5, 0.035);
+          this.floorBand(cx - 1.7, cx + 1.7, cz - 1.7, cz + 1.7, 'hazard');
+          ci++;
+        }
+      }
+      // Conduites de liaison le long des murs, en hauteur, et une lampe à arc au-dessus de l'allée.
+      for (const side of [-1, 1]) {
+        this.decoPipe(x + side * (w - 0.75), 2.3, -l * 0.56, l * 0.38, 0.11, 'z');
+        this.decoPipe(x + side * (w - 0.95), 2.52, -l * 0.56, l * 0.38, 0.07, 'z');
+        this.solid(x + side * (w - 0.4), 3.1, -l * 0.48, 0.36, 0.22, l * 0.86, stone, false);
+        this.lightBar(x + side * (w - 0.62), 3.24, -l * 0.48, 0.06, 0.06, l * 0.84, cold, 0.55);
+      }
+      this.pulseLamp(this.buildLevel, x, h - 2.1, -l * 0.56, cold, 34, 24, 1.3);
+      this.cable(new THREE.Vector3(x + 1.9, h - 0.7, -l * 0.44), new THREE.Vector3(x + 1.9, h - 0.7, -l * 0.7), 1.1, 0.04);
+      this.cable(new THREE.Vector3(x - 1.9, h - 0.7, -l * 0.44), new THREE.Vector3(x - 1.9, h - 0.7, -l * 0.7), 1.1, 0.04);
+    } else {
+      // PUITS DES PASSERELLES : quatre regards sombres, croix de passerelles, garde-corps et chaînes.
+      const cz = -l * 0.56;
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const px = x + sx * 1.925;
+          const pz = cz + sz * 1.925;
+          // Plaque du vide (noire, mate) au sommet du bloc, cadre d'acier et lueur froide des profondeurs.
+          const hole = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.04, 1.62), this.decoMat(0x03050a, true));
+          hole.position.set(px, 0.975, pz);
+          hole.userData.noShadow = true;
+          this.group.add(hole);
+          this.lightBar(px - sx * 0.62, 0.996, pz, 0.05, 0.02, 1.2, accent2, 0.75);
+          this.lightBar(px + sx * 0.62, 0.996, pz, 0.05, 0.02, 1.2, accent2, 0.55);
+          this.lightBar(px, 0.996, pz - sz * 0.62, 1.2, 0.02, 0.05, accent2, 0.55);
+          this.addGlow(px, 1.2, pz, accent2, 2.2, 1.3, 0.26);
+          this.fogVolume(px, 1.0, pz, 0, 1, 0, 2.4, 0.95, 0.45, cold, 0.2);
+        }
+      }
+      // Liserés et bandes de danger des deux passerelles (croix de 1,9 m de large).
+      for (const s of [-1, 1]) {
+        this.lightBar(x + s * 1.04, 0.972, cz, 0.07, 0.05, 5.7, accent, 0.9);
+        this.lightBar(x, 0.972, cz + s * 1.04, 5.7, 0.05, 0.07, accent, 0.9);
+        this.floorBand(x + s * 1.0, x + s * 1.16, cz - 2.9, cz + 2.9, 'hazard');
+        this.floorBand(x - 2.9, x + 2.9, cz + s * 1.0, cz + s * 1.16, 'hazard');
+      }
+      // Poteaux d'angle du puits (garde-corps) avec feu au sommet.
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const px = x + sx * 2.92;
+          const pz = cz + sz * 2.92;
+          this.solid(px, 0, pz, 0.26, 1.7, 0.26, metal, false);
+          this.solid(px, 1.7, pz, 0.38, 0.12, 0.38, stone, false);
+          this.lightBar(px, 1.86, pz, 0.2, 0.2, 0.2, rim, 0.95);
+          this.addGlow(px, 1.9, pz, rim, 1.7, 1.7, 0.2);
+        }
+      }
+      // Poutres de rive au-dessus du puits, chaînes et lanternes suspendues.
+      for (const sx of [-1, 1]) {
+        this.solid(x + sx * 2.92, h - 1.7, cz, 0.3, 0.34, l * 0.34, metal, false);
+        this.lightBar(x + sx * 2.74, h - 1.62, cz, 0.06, 0.06, l * 0.32, cold, 0.6);
+      }
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          this.chain(x + sx * 1.95, cz + sz * 1.95, h - 1.5, 9);
+          this.lightBar(x + sx * 1.95, h - 2.95, cz + sz * 1.95, 0.4, 0.38, 0.4, rim, 0.9);
+          this.addGlow(x + sx * 1.95, h - 2.9, cz + sz * 1.95, rim, 2.2, 2.2, 0.24);
+        }
+      }
+      // Faisceau du plafond sur le puits et brume froide qui monte du vide.
+      this.lightShaft(x, cz, h, 1.7, 4.0, accent2);
+      this.fogVolume(x, 1.0, cz, 0, 1, 0, 2.8, 2.4, 0.8, cold, 0.16);
+    }
   }
 
   // Habillage complet d'une grande salle : arches, colonnes engagées, câbles, bannières,
@@ -4934,6 +5209,10 @@ void main() {
       }
       this.pulseLamp(info.index, x, 3.7, -l * 0.32, 0xffb070, 42, 24, 1.4);
       this.pulseLamp(info.index, x, 3.7, -l * 0.6, 0xffd8a0, 38, 24, 1.9);
+    }
+    // v1.47 (lot 3) — décor, relief et lumières des quatre dispositions neuves des chapitres 1 à 4.
+    if (layout === 'nef' || layout === 'cour' || layout === 'cuves' || layout === 'puits') {
+      this.dressV147Layout(layout, x, w, l, h, ch, theme.panel, theme.panel2);
     }
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).

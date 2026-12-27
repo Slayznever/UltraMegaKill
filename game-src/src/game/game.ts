@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { AudioEngine } from './engine/audio';
 import { Input } from './engine/input';
 import { PostFX, type QualityLevel } from './engine/post';
-import { CHAPTER_AMBIENCE, SkyDome, AmbienceParticles, GroundMist, makeEnvironment, type ChapterAmbience } from './engine/ambience';
+import { CHAPTER_AMBIENCE, SkyDome, AmbienceParticles, GroundMist, makeEnvironment, ambienceIndexForLevel, type ChapterAmbience } from './engine/ambience';
 import { setWeaponAmbience } from './engine/weaponModels';
 import { World } from './engine/physics';
 import { makeTextureSet, type TextureSet } from './engine/textures';
@@ -3641,8 +3641,10 @@ export class Game {
   }
 
   // Ambiance du chapitre courant : lumières, brouillard, dôme, reflets PBR et étalonnage.
-  private applyAmbience(ch: number): void {
-    const idx = Math.max(0, Math.min(CHAPTER_AMBIENCE.length - 1, ch));
+  // v1.47 (lot 3) : l'argument est un index d'ambiance (chapitre 0..6, ou 7 et 8 pour les deux
+  // ambiances neuves des chapitres 1 à 4) ; voir ambienceIndexForLevel.
+  private applyAmbience(idx: number): void {
+    idx = Math.max(0, Math.min(CHAPTER_AMBIENCE.length - 1, idx));
     if (idx === this.ambienceChapter) return;
     this.ambienceChapter = idx;
     const amb = CHAPTER_AMBIENCE[idx]!;
@@ -9531,7 +9533,7 @@ export class Game {
 
   private updatePost(dt: number): void {
     // Chapitre courant (0..5) : ambiance, dôme et étalonnage suivent le niveau joué.
-    this.applyAmbience(Math.floor(Math.max(0, this.currentLevel) / LEVELS_PER_CHAPTER));
+    this.applyAmbience(ambienceIndexForLevel(Math.floor(Math.max(0, this.currentLevel))));
     const now = performance.now() / 1000;
     this.skyDome.update(now);
     this.skyDome.mesh.position.copy(this.camera.position);
