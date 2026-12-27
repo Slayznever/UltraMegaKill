@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v160-a',
+    src: 'img/captures/v160-a.webp',
+    title: 'ESPÈCE v1.60 — 4-02 LES FOSSES (L’ABÎME) : LE MORTIER DANS SA SALLE ET L’ARC AMBRE DE SON TÉLÉGRAPHE AU PREMIER PLAN',
+    legend:
+      'Salle de 4-02 LES FOSSES (L’ABÎME), build v1.60.0 : au premier plan, tout en bas de l’image, un large arc jaune d’or à liseré noir (le cercle du télégraphe de LE MORTIER, tracé autour de l’emplacement du joueur, dont le centre est sous le bord bas de l’image) ; devant le joueur, un disque rouge-orange lumineux posé dans le sol de la salle. Au fond, dans une chambre éclairée de rouge et de magenta, LE MORTIER : voxel sombre et violet, large socle à cube violet lumineux au centre et long tube incliné, sous une porte à cadre magenta et un panneau pâle à marques blanches. Couloir bleu nuit et violet : murs couverts de petits points lumineux, bandes néon cyan sur les murs gauche et droit, liserés violets au bord du sol, bande magenta au plafond, reflets cyan et violets sur le sol ; losange jaune sur le pilier de droite, petit panneau jaune à gauche de la chambre, panneau rouge sombre sur le mur de droite, arme du joueur au premier plan à droite. Ni HUD ni texte d’interface à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle bleu nuit de 4-02 LES FOSSES en v1.60 : au fond, dans une chambre rouge et magenta, LE MORTIER, voxel sombre et violet à large socle et long tube incliné ; au premier plan, un grand arc jaune d’or à liseré noir autour du joueur (son télégraphe) et un disque rouge-orange au sol ; murs à points lumineux et bandes néon cyan, liserés violets, bande magenta au plafond, losange jaune à droite, arme du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v160-b',
+    src: 'img/captures/v160-b.webp',
+    title: 'ESPÈCE v1.60 — 5-02 LES COLONNES (LE PANTHÉON) : LE CHANTRE, SON CERCLE DORÉ AU SOL ET LES ALLIÉS PROCHES',
+    legend:
+      'Salle de 5-02 LES COLONNES (LE PANTHÉON), build v1.60.0 : au fond, dans la chambre éclairée d’or et de rouge, LE CHANTRE, voxel très clair et lumineux (tête et torse dorés), entouré d’un grand cercle doré à liseré sombre tracé au sol (le télégraphe de son chant, rayon déjà large) ; à sa gauche et à sa droite, deux autres ennemis voxel clairs, le gauche coiffé d’un halo doré ; colonnes, cages et lumières orange de la salle derrière eux. Couloir à murs sombres quadrillés de petits points, reflet bleu en haut à gauche, liserés jaunes au bord du sol, plafond brun sombre, grande porte rouge-orange à cadre doré et bande lumineuse jaune au-dessus, panneau noir à lettres dorées coupé au bord droit ; un disque rouge-orange lumineux au sol devant le joueur ; arme du joueur au premier plan à droite. Ni HUD ni texte d’interface à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle dorée de 5-02 LES COLONNES en v1.60 : au fond, dans la chambre rouge et or, LE CHANTRE, voxel clair et lumineux, entouré d’un grand cercle doré au sol, avec deux autres ennemis voxel clairs de part et d’autre dont l’un porte un halo doré ; couloir sombre à liserés jaunes, porte rouge-orange à bande jaune au fond, disque rouge-orange au sol, arme du joueur au premier plan à droite.',
+  },
+  {
     id: 'v159-a',
     src: 'img/captures/v159-a.webp',
     title: 'ESPÈCE v1.59 — 3-03 LE CREUSET (LA FOURNAISE) : LE BOUTOIR DE FACE ET LE COULOIR DE CERCLES ROUGES DE SON TÉLÉGRAPHE',
@@ -661,8 +677,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.57 ouvrent la galerie, puis les v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.60 ouvrent la galerie, puis les v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v160-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v159-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v158-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v157-')),
@@ -688,6 +705,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v160-') &&
       !capture.id.startsWith('v159-') &&
       !capture.id.startsWith('v158-') &&
       !capture.id.startsWith('v157-') &&
