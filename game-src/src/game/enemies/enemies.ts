@@ -459,6 +459,10 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   volant: [0.5, 0.9, 1.2],
   sceleur: [1.2, 0.7, 0.4],
   coulee: [1.2, 0.5, 0.2],
+  repeteur: [0.9, 0.6, 1.3],
+  perforateur: [1.3, 1.2, 0.9],
+  accumulateur: [1.3, 1.0, 0.4],
+  graveur: [1.3, 0.8, 0.4],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -919,6 +923,9 @@ export class Enemy implements EnemyLike {
   sweepHit = false;
   trail: number[] = [];
   trailCd = 0;
+  /** v1.51 — L'ACCUMULATEUR : taille de la salve courante (1 à 5, ne redescend jamais) et orbes déjà tirées dans cette salve. */
+  salvo = 0;
+  salvoFired = 0;
   /** v1.47 — LA SOUFFLERIE : direction du cône, verrouillée au début de l'armement. */
   coneDirX = 0;
   coneDirZ = 1;
@@ -1059,6 +1066,22 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'coulee') this.attackCd = rand(0.8, 1.4);
+    if (this.type === 'repeteur') {
+      this.attackCd = rand(1.2, 2.0);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'perforateur') {
+      this.attackCd = rand(1.2, 2.0);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'accumulateur') {
+      this.attackCd = rand(1.2, 2.0);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'graveur') {
+      this.attackCd = rand(1.2, 2.0);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
   }
 
   get headPos(): THREE.Vector3 {
@@ -1431,6 +1454,8 @@ interface Projectile {
   scale: number;
   /** RICOCHEUR (v1.26) : rebonds restants sur les murs et le décor. */
   bounces: number;
+  /** LE PERFORATEUR (v1.51) : traverse murs, piliers et couverts sans s'arrêter (non parable). */
+  pierce: boolean;
 }
 
 export interface EnemyRayHit {
@@ -1515,6 +1540,9 @@ export class EnemyManager {
   private wireSlowT = 0;
   /** v1.48 — LA COULÉE : délai avant la prochaine brûlure de la traînée (0,6 s). */
   private trailTick = 0;
+  /** v1.51 — LE RÉPÉTEUR : mémoire de la position du joueur ([t, x, z] toutes les 0,04 s, 2,4 s au plus) et horloge de cette mémoire. */
+  private playerHist: number[] = [];
+  private histT = 0;
   private netGuest = false;
   private netSink: ((enemy: Enemy, amount: number, info: HitInfo) => void) | null = null;
   /** v1.34 — ŒIL DE LA FAILLE : l'aveuglement vient de finir, la LENTILLE DE FAILLE doit se reformer. */
@@ -1630,6 +1658,7 @@ export class EnemyManager {
         life: 0,
         radius: 0.25,
         damage: 8,
+        pierce: false,
         parryable: true,
         reflected: false,
         kind: 'orb',
@@ -2067,7 +2096,7 @@ export class EnemyManager {
       if (e.type === 'gemeau') e.gen = s.g === 1 ? 1 : 0;
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
-        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 6).map((r) => r.slice(0, 5));
+        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 10).map((r) => r.slice(0, 5));
       } else if (e.tg.length > 0) {
         e.tg = [];
       }
@@ -2203,7 +2232,7 @@ export class EnemyManager {
       for (const e of this.list) {
         if (e.state === 'dead' || e.tg.length === 0) continue;
         for (const r of e.tg) {
-          if (n >= 28) break;
+          if (n >= 40) break;
           let mesh = this.guestRings[n];
           if (!mesh) {
             if (!this.guestRingGeo) this.guestRingGeo = new THREE.RingGeometry(0.82, 1, 36);
@@ -2559,6 +2588,7 @@ export class EnemyManager {
 
   // --------------------------------------------------------------- update
   update(dt: number): void {
+    this.recordPlayer(dt);
     if (this.partnerContactCd > 0) this.partnerContactCd -= dt;
     for (const enemy of this.list) {
       if (!enemy.alive) continue;
@@ -2881,6 +2911,18 @@ export class EnemyManager {
         break;
       case 'coulee':
         this.aiCoulee(enemy, dt, dist);
+        break;
+      case 'repeteur':
+        this.aiRepeteur(enemy, dt, dist);
+        break;
+      case 'perforateur':
+        this.aiPerforateur(enemy, dt, dist);
+        break;
+      case 'accumulateur':
+        this.aiAccumulateur(enemy, dt, dist);
+        break;
+      case 'graveur':
+        this.aiGraveur(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -7095,6 +7137,297 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.51 — LE RÉPÉTEUR, LE PERFORATEUR, L'ACCUMULATEUR, LE GRAVEUR
+  /** v1.51 — LE RÉPÉTEUR : mémorise la position du joueur (une mesure toutes les 0,04 s, 2,4 s au plus). */
+  private recordPlayer(dt: number): void {
+    this.histT += dt;
+    const h = this.playerHist;
+    const lastT = h.length >= 3 ? h[h.length - 3]! : -1;
+    if (h.length === 0 || this.histT - lastT >= 0.04) {
+      h.push(this.histT, this.player.pos.x, this.player.pos.z);
+      while (h.length > 60 * 3) h.splice(0, 3);
+    }
+  }
+
+  /** v1.51 — LE RÉPÉTEUR : position du joueur il y a `lag` secondes (mesure la plus proche avant cette date). */
+  private playerPast(lag: number): { x: number; z: number } {
+    const h = this.playerHist;
+    const target = this.histT - lag;
+    let at = -1;
+    for (let i = 0; i + 2 < h.length; i += 3) {
+      if (h[i]! <= target) at = i;
+      else break;
+    }
+    if (at < 0) return { x: this.player.pos.x, z: this.player.pos.z };
+    return { x: h[at + 1]!, z: h[at + 2]! };
+  }
+
+  /** LE RÉPÉTEUR : garde 8 à 14 m, télégraphie 0,8 s (le cercle violet marque la position du joueur il y a 1,2 s), puis une orbe en cloche tombe là : 12 dégâts dans 2,0 m, non parable. */
+  private aiRepeteur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.8;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.8) {
+        const past = this.playerPast(1.2);
+        const gy = this.world.groundAt(past.x, enemy.pos.y + 1.0, past.z);
+        const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY + 0.35, enemy.pos.z);
+        const target = new THREE.Vector3(past.x, gy + 0.1, past.z);
+        this.dropLob(origin, target, 0.95, 2.0, 12, 0xb46cff);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        this.audio.play('shotgun', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        this.fx.ring(origin, 0.9);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.0, 3.8);
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.repeteur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 20 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+    }
+  }
+
+  /** LE PERFORATEUR : garde 9 à 15 m, télégraphie 0,75 s (cercle ivoire à ses pieds), puis une orbe lente non parable qui traverse murs et couverts sur 22 m (10 dégâts). */
+  private aiPerforateur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.75;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.75) {
+        const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY - 0.1, enemy.pos.z);
+        const dir = new THREE.Vector3(
+          this.player.pos.x - origin.x,
+          this.player.pos.y + 1.0 - origin.y,
+          this.player.pos.z - origin.z,
+        ).normalize();
+        // Traverse murs, piliers et couverts (pierce), non parable, 12 m/s pendant 1,85 s (22 m).
+        this.spawnProjectile(origin.clone(), dir, 10, 12, false, 'orb', 0, 0xfff0c0, 1.3, 0, true, 1.85);
+        this.audio.play('shotgun', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 0.7 });
+        this.fx.ring(origin, 0.9);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.perforateur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.2) * 0.05;
+    // Il n'a pas besoin de ligne de vue : son orbe traverse le décor.
+    if (enemy.attackCd <= 0 && dist < 16) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.0 });
+    }
+  }
+
+  /** L'ACCUMULATEUR : garde 9 à 15 m, télégraphie 0,75 s, puis tire une salve d'orbes parables (6 dégâts, 17 m/s, une toutes les 0,14 s) : 1 orbe au premier tir, puis 2, 3, 4 et 5 au plus. */
+  private aiAccumulateur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.75;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.75) {
+        enemy.salvo = Math.min(5, enemy.salvo + 1);
+        enemy.salvoFired = 0;
+        this.accumulateurShot(enemy);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      while (enemy.salvoFired < enemy.salvo && enemy.stateTime >= enemy.salvoFired * 0.14) this.accumulateurShot(enemy);
+      if (enemy.stateTime > enemy.salvo * 0.14 + 0.25) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.accumulateur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.2) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 20 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.45 - enemy.salvo * 0.08 });
+    }
+  }
+
+  private accumulateurShot(enemy: Enemy): void {
+    enemy.salvoFired += 1;
+    const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY - 0.1, enemy.pos.z);
+    const dir = new THREE.Vector3(
+      this.player.pos.x - origin.x,
+      this.player.pos.y + 1.0 - origin.y,
+      this.player.pos.z - origin.z,
+    ).normalize();
+    this.spawnProjectile(origin.clone(), dir, 6, 17, true, 'orb', 0, 0xffc050, 0.95, 0);
+    this.audio.play('shotgun', { volume: 0.36, pan: this.panFor(enemy.pos), pitch: 1.35 + enemy.salvo * 0.08 });
+    this.fx.ring(origin, 0.7);
+  }
+
+  /** LE GRAVEUR : garde 8 à 14 m, télégraphie 0,9 s en gravant une croix de cuivre de 9 m centrée sur le joueur (deux traits de 1,8 m de large), puis les traits éclatent : 12 dégâts, non parable. */
+  private aiGraveur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 7);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.9;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.9) {
+        const lx = enemy.lockX;
+        const lz = enemy.lockZ;
+        const gy = this.world.groundAt(lx, enemy.pos.y + 1.0, lz);
+        this.fx.ring(new THREE.Vector3(lx, gy + 0.12, lz), 1.2);
+        this.fx.flash(new THREE.Vector3(lx, gy + 0.5, lz), 2.6, 0xffb050);
+        this.audio.play('slam', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.8 });
+        if (this.player.isAlive() && Math.abs(this.player.pos.y - enemy.pos.y) < 2.0) {
+          const px = this.player.pos.x;
+          const pz = this.player.pos.z;
+          const onX = Math.abs(pz - lz) <= 0.9 && Math.abs(px - lx) <= 4.5;
+          const onZ = Math.abs(px - lx) <= 0.9 && Math.abs(pz - lz) <= 4.5;
+          if (onX || onZ) {
+            this.damagePlayer(12, enemy);
+            this.player.addShake(0.22);
+            this.fx.sparks(new THREE.Vector3(px, this.player.pos.y + 0.4, pz), new THREE.Vector3(0, 1, 0), 12, 0xffb050);
+          }
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.graveur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 16) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.75 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -9507,6 +9840,27 @@ export class EnemyManager {
       for (let i = 0; i + 2 < e.trail.length; i += 3) out.push([r2(e.trail[i]!), r2(e.pos.y + 0.1), r2(e.trail[i + 1]!), 0.85, 0xff7a30]);
       return out;
     }
+    // v1.51 — LE RÉPÉTEUR (cercle violet sur le passé du joueur, 1,2 s plus tôt), LE PERFORATEUR (cercle ivoire
+    // à ses pieds), L'ACCUMULATEUR (cercle ambre qui grandit avec la salve) et LE GRAVEUR (croix de cuivre, neuf cercles).
+    if (e.type === 'repeteur' && e.state === 'windup') {
+      const past = this.playerPast(1.2);
+      out.push([r2(past.x), r2(e.pos.y + 0.1), r2(past.z), 2.0, 0xb46cff]);
+      return out;
+    }
+    if (e.type === 'perforateur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.9 + Math.min(1, e.stateTime / 0.75) * 0.7), 0xfff0c0]);
+      return out;
+    }
+    if (e.type === 'accumulateur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.8 + Math.min(5, e.salvo + 1) * 0.26), 0xffc050]);
+      return out;
+    }
+    if (e.type === 'graveur' && e.state === 'windup') {
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ) + 0.1;
+      for (let k = -2; k <= 2; k++) out.push([r2(e.lockX + k * 1.8), r2(gy), r2(e.lockZ), 0.9, 0xffb050]);
+      for (const k of [-2, -1, 1, 2]) out.push([r2(e.lockX), r2(gy), r2(e.lockZ + k * 1.8), 0.9, 0xffb050]);
+      return out;
+    }
     // v1.46 — CONTREPOIDS : pendant le balayage, le cercle du poids qui traverse la nef (même chemin pour l'invité).
     if (e.type === 'salle' && e.variant === 'contrepoids' && e.state === 'attack' && e.nextAtk === 0) {
       const hw = this.naveHalf(e);
@@ -11101,6 +11455,8 @@ export class EnemyManager {
     color = 0xff6a3a,
     scaleMul = 1,
     bounces = 0,
+    pierce = false,
+    life = 6,
   ): void {
     let slot = this.projectiles.findIndex((p) => !p.active);
     if (slot < 0) slot = 0;
@@ -11109,7 +11465,8 @@ export class EnemyManager {
     p.active = true;
     p.pos.copy(pos);
     p.vel.copy(dir).multiplyScalar(speed);
-    p.life = 6;
+    p.life = life;
+    p.pierce = pierce;
     p.damage = damage;
     p.radius = (kind === 'sword' ? 0.4 : 0.28) * Math.max(0.8, scaleMul);
     p.parryable = parryable;
@@ -11195,6 +11552,8 @@ export class EnemyManager {
           this.audio.play('click', { volume: 0.28, pitch: 1.8, pan: this.panFor(p.pos) });
           hit = null;
         }
+        // LE PERFORATEUR (v1.51) : l'orbe traverse murs, piliers et couverts.
+        if (hit && p.pierce) hit = null;
         if (hit) {
           this.fx.sparks(hit.point, hit.normal, 5, 0xffc080);
           p.active = false;
@@ -11728,6 +12087,8 @@ export class EnemyManager {
     this.partnerContactCd = 0;
     this.clearProjectiles();
     this.clearMines();
+    this.playerHist.length = 0;
+    this.histT = 0;
     this.clearWaves();
     this.clearZoneFields();
     this.splitQueue.length = 0;

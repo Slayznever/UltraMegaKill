@@ -919,6 +919,31 @@ const V148_FORCED: Record<number, EnemyType> = {
   43: 'coulee', 55: 'coulee', 60: 'coulee', 68: 'coulee',           // 5-04, 6-06, 7-01, 7-09
 };
 
+// v1.51 — les quatre nouvelles espèces (LE RÉPÉTEUR, LE PERFORATEUR, L'ACCUMULATEUR, LE GRAVEUR) entrent dans
+// les pools de leur chapitre (4 à 7) à partir du 2e palier (stage 1), comme les espèces v1.48.
+const V151_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [3, 'repeteur', 1], [4, 'perforateur', 1], [5, 'accumulateur', 1], [6, 'graveur', 1],
+];
+for (const [ch, type, first] of V151_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.51 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (4-05, 4-08, 5-05, 5-09, 6-03, 6-07, 6-09, 7-03, 7-06) et hors niveaux de fin de chapitre (4-10, 5-10, 6-10, 7-10).
+// La 6-06 (55), salle de trame, reste sans espèce v1.51 imposée. Chaque niveau porte un emplacement imposé de plus
+// (même effectif : un emplacement existant change de type), sans effacer les placements v1.46, v1.47 et v1.48.
+const V151_FORCED: Record<number, EnemyType> = {
+  31: 'repeteur', 33: 'repeteur', 36: 'repeteur', 38: 'repeteur',       // 4-02, 4-04, 4-07, 4-09
+  41: 'perforateur', 43: 'perforateur', 45: 'perforateur', 47: 'perforateur', // 5-02, 5-04, 5-06, 5-08
+  51: 'accumulateur', 53: 'accumulateur', 54: 'accumulateur', 57: 'accumulateur', // 6-02, 6-04, 6-05, 6-08
+  63: 'graveur', 64: 'graveur', 66: 'graveur', 68: 'graveur',           // 7-04, 7-05, 7-07, 7-09
+};
+
+// v1.51 — les pools des chapitres 4 à 7 reçoivent aussi l'espèce neuve de leur chapitre (voir V151_POOL_CHAPTER).
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1025,6 +1050,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV148, x: Number((p.x - 1.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.51 — placement en dur : un emplacement de plus (même effectif), distinct des emplacements v1.46 à v1.48.
+  const forcedV151 = V151_FORCED[level];
+  if (forcedV151) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 1.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV151;
+      list[at]!.x = Number((p.x + 0.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV151, x: Number((p.x + 0.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;

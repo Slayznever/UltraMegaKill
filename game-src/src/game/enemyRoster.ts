@@ -7,7 +7,10 @@
 // v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) + 4 nouvelles espèces de la v1.29 (RAFALE, SOURICIÈRE,
 // BOUCLIER, SOUFFLET) + 2 nouvelles espèces de la v1.31 (JOUTEUR, JETEUR) + 2 nouvelles espèces de la v1.32
 // (REMPART, VENTOUSE) + 2 de la v1.42 (SOUDEUR, MARTELEUR) + 3 de la v1.43 (BONDISSEUR, LUCARNE,
-// TENAILLE) + 3 de la v1.44 (GUETTEUR, BOURRON, CROCHETEUR, chapitres 4 à 7), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// TENAILLE) + 3 de la v1.44 (GUETTEUR, BOURRON, CROCHETEUR, chapitres 4 à 7) + 4 de la v1.46 (RIVETEUR, PORTE-SCEAU,
+// BASCULEUR, CLAIRON) + 4 de la v1.47 (REPIQUEUR, LA SOUFFLERIE, LE CLOU, LE TISSERAND) + 4 de la v1.48 (LA PRIEURE,
+// LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
+// chapitres 4 à 7), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -71,6 +74,10 @@ export type EnemyType =
   | 'volant'
   | 'sceleur'
   | 'coulee'
+  | 'repeteur'
+  | 'perforateur'
+  | 'accumulateur'
+  | 'graveur'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -111,7 +118,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -961,6 +968,63 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xb8682a, corpseColor: 0x4a2812, heal: 26, points: 480, ranged: 0,
     newcomer: true, wave: 'v1.48',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.51)
+  {
+    type: 'repeteur',
+    name: 'LE RÉPÉTEUR',
+    role: 'Tireur à retard : frappe ton passé',
+    tag: 'LE RÉPÉTEUR — IL NE VISE PAS OÙ TU ES : IL FRAPPE OÙ TU ÉTAIS IL Y A 1,2 s',
+    behavior: 'Tireur de L’ABÎME (chapitre 4) : il garde 8 à 14 m, s’arrête et télégraphie 0,8 s (cercle violet de 2,0 m de rayon qui marque la position que tu occupais il y a 1,2 s), puis une orbe en cloche tombe sur cette position : 12 dégâts dans le cercle, non parable. Le cercle est toujours ton passé : il te suit à 1,2 s de retard et te rattrape si tu t’arrêtes ou si tu reviens en arrière. Recharge 3,0 à 3,8 s. Survie vague 12 (2 au plus jusqu’à la vague 13, 3 dès la vague 14).',
+    counter: 'Continue d’avancer dans la même direction pendant les 0,8 s : le cercle est ton passé et reste derrière toi. Ne t’arrête pas et ne reviens pas sur tes pas.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 30, speed: 3.6, radius: 0.56, height: 2.0, headY: 1.72, headR: 0.32,
+    color: 0xb46cff, corpseColor: 0x3e2a66, heal: 20, points: 470, ranged: 24,
+    newcomer: true, wave: 'v1.51',
+  },
+  {
+    type: 'perforateur',
+    name: 'LE PERFORATEUR',
+    role: 'Tireur dont l’orbe traverse les murs et les couverts',
+    tag: 'LE PERFORATEUR — SON ORBE TRAVERSE LES MURS, LES PILIERS ET LES COUVERTS',
+    behavior: 'Tireur du PANTHÉON (chapitre 5) : il garde 9 à 15 m et n’a pas besoin de te voir, télégraphie 0,75 s (cercle ivoire à ses pieds), puis lance une orbe lente (12 m/s, 10 dégâts, non parable) qui traverse tous les murs, piliers et couverts sur 22 m sans s’arrêter. Seul le fait de bouger l’évite. Recharge 2,8 à 3,6 s. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Le couvert ne te protège pas : ne reste pas dans l’axe. L’orbe est lente et ne se pare pas : un pas de côté suffit.',
+    survivalWave: 14,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 30, speed: 3.2, radius: 0.58, height: 2.05, headY: 1.78, headR: 0.33,
+    color: 0xf0e0c0, corpseColor: 0x6a5f4a, heal: 20, points: 490, ranged: 24,
+    newcomer: true, wave: 'v1.51',
+  },
+  {
+    type: 'accumulateur',
+    name: 'L’ACCUMULATEUR',
+    role: 'Tireur à salve qui grossit à chaque tir',
+    tag: 'L’ACCUMULATEUR — SA SALVE COMPTE UNE ORBE DE PLUS À CHAQUE TIR : 1, 2, 3, 4, 5',
+    behavior: 'Tireur de LA MACHINE-MONDE (chapitre 6) : il garde 9 à 15 m, télégraphie 0,75 s (cercle ambre à ses pieds, d’autant plus grand que sa salve est forte), puis tire une salve d’orbes parables (6 dégâts chacune, 17 m/s, une orbe toutes les 0,14 s). La première salve compte 1 orbe, la deuxième 2, puis 3, 4 et 5 au maximum : le compte ne redescend jamais. Recharge 2,6 à 3,4 s. Survie vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Coupe-le vite : sa salve monte à cinq orbes et n’en redescend plus. Chaque orbe se pare ou s’esquive d’un pas ; recharge entre deux salves.',
+    survivalWave: 14,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 34, speed: 3.4, radius: 0.58, height: 2.05, headY: 1.8, headR: 0.34,
+    color: 0xd8a03a, corpseColor: 0x5a3f16, heal: 22, points: 520, ranged: 24,
+    newcomer: true, wave: 'v1.51',
+  },
+  {
+    type: 'graveur',
+    name: 'LE GRAVEUR',
+    role: 'Grave une croix de cuivre au sol',
+    tag: 'LE GRAVEUR — IL GRAVE UNE CROIX DE CUIVRE SOUS TES PIEDS : SORS DES DEUX TRAITS',
+    behavior: 'Graveur de LA PORTE DE CUIVRE (chapitre 7) : il garde 8 à 14 m, s’arrête et télégraphie 0,9 s en gravant au sol une croix de cuivre centrée sur l’endroit où tu te trouves : deux traits perpendiculaires de 9 m chacun, 1,8 m de large, dessinés par neuf cercles au sol. À la fin des 0,9 s, les traits éclatent : 12 dégâts si tu restes sur l’un d’eux, non parable. Les quatre coins, en diagonale, sont sûrs. Recharge 2,8 à 3,6 s. Survie vague 16 (1 au plus jusqu’à la vague 17, 2 dès la vague 18).',
+    counter: 'Ne reste pas sur l’axe : le centre et les deux traits sont mortels. Un pas en diagonale, dans un des quatre coins, te met à l’abri.',
+    survivalWave: 16,
+    fromChapter: 6,
+    since: '7-04',
+    hp: 36, speed: 3.0, radius: 0.6, height: 2.1, headY: 1.85, headR: 0.34,
+    color: 0xd07a3a, corpseColor: 0x5c3418, heal: 22, points: 530, ranged: 0,
+    newcomer: true, wave: 'v1.51',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1019,6 +1083,9 @@ export const V147_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.48 — Les quatre espèces ajoutées par la vague v1.48 (LA PRIEURE, LE VOLANT, LE SCELLEUR, LA COULÉE). */
 export const V148_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.48').map((e) => e.type);
 
+/** v1.51 — Les quatre espèces ajoutées par la vague v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR). */
+export const V151_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.51').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1050,4 +1117,6 @@ export const ENEMY_ROSTER_STATS = {
   v144: ENEMY_ROSTER.filter((e) => e.wave === 'v1.44').length,
   v146: ENEMY_ROSTER.filter((e) => e.wave === 'v1.46').length,
   v147: ENEMY_ROSTER.filter((e) => e.wave === 'v1.47').length,
+  v148: ENEMY_ROSTER.filter((e) => e.wave === 'v1.48').length,
+  v151: ENEMY_ROSTER.filter((e) => e.wave === 'v1.51').length,
 };

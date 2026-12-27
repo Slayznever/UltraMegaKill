@@ -2435,6 +2435,122 @@ const COULEE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE RÉPÉTEUR (v1.51)
+// Écho violet de L'Abîme : robe longue, porte-voix de laiton tourné vers l'avant, bouche luisante, deux échos suspendus derrière les épaules.
+const REPETEUR: Vox[] = (() => {
+  const violet = 0xb46cff;
+  const violetDk = 0x3e2a66;
+  const violetHi = 0xe0c8ff;
+  const brass = 0xb89a4a;
+  const glow = 0xd8b0ff;
+  return [
+    b(-0.22, 0.4, 0, 0.28, 0.8, 0.32, violetDk),
+    b(0.22, 0.4, 0, 0.28, 0.8, 0.32, violetDk),
+    b(0, 0.95, 0, 0.84, 1.0, 0.56, violet),
+    b(0, 1.5, 0.02, 0.66, 0.38, 0.48, violetDk),
+    b(0, 1.82, 0.04, 0.44, 0.42, 0.42, violet),
+    b(0, 1.8, 0.34, 0.56, 0.46, 0.3, brass),
+    b(0, 1.8, 0.52, 0.4, 0.34, 0.12, glow, true),
+    b(-0.3, 1.98, 0.04, 0.2, 0.2, 0.2, glow, true),
+    b(0.3, 1.98, 0.04, 0.2, 0.2, 0.2, glow, true),
+    b(-0.66, 1.66, -0.1, 0.3, 0.3, 0.3, violetHi),
+    b(0.66, 1.66, -0.1, 0.3, 0.3, 0.3, violetHi),
+    b(-0.66, 1.66, -0.3, 0.5, 0.1, 0.1, brass),
+    b(0.66, 1.66, -0.3, 0.5, 0.1, 0.1, brass),
+    b(-0.66, 1.28, -0.3, 0.1, 0.5, 0.1, brass),
+    b(0.66, 1.28, -0.3, 0.1, 0.5, 0.1, brass),
+    b(0, 0.3, 0, 1.0, 0.3, 0.8, violetDk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE PERFORATEUR (v1.51)
+// Foreur de marbre du Panthéon : buste ivoire, plaque et cœur dorés, tête-foret de plus en plus fine pointée vers l'avant.
+const PERFORATEUR: Vox[] = (() => {
+  const ivory = 0xf0e0c0;
+  const ivoryDk = 0x6a5f4a;
+  const gold = 0xd8b060;
+  const goldHi = 0xffe090;
+  const glow = 0xfff0c0;
+  return [
+    b(-0.26, 0.42, 0, 0.3, 0.84, 0.36, ivoryDk),
+    b(0.26, 0.42, 0, 0.3, 0.84, 0.36, ivoryDk),
+    b(0, 1.0, 0, 0.9, 1.0, 0.66, ivory),
+    b(0, 1.06, 0.36, 0.6, 0.66, 0.14, gold),
+    b(0, 1.06, 0.46, 0.3, 0.3, 0.1, glow, true),
+    b(0, 1.56, 0.02, 0.7, 0.24, 0.54, gold),
+    b(0, 1.76, 0.06, 0.5, 0.36, 0.5, ivory),
+    b(0, 1.8, 0.3, 0.42, 0.42, 0.14, goldHi),
+    b(0, 1.8, 0.5, 0.3, 0.3, 0.34, ivory),
+    b(0, 1.8, 0.74, 0.18, 0.18, 0.24, gold),
+    b(0, 1.8, 0.9, 0.08, 0.08, 0.14, glow, true),
+    b(-0.7, 1.3, 0.1, 0.3, 0.7, 0.3, ivory),
+    b(0.7, 1.3, 0.1, 0.3, 0.7, 0.3, ivory),
+    b(-0.7, 0.94, 0.2, 0.26, 0.26, 0.26, gold),
+    b(0.7, 0.94, 0.2, 0.26, 0.26, 0.26, gold),
+    b(0, 0.32, 0, 1.0, 0.3, 0.9, ivoryDk),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ACCUMULATEUR (v1.51)
+// Machine ambre de la Machine-Monde : cinq bobines empilées sur le dos, châssis de fonte, cœur et visière luisants.
+const ACCUMULATEUR: Vox[] = (() => {
+  const amber = 0xd8a03a;
+  const amberDk = 0x5a3f16;
+  const amberHi = 0xffd060;
+  const iron = 0x3a3228;
+  const glow = 0xffe070;
+  const coils: Vox[] = [];
+  for (let i = 0; i < 5; i++) {
+    coils.push(b(-0.52, 1.1 + i * 0.2, -0.34, 0.3, 0.12, 0.3, i % 2 ? amberHi : amber));
+    coils.push(b(0.52, 1.1 + i * 0.2, -0.34, 0.3, 0.12, 0.3, i % 2 ? amberHi : amber));
+  }
+  return [
+    ...coils,
+    b(-0.28, 0.42, 0, 0.3, 0.84, 0.36, amberDk),
+    b(0.28, 0.42, 0, 0.3, 0.84, 0.36, amberDk),
+    b(0, 1.0, 0, 0.94, 0.98, 0.68, amber),
+    b(0, 1.04, 0.36, 0.42, 0.5, 0.12, iron),
+    b(0, 1.04, 0.44, 0.22, 0.22, 0.08, glow, true),
+    b(0, 1.56, 0.02, 0.72, 0.24, 0.56, iron),
+    b(0, 1.8, 0.03, 0.46, 0.4, 0.44, amber),
+    b(0, 1.84, 0.27, 0.34, 0.14, 0.08, glow, true),
+    b(-0.7, 1.34, 0.14, 0.3, 0.68, 0.3, amberDk),
+    b(0.7, 1.34, 0.14, 0.3, 0.68, 0.3, amberDk),
+    b(-0.7, 1.0, 0.26, 0.26, 0.26, 0.3, amberHi),
+    b(0.7, 1.0, 0.26, 0.26, 0.26, 0.3, amberHi),
+    b(0, 0.3, 0, 1.06, 0.3, 0.9, amberDk),
+    b(0, 1.5, -0.34, 1.3, 0.14, 0.24, iron),
+    b(0, 2.12, -0.34, 0.5, 0.14, 0.26, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE GRAVEUR (v1.51)
+// Scribe de cuivre de la Porte de Cuivre : buste voûté, visière orange, long bras tendu devant lui, pointeau luisant près du sol.
+const GRAVEUR: Vox[] = (() => {
+  const copper = 0xd07a3a;
+  const copperDk = 0x5c3418;
+  const copperHi = 0xf0a860;
+  const iron = 0x2e2420;
+  const glow = 0xffb050;
+  return [
+    b(-0.3, 0.4, 0, 0.3, 0.8, 0.36, copperDk),
+    b(0.3, 0.4, 0, 0.3, 0.8, 0.36, copperDk),
+    b(0, 0.96, 0, 0.9, 0.86, 0.64, copper),
+    b(0, 1.1, 0.34, 0.5, 0.5, 0.12, copperHi),
+    b(0, 1.1, 0.42, 0.3, 0.3, 0.08, iron),
+    b(0, 1.4, 0.05, 0.62, 0.24, 0.5, copperDk),
+    b(0, 1.62, 0.16, 0.46, 0.4, 0.44, copper),
+    b(0, 1.68, 0.38, 0.36, 0.16, 0.1, glow, true),
+    b(-0.7, 1.2, 0.2, 0.3, 0.7, 0.3, copper),
+    b(0.7, 1.2, 0.2, 0.3, 0.7, 0.3, copper),
+    b(0, 0.94, 0.62, 0.26, 0.9, 0.26, copperDk),
+    b(0, 0.5, 0.68, 0.2, 0.34, 0.2, iron),
+    b(0, 0.3, 0.72, 0.12, 0.14, 0.12, glow, true),
+    b(0, 0.32, -0.5, 0.8, 0.5, 0.26, copperDk),
+    b(0, 0.62, -0.5, 0.4, 0.26, 0.2, copperHi),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -2601,6 +2717,10 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   volant: VOLANT,
   sceleur: SCELLEUR,
   coulee: COULEE,
+  repeteur: REPETEUR,
+  perforateur: PERFORATEUR,
+  accumulateur: ACCUMULATEUR,
+  graveur: GRAVEUR,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
