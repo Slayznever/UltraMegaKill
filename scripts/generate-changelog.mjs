@@ -46,7 +46,7 @@ const WAVES = [
       'Add LE SONNEUR, 15th room guardian in 4-04, and CLOCHES DE BASALTE for v1.52',
       'Publish v1.52: LE SONNEUR, CLOCHES DE BASALTE, captures, perf table, v1.52 section, journal and version 1.52.0',
     ],
-    patterns: [/v1\.52/i, /VAGUE 65/i, /LE SONNEUR/i, /CLOCHES DE BASALTE/i, /wave 65/i],
+    patterns: [/Publish v1\.52/i, /VAGUE 65/i, /LE SONNEUR/i, /CLOCHES DE BASALTE/i],
   },
   {
     tag: 'VAGUE 64',
