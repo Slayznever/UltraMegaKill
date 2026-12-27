@@ -4834,7 +4834,9 @@ void main() {
       if (o) protectedSet.add(o);
     };
     for (const c of this.collectibles) {
-      mark(c.mesh);
+      // v1.57 : le crâne d'or est un groupe (barreaux, socle, halo) : markTree pour que ses enfants
+      // suivent la rotation du groupe au lieu de rester figés à leur matrice monde de la fusion.
+      markTree(c.mesh);
       const ch = c.challenge;
       if (ch) {
         if (ch.crate) markTree(ch.crate.mesh);
@@ -4851,7 +4853,9 @@ void main() {
     }
     mark(this.gate);
     mark(this.bossGateMesh);
-    mark(this.secretObject);
+    // v1.57 : l'objet de lore est un groupe (socle, crâne, yeux) : markTree pour que ses enfants
+    // suivent l'oscillation et la rotation du groupe.
+    markTree(this.secretObject);
     if (this.pickup) markTree(this.pickup.mesh);
     for (const cp of this.checkpoints) {
       mark(cp.mesh);

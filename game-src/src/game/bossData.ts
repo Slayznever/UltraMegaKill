@@ -1500,8 +1500,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.47 ajoute LE SOUPIRAIL (chapitre 2, 2-09) : treizième gardien.
 // La v1.49 ajoute LE FONDEUR (chapitre 3, 3-06) : quatorzième gardien.
 // La v1.52 ajoute LE SONNEUR (chapitre 4, 4-04 LES CLOCHES) : quinzième gardien, l'arène des cloches.
+// La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 LES CLOCHES) : seizième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1795,6 +1796,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'VOLÉE DE CLOCHE', windup: 0.9, damage: 8, text: 'Cinq orbes violettes en éventail, parables, lancées dans l’axe verrouillé du joueur ; quatre cercles violets marquent l’axe.' },
       { name: 'GLAS', windup: 1.1, damage: 14, text: 'Les quatre cloches suspendues de l’arène sonnent : un cercle violet grandit sous chacune (1,0 m à 3,4 m) ; qui se tient à moins de 3,4 m d’une cloche prend 14 dégâts et un recul, un seul coup par GLAS. Puis il s’ouvre 1,5 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.57 : L'Abîme a un troisième gardien (chapitre 3, 3-04 LES CLOCHES) — LE TAMBOUR
+  {
+    id: 'tambour',
+    name: 'LE TAMBOUR',
+    subtitle: 'Tambour des cloches sombres',
+    chapter: 2,
+    level: 23,
+    hp: 315,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'BATTUE : deux cercles au sol (sous lui 2,4 m, sur la position verrouillée du joueur 3,2 m ; télégraphe 1,0 s, 15 dégâts et recul, un seul coup) et BANDE : 16 m de long sur 2,6 m de large dans l’axe verrouillé (télégraphe 0,95 s, 12 dégâts et recul, un seul coup) ; récupération 1,4 s (dégâts ×1,5, anneau doré).',
+    attacks: [
+      { name: 'BATTUE', windup: 1.0, damage: 15, text: 'Cercle de 2,4 m sous le gardien et cercle de 3,2 m sur la position verrouillée du joueur (télégraphe 1,0 s, cercles ambre à liseré sombre) ; le tambour frappe : 15 dégâts et recul dans un des cercles, un seul coup par BATTUE.' },
+      { name: 'BANDE', windup: 0.95, damage: 12, text: 'Bande de 16 m de long sur 2,6 m de large dans l’axe verrouillé au début de l’armement (télégraphe 0,95 s, cinq cercles ambre à liseré sombre) ; la bande frappe : 12 dégâts et recul, un seul coup par BANDE. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
