@@ -1,7 +1,8 @@
 import { V147_FEATURES, V147_PERF, V147_SHOTS } from '../data/gameV147';
 import { SectionHead } from './ui';
+import { GameV147Lecture } from './GameV147Lecture';
 
-/** VAGUE 60 — section courte de clôture de la v1.47.0 : LE SOUPIRAIL, quatre espèces, six salles neuves, neuf ambiances, quatre captures et la trame de 6-06. */
+/** VAGUE 60 — section de clôture de la v1.47.0 : LE SOUPIRAIL, quatre espèces, six salles neuves, neuf ambiances, quatre captures et la trame de 6-06 ; VAGUE 60 — lecture détaillée des quatre espèces, du SOUPIRAIL, des dispositions, des ambiances et de la trame. */
 export function GameV147Section() {
   return (
     <section id="v147" className="guide-section v144" aria-labelledby="v147-title">
@@ -67,17 +68,7 @@ export function GameV147Section() {
         ))}
       </div>
 
-      <p className="v137-more v146-lecture__links">
-        <a href="#design-v147">
-          LIRE LA v1.47 DANS LE RENDU 3D <span aria-hidden="true">→</span>
-        </a>
-        <a href="#render-perf-v147-table">
-          TABLEAU TRAME v1.47 (6-06 HAUTE) <span aria-hidden="true">→</span>
-        </a>
-        <a href="#journal">
-          JOURNAL DE LA VAGUE 60 <span aria-hidden="true">→</span>
-        </a>
-      </p>
+      <GameV147Lecture />
     </section>
   );
 }
