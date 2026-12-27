@@ -721,7 +721,7 @@ export function GameRenderPanel() {
           <div className="gsn-table-wrap">
             <table className="gsn-table grn-table" id="render-perf-v154-table">
               <caption>
-                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.54.0 comparé à la référence publiée v1.53.0 (même salle, pool du chapitre 6 et tirage initial inchangés : 12 vivants). Budget de 13 ms : médiane respectée, p95 au-dessus. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.54.0 comparé à la référence publiée v1.53.0 (même salle, pool du chapitre 6 inchangé ; scène non appariée : les 12 vivants relevés à la fin du profil diffèrent de ceux de la v1.53). Budget de 13 ms : médiane respectée, p95 au-dessus. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
               </caption>
               <thead>
                 <tr>

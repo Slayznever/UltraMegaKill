@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v154-a',
+    src: 'img/captures/v154-a.webp',
+    title: 'ESPÈCES v1.54 — 2-03 COFFRE-FORT 02 (LE COFFRE, HEURE BLEUE) : LE MIROIR ET LA FILE DE CERCLES DORÉS',
+    legend:
+      'Salle de 2-03 COFFRE-FORT 02 dans LE COFFRE, build v1.54.0, ambiance HEURE BLEUE : LE MIROIR (petit voxel de laiton, au fond, au centre) en plein armement ; au sol, une file de cercles dorés (0xffd870) part de ses pieds vers le joueur, du plus petit près de lui au plus grand au premier plan. Tapis rouge au centre, caisses éclairées d’orange à droite, tableau orange au mur du fond, arme du joueur au premier plan. Vue prise dans le canvas de jeu.',
+    alt: 'Salle bleu sombre de 2-03 COFFRE-FORT 02 en v1.54 : un petit ennemi voxel de laiton au fond au centre, une file de cercles dorés tracés au sol entre lui et le joueur, un tapis rouge, des caisses éclairées d’orange à droite, l’arme du joueur au premier plan.',
+  },
+  {
+    id: 'v154-b',
+    src: 'img/captures/v154-b.webp',
+    title: 'ESPÈCES v1.54 — 3-02 LES BRAISES (LA FOURNAISE, CŒUR DE BRAISE) : LA LOUPE ET L’ARC ORANGE AU SOL',
+    legend:
+      'Salle de 3-02 LES BRAISES dans LA FOURNAISE, build v1.54.0, ambiance CŒUR DE BRAISE : LA LOUPE (petit voxel orange, au centre, devant la porte du fond) en plein armement ; au sol, l’arc orange du grand cercle tracé autour du joueur passe au premier plan. Parois à veines de braise, caisses sombres à gauche et à droite, lueurs jaunes près de la porte, arme du joueur au premier plan. Vue prise dans le canvas de jeu.',
+    alt: 'Salle rouge et orange à veines de braise de 3-02 LES BRAISES en v1.54 : un petit ennemi voxel orange au centre devant une porte rouge, un grand arc orange tracé au sol au premier plan, des caisses sombres de part et d’autre, l’arme du joueur au premier plan.',
+  },
+  {
     id: 'v153-a',
     src: 'img/captures/v153-a.webp',
     title: 'ESPÈCES v1.53 — 6-02 LES GRANDS ROUAGES : LE BALAYEUR ET SON TÉLÉGRAPHE DE RIDEAU DE COURANT SOUS CŒUR DE CUIVRE',
@@ -565,8 +581,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.53 ouvrent la galerie, puis les v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.54 ouvrent la galerie, puis les v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v154-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v153-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v152-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v151-')),
@@ -586,6 +603,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v154-') &&
       !capture.id.startsWith('v153-') &&
       !capture.id.startsWith('v152-') &&
       !capture.id.startsWith('v151-') &&

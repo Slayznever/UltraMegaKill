@@ -16,7 +16,7 @@ export function GameV151Section() {
             <span className="is-blood">64 ESPÈCES AU ROSTER.</span>
           </>
         }
-        intro="La v1.51.0 ajoute quatre espèces d’ennemi : LE RÉPÉTEUR (chapitre 4, frappe la position que tu occupais il y a 1,2 s), LE PERFORATEUR (chapitre 5, son orbe traverse murs et couverts), L’ACCUMULATEUR (chapitre 6, sa salve d’orbes passe de 1 à 5 et ne redescend jamais) et LE GRAVEUR (chapitre 7, grave une croix de cuivre de 9 m au sol). Placement en dur dans quatre niveaux chacune, pool de leur chapitre aux paliers 2 à 5 (dès le 3e niveau), Survie, carnet de chasse, télégraphes au sol aussi côté invité coop. Aucun chiffre d’équilibrage existant n’a changé : 64 espèces, 84 boss (70 de niveau + 14 gardiens), 14 gardiens de salle, 24 dispositions, 10 ambiances, musée 14/14 et 57 crânes."
+        intro="La v1.51.0 ajoute quatre espèces d’ennemi : LE RÉPÉTEUR (chapitre 4, frappe la position que tu occupais il y a 1,2 s), LE PERFORATEUR (chapitre 5, son orbe traverse murs et couverts), L’ACCUMULATEUR (chapitre 6, sa salve d’orbes passe de 1 à 5 et ne redescend jamais) et LE GRAVEUR (chapitre 7, grave une croix de cuivre de 9 m au sol). Placement en dur dans quatre niveaux chacune, pool de leur chapitre aux paliers 2 à 5 (stage 1 à 4 ; dès le 4e niveau : 4-04, 5-04, 6-04, 7-04), Survie, carnet de chasse, télégraphes au sol aussi côté invité coop. Aucun chiffre d’équilibrage existant n’a changé : 64 espèces, 84 boss (70 de niveau + 14 gardiens), 14 gardiens de salle, 24 dispositions, 10 ambiances, musée 14/14 et 57 crânes."
         tag="FAIT"
       />
 

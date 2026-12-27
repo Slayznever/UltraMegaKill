@@ -43,6 +43,28 @@
     border-top-color: var(--v64-copper-line);
   }
 
+  /* VAGUE 66 — lecture v1.54 dans le même style : fiches sur une colonne,
+     couleurs par espèce (laiton doré du MIROIR, fonte orange de LA LOUPE). */
+  .v154-lecture .v151-species {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v154-lecture .v151-species__card[data-v154-species='miroir'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v154-lecture .v151-species__card[data-v154-species='loupe'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  .v154-lecture .v151-numbers__card[data-v154-mechanics='miroir'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v154-lecture .v151-numbers__card[data-v154-mechanics='loupe'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
   @media (hover: hover) {
     .v152-lecture .v152-layout:hover {
       border-color: var(--v64-amber-line);

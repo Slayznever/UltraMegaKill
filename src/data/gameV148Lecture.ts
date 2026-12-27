@@ -57,7 +57,7 @@ export const V148_SPECIES_READING: V148SpeciesReading[] = [
     role: 'Limace de métal qui laisse une traînée brûlante',
     does: 'Limace de métal, elle rampe vers le joueur à 2,0 m/s et laisse derrière elle une tache de cuivre fondu tous les 0,45 s (8 taches au plus) : chacune reste 3,2 s au sol, avec un rayon de 0,85 m (1,7 m de large). Marcher dedans brûle : 4 dégâts toutes les 0,6 s tant qu’on y reste. À moins de 2,0 m, elle s’écrase : 0,55 s de télégraphe (cercle rouge de 2,2 m), puis 9 dégâts dans le cercle, et elle ne laisse plus de traînée pendant 0,9 s. Recharge 1,6 à 2,2 s.',
     counter: 'Ne marche pas dans la traînée orange : contourne-la ou attends 3 s. Elle est lente : recule et tire. Son écrasement se lit 0,55 s à l’avance.',
-    where: '5-04, 6-06, 7-01 et 7-09 (posée en dur, V148_FORCED) ; pools des chapitres 5, 6 et 7 (paliers 3 à 5, dès le 3e niveau de chaque chapitre) ; en Survie dès la vague 12 (2 au plus jusqu’à la vague 13, 3 dès la vague 14).',
+    where: '5-04, 6-06, 7-01 et 7-09 (posée en dur, V148_FORCED) ; pools des chapitres 5, 6 et 7 (paliers 3 à 5 (stage 2 à 4), dès le 6e niveau de chaque chapitre (5-06, 6-06, 7-06)) ; en Survie dès la vague 12 (2 au plus jusqu’à la vague 13, 3 dès la vague 14).',
     source: 'enemyRoster.ts (coulee) ; enemies.ts (aiCoulee, updateTrails) ; level.ts (V148_FORCED, V148_POOL_CHAPTER) ; game.ts (survivalPool, survivalCap).',
   },
 ];

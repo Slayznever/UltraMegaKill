@@ -29,7 +29,7 @@ export const V147_SPECIES_READING: V147SpeciesReading[] = [
     role: 'Crabe des murs et des piliers',
     does: 'Il se déplace en crabe, de côté, le long des murs et des piliers, collé à la surface la plus proche (il reste au sol : le moteur ne lui fait pas grimper les murs), à 3,0 m/s ; au-delà de 12 m il avance aussi vers le joueur. Toutes les 1,6 à 2,2 s, à moins de 16 m et avec ligne de vue, il télégraphie 0,45 s (cercle vert pâle à ses pieds), puis tire un petit trait droit et lent : 5 dégâts, 16 m/s. Un coup au corps à corps ou un tir le décroche : il tombe au sol et reste 1 s sans riposter avant de remonter. En Survie, il arrive à la vague 12 (2 au plus jusqu’à la vague 15, 3 dès la vague 16).',
     counter: 'Un tir ou une touche au corps à corps le décroche : il reste 1 s au sol, sans riposter, offert aux coups. Sinon, un pas de côté suffit : le trait est droit et lent (16 m/s).',
-    where: '1-02, 1-03, 1-04 et 1-06 (posé en dur dans level.ts, V147_FORCED) ; aussi dans le pool du chapitre 1 (paliers 2 à 5, dès le 3e niveau 1-03) et en Survie à la vague 12.',
+    where: '1-02, 1-03, 1-04 et 1-06 (posé en dur dans level.ts, V147_FORCED) ; aussi dans le pool du chapitre 1 (paliers 2 à 5 (stage 1 à 4), dès le 4e niveau (1-04)) et en Survie à la vague 12.',
     source: 'enemyRoster.ts (repiqueur) ; enemies.ts (aiRepiqueur, takeDamage) ; level.ts (V147_FORCED, V147_POOL_CHAPTER) ; game.ts (Survie).',
   },
   {
@@ -39,7 +39,7 @@ export const V147_SPECIES_READING: V147SpeciesReading[] = [
     role: 'Souffle de vapeur en cône',
     does: 'Immobile la plupart du temps, elle se traîne vers le joueur à 1,8 m/s quand il est à plus de 11 m. À moins de 12 m, elle gonfle 0,9 s : sa bouche s’illumine et un télégraphe en cône au sol est orienté vers le joueur au début de l’armement ; elle ne peut pas se retourner pendant ce temps. Puis elle envoie un cône de vapeur brûlante de 9 m de long sur 11 m de large (12 m/s) : 8 dégâts et une poussée qui repousse le joueur. Recharge 2,4 à 3,0 s. En Survie, elle arrive à la vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
     counter: 'Passe sur les flancs : elle ne peut pas se retourner pendant les 0,9 s, le cône reste verrouillé sur sa direction de départ. Ou attaque-la pendant qu’elle gonfle : elle reste immobile 0,9 s.',
-    where: '2-02, 2-03, 2-04 et 2-06 (posé en dur, V147_FORCED) ; aussi dans le pool du chapitre 2 (paliers 2 à 5, dès le 3e niveau 2-03) et en Survie à la vague 14.',
+    where: '2-02, 2-03, 2-04 et 2-06 (posé en dur, V147_FORCED) ; aussi dans le pool du chapitre 2 (paliers 2 à 5 (stage 1 à 4), dès le 4e niveau (2-04)) et en Survie à la vague 14.',
     source: 'enemyRoster.ts (soufflerie) ; enemies.ts (aiSoufflerie) ; level.ts (V147_FORCED, V147_POOL_CHAPTER) ; game.ts (Survie).',
   },
   {
@@ -49,7 +49,7 @@ export const V147_SPECIES_READING: V147SpeciesReading[] = [
     role: 'Chargeur qui se fait sauter',
     does: 'Il court droit sur le joueur à 5,2 m/s. À moins de 2 m, il se plante au sol et télégraphie 0,8 s (cercle rouge de 2,6 m), puis explose : 18 dégâts dans le cercle, et il meurt (sans butin ni compteur de kill). Tué avant de se planter, il ne fait rien ; il n’a pas d’autre attaque. En Survie, il arrive à la vague 12 (2 au plus jusqu’à la vague 13, 3 dès la vague 14).',
     counter: 'Tue-le pendant sa course, ou sors du cercle rouge de 2,6 m avant la fin des 0,8 s.',
-    where: '3-02, 3-03, 3-04 et 3-06 (posé en dur, V147_FORCED) ; aussi dans le pool du chapitre 3 (paliers 2 à 5, dès le 3e niveau 3-03) et en Survie à la vague 12.',
+    where: '3-02, 3-03, 3-04 et 3-06 (posé en dur, V147_FORCED) ; aussi dans le pool du chapitre 3 (paliers 2 à 5 (stage 1 à 4), dès le 4e niveau (3-04)) et en Survie à la vague 12.',
     source: 'enemyRoster.ts (clou) ; enemies.ts (aiClou, clouBoom) ; level.ts (V147_FORCED, V147_POOL_CHAPTER) ; game.ts (Survie).',
   },
   {
@@ -59,7 +59,7 @@ export const V147_SPECIES_READING: V147SpeciesReading[] = [
     role: 'Fil coupant mur à mur',
     does: 'Il se poste à 7 à 12 m, s’immobilise et tend un fil entre deux murs de la salle : 2,5 s pour le poser, avec un télégraphe lumineux le long du trajet. Traverser le fil coupe : 7 dégâts, et le joueur est ralenti de moitié pendant 1,5 s. Deux fils au maximum (il les pose entre 5 et 14 m), en plus de sa marche à 2,6 m/s ; tous les fils tombent quand il meurt. En Survie, il arrive à la vague 14 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
     counter: 'Tue-le vite : ses fils tombent avec lui. Sinon, passe par un endroit de la salle où il n’y a pas de fil, ou saute par-dessus.',
-    where: '4-02, 4-03, 4-04 et 4-06 (posé en dur, V147_FORCED) ; aussi dans le pool du chapitre 4 (paliers 2 à 5, dès le 3e niveau 4-03) et en Survie à la vague 14.',
+    where: '4-02, 4-03, 4-04 et 4-06 (posé en dur, V147_FORCED) ; aussi dans le pool du chapitre 4 (paliers 2 à 5 (stage 1 à 4), dès le 4e niveau (4-04)) et en Survie à la vague 14.',
     source: 'enemyRoster.ts (tisserand) ; enemies.ts (aiTisserand, updateWires) ; level.ts (V147_FORCED, V147_POOL_CHAPTER) ; game.ts (Survie).',
   },
 ];
