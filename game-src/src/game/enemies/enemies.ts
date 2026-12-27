@@ -92,8 +92,9 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.30 — Un de plus, chapitre 1 : BRASIER (zone, flammes et braises).
  *  v1.34 — Un de plus, chapitre 4 en 4-08 : FAILLE (l'ŒIL DE LA FAILLE du décor, zone : regard balayant).
  *  v1.42 — Un de plus, chapitre 7 en 7-03 : PILON (zone, orbes de cuivre en pluie et anneau au sol).
- *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne';
+ *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or).
+ *  v1.44 — Un de plus, chapitre 6 en 6-03 : REGULATEUR (tir et mêlée, balayage de cinq orbes et presse en ligne). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -106,13 +107,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   faille: 'ŒIL DE LA FAILLE',
   pilon: 'PILON',
   couronne: 'COURONNE',
+  regulateur: 'RÉGULATEUR',
 };
-/** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 — Variante de boss de salle ↔ numéro de snapshot coop (1..10). */
+/** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 — Variante de boss de salle ↔ numéro de snapshot coop (1..11). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : 10;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : 11;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -436,6 +438,9 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   bondisseur: [1.7, 2.0, 0.6],
   lucarne: [2.3, 1.0, 2.4],
   tenaille: [0.8, 2.0, 1.8],
+  guetteur: [0.9, 1.4, 2.4],
+  bourron: [2.4, 1.0, 1.8],
+  crocheteur: [2.6, 1.3, 0.6],
 };
 
 class TypeVisuals {
@@ -477,6 +482,7 @@ class TypeVisuals {
     faille: new THREE.Color(0.55, 1.35, 1.6),
     pilon: new THREE.Color(1.6, 0.92, 0.5),
     couronne: new THREE.Color(1.85, 1.45, 0.62),
+    regulateur: new THREE.Color(1.15, 1.75, 1.62),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -489,6 +495,7 @@ class TypeVisuals {
     faille: new THREE.Color(0.7, 1.9, 2.2),
     pilon: new THREE.Color(2.1, 1.3, 0.6),
     couronne: new THREE.Color(2.3, 1.8, 0.7),
+    regulateur: new THREE.Color(1.45, 2.2, 2.0),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -632,6 +639,8 @@ class TypeVisuals {
             ? 1.22
             : enemy.variant === 'couronne'
               ? 1.08
+            : enemy.variant === 'regulateur'
+              ? 1.14
             : enemy.variant === 'briseur'
             ? 1.32
             : enemy.variant === 'oeil'
@@ -650,7 +659,9 @@ class TypeVisuals {
           : 1;
       // v1.27 — GÉMEAU : les moitiés séparées sont plus petites que la bête entière.
       const gemeauBulk = enemy.type === 'gemeau' && enemy.gen === 1 ? 0.72 : 1;
-      const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1) * salleBulk * gemeauBulk;
+      // v1.44 — BOURRON : les deux petits nés de l'éclatement sont nettement plus petits.
+      const bourronBulk = enemy.type === 'bourron' && enemy.gen === 1 ? 0.62 : 1;
+      const bulk = (enemy.type === 'cerberus' || enemy.type === 'malicious' ? 1.06 : 1) * (enemy.elite ? 1.14 : 1) * salleBulk * gemeauBulk * bourronBulk;
       // v1.38 : à l'impact, la silhouette s'écrase brièvement (lisibilité de la touche).
       const hitK = enemy.hitFlash > 0 ? Math.min(1, enemy.hitFlash / 0.08) : 0;
       // v1.39 : réaction à la touche plus riche — écrasement marqué, élargissement et léger recul visuel.
@@ -958,6 +969,11 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'tenaille') this.shieldSide = 1;
+    if (this.type === 'guetteur' || this.type === 'crocheteur') {
+      this.attackCd = rand(1.1, 1.8);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'bourron') this.attackCd = rand(0.9, 1.5);
   }
 
   get headPos(): THREE.Vector3 {
@@ -1257,6 +1273,10 @@ export class Enemy implements EnemyLike {
     if (this.type === 'sosie' && this.gen === 0 && info.source !== 'explosion' && info.source !== 'rail' && !info.headshot) {
       this.manager.queueSplit(this.pos.x, this.pos.y, this.pos.z, this.yaw);
     }
+    // BOURRON (v1.44) : le sac éclate en deux BOURRONS MINEURS ; l'explosion, la railcannon et la tête l'empêchent.
+    if (this.type === 'bourron' && this.gen === 0 && info.source !== 'explosion' && info.source !== 'rail' && !info.headshot) {
+      this.manager.queueBourronSplit(this.pos.x, this.pos.y, this.pos.z, this.yaw);
+    }
     // GÉMEAU (v1.27) : la bête entière se fend en deux moitiés liées ; une moitié qui tombe entraîne l'autre.
     if (this.type === 'gemeau') {
       if (this.gen === 0) {
@@ -1450,6 +1470,7 @@ export class EnemyManager {
   private zoneGeo: THREE.RingGeometry | null = null;
   /** File d'attente de dédoublement (Sosie, v1.22), traitée après la boucle d'IA. */
   private splitQueue: { x: number; y: number; z: number; yaw: number }[] = [];
+  private bourronQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   /** v1.27 — GÉMEAU : séparations en deux moitiés liées en attente. */
   private gemeauQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
@@ -1697,6 +1718,8 @@ export class EnemyManager {
       }
       // v1.27 — GÉMEAU : une moitié séparée (gen 1) est signalée pour le rendu réduit côté invité.
       if (e.type === 'gemeau' && e.gen === 1) o.g = 1;
+      // v1.44 — BOURRON : les deux petits (gen 1) sont signalés pour le rendu réduit côté invité.
+      if (e.type === 'bourron' && e.gen === 1) o.g = 1;
       // v1.23 — COOP : anneaux de télégraphe et ondes au sol en cours (0 à 3 par ennemi).
       const tg = this.groundRings(e);
       const wr = waveRings.get(e.id);
@@ -1805,6 +1828,11 @@ export class EnemyManager {
     }
     const enemy = new Enemy(s.i, s.t, new THREE.Vector3(s.x, s.y, s.z), this, opts);
     if (s.t === 'gemeau' && s.g === 1) enemy.gen = 1;
+    if (s.t === 'bourron' && s.g === 1) {
+      enemy.gen = 1;
+      enemy.radius = CFG.bourron.radius * 0.62;
+      enemy.height = CFG.bourron.height * 0.62;
+    }
     enemy.hp = s.h;
     enemy.maxHp = s.m;
     enemy.yaw = s.w;
@@ -2374,6 +2402,7 @@ export class EnemyManager {
     this.updateZoneFields(dt);
     this.processSplits();
     this.processGemeauSplits();
+    this.processBourronSplits();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
     }
@@ -2623,6 +2652,15 @@ export class EnemyManager {
         break;
       case 'tenaille':
         this.aiTenaille(enemy, dt, dist);
+        break;
+      case 'guetteur':
+        this.aiGuetteur(enemy, dt, dist);
+        break;
+      case 'bourron':
+        this.aiBourron(enemy, dt, dist);
+        break;
+      case 'crocheteur':
+        this.aiCrocheteur(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -5737,6 +5775,260 @@ export class EnemyManager {
     }
   }
 
+  // GUETTEUR (v1.44, chapitres 4 à 7) : garde 10 à 15 m, télégraphie 0,7 s (cercle bleu), tire une
+  // orbe rapide parable (10 dégâts, 21 m/s), puis recharge 1,6 s derrière le plus proche couvert
+  // (aucun tir pendant la recharge) ; sans couvert, il recule en gardant ses distances.
+  private aiGuetteur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 6);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.7;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.1, enemy.pos.z), 0.7 + (enemy.stateTime / 0.7) * 0.6);
+      if (enemy.stateTime >= 0.7) {
+        const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY - 0.05, enemy.pos.z);
+        const dir = new THREE.Vector3(
+          this.player.pos.x - origin.x,
+          this.player.pos.y + 1.0 - origin.y,
+          this.player.pos.z - origin.z,
+        ).normalize();
+        this.spawnProjectile(origin.clone(), dir, 10, 21, true, 'orb', 0, 0x8ab4ff, 1.05);
+        this.fx.ring(origin, 0.8);
+        this.audio.play('shotgun', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.5 });
+        // Couvert : point le plus proche qui coupe la ligne de vue du joueur.
+        const cover = this.coverPoint(enemy);
+        enemy.volley.length = 0;
+        if (cover) {
+          enemy.lockX = cover.x;
+          enemy.lockZ = cover.z;
+          enemy.volley.push(1);
+        }
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.2);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // Recharge à couvert (1,6 s) : plus aucun tir, il file vers le point de couvert (ou recule).
+      if (enemy.volley.length > 0) {
+        const dx = enemy.lockX - enemy.pos.x;
+        const dz = enemy.lockZ - enemy.pos.z;
+        const len = Math.hypot(dx, dz);
+        if (len > 0.25) this.moveGround(enemy, dx / len, dz / len, CFG.guetteur.speed, dt);
+        else this.moveGround(enemy, 0, 0, 0, dt);
+      } else {
+        const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+        const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+        this.moveGround(enemy, -ux, -uz, CFG.guetteur.speed, dt);
+      }
+      enemy.bobY = -0.06 + Math.sin(enemy.anim * 14) * 0.015;
+      if (enemy.stateTime > 1.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.volley.length = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 15) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 10) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.45;
+      dz = ux * enemy.orbitDir * 0.45;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.guetteur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.05;
+    if (enemy.attackCd <= 0 && dist < 19 && this.canSee(enemy)) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.4 });
+    }
+  }
+
+  /** v1.44 — GUETTEUR : point de couvert le plus proche (sol libre, ligne de vue du joueur coupée). */
+  private coverPoint(enemy: Enemy): { x: number; z: number } | null {
+    const from = new THREE.Vector3();
+    const dir = new THREE.Vector3();
+    let best: { x: number; z: number } | null = null;
+    let bestD = Infinity;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      for (const r of [2.4, 3.6]) {
+        const cx = enemy.pos.x + Math.sin(a) * r;
+        const cz = enemy.pos.z + Math.cos(a) * r;
+        if (this.world.pointSolid(cx, enemy.pos.y + 0.9, cz, enemy.radius + 0.15)) continue;
+        if (this.world.pointSolid(cx, enemy.pos.y + 0.2, cz, enemy.radius + 0.15)) continue;
+        from.set(cx, enemy.pos.y + 1.2, cz);
+        dir.set(this.player.pos.x - cx, this.player.pos.y + 1.2 - (enemy.pos.y + 1.2), this.player.pos.z - cz);
+        const d = dir.length();
+        if (d < 1.2) continue;
+        dir.divideScalar(d);
+        const hit = this.world.raycast(from, dir, d - 0.5, undefined, true);
+        if (hit !== null) {
+          const dd = Math.hypot(cx - enemy.pos.x, cz - enemy.pos.z);
+          if (dd < bestD) {
+            bestD = dd;
+            best = { x: cx, z: cz };
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  // BOURRON (v1.44, chapitres 4 à 7) : avance jusqu'à 2,8 m, télégraphie 0,6 s (anneau au sol), puis
+  // frappe d'un coup de sac (10 dégâts, poussée 4 m/s, parable) et recharge 2,2 à 3,0 s. À sa mort le
+  // sac éclate en deux BOURRONS MINEURS (12 PV, 62 % du gabarit, 7 dégâts à 2,4 m, plus vifs).
+  private aiBourron(enemy: Enemy, dt: number, dist: number): void {
+    const minor = enemy.gen === 1;
+    const reach = minor ? 2.4 : 2.8;
+    this.facePlayer(enemy, dt, minor ? 6 : 4.5);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > (minor ? 0.3 : 0.45)) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = minor ? 0.45 : 0.6;
+      enemy.parryWindow = enemy.stateTime > 0.25;
+      this.moveGround(enemy, 0, 0, 0.3, dt);
+      if (dist < reach && enemy.stateTime > enemy.telegraph) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+        const dx = this.player.pos.x - enemy.pos.x;
+        const dz = this.player.pos.z - enemy.pos.z;
+        const len = Math.max(dist, 0.001);
+        this.fx.ring(enemy.pos.clone().setY(enemy.pos.y + 0.9), reach);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: minor ? 1.3 : 0.95 });
+        this.damagePlayer(minor ? 7 : 10, enemy);
+        this.player.vel.x += (dx / len) * (minor ? 3 : 4);
+        this.player.vel.z += (dz / len) * (minor ? 3 : 4);
+      } else if (enemy.stateTime > enemy.telegraph + 0.35) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.parryWindow = false;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.2, 3.0) * (minor ? 0.75 : 1);
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    this.moveGround(enemy, ux + sep.x * 0.6, uz + sep.z * 0.6, CFG.bourron.speed * (minor ? 1.25 : 1), dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * (minor ? 8 : 5.5))) * 0.05;
+    if (dist < reach && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: minor ? 1.6 : 1.0 });
+    }
+  }
+
+  // CROCHETEUR (v1.44, chapitres 4 à 7) : fonce sur le joueur, télégraphie 0,55 s à 3,4 m (cercle
+  // orange), puis croche : 9 dégâts et, si le joueur est encore à moins de 3,6 m, il reste CROCHÉ
+  // 1,2 s à 1,9 m : toute vitesse qui l'éloigne est annulée (impossible de reculer), le dash rompt
+  // le croc. Puis planté 0,6 s, recharge 2,4 à 3,0 s.
+  private aiCrocheteur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 9);
+    if (enemy.state === 'spawn') {
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 0.55;
+      enemy.parryWindow = enemy.stateTime > 0.24;
+      this.moveGround(enemy, 0, 0, 0.35, dt);
+      this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.1, enemy.pos.z), 1.2 + (enemy.stateTime / 0.55) * 2.4);
+      if (enemy.stateTime >= 0.55) {
+        enemy.parryWindow = false;
+        if (dist < 3.6) {
+          this.damagePlayer(9, enemy);
+          enemy.state = 'attack';
+          enemy.stateTime = 0;
+          this.fx.ring(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), 1.6);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+        } else {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.attackCd = rand(1.4, 1.9);
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      // Croché 1,2 s : il colle le joueur à 1,9 m et annule sa vitesse d'éloignement.
+      const dx = this.player.pos.x - enemy.pos.x;
+      const dz = this.player.pos.z - enemy.pos.z;
+      const d = Math.hypot(dx, dz) || 0.001;
+      const ux = dx / d;
+      const uz = dz / d;
+      if (d > 1.9) this.moveGround(enemy, ux, uz, CFG.crocheteur.speed, dt);
+      else this.moveGround(enemy, 0, 0, 0, dt);
+      const away = this.player.vel.x * ux + this.player.vel.z * uz;
+      if (away > 0 && !this.player.dashing) {
+        this.player.vel.x -= ux * away;
+        this.player.vel.z -= uz * away;
+      }
+      enemy.bobY = 0.02;
+      if (this.player.dashing || d > 6.5 || enemy.stateTime >= 1.2) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.0);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.6) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const nx = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const nz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    const sp = dist < 3.0 ? CFG.crocheteur.speed * 0.67 : CFG.crocheteur.speed;
+    this.moveGround(enemy, (dist > 1.7 ? nx : 0) + sep.x, (dist > 1.7 ? nz : 0) + sep.z, sp, dt);
+    enemy.bobY = Math.abs(Math.sin(enemy.anim * 7)) * 0.04;
+    if (dist < 3.4 && enemy.attackCd <= 0) {
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.1 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -5756,6 +6048,7 @@ export class EnemyManager {
     else if (enemy.variant === 'faille') this.aiSalleFaille(enemy, dt, dist);
     else if (enemy.variant === 'pilon') this.aiSallePilon(enemy, dt, dist);
     else if (enemy.variant === 'couronne') this.aiSalleCouronne(enemy, dt, dist);
+    else if (enemy.variant === 'regulateur') this.aiSalleRegulateur(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -6639,6 +6932,115 @@ export class EnemyManager {
     }
   }
 
+  // RÉGULATEUR (chapitre 6, 6-03, v1.44, tir et mêlée) : BALAYAGE — éventail de cinq orbes parables
+  // (télégraphe 0,7 s, 8 dégâts chacune, 17 m/s) et PRESSE — charge en ligne droite (télégraphe 0,6 s,
+  // 13 m/s sur 10 m au plus, 13 dégâts, poussée 6 m/s, s'arrête au mur). Recharge 1,6 à 2,2 s.
+  private aiSalleRegulateur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.8);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const windup = enemy.nextAtk === 0 ? 0.7 : 0.6;
+      if (enemy.nextAtk === 0) {
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.1, enemy.pos.z), 1.2 + (enemy.stateTime / windup) * 1.2);
+      } else {
+        this.fx.tracer(
+          new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z),
+          new THREE.Vector3(enemy.pos.x + Math.sin(enemy.yaw) * 10, enemy.pos.y + 1.0, enemy.pos.z + Math.cos(enemy.yaw) * 10),
+          0x5af0e0,
+          0.1,
+          0.14,
+        );
+      }
+      if (enemy.stateTime >= windup) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        enemy.patternT = 0;
+        if (enemy.nextAtk === 0) {
+          const origin = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.5, enemy.pos.z);
+          const base = Math.atan2(this.player.pos.x - origin.x, this.player.pos.z - origin.z);
+          for (let i = -2; i <= 2; i++) {
+            const a = base + i * 0.16;
+            this.spawnProjectile(
+              origin.clone(),
+              new THREE.Vector3(Math.sin(a), 0.02, Math.cos(a)).normalize(),
+              8,
+              17,
+              true,
+              'orb',
+              0,
+              0x5af0e0,
+              1.05,
+            );
+          }
+          this.audio.play('shotgun', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        } else {
+          this.audio.play('charge', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      if (enemy.nextAtk === 1 && enemy.patternT < 10 && enemy.dashCombo === 0) {
+        const fx = Math.sin(enemy.yaw);
+        const fz = Math.cos(enemy.yaw);
+        const step = 13 * dt;
+        enemy.patternT += step;
+        const beforeX = enemy.pos.x;
+        const beforeZ = enemy.pos.z;
+        this.moveGround(enemy, fx, fz, 13, dt);
+        if (Math.hypot(enemy.pos.x - beforeX, enemy.pos.z - beforeZ) < step * 0.4) enemy.patternT = 99;
+        if (dist < 2.2) {
+          enemy.dashCombo = 1;
+          this.damagePlayer(13, enemy);
+          const len = Math.max(dist, 0.001);
+          this.player.vel.x += ((this.player.pos.x - enemy.pos.x) / len) * 6;
+          this.player.vel.z += ((this.player.pos.z - enemy.pos.z) / len) * 6;
+        }
+        return;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = enemy.nextAtk === 0 ? rand(1.6, 2.2) : rand(1.9, 2.5);
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 11) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 7) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.35;
+      dz = ux * enemy.orbitDir * 0.35;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.75, dt);
+    enemy.bobY = 0.2 + Math.sin(enemy.anim * 2.4) * 0.08;
+    if (enemy.attackCd <= 0 && dist < 17) {
+      enemy.nextAtk = dist < 8 ? (Math.random() < 0.6 ? 1 : 0) : Math.random() < 0.35 ? 1 : 0;
+      enemy.volley.length = 0;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.7 });
+    }
+  }
+
   // LIEN (chapitre 7, contrôle) : se téléporte près du joueur toutes les 4 s ; ATTRACTION (télégraphe
   // 0,7 s, cercle d'alerte, tire le joueur vers lui à 5,2 m/s pendant 1 s, 4 dégâts par 0,5 s) et
   // 3 orbes parables (télégraphe 0,5 s, 8 dégâts, 13 m/s).
@@ -7475,6 +7877,20 @@ export class EnemyManager {
       }
       return out;
     }
+    // v1.44 — GUETTEUR (cercle bleu de tir), BOURRON (anneau de coup de sac) et CROCHETEUR (cercle du croc).
+    if (e.type === 'guetteur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.7 + Math.min(1, e.stateTime / 0.7) * 0.6), 0x8ab4ff]);
+      return out;
+    }
+    if (e.type === 'bourron' && e.state === 'windup') {
+      const reach = e.gen === 1 ? 2.4 : 2.8;
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(0.8 + Math.min(1, e.stateTime / 0.6) * (reach - 0.8)), 0xe07aa8]);
+      return out;
+    }
+    if (e.type === 'crocheteur' && e.state === 'windup') {
+      out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.2 + Math.min(1, e.stateTime / 0.55) * 2.4), 0xffa050]);
+      return out;
+    }
     if (e.state !== 'windup') return out;
     // v1.26 — Télégraphes des nouvelles espèces (HARPON, PENDU, RICOCHEUR) et des boss de salle.
     if (e.type === 'harpon' && e.state === 'windup') {
@@ -7573,6 +7989,14 @@ export class EnemyManager {
           r2(e.pos.z),
           r2(e.nextAtk === 0 ? 5 + Math.min(1, e.stateTime / 0.7) * 9 : 1.5),
           0x9a7aff,
+        ]);
+      } else if (e.variant === 'regulateur' && e.state === 'windup') {
+        out.push([
+          r2(e.pos.x),
+          r2(e.pos.y + 0.1),
+          r2(e.pos.z),
+          r2(e.nextAtk === 0 ? 1.2 + Math.min(1, e.stateTime / 0.7) * 1.2 : 1.6),
+          e.nextAtk === 0 ? 0x5af0e0 : 0x8affd0,
         ]);
       } else if (e.variant === 'brasier' && e.state === 'windup') {
         if (e.nextAtk === 0) {
@@ -7712,6 +8136,37 @@ export class EnemyManager {
   /** v1.27 — GÉMEAU : met une séparation en deux moitiés liées en attente (traitée après la boucle d'IA). */
   queueGemeauSplit(x: number, y: number, z: number, yaw: number): void {
     this.gemeauQueue.push({ x, y, z, yaw });
+  }
+
+  /** v1.44 — BOURRON : met un éclatement en deux BOURRONS MINEURS en attente (traité après la boucle d'IA). */
+  queueBourronSplit(x: number, y: number, z: number, yaw: number): void {
+    this.bourronQueue.push({ x, y, z, yaw });
+  }
+
+  // BOURRON : deux petits (12 PV chacun, 62 % du gabarit) de part et d'autre du point de mort.
+  private processBourronSplits(): void {
+    if (this.netGuest || this.bourronQueue.length === 0) return;
+    const q = this.bourronQueue.splice(0, this.bourronQueue.length);
+    for (const s of q) {
+      for (const side of [-1, 1]) {
+        let sx = s.x + Math.cos(s.yaw) * side * 0.95;
+        let sz = s.z - Math.sin(s.yaw) * side * 0.95;
+        if (this.world.pointSolid(sx, s.y + 0.7, sz, CFG.bourron.radius * 0.62 + 0.1)) {
+          sx = s.x;
+          sz = s.z;
+        }
+        const gy = this.world.groundAt(sx, s.y + 0.6, sz);
+        const child = this.spawn('bourron', new THREE.Vector3(sx, gy, sz), false);
+        child.gen = 1;
+        child.hp = 12;
+        child.maxHp = 12;
+        child.radius = CFG.bourron.radius * 0.62;
+        child.height = CFG.bourron.height * 0.62;
+        child.attackCd = rand(0.5, 1.0);
+        this.fx.ring(new THREE.Vector3(sx, gy + 0.3, sz), 1.2);
+        this.fx.steam(new THREE.Vector3(sx, gy + 0.6, sz), 4);
+      }
+    }
   }
 
   // GÉMEAU : deux moitiés (12 PV chacune) de part et d'autre du point de mort, liées par `link` : tout
@@ -9514,6 +9969,7 @@ export class EnemyManager {
     this.clearWaves();
     this.clearZoneFields();
     this.splitQueue.length = 0;
+    this.bourronQueue.length = 0;
     this.gemeauQueue.length = 0;
     this.disposeBoss();
     if (this.laser) {

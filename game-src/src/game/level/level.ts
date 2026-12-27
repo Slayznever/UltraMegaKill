@@ -641,26 +641,28 @@ const CHAPTER_POOLS: EnemyType[][][] = [
     ['cerberus', 'cerberus', 'streetcleaner', 'soldier', 'drone', 'sentry', 'malicious', 'ballista', 'belier', 'bombardier', 'martyr', 'lameur', 'sosie', 'tenaille', 'bondisseur'],
     ['cerberus', 'malicious', 'streetcleaner', 'streetcleaner', 'soldier', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'bombardier', 'lameur', 'guepe', 'sosie', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'tenaille', 'bondisseur', 'lucarne'],
   ],
+  // L'ABÎME (chapitre 4) : v1.44 ajoute GUETTEUR (dès 4-02), BOURRON (dès 4-03), CROCHETEUR (dès 4-04).
   [
-    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr'],
-    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'ballista', 'belier', 'tisseur'],
-    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'tisseur', 'soudeur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'bombardier', 'martyr', 'lameur', 'soudeur'],
-    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'soudeur'],
+    ['filth', 'schism', 'streetcleaner', 'soldier', 'drone', 'guepe', 'martyr', 'guetteur'],
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'ballista', 'belier', 'tisseur', 'guetteur', 'bourron', 'crocheteur'],
+    ['cerberus', 'streetcleaner', 'soldier', 'sentry', 'malicious', 'drone', 'guepe', 'martyr', 'tisseur', 'soudeur', 'guetteur', 'bourron', 'crocheteur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'schism', 'belier', 'ballista', 'bombardier', 'martyr', 'lameur', 'soudeur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'soldier', 'streetcleaner', 'sentry', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'rafale', 'souriciere', 'bouclier', 'soufflet', 'soudeur', 'guetteur', 'bourron', 'crocheteur'],
+  ],
+  // LE PANTHÉON (chapitre 5) : GUETTEUR dès le premier palier, BOURRON et CROCHETEUR ensuite.
+  [
+    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr', 'soudeur', 'guetteur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'soudeur', 'guetteur', 'bourron', 'crocheteur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant', 'ricocheur', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant', 'harpon', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant', 'pendu', 'ricocheur', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
   ],
   [
-    ['streetcleaner', 'soldier', 'sentry', 'cerberus', 'malicious', 'drone', 'guepe', 'martyr', 'soudeur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'soudeur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'aimant', 'ricocheur', 'soudeur', 'marteleur'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'aimant', 'harpon', 'soudeur', 'marteleur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'aimant', 'pendu', 'ricocheur', 'soudeur', 'marteleur'],
-  ],
-  [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur', 'soudeur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier', 'ricocheur', 'soudeur', 'marteleur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier', 'harpon', 'pendu', 'soudeur', 'marteleur'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'pavios', 'soudeur', 'marteleur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'pavios', 'harpon', 'soudeur', 'marteleur'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'malicious', 'guepe', 'martyr', 'tisseur', 'soudeur', 'guetteur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'tisseur', 'bombardier', 'ricocheur', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'bombardier', 'harpon', 'pendu', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'pavios', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'pavios', 'harpon', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
   ],
   // LA MACHINE-MONDE (chapitre 6) : v1.27 ajoute GÉMEAU et OUVREUR (dès 6-02/6-03), ÉPINE (dès 6-05), NOCTURNE (dès 6-07).
   [
@@ -672,11 +674,11 @@ const CHAPTER_POOLS: EnemyType[][][] = [
   ],
   // LA PORTE DE CUIVRE (chapitre 7) : les quatre espèces v1.27 dans tous les paliers.
   [
-    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur', 'soudeur', 'marteleur'],
-    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'epine', 'nocturne', 'soudeur', 'marteleur'],
-    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur'],
-    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'gemeau', 'nocturne', 'epine', 'soudeur', 'marteleur'],
-    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur'],
+    ['bombardier', 'soldier', 'sentry', 'cerberus', 'fouisseur', 'tisseur', 'fondeur', 'ricocheur', 'gemeau', 'ouvreur', 'soudeur', 'marteleur', 'guetteur'],
+    ['cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'ballista', 'belier', 'lameur', 'fondeur', 'sosie', 'harpon', 'epine', 'nocturne', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['cerberus', 'malicious', 'cerberus', 'soldier', 'sentry', 'drone', 'schism', 'guepe', 'martyr', 'tisseur', 'lameur', 'fondeur', 'sosie', 'pendu', 'pavios', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'malicious', 'soldier', 'streetcleaner', 'sentry', 'drone', 'belier', 'ballista', 'bombardier', 'tisseur', 'lameur', 'carillon', 'fondeur', 'aimant', 'pavios', 'ricocheur', 'gemeau', 'nocturne', 'epine', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
+    ['malicious', 'cerberus', 'cerberus', 'malicious', 'soldier', 'sentry', 'streetcleaner', 'drone', 'schism', 'tisseur', 'belier', 'ballista', 'bombardier', 'lameur', 'guepe', 'carillon', 'fondeur', 'aimant', 'bobine', 'harpon', 'pendu', 'pavios', 'gemeau', 'ouvreur', 'epine', 'nocturne', 'soudeur', 'marteleur', 'guetteur', 'bourron', 'crocheteur'],
   ],
 ];
 
@@ -2859,7 +2861,10 @@ void main() {
     accent: number,
     accent2: number,
   ): void {
-    if (ch > 2) return;
+    if (ch > 2) {
+      if (ch >= 3 && ch <= 6) this.dressChapterReliefDeep(x, w, l, h, ch, blocks, accent, accent2);
+      return;
+    }
     const zDoor = -l * 0.34;
     const zMin = -l + 6.4;
     const zMax = -1.4;
@@ -2950,6 +2955,224 @@ void main() {
       }
     }
     void accent;
+  }
+
+  // v1.44 : relief réel des chapitres 4 à 7 — passerelles et balcons de fonte dans L'ABÎME (ch 3),
+  // arcatures et statues en niche dans LE PANTHÉON (ch 4), conduites et passerelles techniques dans
+  // LA MACHINE-MONDE (ch 5), linteaux et grilles de cuivre dans LA PORTE DE CUIVRE (ch 6).
+  // Mêmes règles de placement que la v1.43 : hors herse (±2,8 m), hors blocs de la disposition et
+  // hors coins à crâne (z de −l + 6,4 à −1,4) ; aucune ouverture de passage bouchée. Seules les
+  // passerelles, les balcons et les passerelles techniques ont une collision (on peut s'y poser) ;
+  // le reste est décoratif. Tout est fusionné par matériau au build.
+  private dressChapterReliefDeep(
+    x: number,
+    w: number,
+    l: number,
+    h: number,
+    ch: number,
+    blocks: LayoutBlock[],
+    accent: number,
+    accent2: number,
+  ): void {
+    const zDoor = -l * 0.34;
+    const zMin = -l + 6.4;
+    const zMax = -1.4;
+    const clearOf = (px: number, pz: number, r: number): boolean => {
+      if (Math.abs(pz - zDoor) < 2.8) return false;
+      if (pz < zMin || pz > zMax) return false;
+      return !inLayoutBlocks(blocks, px, pz, r);
+    };
+    const wallFace = w - 0.3;
+    const nicheBack = this.decoMat(ch === 4 ? 0x241c10 : ch === 6 ? 0x1c140c : 0x101216, true);
+    const lampColor = ch === 3 ? 0xb46cff : ch === 4 ? 0xffe08a : ch === 5 ? 0x5af0e0 : 0xffb050;
+    for (const side of [-1, 1]) {
+      if (ch === 3) {
+        // L'ABÎME — 1) Passerelles de fonte : platelage en caillebotis à 2,75 m (4,8 m, 0,56 m de
+        // saillie, collision : on s'y pose), cadres d'acier, poteaux et main courante, consoles.
+        for (let z = -l + 5.6; z <= -3.4; z += 5.4) {
+          const zc = z + 2.4;
+          const cx = x + side * (wallFace - 0.28);
+          if (!clearOf(cx, zc, 1.15)) continue;
+          this.solid(cx, 2.75, +zc, 0.56, 0.1, 4.8, 'grate', true);
+          this.solid(x + side * (wallFace - 0.06), 2.58, +zc, 0.14, 0.2, 4.8, 'steel', false);
+          this.solid(x + side * (wallFace - 0.56), 2.62, +zc, 0.1, 0.16, 4.8, 'steel', false);
+          for (const e of [-1, 1]) {
+            this.solid(x + side * (wallFace - 0.56), 2.85, zc + e * 2.2, 0.07, 0.9, 0.07, 'steel', false);
+            this.solid(x + side * (wallFace - 0.44), 2.4, zc + e * 1.9, 0.36, 0.34, 0.26, 'steel', false);
+          }
+          this.solid(x + side * (wallFace - 0.56), 3.74, +zc, 0.09, 0.08, 4.64, 'steel', false);
+        }
+        // 2) Balcons de fonte : dalle à 3,6 m (2,4 m, 0,68 m de saillie, collision), balustrade à
+        // barreaux et main courante, console pleine sous la dalle.
+        for (const f of [0.34, 0.66]) {
+          const bz = -l * f + (side > 0 ? -l * 0.05 : 0);
+          const bx = x + side * (wallFace - 0.34);
+          if (!clearOf(bx, bz, 1.2)) continue;
+          this.solid(bx, 3.6, bz, 0.68, 0.12, 2.4, 'steel', true);
+          for (const e of [-1, 1]) this.solid(x + side * (wallFace - 0.66), 3.72, bz + e * 1.1, 0.08, 0.95, 0.08, 'steel', false);
+          this.solid(x + side * (wallFace - 0.66), 4.67, bz, 0.09, 0.08, 2.3, 'steel', false);
+          for (let k = -2; k <= 2; k++) this.solid(x + side * (wallFace - 0.66), 3.82, bz + k * 0.42, 0.05, 0.8, 0.05, 'steel', false);
+          this.solid(x + side * (wallFace - 0.44), 3.24, bz, 0.4, 0.36, 0.6, 'steel', false);
+          this.floorBand(x + side * (wallFace - 0.62), x + side * (wallFace - 0.1), bz - 0.4, bz + 0.4, 'hazard');
+        }
+        // 3) Œils-de-bœuf en fonte au-dessus des balcons : cadre d'acier et fond sombre à lueur violette.
+        for (const f of [0.24, 0.56]) {
+          const oz = -l * f + (side > 0 ? -l * 0.08 : 0);
+          const ox = x + side * (wallFace - 0.12);
+          if (!clearOf(ox, oz, 1.1)) continue;
+          const oy = 5.2;
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.78, 0.78), nicheBack);
+          back.position.set(x + side * (wallFace - 0.06), oy, oz);
+          back.userData.noShadow = true;
+          this.group.add(back);
+          this.solid(x + side * (wallFace - 0.14), oy + 0.42, oz, 0.2, 0.12, 1.04, 'steel', false);
+          this.solid(x + side * (wallFace - 0.14), oy - 0.42, oz, 0.2, 0.12, 1.04, 'steel', false);
+          for (const e of [-1, 1]) this.solid(x + side * (wallFace - 0.14), oy - 0.36, oz + e * 0.46, 0.2, 0.78, 0.12, 'steel', false);
+          this.lightBar(x + side * (wallFace - 0.13), oy, oz, 0.05, 0.34, 0.34, 0xb46cff, 0.85);
+          this.addGlow(x + side * (wallFace - 0.36), oy, oz, 0xb46cff, 1.8, 1.8, 0.22);
+        }
+      } else if (ch === 4) {
+        // LE PANTHÉON — 1) Arcatures murales : deux pilastres d'ivoire à base et chapiteau d'or,
+        // archivolte en trois blocs, clé de voûte dorée et bande de sol « danger » au pied.
+        for (const f of [0.22, 0.58]) {
+          let az = -l * f + (side > 0 ? -l * 0.06 : 0);
+          if (Math.abs(az - zDoor) < 3.0) az += az > zDoor ? 3.2 : -3.2;
+          const ax = x + side * (wallFace - 0.18);
+          if (!clearOf(ax, az, 1.55)) continue;
+          for (const e of [-1, 1]) {
+            this.solid(x + side * (wallFace - 0.18), 0.4, az + e * 1.1, 0.4, 0.42, 0.44, 'marble', false);
+            this.solid(x + side * (wallFace - 0.18), 0.82, az + e * 1.1, 0.34, 2.12, 0.36, 'marble', false);
+            this.solid(x + side * (wallFace - 0.18), 2.94, az + e * 1.1, 0.42, 0.14, 0.44, 'brass', false);
+          }
+          this.solid(x + side * (wallFace - 0.2), 3.08, az, 0.4, 0.22, 2.56, 'marble', false);
+          this.solid(x + side * (wallFace - 0.22), 3.3, az, 0.44, 0.2, 1.8, 'marble', false);
+          this.solid(x + side * (wallFace - 0.26), 3.5, az, 0.46, 0.16, 1.0, 'brass', false);
+          this.floorBand(x + side * (wallFace - 0.7), x + side * (wallFace - 0.1), az - 1.3, az + 1.3, 'hazard');
+        }
+        // 2) Statues en niche : cadre d'ivoire en saillie, fond sombre doré, statue (socle d'or,
+        // robe, épaules, tête et couronne), barre lumineuse et halo.
+        for (const [nzF, nw] of [[-l * 0.4, 1.5], [-l * 0.74, 1.5]] as [number, number][]) {
+          const nz = nzF;
+          const nx = x + side * (wallFace - 0.2);
+          if (!clearOf(nx, nz, 1.75)) continue;
+          const ny = 1.9;
+          const depth = 0.4;
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, nw - 0.16, nw - 0.16), nicheBack);
+          back.position.set(x + side * (wallFace - 0.07), ny, nz);
+          back.userData.noShadow = true;
+          this.group.add(back);
+          this.solid(x + side * (wallFace - depth / 2), ny + nw / 2, nz, depth, 0.14, nw + 0.28, 'marble', false);
+          this.solid(x + side * (wallFace - depth / 2), ny - nw / 2 - 0.14, nz, depth, 0.14, nw + 0.28, 'marble', false);
+          for (const e of [-1, 1]) this.solid(x + side * (wallFace - depth / 2), ny - nw / 2, nz + e * (nw / 2), depth, nw, 0.14, 'marble', false);
+          // La statue : socle, robe, épaules, tête, couronne et auréole.
+          this.solid(x + side * (wallFace - 0.26), ny - 0.64, nz, 0.34, 0.2, 0.62, 'brass', false);
+          this.solid(x + side * (wallFace - 0.26), ny - 0.44, nz, 0.28, 0.92, 0.42, 'marble', false);
+          this.solid(x + side * (wallFace - 0.26), ny + 0.46, nz, 0.32, 0.18, 0.58, 'marble', false);
+          this.solid(x + side * (wallFace - 0.26), ny + 0.64, nz, 0.24, 0.26, 0.26, 'marble', false);
+          this.solid(x + side * (wallFace - 0.26), ny + 0.8, nz, 0.28, 0.1, 0.32, 'brass', false);
+          this.lightBar(x + side * (wallFace - 0.1), ny + 0.58, nz, 0.05, 0.3, 0.3, lampColor, 0.85);
+          this.addGlow(x + side * (wallFace - 0.42), ny + 0.1, nz, lampColor, 2.1, 2.1, 0.24);
+          this.floorBand(x + side * (wallFace - 0.85), x + side * (wallFace - 0.15), nz - 0.6, nz + 0.6, 'hazard');
+        }
+      } else if (ch === 5) {
+        // LA MACHINE-MONDE — 1) Conduites : trois tuyaux le long du mur (3,3 / 3,5 / 3,68 m), colliers
+        // et brides, boîtiers de jonction et volants de manœuvre.
+        const segLen = 5.6;
+        const total = zMax - zMin;
+        const n = Math.max(1, Math.floor(total / segLen));
+        const span = total / n;
+        for (const [py, pr] of [[3.3, 0.12], [3.5, 0.09], [3.68, 0.06]] as [number, number][]) {
+          for (let i = 0; i < n; i++) {
+            const zc = zMin + (i + 0.5) * span;
+            this.decoPipe(x + side * (wallFace - 0.28), py, zc, span - 0.24, pr, 'z');
+            this.solid(x + side * (wallFace - 0.28), py - 0.08, zc - span * 0.34, pr * 2.6, 0.16, 0.2, 'brass', false);
+            if (i % 2 === 0) this.solid(x + side * (wallFace - 0.2), py - 0.03, zc + span * 0.2, pr * 2.2, 0.07, 0.14, 'steel', false);
+          }
+        }
+        for (const f of [0.26, 0.72]) {
+          const jz = -l * f + (side > 0 ? -l * 0.07 : 0);
+          const jx = x + side * (wallFace - 0.24);
+          if (!clearOf(jx, jz, 1.3)) continue;
+          this.solid(jx, 2.78, jz, 0.42, 0.78, 0.86, 'steel', false);
+          this.solid(x + side * (wallFace - 0.46), 3.08, jz, 0.08, 0.2, 0.5, 'brass', false);
+          this.lightBar(x + side * (wallFace - 0.36), 3.0, jz, 0.05, 0.14, 0.5, lampColor, 0.9);
+          this.addGlow(x + side * (wallFace - 0.58), 3.1, jz, lampColor, 1.7, 1.7, 0.22);
+        }
+        // 2) Passerelles techniques : caillebotis à 3,0 m (4,6 m, 0,5 m de saillie, collision),
+        // cadre d'acier, garde-corps, bande « danger » et chemin de câbles dessous.
+        for (let z = -l + 5.6; z <= -3.4; z += 5.4) {
+          const zc = z + 2.3;
+          const cx = x + side * (wallFace - 0.25);
+          if (!clearOf(cx, zc, 1.15)) continue;
+          this.solid(cx, 3.0, +zc, 0.5, 0.1, 4.6, 'grate', true);
+          this.solid(x + side * (wallFace - 0.06), 2.84, +zc, 0.14, 0.18, 4.6, 'steel', false);
+          this.solid(x + side * (wallFace - 0.5), 2.88, +zc, 0.1, 0.14, 4.6, 'steel', false);
+          for (const e of [-1, 1]) {
+            this.solid(x + side * (wallFace - 0.5), 3.1, zc + e * 2.1, 0.07, 0.9, 0.07, 'steel', false);
+            this.solid(x + side * (wallFace - 0.4), 2.66, zc + e * 1.8, 0.34, 0.32, 0.24, 'steel', false);
+          }
+          this.solid(x + side * (wallFace - 0.5), 3.98, +zc, 0.09, 0.08, 4.44, 'steel', false);
+          this.solid(x + side * (wallFace - 0.3), 2.58, +zc, 0.24, 0.16, 4.2, 'steel', false);
+          this.solid(x + side * (wallFace - 0.34), 2.54, +zc, 0.1, 0.1, 4.0, 'brass', false);
+          this.floorBand(x + side * (wallFace - 0.48), x + side * (wallFace - 0.06), zc - 2.2, zc + 2.2, 'hazard');
+        }
+      } else {
+        // LA PORTE DE CUIVRE — 1) Linteaux : deux poutres de cuivre en saillie à 3,2 m par côté
+        // (3,4 m de long, 0,5 m de saillie), consoles, chapiteaux et clous de cuivre ; aucune collision.
+        for (const f of [0.2, 0.54, 0.82]) {
+          const lz = -l * f + (side > 0 ? -l * 0.03 : 0);
+          const lx = x + side * (wallFace - 0.26);
+          if (!clearOf(lx, lz, 1.35)) continue;
+          this.solid(lx, 3.2, lz, 0.52, 0.26, 3.4, 'brass', false);
+          this.solid(x + side * (wallFace - 0.12), 3.46, lz, 0.28, 0.14, 3.6, 'steel', false);
+          this.solid(x + side * (wallFace - 0.56), 3.3, lz, 0.1, 0.14, 3.3, 'brass', false);
+          for (const e of [-1, 1]) {
+            this.solid(x + side * (wallFace - 0.3), 2.82, lz + e * 1.35, 0.44, 0.4, 0.34, 'brass', false);
+            this.solid(x + side * (wallFace - 0.22), 3.54, lz + e * 1.55, 0.34, 0.2, 0.3, 'brass', false);
+          }
+          for (let k = -3; k <= 3; k++) this.solid(x + side * (wallFace - 0.53), 3.32, lz + k * 0.46, 0.05, 0.05, 0.05, 'brass', false);
+        }
+        // 2) Grilles de cuivre : plaques affleurantes au sol (barreaux de cuivre sur caillebotis,
+        // cadre et coins de cuivre), sans collision ; grilles murales verticales en saillie de 0,16 m.
+        for (const f of [0.32, 0.66]) {
+          const gz = -l * f + (side > 0 ? -l * 0.08 : 0);
+          const gx = x + side * (w - 3.1);
+          if (!clearOf(gx, gz, 1.5)) continue;
+          this.solid(gx, 0, gz, 2.0, 0.045, 1.3, 'grate', false);
+          for (let k = -2; k <= 2; k++) this.solid(gx + k * 0.4, 0, gz, 0.08, 0.06, 1.36, 'brass', false);
+          this.solid(gx - 1.02, 0, gz, 0.14, 0.065, 1.48, 'brass', false);
+          this.solid(gx + 1.02, 0, gz, 0.14, 0.065, 1.48, 'brass', false);
+          this.solid(gx, 0, gz - 0.72, 2.2, 0.065, 0.14, 'steel', false);
+          this.solid(gx, 0, gz + 0.72, 2.2, 0.065, 0.14, 'steel', false);
+        }
+        for (const f of [0.28, 0.6]) {
+          const vz = -l * f + (side > 0 ? -l * 0.06 : 0);
+          const vx = x + side * (wallFace - 0.12);
+          if (!clearOf(vx, vz, 1.25)) continue;
+          this.solid(vx, 1.3, vz, 0.12, 1.5, 1.6, 'steel', false);
+          for (let k = -3; k <= 3; k++) this.solid(x + side * (wallFace - 0.2), 1.36, vz + k * 0.22, 0.08, 1.38, 0.07, 'brass', false);
+          for (const e of [-1, 1]) this.solid(x + side * (wallFace - 0.2), 1.3, vz + e * 0.82, 0.1, 1.55, 0.12, 'brass', false);
+          this.solid(x + side * (wallFace - 0.2), 2.78, vz, 0.14, 0.14, 1.76, 'brass', false);
+          this.solid(x + side * (wallFace - 0.2), 1.22, vz, 0.14, 0.14, 1.76, 'brass', false);
+        }
+      }
+    }
+    // Seuil de la porte d'entrée (franchi sans collision), commun aux quatre chapitres.
+    const sill = ch === 4 ? 'marble' : ch === 6 ? 'brass' : 'steel';
+    this.solid(x, 0, -0.62, 5.4, 0.06, 0.5, sill, false);
+    this.floorBand(x - 2.7, x + 2.7, -0.92, -0.88, 'hazard');
+    // Poutres secondaires au plafond dès 6 m : deux liernes longitudinales et deux sablières.
+    if (h >= 6) {
+      for (const side of [-1, 1]) {
+        this.solid(x + side * w * 0.5, h - 0.84, -l * 0.5, 0.26, 0.34, l - 3.2, 'steel', false);
+        this.solid(x + side * (wallFace - 0.14), h - 0.52, -l * 0.5, 0.28, 0.3, l - 1.6, sill, false);
+        for (const e of [-1, 1]) {
+          this.solid(x + side * w * 0.5, h - 1.16, -l * 0.5 + e * (l * 0.5 - 3.2), 0.5, 0.34, 0.4, 'brass', false);
+        }
+      }
+    }
+    void accent;
+    void accent2;
   }
 
   // Enseigne peinte au canvas (texte net, original, français).

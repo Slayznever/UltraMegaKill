@@ -1496,8 +1496,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // L'ŒIL DE LA FAILLE (chapitre 4, 4-08, zone : l'ŒIL DE LA FAILLE du décor devient le gardien, regard
 // balayant le sol en télégraphe, paupières qui s'ouvrent et se ferment, aveuglé par la LENTILLE DE FAILLE).
 // La v1.42 ajoute LE PILON (chapitre 7, 7-03). La v1.43 ajoute LA COURONNE (chapitre 5, 5-05) : dixième gardien.
+// La v1.44 ajoute LE RÉGULATEUR (chapitre 6, 6-03) : onzième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1702,6 +1703,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'RUÉE DORÉE', windup: 0.6, damage: 14, text: 'Charge de 12 m à 14 m/s dans l’axe verrouillé (trait doré) ; s’arrête au mur, un pas de côté suffit.' },
       { name: 'PLUIE D’OR', windup: 0.8, damage: 10, text: 'Trois cercles dorés verrouillés autour du joueur, orbes parables tombant du plafond.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.44 : la Machine-Monde a un second gardien (chapitre 6, 6-03) — LE RÉGULATEUR
+  {
+    id: 'regulateur',
+    name: 'LE RÉGULATEUR',
+    subtitle: 'Régulateur de la Machine-Monde',
+    chapter: 5,
+    level: 52,
+    hp: 310,
+    attackType: 'tir',
+    attackTypes: ['tir', 'melee'],
+    attackSummary: 'BALAYAGE : cinq orbes parables en éventail (télégraphe 0,7 s, 8 dégâts chacune, 17 m/s) et PRESSE : charge en ligne droite (0,6 s, 13 m/s sur 10 m au plus, 13 dégâts, poussée 6 m/s).',
+    attacks: [
+      { name: 'BALAYAGE', windup: 0.7, damage: 8, text: 'Cinq orbes en éventail, parables, lancées dans l’axe du joueur ; un pas de côté ou une parade suffit.' },
+      { name: 'PRESSE', windup: 0.6, damage: 13, text: 'Charge de 10 m à 13 m/s dans l’axe verrouillé (trait turquoise) ; s’arrête au mur, un pas de côté suffit.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

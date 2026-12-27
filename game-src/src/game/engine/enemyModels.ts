@@ -2067,6 +2067,111 @@ const TENAILLE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- GUETTEUR (v1.44)
+// Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
+const GUETTEUR: Vox[] = (() => {
+  const coat = 0x3a4a78;
+  const coatDk = 0x1c2540;
+  const coatHi = 0x5a70b0;
+  const steel = 0x5c6670;
+  const steelDk = 0x2a3038;
+  const glow = 0x8ab4ff;
+  const lens = 0xd8ecff;
+  return [
+    b(-0.26, 0.3, 0, 0.24, 0.6, 0.28, coatDk),
+    b(0.26, 0.3, 0, 0.24, 0.6, 0.28, coatDk),
+    b(-0.26, 0.08, 0.1, 0.28, 0.16, 0.42, steelDk),
+    b(0.26, 0.08, 0.1, 0.28, 0.16, 0.42, steelDk),
+    b(0, 0.82, 0, 0.66, 0.62, 0.44, coat),
+    b(0, 0.92, 0.24, 0.3, 0.5, 0.08, coatHi),
+    b(0, 0.62, 0.26, 0.34, 0.14, 0.08, steel),
+    b(-0.4, 1.08, 0.06, 0.18, 0.52, 0.24, coat),
+    b(0.4, 1.08, 0.06, 0.18, 0.52, 0.24, coat),
+    b(-0.4, 0.74, 0.16, 0.16, 0.22, 0.2, coatDk),
+    b(0.4, 0.74, 0.16, 0.16, 0.22, 0.2, coatDk),
+    b(0, 1.44, 0.02, 0.44, 0.44, 0.44, coatDk),
+    b(0, 1.5, 0.26, 0.34, 0.18, 0.08, steelDk),
+    b(0, 1.5, 0.3, 0.24, 0.08, 0.04, lens, true),
+    b(0, 1.66, -0.02, 0.52, 0.12, 0.5, coatHi),
+    b(0, 1.76, -0.08, 0.34, 0.14, 0.32, coat),
+    b(0.36, 1.06, 0.52, 0.12, 0.14, 1.5, steel),
+    b(0.36, 1.14, 0.52, 0.08, 0.08, 1.6, steelDk),
+    b(0.36, 1.06, 1.28, 0.16, 0.16, 0.16, steelDk),
+    b(0.36, 1.0, 0.62, 0.1, 0.1, 0.36, glow, true),
+    b(0, 0.96, -0.34, 0.42, 0.54, 0.24, coatDk),
+    b(0, 1.2, -0.42, 0.22, 0.22, 0.14, steel),
+  ];
+})();
+
+// --------------------------------------------------------------- BOURRON (v1.44)
+// Sac de chair rose-violet : gros ventre gonflé couturé, pattes courtes, deux petits bras et poche claire.
+const BOURRON: Vox[] = (() => {
+  const sac = 0xa85a7c;
+  const sacDk = 0x58283c;
+  const sacHi = 0xd88caa;
+  const pus = 0xf0c070;
+  const stitch = 0x2a141c;
+  const glow = 0xffb0d0;
+  return [
+    b(-0.34, 0.28, 0.04, 0.26, 0.5, 0.3, sacDk),
+    b(0.34, 0.28, 0.04, 0.26, 0.5, 0.3, sacDk),
+    b(-0.34, 0.07, 0.14, 0.3, 0.14, 0.42, stitch),
+    b(0.34, 0.07, 0.14, 0.3, 0.14, 0.42, stitch),
+    b(0, 1.0, 0, 0.92, 0.98, 0.82, sac),
+    b(0, 1.02, 0.36, 0.62, 0.62, 0.16, sacHi),
+    b(0, 0.86, 0.44, 0.3, 0.3, 0.08, pus),
+    b(-0.2, 1.32, 0.34, 0.12, 0.5, 0.06, stitch),
+    b(0.2, 1.32, 0.34, 0.12, 0.5, 0.06, stitch),
+    b(0, 1.2, 0.38, 0.44, 0.1, 0.06, stitch),
+    b(-0.52, 1.0, 0.14, 0.2, 0.42, 0.24, sacDk),
+    b(0.52, 1.0, 0.14, 0.2, 0.42, 0.24, sacDk),
+    b(-0.56, 0.78, 0.3, 0.2, 0.2, 0.26, sacHi),
+    b(0.56, 0.78, 0.3, 0.2, 0.2, 0.26, sacHi),
+    b(0, 1.58, 0.06, 0.5, 0.34, 0.46, sac),
+    b(0, 1.62, 0.31, 0.34, 0.12, 0.06, stitch),
+    b(-0.12, 1.62, 0.34, 0.08, 0.08, 0.04, glow, true),
+    b(0.12, 1.62, 0.34, 0.08, 0.08, 0.04, glow, true),
+    b(0, 1.82, 0.04, 0.3, 0.16, 0.3, sacHi),
+    b(0, 1.3, -0.42, 0.44, 0.44, 0.14, sacDk),
+  ];
+})();
+
+// --------------------------------------------------------------- CROCHETEUR (v1.44)
+// Traqueur cuivré penché en avant : torse bas, croc et chaîne au bras droit, crochet au bras gauche.
+const CROCHETEUR: Vox[] = (() => {
+  const hide = 0xb0623a;
+  const hideDk = 0x5a2c16;
+  const hideHi = 0xe0905a;
+  const steel = 0x6a7078;
+  const steelDk = 0x2e3338;
+  const glow = 0xffb050;
+  return [
+    b(-0.26, 0.24, -0.04, 0.24, 0.48, 0.36, hideDk),
+    b(0.26, 0.24, -0.04, 0.24, 0.48, 0.36, hideDk),
+    b(-0.28, 0.07, 0.1, 0.28, 0.14, 0.44, steelDk),
+    b(0.28, 0.07, 0.1, 0.28, 0.14, 0.44, steelDk),
+    b(0, 0.86, 0.02, 0.72, 0.66, 0.5, hide),
+    b(0, 0.94, 0.28, 0.44, 0.36, 0.08, hideHi),
+    b(0, 1.2, 0.1, 0.62, 0.26, 0.44, hideDk),
+    b(-0.44, 1.08, 0.1, 0.2, 0.46, 0.26, hide),
+    b(0.44, 1.08, 0.1, 0.2, 0.46, 0.26, hide),
+    b(0.5, 0.86, 0.38, 0.2, 0.2, 0.5, steel),
+    b(0.52, 0.86, 0.72, 0.32, 0.34, 0.14, steel),
+    b(0.36, 0.86, 0.84, 0.1, 0.34, 0.2, steelDk),
+    b(0.68, 0.86, 0.84, 0.1, 0.34, 0.2, steelDk),
+    b(0.52, 0.8, 0.64, 0.14, 0.14, 0.14, glow, true),
+    b(-0.46, 0.84, 0.42, 0.16, 0.16, 0.42, steelDk),
+    b(-0.48, 0.8, 0.66, 0.22, 0.24, 0.12, steel),
+    b(0, 1.5, 0.12, 0.44, 0.4, 0.44, hideDk),
+    b(0, 1.52, 0.36, 0.32, 0.14, 0.08, steelDk),
+    b(-0.1, 1.54, 0.41, 0.09, 0.06, 0.04, glow, true),
+    b(0.1, 1.54, 0.41, 0.09, 0.06, 0.04, glow, true),
+    b(-0.22, 1.74, 0.06, 0.1, 0.2, 0.1, hideHi),
+    b(0.22, 1.74, 0.06, 0.1, 0.2, 0.1, hideHi),
+    b(0, 0.94, -0.34, 0.4, 0.4, 0.16, hideDk),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -2113,6 +2218,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   bondisseur: BONDISSEUR,
   lucarne: LUCARNE,
   tenaille: TENAILLE,
+  guetteur: GUETTEUR,
+  bourron: BOURRON,
+  crocheteur: CROCHETEUR,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

@@ -20,6 +20,7 @@ import { CoopPeer, CoopSignalError, coopTestOptions, generateCoopCode, coopPeerI
 import { CoopAvatar } from './net/avatar';
 import type { EnemyModelType } from './engine/enemyModels';
 import { ENEMY_TAGS } from './engine/enemyModels';
+import { ENEMY_ROSTER } from './enemyRoster';
 import {
   Level,
   START_POS,
@@ -626,6 +627,9 @@ function survivalPool(wave: number): EnemyType[] {
   // Nouvelles espèces (v1.43) : BONDISSEUR rejoint la Survie à la vague 10, LUCARNE et TENAILLE à la vague 12.
   if (wave >= 10) pool.push('bondisseur');
   if (wave >= 12) pool.push('lucarne', 'tenaille');
+  // Nouvelles espèces (v1.44) : GUETTEUR et BOURRON rejoignent la Survie à la vague 12, CROCHETEUR à la vague 14.
+  if (wave >= 12) pool.push('guetteur', 'bourron');
+  if (wave >= 14) pool.push('crocheteur');
   return pool;
 }
 
@@ -670,6 +674,9 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'bondisseur') return wave >= 14 ? 3 : 2;
   if (type === 'lucarne') return wave >= 16 ? 3 : 2;
   if (type === 'tenaille') return wave >= 14 ? 2 : 1;
+  if (type === 'guetteur') return wave >= 16 ? 3 : 2;
+  if (type === 'bourron') return wave >= 14 ? 3 : 2;
+  if (type === 'crocheteur') return wave >= 14 ? 3 : 2;
   return 99;
 }
 
@@ -770,6 +777,11 @@ export class Game {
   private checkpointIndex = 0;
   private currentLevel = 0;
   private levelCompleteTimer = -1;
+  // v1.44 — séquence de victoire de fin de campagne : ne s'affiche jamais deux fois, jamais bloquante
+  // (un minuteur toujours armé mène à l'écran de fin, annulé proprement au retour au menu).
+  private victoryShown = false;
+  private victoryTimer = 0;
+  private victoryData: EndData | null = null;
   /** v1.40 : fondu au noir à l'entrée d'un niveau (1 = noir, descend vers 0). */
   private levelFade = 0;
   /** v1.42 : mise en scène d'entrée de chapitre — durée restante, durée totale, coupée au premier coup de feu. */
@@ -2457,7 +2469,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.43) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — TROIS DANS L’ABÎME (4-05, 4-08, 5-05)</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.44) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — TROIS DANS L’ABÎME (4-05, 4-08, 5-05)</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -2744,6 +2756,7 @@ export class Game {
   // Remise à zéro commune à un niveau et à un run de Boss Rush : compte, style, boss, HUD, audio.
   private resetRunCommon(): void {
     this.cancelCinematic();
+    this.cancelVictorySequence();
     this.readyLayer.style.display = 'none';
     this.chronoLayer.classList.add('hidden');
     this.chronoOpen = false;
@@ -4193,9 +4206,75 @@ export class Game {
       lore: false,
       note,
     };
-    this.hud.showEnd(data);
+    // v1.44 — FIN DE PARTIE : quand le dernier niveau tombe et que les 70 niveaux sont terminés
+    // (campagne normale), une séquence de victoire précède l'écran de fin avec le bilan complet
+    // (temps total, morts, crânes d'or, espèces vues) et le retour au menu. Jamais deux fois,
+    // jamais bloquante : le minuteur mène toujours à l'écran de fin.
+    const victory = isFinal && allDone && !ngOn && !withMutators;
+    if (victory) {
+      const totalTime = LEVELS.reduce((sum, l) => sum + (this.progress[String(l.index)]?.time ?? 0), 0);
+      data.kicker = `VICTOIRE — LES ${LEVEL_COUNT} NIVEAUX SONT TERMINÉS`;
+      data.title = 'L’ENFER EST SCELLÉ.';
+      data.calcNote = 'BILAN DE LA CAMPAGNE — TEMPS, MORTS, CRÂNES ET ESPÈCES VUES';
+      data.stats = [
+        { label: 'TEMPS TOTAL', value: fmtTime(totalTime) },
+        { label: 'MORTS', value: `${this.museum.deaths}` },
+        { label: 'CRÂNES D’OR', value: `${secretsFound} / ${secretTotal}` },
+        { label: 'ESPÈCES VUES', value: `${this.seenSpecies.size} / ${ENEMY_ROSTER.length}` },
+      ];
+      data.next = false;
+      data.replayLabel = 'REJOUER LA DERNIÈRE SALLE';
+      this.startVictorySequence(data);
+    } else {
+      this.hud.showEnd(data);
+    }
     // Le rejeu CHRONOS s'arrête avec le niveau : le mode forcé ne fuit ni vers « NIVEAU SUIVANT » ni vers « REJOUER ».
     this.clearChronoMode();
+  }
+
+  /** v1.44 — séquence de victoire : carton « VICTOIRE » sur la scène figée, ondes dorées, fanfare,
+   *  puis l'écran de fin (bilan) après 2,6 s. Guardée par victoryShown : jamais deux fois. */
+  private startVictorySequence(data: EndData): void {
+    if (this.victoryShown) {
+      this.hud.showEnd(data);
+      return;
+    }
+    this.victoryShown = true;
+    this.victoryData = data;
+    const phaseEl = this.cineLayer.querySelector<HTMLElement>('[data-cine-phase]');
+    const txt = phaseEl?.querySelector<HTMLElement>('[data-cine-phase-text]');
+    if (txt) txt.textContent = 'VICTOIRE — L’ENFER EST SCELLÉ';
+    this.cineLayer.classList.add('show');
+    phaseEl?.classList.add('show');
+    const pos = this.player.pos.clone();
+    this.fx.ring(pos.clone().setY(pos.y + 0.2), 12);
+    this.fx.ring(pos.clone().setY(pos.y + 0.2), 20);
+    this.fx.flash(pos.clone().setY(pos.y + 1.4), 2.2, 0xffd870);
+    this.player.addShake(0.5);
+    this.audio.play('goldFanfare', { volume: 1.05, pitch: 0.95 });
+    window.clearTimeout(this.victoryTimer);
+    this.victoryTimer = window.setTimeout(() => this.finishVictorySequence(), 2600);
+  }
+
+  private finishVictorySequence(): void {
+    const data = this.victoryData;
+    this.victoryTimer = 0;
+    this.victoryData = null;
+    this.cineLayer.classList.remove('show');
+    this.cineLayer.querySelectorAll('.show').forEach((el) => el.classList.remove('show'));
+    if (data && this.state === 'end') this.hud.showEnd(data);
+  }
+
+  private cancelVictorySequence(): void {
+    if (this.victoryTimer) {
+      window.clearTimeout(this.victoryTimer);
+      this.victoryTimer = 0;
+    }
+    this.victoryData = null;
+    if (this.cineLayer) {
+      this.cineLayer.classList.remove('show');
+      this.cineLayer.querySelectorAll('.show').forEach((el) => el.classList.remove('show'));
+    }
   }
 
   // Écran de fin d'une épreuve (défi à part) : réussite ou échec, temps, temps cible, coups encaissés,
@@ -7106,6 +7185,9 @@ export class Game {
     this.frenzyTimer = 0;
     this.secretThisRun = false;
     this.cancelCinematic();
+    this.cancelVictorySequence();
+    // De retour au menu, une nouvelle campagne peut rejouer sa séquence de victoire une fois.
+    this.victoryShown = false;
     // Le tutoriel de la salle d'entraînement ne doit pas déborder sur le niveau suivant.
     this.hud.hideTutorial();
     this.readyChapter = Math.floor(finished / LEVELS_PER_CHAPTER);

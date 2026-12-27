@@ -7,7 +7,7 @@
 // v1.27 (GÉMEAU, OUVREUR, ÉPINE, NOCTURNE) + 4 nouvelles espèces de la v1.29 (RAFALE, SOURICIÈRE,
 // BOUCLIER, SOUFFLET) + 2 nouvelles espèces de la v1.31 (JOUTEUR, JETEUR) + 2 nouvelles espèces de la v1.32
 // (REMPART, VENTOUSE) + 2 de la v1.42 (SOUDEUR, MARTELEUR) + 3 de la v1.43 (BONDISSEUR, LUCARNE,
-// TENAILLE), chacune avec un rôle distinct. La SENTINELLE (mini-boss
+// TENAILLE) + 3 de la v1.44 (GUETTEUR, BOURRON, CROCHETEUR, chapitres 4 à 7), chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
 export type EnemyType =
@@ -56,6 +56,9 @@ export type EnemyType =
   | 'bondisseur'
   | 'lucarne'
   | 'tenaille'
+  | 'guetteur'
+  | 'bourron'
+  | 'crocheteur'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -96,7 +99,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -732,6 +735,49 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x4a9a86, corpseColor: 0x214a42, heal: 22, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.43',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.44)
+  {
+    type: 'guetteur',
+    name: 'GUETTEUR',
+    role: 'Tireur à couvert',
+    tag: 'GUETTEUR — IL TIRE, PUIS SE RECHARGE À COUVERT',
+    behavior: 'Tireur des chapitres 4 à 7 : il garde 10 à 15 m, télégraphie 0,7 s (cercle bleu au bout de son canon), puis tire une orbe rapide parable (10 dégâts, 21 m/s). Juste après le tir, il se recharge 1,6 s derrière le plus proche obstacle qui coupe ta ligne de vue : à couvert, il ne peut plus tirer et reste vulnérable pendant qu’il recharge. S’il ne trouve aucun couvert, il recule en gardant ses distances. Recharge 2,4 à 3,2 s.',
+    counter: 'Pendant sa recharge de 1,6 s, contourne le couvert ou tire dans le dos du bloc : il ne riposte pas. Pare ou esquive l’orbe, qui est parable.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 30, speed: 3.8, radius: 0.58, height: 2.05, headY: 1.8, headR: 0.34,
+    color: 0x6a7ab8, corpseColor: 0x2c3550, heal: 20, points: 490, ranged: 24,
+    newcomer: true, wave: 'v1.44',
+  },
+  {
+    type: 'bourron',
+    name: 'BOURRON',
+    role: 'Sac qui éclate en deux',
+    tag: 'BOURRON — À SA MORT, IL ÉCLATE EN DEUX PETITS',
+    behavior: 'Bête à sac des chapitres 4 à 7 : elle avance jusqu’à 2,8 m, télégraphie 0,6 s (anneau au sol), puis frappe d’un coup de sac (10 dégâts, poussée de 4 m/s) et recharge 2,2 à 3,0 s. À sa mort, le sac éclate en deux BOURRONS MINEURS (12 PV chacun, plus petits et plus vifs) : un tir explosif, la railcannon ou un tir à la tête l’empêchent d’éclater. Chaque petit frappe à 2,4 m (7 dégâts).',
+    counter: 'Abats-le d’une explosion, de la railcannon ou d’une balle dans la tête pour éviter les deux petits ; sinon, élimine-les vite : ils sont fragiles (12 PV) et rapides.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-03',
+    hp: 44, speed: 3.5, radius: 0.7, height: 2.25, headY: 2.0, headR: 0.36,
+    color: 0xb86a8a, corpseColor: 0x5a2c40, heal: 24, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.44',
+  },
+  {
+    type: 'crocheteur',
+    name: 'CROCHETEUR',
+    role: 'Grappin qui colle au joueur',
+    tag: 'CROCHETEUR — UNE FOIS CROCHÉ, IL T’EMPÊCHE DE RECULER',
+    behavior: 'Traqueur des chapitres 4 à 7 : il fonce sur toi à 4,6 m/s (3,1 m/s sous 3 m) et, à 3,4 m, télégraphie 0,55 s (cercle orange à ses pieds). Le croc part : 9 dégâts ; si tu es encore à moins de 3,6 m, tu restes CROCHÉ 1,2 s : il te colle à 1,9 m et annule toute vitesse qui t’éloigne de lui (impossible de reculer), mais un dash ou un pas de côté le rompt. Il reste ensuite planté 0,6 s, puis recharge 2,4 à 3,0 s.',
+    counter: 'Un dash pendant les 0,55 s du télégraphe ou dans les 1,2 s du croc rompt le grappin ; sinon, avance ou tourne autour de lui plutôt que de reculer, et tire pendant sa récupération de 0,6 s.',
+    survivalWave: 14,
+    fromChapter: 3,
+    since: '4-04',
+    hp: 36, speed: 4.6, radius: 0.62, height: 2.0, headY: 1.75, headR: 0.32,
+    color: 0xc07a4a, corpseColor: 0x5e3418, heal: 22, points: 510, ranged: 0,
+    newcomer: true, wave: 'v1.44',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -778,6 +824,9 @@ export const V142_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.43 — Les trois espèces ajoutées par la vague v1.43 (BONDISSEUR, LUCARNE, TENAILLE). */
 export const V143_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.43').map((e) => e.type);
 
+/** v1.44 — Les trois espèces ajoutées par la vague v1.44 (GUETTEUR, BOURRON, CROCHETEUR). */
+export const V144_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.44').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -806,4 +855,5 @@ export const ENEMY_ROSTER_STATS = {
   v132: ENEMY_ROSTER.filter((e) => e.wave === 'v1.32').length,
   v142: ENEMY_ROSTER.filter((e) => e.wave === 'v1.42').length,
   v143: ENEMY_ROSTER.filter((e) => e.wave === 'v1.43').length,
+  v144: ENEMY_ROSTER.filter((e) => e.wave === 'v1.44').length,
 };
