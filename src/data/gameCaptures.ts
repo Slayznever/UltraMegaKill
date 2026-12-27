@@ -15,18 +15,18 @@ const CAPTURES: GameCapture[] = [
   {
     id: 'v157-a',
     src: 'img/captures/v157-a.webp',
-    title: 'GARDIEN v1.57 — 3-04 LES CLOCHES (LA FOURNAISE, NUIT DE BRAISES ÉTOUFFÉES) : LE TAMBOUR ET LE TÉLÉGRAPHE DE LA BATTUE',
+    title: 'GARDIEN v1.57 — 3-04 SOUFFLET 03 (LA FOURNAISE, NUIT DE BRAISES ÉTOUFFÉES) : LE TAMBOUR DE FACE ET LES DEUX ANNEAUX AU SOL',
     legend:
-      'Salle de 3-04 LES CLOCHES dans LA FOURNAISE, build v1.57.0, ambiance NUIT DE BRAISES ÉTOUFFÉES : LE TAMBOUR (16e gardien de salle, 315 PV, type zone, voxel de salle teinté or) debout au centre, en plein télégraphe de la BATTUE. Au sol, deux cercles ambre 0xffd24a à liseré sombre 0x10140a : le cercle de 2,4 m sous le gardien et celui de 3,2 m sur la position verrouillée du joueur (au premier plan). Murs rouges sombres à veines incandescentes, sol de braises, arme du joueur au premier plan à droite, sans HUD. Capture prise en 1440×900.',
-    alt: 'Salle rouge sombre de 3-04 LES CLOCHES en v1.57 : au centre, un gardien voxel doré, LE TAMBOUR, debout dans deux cercles ambre bordés de sombre tracés au sol, l’un de 2,4 m sous lui et l’autre de 3,2 m au premier plan ; murs à veines rouges, sol de braises, arme du joueur au premier plan à droite.',
+      'Salle de 3-04 SOUFFLET 03 (LA FOURNAISE), build v1.57.0 : LE TAMBOUR, grand robot voxel ambre (panneaux plus clairs sur le torse, les épaules et les jambes, deux yeux pâles), fait face au joueur au centre de l’image. Au sol, deux anneaux jaune vif : l’un autour de ses pieds, l’autre, plus grand, au premier plan autour de l’emplacement du joueur. Murs rouge sombre couverts de veines rouge-orange, sol de braises avec traînées et étincelles, porte sombre derrière le gardien avec une lampe rouge et de petits rectangles blancs, structure noire à bande jaune à gauche, arme du joueur au premier plan à droite. Ni HUD ni texte à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle rouge sombre de 3-04 SOUFFLET 03 en v1.57 : au centre, LE TAMBOUR, grand robot voxel ambre, fait face au joueur ; un anneau jaune vif entoure ses pieds et un second, plus grand, entoure le joueur au premier plan ; murs à veines rouge-orange, sol de braises, arme du joueur au premier plan à droite.',
   },
   {
     id: 'v157-b',
     src: 'img/captures/v157-b.webp',
-    title: 'SALLE v1.57 — 3-04 LES CLOCHES (LA FOURNAISE) : LA HERSE DE SALLE FERMÉE ET LE TAMBOUR',
+    title: 'SALLE v1.57 — 3-04 SOUFFLET 03 (LA FOURNAISE) : LE TAMBOUR DE PRÈS ET LA HERSE FERMÉE AU FOND',
     legend:
-      'Salle de 3-04 LES CLOCHES dans LA FOURNAISE, build v1.57.0 : la herse de la salle du gardien est fermée (grande plaque d’acier riveté sombre qui barre la salle de part en part, reflet au centre), LE TAMBOUR (voxel doré, 315 PV) se tient debout à gauche, sol de braises rouges, arme du joueur au premier plan à droite, sans HUD. Capture prise en 1440×900.',
-    alt: 'Salle de 3-04 LES CLOCHES en v1.57 : la herse d’acier riveté fermée barre le fond de la salle, le gardien voxel doré LE TAMBOUR se tient à gauche, sol de braises rouges et arme du joueur au premier plan à droite.',
+      'Salle de 3-04 SOUFFLET 03 (LA FOURNAISE), build v1.57.0 : LE TAMBOUR vu de tout près sur la gauche (torse et jambes ambre à panneaux clairs, deux yeux pâles, un éclat bleu derrière lui) ; au fond, la herse fermée : une grande plaque d’acier sombre et rivetée, avec un reflet clair au centre ; au sol devant le joueur, un anneau sombre ; sol de braises rouge-orange, mur de droite éclairé de veines et d’étincelles jaunes, plafond noir barré d’une bande jaune, arme du joueur au premier plan à droite. Ni HUD ni texte à l’écran. Capture prise en 1440×900.',
+    alt: 'Salle rouge sombre de 3-04 SOUFFLET 03 en v1.57 : LE TAMBOUR, robot voxel ambre, vu de près à gauche ; au fond, la plaque d’acier sombre et rivetée de la herse fermée avec un reflet clair au centre ; anneau sombre au sol devant le joueur ; sol de braises et arme du joueur au premier plan à droite.',
   },
   {
     id: 'v156-a',
@@ -629,8 +629,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.55 ouvrent la galerie, puis les v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.57 ouvrent la galerie, puis les v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v157-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v156-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v155-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v154-')),
@@ -653,6 +654,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v157-') &&
       !capture.id.startsWith('v156-') &&
       !capture.id.startsWith('v155-') &&
       !capture.id.startsWith('v154-') &&

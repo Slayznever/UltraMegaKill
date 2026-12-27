@@ -670,7 +670,7 @@ export function GameRenderPanel() {
           </p>
         </div>
         <div className="grn-v124" id="design-v157">
-          <h5>LECTURE v1.57 — CORRECTIF DES CRÂNES D’OR ET DE L’OBJET DE LORE (mark → markTree, level.ts) ET 16e GARDIEN DE SALLE LE TAMBOUR EN 3-04 LES CLOCHES (315 PV, TYPE ZONE, BATTUE 1,0 s / 15 DÉGÂTS, BANDE 0,95 s / 12 DÉGÂTS, COOP 16) — 16 GARDIENS, 86 BOSS, MUSÉE 16/16 — TRAME 6-06 HAUTE 14,7 ms / 18,9 ms</h5>
+          <h5>LECTURE v1.57 — CORRECTIF DES CRÂNES D’OR ET DE L’OBJET DE LORE (mark → markTree, level.ts) ET 16e GARDIEN DE SALLE LE TAMBOUR EN 3-04 SOUFFLET 03 (315 PV, TYPE ZONE, BATTUE 1,0 s / 15 DÉGÂTS, BANDE 0,95 s / 12 DÉGÂTS, SOIN +40 PV, COOP 16, ÉCARTÉ : « 3-04 LES CLOCHES » EST FAUX, C’EST 4-04) — 16 GARDIENS, 86 BOSS, MUSÉE 16/16 — TRAME 6-06 HAUTE 14,7 ms / 18,9 ms</h5>
           <p>
             <b>CHANTIER :</b> {DESIGN_V157.resume}
           </p>
