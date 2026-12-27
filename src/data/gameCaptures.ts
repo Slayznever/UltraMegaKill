@@ -13,6 +13,30 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v143-relief',
+    src: 'img/captures/v143-relief.webp',
+    title: 'RELIEF v1.43 — 1-07 : CORNICHES, TUYAUX, NICHE À LAMPE, SEUILS ET POUTRES',
+    legend:
+      'Salle de 1-07 dans LE PRÉLUDE après la v1.43 : vrai relief posé par le générateur de salle sur les murs de rouille — corniche à 2,75 m (segments de 4,4 m à liseré d’acier et consoles), deux tuyaux qui courent le long du mur, niche murale à lampe orange (cadre en saillie, fond sombre, halo), seuil et platine d’acier au sol, poutres secondaires et sablières au plafond. La seule collision ajoutée est celle des corniches.',
+    alt: 'Salle 1-07 du chapitre 1 LE PRÉLUDE après la v1.43 : murs de rouille, corniche en acier à liseré clair et consoles le long du mur de droite, deux tuyaux horizontaux, niche murale à lampe orange avec halo, plaque de seuil en acier au sol à gauche, poutres et traverses au plafond, revolver PIERCER au premier plan.',
+  },
+  {
+    id: 'v143-especes',
+    src: 'img/captures/v143-especes.webp',
+    title: 'ESPÈCES v1.43 — 2-03 : BONDISSEUR, LUCARNE ET TENAILLE DANS LE COFFRE-FORT',
+    legend:
+      'Salle de 2-03 dans LE COFFRE après la v1.43 : les trois nouvelles espèces réunies devant le décor enrichi — TENAILLE à gauche (pince-bouclier sur le flanc), LUCARNE au centre (tireuse à ouverture, lueur violette) et BONDISSEUR à droite (sauteur vert) ; derrière elles, niches murales à lampe dorée, corniches à liseré d’or, tuyaux, grilles en fonte et cadres d’acier au sol, liernes et sablières au plafond, enseigne COFFRE-FORT 02.',
+    alt: 'Salle 2-03 COFFRE-FORT 02 du chapitre 2 LE COFFRE après la v1.43 : murs de tuiles bleues à cadres dorés, niches murales à lampe jaune, corniches et tuyaux le long des murs, grilles et plaques d’acier au sol, poutres au plafond ; au centre, les trois nouvelles espèces TENAILLE (pince-bouclier à gauche), LUCARNE (lueur violette) et BONDISSEUR (vert, à droite).',
+  },
+  {
+    id: 'v143-couronne',
+    src: 'img/captures/v143-couronne.webp',
+    title: 'BOSS v1.43 — 5-05 LE PANTHÉON : LA COURONNE, DIXIÈME BOSS DE SALLE',
+    legend:
+      'Salle de 5-05 dans LE PANTHÉON après la v1.43 : LA COURONNE, dixième boss de salle (290 PV, type zone), gardien doré à couronne et cœur lumineux, face au joueur ; barre de vie « LA COURONNE — PHASE 1 » en haut de l’écran, décor du Panthéon (colonnes d’or, corniches, niches à lampe jaune, tuyaux, poutres) et style DESTRUCTIVE.',
+    alt: 'Salle 5-05 du chapitre 5 LE PANTHÉON après la v1.43 : LA COURONNE, boss de salle doré à couronne et torse lumineux, debout au centre devant un bloc sombre, barre de vie rouge « LA COURONNE » en haut de l’écran, colonnes dorées, niche à lampe jaune et étagère murale à gauche, revolver PIERCER au premier plan.',
+  },
+  {
     id: 'menu',
     src: 'img/captures/menu.webp',
     title: 'MENU DES NIVEAUX',
@@ -343,6 +367,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les trois captures v1.41 ouvrent la galerie, puis les v1.40, les v1.39, les v1.38, les v1.37 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v143-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v142-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v141-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v140-')),
@@ -351,6 +376,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v143-') &&
       !capture.id.startsWith('v142-') &&
       !capture.id.startsWith('v141-') &&
       !capture.id.startsWith('v140-') &&

@@ -954,3 +954,65 @@ export const DESIGN_V142 = {
   limites:
     'les nouveaux détails des textures se voient surtout de près et dépendent de la répétition de la texture sur les parois ; les objets animés sont purement décoratifs (aucune collision, aucun blocage des tirs) et n’apparaissent que dans les salles d’au moins 12 m habillées par dressHall ; la mise en scène d’entrée dure 2,6 s et se coupe au premier coup de feu ; SOUDEUR et MARTELEUR n’apparaissent pas dans les chapitres 1 à 3 ; LE PILON ne garde que la 7-03 et reste hors épreuve, Rush et défi. Les mesures de trame restent prises dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique.',
 };
+
+export interface PerfV143Row {
+  code: string;
+  mark?: string;
+  /** Mesure publiée de la v1.42.0 (même poste, même protocole, HAUT, 1440×900, profile(16, 6)). */
+  v142: { median: number; p95: number; calls: number; tris: number; programs: number };
+  /** Build v1.43.0 (HAUT, 1440×900, profile(16, 6)). */
+  v143: { median: number; p95: number; calls: number; tris: number; programs: number };
+}
+
+/**
+ * v1.43 — relief réel dans les chapitres 1 à 3, trois nouvelles espèces, dixième boss de salle
+ * (LA COURONNE), brume volumétrique légère et halo de poussière : un passage de mesure ciblé sur
+ * la salle 6-06 en qualité HAUTE, comparé à la mesure publiée de la v1.42.0.
+ */
+export const RENDER_PERF_V143 = {
+  version: 'v1.43',
+  measured: true,
+  highBudgetMs: 14,
+  machine:
+    'Navigateur cloud Chromium (chaîne gl « ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version) »), canvas et rendu interne 1440×900 (ratio 1), onglet de jeu seul. Même poste et même script que la mesure publiée v1.42.',
+  protocol:
+    'Build de production servi localement, clic sur ▶ JOUER, qualité HAUTE (ombres PCF doux 2048², MSAA ×4, bloom 2 passes, aucun FXAA), g.begin(55) (6-06), 100 pas de simulation (1/60 s), écran d’entrée et effets remis à zéro, puis g.profile(16, 6) : 6 images de chauffe et 16 images mesurées, médiane et p95 en ms, compteurs renderer.info (appels, triangles, programmes).',
+  before:
+    'v1.42.0 (mesure publiée, même poste, vague d’ennemis en place) : 12,5 ms de médiane / 18,1 ms de p95, 309 appels de dessin, 80 448 triangles, 47 programmes.',
+  after:
+    'v1.43.0 : 6,0 ms de médiane / 10,8 ms de p95, 280 appels de dessin, 62 994 triangles, 46 programmes (update 1,0 ms, scène 5,2 ms, bloom 0,1 ms, FXAA 0,0 ms), 8 lampes visibles.',
+  note:
+    'CE QUE LA v1.43 CHANGE CÔTÉ COÛT : le relief des chapitres 1 à 3 est fusionné par matériau au build de la salle (aucun appel de dessin par corniche, tuyau, niche, grille ou poutre) ; la brume est un seul maillage additif par niveau (4 anneaux × 9 segments, un appel de dessin, seulement pour le niveau actif, coupé en qualité BAS) et son shader se contente d’un rim et d’une extinction, sans échantillon de texture ; le halo de poussière est un seul sprite additif, visible seulement dans une zone poussiéreuse ; les trois nouvelles espèces et LA COURONNE partagent les lots instanciés par type, les pools de projectiles et les particules existants.',
+  caveat:
+    'CE QUE CES CHIFFRES DISENT VRAIMENT : ce relevé v1.43 est pris sans la vague d’ennemis (aucun ennemi n’était encore réveillé après les 100 pas de simulation depuis le sas de la 6-06), alors que la mesure publiée v1.42 comptait 80 448 triangles avec la vague en place : les 280 appels, 62 994 triangles et 6,0 ms ne sont donc pas comparables terme à terme aux 309 appels, 80 448 triangles et 12,5 ms de la v1.42. Le budget de 14 ms est tenu avec une large marge sur ce poste (Chromium cloud, ANGLE Metal Apple M4 Pro, pas un GPU physique du joueur). Aucun décor retiré, aucune qualité baissée, aucune dépendance ajoutée ; coop v1.33.1 et gardien de la 4-08 intacts. Vérifié en navigateur : 1440×900 et 390×844 sans erreur console, niveau 1-06 terminé en solo, BONDISSEUR, LUCARNE, TENAILLE et LA COURONNE (5-05, 290 PV) apparus en salle, coop local ?test=1&local=1 (code UMK-, deux onglets liés, invité visible, tir de l’invité et dégâts appliqués par l’hôte).',
+  levels: [
+    {
+      code: '6-06',
+      mark: 'budget HAUT 14 ms',
+      v142: { median: 12.5, p95: 18.1, calls: 309, tris: 80448, programs: 47 },
+      v143: { median: 6.0, p95: 10.8, calls: 280, tris: 62994, programs: 46 },
+    },
+  ] as PerfV143Row[],
+};
+
+export const DESIGN_V143 = {
+  version: 'v1.43',
+  resume:
+    'RELIEF, ESPÈCES ET PROFONDEUR — un relief réel posé par le générateur de salle dans les chapitres 1 à 3 (corniches, tuyaux, niches à lampe, seuils, grilles, poutres), trois nouvelles espèces d’ennemis (BONDISSEUR, LUCARNE, TENAILLE), un dixième boss de salle (LA COURONNE, 5-05), et une passe de profondeur d’image (brume volumétrique légère sur les lampes et les gueules, halo de poussière qui suit la caméra). Sans toucher à aucun chiffre d’équilibrage existant, à une hitbox, à un texte de règle, au coop v1.33.1 ni au gardien de la 4-08 ; aucune dépendance ajoutée.',
+  relief:
+    'RELIEF RÉEL (level.ts, dressChapterRelief, salles procédurales des chapitres 1 à 3 seulement, appelée avant la chambre du portail) : par côté, des corniches à 2,75 m du sol (segments de 4,4 m, 0,42 m de saillie, 0,32 m de haut, liseré de 0,13 m sous la corniche, deux consoles par segment) — seule collision ajoutée, on peut s’y poser ; deux tuyaux qui courent le long du mur (3,46 m et 3,66 m, rayons 0,10 et 0,07 m, colliers et attaches) ; deux niches murales à lampe (cadre en saillie de 0,34 m, fond sombre, barre lumineuse dans le cadre, halo, bande de sol « danger » au pied) ; un seuil et une petite marche au pied du mur ; une grille en fonte affleurante au sol (plaque « grate » 2,0 × 1,3 m, cadre d’acier) — seuils, marches et grilles sont sans collision ; au plafond (si hauteur ≥ 6 m), deux liernes longitudinales à mi-largeur, deux sablières contre les murs et leurs attaches. Matériaux par chapitre : Prélude béton + acier, Coffre laiton + acier, Fournaise acier + laiton. Placement filtré par clearOf : hors herse (±2,8 m), hors blocs de la disposition (inLayoutBlocks) et hors coins à crâne (de z = −l + 6,4 à −1,4) : aucun passage ni aucune cachette de crâne bloqué. Tout le relief est fusionné par matériau au build.',
+  especes:
+    'TROIS NOUVELLES ESPÈCES (enemyRoster.ts, enemies.ts, enemyModels.ts, enemySprites.ts, level.ts, game.ts), toutes fromChapter 0 (chapitres 1 à 3), newcomer, vague v1.43, ajoutées aux pools CHAPTER_POOLS des chapitres 1 à 3 et à la Survie, au musée et au carnet : BONDISSEUR (34 PV, vitesse 4,8 m/s, rayon 0,62, hauteur 2,0, 480 points, dès 1-06) — approche à 8–13 m, télégraphe 0,55 s (cercle d’arrivée au sol qui grandit), saut en cloche de 0,62 s jusqu’à 12 m (3,4 m de haut, jamais dans un mur ni un couvert), atterrissage 3,2 m / 10 dégâts / poussée 5 m/s, récupération 0,9 s, recharge 2,4–3,2 s, Survie vague 10 (3 au plus, 2 au plus dès la vague 14) ; LUCARNE (24 PV, 4,0 m/s, rayon 0,56, hauteur 1,95, 450 points, dès 2-03) — garde 9–14 m, télégraphe 0,8 s (cercle lumineux à 2,6 m sur le flanc du joueur), la lucarne s’ouvre à cet endroit et tire une orbe rapide parable (9 dégâts, 20 m/s), immobile pendant l’ouverture, recharge 2,4–3,0 s, Survie vague 12 (3 au plus, 2 au plus dès la vague 14) ; TENAILLE (38 PV, 3,1 m/s, rayon 0,66, hauteur 2,1, 520 points, dès 3-04) — pince-bouclier tenue d’un côté (shieldSide ±1 : les tirs légers venant de ce flanc sont bloqués), télégraphe 0,6 s, frappe en arc frontal de 3,4 m (11 dégâts, parable, poussée), puis la pince change de côté (shieldSide = −shieldSide) pendant 1,2 s et découvre l’autre flanc, Survie vague 12 (2 au plus, 1 au plus dès la vague 14). Roster : 45 espèces.',
+  boss:
+    'DIXIÈME BOSS DE SALLE — LA COURONNE (bossData.ts ROOM_BOSSES, 10e entrée, id « couronne », « Cime du Panthéon », chapitre 5, niveau 44 = 5-05, 290 PV, type zone, catégories mêlée + zone, récompense soin +40 PV, code de variante coop 10) : RUÉE DORÉE — télégraphe 0,6 s (trait doré dans l’axe verrouillé), charge à 14 m/s sur 12 m au plus, 14 dégâts et poussée de 8, s’arrête au mur, un pas de côté suffit ; PLUIE D’OR — télégraphe 0,8 s (trois cercles verrouillés autour du joueur), orbes parables de 10 dégâts chacune. enemies.ts : aiSalleCouronne, teintes salleBodyTint (1,85 / 1,45 / 0,62) et salleGlowTint (2,3 / 1,8 / 0,7), salleBulk 1,08 (réutilise le modèle du gardien de salle teinté or), FAMILY_GLOW, nom et compteur du musée (10 gardiens, 3 dans l’Abîme : 4-05, 4-08, 5-05), snapshot coop (v = 10). Hors épreuve, Rush et défi comme les autres gardiens ; le gardien ŒIL DE LA FAILLE de 4-08 reste intact.',
+  profondeur:
+    'PROFONDEUR D’IMAGE (level.ts, game.ts) : BRUME VOLUMÉTRIQUE — fogVolume() enregistre un cône additif (origine, direction, longueur, rayons r0 → r1, couleur, force) pour chaque lampe plafonnée (ceilLight : 3,4 m de long, rayons 0,55 → 2,7 m, force 0,15 × lueur), pour la gueule du Prélude (5,5 m, rayons 1,3 → 3,1, orange 0xff7a3a) et pour les gueules de four de la Fournaise (3,6 m, rayons 0,8 → 1,9, 0xff7a30) ; finalizeFog() fusionne le tout en un BufferGeometry par niveau (4 anneaux × 9 segments, attributs position, normale, couleur et fade = (1 − t)^1,6), un seul ShaderMaterial partagé (uTime, rim = 1 − |N·V|, extinction le long du cône, respiration lente, faces arrière atténuées) ; un mesh par niveau dans heavyDeco, visible seulement pour le niveau actif et jamais en qualité BAS ; le premier réglage (force × 1 et facteur 0,9) donnait un cône trop plein : ramené à force × 0,5 et facteur 0,42. HALO DE POUSSIÈRE — dustZone() enregistre les zones poussiéreuses (puits de lumière de lightShaft, grandes nefs de dressHall dès 12 m) ; updateDustHalo() fond la présence (damp 1,6/s) et pilote un unique sprite additif dustHalo (texture de lueur, opacité 0,085 × présence, teinte du chapitre, position joueur + 1,55 m, échelle ~10,5 m), visible seulement dans une zone et hors qualité BAS ; libéré dans dispose().',
+  equilibrage:
+    'ÉQUILIBRAGE ET INTÉGRITÉ : aucun dégât, PV, seuil, vitesse, hitbox, collisionneur ni texte de règle existants modifiés ; les valeurs de BONDISSEUR, LUCARNE, TENAILLE et LA COURONNE sont propres et calées sur leurs voisins ; la seule collision ajoutée est celle des corniches du relief (on s’y pose, aucun passage bloqué) ; coop v1.33.1 et gardien de la 4-08 intacts ; aucune dépendance ajoutée ; aucun décor retiré ; qualité HAUTE inchangée (MSAA ×4, bloom 2 passes, ombres 2048², 8 lampes visibles).',
+  perf:
+    'Voir le tableau trame v1.43 ci-dessous : 6,0 ms de médiane / 10,8 ms de p95 sur 6-06 en HAUTE, 280 appels, 62 994 triangles, 46 programmes, contre la mesure publiée v1.42 (12,5 ms / 18,1 ms, 309 appels, 80 448 triangles, 47 programmes). Relevé sans la vague d’ennemis : le budget de 14 ms est tenu, mais les triangles ne sont pas comparables à ceux de la v1.42 (vague en place).',
+  captures:
+    'Trois vues 1440×900 du build v1.43 en WebP (v143-relief en 1-07 : corniches, tuyaux, niches à lampe, poutres et seuils sur les murs de rouille ; v143-especes en 2-03 : les trois nouvelles espèces BONDISSEUR, LUCARNE et TENAILLE devant les niches dorées, corniches, tuyaux, grilles et poutres de la salle ; v143-couronne en 5-05 : LA COURONNE, dixième boss de salle, barre de vie « LA COURONNE — PHASE 1 », devant le décor doré du Panthéon) ajoutées à la galerie, les sources PNG restant dans shots/.',
+  limites:
+    'les corniches sont la seule collision ajoutée : on peut s’y poser mais pas marcher dessus comme sur un pont (segments de 4,4 m séparés de 0,6 m) ; la brume et le halo de poussière sont coupés en qualité BAS ; la brume reste volontairement discrète (bords de cône, jamais un volume plein) et se remarque surtout sous les lampes et devant les gueules ; les nouvelles espèces n’apparaissent pas dans les chapitres 4 à 7 (hors Survie) ; LA COURONNE ne garde que la 5-05 ; la trame v1.43 est prise sans la vague d’ennemis de la 6-06, dans le navigateur cloud (ANGLE Metal), pas sur un GPU physique ; le test coop local a été fait dans le navigateur cloud, où l’onglet en arrière-plan se met en veille : le lien y est marqué « perdu » après 10 s sans snapshot, ce qui n’arrive pas avec deux fenêtres visibles.',
+};
