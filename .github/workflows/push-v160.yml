@@ -1,0 +1,21 @@
+name: Temp push v1.60
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch bundle and merge
+        run: |
+          curl -sSL -H "X-Pinggy-No-Screen: true" -o /tmp/repo.bundle "https://odlci-15-204-162-119.free.pinggy.net/repo.bundle"
+          git bundle verify /tmp/repo.bundle
+          git fetch /tmp/repo.bundle 'refs/heads/main:refs/remotes/bundle/main'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff -m "Merge v1.60 hash fix from bundle" refs/remotes/bundle/main
+          git push origin HEAD:main
