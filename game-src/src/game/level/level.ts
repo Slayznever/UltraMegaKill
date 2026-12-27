@@ -1305,6 +1305,9 @@ export class Level {
   /** Fumées légères (v1.22) : émissions périodiques des salles des chapitres 1 à 5 (coupées en BAS). */
   private smokeVents: { level: number; x: number; y: number; z: number; timer: number; period: number }[] = [];
   private steamPos = new THREE.Vector3();
+  /** v1.56 : buses et fumées du décor indexées par niveau. */
+  private jetsByLevel: Map<number, { level: number; x: number; y: number; z: number; timer: number; period: number }[]> | null = null;
+  private smokeByLevel: Map<number, { level: number; x: number; y: number; z: number; timer: number; period: number }[]> | null = null;
   private barrierWall: Box | null = null;
   private bossGateBox: Box | null = null;
   private bossGateMesh: THREE.Mesh | null = null;
@@ -1313,6 +1316,8 @@ export class Level {
   private roomDoors = new Map<number, { mesh: THREE.Mesh; box: Box | null; closedY: number; openY: number; closed: boolean }>();
   private puzzles = new Map<number, PuzzleState>();
   private procLights = new Map<number, THREE.PointLight[]>();
+  /** v1.56 : halos du décor indexés par niveau (un seul niveau parcouru par image). */
+  private glowsByLevel: Map<number, { sp: THREE.Sprite }[]> | null = null;
   /** Portes de chaque niveau (sas, arène, boss ou porte scellée), dans l'ordre de progression : écarts du MIROIR. */
   private levelDoors = new Map<number, MirrorDoorDef[]>();
 
@@ -2354,11 +2359,18 @@ void main() {
     const cap = q === 'high' ? 18 : q === 'medium' ? 12 : 8;
     const pick = this.glowPick;
     pick.length = 0;
-    for (const g of this.glows) {
-      if (g.lvl !== this.activeLevel) {
-        if (g.sp.visible) g.sp.visible = false;
-        continue;
+    // v1.56 : index des halos par niveau (construit une fois) — on ne parcourt que le niveau actif au
+    // lieu des ~70 salles à chaque image. Les halos des autres niveaux sont déjà masqués par setActiveLevel/setQuality.
+    if (!this.glowsByLevel) {
+      this.glowsByLevel = new Map();
+      for (const g of this.glows) {
+        const a = this.glowsByLevel.get(g.lvl) ?? [];
+        a.push(g);
+        this.glowsByLevel.set(g.lvl, a);
       }
+    }
+    const glowsActive = this.glowsByLevel.get(this.activeLevel) ?? [];
+    for (const g of glowsActive) {
       const dx = g.sp.position.x - playerPos.x;
       const dy = g.sp.position.y - playerPos.y;
       const dz = g.sp.position.z - playerPos.z;
@@ -4922,6 +4934,38 @@ void main() {
       }
       b.root.add(mm);
     }
+    // v1.56 : matrices figées du décor statique. Le niveau entier (70 salles, ~16 000 objets) était
+    // recomposé à chaque image (scene.updateMatrixWorld force=true) alors que seuls les objets animés
+    // bougent. Les objets animés (listes swings/bobs/spinners + objets protégés et leurs parents)
+    // gardent leur mise à jour ; tout le reste est figé une fois pour toutes.
+    this.group.updateMatrixWorld(true);
+    const moving = new Set<THREE.Object3D>();
+    const addTree = (o: THREE.Object3D | null | undefined): void => {
+      if (o) o.traverse((c) => moving.add(c));
+    };
+    for (const sp of this.spinners) addTree(sp.obj);
+    for (const sw of this.swings) addTree(sw.obj);
+    for (const b of this.bobs) addTree(b.obj);
+    for (const o of protectedSet) addTree(o);
+    const keep = new Set<THREE.Object3D>();
+    const keepUp = (o: THREE.Object3D): void => {
+      let p: THREE.Object3D | null = o;
+      while (p && p !== this.group) {
+        keep.add(p);
+        p = p.parent;
+      }
+    };
+    for (const o of moving) keepUp(o);
+    for (const o of protectedSet) keepUp(o);
+    this.group.traverse((o) => {
+      if (keep.has(o) || moving.has(o)) return;
+      o.matrixAutoUpdate = false;
+      o.matrixWorldAutoUpdate = false;
+    });
+    this.group.matrixAutoUpdate = false;
+    this.group.matrixWorldAutoUpdate = true;
+    // La racine de scène ne bouge jamais : sans cela, updateMatrixWorld force=true chaque image.
+    this.scene.matrixAutoUpdate = false;
   }
 
   /** Liste des kinds de surface connus (pour la fusion statique). */
@@ -7715,8 +7759,22 @@ void main() {
     // v1.23 : en HAUT, seules les 3 buses du niveau actif les plus proches du joueur émettent (particules plafonnées).
     const hiQ = this.quality === 'high';
     const jetPick: { jet: { level: number; x: number; y: number; z: number; timer: number; period: number }; d: number }[] = [];
-    for (const jet of this.steamJets) {
-      if (jet.level !== this.activeLevel) continue;
+    // v1.56 : buses et fumées indexées par niveau (une seule salle parcourue par image).
+    if (!this.jetsByLevel) {
+      this.jetsByLevel = new Map();
+      this.smokeByLevel = new Map();
+      for (const jet of this.steamJets) {
+        const a = this.jetsByLevel.get(jet.level) ?? [];
+        a.push(jet);
+        this.jetsByLevel.set(jet.level, a);
+      }
+      for (const sm of this.smokeVents) {
+        const a = this.smokeByLevel.get(sm.level) ?? [];
+        a.push(sm);
+        this.smokeByLevel.set(sm.level, a);
+      }
+    }
+    for (const jet of this.jetsByLevel.get(this.activeLevel) ?? []) {
       if (!hiQ) {
         jet.timer -= dt;
         if (jet.timer <= 0) {
@@ -7790,8 +7848,7 @@ void main() {
     // v1.23 : plafonnées aux 2 émissions du niveau actif les plus proches du joueur (et à 30 m).
     if (this.quality !== 'low') {
       const smokePick: { sm: { level: number; x: number; y: number; z: number; timer: number; period: number }; d: number }[] = [];
-      for (const sm of this.smokeVents) {
-        if (sm.level !== this.activeLevel) continue;
+      for (const sm of this.smokeByLevel?.get(this.activeLevel) ?? []) {
         const dx = sm.x - playerPos.x;
         const dz = sm.z - playerPos.z;
         const d = dx * dx + dz * dz;

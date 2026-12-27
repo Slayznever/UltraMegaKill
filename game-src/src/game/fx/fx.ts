@@ -862,10 +862,12 @@ export class Fx {
 
   // -------------------------------------------------------------- UPDATE
   update(dt: number): void {
-    // Sang
+    // Sang (v1.56 : le tampon GPU n'est transmis que si une goutte a bougé)
+    let bloodDirty = false;
     for (let i = 0; i < BLOOD_MAX; i++) {
       const p = this.bloodData[i]!;
       if (p.life <= 0) continue;
+      bloodDirty = true;
       p.life -= dt;
       p.vy -= p.gravity * dt;
       let x = this.bloodPos[i * 3]! + p.vx * dt;
@@ -888,13 +890,15 @@ export class Fx {
         this.bloodPos[i * 3 + 1] = -9999;
       }
     }
-    this.bloodGeo.attributes.position!.needsUpdate = true;
+    if (bloodDirty) this.bloodGeo.attributes.position!.needsUpdate = true;
 
     // Étincelles
     if (this.sparkPoints && this.sparkPos && this.sparkVel && this.sparkLife) {
       const geo = this.sparkPoints.geometry;
+      let sparkDirty = false;
       for (let i = 0; i < SPARK_MAX; i++) {
         if (this.sparkLife[i]! <= 0) continue;
+        sparkDirty = true;
         this.sparkLife[i]! -= dt;
         this.sparkVel[i * 3 + 1]! -= 30 * dt;
         this.sparkPos[i * 3]! += this.sparkVel[i * 3]! * dt;
@@ -902,7 +906,7 @@ export class Fx {
         this.sparkPos[i * 3 + 2]! += this.sparkVel[i * 3 + 2]! * dt;
         if (this.sparkLife[i]! <= 0) this.sparkPos[i * 3 + 1] = -9999;
       }
-      (geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      if (sparkDirty) (geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
     }
 
     // Gibs
@@ -1012,15 +1016,17 @@ export class Fx {
       if (this.coreLife[i]! <= 0) cm.visible = false;
     }
 
-    // Vapeur
+    // Vapeur (v1.56 : tampon transmis seulement si une volute a bougé)
+    let steamDirty = false;
     for (let i = 0; i < STEAM_MAX; i++) {
       if (this.steamLife[i]! <= 0) continue;
+      steamDirty = true;
       this.steamLife[i]! -= dt;
       this.steamPos[i * 3 + 1]! += dt * 0.55;
       this.steamPos[i * 3]! += Math.sin(this.steamLife[i]! * 2 + i) * dt * 0.12;
       if (this.steamLife[i]! <= 0) this.steamPos[i * 3 + 1] = -9999;
     }
-    (this.steamGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    if (steamDirty) (this.steamGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
 
     // Fumée : monte, ralentit et s'estompe (assombrie vers la fin de vie).
     let smokeDirty = false;
