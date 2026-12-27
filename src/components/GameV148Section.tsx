@@ -1,5 +1,6 @@
 import { V148_FEATURES, V148_PERF, V148_SHOTS } from '../data/gameV148';
 import { SectionHead } from './ui';
+import { GameV148Lecture } from './GameV148Lecture';
 
 /** VAGUE 61 — section de la v1.48.0 : quatre espèces neuves (56 → 60) pour les chapitres 5 à 7, deux captures, trame 6-06 HAUTE. */
 export function GameV148Section() {
@@ -15,7 +16,7 @@ export function GameV148Section() {
             <span className="is-blood">60 ESPÈCES AU ROSTER.</span>
           </>
         }
-        intro="La v1.48.0 ajoute quatre espèces d’ennemi : LA PRIEURE (chapitre 5, soigne ses alliés), LE VOLANT (chapitre 6, rayon tournant), LE SCELLEUR (chapitre 7, sceau sous le joueur) et LA COULÉE (chapitres 5 à 7, traînée de métal fondu). Placement en dur dans quatre niveaux chacune, pools des chapitres 5 à 7, Survie, carnet de chasse, télégraphes au sol aussi côté invité coop. Aucun chiffre d’équilibrage existant n’a changé : 60 espèces, 83 boss (70 de niveau + 13 gardiens), 13 gardiens de salle, 21 dispositions, 9 ambiances, musée 13/13 et 57 crânes."
+        intro="La v1.48.0 ajoute quatre espèces d’ennemi : LA PRIEURE (chapitre 5, soigne ses alliés), LE VOLANT (chapitre 6, rayon tournant), LE SCELLEUR (chapitre 7, sceau sous le joueur) et LA COULÉE (chapitres 5 à 7, traînée de métal fondu). Placement en dur dans quatre niveaux chacune, pool de leur chapitre (LA COULÉE dans les trois), Survie, carnet de chasse, télégraphes au sol aussi côté invité coop. Aucun chiffre d’équilibrage existant n’a changé : 60 espèces, 83 boss (70 de niveau + 13 gardiens), 13 gardiens de salle, 21 dispositions, 9 ambiances, musée 13/13 et 57 crânes."
         tag="FAIT"
       />
 
@@ -69,17 +70,7 @@ export function GameV148Section() {
         ))}
       </div>
 
-      <p className="v137-more v146-lecture__links">
-        <a href="#design-v148">
-          LIRE LA v1.48 DANS LE RENDU 3D <span aria-hidden="true">→</span>
-        </a>
-        <a href="#render-perf-v148-table">
-          TABLEAU TRAME v1.48 (6-06 HAUTE) <span aria-hidden="true">→</span>
-        </a>
-        <a href="#journal">
-          JOURNAL DE LA VAGUE 61 <span aria-hidden="true">→</span>
-        </a>
-      </p>
+      <GameV148Lecture />
     </section>
   );
 }
