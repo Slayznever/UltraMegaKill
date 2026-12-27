@@ -659,7 +659,7 @@ export function GameRenderPanel() {
           </p>
         </div>
         <div className="grn-v124" id="design-v151">
-          <h5>LECTURE v1.51 — QUATRE ESPÈCES NEUVES POUR LES CHAPITRES 4 À 7 : LE RÉPÉTEUR (4-02), LE PERFORATEUR (5-02), L’ACCUMULATEUR (6-02), LE GRAVEUR (7-04) — 64 ESPÈCES, TRAME 6-06 HAUTE À 12,7 ms</h5>
+          <h5>LECTURE v1.51 — QUATRE ESPÈCES NEUVES POUR LES CHAPITRES 4 À 7 : LE RÉPÉTEUR (4-02), LE PERFORATEUR (5-02), L’ACCUMULATEUR (6-02), LE GRAVEUR (7-04) — 64 ESPÈCES, TRAME 6-06 HAUTE À 12,7 ms DE MÉDIANE / 16,6 ms DE p95</h5>
           <p>
             <b>CHANTIER :</b> {DESIGN_V151.resume}
           </p>
@@ -712,7 +712,7 @@ export function GameRenderPanel() {
           <div className="gsn-table-wrap">
             <table className="gsn-table grn-table" id="render-perf-v151-table">
               <caption>
-                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.51.0 (mesure unique) comparé à la v1.50.0 (vague 63). Budget de 13 ms respecté en médiane. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
+                Trame HAUTE de la salle 6-06 (ms, médiane / p95), appels de dessin, triangles et programmes : build v1.51.0 (mesure unique) comparé à la v1.50.0 (vague 63). Médiane sous le budget de 13 ms (12,7 ms, contre 10,3 ms en v1.50) ; p95 au-dessus du budget (16,6 ms, contre 12,6 ms en v1.50). Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900.
               </caption>
               <thead>
                 <tr>

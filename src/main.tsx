@@ -16,6 +16,7 @@ import './styles/apex5.css';
 import './styles/apex6.css';
 import './styles/apex7.css';
 import './styles/sigma.css';
+import './styles/omega.css';
 import './styles/print.css';
 
 createRoot(document.getElementById('root')!).render(

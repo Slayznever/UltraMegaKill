@@ -1,0 +1,846 @@
+/* =========================================================
+   VAGUE 64 — lecture de la v1.51 (rendu du site).
+   Chargé après site.css … sigma.css, avant print.css.
+   Passe visuelle : lisibilité du bloc #lecture-v151 (titre,
+   chapeau), fiches des quatre espèces neuves (LE RÉPÉTEUR,
+   LE PERFORATEUR, L'ACCUMULATEUR, LE GRAVEUR) avec CE
+   QU'ELLE FAIT, COMMENT LA CONTRE, OÙ ON LA RENCONTRE et EN
+   QUOI ELLE DIFFÈRE DE L'ESPÈCE LA PLUS PROCHE, panneau des
+   chiffres, compteurs, trame de la 6-06 HAUTE (médiane
+   12,7 ms, p95 16,6 ms), section #v151, galerie v1.51,
+   rendu à 390 px, mouvement réduit et impression.
+   Couleurs : sombre cuivre et violet, accents ivoire et
+   ambre des quatre espèces ; texte au moins 4,5:1 sur son
+   fond. Aucune ancre existante n'est déplacée ni renommée.
+   ========================================================= */
+
+@media screen {
+  :root {
+    --v64-violet: #c79bff;
+    --v64-violet-line: rgba(180, 108, 255, 0.5);
+    --v64-violet-soft: rgba(180, 108, 255, 0.2);
+    --v64-ivory: #ffe9b8;
+    --v64-ivory-line: rgba(255, 233, 184, 0.45);
+    --v64-amber: #ffc050;
+    --v64-amber-line: rgba(255, 192, 80, 0.5);
+    --v64-copper: #f0b06e;
+    --v64-copper-line: rgba(240, 176, 110, 0.4);
+    --v64-copper-soft: rgba(240, 176, 110, 0.22);
+    --v64-red: #e2403c;
+    --v64-red-line: rgba(226, 64, 60, 0.55);
+    --v64-gold: #ffd7a6;
+    --v64-ink: #fff6e7;
+    --v64-body: #ddd3c2;
+    --v64-meta: #b6aa97;
+    --v64-panel: linear-gradient(180deg, #171413 0%, #110f0e 56%, #0d0c0b 100%);
+    --v64-panel-quiet: linear-gradient(180deg, #141211 0%, #0f0d0c 100%);
+    --v64-t: 180ms;
+    --v64-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------------- ancres de la vague ---------------- */
+
+  #lecture-v151,
+  #v151,
+  #design-v151,
+  #render-perf-v151-table {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------------- bloc de lecture v1.51 ---------------- */
+
+  .v151-lecture {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid var(--v64-violet-soft);
+    min-width: 0;
+    color: var(--v64-body);
+  }
+
+  .v151-lecture *,
+  .v151-lecture *::before,
+  .v151-lecture *::after {
+    min-width: 0;
+  }
+
+  .v151-lecture__title {
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(180, 108, 255, 0.4);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.6vw, 2.05rem);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    color: var(--v64-ink);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .v151-lecture__lead {
+    margin: 0 0 4px;
+    max-width: 78ch;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--v64-meta);
+    overflow-wrap: anywhere;
+  }
+
+  .v151-lecture__sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 0 14px;
+    padding: 6px 0 6px 12px;
+    border-left: 3px solid var(--v64-violet);
+    background: linear-gradient(90deg, rgba(180, 108, 255, 0.1), transparent 62%);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.13em;
+    color: var(--v64-gold);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- fiches des quatre espèces ---------------- */
+
+  .v151-species__card,
+  .v151-numbers__card,
+  .v151-perf {
+    min-width: 0;
+    padding: 20px 20px 18px;
+    border: 1px solid rgba(247, 242, 232, 0.14);
+    border-radius: 5px;
+    background: var(--v64-panel);
+    box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+  }
+
+  .v151-species {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v151-species__card {
+    position: relative;
+    border-top: 2px solid var(--v64-violet-line);
+    transition: border-color var(--v64-t) ease, box-shadow var(--v64-t) var(--v64-ease);
+  }
+
+  .v151-species__card[data-v151-species='perforateur'] {
+    border-top-color: var(--v64-ivory-line);
+  }
+
+  .v151-species__card[data-v151-species='accumulateur'] {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  .v151-species__card[data-v151-species='graveur'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  @media (hover: hover) {
+    .v151-species__card:hover {
+      border-color: var(--v64-violet-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(180, 108, 255, 0.55);
+    }
+
+    .v151-species__card[data-v151-species='perforateur']:hover {
+      border-color: var(--v64-ivory-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(255, 233, 184, 0.45);
+    }
+
+    .v151-species__card[data-v151-species='accumulateur']:hover {
+      border-color: var(--v64-amber-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(255, 192, 80, 0.5);
+    }
+
+    .v151-species__card[data-v151-species='graveur']:hover {
+      border-color: var(--v64-copper-line);
+      box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px rgba(240, 176, 110, 0.5);
+    }
+  }
+
+  .v151-species__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+
+  .v151-species__head h5,
+  .v151-numbers__card h5,
+  .v151-perf h5 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--v64-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .v151-species__hp {
+    flex: none;
+    margin-left: auto;
+    padding: 3px 9px;
+    border: 1px solid var(--v64-red-line);
+    border-radius: 2px;
+    background: rgba(226, 64, 60, 0.1);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #ffb5a8;
+    white-space: nowrap;
+  }
+
+  .v151-species__chapter {
+    display: block;
+    margin: 5px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: var(--v64-violet);
+    overflow-wrap: anywhere;
+  }
+
+  .v151-species__role {
+    margin: 10px 0 0;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    line-height: 1.22;
+    color: var(--v64-gold);
+    overflow-wrap: anywhere;
+  }
+
+  .v151-species__speed {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: var(--v64-meta);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v151-species__dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 16px 0 0;
+  }
+
+  .v151-species__dl > div {
+    padding-left: 12px;
+    border-left: 2px solid rgba(180, 108, 255, 0.3);
+  }
+
+  .v151-species__dl > div:nth-child(2) {
+    border-left-color: rgba(226, 64, 60, 0.4);
+  }
+
+  .v151-species__dl > div:nth-child(3) {
+    border-left-color: rgba(240, 176, 110, 0.32);
+  }
+
+  .v151-species__dl > .v151-species__diff {
+    padding: 10px 12px;
+    border: 1px solid var(--v64-ivory-line);
+    border-left: 3px solid var(--v64-ivory);
+    border-radius: 3px;
+    background: rgba(255, 233, 184, 0.06);
+  }
+
+  .v151-species__dl dt {
+    margin: 0 0 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--v64-gold);
+    overflow-wrap: anywhere;
+  }
+
+  .v151-species__diff dt {
+    color: var(--v64-ivory);
+  }
+
+  .v151-species__dl dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.64;
+    color: var(--v64-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v151-species__source {
+    margin: 13px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid rgba(240, 176, 110, 0.18);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: var(--v64-meta);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- panneau des chiffres ---------------- */
+
+  .v151-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v151-numbers__card {
+    border-top: 2px solid var(--v64-amber-line);
+    background: var(--v64-panel-quiet);
+    transition: border-color var(--v64-t) ease;
+  }
+
+  .v151-numbers__card[data-v151-mechanics='repeteur'] {
+    border-top-color: var(--v64-violet-line);
+  }
+
+  .v151-numbers__card[data-v151-mechanics='perforateur'] {
+    border-top-color: var(--v64-ivory-line);
+  }
+
+  .v151-numbers__card[data-v151-mechanics='graveur'] {
+    border-top-color: var(--v64-copper-line);
+  }
+
+  @media (hover: hover) {
+    .v151-numbers__card:hover {
+      border-top-color: var(--v64-red);
+    }
+  }
+
+  .v151-numbers__card h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--v64-gold);
+    line-height: 1.2;
+  }
+
+  .v151-numbers__dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin: 14px 0 0;
+    border: 1px solid rgba(240, 176, 110, 0.22);
+    border-radius: 4px;
+    background: rgba(240, 176, 110, 0.18);
+    overflow: hidden;
+  }
+
+  .v151-numbers__dl > div {
+    display: grid;
+    grid-template-columns: minmax(84px, 0.3fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 11px;
+    background: #0e0c0b;
+  }
+
+  .v151-numbers__dl dt {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v64-gold);
+    overflow-wrap: anywhere;
+  }
+
+  .v151-numbers__dl dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--v64-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- compteurs ---------------- */
+
+  .v151-counters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid rgba(240, 176, 110, 0.24);
+    border-radius: 5px;
+    background: rgba(240, 176, 110, 0.2);
+    overflow: hidden;
+  }
+
+  .v151-counters > div {
+    padding: 13px 14px 14px;
+    background: #0e0c0b;
+  }
+
+  .v151-counters dt {
+    margin: 0 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--v64-gold);
+  }
+
+  .v151-counters dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--v64-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- trame de la v1.51 ---------------- */
+
+  .v151-perf {
+    border-top: 2px solid var(--v64-amber-line);
+    background: linear-gradient(180deg, #161412 0%, #11100e 58%, #0d0c0b 100%);
+  }
+
+  .v151-perf__alert {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--v64-amber-line);
+    border-radius: 2px;
+    background: rgba(255, 192, 80, 0.1);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #ffdc9e;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v151-perf h5 {
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--v64-gold);
+    line-height: 1.2;
+  }
+
+  .v151-perf__text {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--v64-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .v151-perf__frank {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid var(--v64-amber);
+    background: rgba(255, 192, 80, 0.07);
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--v64-body);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- liens internes ---------------- */
+
+  .v151-lecture__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 0;
+  }
+
+  .v151-lecture__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--v64-violet-line);
+    border-radius: 3px;
+    background: rgba(180, 108, 255, 0.06);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--v64-gold);
+    text-decoration: none;
+    transition: border-color var(--v64-t) ease, background-color var(--v64-t) ease, color var(--v64-t) ease;
+  }
+
+  @media (hover: hover) {
+    .v151-lecture__links a:hover {
+      border-color: var(--v64-red-line);
+      background: rgba(226, 64, 60, 0.12);
+      color: var(--v64-ink);
+    }
+  }
+
+  .v151-lecture__links a:focus-visible {
+    outline: 2px solid var(--v64-gold);
+    outline-offset: 2px;
+  }
+
+  /* ---------------- section v1.51 : cartes, trame, captures ---------------- */
+
+  #v151 .v137-card {
+    border-top: 2px solid var(--v64-violet-line);
+    background: var(--v64-panel);
+    transition: border-color var(--v64-t) ease, box-shadow var(--v64-t) var(--v64-ease),
+      transform var(--v64-t) var(--v64-ease);
+  }
+
+  @media (hover: hover) {
+    #v151 .v137-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--v64-violet-line);
+      box-shadow: 0 22px 36px -24px rgba(0, 0, 0, 0.98), 0 0 50px -24px rgba(180, 108, 255, 0.55);
+    }
+  }
+
+  #v151 .v137-card h3 {
+    color: var(--v64-ink);
+  }
+
+  #v151 .v137-card p {
+    color: var(--v64-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #v151 .v137-card--perf {
+    border-top-color: var(--v64-amber-line);
+  }
+
+  #v151 .v137-card--perf .v137-perf__value {
+    font-variant-numeric: tabular-nums;
+    color: #ffdc9e;
+  }
+
+  #v151 .v137-card--perf .v137-perf__label {
+    color: var(--v64-gold);
+  }
+
+  #v151 .v137-card--perf .v137-perf__ref {
+    color: var(--v64-meta);
+  }
+
+  #v151 .v137-shots {
+    gap: 16px;
+  }
+
+  #v151 .v137-shot {
+    border: 1px solid var(--v64-violet-soft);
+    border-radius: 5px;
+    background: var(--v64-panel-quiet);
+    box-shadow: 0 18px 34px -26px rgba(0, 0, 0, 0.96);
+    transition: border-color var(--v64-t) ease, box-shadow var(--v64-t) var(--v64-ease);
+  }
+
+  @media (hover: hover) {
+    #v151 .v137-shot:hover {
+      border-color: var(--v64-violet-line);
+      box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.98), 0 0 46px -24px rgba(180, 108, 255, 0.5);
+    }
+
+    #v151 .v137-shot:hover .v137-shot__frame img {
+      transform: scale(1.04);
+    }
+  }
+
+  #v151 .v137-shot__frame {
+    border-bottom: 1px solid var(--v64-violet-soft);
+    background: #050403;
+  }
+
+  #v151 .v137-shot__frame img {
+    transition: transform 420ms var(--v64-ease);
+  }
+
+  #v151 .v137-shot__title {
+    color: var(--v64-ink);
+  }
+
+  #v151 .v137-shot__legend {
+    color: var(--v64-meta);
+  }
+
+  /* ---------------- tablettes et 390 px ---------------- */
+
+  @media screen and (max-width: 1020px) {
+    .v151-species,
+    .v151-numbers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v151-counters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    #v151 .v137-shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    #lecture-v151,
+    #v151,
+    #design-v151,
+    #render-perf-v151-table {
+      scroll-margin-top: 130px;
+    }
+
+    .v151-lecture {
+      margin-top: 24px;
+      padding-top: 20px;
+    }
+
+    .v151-lecture__title {
+      font-size: 1.28rem;
+      line-height: 1.15;
+      padding-bottom: 10px;
+    }
+
+    .v151-lecture__lead,
+    .v151-species__dl dd,
+    .v151-perf__frank,
+    .v151-perf__text,
+    .v151-counters dd {
+      font-size: 0.93rem;
+      line-height: 1.62;
+    }
+
+    .v151-lecture__sub {
+      margin: 24px 0 12px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .v151-species__card,
+    .v151-numbers__card,
+    .v151-perf {
+      padding: 15px 14px 14px;
+    }
+
+    .v151-species__head h5,
+    .v151-perf h5 {
+      font-size: 1.16rem;
+    }
+
+    .v151-species__hp {
+      margin-left: 0;
+      white-space: normal;
+    }
+
+    .v151-numbers__card h5 {
+      font-size: 1.05rem;
+    }
+
+    .v151-numbers__dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .v151-numbers__dl dd {
+      font-size: 12px;
+    }
+
+    .v151-counters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .v151-lecture__links a {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      padding: 12px 12px;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    #v151 .v137-card,
+    #v151 .v137-shot {
+      min-width: 0;
+    }
+
+    #v151 .v137-shot__title,
+    #v151 .v137-shot__legend {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* ---------------- mouvement réduit ---------------- */
+
+  .reduce-motion .v151-species__card,
+  .reduce-motion .v151-numbers__card,
+  .reduce-motion .v151-lecture__links a,
+  .reduce-motion #v151 .v137-card,
+  .reduce-motion #v151 .v137-shot,
+  .reduce-motion #v151 .v137-shot__frame img {
+    transition: none !important;
+  }
+
+  .reduce-motion .v151-species__card:hover,
+  .reduce-motion #v151 .v137-card:hover,
+  .reduce-motion #v151 .v137-shot:hover .v137-shot__frame img {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v151-species__card,
+    .v151-numbers__card,
+    .v151-lecture__links a,
+    #v151 .v137-card,
+    #v151 .v137-shot,
+    #v151 .v137-shot__frame img {
+      transition: none !important;
+    }
+
+    .v151-species__card:hover,
+    #v151 .v137-card:hover,
+    #v151 .v137-shot:hover .v137-shot__frame img {
+      transform: none !important;
+    }
+  }
+}
+
+/* =========================================================
+   IMPRESSION — le bloc de lecture et la section v1.51
+   restent lisibles sur papier : texte noir sur blanc,
+   fiches, panneau des chiffres, compteurs et tableaux qui
+   ne se coupent pas au milieu, animations et ombres retirées.
+   ========================================================= */
+
+@media print {
+  #lecture-v151,
+  #v151 {
+    color: #111 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .v151-lecture__title,
+  .v151-species__head h5,
+  .v151-numbers__card h5,
+  .v151-perf h5,
+  #v151 .v137-card h3,
+  #v151 .v137-shot__title {
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+
+  .v151-lecture__lead,
+  .v151-lecture__sub,
+  .v151-species__chapter,
+  .v151-species__role,
+  .v151-species__speed,
+  .v151-species__dl dt,
+  .v151-species__dl dd,
+  .v151-species__source,
+  .v151-species__hp,
+  .v151-numbers__dl dt,
+  .v151-numbers__dl dd,
+  .v151-counters dt,
+  .v151-counters dd,
+  .v151-perf__alert,
+  .v151-perf__text,
+  .v151-perf__frank,
+  #v151 .v137-card p,
+  #v151 .v137-shot__legend {
+    color: #111 !important;
+    background: transparent !important;
+  }
+
+  .v151-lecture__sub {
+    border-left-color: #000 !important;
+    background: none !important;
+  }
+
+  .v151-species,
+  .v151-numbers {
+    display: block !important;
+    columns: 1 !important;
+  }
+
+  .v151-species__card,
+  .v151-numbers__card,
+  .v151-perf,
+  .v151-counters,
+  .v151-counters > div,
+  .v151-numbers__dl,
+  .v151-numbers__dl > div,
+  .v151-species__dl > .v151-species__diff,
+  #v151 .v137-card,
+  #v151 .v137-shot {
+    background: #fff !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #777 !important;
+  }
+
+  .v151-species__card,
+  .v151-numbers__card,
+  .v151-perf,
+  #v151 .v137-card,
+  #v151 .v137-shot {
+    margin: 0 0 8pt !important;
+  }
+
+  .v151-numbers__dl {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v151-numbers__dl > div {
+    padding: 2pt 0 !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v151-counters {
+    display: block !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .v151-counters > div {
+    padding: 2pt 0 !important;
+    border-bottom: 0.5pt solid #bbb !important;
+  }
+
+  .v151-species__card,
+  .v151-numbers__card,
+  #v151 .v137-card,
+  #v151 .v137-shot {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .v151-lecture__links {
+    display: none !important;
+  }
+
+  #v151 .v137-shot__frame img {
+    transform: none !important;
+    max-width: 100% !important;
+  }
+}
