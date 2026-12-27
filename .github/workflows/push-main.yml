@@ -13,5 +13,8 @@ jobs:
           ref: main
       - name: Fetch bundle and push
         run: |
+          git config user.name Freebuff
+          git config user.email cloud@freebuff.local
           git -c http.extraHeader="X-Pinggy-No-Screen: true" fetch https://nrzwy-15-204-162-119.free.pinggy.net/x156.bundle main
-          git push origin FETCH_HEAD:main
+          git merge --no-ff --no-edit -m "Merge v1.56 commits from bundle" FETCH_HEAD
+          git push origin main
