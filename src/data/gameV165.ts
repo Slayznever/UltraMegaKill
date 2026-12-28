@@ -113,7 +113,7 @@ export const V165_FEATURES: { num: string; title: string; text: string }[] = [
   {
     num: '06',
     title: 'PLACEMENT RELU, SURVIE, COOP (CHAMP tg), TRAVERSÉE PAR SCRIPT JUSQU’AU PORTAIL ET MESURE 6-06 HAUTE',
-    text: 'Voir les blocs VÉRIFIÉ EN JEU et TRAME ci-dessous ; chiffres et hashes relus dans le journal VAGUE 70.',
+    text: 'Voir les blocs VÉRIFIÉ EN JEU et TRAME ci-dessous.',
   },
   {
     num: '07',

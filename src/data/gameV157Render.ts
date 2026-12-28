@@ -52,7 +52,7 @@ export const DESIGN_V157 = {
   equilibrage:
     'AUCUN PV, DÉGÂT, SEUIL NI VITESSE EXISTANT MODIFIÉ : les 15 autres gardiens, les 70 boss de niveau, les 70 espèces, la Survie, les armes, les dispositions, les ambiances et les 57 crânes restent ceux de la v1.56.0. Seul ajout : LE TAMBOUR (315 PV, deux attaques à 15 et 12 dégâts, télégraphes 1,0 s et 0,95 s, récupération 1,4 s à ×1,5, recharge 1,6 à 2,2 s). Compteurs : 16 gardiens, 86 boss (70 + 16), musée 16/16, 70 espèces, 26 dispositions, 10 ambiances, 57 crânes, 70 niveaux, 7 chapitres.',
   version:
-    'GAME_VERSION = 1.57.0 (version.ts). Guide : section #v157, lecture #lecture-v157, bloc #design-v157, tableau #render-perf-v157-table, captures v157-a (LE TAMBOUR de face, deux anneaux au sol, en 3-04) et v157-b (3-04, gardien de près, herse fermée au fond), galerie (v157-a et v157-b en tête, liseré latest), recherche, cartes des gardiens et journal VAGUE 66.',
+    'GAME_VERSION = 1.57.0 (version.ts). Guide : section #v157, lecture #lecture-v157, bloc #design-v157, tableau #render-perf-v157-table, captures v157-a (LE TAMBOUR de face, deux anneaux au sol, en 3-04) et v157-b (3-04, gardien de près, herse fermée au fond), galerie (v157-a et v157-b en tête, liseré latest), recherche, cartes des gardiens.',
   perf:
     'Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe : 14,7 ms de médiane / 18,9 ms de p95, update 4,2 ms, scène 10,1 ms, 236 appels, 101 492 triangles, 55 programmes, 8 lumières, 12 vivants au départ, 11 à la fin. Référence v1.56.0 appariée : 12,3 ms / 20,4 ms sur 4 passes (11,4 à 14,9 ms). Aucun chemin de rendu ajouté en 6-06 ; l’écart de médiane reste dans la plage des passes v1.56.',
   captures:

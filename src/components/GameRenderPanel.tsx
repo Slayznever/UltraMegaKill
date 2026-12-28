@@ -841,7 +841,7 @@ export function GameRenderPanel() {
             <figure style={{ margin: 0 }}>
               <img
                 src={V169_FORM_ROOM.before}
-                alt="Avant la v1.69 : salle de 5-09 LE SANCTUAIRE depuis le point de départ, murs latéraux presque noirs et portail rouge au fond."
+                alt="Avant la v1.69 : salle de 5-09 LE SANCTUAIRE depuis le point de départ, murs de panneaux sombres avec un éclat bleu en haut à gauche et un reflet gris-or à droite, portail rouge au fond, disque rouge au sol."
                 width={1200}
                 height={750}
                 loading="lazy"
@@ -853,7 +853,7 @@ export function GameRenderPanel() {
             <figure style={{ margin: 0 }}>
               <img
                 src={V169_FORM_ROOM.after}
-                alt="Après la v1.69 : même salle de 5-09 LE SANCTUAIRE depuis le même point, murs éclairés en bleu et en or, trois arches dorées, bandes de sol et pilastres visibles."
+                alt="Après la v1.69 : même salle de 5-09 LE SANCTUAIRE depuis le même point, mur gauche éclairé en bleu, mur droit en or chaud, reflet ambre au sol à gauche et cyan à droite, disque rouge plus vif devant le portail rouge ; pilastres et arches non distinctement visibles depuis ce point."
                 width={1200}
                 height={750}
                 loading="lazy"

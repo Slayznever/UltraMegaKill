@@ -1,4 +1,4 @@
-// VAGUE 66 — lecture de la v1.58.0 (commits 2fb828b jeu, 78f107c site, b5b8854 journal) :
+// Lecture de la v1.58.0 (commits 2fb828b jeu, 78f107c site) :
 // ce qui change, ce qui est vérifié dans game-src, ce qui ne l'est pas, verdict, et les corrections
 // apportées au texte site du chat jeu (budget de trame 13 ms et non 14, collisions de l'estrade,
 // crânes verrouillés 27 sur 57 dont 5-03 oublié, fenêtre de déclenchement des deux espèces,

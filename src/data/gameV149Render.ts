@@ -54,7 +54,7 @@ export const DESIGN_V149 = {
   equilibrage:
     'AUCUN CHIFFRE EXISTANT TOUCHÉ : PV, dégâts, seuils, cadence, vitesse et portée des 60 espèces, des 70 boss de niveau et des 13 autres gardiens restent ceux de la v1.48.0. Seuls chiffres neufs : LE FONDEUR (320 PV, type zone, jet 13 dégâts, bain 9 dégâts toutes les 0,6 s, récupération 1,6 s à ×1,5). game.ts : le titre du musée annonce désormais « BOSS DE SALLE (v1.26–v1.49) » et la liste des quatorze niveaux.',
   version:
-    'version.ts : GAME_VERSION passe de 1.48.0 à 1.49.0 (GAME_UPDATED 2026-12-27). Le site ajoute la section #v149, le bloc #design-v149, le tableau #render-perf-v149-table, les captures v149-fondeur et v149-fondeur-recover, la ligne v1.49 dans le carnet de bord, la VAGUE 62 du journal, les mots-clés v1.49 et les compteurs relus dans le code : 84 boss (70 + 14), 14 gardiens, musée 14/14.',
+    'version.ts : GAME_VERSION passe de 1.48.0 à 1.49.0 (GAME_UPDATED 2026-12-27). Le site ajoute la section #v149, le bloc #design-v149, le tableau #render-perf-v149-table, les captures v149-fondeur et v149-fondeur-recover, la ligne v1.49 dans le carnet de bord, les mots-clés v1.49 et les compteurs relus dans le code : 84 boss (70 + 14), 14 gardiens, musée 14/14.',
   perf:
     '6-06 HAUTE, profil profile(24, 6) : 9,0 ms de médiane, 15,1 ms de p95, 244 appels, 100 206 triangles, 71 programmes (update 2,0 ms, rendu 7,0 ms), 9 ennemis vivants. Référence v1.47 lot 4 : 8,3 ms / 12,6 ms, 93 appels, 80 916 triangles, 56 programmes. Sous le budget de 13 ms ; l’écart de 19,9 ms de la v1.48 venait de la mesure, pas du code, et aucun décor n’a été retiré.',
   captures:

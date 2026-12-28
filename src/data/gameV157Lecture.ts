@@ -1,4 +1,4 @@
-// VAGUE 66 — lecture de la v1.57.0 (commits 247edc6 jeu, 79184f7 site, 9d2edf6 journal) :
+// Lecture de la v1.57.0 (commits 247edc6 jeu, 79184f7 site) :
 // ce qui change, ce qui est vérifié dans game-src, ce qui ne l'est pas, verdict, et l'errata
 // du nom de niveau (« 3-04 LES CLOCHES » annoncé par le chat jeu ; levels.ts dit 3-04 SOUFFLET 03,
 // LES CLOCHES est 4-04 dans L'ABÎME). Relu le 2026-12-27 dans level/level.ts, bossData.ts,
