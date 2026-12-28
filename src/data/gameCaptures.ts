@@ -17,16 +17,16 @@ const CAPTURES: GameCapture[] = [
     src: 'img/captures/v172-a.webp',
     title: 'LE VERGLAS ET SON CERCLE DE GEL AU SOL — 5-02 LES COLONNES (v1.72.0)',
     legend:
-      'Salle de 5-02 LES COLONNES (LE PANTHÉON, disposition COULOIR DES MARTYRS), build v1.72.0, solo, vue à la première personne, 1440×900. Au centre, LE VERGLAS : silhouette cubique bleu-violet pâle, tête carrée, deux yeux blancs luisants, de face, à environ 8 m. Au premier plan, coupé par le bas de l’image, un large anneau bleu pâle à liseré sombre (le télégraphe du gel, rayon 1,73 m au relevé, centré sur le joueur). Au sol à gauche, un disque sombre cerclé de clair. Décor : colonnes ivoire à chapiteaux, murs bleu nuit à panneaux, poutres sombres au plafond, structure et barrière jaune, deux lanternes à tubes colorés et une rosace dorée au fond à gauche, caisses rouge sombre et boîtes claires de part et d’autre du gardien, plateforme claire à gauche. Au premier plan à droite, le revolver gris-bleu du joueur ; au bord droit, un cartouche coupé « LES COL… ».',
-    alt: 'Capture v1.72-a : salle de 5-02 LES COLONNES, colonnes ivoire et murs bleu nuit ; au centre LE VERGLAS, silhouette cubique bleu-violet pâle aux yeux blancs ; au premier plan un large anneau bleu pâle au sol ; revolver au premier plan à droite.',
+      'Salle de 5-02 LES COLONNES (LE PANTHÉON), vue à la première personne, 1440×900. Au centre, LE VERGLAS : silhouette cubique bleu-violet, crête de barres rose pâle sur la tête, deux yeux blancs luisants, panneau de torse bleu foncé, de face, entre deux caisses rouge sombre. Au premier plan, coupé par le bas de l’image, le haut d’un large disque bleu pâle cerclé d’un épais anneau noir : le télégraphe du gel, centré sur le joueur (cercle 0xaef0ff de 0,9 à 2,4 m dans le code). Au sol à gauche, un disque sombre cerclé de jaune pâle. Décor : colonnes ivoire à chapiteaux, murs bleu nuit à panneaux, poutres sombres à liserés jaunes au plafond, deux barres dorées sur le mur du fond, deux lanternes à tubes roses, jaunes et cyan, rosace dorée à centre turquoise au fond à gauche, plateforme claire à gauche avec un bloc turquoise, deux caisses rouge sombre de part et d’autre du VERGLAS. Au premier plan à droite, le revolver gris-bleu du joueur ; au bord droit, un cartouche coupé où l’on lit « LES COL… ». La capture ne montre ni un dash tenté, ni le gel du dash.',
+    alt: 'Capture v1.72-a : salle de 5-02 LES COLONNES, colonnes ivoire et murs bleu nuit ; au centre LE VERGLAS, silhouette cubique bleu-violet à crête rose pâle et yeux blancs, entre deux caisses rouge sombre ; au premier plan, le haut d’un large disque bleu pâle cerclé de noir ; revolver au premier plan à droite.',
   },
   {
     id: 'v172-b',
     src: 'img/captures/v172-b.webp',
-    title: 'LE MOULIN, 21e GARDIEN DE SALLE, EN PLEINE ROTATION DE SES AILES — 2-06 LE PÉAGE (v1.72.0)',
+    title: 'LE MOULIN, 21e GARDIEN DE SALLE, ET LES ANNEAUX DE SES AILES — 2-06 LE PÉAGE (v1.72.0)',
     legend:
-      'Salle de 2-06 LE PÉAGE (LE COFFRE), build v1.72.0, solo, vue à la première personne, 1440×900. Au centre, dans une travée encadrée de deux piliers sombres à motifs, LE MOULIN : gardien cubique gris clair et doré, tête à trois pointes dorées, deux yeux clairs, carré lumineux au torse, bras et jambes gris foncé. À ses pieds et devant lui, des anneaux jaune ambre à liseré sombre (neuf au relevé) forment deux files opposées qui balaient le sol, de la gauche du couloir jusqu’au premier plan à droite. Sol de métal sombre et luisant ; au premier plan, une zone rouge bordée de bandes jaune et noir ; néons cyan au plafond, lampe blanc-jaune au-dessus du gardien, écran bleu à gauche. Au premier plan à droite, le revolver gris-bleu du joueur.',
-    alt: 'Capture v1.72-b : travée sombre de 2-06 LE PÉAGE ; au centre LE MOULIN, gardien cubique gris et doré à tête dorée ; à ses pieds des anneaux jaune ambre au sol en deux files ; zone rouge à bandes jaune et noir au premier plan ; revolver à droite.',
+      'Salle de 2-06 LE PÉAGE (LE COFFRE), vue à la première personne, 1440×900. Au centre, dans une travée encadrée de deux piliers sombres à motifs, LE MOULIN : gardien cubique gris, couronne dorée à trois pointes, deux yeux blancs, carré jaune pâle lumineux au torse, épaulettes, ceinture et pieds dorés, genoux gris clair. À ses pieds et devant lui, des anneaux jaune ambre à liseré noir : six sont visibles, alignés en diagonale du fond à gauche jusqu’au premier plan à droite (le dernier coupé par le revolver), avec des arcs visibles derrière ses pieds. Le télégraphe du code compte deux ailes opposées de cinq cercles 0xffd05a, soit dix au plus : l’image n’en montre que six, le reste est hors champ ou masqué. Sol de métal sombre et luisant ; au premier plan, une zone rouge bordée de bandes jaune et noir ; néons cyan au plafond, lampe blanc-jaune au-dessus du gardien, écran bleu à gauche. Au premier plan à droite, le revolver gris-bleu du joueur. La capture montre le gardien et ses anneaux, pas un impact ni la herse.',
+    alt: 'Capture v1.72-b : travée sombre de 2-06 LE PÉAGE ; au centre LE MOULIN, gardien cubique gris à couronne, épaulettes, ceinture et pieds dorés, carré jaune pâle lumineux au torse ; devant lui des anneaux jaune ambre à liseré noir au sol ; zone rouge à bandes jaune et noir au premier plan ; revolver à droite.',
   },
   {
     id: 'v171-a',
@@ -893,7 +893,7 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.71 ouvrent la galerie, puis les v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.72 ouvrent la galerie, puis les v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v172-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v171-')),

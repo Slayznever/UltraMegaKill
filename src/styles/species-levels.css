@@ -14,7 +14,8 @@
   .guide-shell main section[id],
   .guide-shell main [id^='lecture-v'],
   .guide-shell main [id^='design-v'],
-  .guide-shell main [id^='render-perf-'] {
+  .guide-shell main [id^='render-perf-'],
+  .guide-shell main [id^='sim-room-boss-'] {
     scroll-margin-top: 124px !important;
   }
 }
@@ -24,8 +25,17 @@
   .guide-shell main section[id],
   .guide-shell main [id^='lecture-v'],
   .guide-shell main [id^='design-v'],
-  .guide-shell main [id^='render-perf-'] {
+  .guide-shell main [id^='render-perf-'],
+  .guide-shell main [id^='sim-room-boss-'] {
     scroll-margin-top: 152px !important;
+  }
+
+  /* v1.72 — badges de #lecture-v172 : un texte long passe à la ligne au lieu de déborder. */
+  #lecture-v172 .v151-species__hp {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

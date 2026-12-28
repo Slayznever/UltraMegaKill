@@ -1,18 +1,19 @@
-// VAGUE 77 — lecture v1.72 : deux espèces, un 21e gardien, une 38e disposition, télégraphes et coop,
-// ce qui est vérifié (relevés), ce qui ne l’est pas, écarts et verdict.
+// Lecture v1.72 : pour chaque nouveauté, CE QU’ELLE FAIT, COMMENT LA CONTRE, OÙ ON LA RENCONTRE,
+// la fiche de LE MOULIN et le point coop (gel du dash transmis par gi, télégraphes tg).
+// Tous les chiffres sont relus dans game-src (enemyRoster.ts, enemies/enemies.ts, bossData.ts,
+// level/level.ts, game.ts, player/player.ts, version.ts). Aucune mesure de jeu n’est reprise ici.
 
 export interface V172Check {
   id: string;
   num: string;
   name: string;
-  hp: string;
-  chapter: string;
+  badge: string;
+  where: string;
   role: string;
-  speed: string;
+  stats: string;
   does: string;
   counter: string;
-  where: string;
-  close: string;
+  note: string;
   source: string;
 }
 
@@ -20,104 +21,82 @@ export const V172_CHECKS: V172Check[] = [
   {
     id: 'verglas',
     num: '01',
-    name: 'LE VERGLAS',
-    hp: '38 PV (76 en 5-02)',
-    chapter: '5-02 LES COLONNES (41), 6-05 L’HORLOGE MÈRE (54), 7-07 LE LABYRINTHE D’ÉTAIN (66)',
-    role: 'enemies.ts, aiVerglas ; player.applyIce ; champ gi du snapshot',
-    speed: '3,6 m/s · rayon 0,58 m · hauteur 1,85 m · 0xbfe8ff',
+    name: 'LE VERGLAS — CE QU’IL FAIT, COMMENT LE CONTRE, OÙ ON LE RENCONTRE',
+    badge: '94e ESPÈCE · 38 PV (57 EN COOP À ×1,5)',
+    where: '5-02 LES COLONNES (41) · 6-05 L’HORLOGE MÈRE (54) · 7-07 LE LABYRINTHE D’ÉTAIN (66) · CHAPITRES 5 À 7 · SURVIE VAGUE 12',
+    role: 'enemyRoster.ts (type verglas, vague v1.72) · enemies.ts (aiVerglas, groundRings, netSnapshotEnemies, netApplyEnemies) · player.ts (applyIce)',
+    stats: '38 PV · 3,6 m/s · rayon 0,58 m · hauteur 1,85 m · couleur 0xbfe8ff · cadavre 0x3a5266 · soin 20 · 480 points · garde 7 à 12 m',
     does:
-      'Garde 7 à 12 m ; armement 0,9 s avec un cercle 0xaef0ff de 0,9 à 2,4 m centré sur la position du joueur verrouillée au début de l’armement ; aucun dégât ; si le joueur est dans le cercle à la fermeture, gel du dash 3,0 s (le dash est refusé, la marche reste entière) ; frappe 0,35 s, récupération 0,6 s, recharge 2,4 à 3,2 s.',
+      'Depuis 4 à 14 m et à vue, il s’arrête et télégraphie 0,9 s un cercle bleu pâle 0xaef0ff à liseré sombre, de 0,9 à 2,4 m, centré sur la position du joueur verrouillée au début de l’armement : le cercle ne suit plus le joueur. À la fin des 0,9 s, aucun dégât : si le joueur est dans le cercle, son dash est gelé 3,0 s (player.applyIce : le dash est refusé ; marcher, sauter, tirer et parer restent possibles ; les charges reprennent leur recharge normale). Frappe 0,35 s, récupération 0,6 s, recharge 2,4 à 3,2 s. En coop, le coéquipier dans le cercle est gelé aussi : l’hôte envoie les secondes restantes dans le champ gi du snapshot.',
     counter:
-      'MESURÉ EN SOLO (5-02, script sur le build v1.72.0) : premier armement à 1,1 s de recharge, cercle unique centré sur le joueur (3884,5 ; −8,49), rayon 1,06 → 1,27 → 1,49 → 1,70 → 1,91 → 2,13 → 2,34 m, couleur 0xaef0ff (11464959) ; à la fermeture, état attack et iceT = 2,92 puis décompte 2,79 → 2,66 ; récupération puis second armement. Placements : 5-02 (p.x + 4,5 ; −8,5) = (3892,5 ; −8,49), 76 PV sur place (38 × 2, butin de chapitre).',
-    where:
-      'VÉRIFIÉ : relevé solo ci-dessus ; salle 5-02 menée jusqu’à « NIVEAU TERMINÉ » par script (interrupteurs par damageBox, boss par takeDamage, joueur téléporté au portail) ; en session à deux pages, cercle tg reçu chez l’invité (mêmes 2 cercles au plus, même centre, même couleur, rayon 2,29 contre 2,37) et son gel du dash appliqué par gi (iceT max 3,0 chez l’hôte, 2,9 chez l’invité). NON TESTÉ : un dash réellement tenté au clavier pendant le gel ; le gel d’un joueur qui entre dans le cercle après la fermeture (hors cercle à la fermeture = aucun gel).',
-    close: 'VÉRIFIÉ AU RELEVÉ ET À DEUX PAGES ; DASH BLOQUÉ NON ESSAYÉ À LA MAIN.',
-    source: 'game-src/src/game/enemies/enemies.ts (aiVerglas, netSnapshotEnemies), player/player.ts (applyIce).',
+      'Sors du cercle pendant les 0,9 s d’armement : le verrou se pose au début, un pas de côté suffit, et le dash lui-même marche encore pour sortir. Un gel ne blesse pas mais te prive de dash 3 s : ne le prends pas juste avant un gardien de salle ou une charge. Le verglas ne bouge plus pendant son armement : c’est le moment de le tuer.',
+    note:
+      'Où le trouver : forcé en 5-02 LES COLONNES (41), 6-05 L’HORLOGE MÈRE (54) et 7-07 LE LABYRINTHE D’ÉTAIN (66), à (p.x + 4,5 ; −8,5) : un emplacement existant du niveau change de type. Aucun pool de chapitre ne le contient ; il entre dans survivalPool à la vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16). Fiche complète : #espece-verglas.',
+    source: 'game-src/src/game/enemyRoster.ts (verglas) ; enemies/enemies.ts (aiVerglas, groundRings, netSnapshotEnemies, netApplyEnemies) ; player/player.ts (applyIce) ; level/level.ts (V172_FORCED_VERGLAS) ; game.ts (survivalPool, survivalCap).',
   },
   {
     id: 'voute',
     num: '02',
-    name: 'LA VOÛTE',
-    hp: '34 PV (51 en 5-07, 76,5 en coop à ×1,5)',
-    chapter: '5-07 LE TRÔNE VIDE (46), 6-08 LA DYNAMO (57), 7-08 LA FORGE DES PORTES (67)',
-    role: 'enemies.ts, aiVoute ; champ tg du snapshot',
-    speed: '3,4 m/s · rayon 0,60 m · hauteur 2,0 m · 0xd0b0e8',
+    name: 'LA VOÛTE — CE QU’ELLE FAIT, COMMENT LA CONTRE, OÙ ON LA RENCONTRE',
+    badge: '95e ESPÈCE · 34 PV (51 EN COOP À ×1,5)',
+    where: '5-07 LE TRÔNE VIDE (46) · 6-08 LA DYNAMO (57) · 7-08 LA FORGE DES PORTES (67) · CHAPITRES 5 À 7 · SURVIE VAGUE 12',
+    role: 'enemyRoster.ts (type voute, vague v1.72) · enemies.ts (aiVoute, groundRings, netSnapshotEnemies, netApplyEnemies)',
+    stats: '34 PV · 3,4 m/s · rayon 0,60 m · hauteur 2,0 m · couleur 0xd0b0e8 · cadavre 0x453055 · soin 20 · 500 points · garde 8 à 13 m',
     does:
-      'Armement 0,9 s avec un cercle 0xe0b0f0 sous elle (0,8 → 1,8 m), puis onde de 1,5 à 14,5 m en 0,8 s ; 11 dégâts une seule fois, seulement si la cible est en l’air et à moins de 1,2 m du front de l’onde ; récupération 0,7 s, recharge 2,6 à 3,4 s.',
+      'Depuis 4 à 14 m et à vue, elle s’arrête et télégraphie 0,9 s un cercle rose-lilas 0xe0b0f0 à liseré sombre sous elle, de 0,8 à 1,8 m. À la fin des 0,9 s, une onde part de ses pieds et balaie la salle de 1,5 à 14,5 m en 0,8 s (16,25 m/s) : 11 dégâts non parables, une seule touche par onde, seulement si la cible est en l’air au passage du front (joueur : !grounded, et |distance − rayon| ≤ 1,2 m ; coéquipier : plus de 0,6 m et moins de 3,0 m au-dessus d’elle). Au sol, l’onde passe sans rien faire. Frappe 0,8 s, récupération 0,7 s, recharge 2,6 à 3,4 s.',
     counter:
-      'MESURÉ EN SOLO (5-07) : cercle sous elle (4244,55 ; −8,57), couleur 0xe0b0f0 (14725360), rayon 1,33 → 1,76 m à l’armement, puis 2,28 → 3,84 → 5,40 → 6,96 → 8,52 → 10,08 → 11,64 → 13,20 m pendant l’onde (0,8 s), récupération ; joueur AU SOL et immobile à 6,5 m : 100 → 100 PV à travers l’armement et l’onde ; joueur EN L’AIR (grounded false, Δy 0,26 m) : 100 → 89 PV (−11) et sweepHit passe à vrai. En coop : 51 PV (34 × 1,5) et même cercle tg chez l’invité (1 cercle, 0xe0b0f0, rayon 0,8).',
-    where:
-      'VÉRIFIÉ : relevés ci-dessus ; salle 5-07 menée jusqu’à « NIVEAU TERMINÉ » par script ; session à deux pages : tg identique des deux côtés (1 cercle au plus), états armement/attaque/récupération mirés, PV 51 des deux côtés. NON TESTÉ : un saut réel au clavier au-dessus de l’onde ; les dégâts au coéquipier en l’air (partner, 0,6 m < Δy < 3,0 m) non mesurés ; seuil exact des 1,2 m de tolérance non balayé.',
-    close: 'VÉRIFIÉ AU RELEVÉ ET À DEUX PAGES ; SAUT RÉEL NON ESSAYÉ.',
-    source: 'game-src/src/game/enemies/enemies.ts (aiVoute, partner dans aiVoute).',
+      'Reste au sol quand l’onde passe : c’est l’inverse d’un anneau à sauter. Ne saute pas, ne monte pas sur un bloc au moment du front, et garde tes dashes (un dash ne blesse pas ici, il sert seulement à sortir de portée avant le front). La voûte ne bouge plus pendant son armement : tire-la pendant les 0,9 s.',
+    note:
+      'Où la trouver : forcée en 5-07 LE TRÔNE VIDE (46), 6-08 LA DYNAMO (57) et 7-08 LA FORGE DES PORTES (67), à (p.x − 4,5 ; −8,5). Aucun pool de chapitre ne la contient ; elle entre dans survivalPool à la vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16). Fiche complète : #espece-voute.',
+    source: 'game-src/src/game/enemyRoster.ts (voute) ; enemies/enemies.ts (aiVoute, groundRings, netSnapshotEnemies, netApplyEnemies) ; level/level.ts (V172_FORCED_VOUTE) ; game.ts (survivalPool, survivalCap).',
   },
   {
     id: 'moulin',
     num: '03',
-    name: 'LE MOULIN — 21e GARDIEN DE SALLE',
-    hp: '300 PV (450 en coop, ×1,5)',
-    chapter: '2-06 LE PÉAGE (15), chapitre 2 LE COFFRE',
-    role: 'bossData.ts (ROOM_BOSSES) ; enemies.ts, aiSalleMoulin ; code coop 21',
-    speed: '10 cercles 0xffd05a de 1,0 m · 1,2 rad/s pendant 2,4 s',
+    name: 'LE MOULIN — 21e GARDIEN DE SALLE, FICHE COMPLÈTE',
+    badge: '300 PV (450 EN COOP À ×1,5) · CODE COOP 21',
+    where: '2-06 LE PÉAGE (niveau 15) · CHAPITRE 2 LE COFFRE · HERSE zDoor = −0,34 × longueur · RÉCOMPENSE SOIN +40 PV',
+    role: 'bossData.ts (ROOM_BOSSES, id moulin) · enemies.ts (aiSalleMoulin, groundRings, roomBossVariantCode) · game.ts (updateRoomBoss, onRoomBossKilled)',
+    stats: '300 PV · type zone · type(s) d’attaque : zone · soin +40 PV · 1 500 points (CFG.salle) · garde 8 à 13 m · vitesse de poursuite 0,55 × CFG.salle.speed',
     does:
-      'Herse fermée, gardien créé à (x ; zDoor + 5 m) quand le joueur vivant est à z ≤ zDoor + 2 m ; LES AILES : armement 1,0 s avec 10 cercles ambre en deux ailes alignées sur le joueur, puis rotation 2,4 s (environ 165°), 12 dégâts une fois par rotation, récupération 1,3 s (dégâts ×1,5, anneau doré 0xffe08a), recharge 1,3 à 1,8 s ; à sa mort, herse rouverte et soin +40 PV.',
+      'Quand le joueur vivant passe à z ≤ zDoor + 2 m, la herse tombe et LE MOULIN surgit à (x ; zDoor + 5 m). Un seul motif, LES AILES : armement 1,0 s avec deux ailes opposées (180°) de 10 m, chacune en cinq cercles ambre 0xffd05a de 1,0 m (centres à 1, 3, 5, 7 et 9 m), alignées sur la direction du joueur et immobiles. Puis rotation de 2,4 s à 1,2 rad/s (environ 165°) : 12 dégâts non parables une seule fois par rotation si un cercle te touche (distance au centre ≤ 1,0 m, |Δy| < 2,6 m). Les cercles au-delà de la herse ou dans un bloc ne comptent pas et ne se dessinent pas. Récupération 1,3 s (anneau doré 0xffe08a au sol, dégâts ×1,5), recharge 1,3 à 1,8 s. À sa mort, la herse se rouvre et le soin +40 PV est donné ; en coop, l’invité le reçoit aussi.',
     counter:
-      'MESURÉ EN SOLO (2-06) : déclenchement à z = −12, herse fermée, gardien à (1175,9 ; −4,4) avec 300 PV ; armement puis attaque : 10 cercles 0xffd05a (16765018) de 1,0 m qui tournent (centres qui tournent en 2,4 s), un seul coup porté : 100 → 88 PV (sweepHit vrai), aucun second coup dans la même rotation ; récupération : 1 cercle doré 0xffe08a (16769162) ; mort par takeDamage : herse rouverte (closed false), roomBoss « done », gardien retiré. Soin : hôte 50 → 90, invité 40 → 80, gardien retiré des deux côtés, herse rouverte des deux côtés.',
-    where:
-      'VÉRIFIÉ : relevés ci-dessus ; salle 2-06 menée jusqu’à « NIVEAU TERMINÉ » par script (gardien tué, interrupteurs, boss, portail) ; session à deux pages : variante « moulin », nom « LE MOULIN », 450 PV et herse fermée des deux côtés, 10 cercles tg chez l’hôte comme chez l’invité, états entrée/armement/attaque/récupération/poursuite mirés, mort et soin +40 PV mirés. NON TESTÉ : partie au clavier ; dégâts du MOULIN au coéquipier (partnerSweep) non mesurés ; dégâts ×1,5 pendant la récupération non mesurés ; cercles coupés par un bloc ou par la herse (le relevé solo en a compté 10, celui de la capture 9).',
-    close: 'VÉRIFIÉ AU RELEVÉ ET À DEUX PAGES ; JEU MANUEL NON FAIT.',
-    source: 'game-src/src/game/bossData.ts (ROOM_BOSSES), enemies/enemies.ts (aiSalleMoulin), game.ts (onRoomBossKilled).',
+      'Suis le secteur libre en tournant autour de lui, ou reste au-delà des 10 m (texte de l’attaque dans bossData.ts). La rotation dure 2,4 s : les deux ailes balaient environ 165°, pas le tour complet. Pendant la récupération de 1,3 s, il subit ×1,5 : c’est la fenêtre pour tirer. En coop, ses PV passent à 450 (×1,5) et l’invité voit les 10 cercles par tg.',
+    note:
+      'Où le trouver : 2-06 LE PÉAGE (niveau 15), chapitre 2 LE COFFRE. LE COFFRE passe de deux à trois gardiens ; les six autres chapitres comptent 2 (LE PRÉLUDE), 3 (LA FOURNAISE), 4 (L’ABÎME), 3 (LE PANTHÉON), 4 (LA MACHINE-MONDE) et 2 (LA PORTE DE CUIVRE). Fiche du gardien de salle : #sim-room-boss-moulin.',
+    source: 'game-src/src/game/bossData.ts (ROOM_BOSSES, moulin) ; enemies/enemies.ts (aiSalleMoulin, groundRings, CFG.salle) ; game.ts (updateRoomBoss, setCoopHostMode) ; museum.ts (roomSeen, roomDefeated).',
   },
   {
     id: 'echiquier',
     num: '04',
-    name: 'L’ÉCHIQUIER — 38e DISPOSITION',
-    hp: '5 blocs solides de 0,95 m de haut et 1,9 m de côté',
-    chapter: '3-06 MÉTAL EN FUSION (25), 5-05 LES GRANDES ORGUES (44)',
-    role: 'level/level.ts, layoutBlocks (branche echiquier), dressV172Layout',
-    speed: 'damier de 8,3 m de côté, z = −0,56 l ± 3,2 m, couloirs de 1,3 m',
+    name: 'L’ÉCHIQUIER — 38e DISPOSITION DE SALLE',
+    badge: '5 PILIERS BAS SOLIDES · 3-06 ET 5-05',
+    where: '3-06 MÉTAL EN FUSION (25, gardien LE FONDEUR) · 5-05 LES GRANDES ORGUES (44, gardienne LA COURONNE)',
+    role: 'level/level.ts (RoomLayout echiquier, ROOM_LAYOUT_NAMES, FORCED_LAYOUT, layoutBlocks, dressV172Layout)',
+    stats: '5 piliers · 0,95 m de haut · 1,9 m de côté · damier de 8,3 m · centres à ±3,2 m · couloirs de 1,3 m · z = −0,56 l',
     does:
-      'Cinq piliers bas de pierre aux quatre coins et au centre d’un damier centré à z = −0,56 l, tous derrière la herse ; décor non solide par-dessus (liseré 0x9ae0d0, lanterne 0xffe6b0, halos, arche, brume, deux lampes).',
+      'Cinq piliers bas de pierre aux quatre coins et au centre d’un damier de 8,3 m de côté centré à z = −0,56 × longueur (z = −0,56 l ± 3,2 m), couloirs de 1,3 m entre les blocs. Les cinq blocs sont solides (layoutBlocks) et tous derrière la herse (zDoor = −0,34 l) : le sas d’entrée et l’arène du gardien restent libres. Décor non solide (dressV172Layout) : liseré turquoise 0x9ae0d0 au sommet des piliers, lanterne crème 0xffe6b0 au-dessus du pilier central, quatre halos aux coins, arche, brume basse, deux lampes.',
     counter:
-      'VÉRIFIÉ PAR SCRIPT (shots/v172-info.mjs, build v1.72.0) : 25 = 3-06 MÉTAL EN FUSION « echiquier », 5 blocs, 0 bloc dans l’arène du gardien (inArena 0), emplacements (p.x ± 4,5 ; −8,5) libres (4,5:ok, −4,5:ok) ; 44 = 5-05 LES GRANDES ORGUES « echiquier », 5 blocs, inArena 0 ; les 36 autres niveaux gardent leur disposition (37 → 38, L’ÉCHIQUIER -> 3-06, 5-05 au fichier régénéré). Les deux niveaux ont été menés jusqu’à « NIVEAU TERMINÉ » par script avec leur gardien (LE FONDEUR, LA COURONNE) tué puis leur boss de niveau.',
-    where:
-      'VÉRIFIÉ : script de structure ci-dessus, régénération de gameLayouts.ts (38 dispositions), parties scriptées de 25 et 44 jusqu’au portail. NON VÉRIFIÉ : collision des cinq blocs au clavier (aucune marche réelle) ; aucun script ne mesure la montée sur un bloc ; L’ÉCHIQUIER n’apparaît sur AUCUNE des deux captures de ce lot (v172-a montre 5-02, v172-b montre 2-06) : son décor n’a donc pas été regardé en image.',
-    close: 'VÉRIFIÉ PAR SCRIPT ET EN PARTIE SCRIPTÉE ; DÉCOR NON REGARDÉ EN IMAGE.',
-    source: 'game-src/src/game/level/level.ts (layoutBlocks, FORCED_LAYOUT, ROOM_LAYOUT_NAMES), src/data/gameLayouts.ts.',
+      'Traverse les couloirs de 1,3 m entre les piliers ou passe par-dessus (0,95 m de haut) ; l’arène du gardien, devant la herse, ne contient aucun bloc. Aucune capture de ce lot ne montre cette salle.',
+    note:
+      'Où la trouver : 3-06 MÉTAL EN FUSION (25) et 5-05 LES GRANDES ORGUES (44) seulement ; aucun autre niveau ne l’utilise. Le décor de L’ÉCHIQUIER n’apparaît sur aucune des deux captures v1.72.',
+    source: 'game-src/src/game/level/level.ts (RoomLayout, ROOM_LAYOUT_NAMES, FORCED_LAYOUT 25 et 44, layoutBlocks, dressV172Layout) ; bossData.ts (niveaux 25 et 44).',
   },
   {
     id: 'coop',
     num: '05',
-    name: 'SESSION À DEUX PAGES — TÉLÉGRAPHES tg ET GARDIEN',
-    hp: 'tg : 2, 1 et 10 cercles au plus (plafond 18)',
-    chapter: '5-02, 5-07 puis 2-06 — liaison locale de test ?test=1&local=1',
-    role: 'deux pages du même navigateur, interface réelle (créer, code, rejoindre), BroadcastChannel',
-    speed: 'Worker 16 ms (62 pas/s) sur les deux pages, rendu neutralisé ; onglet invité caché',
+    name: 'COOP — GEL DU DASH TRANSMIS PAR gi, TÉLÉGRAPHES PAR tg',
+    badge: 'tg : 1, 1 ET 10 CERCLES AU PLUS · PLAFOND 18 INCHANGÉ',
+    where: 'LE VERGLAS, LA VOÛTE, LE MOULIN · SNAPSHOT netSnapshotEnemies / netApplyEnemies',
+    role: 'enemies.ts (netSnapshotEnemies, netApplyEnemies, groundRings) · player.ts (applyIce)',
+    stats: 'gi : secondes de gel du dash restantes · v : variante 21 (LE MOULIN) · n : nom du gardien · tg : jusqu’à 18 cercles',
     does:
-      'Parcours réel : l’hôte crée une partie (UMK-2M9B), l’invité tape le code en minuscules avec des espaces, les deux passent CONNECTÉ, l’hôte choisit CAMPAGNE puis CH. 5 5-02 (41), termine le niveau pour revenir au salon, puis 5-07 (46) et 2-06 (15).',
+      'Les télégraphes passent par le champ tg du snapshot, plafonné à 18 cercles (inchangé). LE VERGLAS : 1 cercle 0xaef0ff pendant son armement. LA VOÛTE : 1 cercle 0xe0b0f0 pendant l’armement, puis 1 cercle qui grandit de 1,5 à 14,5 m pendant l’onde. LE MOULIN : jusqu’à 10 cercles 0xffd05a pendant l’armement et la rotation (moins si un bloc ou la herse en coupe un), et 1 anneau doré 0xffe08a pendant sa récupération. Champ gi : l’hôte y met les secondes de gel du dash restantes du VERGLAS pour l’invité, et l’invité applique player.applyIce. Champ v : variante 21 pour LE MOULIN (roomBossVariantFromCode : 21 → moulin), nom dans n.',
     counter:
-      'VERGLAS en 5-02 : 2 cercles tg au plus des deux côtés (dont 1 du VERGLAS, 0xaef0ff, rayon 2,29 chez l’hôte contre 2,37 chez l’invité), états spawn/poursuite/armement/attaque/récupération des deux côtés, gel du dash : iceT max 3,0 hôte / 2,9 invité. VOÛTE en 5-07 : 1 cercle tg identique des deux côtés (0xe0b0e8, rayon 0,8), 51 PV, mêmes états. MOULIN en 2-06 (nouvelle session UMK-RMEV) : variante « moulin », nom « LE MOULIN », 450 PV, herse fermée, 10 cercles tg 0xffd05a des deux côtés (mêmes centres à 0,6 m près, rotation en cours), états entrée/armement/attaque/récupération/poursuite mirés ; mort du gardien : hôte 50 → 90 PV, invité 40 → 80, herse rouverte et gardien retiré des deux côtés. AUCUN tableau de trame nouveau.',
-    where:
-      'VÉRIFIÉ EN SESSION À DEUX PAGES (transport local de test BroadcastChannel, pas PeerJS/WebRTC ; l’interface, le code, le salon, le snapshot et la logique sont ceux du build v1.72.0 ; les parties sont pilotées par script dans la page : téléportations, damageBox, takeDamage, le reste du jeu tournant sur son ticker). NON TESTÉ : partie jouée à la main au clavier et à la souris ; toute liaison WebRTC réelle entre deux machines ; dégâts de la VOÛTE et du MOULIN au coéquipier en session (code hôte seulement, non mesuré) ; 1440 et 390 px mesurés sur la page du jeu pour ce lot (la mise en page du guide n’est pas touchée par la v1.72 hors section et lecture).',
-    close: 'VÉRIFIÉ À DEUX PAGES EN LIAISON LOCALE DE TEST ; PAS UNE SESSION WebRTC.',
-    source: 'session navigateur cloud, build v1.72.0 servi par vite preview (/game/?test=1&local=1).',
-  },
-  {
-    id: 'limites',
-    num: '06',
-    name: 'PLAFOND, MÉCANIQUES PROCHES, ÉCARTS ET NON TESTÉ',
-    hp: 'plafond tg : 18 cercles (inchangé)',
-    chapter: '—',
-    role: 'lecture de enemies.ts, enemyRoster.ts, bossData.ts',
-    speed: '—',
-    does:
-      'Trois nouveautés, trois mécaniques distinctes de l’existant : gel du dash (VERGLAS), onde qui ne blesse qu’en l’air (VOÛTE), ailes tournantes autour du gardien (MOULIN).',
-    counter:
-      'Plafond tg : 18 cercles inchangé, 10 au plus pour LE MOULIN (9 si un bloc ou la herse coupe une aile), 1 pour LE VERGLAS, 1 pour LA VOÛTE : il suffit, avec 8 cercles de marge. Plus proches existants : LA GLU (zone au sol sans dégât, mais ralentit ×0,5) ; LE CARILLON / LE CLAIRON (anneau qui s’étend, esquivé en saut ou dash — ici l’inverse) ; L’ÉQUERRE (bandes de cercles alignés sur un axe — ici deux ailes qui tournent). Aucun chiffre existant touché : ni PV, ni dégât, ni cadence, ni vitesse, ni rayon, ni seuil, ni temps, ni plafond.',
-    where:
-      'NON TESTÉ : jeu manuel ; WebRTC ; mesure de trame v1.72 (aucun changement de rendu n’est mesuré, le tableau #render-perf-v172-table n’est pas créé ; la dernière mesure reste #render-perf-v170-table) ; captures des espèces en coop (les deux captures sont en solo).',
-    close: 'PLAFOND 18 SUFFISANT ; NON TESTÉ LISTÉ.',
-    source: 'game-src/src/game/enemies/enemies.ts, enemyRoster.ts, bossData.ts, level/level.ts (lecture).',
+      'Rien de nouveau n’est calculé seulement chez l’hôte : l’invité reçoit les cercles par tg et le gel par gi. Les dégâts au coéquipier de LA VOÛTE (partner) et du MOULIN (partnerSweep) sont calculés par l’hôte. En coop, les PV des trois nouveautés passent à ×1,5 côté hôte (setCoopHostMode) : LE MOULIN 450 PV, LE VERGLAS 57 PV, LA VOÛTE 51 PV.',
+    note:
+      'Le champ tg n’a pas gagné de place : 10 cercles au plus pour LE MOULIN, 1 pour LE VERGLAS, 1 pour LA VOÛTE, il reste 8 cercles sous le plafond de 18. Le gi n’est envoyé que tant qu’il reste positif.',
+    source: 'game-src/src/game/enemies/enemies.ts (netSnapshotEnemies, netApplyEnemies, groundRings, roomBossVariantCode) ; player/player.ts (applyIce) ; game.ts (setCoopHostMode).',
   },
 ];
 
@@ -135,13 +114,11 @@ export const V172_COUNTERS_READING: [string, string][] = [
 
 export const V172_VERDICT = {
   intro:
-    'La v1.72.0 ajoute deux espèces (LE VERGLAS, LA VOÛTE ; 93 → 95), un 21e gardien de salle (LE MOULIN, 2-06 LE PÉAGE, LE COFFRE, 300 PV, soin +40 PV, code coop 21 ; musée 20/20 → 21/21) et une 38e disposition de salle (L’ÉCHIQUIER, 3-06 et 5-05). Aucun PV, dégât, seuil, cadence, vitesse, rayon, temps ni plafond existant ne bouge ; le plafond de 18 cercles tg suffit (10 au plus pour LE MOULIN). Compteurs : 95 espèces, 38 dispositions, 70 niveaux, 21 gardiens, 91 boss, 57 crânes, musée 21/21. Version 1.72.0.',
-  verified:
-    'VÉRIFIÉ : npx tsc --noEmit et npm run build dans game-src (0 erreur) ; LE VERGLAS en solo 5-02 (cercle 0xaef0ff 1,06 → 2,34 m, gel iceT 2,92) ; LA VOÛTE en solo 5-07 (au sol 100 → 100 PV, en l’air 100 → 89 PV, cercle 0xe0b0f0 puis onde 2,28 → 13,20 m) ; LE MOULIN en solo 2-06 (300 PV, 10 cercles 0xffd05a, un coup 100 → 88, herse rouverte, soin) ; L’ÉCHIQUIER par script (5 blocs, 0 dans l’arène, 3-06 et 5-05) ; les salles 5-02, 5-07, 2-06, 3-06 et 5-05 menées jusqu’à « NIVEAU TERMINÉ » par script dans la page (téléportations, damageBox, takeDamage) ; session à deux pages en liaison locale de test ?test=1&local=1 (BroadcastChannel, pas WebRTC) : connexion UMK par code en minuscules avec espaces, 5-02 puis sortie de salle et retour au salon, 5-07, puis nouvelle session 2-06 — tg du VERGLAS, de la VOÛTE et du MOULIN mirés (2, 1 et 10 cercles au plus ; 10 identiques pour LE MOULIN), gel du dash transmis par gi (3,0 / 2,9), gardien 450 PV, variante 21, herse, mort, soin +40 PV (hôte 50 → 90, invité 40 → 80), 0 erreur JS relevée dans les pages du jeu pendant les session ; deux captures 1440×900 ouvertes avant légende (v172-a : LE VERGLAS et son cercle bleu pâle en 5-02 ; v172-b : LE MOULIN et ses anneaux ambre en 2-06).',
-  notVerified:
-    'NON TESTÉ : partie jouée à la main au clavier et à la souris (toutes les vérifications de jeu sont des relevés pilotés par script dans la page) ; toute liaison PeerJS/WebRTC réelle entre deux machines ou deux onglets ; dégâts de LA VOÛTE et du MOULIN au coéquipier (code de l’hôte seulement) ; dash réellement tenté pendant le gel ; saut réel au-dessus de l’onde ; collision des cinq blocs de L’ÉCHIQUIER au clavier ; rendu de L’ÉCHIQUIER sur image (aucune capture ne montre cette salle) ; mesure de trame v1.72 (aucun tableau #render-perf-v172-table ; la dernière mesure publiée reste la v1.70) ; contrôle 1440 et 390 px refait pour ce lot sur la page du jeu.',
-  errata:
-    'PRÉCISIONS : le transport des sessions est la liaison locale de test ?test=1&local=1 (BroadcastChannel), pas PeerJS/WebRTC ; les pages ont tourné avec un Worker de 16 ms à la place de la boucle de rendu (une capture par rendu réel de la scène), l’onglet invité caché ; le relevé « 10 cercles » du MOULIN est celui de la session et du test solo, la capture v172-b en montre 9 (un cercle coupé par la herse ou un montant). Le seul changement de l’existant : les pools de la Survie (LE VERGLAS, LA VOÛTE à la vague 12) et deux entrées de tirage en 3-06, 5-05 (L’ÉCHIQUIER), 5-02, 6-05, 7-07, 5-07, 6-08, 7-08 (espèce imposée à la place d’un emplacement existant).',
+    'La v1.72.0 ajoute deux espèces (LE VERGLAS, LA VOÛTE ; 93 → 95), un 21e gardien de salle (LE MOULIN, 2-06 LE PÉAGE, LE COFFRE, 300 PV, soin +40 PV, code coop 21 ; musée 20/20 → 21/21) et une 38e disposition de salle (L’ÉCHIQUIER, 3-06 et 5-05). Aucun PV, dégât, seuil, cadence, vitesse, rayon, temps ni plafond existant ne bouge. Seuls changements de l’existant : les deux espèces entrent dans survivalPool à la vague 12 (plafonnées à 1, 2 dès la vague 16), et un emplacement de 5-02, 6-05, 7-07, 5-07, 6-08 et 7-08 change de type au profit des deux nouvelles espèces ; 3-06 et 5-05 passent à L’ÉCHIQUIER. Compteurs : 95 espèces, 38 dispositions, 70 niveaux, 21 gardiens, 91 boss, 57 crânes, musée 21/21. Version 1.72.0, GAME_UPDATED 2026-12-28.',
+  source:
+    'SOURCE : tous les chiffres de cette section sont relus dans game-src (enemyRoster.ts, enemies/enemies.ts, bossData.ts, level/level.ts, levels.ts, game.ts, player/player.ts, version.ts), avec les compteurs recomptés dans le code (ENEMY_ROSTER.length = 95, ROOM_BOSSES.length = 21, ROOM_LAYOUT_NAMES = 38 clés, LEVEL_COUNT = 70, 57 crânes, GAME_VERSION = 1.72.0). Aucune mesure de jeu ni aucun relevé de session n’est publié dans cette page : le jeu n’a pas été relancé pour ce lot. Ce que le site a vérifié : le build, l’affichage à 1440 et 390 px, les ancres, la recherche et les deux captures ouvertes avant légende.',
+  gaps:
+    'À SAVOIR SUR LE CODE ET LES CAPTURES : le commentaire de level.ts au-dessus de V172_FORCED_VERGLAS annonce « quatre niveaux précis par espèce », mais les deux cartes n’en contiennent que trois chacune (41, 54, 66 et 46, 57, 67) ; ce sont les cartes qui font foi. Le champ survivalWave d’enemyRoster.ts diffère de survivalPool pour 11 espèces historiques (filth, stray, schism, streetcleaner, malicious, cerberus, soldier, drone, guepe, ballista, tisseur) : la section « Où trouver chaque espèce » lit survivalPool. La capture v172-b montre six anneaux ambre et non les dix du télégraphe complet ; la capture v172-a montre le cercle de gel mais pas un dash gelé.',
   verdict:
-    'VERDICT : les trois nouveautés et la disposition sont dans le build v1.72.0, compilent et se vérifient au relevé et à deux pages en liaison locale de test. Le jeu manuel, le WebRTC réel, les dégâts au coéquipier de LA VOÛTE et du MOULIN et une image de L’ÉCHIQUIER restent non vérifiés. Aucun chiffre existant modifié, plafond tg de 18 suffisant, version 1.72.0.',
+    'VERDICT : LE VERGLAS (gel du dash 3,0 s sans dégât), LA VOÛTE (11 dégâts seulement en l’air), LE MOULIN (21e gardien, 2-06 LE PÉAGE, 300 PV, soin +40 PV, code coop 21), L’ÉCHIQUIER (38e disposition, cinq piliers, 3-06 et 5-05), le champ gi et les télégraphes tg sont dans game-src du build 1.72.0. Les chiffres annoncés par le jeu sont exacts ; les écarts trouvés étaient dans les textes du site et sont corrigés (chapitre 5 et non 4 pour la première apparition, six anneaux visibles sur la capture et non neuf, pas de mesure de jeu reprise).',
 };
