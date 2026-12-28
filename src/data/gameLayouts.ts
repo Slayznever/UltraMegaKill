@@ -38,10 +38,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "terrasses": "TERRASSES DE MARBRE",
   "estrade": "ESTRADE DES NOYÉS",
   "martyrs": "COULOIR DES MARTYRS",
-  "remparts": "REMPARTS CROISÉS"
+  "remparts": "REMPARTS CROISÉS",
+  "belvedere": "BELVÉDÈRE SUR PILOTIS"
 };
 
-export const GAME_LAYOUT_COUNT = 29;
+export const GAME_LAYOUT_COUNT = 30;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -49,7 +50,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "SALLE OUVERTE",
     "levels": [
       "1-05",
-      "2-03",
       "4-08",
       "5-09",
       "6-03",
@@ -181,7 +181,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "cuves",
     "name": "HALLE AUX CUVES",
     "levels": [
-      "1-08",
       "2-08",
       "2-09",
       "3-04",
@@ -277,6 +276,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "3-05",
       "3-07"
+    ]
+  },
+  {
+    "id": "belvedere",
+    "name": "BELVÉDÈRE SUR PILOTIS",
+    "levels": [
+      "1-08",
+      "2-03"
     ]
   }
 ];

@@ -13,7 +13,8 @@
 // chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE)
 // + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME)
 // + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) + 2 de la v1.60 (LE MORTIER en L’ABÎME, LE CHANTRE en LE PANTHÉON)
-// + 2 de la v1.61 (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE),
+// + 2 de la v1.61 (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE)
+// + 2 de la v1.63 (LE PIVOT et L’ENTRAVE, échange de place et chaîne au sol),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -96,6 +97,8 @@ export type EnemyType =
   | 'chantre'
   | 'rodeur'
   | 'phare'
+  | 'pivot'
+  | 'entrave'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -136,7 +139,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1246,6 +1249,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x38c8d8, corpseColor: 0x144a52, heal: 22, points: 570, ranged: 16,
     newcomer: true, wave: 'v1.61',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.63)
+  {
+    type: 'pivot',
+    name: 'LE PIVOT',
+    role: 'Échangeur de place',
+    tag: 'LE PIVOT — SON CERCLE TE RENVOIE LÀ OÙ IL ÉTAIT : SORS-EN',
+    behavior:
+      'Échangeur des salles procédurales (chapitres 2 à 7, forcé en 2-03, 3-03, 4-03 et 7-05) : il garde 8 à 13 m à vue. Depuis 5 à 18 m, il s’arrête et télégraphie 1,0 s un cercle magenta 0xe060ff à liseré sombre de 2,9 m verrouillé sur ta position, plus un anneau magenta de 1,3 m à ses propres pieds. À la fin des 1,0 s, si tu es encore dans le cercle : 6 dégâts non parables et ÉCHANGE DE PLACE — tu te retrouves là où il se tenait, lui là où tu étais ; un pas hors du cercle ou un dash qui en sort l’annule. Récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle magenta pendant les 1,0 s : sans cible dans le cercle, il ne se passe rien. Pendant sa récupération de 0,8 s, il ne bouge pas et prend tous les coups.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-03',
+    hp: 46, speed: 4.2, radius: 0.56, height: 2.0, headY: 1.72, headR: 0.32,
+    color: 0xc05ad8, corpseColor: 0x5a2a6a, heal: 20, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.63',
+  },
+  {
+    type: 'entrave',
+    name: 'L’ENTRAVE',
+    role: 'Enchaîne le joueur sur place',
+    tag: 'L’ENTRAVE — SON CERCLE T’ENCHAÎNE AU SOL : TUE-LA POUR ROMPRE LA CHAÎNE',
+    behavior:
+      'Enchaîneuse des salles procédurales (chapitres 1 à 5, forcée en 1-08, 2-06, 3-07 et 5-07) : elle garde 7 à 12 m à vue. Depuis 5 à 16 m, elle s’arrête et télégraphie 1,0 s un cercle vert 0x6aff9a à liseré sombre de 2,6 m verrouillé sur ta position. À la fin des 1,0 s, si tu es encore dans le cercle : 5 dégâts non parables et tu restes ENCHAÎNÉ 2,0 s au point verrouillé — la chaîne te retient dans un rayon de 2,6 m autour de ce point, toute vitesse qui t’en éloigne est annulée et un dash ne la rompt pas. La chaîne se rompt à la fin des 2,0 s ou dès que L’ENTRAVE meurt. Récupération 0,8 s, recharge 3,0 à 3,8 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle vert pendant les 1,0 s, ou dash hors des 2,6 m ; une fois enchaîné, abats L’ENTRAVE (50 PV) : sa mort rompt la chaîne. Pendant sa récupération de 0,8 s, elle ne bouge pas.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-08',
+    hp: 50, speed: 3.6, radius: 0.62, height: 2.15, headY: 1.85, headR: 0.34,
+    color: 0x4ad88a, corpseColor: 0x1e5a3a, heal: 22, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.63',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1328,6 +1364,9 @@ export const V160_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.61 — Les deux espèces ajoutées par la vague v1.61 (LE RODEUR, LE PHARE). */
 export const V161_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.61').map((e) => e.type);
 
+/** v1.63 — Les deux espèces ajoutées par la vague v1.63 (LE PIVOT, L’ENTRAVE). */
+export const V163_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.63').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1368,4 +1407,5 @@ export const ENEMY_ROSTER_STATS = {
   v159: ENEMY_ROSTER.filter((e) => e.wave === 'v1.59').length,
   v160: ENEMY_ROSTER.filter((e) => e.wave === 'v1.60').length,
   v161: ENEMY_ROSTER.filter((e) => e.wave === 'v1.61').length,
+  v163: ENEMY_ROSTER.filter((e) => e.wave === 'v1.63').length,
 };

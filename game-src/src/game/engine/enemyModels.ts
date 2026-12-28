@@ -3191,6 +3191,85 @@ const CROCHETEUR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE PIVOT (v1.63)
+// Échangeur du Coffre : socle et colonne de fonte, plateau tournant violet à quatre ailettes, tête ronde à
+// deux yeux magenta et jet de lumière au sommet.
+const PIVOT: Vox[] = (() => {
+  const iron = 0x4a4458;
+  const ironHi = 0x7a7290;
+  const dk = 0x221e2e;
+  const brass = 0x9a6ab0;
+  const glow = 0xe060ff;
+  const glowHi = 0xffd8ff;
+  return [
+    b(0, 0.08, 0, 0.9, 0.16, 0.9, dk),
+    b(-0.34, 0.2, 0.06, 0.3, 0.12, 0.5, iron),
+    b(0.34, 0.2, 0.06, 0.3, 0.12, 0.5, iron),
+    b(0, 0.34, 0, 0.56, 0.2, 0.56, iron),
+    b(0, 0.74, 0, 0.34, 0.62, 0.34, iron),
+    b(0, 0.74, 0.16, 0.2, 0.5, 0.06, ironHi),
+    b(0, 1.02, 0, 1.5, 0.16, 0.44, brass),
+    b(0, 1.02, 0.22, 0.5, 0.12, 0.06, glow, true),
+    b(0, 1.02, -0.22, 0.5, 0.12, 0.06, glow, true),
+    b(-0.72, 1.02, 0, 0.12, 0.3, 0.62, brass),
+    b(0.72, 1.02, 0, 0.12, 0.3, 0.62, brass),
+    b(-0.75, 1.02, 0.28, 0.08, 0.14, 0.14, glow, true),
+    b(0.75, 1.02, 0.28, 0.08, 0.14, 0.14, glow, true),
+    b(0, 1.22, 0, 0.44, 0.26, 0.44, iron),
+    b(0, 1.5, 0.02, 0.62, 0.42, 0.56, dk),
+    b(0, 1.52, 0.28, 0.44, 0.26, 0.08, iron),
+    b(-0.13, 1.56, 0.34, 0.12, 0.1, 0.05, glow, true),
+    b(0.13, 1.56, 0.34, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.74, 0.02, 0.2, 0.12, 0.2, glowHi, true),
+    b(0, 1.84, 0.02, 0.08, 0.22, 0.08, brass),
+    b(0, 1.98, 0.02, 0.16, 0.08, 0.16, glow, true),
+    b(-0.28, 0.56, -0.18, 0.12, 0.4, 0.12, iron),
+    b(0.28, 0.56, -0.18, 0.12, 0.4, 0.12, iron),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ENTRAVE (v1.63)
+// Enchaîneuse de la Fournaise : robe de fonte vert sombre, chaîne enroulée autour du torse et des bras,
+// croc d'ancrage à la main droite, deux yeux verts et maillons lumineux.
+const ENTRAVE: Vox[] = (() => {
+  const robe = 0x2e6a4a;
+  const robeHi = 0x4a9a6e;
+  const robeDk = 0x16301f;
+  const iron = 0x6a7a70;
+  const ironHi = 0xa8b8aa;
+  const glow = 0x6aff9a;
+  const glowHi = 0xd8ffe8;
+  return [
+    b(0, 0.06, 0.06, 0.74, 0.12, 0.72, robeDk),
+    b(-0.24, 0.36, 0, 0.24, 0.56, 0.3, robeDk),
+    b(0.24, 0.36, 0, 0.24, 0.56, 0.3, robeDk),
+    b(0, 0.78, 0, 0.6, 0.5, 0.42, robe),
+    b(0, 0.8, 0.2, 0.38, 0.3, 0.06, robeHi),
+    b(0, 1.18, 0, 0.72, 0.46, 0.46, robe),
+    b(0, 1.2, 0.23, 0.54, 0.1, 0.06, iron),
+    b(0, 1.08, 0.25, 0.1, 0.24, 0.06, ironHi),
+    b(-0.18, 0.92, 0.23, 0.1, 0.3, 0.06, iron),
+    b(0.18, 0.92, 0.23, 0.1, 0.3, 0.06, iron),
+    b(-0.44, 1.24, 0.06, 0.2, 0.36, 0.24, robeHi),
+    b(0.44, 1.24, 0.06, 0.2, 0.36, 0.24, robeHi),
+    b(-0.5, 0.98, 0.2, 0.16, 0.34, 0.18, robeDk),
+    b(0.5, 0.98, 0.2, 0.16, 0.34, 0.18, robeDk),
+    b(-0.52, 0.78, 0.34, 0.16, 0.16, 0.2, iron),
+    b(0.52, 0.8, 0.38, 0.16, 0.16, 0.5, iron),
+    b(0.52, 0.7, 0.7, 0.1, 0.26, 0.1, ironHi),
+    b(0.4, 0.74, 0.68, 0.1, 0.1, 0.1, glow, true),
+    b(0.64, 0.74, 0.68, 0.1, 0.1, 0.1, glow, true),
+    b(0, 1.48, 0, 0.5, 0.18, 0.44, robeDk),
+    b(0, 1.68, 0.02, 0.56, 0.42, 0.5, robeDk),
+    b(0, 1.5, 0.24, 0.4, 0.14, 0.08, iron),
+    b(0, 1.66, 0.24, 0.48, 0.12, 0.06, robeHi),
+    b(-0.12, 1.68, 0.29, 0.12, 0.1, 0.05, glow, true),
+    b(0.12, 1.68, 0.29, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.92, 0.02, 0.26, 0.2, 0.24, robeDk),
+    b(0, 2.04, 0.02, 0.12, 0.14, 0.12, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3270,6 +3349,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   chantre: CHANTRE,
   rodeur: RODEUR,
   phare: PHARE,
+  pivot: PIVOT,
+  entrave: ENTRAVE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
