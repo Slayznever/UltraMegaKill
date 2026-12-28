@@ -13,6 +13,20 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v165-a',
+    src: 'img/captures/v165-a.webp',
+    title: 'LE PISTEUR — 1-02 LES CENDRES (v1.65.0)',
+    legend: 'Salle rouge et rouille de 1-02 LES CENDRES : au centre, LE PISTEUR, silhouette voxel rose-magenta à panneau rose lumineux au torse, sous l’enseigne « LES CENDRES » en partie masquée par une lampe ; au premier plan, le large arc rose vif à liseré noir de son télégraphe passe devant le joueur, le fusil brun-rouge en bas à droite et un pilier riveté rouge à droite.',
+    alt: 'Capture v1.65-a : vue à la première personne dans la salle rouge de 1-02 LES CENDRES ; LE PISTEUR rose debout au centre, grand arc de cercle rose vif au sol au premier plan, enseigne LES CENDRES à gauche.',
+  },
+  {
+    id: 'v165-b',
+    src: 'img/captures/v165-b.webp',
+    title: 'L’ÉVENTAIL — 1-03 LE CONVOYEUR (v1.65.0)',
+    legend: 'Salle rouge et rouille de 1-03 LE CONVOYEUR : L’ÉVENTAIL, silhouette voxel verte à tête carrée vert vif, près d’un engrenage orange et d’un cube jaune lumineux, sous l’enseigne « LE CONVOYEUR » en haut à droite ; au sol, les arcs vert vif à liseré noir de son éventail de cercles, dont un grand au centre sous le fusil du joueur.',
+    alt: 'Capture v1.65-b : vue à la première personne dans la salle rouge de 1-03 LE CONVOYEUR ; L’ÉVENTAIL vert au centre gauche, arcs de cercles vert vif au sol, enseigne LE CONVOYEUR en haut à droite.',
+  },
+  {
     id: 'v164-a',
     src: 'img/captures/v164-a.webp',
     title:
@@ -745,6 +759,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.64 ouvrent la galerie, puis les v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v165-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v164-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v163-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v162-')),
@@ -775,6 +790,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v165-') &&
       !capture.id.startsWith('v164-') &&
       !capture.id.startsWith('v163-') &&
       !capture.id.startsWith('v162-') &&

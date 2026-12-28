@@ -20,6 +20,7 @@ import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
 import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
 import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
+import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
 import { DESIGN_V164, RENDER_PERF_V164 } from '../data/gameV164Render';
 import { DESIGN_V162, RENDER_PERF_V162 } from '../data/gameV162Render';
 import { V162_POINTES } from '../data/gameV162';
@@ -684,6 +685,111 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v165" data-design-v165="true">
+          <h5>LECTURE v1.65 — DEUX ESPÈCES NEUVES (82 → 84 : LE PISTEUR ET L’ÉVENTAIL) ET 32e DISPOSITION LE BASTION</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V165.resume}
+          </p>
+          <p>
+            <b>LE PISTEUR :</b> {DESIGN_V165.pisteur}
+          </p>
+          <p>
+            <b>CERCLE DU PISTEUR :</b> {DESIGN_V165.pisteurCercle}
+          </p>
+          <p>
+            <b>L’ÉVENTAIL :</b> {DESIGN_V165.eventail}
+          </p>
+          <p>
+            <b>CINQ CERCLES DE L’ÉVENTAIL :</b> {DESIGN_V165.eventailCercles}
+          </p>
+          <p>
+            <b>LE BASTION :</b> {DESIGN_V165.bastion}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V165.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V165.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V165.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V165.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V165.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V165.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V165.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v165-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.64.0 → v1.65.0. Environnement : navigateur cloud Chromium, 1440×900, même protocole que la v1.64.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.64 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.65 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V165.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.64">
+                      {formatMs(row.v164.median)} ms / {formatMs(row.v164.p95)} ms
+                    </td>
+                    <td data-label="v1.65">
+                      {formatMs(row.v165.median)} ms / {formatMs(row.v165.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v164.calls} → {row.v165.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v164.programs} → {row.v165.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v164.lights} → {row.v165.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V165.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V165.protocol}
+          </p>
+          <p className="grn-note" data-perf-v165-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V165.before}
+          </p>
+          <p className="grn-note" data-perf-v165-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V165.after}
+          </p>
+          <p className="grn-note" data-perf-v165-note="true">
+            {RENDER_PERF_V165.note}
+          </p>
+          <p className="grn-note" data-perf-v165-caveat="true">
+            {RENDER_PERF_V165.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V165.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v164" data-design-v164="true">

@@ -371,6 +371,16 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
   {
+    id: 'v165',
+    meta: 'SECTION 01 · LE JEU · VAGUE 70',
+    title:
+      'V1.65 — DEUX ESPÈCES NEUVES (82 → 84 : LE PISTEUR, 46 PV, 2,8 m/s, TÉLÉGRAPHE 1,2 s, CERCLE ROSE 0xe060a0 DE 3,2 → 2,4 m QUI POURSUIT LE JOUEUR À 4,0 m/s, 7 DÉGÂTS NON PARABLES ; L’ÉVENTAIL, 52 PV, 2,6 m/s, TÉLÉGRAPHE 1,1 s, CINQ CERCLES VERTS 0x9ae04a DE 1,5 → 2,0 m EN ÉVENTAIL SUR L’AXE VERROUILLÉ, 8 DÉGÂTS NON PARABLES ; TOUS DEUX FORCÉS DANS 4 NIVEAUX ET SURVIE DÈS LA VAGUE 12) ET 32e DISPOSITION LE BASTION EN 1-05 LE DÉTROIT ET 3-03 LE CREUSET — 84 ESPÈCES, 32 DISPOSITIONS, 88 BOSS, VERSION 1.65.0',
+    rank: 'V1.65 V165 PISTEUR LE PISTEUR ÉVENTAIL L’ÉVENTAIL CERCLE QUI POURSUIT ÉVENTAIL DE CERCLES BASTION LE BASTION 32e DISPOSITION 84 ESPÈCES 32 DISPOSITIONS 88 BOSS MUSÉE 18/18 BUDGET 13 MS',
+    sub: 'Lot de contenu seul, aucun chiffre existant touché. LE PISTEUR, 83e espèce (46 PV, 2,8 m/s, 510 points, soin 22, 0xe060a0) : garde 8 à 13 m à vue, armé de 6 à 15 m à vue, télégraphe 1,2 s (cercle rose 0xe060a0 à liseré sombre de 3,2 → 2,4 m dont le centre poursuit le joueur à 4,0 m/s, pas de verrou), 7 dégâts non parables si le joueur est à 2,4 m ou moins du centre, frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s ; forcé en 1-02 LES CENDRES, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE, 5-04 LA NEF BLANCHE. L’ÉVENTAIL, 84e espèce (52 PV, 2,6 m/s, 530 points, soin 24, 0x9ae04a) : garde 9 à 14 m, armé de 6 à 14 m à vue, télégraphe 1,1 s (cinq cercles verts 0x9ae04a de 1,5 → 2,0 m en éventail sur l’axe verrouillé vers le joueur, un tous les 0,36 rad de −0,72 à +0,72 rad, à la distance du joueur au début entre 5 et 14 m), 8 dégâts non parables dans un seul cercle, frappe 0,45 s, récupération 0,8 s, recharge 2,8 à 3,6 s ; forcé en 1-03 LE CONVOYEUR, 2-06 LE PÉAGE, 3-07 LE MARTEAU, 6-04 LE CONVOYEUR CÉLESTE. Survie dès la vague 12 (1 jusqu’à 15, 2 dès 16), télégraphes tg en coop. LE BASTION, 32e disposition (GAME_LAYOUT_COUNT = 32) en 1-05 LE DÉTROIT et 3-03 LE CREUSET : sept blocs solides de 0,95 m, 1,6 m et 2,3 m (deux bastions, deux degrés moyens, deux degrés bas, un muret central). Captures v165-a et v165-b, traversée par script jusqu’au portail, trame 6-06 HAUTE, compteurs 84 espèces, 32 dispositions, 88 boss.',
+    extra:
+      'v1.65 v165 vague 70 pisteur le pisteur 46 pv 2,8 m/s 0xe060a0 3,2 m 2,4 m 4,0 m/s 1,2 s 7 dégâts non parables 2,6 à 3,4 s 0,45 s 0,8 s poursuit poursuite traque 8 à 13 m 6 à 15 m éventail l’éventail 52 pv 2,6 m/s 0x9ae04a 1,5 m 2,0 m 1,1 s 5 cercles cinq cercles 0,36 rad 0,72 rad 8 dégâts non parables 2,8 à 3,6 s 9 à 14 m 6 à 14 m bastion le bastion 32e disposition 31 → 32 32 dispositions 84 espèces 82 → 84 83e 84e 0,95 m 1,6 m 2,3 m sept blocs muret central degrés 1-05 le détroit 3-03 le creuset 1-02 les cendres 2-04 le grand livre 3-05 la coulée 5-04 la nef blanche 1-03 le convoyeur 2-06 le péage 3-07 le marteau 6-04 le convoyeur céleste survie vague 12 tg coop 88 boss musée 18/18 pas un gain version 1.65.0',
+  },
+  {
     id: 'v164',
     meta: 'SECTION 01 · LE JEU · VAGUE 69',
     title:
