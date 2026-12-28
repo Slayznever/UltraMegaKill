@@ -19,6 +19,7 @@ import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
 import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
+import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
 import { DESIGN_V162, RENDER_PERF_V162 } from '../data/gameV162Render';
 import { V162_POINTES } from '../data/gameV162';
 import { DESIGN_V160, RENDER_PERF_V160 } from '../data/gameV160Render';
@@ -157,7 +158,7 @@ export function GameRenderPanel() {
           télégraphe {renderNumber(V162_POINTES.warn)} s, actif {renderNumber(V162_POINTES.active)} s, repos{' '}
           {renderNumber(V162_POINTES.rest)} s, {V162_POINTES.damage} dégâts toutes les{' '}
           {renderNumber(V162_POINTES.damageTick)} s en HAUT et en MOYEN, éteinte en BAS. HAZARD_BY_CHAPTER reste à sept
-          types et aucun des sept dangers de chapitre n’est modifié (détail dans #design-v162).
+          types et aucun des sept dangers de chapitre n’est modifié (détail dans #design-v162). La v1.63 n’ajoute ni danger ni gardien de salle : ces huit types sont ceux de la v1.62.0.
         </p>
         <div className="gsn-table-wrap">
           <table className="gsn-table grn-table" id="render-hazards-table">
@@ -682,6 +683,111 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v163">
+          <h5>LECTURE v1.63 — DEUX ESPÈCES NEUVES (78 → 80 : LE PIVOT, 46 PV, 4,2 m/s, TÉLÉGRAPHE 1,0 s, CERCLE MAGENTA 0xe060ff DE 1,7 À 2,9 m VERROUILLÉ SUR LE JOUEUR, 6 DÉGÂTS NON PARABLES ET ÉCHANGE DE PLACE, RÉCUPÉRATION 0,8 s, RECHARGE 2,6 À 3,4 s, FORCÉ EN 2-03, 3-03, 4-03, 7-05 ; L’ENTRAVE, 50 PV, 3,6 m/s, TÉLÉGRAPHE 1,0 s, CERCLE VERT 0x6aff9a DE 1,6 À 2,6 m, 5 DÉGÂTS NON PARABLES ET CHAÎNE DE 2,0 s AU POINT VERROUILLÉ, RAYON 2,6 m, RÉCUPÉRATION 0,8 s, RECHARGE 3,0 À 3,8 s, FORCÉE EN 1-08, 2-06, 3-07, 5-07 ; TOUTES DEUX SURVIE DÈS LA VAGUE 12, 1 JUSQU’À LA VAGUE 15, 2 DÈS LA VAGUE 16, télégraphes EN COOP PAR LE CHAMP tg) ET 30e DISPOSITION BELVÉDÈRE SUR PILOTIS EN 1-08 LE VENTRE ET 2-03 COFFRE-FORT 02 (SEPT BLOCS SOLIDES : TOUR 2,3 m, PROMENADE 1,1 m, RETOUR SUR PILOTIS 1,1 m, DEUX DEGRÉS 0,72 m ET 0,36 m, DEUX COUVERTS 0,95 m) — 80 ESPÈCES, 30 DISPOSITIONS, 70 NIVEAUX, 18 GARDIENS, 8 DANGERS, 70 BOSS DE NIVEAU, 88 BOSS, 57 CRÂNES, 10 AMBIANCES, MUSÉE 18/18 — TRAME 6-06 HAUTE 11,2 ms / 16,7 ms (MÉDIANE SOUS LE BUDGET DE 13 ms, p95 AU-DESSUS, SALLE NON TOUCHÉE, NON-RÉGRESSION DU CONTENU, PAS UN GAIN)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V163.resume}
+          </p>
+          <p>
+            <b>LE PIVOT :</b> {DESIGN_V163.pivot}
+          </p>
+          <p>
+            <b>ATTAQUE DU PIVOT :</b> {DESIGN_V163.attaque}
+          </p>
+          <p>
+            <b>L’ENTRAVE :</b> {DESIGN_V163.entrave}
+          </p>
+          <p>
+            <b>CHAÎNE DE L’ENTRAVE :</b> {DESIGN_V163.chaine}
+          </p>
+          <p>
+            <b>BELVÉDÈRE SUR PILOTIS :</b> {DESIGN_V163.belvedere}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V163.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V163.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V163.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V163.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V163.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V163.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V163.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v163-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.62.0 → v1.63.0. Vivants : 12 au départ et 10 à la fin dans les deux passes. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Médiane sous le budget de 13 ms, p95 au-dessus ; passe plus basse que la v1.62 mais non-régression du contenu, pas un gain : la 6-06 n’est pas touchée par la v1.63.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.62 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.63 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V163.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.62">
+                      {formatMs(row.v162.median)} ms / {formatMs(row.v162.p95)} ms
+                    </td>
+                    <td data-label="v1.63">
+                      {formatMs(row.v163.median)} ms / {formatMs(row.v163.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v162.calls} → {row.v163.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v162.programs} → {row.v163.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v162.lights} → {row.v163.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V163.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V163.protocol}
+          </p>
+          <p className="grn-note" data-perf-v163-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V163.before}
+          </p>
+          <p className="grn-note" data-perf-v163-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V163.after}
+          </p>
+          <p className="grn-note" data-perf-v163-note="true">
+            {RENDER_PERF_V163.note}
+          </p>
+          <p className="grn-note" data-perf-v163-caveat="true">
+            {RENDER_PERF_V163.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V163.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v162">
