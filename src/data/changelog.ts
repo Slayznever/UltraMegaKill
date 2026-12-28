@@ -26,7 +26,7 @@ export const changelog: ChangelogWave[] = [
     commits: [
       { hash: "PUBLICATION", date: "2026-12-28", subject: "Publish v1.67: LE PROJECTEUR, LE VITRAIL, L’ARÊTE, LE CARROUSEL, captures, perf, design-v167, journal and version 1.67.0" },
       { hash: "PUBLICATION", date: "2026-12-28", subject: "Freeze the wave 72 journal hashes after the v1.67 lot checks" },
-      { hash: "7ad746e", date: "2026-12-28", subject: "Add LE PROJECTEUR and LE VITRAIL, the 34th layout L’ARÊTE and the 19th guardian LE CARROUSEL for v1.67" },
+      { hash: "a8384a0", date: "2026-12-28", subject: "Add LE PROJECTEUR and LE VITRAIL, the 34th layout L’ARÊTE and the 19th guardian LE CARROUSEL for v1.67" },
     ],
   },
   {
