@@ -156,6 +156,13 @@ export function GameRosterSection() {
           </a>
           , avec la herse, les récompenses, la mort et le musée.
         </p>
+        <p className="grn-note">
+          Où trouver chaque espèce, niveau par niveau (placement forcé, présence en dur, pool de niveau, liste réelle tirée par le code et vague de Survie) :{' '}
+          <a href="#trouver-especes" onClick={() => audio.click()}>
+            OÙ TROUVER CHAQUE ESPÈCE
+          </a>
+          .
+        </p>
       </div>
 
       <div className="filters filters--small gro__filters" role="group" aria-label="Filtrer les espèces">

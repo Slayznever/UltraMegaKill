@@ -29,6 +29,7 @@ import {
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, V124_ENEMY_TYPES, V126_ENEMY_TYPES, V127_ENEMY_TYPES, V131_ENEMY_TYPES, V132_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { ROOM_BOSSES, roomBossLevelCode } from './gameRoomBosses';
+import { SPECIES_LEVELS, SPECIES_LEVELS_STATS } from './gameSpeciesLevels';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from './gameHazards';
 import { BOSS_ATTACK_TYPE_STATS, BOSS_ATTACK_TYPES_NOTE } from './gameBossArchetypes';
@@ -287,6 +288,14 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     num: '08',
     label: 'BESTIAIRE',
     sub: "Dix-sept portraits illustrés d'ennemis ordinaires (huit peints, neuf vectoriels), puis la table de combat des husks, démons, machines et anges : points faibles, parades et façons de les tuer.",
+  },
+  {
+    id: 'trouver-especes',
+    num: '08+',
+    label: 'OÙ TROUVER CHAQUE ESPÈCE',
+    sub: `Où trouver chacune des ${SPECIES_LEVELS_STATS.total} espèces du jeu, lue dans game-src : points de vie, placement forcé (cartes V14x_FORCED de level.ts), présence en dur (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS), apparitions de niveau (pool de chapitre et de palier), liste réelle tirée par spawnsForLevel et première vague de la Survie (survivalPool). Filtres par chapitre et par espèce ; ${SPECIES_LEVELS_STATS.withForced} espèces avec placement forcé, ${SPECIES_LEVELS_STATS.withHard} posées en dur, ${SPECIES_LEVELS_STATS.withPool} avec pool de niveau, ${SPECIES_LEVELS_STATS.withSurvival} en Survie, ${SPECIES_LEVELS_STATS.noKnownPlacement} sans placement connu ; chaque fiche a son lien profond #espece-<type>.`,
+    extra:
+      'ou trouver chaque espece especes niveaux emplacement force placement force pose en dur presence en dur pool apparitions de niveau liste reelle spawnsforlevel generatedspawns survivalpool survie vague level.ts game.ts enemyroster.ts 93 especes bestiaire roster huit plus 08+',
   },
   {
     id: 'lexique',
@@ -839,6 +848,14 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     extra:
       'chronos chrono ecran chronos tableau des records records personnels par niveau top 3 top3 3 meilleurs temps meilleurs temps rang obtenu note rejouer le fantome rejouer le fantome d un record rejeu depuis les chronos fantome indisponible bloodisfuel.chronos.v1 ancien record nouveau jeu +',
   },
+  ...SPECIES_LEVELS.map((row) => ({
+    id: `espece-${row.type}`,
+    meta: `SECTION 08+ · ESPÈCE · ${row.hp} PV`,
+    title: `${row.name} — OÙ LA TROUVER : NIVEAUX ET VAGUE DE SURVIE`,
+    rank: `${row.name} OU TROUVER NIVEAUX EMPLACEMENT SURVIE`,
+    sub: `${row.hp} PV. Placement forcé : ${row.forcedLevels.length > 0 ? row.forcedLevels.join(', ') : 'aucun'}.${row.hardLevels.length > 0 ? ` Posé en dur (${row.hardSources.join(', ')}) : ${row.hardLevels.join(', ')}.` : ''} Apparitions de niveau (pool) : ${row.poolLevels.length > 0 ? row.poolLevels.join(', ') : 'aucun pool'}. Liste réelle (spawnsForLevel) : ${row.spawnLevels.length > 0 ? row.spawnLevels.join(', ') : 'aucune apparition'}. Survie : ${row.survivalWave > 0 ? `dès la vague ${row.survivalWave}` : 'absent de survivalPool'}.`,
+    extra: `${row.type} ou trouver ${row.name} niveaux emplacement force pool survie vague ${row.survivalWave} ${row.forcedLevels.join(' ')} ${row.hardLevels.join(' ')} ${row.poolLevels.join(' ')} ${row.spawnLevels.join(' ')}`,
+  })),
 ];
 
 /** Lowercase, strip accents and unify quotes so “Enfer” matches “enfer” and “cœur” matches “coeur”. */

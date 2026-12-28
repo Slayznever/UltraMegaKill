@@ -18,6 +18,7 @@ import './styles/apex7.css';
 import './styles/sigma.css';
 import './styles/omega.css';
 import './styles/omega2.css';
+import './styles/species-levels.css';
 import './styles/print.css';
 
 createRoot(document.getElementById('root')!).render(
