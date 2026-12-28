@@ -1,5 +1,6 @@
 import { V163_FEATURES, V163_PERF, V163_SHOTS } from '../data/gameV163';
 import { SectionHead } from './ui';
+import { GameV163Lecture } from './GameV163Lecture';
 
 /** VAGUE 68 — section de la v1.63.0 : deux nouvelles espèces LE PIVOT et L’ENTRAVE (80 espèces), 30e disposition BELVÉDÈRE SUR PILOTIS, deux captures, trame 6-06 HAUTE, compteurs relus (80 espèces, 30 dispositions, 88 boss). */
 export function GameV163Section() {
@@ -78,6 +79,8 @@ export function GameV163Section() {
           </figure>
         ))}
       </div>
+
+      <GameV163Lecture />
     </section>
   );
 }
