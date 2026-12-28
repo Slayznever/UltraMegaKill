@@ -12,7 +12,8 @@
 // LE VOLANT, LE SCELLEUR, LA COULÉE) + 4 de la v1.51 (LE RÉPÉTEUR, LE PERFORATEUR, L’ACCUMULATEUR, LE GRAVEUR,
 // chapitres 4 à 7) + 2 de la v1.53 (LE BALAYEUR en LA MACHINE-MONDE, LA CLOISON en LA PORTE DE CUIVRE) + 2 de la v1.54 (LE MIROIR en LE COFFRE, LA LOUPE en LA FOURNAISE)
 // + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME)
-// + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) + 2 de la v1.60 (LE MORTIER en L’ABÎME, LE CHANTRE en LE PANTHÉON),
+// + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) + 2 de la v1.60 (LE MORTIER en L’ABÎME, LE CHANTRE en LE PANTHÉON)
+// + 2 de la v1.61 (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -93,6 +94,8 @@ export type EnemyType =
   | 'ronde'
   | 'mortier'
   | 'chantre'
+  | 'rodeur'
+  | 'phare'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -133,7 +136,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1214,6 +1217,35 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xe0c060, corpseColor: 0x5c4a1c, heal: 22, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.60',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.61)
+  {
+    type: 'rodeur',
+    name: 'LE RODEUR',
+    role: 'Embuscade invisible : approche masqué, frappe en se montrant',
+    tag: 'LE RODEUR — INVISIBLE, IL NE SE MONTRE QUE POUR FRAPPER : SON CERCLE VIOLET EST VERROUILLÉ, BOUGE',
+    behavior: 'Rôdeur du COFFRE (chapitre 2) : il approche invisibilité faite — seul un petit anneau violet 0x6a5cc8 à ses pieds, rayon 0,55 m, signale sa présence. Entre 4 et 9 m du joueur, il se montre, s’arrête et télégraphie 1,0 s un cercle violet 0x9a8cff à liseré sombre au sol, rayon 1,6 → 2,8 m, centré sur l’endroit où tu te tenais. À la fin des 1,0 s, le cercle frappe : jusqu’à 14 dégâts non parables au centre, dégressifs avec la distance (4 au bord). Il reste visible 0,45 s pendant la frappe puis 0,7 s en récupération, recule un peu, et redevient invisible après 0,7 s de traque. Recharge 2,4 à 3,2 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Le cercle est verrouillé sur ta position au moment où il apparaît et ne bouge plus : un pas de côté de plus de 2,8 m suffit. Pendant les 0,7 s de récupération il est visible et vulnérable : c’est le moment de le tuer. L’anneau violet de 0,55 m montre où il rôde même invisible ; il n’attaque jamais sans s’être montré 1,0 s.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-02',
+    hp: 40, speed: 3.6, radius: 0.55, height: 1.95, headY: 1.66, headR: 0.3,
+    color: 0x7a68c8, corpseColor: 0x2e2650, heal: 22, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.61',
+  },
+  {
+    type: 'phare',
+    name: 'LE PHARE',
+    role: 'Projecteur : rayon continu cyan qu’il faut quitter ou casser par un mur',
+    tag: 'LE PHARE — RAYON CONTINU SUR UN AXE VERROUILLÉ : SORS DE LA LIGNE OU PASSE DERRIÈRE UN MUR',
+    behavior: 'Projecteur de LA PORTE DE CUIVRE (chapitre 7) : il garde 8 à 14 m, à vue. Depuis 4 à 16 m et tant qu’il te voit, il s’arrête et télégraphie 1,0 s : cinq cercles cyan 0x38d8e8 à liseré sombre au sol (rayon 0,9 m, centrés de 2,5 à 14,5 m) marquent l’axe verrouillé. La visée suit le joueur pendant les 0,6 premières secondes ; l’axe se fige ensuite. À la fin des 1,0 s, il tire un rayon continu cyan 0x38d8e8 de 16 m pendant 2,2 s le long de cet axe : une touche de 6 dégâts non parables toutes les 0,7 s (trois touches au plus, 18 dégâts) si tu restes à moins de 0,75 m de l’axe, sans mur entre lui et toi. Reculer, se décaler de plus de 0,75 m ou passer derrière un mur ou un bloc casse le rayon ; la visée ne bouge plus pendant le tir. Récupération 0,8 s, recharge 3,2 à 4,0 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter: 'Dès les cinq cercles cyan, sors de la ligne marquée : l’axe ne tourne plus après 0,6 s d’armement. Un pas de côté de 0,8 m ou un mur entre lui et toi suffit, et le rayon s’arrête si la ligne est coupée. Il ne bouge pas pendant l’armement ni pendant le tir : frappe-le pendant la récupération de 0,8 s.',
+    survivalWave: 12,
+    fromChapter: 6,
+    since: '7-02',
+    hp: 46, speed: 2.4, radius: 0.6, height: 2.25, headY: 2.0, headR: 0.34,
+    color: 0x38c8d8, corpseColor: 0x144a52, heal: 22, points: 570, ranged: 16,
+    newcomer: true, wave: 'v1.61',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1293,6 +1325,9 @@ export const V159_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.60 — Les deux espèces ajoutées par la vague v1.60 (LE MORTIER, LE CHANTRE). */
 export const V160_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.60').map((e) => e.type);
 
+/** v1.61 — Les deux espèces ajoutées par la vague v1.61 (LE RODEUR, LE PHARE). */
+export const V161_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.61').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1332,4 +1367,5 @@ export const ENEMY_ROSTER_STATS = {
   v158: ENEMY_ROSTER.filter((e) => e.wave === 'v1.58').length,
   v159: ENEMY_ROSTER.filter((e) => e.wave === 'v1.59').length,
   v160: ENEMY_ROSTER.filter((e) => e.wave === 'v1.60').length,
+  v161: ENEMY_ROSTER.filter((e) => e.wave === 'v1.61').length,
 };

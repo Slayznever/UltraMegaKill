@@ -37,10 +37,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "cloches": "CLOCHES DE BASALTE",
   "terrasses": "TERRASSES DE MARBRE",
   "estrade": "ESTRADE DES NOYÉS",
-  "martyrs": "COULOIR DES MARTYRS"
+  "martyrs": "COULOIR DES MARTYRS",
+  "remparts": "REMPARTS CROISÉS"
 };
 
-export const GAME_LAYOUT_COUNT = 28;
+export const GAME_LAYOUT_COUNT = 29;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -60,7 +61,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "PILIERS",
     "levels": [
       "1-09",
-      "3-05",
       "6-07",
       "7-02"
     ]
@@ -194,7 +194,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-06",
       "2-07",
-      "3-07",
       "4-03",
       "4-10"
     ]
@@ -270,6 +269,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "5-02",
       "5-06"
+    ]
+  },
+  {
+    "id": "remparts",
+    "name": "REMPARTS CROISÉS",
+    "levels": [
+      "3-05",
+      "3-07"
     ]
   }
 ];

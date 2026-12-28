@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v161-a',
+    src: 'img/captures/v161-a.webp',
+    title: 'ESPÈCE v1.61 — 7-02 LES PASSAGES (LA PORTE DE CUIVRE) : LE PHARE DE FACE, SA LENTILLE CYAN ET LES CERCLES DE SON TÉLÉGRAPHE AU SOL',
+    legend:
+      'Couloir de 7-02 LES PASSAGES (LA PORTE DE CUIVRE), build v1.61.0. Murs de panneaux de métal vert-de-gris sombre, couverts de petits points clairs et de rivets ; grande plage éclairée en cyan pâle sur le mur de gauche, lueur vert-cyan sur le mur de droite ; plafond sombre ; sol de grandes plaques vert-de-gris à lignes de rivets, liserés jaune-orangé le long des murs. Au fond, la chambre rouge-orange : cadre rouge vif, grille de lampes orange au plafond, tuyaux lumineux orange, machines sur les flancs et panneau clair à texte blanc illisible au-dessus de la sortie. Au centre, LE PHARE, de face, à quelques mètres : socle et pieds sombres, tour carrée sombre surmontée d’un grand carré cyan-blanc lumineux (sa lentille), deux longues lames horizontales cyan pâle de part et d’autre, anneau sombre à sa base. Au sol devant le joueur : un disque rouge-orange vif cerclé de sombre, sur lequel est posé un anneau cyan vif, et, tout autour de l’emplacement du joueur au premier plan, un grand anneau cyan vif coupé par le bord bas de l’image (les cinq cercles du télégraphe de LE PHARE s’échelonnent sur l’axe de 2,5 à 14,5 m de lui ; les autres sont derrière le joueur). Arme du joueur (revolver gris-vert) au premier plan à droite. Ni HUD ni texte d’interface (sauf l’enseigne illisible). Capture prise en 1440×900.',
+    alt: 'Couloir vert-de-gris sombre de 7-02 LES PASSAGES en v1.61 : au centre, LE PHARE, de face, tour carrée sombre à grand carré cyan-blanc lumineux et deux lames horizontales cyan pâle, fait face au joueur ; au sol devant lui, un disque rouge-orange vif portant un anneau cyan vif et, au premier plan, un grand anneau cyan vif autour du joueur ; au fond, chambre rouge-orange à grille de lampes orange, tuyaux lumineux et panneau clair ; sol vert-de-gris à liserés jaune-orangé, arme du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v161-b',
+    src: 'img/captures/v161-b.webp',
+    title: 'SALLE v1.61 — 3-05 LA COULÉE (LA FOURNAISE) : LA 29e DISPOSITION REMPARTS CROISÉS, SES DEUX REMPARTS, SON MUR CENTRAL ET SES DEUX COUVERTS',
+    legend:
+      'Salle de 3-05 LA COULÉE (LA FOURNAISE), build v1.61.0, disposition REMPARTS CROISÉS. Murs rouge sombre couverts de veines rouge-orange lumineuses, plafond sombre à poutres et néons jaune-vert, grand anneau jaune-vert suspendu au plafond (coupé par le bord haut) et longue barre jaune-vert en travers du haut de l’image ; sol rouge sombre à veines orange et lignes jaune-vert. Au premier plan, deux couverts bas sombres (1,8 m de côté, 0,95 m de haut) à bandeau jaune-vert sur le dessus, à gauche et à droite de l’axe ; entre eux, un anneau gris pâle au sol (coupé par le bord bas) et un second anneau pâle derrière le couvert de droite. Au fond, dans l’axe, le mur haut central (4,2 m de large, 2,4 m de haut) fait écran devant la sortie : panneau sombre portant l’enseigne « LA COULÉE » en lettres claires, porte éclairée jaune au-dessus. À droite, le rempart haut (1,60 m) et ses trois degrés sombres qui descendent vers le premier plan ; à gauche, le rempart bas (0,95 m) apparaît comme une plateforme sombre surélevée, ses deux degrés masqués par le couvert gauche ; lampe carrée rouge sur le mur de droite. Arme du joueur (revolver sombre) au premier plan à droite. Ni HUD ni texte d’interface (hors l’enseigne « LA COULÉE »). Capture prise en 1440×900.',
+    alt: 'Salle rouge sombre de 3-05 LA COULÉE en v1.61, disposition REMPARTS CROISÉS : au premier plan, deux couverts bas sombres à bandeau jaune-vert de part et d’autre de l’axe ; au fond, le mur haut central à panneau « LA COULÉE » devant la porte éclairée jaune ; à droite, le rempart haut de 1,60 m et ses trois degrés ; à gauche, le rempart bas de 0,95 m ; murs à veines rouge-orange, plafond à néons jaune-vert et anneau jaune-vert suspendu, sol à veines orange, arme du joueur au premier plan à droite.',
+  },
+  {
     id: 'v160-a',
     src: 'img/captures/v160-a.webp',
     title: 'ESPÈCE v1.60 — 4-02 LES FOSSES (L’ABÎME) : LE MORTIER DANS SA SALLE ET L’ARC AMBRE DE SON TÉLÉGRAPHE AU PREMIER PLAN',
@@ -677,8 +693,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.60 ouvrent la galerie, puis les v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.61 ouvrent la galerie, puis les v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v161-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v160-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v159-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v158-')),
@@ -705,6 +722,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v161-') &&
       !capture.id.startsWith('v160-') &&
       !capture.id.startsWith('v159-') &&
       !capture.id.startsWith('v158-') &&
