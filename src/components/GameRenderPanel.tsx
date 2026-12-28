@@ -18,6 +18,7 @@ import { V138_SHOTS } from '../data/gameV138';
 import { V139_SHOTS } from '../data/gameV139';
 import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
+import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
 import { DESIGN_V160, RENDER_PERF_V160 } from '../data/gameV160Render';
 import { DESIGN_V159, RENDER_PERF_V159 } from '../data/gameV159Render';
 import { DESIGN_V158, RENDER_PERF_V158 } from '../data/gameV158Render';
@@ -670,6 +671,105 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v161">
+          <h5>LECTURE v1.61 — DEUX ESPÈCES NEUVES (76 → 78 : LE RODEUR EN 2-02 SALLE DES COMPTES, 2-04 LE GRAND LIVRE, 2-05 ARCHIVES FROIDES, 2-06 LE PÉAGE, 40 PV, INVISIBLE EN APPROCHE, CERCLE VIOLET 0x9a8cff DE 1,6 À 2,8 m, TÉLÉGRAPHE 1,0 s, JUSQU’À 14 DÉGÂTS ; LE PHARE EN 7-02 LES PASSAGES, 7-04 LE PONT DE LAMES, 7-07 LA FORGE DES PORTES, 7-09 LE GRAND PASSAGE, 46 PV, CINQ CERCLES CYAN 0x38d8e8, TÉLÉGRAPHE 1,0 s, RAYON CONTINU DE 16 m PENDANT 2,2 s, 6 DÉGÂTS TOUTES LES 0,7 s, 18 AU PLUS) ET 29e DISPOSITION REMPARTS CROISÉS EN 3-05 LA COULÉE ET 3-07 LE MARTEAU (REMPART BAS 0,95 m, REMPART HAUT 1,60 m, MUR CENTRAL 2,4 m, DEUX COUVERTS 0,95 m, DIX BLOCS SOLIDES) — 78 ESPÈCES, 29 DISPOSITIONS, 70 NIVEAUX, 70 BOSS DE NIVEAU, 17 GARDIENS, 87 BOSS, 57 CRÂNES, 10 AMBIANCES, MUSÉE 17/17 — TRAME 6-06 HAUTE 12,0 ms / 16,0 ms (MÉDIANE SOUS LE BUDGET DE 13 ms, p95 AU-DESSUS, SALLE NON TOUCHÉE, PAS UN GAIN) — ERRATA v1.60 : INDEX 3 = CHAPITRE 4 L’ABÎME</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V161.resume}
+          </p>
+          <p>
+            <b>LE RODEUR :</b> {DESIGN_V161.rodeur}
+          </p>
+          <p>
+            <b>LE PHARE :</b> {DESIGN_V161.phare}
+          </p>
+          <p>
+            <b>REMPARTS CROISÉS :</b> {DESIGN_V161.remparts}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V161.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V161.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V161.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V161.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V161.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V161.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V161.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v161-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.60.0 → v1.61.0. Vivants : 12 au départ et 11 à la fin en v1.60, 12 au départ et 10 à la fin en v1.61. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Médiane sous le budget de 13 ms, p95 au-dessus, pas un gain : la 6-06 n’est pas touchée par la v1.61.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.60 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.61 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V161.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.60">
+                      {formatMs(row.v160.median)} ms / {formatMs(row.v160.p95)} ms
+                    </td>
+                    <td data-label="v1.61">
+                      {formatMs(row.v161.median)} ms / {formatMs(row.v161.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v160.calls} → {row.v161.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v160.programs} → {row.v161.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v160.lights} → {row.v161.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V161.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V161.protocol}
+          </p>
+          <p className="grn-note" data-perf-v161-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V161.before}
+          </p>
+          <p className="grn-note" data-perf-v161-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V161.after}
+          </p>
+          <p className="grn-note" data-perf-v161-note="true">
+            {RENDER_PERF_V161.note}
+          </p>
+          <p className="grn-note" data-perf-v161-caveat="true">
+            {RENDER_PERF_V161.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V161.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v160">
