@@ -47,7 +47,8 @@ const WAVES = [
     pendingSubjects: [
       'Reread v1.64 in wave 78: add the lecture-v164, correct the site texts and rewrite the v164 capture legends',
     ],
-    patterns: [/L’ÉCHO/i, /L’ÉCUEIL/i, /L’AMPHITHÉÂTRE/i, /Publish v1\.64/i, /wave 69/i, /Freeze the wave 69 journal/i, /Remove temporary v1\.64/i, /Point the wave 69 journal/i, /lecture-v164/i, /v1\.64/],
+    // Pas de motif générique /v1\.64/ : il réclamerait aussi « [skip ci] Remove temporary v1.64 push workflow » (d66dd64), qui reste hors du journal comme commit de workflow.
+    patterns: [/L’ÉCHO/i, /L’ÉCUEIL/i, /L’AMPHITHÉÂTRE/i, /Publish v1\.64/i, /wave 69/i, /Freeze the wave 69 journal/i, /Point the wave 69 journal/i, /lecture-v164/i],
   },
   {
     tag: 'VAGUE 68',
