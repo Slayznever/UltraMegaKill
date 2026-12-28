@@ -3339,6 +3339,81 @@ const ECUEIL: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE PISTEUR (v1.65)
+// Traqueur rose : silhouette maigre et penchée en avant, torse sombre à anneau rose lumineux au ventre,
+// bras tendus vers l'avant, tête basse à deux yeux rose vif et longue antenne lumineuse sur le crâne
+// (elle pointe le cercle qui poursuit).
+const PISTEUR: Vox[] = (() => {
+  const dk = 0x3a1a2c;
+  const rose = 0x9a3a66;
+  const roseHi = 0xe060a0;
+  const glow = 0xff8ac8;
+  const glowHi = 0xffe0f2;
+  return [
+    b(0, 0.06, 0, 0.66, 0.12, 0.6, dk),
+    b(-0.2, 0.32, 0, 0.2, 0.4, 0.24, dk),
+    b(0.2, 0.32, 0, 0.2, 0.4, 0.24, dk),
+    b(0, 0.62, 0, 0.52, 0.24, 0.36, rose),
+    b(0, 0.98, 0.02, 0.56, 0.5, 0.38, rose),
+    b(0, 1.0, 0.22, 0.32, 0.32, 0.05, glow, true),
+    b(0, 1.0, 0.25, 0.14, 0.14, 0.04, dk),
+    b(-0.38, 1.22, 0.02, 0.2, 0.26, 0.26, roseHi),
+    b(0.38, 1.22, 0.02, 0.2, 0.26, 0.26, roseHi),
+    b(-0.42, 0.92, 0.08, 0.16, 0.36, 0.2, rose),
+    b(0.42, 0.92, 0.08, 0.16, 0.36, 0.2, rose),
+    b(-0.42, 0.7, 0.14, 0.14, 0.14, 0.14, glowHi, true),
+    b(0.42, 0.7, 0.14, 0.14, 0.14, 0.14, glowHi, true),
+    b(0, 1.42, 0.02, 0.3, 0.16, 0.3, dk),
+    b(0, 1.64, 0.04, 0.5, 0.34, 0.46, dk),
+    b(0, 1.58, 0.3, 0.26, 0.16, 0.14, rose),
+    b(-0.12, 1.72, 0.27, 0.12, 0.1, 0.05, glow, true),
+    b(0.12, 1.72, 0.27, 0.12, 0.1, 0.05, glow, true),
+    b(-0.18, 1.86, 0.0, 0.12, 0.18, 0.12, roseHi),
+    b(0.18, 1.86, 0.0, 0.12, 0.18, 0.12, roseHi),
+    b(0, 1.9, 0.02, 0.1, 0.22, 0.1, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ÉVENTAIL (v1.65)
+// Porteur d'éventail vert : robe de fonte verte, large col clair, coiffe plate à crête lumineuse et,
+// devant la poitrine, cinq lames lumineuses déployées en éventail (la plus haute au centre).
+const EVENTAIL: Vox[] = (() => {
+  const dk = 0x26380e;
+  const green = 0x5a8a26;
+  const greenHi = 0x9ae04a;
+  const glow = 0xc8ff70;
+  const glowHi = 0xf0ffe0;
+  return [
+    b(0, 0.06, 0, 0.78, 0.12, 0.7, dk),
+    b(-0.22, 0.34, 0, 0.24, 0.44, 0.3, dk),
+    b(0.22, 0.34, 0, 0.24, 0.44, 0.3, dk),
+    b(0, 0.78, 0, 0.62, 0.5, 0.44, green),
+    b(0, 1.0, 0, 0.58, 0.42, 0.4, green),
+    b(0, 1.3, 0, 0.5, 0.2, 0.36, greenHi),
+    b(-0.4, 1.32, 0, 0.2, 0.24, 0.26, greenHi),
+    b(0.4, 1.32, 0, 0.2, 0.24, 0.26, greenHi),
+    b(-0.44, 1.14, 0.12, 0.18, 0.34, 0.22, green),
+    b(0.44, 1.14, 0.12, 0.18, 0.34, 0.22, green),
+    // Les cinq lames de l'éventail, ouvertes devant lui.
+    b(-0.5, 1.18, 0.36, 0.16, 0.36, 0.06, greenHi),
+    b(-0.26, 1.28, 0.38, 0.16, 0.44, 0.06, greenHi),
+    b(0, 1.34, 0.4, 0.18, 0.5, 0.06, glow, true),
+    b(0.26, 1.28, 0.38, 0.16, 0.44, 0.06, greenHi),
+    b(0.5, 1.18, 0.36, 0.16, 0.36, 0.06, greenHi),
+    b(-0.5, 1.38, 0.36, 0.1, 0.08, 0.08, glow, true),
+    b(-0.26, 1.52, 0.38, 0.1, 0.08, 0.08, glow, true),
+    b(0, 1.6, 0.4, 0.12, 0.08, 0.08, glowHi, true),
+    b(0.26, 1.52, 0.38, 0.1, 0.08, 0.08, glow, true),
+    b(0.5, 1.38, 0.36, 0.1, 0.08, 0.08, glow, true),
+    b(0, 1.54, 0, 0.28, 0.14, 0.28, dk),
+    b(0, 1.74, 0.02, 0.46, 0.36, 0.42, dk),
+    b(0, 1.92, 0, 0.58, 0.14, 0.5, greenHi),
+    b(-0.11, 1.8, 0.24, 0.12, 0.1, 0.05, glow, true),
+    b(0.11, 1.8, 0.24, 0.12, 0.1, 0.05, glow, true),
+    b(0, 2.04, 0, 0.2, 0.12, 0.2, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3422,6 +3497,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   entrave: ENTRAVE,
   echo: ECHO,
   ecueil: ECUEIL,
+  pisteur: PISTEUR,
+  eventail: EVENTAIL,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

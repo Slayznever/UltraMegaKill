@@ -184,6 +184,21 @@ const ECUEIL_R = 3.0;
 const ECUEIL_WINDUP = 1.0;
 const ECUEIL_WARD_T = 3.0;
 const ECUEIL_DMG = 4;
+/** v1.65 — LE PISTEUR : rayon du cercle à la frappe (m), rayon au début de l'armement (m), durée de la traque (s),
+ *  vitesse de poursuite du centre du cercle (m/s) et dégâts. */
+const PISTEUR_R = 2.4;
+const PISTEUR_R0 = 3.2;
+const PISTEUR_WINDUP = 1.2;
+const PISTEUR_SPEED = 4.0;
+const PISTEUR_DMG = 7;
+/** v1.65 — L'ÉVENTAIL : nombre de cercles, pas angulaire (rad), rayon à la frappe (m), rayon au début (m),
+ *  durée de l'armement (s) et dégâts. */
+const EVENTAIL_COUNT = 5;
+const EVENTAIL_STEP = 0.36;
+const EVENTAIL_R = 2.0;
+const EVENTAIL_R0 = 1.5;
+const EVENTAIL_WINDUP = 1.1;
+const EVENTAIL_DMG = 8;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -537,6 +552,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   entrave: [0.5, 2.2, 1.0],
   echo: [0.5, 2.0, 1.9],
   ecueil: [1.2, 1.7, 2.2],
+  pisteur: [2.4, 0.9, 1.9],
+  eventail: [1.5, 2.2, 0.6],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -992,6 +1009,10 @@ export class Enemy implements EnemyLike {
   copyZ = 0;
   /** v1.64 — L'ÉCUEIL : temps restant du cercle solide (0 = aucun), centré sur lockX/lockZ. */
   wardT = 0;
+  /** v1.65 — L'ÉVENTAIL : axe verrouillé vers le joueur au début de l'armement (unitaire) et distance de l'éventail (m). */
+  fanX = 0;
+  fanZ = 1;
+  fanD = 8;
   /** v1.53 — LE BALAYEUR : le rideau a déjà touché le joueur pendant ce balayage (un seul coup par rideau). */
   curtainHit = false;
   /** v1.53 — LA CLOISON : axe de la cloison à venir (0 = mur mince en x, 1 = mur mince en z). */
@@ -1256,6 +1277,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'echo' || this.type === 'ecueil') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'pisteur' || this.type === 'eventail') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -2546,7 +2571,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -3297,6 +3322,12 @@ export class EnemyManager {
         break;
       case 'ecueil':
         this.aiEcueil(enemy, dt, dist);
+        break;
+      case 'pisteur':
+        this.aiPisteur(enemy, dt, dist);
+        break;
+      case 'eventail':
+        this.aiEventail(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -9358,6 +9389,214 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.65 — LE PISTEUR, L'ÉVENTAIL
+  /** LE PISTEUR (v1.65) : traqueur. Il garde 8 à 13 m à vue (2,8 m/s). Depuis 6 à 15 m et à vue, il s'arrête et
+   *  traque 1,2 s un cercle rose 0xe060a0 à liseré sombre dont le rayon se referme de 3,2 à 2,4 m (PISTEUR_R0 →
+   *  PISTEUR_R) : le centre n'est PAS verrouillé, il se déplace vers le joueur à 4,0 m/s (PISTEUR_SPEED) pendant
+   *  les 1,2 s. À la fin des 1,2 s, joueur à 2,4 m ou moins du centre : 7 dégâts non parables ; sinon clic sans
+   *  dégât. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. */
+  private aiPisteur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 7);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = PISTEUR_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 20) * 0.04;
+      // Le centre du cercle poursuit le joueur : il n'est pas verrouillé.
+      const tx = this.player.pos.x - enemy.lockX;
+      const tz = this.player.pos.z - enemy.lockZ;
+      const td = Math.hypot(tx, tz);
+      if (td > 0.001) {
+        const step = Math.min(td, PISTEUR_SPEED * dt);
+        enemy.lockX += (tx / td) * step;
+        enemy.lockZ += (tz / td) * step;
+      }
+      if (enemy.stateTime >= PISTEUR_WINDUP) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const inCircle =
+          Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= PISTEUR_R &&
+          Math.abs(this.player.pos.y - gy) < 2.6 &&
+          this.player.isAlive();
+        if (inCircle) {
+          this.damagePlayer(PISTEUR_DMG, enemy);
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), PISTEUR_R);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0xe060a0);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.facePlayer(enemy, dt, 7);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 7);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.pisteur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 6 && dist <= 15 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.9 });
+    }
+  }
+
+  /** Centre (x, z) du cercle i de l'éventail de L'ÉVENTAIL : axe verrouillé (fanX, fanZ) tourné de
+   *  (i − 2) × 0,36 rad, à la distance fanD du lanceur. */
+  private eventailCentre(enemy: Enemy, i: number): { x: number; z: number } {
+    const a = (i - (EVENTAIL_COUNT - 1) / 2) * EVENTAIL_STEP;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const dx = enemy.fanX * ca + enemy.fanZ * sa;
+    const dz = -enemy.fanX * sa + enemy.fanZ * ca;
+    return { x: enemy.pos.x + dx * enemy.fanD, z: enemy.pos.z + dz * enemy.fanD };
+  }
+
+  /** L'ÉVENTAIL (v1.65) : garde 9 à 14 m à vue (2,6 m/s). Depuis 6 à 14 m et à vue, il s'arrête et télégraphie
+   *  1,1 s cinq cercles verts 0x9ae04a à liseré sombre, de 2,0 m de rayon (1,5 → 2,0 m), alignés en éventail
+   *  sur l'axe verrouillé vers le joueur au début de l'armement (un cercle tous les 0,36 rad, de −0,72 à +0,72 rad),
+   *  chacun centré à la distance où se trouve le joueur au début de l'armement (entre 5 et 14 m du lanceur).
+   *  À la fin des 1,1 s, chaque cercle éclate : 8 dégâts non parables si le joueur est dans l'un d'eux (un seul coup).
+   *  Frappe 0,45 s, récupération 0,8 s, recharge 2,8 à 3,6 s. */
+  private aiEventail(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = EVENTAIL_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 16) * 0.03;
+      if (enemy.stateTime >= EVENTAIL_WINDUP) {
+        let hitX = 0;
+        let hitZ = 0;
+        let hitGy = 0;
+        let hit = false;
+        for (let i = 0; i < EVENTAIL_COUNT && !hit; i++) {
+          const c = this.eventailCentre(enemy, i);
+          const gy = this.world.groundAt(c.x, enemy.pos.y + 1.0, c.z);
+          if (
+            Math.hypot(this.player.pos.x - c.x, this.player.pos.z - c.z) <= EVENTAIL_R &&
+            Math.abs(this.player.pos.y - gy) < 2.6 &&
+            this.player.isAlive()
+          ) {
+            hit = true;
+            hitX = c.x;
+            hitZ = c.z;
+            hitGy = gy;
+          }
+        }
+        if (hit) {
+          this.damagePlayer(EVENTAIL_DMG, enemy);
+          this.fx.ring(new THREE.Vector3(hitX, hitGy + 0.12, hitZ), EVENTAIL_R);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0x9ae04a);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.15 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.eventail.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 6 && dist <= 14 && this.canSee(enemy)) {
+      enemy.fanX = ux;
+      enemy.fanZ = uz;
+      enemy.fanD = Math.min(14, Math.max(5, dist));
+      enemy.yaw = Math.atan2(ux, uz);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -12574,6 +12813,27 @@ export class EnemyManager {
         return out.slice(0, 1);
       }
       return out;
+    }
+    // v1.65 — LE PISTEUR (cercle rose 0xe060a0 à liseré sombre, 3,2 → 2,4 m, dont le centre poursuit le joueur
+    // à 4,0 m/s pendant les 1,2 s) et L'ÉVENTAIL (cinq cercles verts 0x9ae04a à liseré sombre, 1,5 → 2,0 m,
+    // en éventail sur l'axe verrouillé, un tous les 0,36 rad).
+    if (e.type === 'pisteur') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / PISTEUR_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(PISTEUR_R0 - k * (PISTEUR_R0 - PISTEUR_R)), 0xe060a0, 1]);
+      return out.slice(0, 1);
+    }
+    if (e.type === 'eventail') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / EVENTAIL_WINDUP);
+      const rad = EVENTAIL_R0 + k * (EVENTAIL_R - EVENTAIL_R0);
+      for (let i = 0; i < EVENTAIL_COUNT; i++) {
+        const c = this.eventailCentre(e, i);
+        const gy = this.world.groundAt(c.x, e.pos.y + 1.0, c.z);
+        out.push([r2(c.x), r2(gy + 0.1), r2(c.z), r2(rad), 0x9ae04a, 1]);
+      }
+      return out.slice(0, EVENTAIL_COUNT);
     }
     // v1.60 — LE MORTIER (cercle ambre 0xffb040 à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant
     // l'armement, puis jaune pâle 0xffe08a pendant le vol de l'obus) et LE CHANTRE (cercle doré 0xffe070 à liseré

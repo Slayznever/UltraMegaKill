@@ -15,7 +15,8 @@
 // + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) + 2 de la v1.60 (LE MORTIER en L’ABÎME, LE CHANTRE en LE PANTHÉON)
 // + 2 de la v1.61 (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE)
 // + 2 de la v1.63 (LE PIVOT et L’ENTRAVE, échange de place et chaîne au sol)
-// + 2 de la v1.64 (L’ÉCHO et L’ÉCUEIL, copie des pas et cercle solide),
+// + 2 de la v1.64 (L’ÉCHO et L’ÉCUEIL, copie des pas et cercle solide)
+// + 2 de la v1.65 (LE PISTEUR et L’ÉVENTAIL, cercle qui poursuit le joueur et éventail de cinq cercles),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -102,6 +103,8 @@ export type EnemyType =
   | 'entrave'
   | 'echo'
   | 'ecueil'
+  | 'pisteur'
+  | 'eventail'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -142,7 +145,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1318,6 +1321,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x7a9ab8, corpseColor: 0x2e3e4e, heal: 24, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.64',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.65)
+  {
+    type: 'pisteur',
+    name: 'LE PISTEUR',
+    role: 'Cercle qui poursuit le joueur',
+    tag: 'LE PISTEUR — SON CERCLE TE SUIT 1,2 s : COURS OU DASH POUR EN SORTIR',
+    behavior:
+      'Traqueur des salles procédurales (chapitres 1 à 3 et 6, forcé en 1-02 LES CENDRES, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE et 6-04 LE CONVOYEUR CÉLESTE) : il garde 8 à 13 m à vue (2,8 m/s). Depuis 6 à 15 m et à vue, il s’arrête et traque 1,2 s un cercle rose 0xe060a0 à liseré sombre dont le rayon se referme de 3,2 à 2,4 m : son centre n’est PAS verrouillé, il se déplace vers toi à 4,0 m/s pendant les 1,2 s (les murs ne l’arrêtent pas). À la fin des 1,2 s, si tu es encore à 2,4 m ou moins du centre du cercle : 7 dégâts non parables ; sinon, clic sans dégât. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Cours ou dash pendant les 1,2 s pour rester à plus de 2,4 m du centre : le cercle te suit à 4,0 m/s et frappe là où il se trouve à la fin, pas là où tu étais au début. Il ne bouge pas pendant qu’il traque.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-02',
+    hp: 46, speed: 2.8, radius: 0.58, height: 2.05, headY: 1.78, headR: 0.32,
+    color: 0xe060a0, corpseColor: 0x5a2442, heal: 22, points: 510, ranged: 0,
+    newcomer: true, wave: 'v1.65',
+  },
+  {
+    type: 'eventail',
+    name: 'L’ÉVENTAIL',
+    role: 'Éventail de cinq cercles au sol',
+    tag: 'L’ÉVENTAIL — CINQ CERCLES EN ÉVENTAIL SUR L’AXE VERROUILLÉ VERS TOI : SORS-EN, AVANCE OU RECULE',
+    behavior:
+      'Tireur en éventail des salles procédurales (chapitres 1 à 3 et 6, forcé en 1-03 LE CONVOYEUR, 2-06 LE PÉAGE, 3-07 LE MARTEAU et 6-04 LE CONVOYEUR CÉLESTE) : il garde 9 à 14 m à vue (2,6 m/s). Depuis 6 à 14 m et à vue, il s’arrête et télégraphie 1,1 s cinq cercles verts 0x9ae04a à liseré sombre, de 2,0 m de rayon (1,5 → 2,0 m), alignés en éventail sur l’axe verrouillé vers toi au début de l’armement : un cercle tous les 0,36 rad, du −0,72 rad au +0,72 rad autour de cet axe, chacun centré à la distance où tu te trouves au début de l’armement (entre 5 et 14 m de lui). À la fin des 1,1 s, chaque cercle éclate : 8 dégâts non parables si tu es dans l’un d’eux, un seul coup même si deux cercles te couvrent. Frappe 0,45 s, récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Avance vers lui de plus de 2,0 m ou recule de plus de 2,0 m le long de l’axe pendant les 1,1 s : les cinq cercles sont à la même distance et un pas sur le côté te fait entrer dans un cercle voisin. Un dash hors de l’éventail passe aussi. Il ne bouge pas et ne tourne plus pendant l’armement : l’axe est verrouillé au début.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-03',
+    hp: 52, speed: 2.6, radius: 0.62, height: 2.15, headY: 1.86, headR: 0.34,
+    color: 0x9ae04a, corpseColor: 0x3a5a1e, heal: 24, points: 530, ranged: 0,
+    newcomer: true, wave: 'v1.65',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1406,6 +1442,9 @@ export const V163_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.64 — Les deux espèces ajoutées par la vague v1.64 (L’ÉCHO, L’ÉCUEIL). */
 export const V164_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.64').map((e) => e.type);
 
+/** v1.65 — Les deux espèces ajoutées par la vague v1.65 (LE PISTEUR, L’ÉVENTAIL). */
+export const V165_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.65').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1448,4 +1487,5 @@ export const ENEMY_ROSTER_STATS = {
   v161: ENEMY_ROSTER.filter((e) => e.wave === 'v1.61').length,
   v163: ENEMY_ROSTER.filter((e) => e.wave === 'v1.63').length,
   v164: ENEMY_ROSTER.filter((e) => e.wave === 'v1.64').length,
+  v165: ENEMY_ROSTER.filter((e) => e.wave === 'v1.65').length,
 };

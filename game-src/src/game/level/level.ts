@@ -307,7 +307,8 @@ export type RoomLayout =
   | 'martyrs'
   | 'remparts'
   | 'belvedere'
-  | 'amphitheatre';
+  | 'amphitheatre'
+  | 'bastion';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -341,6 +342,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   remparts: 'REMPARTS CROISÉS',
   belvedere: 'BELVÉDÈRE SUR PILOTIS',
   amphitheatre: 'L’AMPHITHÉÂTRE',
+  bastion: 'LE BASTION',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -481,6 +483,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   14: 'amphitheatre',
   21: 'amphitheatre',
+  // v1.65 — 32e disposition, LE BASTION, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 3
+  // (LA FOURNAISE, indices 2) : 1-05 LE DÉTROIT (4) et 3-03 LE CREUSET (22), deux niveaux sans gardien de
+  // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  4: 'bastion',
+  22: 'bastion',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -781,6 +788,19 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x: x + 2.9, z: -l * 0.66, sx: 1.9, sy: 2.3, sz: 1.9 });
     blocks.push({ x: x - 2.6, z: -l * 0.3, sx: 1.7, sy: 0.95, sz: 1.7 });
     blocks.push({ x: x + 2.6, z: -l * 0.3, sx: 1.7, sy: 0.95, sz: 1.7 });
+  } else if (layout === 'bastion') {
+    // Le Bastion (chapitres 1 et 3, v1.65) : deux bastions solides symétriques de 2,3 m (gauche et droite),
+    // chacun précédé de deux degrés solides (1,6 m puis 0,95 m : on monte de marche en marche, 0,65 m puis
+    // 0,70 m d'écart, les degrés touchent le bastion), et un muret central bas (0,95 m) au fond.
+    // Sept blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et le passage central entre
+    // les deux bastions restent libres.
+    const tz = -l * 0.56;
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 3.4, z: tz, sx: 2.8, sy: 2.3, sz: 2.8 });
+      blocks.push({ x: x + side * 4.3, z: tz + 2.05, sx: 2.4, sy: 1.6, sz: 1.3 });
+      blocks.push({ x: x + side * 4.8, z: tz + 3.25, sx: 2.4, sy: 0.95, sz: 1.2 });
+    }
+    blocks.push({ x, z: -l * 0.72, sx: 3.6, sy: 0.95, sz: 1.2 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1278,6 +1298,19 @@ const V164_FORCED_ECUEIL: Record<number, EnemyType> = {
 };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
+// v1.65 — placement en dur : quatre niveaux précis par espèce (chapitres différents, hors chapitres 4 et 7),
+// hors niveaux à gardien de salle et hors niveaux de fin de chapitre. La 6-06 (55), salle de trame, reste sans
+// espèce v1.65 imposée. Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant
+// change de type), à (p.x + 8,2 ; −5,5) pour LE PISTEUR et à (p.x − 8,2 ; −5,5) pour L'ÉVENTAIL, sans effacer les
+// placements v1.46 à v1.64 (tous à |dx| ≤ 7,0).
+const V165_FORCED_PISTEUR: Record<number, EnemyType> = {
+  1: 'pisteur', 13: 'pisteur', 24: 'pisteur', 43: 'pisteur',      // 1-02 LES CENDRES, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE, 5-04 LA NEF BLANCHE
+};
+const V165_FORCED_EVENTAIL: Record<number, EnemyType> = {
+  2: 'eventail', 15: 'eventail', 26: 'eventail', 53: 'eventail',  // 1-03 LE CONVOYEUR, 2-06 LE PÉAGE, 3-07 LE MARTEAU, 6-04 LE CONVOYEUR CÉLESTE
+};
+
+// Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
   const n = level % LEVELS_PER_CHAPTER;
@@ -1514,6 +1547,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const type = (forcedV164Echo ?? forcedV164Ecueil)!;
     const fx = forcedV164Echo ? p.x + 7.0 : p.x - 7.0;
     const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 7.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.65 — placement en dur : un emplacement de plus porte LE PISTEUR (à p.x + 8,2 ; −5,5) ou L'ÉVENTAIL (à
+  // p.x − 8,2 ; −5,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 7,0).
+  const forcedV165Pisteur = V165_FORCED_PISTEUR[level];
+  const forcedV165Eventail = V165_FORCED_EVENTAIL[level];
+  if (forcedV165Pisteur || forcedV165Eventail) {
+    const type = (forcedV165Pisteur ?? forcedV165Eventail)!;
+    const fx = forcedV165Pisteur ? p.x + 8.2 : p.x - 8.2;
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 8.4;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
     if (at >= 0) {
       list[at]!.type = type;
@@ -3954,6 +4004,40 @@ void main() {
     this.fogVolume(x - 1.6, 0.5, bz0, 0, 1, 0, 2.2, 1.6, 4.0, gold, 0.1);
     this.pulseLamp(this.buildLevel, x, h - 2.4, bz0 + 1.0, gold, 38, 24, 1.4);
     this.pulseLamp(this.buildLevel, x + 2.9, h - 2.4, -l * 0.66 + 0.6, pale, 36, 24, 1.9);
+  }
+
+  // v1.65 — LE BASTION (chapitres 1 et 3, 1-05 et 3-03) : décor des deux bastions de pierre et de leurs deux
+  // degrés, du muret central. Déterministe, aucune collision nouvelle (les sept blocs de layoutBlocks font foi),
+  // matériaux et kits existants (acier, barres lumineuses, halos, faisceaux, brume, arche, lampes à arc).
+  private dressV165Layout(x: number, w: number, l: number, h: number): void {
+    void w;
+    const azur = 0x60c8ff;
+    const pale = 0xe8f4ff;
+    const tz = -l * 0.56;
+    for (const side of [-1, 1]) {
+      const tx = x + side * 3.4;
+      // Couronnement du bastion : liseré, halo et faisceau vertical.
+      this.solid(tx, 2.3, tz, 2.9, 0.08, 2.9, 'steel', false);
+      this.lightBar(tx, 2.44, tz + 1.3, 2.2, 0.05, 0.07, azur, 0.8);
+      this.addGlow(tx, 2.6, tz, azur, 1.8, 1.8, 0.18);
+      this.lightShaft(tx, tz, h, 0.9, 2.6, pale);
+      // Nez des deux degrés : liseré et halo.
+      const mx = x + side * 4.3;
+      this.lightBar(mx, 1.64, tz + 2.7, 1.8, 0.05, 0.07, pale, 0.75);
+      this.addGlow(mx, 1.8, tz + 2.55, azur, 1.4, 1.4, 0.14);
+      const lx = x + side * 4.8;
+      this.lightBar(lx, 0.99, tz + 3.85, 1.8, 0.05, 0.07, azur, 0.7);
+      this.addGlow(lx, 1.14, tz + 3.7, pale, 1.3, 1.3, 0.14);
+    }
+    // Muret central : couronnement, liseré et halo.
+    this.solid(x, 0.95, -l * 0.72, 3.7, 0.08, 1.3, 'steel', false);
+    this.lightBar(x, 1.08, -l * 0.72, 3.0, 0.05, 0.07, azur, 0.75);
+    this.addGlow(x, 1.24, -l * 0.72, pale, 1.6, 1.6, 0.16);
+    // Arche au-dessus du passage central, brume basse entre les bastions et deux lampes à arc.
+    this.ceilingArch(x, 2.9, tz - 0.2, h, 'steel', azur, Math.min(1.8, h * 0.22));
+    this.fogVolume(x, 0.5, tz, 0, 1, 0, 4.0, 1.8, 5.0, azur, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.4, h - 2.4, tz + 1.0, azur, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 3.4, h - 2.4, tz + 1.0, pale, 36, 24, 1.9);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6540,6 +6624,9 @@ void main() {
     // v1.64 — L'AMPHITHÉÂTRE (chapitres 1 et 2) : trois gradins, un pilier de pierre et deux couverts ; acier
     // et kits existants, aucun shader neuf.
     if (layout === 'amphitheatre') this.dressV164Layout(x, w, l, h);
+    // v1.65 — LE BASTION (chapitres 1 et 3) : deux bastions de pierre, leurs degrés et un muret central ; acier
+    // et kits existants, aucun shader neuf.
+    if (layout === 'bastion') this.dressV165Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {
