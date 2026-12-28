@@ -1,4 +1,5 @@
 import { V166_FEATURES, V166_PERF, V166_SHOTS } from '../data/gameV166';
+import { GameV166Lecture } from './GameV166Lecture';
 import { SectionHead } from './ui';
 
 /** VAGUE 71 — section de la v1.66.0 : deux nouvelles espèces L’AURÉOLE et LE DEVIN (86 espèces), 33e disposition LE DÉDALE, deux corrections de texte du roster, deux captures, trame 6-06 HAUTE, compteurs relus (86 espèces, 33 dispositions, 88 boss). */
@@ -78,6 +79,8 @@ export function GameV166Section() {
           </figure>
         ))}
       </div>
+
+      <GameV166Lecture />
     </section>
   );
 }
