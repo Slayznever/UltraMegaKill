@@ -1,0 +1,29 @@
+name: Push v1.64 from bundle
+on:
+  workflow_dispatch:
+    inputs:
+      delete_branch:
+        description: 'Delete the temporary push branch after the push'
+        default: 'false'
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch bundle and push
+        env:
+          BUNDLE_URL: https://d97fd6d06b8d3e.app.lhr.life/repo.bundle
+        run: |
+          curl -sSL --max-time 1200 -o /tmp/repo.bundle "$BUNDLE_URL"
+          ls -la /tmp/repo.bundle
+          git bundle verify /tmp/repo.bundle
+          git fetch /tmp/repo.bundle "refs/heads/main:refs/remotes/bundle/main"
+          git push origin refs/remotes/bundle/main:refs/heads/main
+      - name: Delete temporary branch
+        if: ${{ inputs.delete_branch == 'true' }}
+        run: git push origin --delete push-v164
