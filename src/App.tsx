@@ -46,7 +46,6 @@ import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
 import { Proces } from './components/Proces';
-import { Journal } from './components/Journal';
 import { GameHuntBook } from './components/GameHuntBook';
 import { GameArenaReference } from './components/GameArenaReference';
 import { GameStyleSection } from './components/GameStyleSection';
@@ -218,7 +217,6 @@ export default function App() {
               <StyleSection />
               <Secrets />
               <Proces />
-              <Journal />
               <GameHuntBook />
               <GameArenaReference />
               <GameStyleSection />

@@ -45,7 +45,7 @@ export function GameSanctuary() {
     <section id="sanctuaire" className="guide-section gsn-section" aria-labelledby="sanctuaire-title">
       <SectionHead
         id="sanctuaire"
-        kicker="17 // SANCTUAIRE"
+        kicker="16 // SANCTUAIRE"
         title={
           <>
             ONZE AMÉLIORATIONS.

@@ -221,7 +221,6 @@
 
   .start-path,
   .gsn-panel,
-  .journal__card,
   .ld-panel,
   .gsn-upgrade,
   .grn-q,
@@ -245,8 +244,7 @@
   }
 
   .start-path,
-  .ld-panel,
-  .journal__card {
+  .ld-panel {
     background-image: linear-gradient(166deg, #2a221c 0%, #1f1916 52%, #191512 100%);
   }
 
@@ -261,10 +259,6 @@
   .grn-pipe__step {
     transition: border-color var(--t) ease, background-color var(--t) ease, box-shadow var(--t) ease,
       transform var(--t) var(--ease-out);
-  }
-
-  .journal__card {
-    border-left-color: var(--gold);
   }
 
   .grn-q.is-detected {
@@ -312,11 +306,6 @@
 
     .start-path__steps li a:hover {
       padding-left: 3px;
-    }
-
-    .journal__card:hover {
-      border-color: var(--edge-strong);
-      border-left-color: var(--gold);
     }
 
     .gsn-table tbody tr:hover td,
@@ -775,24 +764,6 @@
     .grn-pipe__step h5 {
       font-size: 10.5px;
       line-height: 1.45;
-    }
-
-    .journal__card {
-      padding: 15px 15px 16px;
-    }
-
-    .journal__tag,
-    .journal__head time {
-      font-size: 8.5px;
-    }
-
-    .journal__summary {
-      font-size: 14px;
-      line-height: 1.68;
-    }
-
-    .journal__commits li {
-      font-size: 13px;
     }
 
     .gcap-card__body {

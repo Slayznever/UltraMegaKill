@@ -44,7 +44,7 @@ export function GameArenaReference() {
     <section id="arenes-personnalisees" className="guide-section arena-section" aria-labelledby="arenes-personnalisees-title">
       <SectionHead
         id="arenes-personnalisees"
-        kicker="15 // ARÈNES PERSONNALISÉES"
+        kicker="14 // ARÈNES PERSONNALISÉES"
         title={
           <>
             UNE ARÈNE,

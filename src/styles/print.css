@@ -82,7 +82,6 @@
   .hero__foot,
   .hero__live,
   .footer-print,
-  .journal-print .btn,
   .census-card__art figcaption,
   .footer__grid > div:not(:first-child),
   .bestiary-tools,
@@ -250,8 +249,6 @@
   .tl-step,
   .tl-step__body,
   .proces-card,
-  .journal-print,
-  .journal__card,
   .garm-mode,
   .garm-facts,
   .garm-trial,
@@ -408,33 +405,6 @@
     padding: 1px 4px !important;
   }
 
-  /* ---------- 8. Journal des mises à jour ---------- */
-
-  .journal-print {
-    border: 1pt solid #777 !important;
-    margin-bottom: 5mm !important;
-  }
-
-  .journal__card {
-    border: 0.6pt solid #999 !important;
-    border-left: 1.5pt solid #111 !important;
-  }
-
-  .journal__commits {
-    border-top: 0.6pt dashed #999 !important;
-  }
-
-  .journal__commits code {
-    border: 0.6pt solid #999 !important;
-    color: #111 !important;
-  }
-
-  .journal__head time,
-  .journal__tag,
-  .journal__older {
-    color: #444 !important;
-  }
-
   #guide-main .reveal-item,
   .reveal-ready .reveal-item {
     opacity: 1 !important;
@@ -442,7 +412,7 @@
     visibility: visible !important;
   }
 
-  /* ---------- 9. Feuilles ouvertes (dossier, couche, boss) : rendu en flux ---------- */
+  /* ---------- 8. Feuilles ouvertes (dossier, couche, boss) : rendu en flux ---------- */
 
   .dossier,
   .layer-modal,
@@ -658,7 +628,7 @@
     margin: 0 !important;
   }
 
-  /* ---------- 10. Relations, glossaire, chronologie, listes ---------- */
+  /* ---------- 9. Relations, glossaire, chronologie, listes ---------- */
 
   .relations__list {
     display: block !important;
@@ -687,7 +657,7 @@
     font-weight: 700 !important;
   }
 
-  /* ---------- 11. Pied de page ---------- */
+  /* ---------- 10. Pied de page ---------- */
 
   .footer {
     margin: 0 !important;
@@ -723,7 +693,7 @@
     margin-right: 4mm !important;
   }
 
-  /* ---------- 12. Arsenal du jeu, mutateurs et épreuves ---------- */
+  /* ---------- 11. Arsenal du jeu, mutateurs et épreuves ---------- */
 
   .garm {
     margin-top: 6mm !important;
@@ -947,7 +917,7 @@
     color: #111 !important;
   }
 
-  /* ---------- 13. Calculateur de rang et table des 50 niveaux (vague 18) ---------- */
+  /* ---------- 12. Calculateur de rang et table des 50 niveaux (vague 18) ---------- */
   .grk, .glv, .ggr, .gms {
     margin-top: 6mm !important; padding-top: 4mm !important; border-top: 1pt solid #777 !important;
   }
@@ -1015,7 +985,7 @@
     line-height: 1.25 !important;
   }
 
-  /* ---------- 14. Détail de la note des niveaux et carte du musée (vague 19) ---------- */
+  /* ---------- 13. Détail de la note des niveaux et carte du musée (vague 19) ---------- */
   .ggr-result { gap: 2mm !important; padding: 0 !important; border: 0 !important; }
   .ggr-result__top { align-items: baseline !important; padding-right: 1mm !important; }
   .ggr-letter, .grk-letter { font-size: 22pt !important; line-height: 1 !important; }
@@ -1080,7 +1050,7 @@
   .gms__chapter-bar { height: 2mm !important; }
 }
 
-/* ---------- 15. Carnet de chasse et arènes personnalisées (vague 20) ---------- */
+/* ---------- 14. Carnet de chasse et arènes personnalisées (vague 20) ---------- */
 @media print {
   .hunt-section .gch__summary,
   .arena-section .gar__grid,
@@ -1135,7 +1105,7 @@
   .gar__stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 
-/* ---------- 16. Jauge de style, sanctuaire et tableau de comparaison (vague 21) ---------- */
+/* ---------- 15. Jauge de style, sanctuaire et tableau de comparaison (vague 21) ---------- */
 @media print {
   /* Tableau de comparaison de « Par où commencer » : min-width 720px le faisait déborder à 390 px. */
   .start-compare__scroll { overflow: visible !important; border: 0 !important; background: none !important; }
@@ -1295,7 +1265,7 @@
   .gsn-ranks b, .gsn-ranks span { color: #111 !important; font-size: 8pt !important; }
 }
 
-/* ---------- 17. Mode MIROIR (vague 22) ---------- */
+/* ---------- 16. Mode MIROIR (vague 22) ---------- */
 @media print {
   .gmi-section { margin-top: 6mm !important; padding-top: 4mm !important; border-top: 1pt solid #777 !important; }
   .gmi__stats {
@@ -1377,7 +1347,7 @@
   .gmi__stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
-/* ---------- 18. MIROIR v1.15 : DUEL, PORTES, SOURCE PARTAGÉE, CHRONOS ---------- */
+/* ---------- 17. MIROIR v1.15 : DUEL, PORTES, SOURCE PARTAGÉE, CHRONOS ---------- */
 @media print {
   .gmi-chrono__grid { display: block !important; margin-top: 2mm !important; }
   .gmi-chrono__cat {
@@ -1402,7 +1372,7 @@
   .gmi-states > div dt b, .gmi-states > div dd code { color: #111 !important; }
 }
 
-/* ---------- 18. MIROIR v1.15 : démo de la barre du DUEL, légende CHRONOS ---------- */
+/* ---------- 17. MIROIR v1.15 : démo de la barre du DUEL, légende CHRONOS ---------- */
 @media print {
   .gmi-duelbar {
     margin-top: 1.5mm !important; padding: 1.5mm !important; border: 0.6pt solid #999 !important;

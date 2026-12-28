@@ -53,8 +53,7 @@
   .v137-shot__title,
   .gcap-card__title,
   .gcap-modal__figure h3,
-  .start-path h3,
-  .journal__card h3 {
+  .start-path h3 {
     text-wrap: balance;
   }
 
@@ -151,7 +150,6 @@
   /* ---------------- cartes : relief plus net, plus profond ---------------- */
 
   .start-path,
-  .journal__card,
   .ld-panel,
   .gsn-panel,
   .grn-q,
@@ -173,7 +171,6 @@
 
   @media (hover: hover) {
     .start-path:hover,
-    .journal__card:hover,
     .ld-panel:hover,
     .gsn-panel:hover,
     .grn-q:hover,
@@ -195,7 +192,6 @@
 
   /* état pressé : la carte s'enfonce et la lueur se resserre */
   .start-path:active,
-  .journal__card:active,
   .ld-panel:active,
   .gsn-panel:active,
   .grn-q:active,

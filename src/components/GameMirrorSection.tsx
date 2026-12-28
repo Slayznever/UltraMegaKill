@@ -43,7 +43,7 @@ export function GameMirrorSection() {
     <section id="miroir" className="guide-section gmi-section" aria-labelledby="miroir-title">
       <SectionHead
         id="miroir"
-        kicker="18 // MIROIR, DUEL & CHRONOS"
+        kicker="17 // MIROIR, DUEL & CHRONOS"
         title={
           <>
             LE FANTÔME DE TON

@@ -89,9 +89,6 @@ export function GameV164Lecture() {
         <a href="#render-perf-v164-table">
           TABLEAU TRAME v1.64 (6-06 HAUTE, 1 PASSE, 13,3 / 18,2 ms, PAS UN GAIN) <span aria-hidden="true">→</span>
         </a>
-        <a href="#journal">
-          JOURNAL DE LA VAGUE 69 <span aria-hidden="true">→</span>
-        </a>
       </p>
     </section>
   );

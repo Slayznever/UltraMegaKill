@@ -67,13 +67,12 @@ const sections = [
   { id: 'style', label: 'STYLE', num: '10' },
   { id: 'secrets', label: 'SECRETS', num: '11' },
   { id: 'proces', label: 'PROCÈS', num: '12' },
-  { id: 'journal', label: 'JOURNAL', num: '13' },
-  { id: 'carnet-chasse', label: 'CARNET', num: '14' },
-  { id: 'arenes-personnalisees', label: 'ARÈNES', num: '15' },
-  { id: 'jauge-style', label: 'STYLE JEU', num: '16' },
-  { id: 'sanctuaire', label: 'SANCTUAIRE', num: '17' },
-  { id: 'miroir', label: 'MIROIR', num: '18' },
-  { id: 'coop', label: 'COOP', num: '19' },
+  { id: 'carnet-chasse', label: 'CARNET', num: '13' },
+  { id: 'arenes-personnalisees', label: 'ARÈNES', num: '14' },
+  { id: 'jauge-style', label: 'STYLE JEU', num: '15' },
+  { id: 'sanctuaire', label: 'SANCTUAIRE', num: '16' },
+  { id: 'miroir', label: 'MIROIR', num: '17' },
+  { id: 'coop', label: 'COOP', num: '18' },
 ];
 
 export function SectionNav() {

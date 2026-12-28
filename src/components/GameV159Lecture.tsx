@@ -82,9 +82,6 @@ export function GameV159Lecture() {
         <a href="#render-perf-v159-table">
           TABLEAU TRAME v1.59 (6-06 HAUTE, 1 PASSE, NON-RÉGRESSION) <span aria-hidden="true">→</span>
         </a>
-        <a href="#journal">
-          JOURNAL DE LA VAGUE 66 <span aria-hidden="true">→</span>
-        </a>
       </p>
     </section>
   );

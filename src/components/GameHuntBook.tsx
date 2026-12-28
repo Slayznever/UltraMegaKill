@@ -51,7 +51,7 @@ export function GameHuntBook() {
     <section id="carnet-chasse" className="guide-section hunt-section" aria-labelledby="carnet-chasse-title">
       <SectionHead
         id="carnet-chasse"
-        kicker="14 // CARNET DE CHASSE"
+        kicker="13 // CARNET DE CHASSE"
         title={
           <>
             TON CARNET,

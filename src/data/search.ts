@@ -314,50 +314,43 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     extra: 'quiz qcm questions jeu épreuve',
   },
   {
-    id: 'journal',
-    num: '13',
-    label: 'JOURNAL DES MISES À JOUR',
-    sub: "Le journal du site généré depuis l'historique git : dates et messages des commits récents, une entrée lisible par vague, et accès à la version imprimable.",
-    extra: 'changelog historique commits versions mises à jour imprimer pdf',
-  },
-  {
     id: 'carnet-chasse',
-    num: '14',
+    num: '13',
     label: 'CARNET DE CHASSE',
     sub: `Les ${huntObjectives.length} objectifs et les ${huntTitles.length} titres du carnet de chasse du simulateur, lus dans game-src : groupe de chaque objectif (dont les cinq du chapitre 6 LA MACHINE-MONDE, les cinq du chapitre 7 LA PORTE DE CUIVRE — v1.24 : Passant de cuivre, Maître des portes, Cuivre double, Brise-métamorphe, Silence d’invocateur — et les cinq du BESTIAIRE v1.22 : Fouisseur, Sosie, Aimant, Carillon, Sentinelle), façon de le remplir et progression lue dans la sauvegarde locale.`,
     extra: huntExtra,
   },
   {
     id: 'arenes-personnalisees',
-    num: '15',
+    num: '14',
     label: 'ARÈNES PERSONNALISÉES',
     sub: `La page de référence des arènes personnalisées du jeu : code court de 14 caractères, 1 à 5 boss parmi les ${gameLevelStats.bosses} dans l'ordre choisi, code en base 71 (70 boss + aléatoire, anciens codes base 61 toujours valides), mutateurs, règles et barème de rang.`,
     extra: `arene arenes personnalisee personnalisees personnalisée personnalisées code court decoder code graine boss mutateurs mutateurs 1 a 5 ${gameLevelStats.bosses} boss arena arenas generateur partager meilleur score classement`,
   },
   {
     id: 'jauge-style',
-    num: '16',
+    num: '15',
     label: 'JAUGE DE STYLE',
     sub: "La jauge de style du simulateur, lue dans game-src : les 8 rangs et leurs seuils réels, la montée et la retombée, ce que chaque action rapporte, et un aperçu animé qui exécute le vrai StyleSystem.",
     extra: styleExtra,
   },
   {
     id: 'sanctuaire',
-    num: '17',
+    num: '16',
     label: 'SANCTUAIRE',
     sub: `Les ${SANCTUARY_UPGRADES.length} améliorations permanentes du sanctuaire (dont LANCE-CUIVRE — DÉGÂTS, nouvelle en v1.25) avec leurs coûts et effets lus dans game-src, le barème des éclats par mode et par rang, et la calculatrice du coût total jusqu'au niveau 5.`,
     extra: sanctuaryExtra,
   },
   {
     id: 'miroir',
-    num: '18',
+    num: '17',
     label: 'MIROIR',
     sub: "Le mode MIROIR du simulateur, lu dans game-src/src/game/mirrorData.ts et chrono.ts : le fantôme du meilleur temps (ce qui est enregistré, 20 échantillons par seconde, 300 s maximum), les catégories normal / NG+ / mutateurs, la touche H, le DUEL de la pause (rival visible, barre ±3 s, écarts aux portes), le tableau des 3 meilleurs temps par niveau (chronos) avec le rejeu du fantôme d’un record, ce qui se passe quand le stockage est plein et une démo animée qui compare ta course à celle du fantôme.",
     extra: mirrorExtra,
   },
   {
     id: 'coop',
-    num: '19',
+    num: '18',
     label: 'COOP',
     sub: "La COOP à deux joueurs refaite en v1.33 (WebRTC direct + STUN public, signalisation automatique par le courtier public PeerJS) : parcours en trois clics — MENU, JOUER EN COOP, puis CRÉER UNE PARTIE ou REJOINDRE UNE PARTIE —, code court UMK-XXXX (4 caractères, majuscules, minuscules et espaces ignorés) avec bouton COPIER LE CODE, états EN ATTENTE DU COÉQUIPIER, CONNEXION et CONNECTÉ, mode choisi par l'hôte après la connexion, six modes (campagne classique, Survie à vagues sans fin, Boss Rush, Faille, Défi du jour, Arène personnalisée), hôte seul qui fait autorité et impose la graine, le défi du jour ou le code d'arène, ennemis et boss ×1,5 PV, réanimation en 3 s, échec quand les deux sont au sol, 30 s avant l'échec sans relais TURN (réseaux qui bloquent le direct : message clair et bouton RÉESSAYER, aucun relais promis), hôte parti (fin de partie HÔTE PARTI avec le score courant, sans bascule d'hôte), rien qui ne s'enregistre, éléments synchronisés (orbes en cloche du JETEUR depuis la v1.32, mines du Mineur et arc de la Bobine, espèces v1.22, FONDEUR, espèces v1.26, REMPART et VENTOUSE v1.32, télégraphes au sol chez l'invité, LENTILLE DE FAILLE brisée par l'invité qui aveugle le gardien de 4-08 chez l'hôte), limites restantes (vraie session WebRTC entre deux machines toujours pas faite ; liaison locale de test ?test=1&local=1 ; aucun relais TURN) et paramètres de test ?test=1&lag=150, ?test=1&coopfail=1 et ?test=1&local=1 (ignorés sans ?test=1).",
     extra: coopExtra,
@@ -365,9 +358,9 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
 ];
 
 /**
- * Raccourcis de recherche vers les sous-sections DUEL et CHRONOS de la section 18.
+ * Raccourcis de recherche vers les sous-sections DUEL et CHRONOS de la section 17.
  * Ils pointent directement sur leur panneau (#mirror-duel, #mirror-chronos) et restent
- * hors de la liste à vide, qui montre toujours les 20 sections.
+ * hors de la liste à vide, qui montre toujours les 19 sections.
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
   {
@@ -752,7 +745,7 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
   },
   {
     id: 'mirror-duel',
-    meta: 'SECTION 18 · DUEL',
+    meta: 'SECTION 17 · DUEL',
     title: 'DUEL CONTRE LE FANTÔME',
     rank: 'DUEL RIVAL',
     sub: "Le fantôme devient un rival orange : barre d'avance ou de retard ±3 s avec sa démo animée, écarts affichés aux portes du niveau, touche H et préférence gardée dans bloodisfuel.mirror.v1.",
@@ -761,7 +754,7 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
   },
   {
     id: 'mirror-chronos',
-    meta: 'SECTION 18 · CHRONOS',
+    meta: 'SECTION 17 · CHRONOS',
     title: 'CHRONOS — TOP 3 DES TEMPS',
     rank: 'CHRONOS TOP 3',
     sub: "Le tableau des 3 meilleurs temps par niveau et par catégorie (normal, NG+, mutateurs) : lecture des lignes, note obtenue, rejeu du fantôme d'un record et règles du top 3.",

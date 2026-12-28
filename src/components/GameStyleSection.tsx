@@ -17,7 +17,7 @@ export function GameStyleSection() {
     <section id="jauge-style" className="guide-section gsy-section" aria-labelledby="jauge-style-title">
       <SectionHead
         id="jauge-style"
-        kicker="16 // JAUGE DE STYLE"
+        kicker="15 // JAUGE DE STYLE"
         title={
           <>
             LA JAUGE MONTE,

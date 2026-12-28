@@ -102,9 +102,6 @@ export function GameV151Lecture() {
         <a href="#render-perf-v151-table">
           TABLEAU TRAME v1.51 (6-06 HAUTE) <span aria-hidden="true">→</span>
         </a>
-        <a href="#journal">
-          JOURNAL DE LA VAGUE 64 <span aria-hidden="true">→</span>
-        </a>
       </p>
     </section>
   );

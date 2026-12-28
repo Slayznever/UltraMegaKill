@@ -29,7 +29,6 @@ export function Footer() {
           <a href="#style">Système de style</a>
           <a href="#secrets">Secrets</a>
           <a href="#proces">Procès du lore</a>
-          <a href="#journal">Journal des mises à jour</a>
         </div>
         <div>
           <h4>SYSTÈME</h4>
