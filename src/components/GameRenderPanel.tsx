@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V174, RENDER_PERF_V174 } from '../data/gameV174Render';
 import { V169_FORM_ROOM } from '../data/gameV169';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
@@ -807,6 +808,57 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v174" data-design-v174="true" data-design-v174-perf="false">
+          <h5>LECTURE v1.74 — 98e ESPÈCE LA BRIDE (CERCLE VERROUILLÉ 0,8 → 4,6 m, DASH INTERDIT), 99e ESPÈCE LA CHAPELLE (GRAND CERCLE 0,8 → 15,0 m, REFUGE VERT 1,7 m À 6,0 m), 23e GARDIEN LE TREUIL (1-03 LE CONVOYEUR, 290 PV, LA CORDE PUIS LA MANILLE), 40e DISPOSITION LE CALVAIRE (4-08 ET 7-03), RÉPARATIONS ; AUCUNE TRAME REMESURÉE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V174.resume}
+          </p>
+          <p>
+            <b>LA BRIDE :</b> {DESIGN_V174.bride}
+          </p>
+          <p>
+            <b>CERCLE VERROUILLÉ ET DASH :</b> {DESIGN_V174.brideCercle}
+          </p>
+          <p>
+            <b>LA CHAPELLE :</b> {DESIGN_V174.chapelle}
+          </p>
+          <p>
+            <b>GRAND CERCLE ET REFUGE :</b> {DESIGN_V174.chapelleCercles}
+          </p>
+          <p>
+            <b>LE TREUIL :</b> {DESIGN_V174.treuil}
+          </p>
+          <p>
+            <b>LA CORDE ET LA MANILLE :</b> {DESIGN_V174.treuilMotif}
+          </p>
+          <p>
+            <b>LE CALVAIRE :</b> {DESIGN_V174.calvaire}
+          </p>
+          <p>
+            <b>RÉPARATIONS :</b> {DESIGN_V174.reparations}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V174.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V174.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V174.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V174.perf}
+          </p>
+          <p className="grn-note" data-perf-v174-note="true">
+            <b>AUCUNE TRAME REMESURÉE :</b> {RENDER_PERF_V174.note}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V174.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V174.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v173" data-design-v173="true">

@@ -23,7 +23,8 @@
 // + 2 de la v1.69 (LA TRAPPE et LE TOURNIQUET, cercle qui ne se referme que si tu restes immobile et bouclier tournant qui orbite autour de toi)
 // + 1 de la v1.70 (LA GLU, flaque de colle au sol qui ralentit tes pas de moitié pendant le combat de salle)
 // + 2 de la v1.72 (LE VERGLAS, cercle qui gèle ton dash 3 s sans dégât, et LA VOÛTE, onde qui ne blesse que ce qui est en l’air)
-// + 2 de la v1.73 (LE CRIBLE, grille de huit cercles qui laisse une seule case creuse, et L’ENTONNOIR, front qui revient de 9 m vers lui),
+// + 2 de la v1.73 (LE CRIBLE, grille de huit cercles qui laisse une seule case creuse, et L’ENTONNOIR, front qui revient de 9 m vers lui)
+// + 2 de la v1.74 (LA BRIDE, cercle verrouillé où le dash te dénonce, et LA CHAPELLE, grand cercle létal avec un seul petit refuge),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -125,6 +126,8 @@ export type EnemyType =
   | 'voute'
   | 'crible'
   | 'entonnoir'
+  | 'bride'
+  | 'chapelle'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -165,7 +168,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1599,6 +1602,47 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x4ae0c8, corpseColor: 0x1c4a44, heal: 21, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.73',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.74)
+  // CE QU’IL FAIT : elle télégraphie 1,1 s un cercle rose verrouillé sur ta position (0,8 → 4,6 m). À la fin : 10 dégâts
+  // si tu es dans le cercle OU si tu as dashé pendant l’armement à moins de 16 m d’elle. / COMMENT LE CONTRE : sors du
+  // cercle à pied (marche ou sprint) et garde ton dash pour après la fin de l’armement. / OÙ ON LA RENCONTRE : forcée en
+  // 5-02 LES COLONNES, 5-07 LE TRÔNE VIDE, 6-05 L’HORLOGE MÈRE et 7-05 LA SALLE DES SERRURES ; Survie à partir de la vague 12.
+  {
+    type: 'bride',
+    name: 'LA BRIDE',
+    role: 'Cercle verrouillé : ne pas dasher pendant l’armement',
+    tag: 'LA BRIDE — NE DASHE PAS PENDANT SON ARMEMENT : LE CERCLE TE SUIT, LE DASH TE DÉNONCE',
+    behavior:
+      'Bride des salles procédurales (forcée en 5-02 LES COLONNES, 5-07 LE TRÔNE VIDE, 6-05 L’HORLOGE MÈRE et 7-05 LA SALLE DES SERRURES) : elle garde 8 à 13 m à vue (3,4 m/s). Depuis 4 à 14 m et à vue, elle s’arrête et télégraphie 1,1 s un cercle rose 0xff5a8a à liseré sombre verrouillé sur ta position au début de l’armement, qui grandit de 0,8 à 4,6 m. À la fin des 1,1 s, 10 dégâts non parables une seule fois si tu es dans le cercle (distance au point verrouillé ≤ 4,6 m, |Δy| < 2,6 m) ou si tu as dashé pendant l’armement à moins de 16 m d’elle : sortir du cercle à pied est le seul contre. Frappe 0,35 s, récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle à pied, en marchant ou en sprintant : un dash pour en sortir te dénonce et te fait frapper même hors du cercle. Garde ton dash pour la fin de l’armement. Elle ne bouge plus pendant son armement : c’est le moment de la tuer.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 46, speed: 3.4, radius: 0.58, height: 1.85, headY: 1.6, headR: 0.32,
+    color: 0xd85a78, corpseColor: 0x5a1e2e, heal: 20, points: 490, ranged: 0,
+    newcomer: true, wave: 'v1.74',
+  },
+  // CE QU’IL FAIT : elle télégraphie 1,4 s un grand cercle rouge de 15,0 m centré sur elle et un petit cercle vert de
+  // 1,7 m à 6,0 m d’elle ; à la fin, 12 dégâts dans tout le grand cercle sauf dans le petit. / COMMENT LE CONTRE : cours
+  // dans le petit cercle vert et tiens-t’y. / OÙ ON LA RENCONTRE : forcée en 5-04 LA NEF BLANCHE, 6-08 LA DYNAMO,
+  // 7-02 LES PASSAGES et 7-09 LE GRAND PASSAGE ; Survie à partir de la vague 12.
+  {
+    type: 'chapelle',
+    name: 'LA CHAPELLE',
+    role: 'Grand cercle létal : un seul refuge, le petit cercle vert',
+    tag: 'LA CHAPELLE — TOUT LE GRAND CERCLE EST LÉTAL SAUF LE PETIT CERCLE VERT',
+    behavior:
+      'Chapelle des salles procédurales (forcée en 5-04 LA NEF BLANCHE, 6-08 LA DYNAMO, 7-02 LES PASSAGES et 7-09 LE GRAND PASSAGE) : elle garde 8 à 13 m à vue (3,3 m/s). Depuis 4 à 14 m et à vue, elle s’arrête et télégraphie 1,4 s un grand cercle rouge 0xff5a7a centré sur elle qui grandit de 0,8 à 15,0 m, et un petit cercle vert 0x7dffb0 de 1,7 m à 6,0 m d’elle (côté entrée ; s’il tombe dans un mur, un pilier ou hors de la salle, elle essaie le côté fond, les flancs puis les obliques), qui grandit de 0,8 à 1,7 m. À la fin des 1,4 s, 12 dégâts non parables une seule fois si tu es dans le grand cercle (distance à elle ≤ 15,0 m, |Δy| < 2,6 m) sans être dans le petit (distance à son centre > 1,7 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Cours vers le petit cercle vert et tiens-toi dedans : tout le reste du grand cercle frappe, même à l’autre bout de la salle. Le petit cercle est à 6,0 m d’elle, toujours du même côté : il se trouve en moins d’une seconde de sprint. Elle ne bouge plus pendant l’armement : c’est la fenêtre pour la tuer.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 56, speed: 3.3, radius: 0.6, height: 2.0, headY: 1.72, headR: 0.34,
+    color: 0xb0a0e8, corpseColor: 0x40386a, heal: 22, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.74',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1711,6 +1755,9 @@ export const V172_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.73 — Les deux espèces ajoutées par la vague v1.73 (LE CRIBLE, L’ENTONNOIR). */
 export const V173_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.73').map((e) => e.type);
 
+/** v1.74 — Les deux espèces ajoutées par la vague v1.74 (LA BRIDE, LA CHAPELLE). */
+export const V174_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.74').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1761,4 +1808,5 @@ export const ENEMY_ROSTER_STATS = {
   v170: ENEMY_ROSTER.filter((e) => e.wave === 'v1.70').length,
   v172: ENEMY_ROSTER.filter((e) => e.wave === 'v1.72').length,
   v173: ENEMY_ROSTER.filter((e) => e.wave === 'v1.73').length,
+  v174: ENEMY_ROSTER.filter((e) => e.wave === 'v1.74').length,
 };

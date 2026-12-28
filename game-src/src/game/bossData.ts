@@ -1507,8 +1507,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.70 ajoute L'ÉQUERRE (chapitre 6 LA MACHINE-MONDE, index 5, niveau 51 = 6-02 LES GRANDS ROUAGES) : vingtième gardien.
 // La v1.72 ajoute LE MOULIN (chapitre 2 LE COFFRE, index 1, niveau 15 = 2-06 LE PÉAGE) : vingt et unième gardien.
 // La v1.73 ajoute LE BATTANT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 63 = 7-04 LE PONT DE LAMES) : vingt-deuxième gardien.
+// La v1.74 ajoute LE TREUIL (chapitre 1 LE PRÉLUDE, index 0, niveau 2 = 1-03 LE CONVOYEUR) : vingt-troisième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1928,6 +1929,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LA LAME', windup: 0.95, damage: 11, text: 'Cinq cercles orange-rouge 0xff8a5a à liseré sombre de 1,3 m, centrés à 2,2, 4,7, 7,2, 9,7 et 12,2 m du gardien le long de la direction vers ta position verrouillée au début de l’armement (cercles immobiles pendant 0,95 s) ; 11 dégâts non parables si tu restes dans un cercle (distance au centre ≤ 1,3 m, |Δy| < 2,6 m). Les cercles au-delà de la herse ou dans un bloc ne comptent pas. Un pas de côté de plus de 1,3 m hors du couloir t’évite.' },
       { name: 'LE BATTANT', windup: 0.9, damage: 14, text: 'Juste après LA LAME, un grand cercle orange-rouge 0xff8a5a de 3,2 m centré sur le même point verrouillé, qui grandit de 1,2 à 3,2 m pendant 0,9 s ; 14 dégâts non parables si tu es dans le cercle à la fin (|Δy| < 2,6 m). Le point verrouillé ne change pas entre les deux temps : éloigne-toi de plus de 3,2 m de ce point ou enchaîne un dash. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5) et recharge 1,4 à 1,9 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.74 : LE PRÉLUDE (chapitre 1, index 0) a un troisième gardien, 1-03 LE CONVOYEUR (niveau 2) — LE TREUIL
+  {
+    id: 'treuil',
+    name: 'LE TREUIL',
+    subtitle: 'Treuil du convoyeur',
+    chapter: 0,
+    level: 2,
+    hp: 290,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ALTERNÉES : LA CORDE — six cercles de 1,4 m à 3,6 m autour de lui tous les 60° (télégraphe 1,0 s, 12 dégâts ; le centre et l’extérieur sont sûrs) ; LA MANILLE — un cercle de 2,6 m sous lui et un cercle de 3,0 m sur ta position verrouillée (télégraphe 0,95 s, 13 dégâts) ; récupération 1,3 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LA CORDE', windup: 1.0, damage: 12, text: 'Six cercles bleu acier 0x8ad8ff à liseré sombre de 1,4 m, centrés à 3,6 m de lui tous les 60° (ils grandissent de 0,8 à 1,4 m pendant 1,0 s) ; 12 dégâts non parables si tu es dans un des six cercles à la fin (distance au centre ≤ 1,4 m, |Δy| < 2,6 m). Le centre (à 2,2 m de lui ou moins) et l’extérieur (à plus de 5,0 m) ne craignent rien : reste collé à lui ou recule au-delà de 5,0 m. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
+      { name: 'LA MANILLE', windup: 0.95, damage: 13, text: 'Un cercle bleu acier 0x8ad8ff de 2,6 m centré sous lui (il grandit de 1,8 à 2,6 m) et un cercle de 3,0 m sur ta position verrouillée au début de l’armement (il grandit de 1,6 à 3,0 m) pendant 0,95 s ; 13 dégâts non parables si tu es dans l’un des deux à la fin (|Δy| < 2,6 m). Sors du cercle verrouillé et éloigne-toi de plus de 2,6 m de lui, ou dash hors du cercle. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

@@ -101,8 +101,9 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.67 — Un de plus, chapitre 5 (LE PANTHÉON, index 4) en 5-08 LES MARCHES D'OR (niveau 47) : CARROUSEL (zone, RONDE le long du pourtour de l'arène et COUPE au contact).
  *  v1.70 — Un de plus, chapitre 6 (LA MACHINE-MONDE, index 5) en 6-02 LES GRANDS ROUAGES (niveau 51) : ÉQUERRE (zone, AXE puis DIAGONALE).
  *  v1.72 — Un de plus, chapitre 2 (LE COFFRE, index 1) en 2-06 LE PÉAGE (niveau 15) : MOULIN (zone, deux ailes opposées qui tournent).
- *  v1.73 — Un de plus, chapitre 6 (LA MACHINE-MONDE, index 5) en 7-04 LE PONT DE LAMES (niveau 63) : BATTANT (zone, LA LAME en couloir puis LE BATTANT en grand cercle au même point verrouillé). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant';
+ *  v1.73 — Un de plus, chapitre 7 (LA PORTE DE CUIVRE, index 6) en 7-04 LE PONT DE LAMES (niveau 63) : BATTANT (zone, LA LAME en couloir puis LE BATTANT en grand cercle au même point verrouillé).
+ *  v1.74 — Un de plus, chapitre 1 (LE PRÉLUDE, index 0) en 1-03 LE CONVOYEUR (niveau 2) : TREUIL (zone, LA CORDE en six cercles autour de lui puis LA MANILLE sous lui et sur le joueur). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -127,13 +128,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   equerre: 'ÉQUERRE',
   moulin: 'MOULIN',
   battant: 'BATTANT',
+  treuil: 'TREUIL',
 };
-/** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 / v1.70 / v1.72 / v1.73 — Variante de boss de salle ↔ numéro de snapshot coop (1..22). */
+/** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 / v1.70 / v1.72 / v1.73 / v1.74 — Variante de boss de salle ↔ numéro de snapshot coop (1..23). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : v === 'sonneur' ? 15 : v === 'tambour' ? 16 : v === 'noyeur' ? 17 : v === 'fourcheur' ? 18 : v === 'carrousel' ? 19 : v === 'equerre' ? 20 : v === 'moulin' ? 21 : 22;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : v === 'sonneur' ? 15 : v === 'tambour' ? 16 : v === 'noyeur' ? 17 : v === 'fourcheur' ? 18 : v === 'carrousel' ? 19 : v === 'equerre' ? 20 : v === 'moulin' ? 21 : v === 'battant' ? 22 : 23;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : code === 16 ? 'tambour' : code === 17 ? 'noyeur' : code === 18 ? 'fourcheur' : code === 19 ? 'carrousel' : code === 20 ? 'equerre' : code === 21 ? 'moulin' : code === 22 ? 'battant' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : code === 16 ? 'tambour' : code === 17 ? 'noyeur' : code === 18 ? 'fourcheur' : code === 19 ? 'carrousel' : code === 20 ? 'equerre' : code === 21 ? 'moulin' : code === 22 ? 'battant' : code === 23 ? 'treuil' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -349,6 +351,43 @@ const BATTANT_WINDUP2 = 0.9;
 const BATTANT_DMG2 = 14;
 const BATTANT_STRIKE = 0.35;
 const BATTANT_RECOVER = 1.3;
+/** v1.74 — LA BRIDE : rayon du cercle verrouillé au début (m) et à la fin (m), armement (s), dégâts du cercle, distance
+ *  maximale où un dash pendant l'armement te dénonce (m), durée de la frappe (s), récupération (s). */
+const BRIDE_R0 = 0.8;
+const BRIDE_R1 = 4.6;
+const BRIDE_WINDUP = 1.1;
+const BRIDE_DMG = 10;
+const BRIDE_DASH_RANGE = 16;
+const BRIDE_STRIKE = 0.35;
+const BRIDE_RECOVER = 0.8;
+/** v1.74 — LA CHAPELLE : rayon du grand cercle au début (m) et à la fin (m), rayon du petit cercle refuge au début (m) et
+ *  à la fin (m), distance du petit cercle à elle (m), armement (s), dégâts, durée de la frappe (s), récupération (s). */
+const CHAPELLE_R0 = 0.8;
+const CHAPELLE_R1 = 15.0;
+const CHAPELLE_SAFE_R0 = 0.8;
+const CHAPELLE_SAFE_R = 1.7;
+const CHAPELLE_SAFE_OFF = 6.0;
+const CHAPELLE_WINDUP = 1.4;
+const CHAPELLE_DMG = 12;
+const CHAPELLE_STRIKE = 0.35;
+const CHAPELLE_RECOVER = 0.9;
+/** v1.74 — LE TREUIL (gardien) : rayon d'un cercle de LA CORDE (m), distance de ces cercles à lui (m), nombre de cercles,
+ *  armement de LA CORDE (s), dégâts de LA CORDE, rayon du cercle sous lui au début (m) et à la fin (m) pour LA MANILLE, rayon
+ *  du cercle sur le joueur au début (m) et à la fin (m), armement de LA MANILLE (s), dégâts de LA MANILLE, frappe (s),
+ *  récupération (s). */
+const TREUIL_CORD_R = 1.4;
+const TREUIL_CORD_D = 3.6;
+const TREUIL_CORD_N = 6;
+const TREUIL_CORD_WINDUP = 1.0;
+const TREUIL_CORD_DMG = 12;
+const TREUIL_MAN_R0 = 1.8;
+const TREUIL_MAN_R1 = 2.6;
+const TREUIL_MAN_RP0 = 1.6;
+const TREUIL_MAN_RP1 = 3.0;
+const TREUIL_MAN_WINDUP = 0.95;
+const TREUIL_MAN_DMG = 13;
+const TREUIL_STRIKE = 0.35;
+const TREUIL_RECOVER = 1.3;
 /** v1.67 — LE CARROUSEL : rayon blessant de la meule (m), durée d'un tour complet de l'arène (s), durée de l'armement
  *  de la RONDE (s), dégâts de la RONDE, rayon et dégâts de la COUPE et armement de la COUPE (s). */
 const CARROUSEL_RING = 1.9;
@@ -726,6 +765,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   voute: [1.9, 1.3, 2.5],
   crible: [2.6, 1.7, 0.8],
   entonnoir: [0.8, 2.4, 2.2],
+  bride: [2.6, 0.9, 1.7],
+  chapelle: [1.6, 2.2, 2.4],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -794,6 +835,7 @@ class TypeVisuals {
     equerre: new THREE.Color(1.35, 1.85, 0.7),
     moulin: new THREE.Color(1.85, 1.4, 0.7),
     battant: new THREE.Color(1.9, 0.9, 0.55),
+    treuil: new THREE.Color(1.05, 1.3, 1.75),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -818,6 +860,7 @@ class TypeVisuals {
     equerre: new THREE.Color(1.7, 2.4, 0.85),
     moulin: new THREE.Color(2.3, 1.8, 0.8),
     battant: new THREE.Color(2.4, 1.15, 0.68),
+    treuil: new THREE.Color(1.35, 1.7, 2.25),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -1265,6 +1308,11 @@ export class Enemy implements EnemyLike {
   /** v1.72 — LE VERGLAS : gel du dash de l'invité encore à appliquer côté hôte (s, 0 = aucun) ; l'hôte l'envoie dans le
    *  champ gi du snapshot tant qu'il reste positif, et l'invité appelle applyIce dessus. */
   gIceT = 0;
+  /** v1.74 — LA BRIDE : dernière position connue du coéquipier (x, z) et suivi en cours (mateOn), pour reconnaître son dash
+   *  à sa vitesse pendant l'armement (le coéquipier n'expose ni dashing ni vitesse). */
+  mateX = 0;
+  mateZ = 0;
+  mateOn = false;
   /** v1.72 — LE MOULIN : l'aile a déjà touché le coéquipier pendant cette rotation (un seul coup par rotation). */
   partnerSweep = false;
   /** v1.69 — LA TRAPPE : ancre de la fenêtre d'immobilité (position du joueur à 0,60 s de l'armement, x/z), pavillon
@@ -1508,7 +1556,7 @@ export class Enemy implements EnemyLike {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
-    if (this.type === 'verglas' || this.type === 'voute' || this.type === 'crible' || this.type === 'entonnoir') {
+    if (this.type === 'verglas' || this.type === 'voute' || this.type === 'crible' || this.type === 'entonnoir' || this.type === 'bride' || this.type === 'chapelle') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -1606,6 +1654,8 @@ export class Enemy implements EnemyLike {
     if (this.type === 'salle' && this.variant === 'moulin' && this.state === 'recover') amount *= 1.5;
     // v1.73 — LE BATTANT : après ses deux temps, il s'ouvre 1,3 s : dégâts ×1,5.
     if (this.type === 'salle' && this.variant === 'battant' && this.state === 'recover') amount *= 1.5;
+    // v1.74 — LE TREUIL : après LA CORDE ou LA MANILLE, il s'ouvre 1,3 s : dégâts ×1,5.
+    if (this.type === 'salle' && this.variant === 'treuil' && this.state === 'recover') amount *= 1.5;
     // v1.46 — PORTE-SCEAU : le sceau absorbe les tirs légers (revolver, clous, pièces) tant qu'il a des PV ;
     // les coups lourds (explosion, rail, mêlée, environnement, renvoi, arc, fouet) et les tirs à la tête le traversent.
     if (this.sealHp > 0 && !info.headshot) {
@@ -2918,7 +2968,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail' ||           e.type === 'bucher' || e.type === 'dedouble' || e.type === 'trappe' || e.type === 'tourniquet' || e.type === 'glu' || e.type === 'verglas' || e.type === 'voute' || e.type === 'crible' || e.type === 'entonnoir';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail' ||           e.type === 'bucher' || e.type === 'dedouble' || e.type === 'trappe' || e.type === 'tourniquet' || e.type === 'glu' || e.type === 'verglas' || e.type === 'voute' || e.type === 'crible' || e.type === 'entonnoir' || e.type === 'bride' || e.type === 'chapelle';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -2943,7 +2993,7 @@ export class EnemyManager {
               !(e.type === 'entonnoir' && e.state === 'attack')
             )
               continue;
-          } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur' && e.variant !== 'carrousel' && e.variant !== 'equerre' && e.variant !== 'moulin' && e.variant !== 'battant') continue;
+          } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur' && e.variant !== 'carrousel' && e.variant !== 'equerre' && e.variant !== 'moulin' && e.variant !== 'battant' && e.variant !== 'treuil') continue;
         }
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
@@ -3726,6 +3776,12 @@ export class EnemyManager {
         break;
       case 'entonnoir':
         this.aiEntonnoir(enemy, dt, dist);
+        break;
+      case 'bride':
+        this.aiBride(enemy, dt, dist);
+        break;
+      case 'chapelle':
+        this.aiChapelle(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -11287,6 +11343,224 @@ export class EnemyManager {
     }
   }
 
+  /** LA BRIDE (v1.74) : garde 8 à 13 m à vue (3,4 m/s). Depuis 4 à 14 m et à vue, elle s'arrête et télégraphie 1,1 s
+   *  (BRIDE_WINDUP) un cercle 0xff5a8a à liseré sombre verrouillé sur la position du joueur (lockX/lockZ), qui grandit de
+   *  0,8 à 4,6 m (BRIDE_R1). Pendant l'armement, elle note si le joueur (player.dashing) ou le coéquipier (vitesse > 16 m/s
+   *  d'une image à l'autre) dash à moins de 16 m d'elle (BRIDE_DASH_RANGE). À la fin : 10 dégâts (BRIDE_DMG) une seule fois
+   *  si la cible est dans le cercle (|Δy| < 2,6 m) ou si elle a dashé. En coop, le coéquipier est touché de même (calculé par
+   *  l'hôte). Frappe 0,35 s (BRIDE_STRIKE), récupération 0,8 s (BRIDE_RECOVER), recharge 2,8 à 3,6 s. */
+  private aiBride(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = BRIDE_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 14) * 0.03;
+      if (this.player.dashing && dist <= BRIDE_DASH_RANGE) enemy.sweepHit = true;
+      const p = this.partner;
+      if (p) {
+        if (!p.alive()) {
+          enemy.mateOn = false;
+        } else {
+          if (enemy.mateOn) {
+            const v = Math.hypot(p.pos.x - enemy.mateX, p.pos.z - enemy.mateZ) / Math.max(dt, 0.001);
+            if (v > 16 && Math.hypot(p.pos.x - enemy.pos.x, p.pos.z - enemy.pos.z) <= BRIDE_DASH_RANGE) enemy.partnerSweep = true;
+          }
+          enemy.mateX = p.pos.x;
+          enemy.mateZ = p.pos.z;
+          enemy.mateOn = true;
+        }
+      } else {
+        enemy.mateOn = false;
+      }
+      if (enemy.stateTime >= BRIDE_WINDUP) {
+        if (
+          this.player.isAlive() &&
+          Math.abs(this.player.pos.y - enemy.pos.y) < 2.6 &&
+          (enemy.sweepHit || Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= BRIDE_R1)
+        ) {
+          this.damagePlayer(BRIDE_DMG, enemy);
+          this.player.addShake(0.2);
+        }
+        if (p && p.alive() && Math.abs(p.pos.y - enemy.pos.y) < 2.6 && (enemy.partnerSweep || Math.hypot(p.pos.x - enemy.lockX, p.pos.z - enemy.lockZ) <= BRIDE_R1)) {
+          p.onDamage(BRIDE_DMG * this.dmgMul(), enemy.pos.clone());
+        }
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.15, enemy.lockZ), BRIDE_R1);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.35 });
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > BRIDE_STRIKE) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > BRIDE_RECOVER) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.bride.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.5) * 0.05;
+    if (enemy.attackCd <= 0 && dist >= 4 && dist <= 14 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.sweepHit = false;
+      enemy.partnerSweep = false;
+      enemy.mateOn = false;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.35 });
+    }
+  }
+
+  /** LA CHAPELLE (v1.74) : garde 8 à 13 m à vue (3,3 m/s). Depuis 4 à 14 m et à vue, elle s'arrête et télégraphie 1,4 s
+   *  (CHAPELLE_WINDUP) un grand cercle 0xff5a7a à liseré sombre centré sur elle, de 0,8 à 15,0 m (CHAPELLE_R1), et un petit
+   *  cercle refuge 0x7dffb0 à liseré sombre, de 0,8 à 1,7 m (CHAPELLE_SAFE_R), centré à 6,0 m d'elle (CHAPELLE_SAFE_OFF,
+   *  lockX/lockZ ; voir chapelleRefuge). À la fin : 12 dégâts (CHAPELLE_DMG) une seule fois si la cible est dans le grand
+   *  cercle (|Δy| < 2,6 m) sans être dans le petit. En coop, le coéquipier est touché de même (calculé par l'hôte).
+   *  Frappe 0,35 s (CHAPELLE_STRIKE), récupération 0,9 s (CHAPELLE_RECOVER), recharge 2,8 à 3,6 s. */
+  private aiChapelle(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = CHAPELLE_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 14) * 0.03;
+      if (enemy.stateTime >= CHAPELLE_WINDUP) {
+        const inBig = (x: number, z: number): boolean => Math.hypot(x - enemy.pos.x, z - enemy.pos.z) <= CHAPELLE_R1;
+        const inSafe = (x: number, z: number): boolean => Math.hypot(x - enemy.lockX, z - enemy.lockZ) <= CHAPELLE_SAFE_R;
+        if (
+          this.player.isAlive() &&
+          Math.abs(this.player.pos.y - enemy.pos.y) < 2.6 &&
+          inBig(this.player.pos.x, this.player.pos.z) &&
+          !inSafe(this.player.pos.x, this.player.pos.z)
+        ) {
+          this.damagePlayer(CHAPELLE_DMG, enemy);
+          this.player.addShake(0.35);
+        }
+        const p = this.partner;
+        if (p && p.alive() && Math.abs(p.pos.y - enemy.pos.y) < 2.6 && inBig(p.pos.x, p.pos.z) && !inSafe(p.pos.x, p.pos.z)) {
+          p.onDamage(CHAPELLE_DMG * this.dmgMul(), enemy.pos.clone());
+        }
+        const gy = this.world.groundAt(enemy.pos.x, enemy.pos.y + 1.0, enemy.pos.z);
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, gy + 0.15, enemy.pos.z), 8.0);
+        const sy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, sy + 0.15, enemy.lockZ), CHAPELLE_SAFE_R);
+        this.fx.steam(new THREE.Vector3(enemy.lockX, sy + 0.3, enemy.lockZ), 2);
+        this.audio.play('slam', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 0.72 });
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > CHAPELLE_STRIKE) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > CHAPELLE_RECOVER) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.chapelle.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.05;
+    if (enemy.attackCd <= 0 && dist >= 4 && dist <= 14 && this.canSee(enemy)) {
+      const safe = this.chapelleRefuge(enemy);
+      enemy.lockX = safe.x;
+      enemy.lockZ = safe.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
+  /** LA CHAPELLE (v1.74) : centre du petit cercle refuge, à 6,0 m (CHAPELLE_SAFE_OFF) d'elle. Douze directions essayées
+   *  dans l'ordre : côté entrée (+z, angle 0°), côté fond (−z, 180°), flanc droit (+x, 90°), flanc gauche (−x, −90°), puis
+   *  les obliques (30°, −30°, 150°, −150°, 60°, −60°, 120°, −120°). Une direction est retenue si le centre reste dans la
+   *  salle (z ≤ −1,0) et hors de tout solide (marge 1,5 m). À défaut (jamais vu en jeu), le côté fond. */
+  private chapelleRefuge(enemy: Enemy): { x: number; z: number } {
+    const degs = [0, 180, 90, -90, 30, -30, 150, -150, 60, -60, 120, -120];
+    for (const deg of degs) {
+      const a = (deg * Math.PI) / 180;
+      const cx = enemy.pos.x + Math.sin(a) * CHAPELLE_SAFE_OFF;
+      const cz = enemy.pos.z + Math.cos(a) * CHAPELLE_SAFE_OFF;
+      if (cz > -1.0) continue;
+      if (this.world.pointSolid(cx, enemy.pos.y + 0.8, cz, CHAPELLE_SAFE_R - 0.2)) continue;
+      return { x: cx, z: cz };
+    }
+    return { x: enemy.pos.x, z: enemy.pos.z - CHAPELLE_SAFE_OFF };
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -11318,6 +11592,7 @@ export class EnemyManager {
     else if (enemy.variant === 'equerre') this.aiSalleEquerre(enemy, dt, dist);
     else if (enemy.variant === 'moulin') this.aiSalleMoulin(enemy, dt, dist);
     else if (enemy.variant === 'battant') this.aiSalleBattant(enemy, dt, dist);
+    else if (enemy.variant === 'treuil') this.aiSalleTreuil(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -13390,6 +13665,129 @@ export class EnemyManager {
     }
   }
 
+  /** LE TREUIL (v1.74) : 23e gardien de salle, chapitre 1 (LE PRÉLUDE, index 0), 1-03 LE CONVOYEUR (niveau 2). Garde 8 à
+   *  13 m (0,55 × CFG.salle.speed). Deux attaques alternées, toutes deux télégraphiées : LA CORDE (nextAtk 1, premier armement) — six cercles
+   *  0x8ad8ff à liseré sombre de 1,4 m (TREUIL_CORD_R) centrés à 3,6 m (TREUIL_CORD_D) autour de lui tous les 60°, qui
+   *  grandissent de 0,8 à 1,4 m pendant 1,0 s (TREUIL_CORD_WINDUP) ; 12 dégâts (TREUIL_CORD_DMG) si la cible est dans un des
+   *  six cercles (|Δy| < 2,6 m) : le centre (≤ 2,2 m) et l'extérieur (> 5,0 m) ne craignent rien. LA MANILLE (nextAtk 0) — un
+   *  cercle sous lui (1,8 → 2,6 m, TREUIL_MAN_R0/R1) et un cercle verrouillé sur le joueur (1,6 → 3,0 m, TREUIL_MAN_RP0/RP1)
+   *  pendant 0,95 s (TREUIL_MAN_WINDUP) ; 13 dégâts (TREUIL_MAN_DMG) si la cible est dans l'un des deux. En coop, le
+   *  coéquipier est touché de même (calculé par l'hôte). Frappe 0,35 s (TREUIL_STRIKE), récupération 1,3 s (TREUIL_RECOVER,
+   *  dégâts ×1,5, anneau doré), recharge 1,5 à 2,0 s. */
+  private aiSalleTreuil(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.2);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.nextAtk === 0) {
+        // LA MANILLE : cercle sous lui et cercle verrouillé sur le joueur.
+        enemy.telegraph = TREUIL_MAN_WINDUP;
+        if (enemy.stateTime >= TREUIL_MAN_WINDUP) {
+          const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.15, enemy.lockZ), TREUIL_MAN_RP1);
+          this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.15, enemy.pos.z), TREUIL_MAN_R1);
+          this.fx.steam(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.4, enemy.pos.z), 3);
+          const inMan = (x: number, z: number): boolean =>
+            Math.hypot(x - enemy.pos.x, z - enemy.pos.z) <= TREUIL_MAN_R1 || Math.hypot(x - enemy.lockX, z - enemy.lockZ) <= TREUIL_MAN_RP1;
+          if (this.player.isAlive() && Math.abs(this.player.pos.y - enemy.pos.y) < 2.6 && inMan(this.player.pos.x, this.player.pos.z)) {
+            this.damagePlayer(TREUIL_MAN_DMG, enemy);
+            this.player.addShake(0.3);
+          }
+          const p = this.partner;
+          if (p && p.alive() && Math.abs(p.pos.y - enemy.pos.y) < 2.6 && inMan(p.pos.x, p.pos.z)) {
+            p.onDamage(TREUIL_MAN_DMG * this.dmgMul(), enemy.pos.clone());
+          }
+          this.audio.play('slam', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 0.9 });
+          enemy.state = 'attack';
+          enemy.stateTime = 0;
+        }
+        return;
+      }
+      // LA CORDE : six cercles de 1,4 m centrés à 3,6 m autour de lui, tous les 60°. Mêmes cercles que ceux dessinés :
+      // au-delà de la herse (spawnPoint.z − 5,0 + 0,55), hors du sol (pz > −0,4) ou dans un solide (pointSolid) écartés.
+      enemy.telegraph = TREUIL_CORD_WINDUP;
+      if (enemy.stateTime >= TREUIL_CORD_WINDUP) {
+        const gateZ = enemy.spawnPoint.z - 5.0 + 0.55;
+        const inCord = (x: number, z: number): boolean => {
+          for (let k = 0; k < TREUIL_CORD_N; k++) {
+            const a = (k * Math.PI) / 3;
+            const cx = enemy.pos.x + Math.cos(a) * TREUIL_CORD_D;
+            const cz = enemy.pos.z + Math.sin(a) * TREUIL_CORD_D;
+            if (cz < gateZ || cz > -0.4) continue;
+            if (this.world.pointSolid(cx, enemy.pos.y + 1.0, cz, 0.2)) continue;
+            if (Math.hypot(x - cx, z - cz) <= TREUIL_CORD_R) return true;
+          }
+          return false;
+        };
+        if (this.player.isAlive() && Math.abs(this.player.pos.y - enemy.pos.y) < 2.6 && inCord(this.player.pos.x, this.player.pos.z)) {
+          this.damagePlayer(TREUIL_CORD_DMG, enemy);
+          this.player.addShake(0.25);
+        }
+        const p = this.partner;
+        if (p && p.alive() && Math.abs(p.pos.y - enemy.pos.y) < 2.6 && inCord(p.pos.x, p.pos.z)) {
+          p.onDamage(TREUIL_CORD_DMG * this.dmgMul(), enemy.pos.clone());
+        }
+        for (let k = 0; k < TREUIL_CORD_N; k++) {
+          const a = (k * Math.PI) / 3;
+          const cx = enemy.pos.x + Math.cos(a) * TREUIL_CORD_D;
+          const cz = enemy.pos.z + Math.sin(a) * TREUIL_CORD_D;
+          if (cz < gateZ || cz > -0.4) continue;
+          if (this.world.pointSolid(cx, enemy.pos.y + 1.0, cz, 0.2)) continue;
+          const gy = this.world.groundAt(cx, enemy.pos.y + 1.0, cz);
+          this.fx.ring(new THREE.Vector3(cx, gy + 0.15, cz), TREUIL_CORD_R);
+        }
+        this.fx.steam(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.4, enemy.pos.z), 3);
+        this.audio.play('slam', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 1.15 });
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > TREUIL_STRIKE) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // 1,3 s : il s'ouvre, dégâts ×1,5 (voir takeDamage) ; anneau doré au sol.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > TREUIL_RECOVER) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.5, 2.0);
+      }
+      return;
+    }
+    // chase : garde 8 à 13 m, orbite entre les deux ; attaque dès que la recharge est finie.
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.3;
+      dz = ux * enemy.orbitDir * 0.3;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.55, dt);
+    enemy.bobY = 0.2 + Math.sin(enemy.anim * 2.2) * 0.08;
+    if (enemy.attackCd <= 0 && dist < 26) {
+      enemy.nextAtk = 1 - enemy.nextAtk;
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.95 });
+    }
+  }
+
   private aiSalleMoulin(enemy: Enemy, dt: number, dist: number): void {
     this.facePlayer(enemy, dt, 2.2);
     if (enemy.state === 'windup') {
@@ -15166,6 +15564,25 @@ export class EnemyManager {
       }
       return out;
     }
+    // v1.74 — LA BRIDE (cercle rose 0xff5a8a à liseré sombre verrouillé sur le point lockX/lockZ, 0,8 → 4,6 m pendant 1,1 s)
+    // et LA CHAPELLE (grand cercle 0xff5a7a à liseré sombre centré sur elle, 0,8 → 15,0 m, et petit cercle refuge 0x7dffb0 à
+    // liseré sombre centré à 6,0 m d'elle, 0,8 → 1,7 m, pendant 1,4 s). Trois cercles au plus.
+    if (e.type === 'bride') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / BRIDE_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(BRIDE_R0 + k * (BRIDE_R1 - BRIDE_R0)), 0xff5a8a, 1]);
+      return out.slice(0, 1);
+    }
+    if (e.type === 'chapelle') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / CHAPELLE_WINDUP);
+      const gy = this.world.groundAt(e.pos.x, e.pos.y + 1.0, e.pos.z);
+      out.push([r2(e.pos.x), r2(gy + 0.1), r2(e.pos.z), r2(CHAPELLE_R0 + k * (CHAPELLE_R1 - CHAPELLE_R0)), 0xff5a7a, 1]);
+      const sy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(sy + 0.1), r2(e.lockZ), r2(CHAPELLE_SAFE_R0 + k * (CHAPELLE_SAFE_R - CHAPELLE_SAFE_R0)), 0x7dffb0, 1]);
+      return out.slice(0, 2);
+    }
     // v1.73 — LE CRIBLE (huit cercles 0xffc24a à liseré sombre de 0,8 à 1,2 m : la grille de 3 × 3 cases autour du point
     // verrouillé, moins la case creuse nextAtk, jamais dessinée ; 8 cercles au plus) et L'ENTONNOIR (cercle 0x4ae0c8 à
     // liseré sombre sous lui, 0,8 → 9,0 m pendant l'armement, puis le front qui se referme de 9,0 à 2,4 m pendant 1,8 s).
@@ -15493,6 +15910,36 @@ export class EnemyManager {
         }
       }
       return out.slice(0, 18);
+    }
+    // v1.74 — LE TREUIL : LA CORDE (six cercles 0x8ad8ff à liseré sombre de 1,4 m centrés à 3,6 m autour de lui tous les 60°,
+    // croissant de 0,8 à 1,4 m pendant 1,0 s ; cercles au-delà de la herse ou dans un solide écartés) ; LA MANILLE (cercle sous
+    // lui 1,8 → 2,6 m et cercle sur le point verrouillé 1,6 → 3,0 m, 0x8ad8ff, pendant 0,95 s) ; RÉCUPÉRATION : anneau doré
+    // 0xffe08a 1,5 → 2,5 m. Six cercles au plus.
+    if (e.type === 'salle' && e.variant === 'treuil') {
+      if (e.state === 'recover') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.5 + Math.min(1, e.stateTime / TREUIL_RECOVER) * 1.0), 0xffe08a, 1]);
+        return out.slice(0, 1);
+      }
+      if (e.state !== 'windup') return out;
+      if (e.nextAtk === 0) {
+        const k = Math.min(1, e.stateTime / TREUIL_MAN_WINDUP);
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(TREUIL_MAN_R0 + k * (TREUIL_MAN_R1 - TREUIL_MAN_R0)), 0x8ad8ff, 1]);
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(TREUIL_MAN_RP0 + k * (TREUIL_MAN_RP1 - TREUIL_MAN_RP0)), 0x8ad8ff, 1]);
+        return out.slice(0, 2);
+      }
+      const k = Math.min(1, e.stateTime / TREUIL_CORD_WINDUP);
+      const gateZ = e.spawnPoint.z - 5.0 + 0.55;
+      for (let ci = 0; ci < TREUIL_CORD_N && out.length < 18; ci++) {
+        const a = (ci * Math.PI) / 3;
+        const px = e.pos.x + Math.cos(a) * TREUIL_CORD_D;
+        const pz = e.pos.z + Math.sin(a) * TREUIL_CORD_D;
+        if (pz < gateZ || pz > -0.4) continue;
+        if (this.world.pointSolid(px, e.pos.y + 1.0, pz, 0.2)) continue;
+        const gy = this.world.groundAt(px, e.pos.y + 1.0, pz);
+        out.push([r2(px), r2(gy + 0.1), r2(pz), r2(0.8 + k * (TREUIL_CORD_R - 0.8)), 0x8ad8ff, 1]);
+      }
+      return out.slice(0, 6);
     }
     // v1.73 — LE BATTANT : temps 1 LA LAME (cinq cercles 0xff8a5a à liseré sombre de 1,3 m, centres de 2,2 à 12,2 m le
     // long de la direction gardien → point verrouillé, croissant de 0,8 à 1,3 m pendant 0,95 s ; cercles au-delà de la

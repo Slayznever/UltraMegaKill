@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 97 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 99 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -367,10 +367,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-05",
       "5-06",
       "5-10",
-      "7-02",
       "7-08"
     ],
-    "spawnCount": 14,
+    "spawnCount": 13,
     "survivalWave": 6
   },
   {
@@ -461,12 +460,11 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-03",
       "6-05",
       "6-06",
-      "7-03",
       "7-05",
       "7-06",
       "7-10"
     ],
-    "spawnCount": 23,
+    "spawnCount": 22,
     "survivalWave": 3
   },
   {
@@ -550,7 +548,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-08",
       "7-09"
     ],
-    "spawnCount": 22,
+    "spawnCount": 21,
     "survivalWave": 3
   },
   {
@@ -1025,10 +1023,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "3-06",
       "5-10",
       "6-10",
-      "7-03",
       "7-09"
     ],
-    "spawnCount": 10,
+    "spawnCount": 9,
     "survivalWave": 5
   },
   {
@@ -1138,7 +1135,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "2-06",
       "7-03"
     ],
-    "spawnCount": 3,
+    "spawnCount": 5,
     "survivalWave": 4
   },
   {
@@ -1247,10 +1244,8 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-09",
       "7-10"
     ],
-    "spawnLevels": [
-      "7-03"
-    ],
-    "spawnCount": 2,
+    "spawnLevels": [],
+    "spawnCount": 0,
     "survivalWave": 11
   },
   {
@@ -1431,12 +1426,13 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-03",
       "6-08",
       "7-02",
+      "7-03",
       "7-04",
       "7-06",
       "7-09",
       "7-10"
     ],
-    "spawnCount": 8,
+    "spawnCount": 9,
     "survivalWave": 14
   },
   {
@@ -2062,7 +2058,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-02",
       "5-05",
       "5-06",
-      "5-07",
       "5-08",
       "5-09",
       "6-03",
@@ -2070,12 +2065,12 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-05",
       "6-06",
       "6-09",
+      "7-03",
       "7-05",
       "7-07",
-      "7-09",
       "7-10"
     ],
-    "spawnCount": 15,
+    "spawnCount": 14,
     "survivalWave": 12
   },
   {
@@ -2126,13 +2121,11 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-08",
       "5-09",
       "6-04",
-      "6-05",
       "6-07",
-      "7-03",
       "7-04",
       "7-09"
     ],
-    "spawnCount": 12,
+    "spawnCount": 10,
     "survivalWave": 12
   },
   {
@@ -2237,7 +2230,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-03",
       "7-06"
     ],
-    "spawnCount": 8,
+    "spawnCount": 9,
     "survivalWave": 12
   },
   {
@@ -3476,16 +3469,60 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 3,
     "survivalWave": 12
+  },
+  {
+    "type": "bride",
+    "name": "LA BRIDE",
+    "hp": 46,
+    "forcedLevels": [
+      "5-02",
+      "5-07",
+      "6-05",
+      "7-05"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-02",
+      "5-07",
+      "6-05",
+      "7-05"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
+  },
+  {
+    "type": "chapelle",
+    "name": "LA CHAPELLE",
+    "hp": 56,
+    "forcedLevels": [
+      "5-04",
+      "6-08",
+      "7-02",
+      "7-09"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-04",
+      "6-08",
+      "7-02",
+      "7-09"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 97,
-  withForced: 49,
+  total: 99,
+  withForced: 51,
   withHard: 32,
   withPool: 73,
-  withSpawn: 96,
-  withSurvival: 97,
+  withSpawn: 97,
+  withSurvival: 99,
   noKnownPlacement: 0,
 };
 

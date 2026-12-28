@@ -3884,6 +3884,83 @@ const ENTONNOIR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA BRIDE (v1.74)
+// Silhouette fine rose sombre : talons hauts, buste étroit, capuchon à visière claire, collier lumineux (la bride)
+// et une longe en arche au-dessus de la tête qui retombe en U devant elle.
+const BRIDE: Vox[] = (() => {
+  const dk = 0x3a1424;
+  const rose = 0x8a2a4a;
+  const hi = 0xd85a78;
+  const glow = 0xff5a8a;
+  const glowHi = 0xffd0e0;
+  return [
+    b(-0.34, 0.04, 0.06, 0.12, 0.08, 0.54, dk),
+    b(0.34, 0.04, 0.06, 0.12, 0.08, 0.54, dk),
+    b(-0.2, 0.3, 0, 0.16, 0.44, 0.2, dk),
+    b(0.2, 0.3, 0, 0.16, 0.44, 0.2, dk),
+    b(-0.2, 0.62, 0, 0.2, 0.26, 0.26, rose),
+    b(0.2, 0.62, 0, 0.2, 0.26, 0.26, rose),
+    b(-0.2, 0.62, 0.14, 0.12, 0.1, 0.06, glow, true),
+    b(0.2, 0.62, 0.14, 0.12, 0.1, 0.06, glow, true),
+    b(0, 0.78, 0, 0.58, 0.2, 0.36, dk),
+    b(0, 1.04, 0, 0.5, 0.4, 0.32, rose),
+    b(0, 1.06, 0.15, 0.3, 0.18, 0.06, hi),
+    b(-0.36, 1.26, 0, 0.24, 0.2, 0.28, hi),
+    b(0.36, 1.26, 0, 0.24, 0.2, 0.28, hi),
+    b(-0.42, 1.5, 0, 0.16, 0.36, 0.18, rose),
+    b(0.42, 1.5, 0, 0.16, 0.36, 0.18, rose),
+    b(0, 1.46, 0, 0.4, 0.3, 0.38, dk),
+    b(0, 1.66, 0, 0.44, 0.14, 0.42, hi),
+    b(-0.11, 1.5, 0.2, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.11, 1.5, 0.2, 0.1, 0.08, 0.06, glowHi, true),
+    b(0, 1.3, 0, 0.56, 0.1, 0.4, glow, true),
+    b(0, 1.3, 0.24, 0.2, 0.14, 0.08, glowHi, true),
+    b(-0.42, 1.74, 0, 0.1, 0.14, 0.1, hi),
+    b(0.42, 1.74, 0, 0.1, 0.14, 0.1, hi),
+    b(0, 1.84, 0, 0.9, 0.1, 0.1, rose),
+    b(-0.4, 1.86, 0.5, 0.1, 0.1, 0.96, glow, true),
+    b(0.4, 1.86, 0.5, 0.1, 0.1, 0.96, glow, true),
+    b(0, 1.86, 0.96, 0.9, 0.1, 0.1, glow, true),
+    b(0, 1.86, 0.98, 0.36, 0.14, 0.08, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA CHAPELLE (v1.74)
+// Petite chapelle vivante lavande : socle et robe larges, niche sombre à porte verte lumineuse (le refuge), deux
+// vitraux rouges, clocher à cloche rouge, flèche d'ivoire et croix claire ; deux contreforts de part et d'autre.
+const CHAPELLE: Vox[] = (() => {
+  const dk = 0x2e2650;
+  const lav = 0x6a5ca8;
+  const hi = 0xb0a0e8;
+  const ivory = 0xe8e0ff;
+  const glow = 0xff5a7a;
+  const safeglow = 0x7dffb0;
+  const glowHi = 0xffe8f0;
+  return [
+    b(0, 0.09, 0, 1.12, 0.18, 1.0, dk),
+    b(0, 0.4, 0, 0.94, 0.44, 0.82, lav),
+    b(0, 0.75, 0, 0.74, 0.3, 0.66, hi),
+    b(0, 0.4, 0.42, 0.5, 0.4, 0.06, dk),
+    b(0, 1.08, 0, 0.66, 0.42, 0.58, lav),
+    b(0, 1.06, 0.3, 0.3, 0.34, 0.06, dk),
+    b(0, 1.0, 0.34, 0.16, 0.24, 0.06, safeglow, true),
+    b(0, 1.16, 0.34, 0.1, 0.06, 0.06, glowHi, true),
+    b(0, 1.42, 0, 0.48, 0.28, 0.44, hi),
+    b(0, 1.44, 0.23, 0.16, 0.16, 0.06, glow, true),
+    b(0, 1.62, 0, 0.34, 0.14, 0.32, dk),
+    b(0, 1.76, 0, 0.2, 0.16, 0.2, lav),
+    b(0, 1.9, 0, 0.08, 0.14, 0.08, ivory),
+    b(-0.52, 0.76, 0, 0.18, 0.72, 0.34, hi),
+    b(0.52, 0.76, 0, 0.18, 0.72, 0.34, hi),
+    b(-0.52, 1.16, 0, 0.22, 0.08, 0.38, dk),
+    b(0.52, 1.16, 0, 0.22, 0.08, 0.38, dk),
+    b(-0.24, 1.08, 0.3, 0.08, 0.2, 0.06, glow, true),
+    b(0.24, 1.08, 0.3, 0.08, 0.2, 0.06, glow, true),
+    b(0, 1.8, 0.14, 0.32, 0.06, 0.06, ivory, true),
+    b(0, 1.88, 0.14, 0.06, 0.22, 0.06, ivory, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3982,6 +4059,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   voute: VOUTE,
   crible: CRIBLE,
   entonnoir: ENTONNOIR,
+  bride: BRIDE,
+  chapelle: CHAPELLE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

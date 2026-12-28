@@ -315,7 +315,8 @@ export type RoomLayout =
   | 'cage'
   | 'cloitre'
   | 'echiquier'
-  | 'peigne';
+  | 'peigne'
+  | 'calvaire';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -357,6 +358,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   cloitre: 'LE CLOÎTRE',
   echiquier: 'L’ÉCHIQUIER',
   peigne: 'LE PEIGNE',
+  calvaire: 'LE CALVAIRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -539,6 +541,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   19: 'peigne',
   59: 'peigne',
+  // v1.74 — 40e disposition, LE CALVAIRE, pour le chapitre 4 (L'ABÎME, indices 3) et le chapitre 7 (LA PORTE DE CUIVRE,
+  // indices 6) : 4-08 LES NOYÉS (37) et 7-03 LA FONTE DES CLOCHES (62), deux niveaux à gardien de salle dont l'arène reste
+  // libre, la croix étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  37: 'calvaire',
+  62: 'calvaire',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -928,6 +935,18 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     // (z de −0,34 l à 0) restent libres.
     const cz = -l * 0.56;
     for (const dx of [-3.8, -1.9, 0, 1.9, 3.8]) blocks.push({ x: x + dx, z: cz, sx: 0.6, sy: 2.2, sz: 1.2 });
+  } else if (layout === 'calvaire') {
+    // Le Calvaire (chapitres 4 et 7, v1.74, 4-08 et 7-03) : une croix de pierre au centre de la salle, à z = −0,56 l : un
+    // noyau de 2,2 m de côté (0,95 m de haut) et quatre bras de 2,7 m sur 1,5 m (1,6 m de haut) placés à 2,45 m du centre
+    // sur les quatre côtés (chacun laisse un jeu de 0,25 m avec le noyau ; la croix s'étend de 1,1 à 3,8 m du centre, soit
+    // 7,6 m d'un bout à l'autre). Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du
+    // gardien (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 2.2, sy: 0.95, sz: 2.2 });
+    for (const s of [-1, 1]) {
+      blocks.push({ x: x + s * 2.45, z: cz, sx: 2.7, sy: 1.6, sz: 1.5 });
+      blocks.push({ x, z: cz + s * 2.45, sx: 1.5, sy: 1.6, sz: 2.7 });
+    }
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1522,6 +1541,20 @@ const V173_FORCED_ENTONNOIR: Record<number, EnemyType> = {
   32: 'entonnoir', 45: 'entonnoir', 67: 'entonnoir',   // 4-03 LE LAC NOIR, 5-06 LA COURONNE, 7-08 LA FORGE DES PORTES
 };
 
+// v1.74 — placement en dur : quatre niveaux précis par espèce, tous dans les chapitres 5 à 7 (LE PANTHÉON, LA
+// MACHINE-MONDE, LA PORTE DE CUIVRE), hors niveaux à gardien de salle, hors niveaux de fin de chapitre et hors 6-06
+// (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant
+// change de type), à (p.x + 7,8 ; −8,5) pour LA BRIDE et à (p.x − 7,8 ; −8,5) pour LA CHAPELLE (sauf 5-02 : BRIDE à
+// −8,0 ; 7-09 : CHAPELLE à −4,6, à cause d'une caisse et d'un baril) : même z que la v1.69, la v1.70, la v1.72 et la
+// v1.73 (qui occupent ±0,9, +2,7, ±4,5 et ±6,0), hors sas d'entrée, hors des blocs et hors des caisses et barils
+// (vérifié par shots/v174-plan.mjs).
+const V174_FORCED_BRIDE: Record<number, EnemyType> = {
+  41: 'bride', 46: 'bride', 54: 'bride', 64: 'bride',     // 5-02 LES COLONNES, 5-07 LE TRÔNE VIDE, 6-05 L’HORLOGE MÈRE, 7-05 LA SALLE DES SERRURES
+};
+const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
+  43: 'chapelle', 57: 'chapelle', 61: 'chapelle', 68: 'chapelle',   // 5-04 LA NEF BLANCHE, 6-08 LA DYNAMO, 7-02 LES PASSAGES, 7-09 LE GRAND PASSAGE
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1795,7 +1828,13 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const forcedV167Vitrail = V167_FORCED_VITRAIL[level];
   if (forcedV167Projecteur || forcedV167Vitrail) {
     const type = (forcedV167Projecteur ?? forcedV167Vitrail)!;
-    const fx = forcedV167Projecteur ? p.x + 8.9 : p.x - 8.9;
+    // v1.74 — contrôle des apparitions forcées v1.67 contre les caisses et barils (shots/v174-plan.mjs) : LE PROJECTEUR de
+    // 1-03 (2), 2-05 (14) et 3-03 (22) chevauchait un baril à +8,9 ; il est déplacé à −6,3 (1-03), −4,0 (2-05) et −8,0
+    // (3-03). LE VITRAIL de 2-03 (12) chevauchait un baril et LE DÉDOUBLÉ voisin (0,1 m) : il est déplacé à −6,0 ; celui de
+    // 3-07 (26) chevauchait deux caisses : il est déplacé à +6,6. Aucun autre nombre ne change.
+    const fx = forcedV167Projecteur
+      ? level === 2 ? p.x - 6.3 : level === 14 ? p.x - 4.0 : level === 22 ? p.x - 8.0 : p.x + 8.9
+      : level === 12 ? p.x - 6.0 : level === 26 ? p.x + 6.6 : p.x - 8.9;
     const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 9.1;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
     if (at >= 0) {
@@ -1812,7 +1851,14 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const forcedV168Dedouble = V168_FORCED_DEDOUBLE[level];
   if (forcedV168Bucher || forcedV168Dedouble) {
     const type = (forcedV168Bucher ?? forcedV168Dedouble)!;
-    const fx = forcedV168Bucher ? p.x + 9.0 : p.x - 9.0;
+    // v1.74 — contrôle des apparitions forcées v1.68 contre les caisses, les barils et entre elles (shots/v174-plan.mjs) :
+    // LE BÛCHER de 2-04 (13) chevauchait un baril à +9,0 et celui de 6-02 (51) était à 0,2 m de L'AURÉOLE : les deux
+    // passent à −8,0. LE DÉDOUBLÉ de 2-03 (12) chevauchait un baril et LE VITRAIL voisin (0,1 m) : il passe à −4,0 ; celui
+    // de 3-07 (26) chevauchait deux caisses : il passe à +5,0. LE BÛCHER de 3-05 (24) était à 0,8 m du PISTEUR (5-02, 3-05,
+    // deux rayons de 0,6 et 0,58 m) : il passe aussi à −8,0. Aucun autre nombre ne change.
+    const fx = forcedV168Bucher
+      ? level === 13 || level === 24 || level === 51 ? p.x - 8.0 : p.x + 9.0
+      : level === 12 ? p.x - 4.0 : level === 26 ? p.x + 5.0 : p.x - 9.0;
     const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 9.1;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
     if (at >= 0) {
@@ -1846,7 +1892,9 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   const forcedV169Tourniquet = V169_FORCED_TOURNIQUET[level];
   if (forcedV169Trappe || forcedV169Tourniquet) {
     const type = (forcedV169Trappe ?? forcedV169Tourniquet)!;
-    const fx = forcedV169Trappe ? p.x + 0.9 : p.x - 0.9;
+    // v1.74 — en 4-06 SANS FOND (35), LE TOURNIQUET à −0,9 était à 1,0 m du BOURRON (−0,99 ; −9,5), rayons 0,6 et 0,7 m :
+    // il passe à −5,5, même z. Aucun autre nombre ne change.
+    const fx = forcedV169Trappe ? p.x + 0.9 : level === 35 ? p.x - 5.5 : p.x - 0.9;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 1.0)));
     if (at >= 0) {
       list[at]!.type = type;
@@ -1894,6 +1942,24 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const type = (forcedV173Crible ?? forcedV173Entonnoir)!;
     const fx = forcedV173Crible ? p.x + 6.0 : p.x - 6.0;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 6.2)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.74 — placement en dur, en dernier : un emplacement de plus porte LA BRIDE (à p.x + 7,8 ; −8,5) ou LA CHAPELLE
+  // (à p.x − 7,8 ; −8,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 6,0).
+  const forcedV174Bride = V174_FORCED_BRIDE[level];
+  const forcedV174Chapelle = V174_FORCED_CHAPELLE[level];
+  if (forcedV174Bride || forcedV174Chapelle) {
+    const type = (forcedV174Bride ?? forcedV174Chapelle)!;
+    // v1.74 — contrôle contre les caisses et barils (shots/v174-plan.mjs) : en 5-02 (41), une caisse de 1,3 m occupe +8,4
+    // à −8,5 et LA BRIDE est posée à −8,0 ; en 7-09 (68), un baril occupe −7,9 et LA CHAPELLE est posée à −4,6.
+    const fx = forcedV174Bride ? (level === 41 ? p.x - 8.0 : p.x + 7.8) : level === 68 ? p.x - 4.6 : p.x - 7.8;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 8.0)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4566,6 +4632,34 @@ void main() {
   // 0xffb86a au sommet de chacune des cinq dents, halo crème 0xfff0d0 au-dessus de la dent centrale (halo + faisceau),
   // arche au-dessus, brume basse et deux lampes à arc. Déterministe, aucune collision nouvelle (les cinq blocs de
   // layoutBlocks font foi), kits existants.
+  // v1.74 — LE CALVAIRE (chapitres 4 et 7, 4-08 et 7-03) : décor non solide de la croix — liserés d'or sur la crête des quatre
+  // bras et du noyau, halo rouge braise à la croisée, faisceau d'ivoire, arche de marbre, brume dorée basse et deux lampes à
+  // arc. Déterministe, aucune collision nouvelle (les cinq blocs de layoutBlocks font foi), marbre, or et kits existants,
+  // aucun shader neuf.
+  private dressV174Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffd870;
+    const ivory = 0xfff2d8;
+    const ember = 0xff7a5a;
+    const cz = -l * 0.56;
+    // Noyau : liseré d'or en croix sur sa table (0,95 m).
+    this.lightBar(x, 0.99, cz, 1.9, 0.05, 0.07, gold, 0.8);
+    this.lightBar(x, 0.99, cz, 0.07, 0.05, 1.9, gold, 0.8);
+    // Quatre bras : liseré d'or sur la crête (1,6 m).
+    for (const s of [-1, 1]) {
+      this.lightBar(x + s * 2.45, 1.64, cz, 2.5, 0.07, 0.07, gold, 0.9);
+      this.lightBar(x, 1.64, cz + s * 2.45, 0.07, 0.07, 2.5, gold, 0.9);
+      this.addGlow(x + s * 3.7, 1.7, cz, ember, 1.4, 1.4, 0.18);
+      this.addGlow(x, 1.7, cz + s * 3.7, ember, 1.4, 1.4, 0.18);
+    }
+    // Croisée : halo rouge braise au-dessus du noyau, faisceau d'ivoire, arche, brume et deux lampes.
+    this.addGlow(x, 1.85, cz, ember, 2.2, 2.2, 0.24);
+    this.lightShaft(x, cz, h, 1.0, 2.8, ivory);
+    this.ceilingArch(x, w - 0.2, cz, h, 'marble', gold, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.3, 1.5, 2.8, gold, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.4, h - 2.4, cz, ivory, 38, 24, 1.6);
+    this.pulseLamp(this.buildLevel, x + 3.4, h - 2.4, cz, ember, 36, 24, 2.1);
+  }
+
   private dressV173Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb86a;
     const cream = 0xfff0d0;
@@ -7190,6 +7284,9 @@ void main() {
     // v1.73 — LE PEIGNE (chapitres 2 et 6) : liseré cuivré, halo crème, faisceau, arche, brume et deux lampes ;
     // acier et kits existants, aucun shader neuf.
     if (layout === 'peigne') this.dressV173Layout(x, w, l, h);
+    // v1.74 — LE CALVAIRE (chapitres 4 et 7) : liserés d'or, halos braise, faisceau, arche, brume et deux lampes ; marbre,
+    // or et kits existants, aucun shader neuf.
+    if (layout === 'calvaire') this.dressV174Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
