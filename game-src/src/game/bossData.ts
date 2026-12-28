@@ -1504,8 +1504,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.60 ajoute LE NOYEUR (index de chapitre 3 = chapitre 4 L'ABÎME dans levels.ts, niveau 36 = 4-07 LE SILENCE) : dix-septième gardien.
 // La v1.62 ajoute LE FOURCHEUR (chapitre 1 LE PRÉLUDE, index 0, niveau 5 = 1-06 LES FOURCHES) : dix-huitième gardien.
 // La v1.67 ajoute LE CARROUSEL (chapitre 5 LE PANTHÉON, index 4, niveau 47 = 5-08 LES MARCHES D'OR) : dix-neuvième gardien.
+// La v1.70 ajoute L'ÉQUERRE (chapitre 6 LA MACHINE-MONDE, index 5, niveau 51 = 6-02 LES GRANDS ROUAGES) : vingtième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1872,6 +1873,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'RONDE', windup: 1.0, damage: 15, text: 'Six cercles rose 0xff8ad0 à liseré sombre répartis sur l’ellipse du pourtour de l’arène (mesurée entre les murs et la herse fermée, à 1,9 m des murs) ; puis la meule fait un tour complet de ce pourtour en 2,4 s : 15 dégâts non parables au passage si tu es à 1,9 m ou moins d’elle, un seul coup par RONDE. Le centre de la salle est sûr.' },
       { name: 'COUPE', windup: 0.85, damage: 13, text: 'Cercle rose 0xff8ad0 à liseré sombre sous le gardien, de 1,6 à 3,4 m (télégraphe 0,85 s) ; 13 dégâts non parables et un recul si tu es à 3,4 m ou moins. Puis il récupère 1,4 s (anneau doré, sans bonus de dégâts), recharge 1,6 à 2,2 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.70 : LA MACHINE-MONDE a un quatrième gardien (chapitre 6, index 5, 6-02 LES GRANDS ROUAGES) — L'ÉQUERRE
+  {
+    id: 'equerre',
+    name: 'L’ÉQUERRE',
+    subtitle: 'Mesure des grands rouages',
+    chapter: 5,
+    level: 51,
+    hp: 305,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'AXE : deux bandes perpendiculaires de 2,2 m de large alignées sur les murs, centrées sur ta position verrouillée (télégraphe 1,0 s, 13 dégâts dans une bande) et DIAGONALE : les deux mêmes bandes tournées à 45° (télégraphe 0,9 s, 13 dégâts) ; il alterne AXE puis DIAGONALE, récupération 1,4 s (dégâts ×1,5), recharge 1,4 à 1,9 s.',
+    attacks: [
+      { name: 'AXE', windup: 1.0, damage: 13, text: 'Deux bandes de 2,2 m de large centrées sur ta position verrouillée au début de l’armement, l’une dans l’axe des murs, l’autre perpendiculaire (cercles vert lime 0x9cff5a au sol pendant 1,0 s) ; 13 dégâts non parables si tu restes dans une bande. Un pas de biais hors des deux bandes, ou le dash, t’évite.' },
+      { name: 'DIAGONALE', windup: 0.9, damage: 13, text: 'Les deux mêmes bandes de 2,2 m de large, tournées à 45° (en X) autour de ta position verrouillée (cercles vert lime au sol pendant 0,9 s) ; 13 dégâts non parables si tu restes dans une bande. Un pas le long d’un mur, ou le dash, t’évite. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5) et recharge 1,4 à 1,9 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

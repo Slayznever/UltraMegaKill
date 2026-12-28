@@ -312,7 +312,8 @@ export type RoomLayout =
   | 'dedale'
   | 'arete'
   | 'enclume'
-  | 'cage';
+  | 'cage'
+  | 'cloitre';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -351,6 +352,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   arete: 'L’ARÊTE',
   enclume: 'L’ENCLUME',
   cage: 'LA CAGE',
+  cloitre: 'LE CLOÎTRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -518,6 +520,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // derrière la herse) et 6-03 LA CHAUDIÈRE (52, même cas). La 6-06 (55) garde son décor et son tirage (salle de trame).
   34: 'cage',
   52: 'cage',
+  // v1.70 — 37e disposition, LE CLOÎTRE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 6 (LA MACHINE-MONDE,
+  // indices 5) : 1-09 ASCENSEUR ZÉRO (8) et 6-09 LE VERROU (58), deux niveaux à gardien de salle dont l'arène reste
+  // libre, les neuf blocs étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  8: 'cloitre',
+  58: 'cloitre',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -871,6 +878,23 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       for (const sz of [-1, 1]) blocks.push({ x: x + sx * 2.4, z: cz + sz * 2.4, sx: 1.3, sy: 2.6, sz: 1.3 });
     }
     blocks.push({ x, z: cz, sx: 2.2, sy: 0.95, sz: 2.2 });
+  } else if (layout === 'cloitre') {
+    // Le Cloître (chapitres 1 et 6, v1.70, 1-09 et 6-09) : une enceinte carrée de quatre murs bas de 0,95 m
+    // (0,8 m d'épaisseur, 7,2 m de côté, centrée à z = −0,56 l), chaque mur percé d'une porte de 2,4 m en son
+    // milieu (deux segments de 2,4 m) ; un socle central de 0,95 m (1,6 m de côté) occupe le milieu de la cour.
+    // Neuf blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien
+    // (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.56;
+    const hs = 3.6;
+    const seg = 2.4;
+    const off = 2.4;
+    for (const side of [-1, 1]) {
+      for (const e of [-1, 1]) {
+        blocks.push({ x: x + e * off, z: cz + side * hs, sx: seg, sy: 0.95, sz: 0.8 });
+        blocks.push({ x: x + side * hs, z: cz + e * off, sx: 0.8, sy: 0.95, sz: seg });
+      }
+    }
+    blocks.push({ x, z: cz, sx: 1.6, sy: 0.95, sz: 1.6 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1431,6 +1455,16 @@ const V169_FORCED_TOURNIQUET: Record<number, EnemyType> = {
   3: 'tourniquet', 22: 'tourniquet', 35: 'tourniquet', 53: 'tourniquet', // 1-04 SALLE DES PISTONS, 3-03 LE CREUSET, 4-06 SANS FOND, 6-04 LE CONVOYEUR CÉLESTE
 };
 
+// v1.70 — placement en dur : quatre niveaux précis (chapitres différents : LE COFFRE, LA FOURNAISE, LA MACHINE-MONDE et LA
+// PORTE DE CUIVRE, donc un dans le chapitre du gardien L'ÉQUERRE, 6-02), hors niveaux à gardien de salle et hors niveaux de
+// fin de chapitre. La 6-06 (55), salle de trame, reste sans espèce v1.70 imposée. Chaque niveau porte un emplacement imposé
+// de plus (même effectif : un emplacement existant change de type), à (p.x + 2,7 ; −8,5) pour LA GLU : le même z que la
+// v1.69, à côté de LA TRAPPE (+0,9) et de LE TOURNIQUET (−0,9), hors sas d'entrée (z de 0 à −7 m), hors des blocs des
+// salles et à 1,02 m au moins de la herse (vérifié par shots/v170-spawns.mjs).
+const V170_FORCED_GLU: Record<number, EnemyType> = {
+  15: 'glu', 24: 'glu', 57: 'glu', 64: 'glu',   // 2-06 LE PÉAGE, 3-05 LA COULÉE, 6-08 LA DYNAMO, 7-05 LA SALLE DES SERRURES
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1734,7 +1768,10 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   }
   if (forcedV166Aureole || forcedV166Devin) {
     const type = (forcedV166Aureole ?? forcedV166Devin)!;
-    const fx = forcedV166Aureole ? p.x + 8.8 : p.x - 8.8;
+    // v1.70 — contrôle des apparitions forcées v1.66 à v1.70 : en 3-08 SCORIES (27), la galerie basse de la NEF occupe
+    // dx −11,0 à −8,4 de z −25,2 à −3,6 et couvrait l'emplacement à −8,8 ; LE DEVIN y est posé à −6,6 (libre : 1,8 m de
+    // la galerie, 2,6 m du BOUTOIR à −4,0). Aucun autre nombre ne change.
+    const fx = forcedV166Aureole ? p.x + 8.8 : level === 27 ? p.x - 6.6 : p.x - 8.8;
     const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 9.0;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
     if (at >= 0) {
@@ -1760,6 +1797,20 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -8.5;
     } else {
       list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.70 — placement en dur, en dernier : un emplacement de plus porte LA GLU (à p.x + 2,7 ; −8,5), même effectif et sans
+  // effacer les placements précédents (LA TRAPPE occupe déjà p.x + 0,9 ; −8,5 et LE TOURNIQUET p.x − 0,9 ; −8,5).
+  const forcedV170Glu = V170_FORCED_GLU[level];
+  if (forcedV170Glu) {
+    const fx = p.x + 2.7;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 3.0)));
+    if (at >= 0) {
+      list[at]!.type = forcedV170Glu;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: forcedV170Glu, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
     }
   }
   return list;
@@ -4347,7 +4398,7 @@ void main() {
 
   // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48, SALLE OUVERTE sans bloc ni décor propre, Panthéon). Rendu seul :
   // aucune collision nouvelle (tout est posé en collide = false), aucun ennemi ni placement modifié. Trois paires de
-  // pilastres d'ivoire non solides le long des deux murs (fût, base, chapiteau doré, fente lumineuse et halo), deux
+  // pilastres d'ivoire non solides le long des deux murs (fût, base, chapiteau doré, fente lumineuse et halo), trois
   // arches de plafond, une bande de sol le long des murs, un faisceau sur l'arène, une brume basse pâle et quatre
   // lampes à arc dorées/pâles : les murs cessent d'être noirs et la salle prend un rythme lisible.
   private dressV169Sanctuaire(x: number, w: number, l: number, h: number): void {
@@ -4373,6 +4424,29 @@ void main() {
     this.pulseLamp(this.buildLevel, x + (w - 2.4), 3.2, -l * 0.18, pale, 38, 26, 1.8);
     this.pulseLamp(this.buildLevel, x - (w - 2.4), 3.2, -l * 0.62, pale, 40, 26, 1.5);
     this.pulseLamp(this.buildLevel, x + (w - 2.4), 3.2, -l * 0.62, gold, 38, 26, 2.0);
+  }
+
+  // v1.70 — LE CLOÎTRE (chapitres 1 et 6, 1-09 et 6-09) : décor non solide de l'enceinte — liseré doré 0xffd27a au
+  // sommet du socle central, lanterne pâle 0xfff0d8 au-dessus du socle (halo + faisceau), quatre halos pâles aux angles
+  // de l'enceinte, arche au-dessus du cloître, brume basse ambre et deux lampes à arc. Déterministe, aucune collision
+  // nouvelle (les neuf blocs de layoutBlocks font foi), matériaux et kits existants (barres lumineuses, halos,
+  // faisceaux, brume, arche, lampes à arc).
+  private dressV170Layout(x: number, w: number, l: number, h: number): void {
+    const amber = 0xffd27a;
+    const pale = 0xfff0d8;
+    const cz = -l * 0.56;
+    this.lightBar(x, 1.02, cz, 1.2, 0.05, 1.2, amber, 0.75);
+    this.addGlow(x, 2.5, cz, pale, 1.8, 1.8, 0.18);
+    this.lightShaft(x, cz, h, 0.9, 2.8, pale);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        this.addGlow(x + sx * 3.6, 1.25, cz + sz * 3.6, amber, 1.3, 1.3, 0.14);
+      }
+    }
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', amber, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.34, 1.7, 3.0, amber, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, cz, amber, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, pale, 36, 24, 1.9);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6974,6 +7048,9 @@ void main() {
     // v1.69 — LA CAGE (chapitres 4 et 6) : couronne, barreaux décoratifs, lanterne, faisceau, arche, brume et deux
     // lampes ; acier et kits existants, aucun shader neuf.
     if (layout === 'cage') this.dressV169Layout(x, w, l, h);
+    // v1.70 — LE CLOÎTRE (chapitres 1 et 6) : liseré, lanterne, halos d'angle, faisceau, arche, brume et deux lampes ;
+    // acier et kits existants, aucun shader neuf.
+    if (layout === 'cloitre') this.dressV170Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

@@ -23,6 +23,7 @@ import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
 import { DESIGN_V166, RENDER_PERF_V166 } from '../data/gameV166Render';
 import { DESIGN_V168, RENDER_PERF_V168 } from '../data/gameV168Render';
 import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
+import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { V169_FORM_ROOM } from '../data/gameV169';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
@@ -804,6 +805,113 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v170" data-design-v170="true">
+          <h5>LECTURE v1.70 — 20e GARDIEN DE SALLE L’ÉQUERRE (6-02 LES GRANDS ROUAGES, 305 PV, AXE ET DIAGONALE), 93e ESPÈCE LA GLU (FLAQUE QUI RALENTIT), 37e DISPOSITION LE CLOÎTRE (1-09 ASCENSEUR ZÉRO, 6-09 LE VERROU), AUDIT DES APPARITIONS FORCÉES v1.66–v1.70</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V170.resume}
+          </p>
+          <p>
+            <b>L’ÉQUERRE :</b> {DESIGN_V170.equerre}
+          </p>
+          <p>
+            <b>AXE ET DIAGONALE :</b> {DESIGN_V170.equerreMotif}
+          </p>
+          <p>
+            <b>LA GLU :</b> {DESIGN_V170.glu}
+          </p>
+          <p>
+            <b>CERCLE ET FLAQUE :</b> {DESIGN_V170.gluFlaque}
+          </p>
+          <p>
+            <b>LE CLOÎTRE :</b> {DESIGN_V170.cloitre}
+          </p>
+          <p>
+            <b>AUDIT DES APPARITIONS FORCÉES :</b> {DESIGN_V170.audit}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V170.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V170.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V170.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V170.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V170.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v170-table">
+              <caption>
+                Trame 6-02 LES GRANDS ROUAGES en HAUTE, profile(24, 6), deux passes en v1.70.0 ; référence v1.69.0 sur 6-06 LE CARILLON (autre salle, sans gardien). Environnement : navigateur cloud Chromium, 1440×900, même protocole que la v1.69.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.69 (6-06, 2 PASSES)</th>
+                  <th scope="col">HAUT v1.70 (6-02, 2 PASSES)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="6-02">
+                  <th scope="row">
+                    6-02<small className="grn-perf-mark"> LES GRANDS ROUAGES</small>
+                  </th>
+                  <td data-label="v1.69">
+                    {RENDER_PERF_V170.refV169.map((pass, index) => (
+                      <span key={index} style={{ display: 'block' }}>
+                        {pass.median} / {pass.p95}
+                      </span>
+                    ))}
+                  </td>
+                  <td data-label="v1.70">
+                    {RENDER_PERF_V170.passes.map((pass, index) => (
+                      <span key={index} style={{ display: 'block' }}>
+                        {pass.median} / {pass.p95}
+                      </span>
+                    ))}
+                  </td>
+                  <td data-label="APPELS">
+                    {RENDER_PERF_V170.refV169.map((pass) => pass.calls).join(' / ')} →{' '}
+                    {RENDER_PERF_V170.passes.map((pass) => pass.calls).join(' / ')}
+                  </td>
+                  <td data-label="PROGRAMMES">
+                    {RENDER_PERF_V170.refV169.map((pass) => pass.programs).join(' / ')} →{' '}
+                    {RENDER_PERF_V170.passes.map((pass) => pass.programs).join(' / ')}
+                  </td>
+                  <td data-label="LUMIÈRES">
+                    {RENDER_PERF_V170.refV169.map((pass) => pass.lights).join(' / ')} →{' '}
+                    {RENDER_PERF_V170.passes.map((pass) => pass.lights).join(' / ')}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V170.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V170.protocol}
+          </p>
+          <p className="grn-note" data-perf-v170-before="true">
+            <b>AVANT (v1.69.0, 6-06 LE CARILLON) :</b> {RENDER_PERF_V170.before}
+          </p>
+          <p className="grn-note" data-perf-v170-after="true">
+            <b>APRÈS (v1.70.0, 6-02 LES GRANDS ROUAGES) :</b> {RENDER_PERF_V170.after}
+          </p>
+          <p className="grn-note" data-perf-v170-note="true">
+            {RENDER_PERF_V170.note}
+          </p>
+          <p className="grn-note" data-perf-v170-caveat="true">
+            {RENDER_PERF_V170.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v169" data-design-v169="true">

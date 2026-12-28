@@ -13,6 +13,30 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v170-a',
+    src: 'img/captures/v170-a.webp',
+    title: 'L’ÉQUERRE ET SES BANDES — 6-02 LES GRANDS ROUAGES (v1.70.0)',
+    legend:
+      'Salle de 6-02 LES GRANDS ROUAGES (LA MACHINE-MONDE), build v1.70.0, vue à la première personne, salle sans autres ennemis. Au centre, L’ÉQUERRE de face : silhouette cubique jaune pâle à tête carrée, deux yeux sombres et un petit éclat sur le dessus, épaules larges, jambes grises. Au sol, des anneaux jaune-vert vif à liseré noir alignés sur deux axes perpendiculaires passant sous le joueur : ils s’éloignent à gauche, à droite et au premier plan. Plaques ovales sombres et petits objets colorés du décor ; caisse rouillée contre le mur à gauche, caisson gris à droite ; derrière le gardien, une porte rouge et une ouverture orange ; revolver du joueur au bas à droite.',
+    alt: 'Capture v1.70-a : vue à la première personne dans la salle sombre aux murs vert-de-gris de 6-02 LES GRANDS ROUAGES ; au centre, L’ÉQUERRE, grand gardien cubique jaune pâle de face ; au sol, des anneaux jaune-vert vif sur deux axes perpendiculaires ; petits objets colorés sur plaques sombres ; revolver au premier plan à droite.',
+  },
+  {
+    id: 'v170-b',
+    src: 'img/captures/v170-b.webp',
+    title: 'LA GLU ET SA FLAQUE — 7-05 LA SALLE DES SERRURES (v1.70.0)',
+    legend:
+      'Salle de 7-05 LA SALLE DES SERRURES (LA PORTE DE CUIVRE), build v1.70.0, vue à la première personne, seule LA GLU dans la salle. Au fond, LA GLU : petite silhouette sombre à tête carrée jaune pâle très lumineuse, deux yeux clairs et pointe sur la tête, corps jaune vif rayonnant. Au premier plan, un large anneau jaune vif au sol et une zone claire jaune pâle sous les pieds du joueur ; revolver du joueur au bas à droite. Décor : grand engrenage orange au centre du mur du fond, engrenages verts à gauche, conduites orange, colonne sombre à droite de LA GLU, caisson sombre à reliefs jaunes à gauche, bloc vert sombre au premier plan à gauche, petit panneau clair sur le mur de droite.',
+    alt: 'Capture v1.70-b : vue à la première personne dans 7-05 LA SALLE DES SERRURES ; au fond, LA GLU, créature jaune lumineuse à tête carrée claire ; au premier plan, un grand anneau jaune vif et une zone claire au sol ; engrenage orange au mur, engrenages verts à gauche ; revolver au premier plan à droite.',
+  },
+  {
+    id: 'v170-c',
+    src: 'img/captures/v170-c.webp',
+    title: 'LE CLOÎTRE — 6-09 LE VERROU (v1.70.0)',
+    legend:
+      'Salle de 6-09 LE VERROU (LA MACHINE-MONDE), build v1.70.0, vue à la première personne depuis l’entrée, salle sans ennemis et herse levée pour la capture. Au centre, LE CLOÎTRE : deux segments de mur bas sombres à traits jaunes et noirs au pied, de part et d’autre d’une porte centrale ; par l’ouverture, le sol rouge brique de la cour et, au fond, le socle central sombre à bandeau doré sous un faisceau pâle, puis les deux segments du mur du fond. Panneau LE VERROU et carré lumineux pâle au centre du mur du fond, engrenages turquoise gravés à gauche et à droite, anneaux orange au sol de chaque côté, plaques sombres et petits objets colorés, revolver du joueur au bas à droite, faisceau de lumière blanche au bord droit.',
+    alt: 'Capture v1.70-c : vue à la première personne dans 6-09 LE VERROU ; au centre, LE CLOÎTRE, murs bas sombres à traits jaunes et noirs autour d’une cour au sol rouge brique avec socle central à bandeau doré ; panneau LE VERROU au fond ; anneaux orange au sol ; revolver au premier plan à droite.',
+  },
+  {
     id: 'v169-a',
     src: 'img/captures/v169-a.webp',
     title: 'LA TRAPPE ET SON CERCLE ROSE — 4-02 LES FOSSES (v1.69.0)',
@@ -837,8 +861,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.69 ouvrent la galerie, puis les v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.70 ouvrent la galerie, puis les v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v170-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v169-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v168-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v167-')),

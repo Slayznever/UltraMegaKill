@@ -104,6 +104,8 @@ export function GameGallery() {
         </h3>
         <p className="gcap__lead">
           Captures prises directement dans le jeu en ligne, en 1440×900, sans retouche : les trois captures de
+          la v1.70 (L’ÉQUERRE et ses bandes en 6-02 LES GRANDS ROUAGES, LA GLU et sa flaque en 7-05 LA SALLE DES SERRURES,
+          LE CLOÎTRE en 6-09 LE VERROU), celles de
           la v1.69 (LA TRAPPE et son cercle rose en 4-02 LES FOSSES, LE TOURNIQUET et son bouclier en 4-06 SANS FOND,
           LA CAGE en 4-05 LE LABYRINTHE), celles de la v1.68 (LE BÛCHER et son mur de feu en 1-05 LE DÉTROIT,
           LE DÉDOUBLÉ et sa copie en 5-02 LES COLONNES, L’ENCLUME en 2-07 CHAMBRE 404), celles de la v1.67 (LE PROJECTEUR en 2-05 ARCHIVES FROIDES, LE VITRAIL et sa bulle en 2-03 COFFRE-FORT 02,
@@ -145,7 +147,7 @@ export function GameGallery() {
           <li className="gcap-item" key={capture.id}>
             <button
               type="button"
-              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v169-') || capture.id.startsWith('v168-') || capture.id.startsWith('v167-') || capture.id.startsWith('v166-') || capture.id.startsWith('v165-') || capture.id.startsWith('v164-') || capture.id.startsWith('v163-') || capture.id.startsWith('v162-') || capture.id.startsWith('v161-') || capture.id.startsWith('v160-') || capture.id.startsWith('v159-') || capture.id.startsWith('v158-') || capture.id.startsWith('v157-') || capture.id.startsWith('v156-') || capture.id.startsWith('v155-') || capture.id.startsWith('v154-') || capture.id.startsWith('v153-') || capture.id.startsWith('v152-') || capture.id.startsWith('v151-') || capture.id.startsWith('v150-') || capture.id.startsWith('v149-') || capture.id.startsWith('v148-') || capture.id.startsWith('v147-') || capture.id.startsWith('v146-') || capture.id.startsWith('v144-') || capture.id.startsWith('v143-') || capture.id.startsWith('v142-') || capture.id.startsWith('v141-') || capture.id.startsWith('v140-') || capture.id.startsWith('v139-') || capture.id.startsWith('v138-') || capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
+              className={`gcap-card${portrait ? ' gcap-card--portrait' : ''}${capture.id.startsWith('v170-') || capture.id.startsWith('v169-') || capture.id.startsWith('v168-') || capture.id.startsWith('v167-') || capture.id.startsWith('v166-') || capture.id.startsWith('v165-') || capture.id.startsWith('v164-') || capture.id.startsWith('v163-') || capture.id.startsWith('v162-') || capture.id.startsWith('v161-') || capture.id.startsWith('v160-') || capture.id.startsWith('v159-') || capture.id.startsWith('v158-') || capture.id.startsWith('v157-') || capture.id.startsWith('v156-') || capture.id.startsWith('v155-') || capture.id.startsWith('v154-') || capture.id.startsWith('v153-') || capture.id.startsWith('v152-') || capture.id.startsWith('v151-') || capture.id.startsWith('v150-') || capture.id.startsWith('v149-') || capture.id.startsWith('v148-') || capture.id.startsWith('v147-') || capture.id.startsWith('v146-') || capture.id.startsWith('v144-') || capture.id.startsWith('v143-') || capture.id.startsWith('v142-') || capture.id.startsWith('v141-') || capture.id.startsWith('v140-') || capture.id.startsWith('v139-') || capture.id.startsWith('v138-') || capture.id.startsWith('v137-') ? ' gcap-card--latest' : ''}`}
               ref={(node) => {
                 triggers.current[index] = node;
               }}

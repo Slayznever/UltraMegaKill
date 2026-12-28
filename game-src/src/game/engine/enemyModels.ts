@@ -3706,6 +3706,40 @@ const TOURNIQUET: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA GLU (v1.70)
+// Amas de colle jaune-vert : socle de glu répandu au sol, gros sac central, tête basse à deux yeux clairs, bec vers
+// le joueur (+z) d'où pend une goutte lumineuse, deux pattes courtes et un évent au sommet.
+const GLU: Vox[] = (() => {
+  const dk = 0x2e2e10;
+  const glue = 0x6e6e22;
+  const hi = 0xd8e24a;
+  const glow = 0xe2f05a;
+  const glowHi = 0xffffc8;
+  return [
+    b(0, 0.1, 0.06, 1.02, 0.2, 0.94, glue),
+    b(0.3, 0.06, 0.34, 0.42, 0.12, 0.38, glow, true),
+    b(-0.34, 0.06, 0.3, 0.34, 0.12, 0.3, hi),
+    b(-0.34, 0.2, -0.06, 0.26, 0.4, 0.32, dk),
+    b(0.34, 0.2, -0.06, 0.26, 0.4, 0.32, dk),
+    b(-0.34, 0.04, 0.16, 0.28, 0.08, 0.24, dk),
+    b(0.34, 0.04, 0.16, 0.28, 0.08, 0.24, dk),
+    b(0, 0.62, -0.04, 0.98, 0.72, 0.86, dk),
+    b(0, 0.7, 0.12, 0.78, 0.5, 0.66, hi),
+    b(-0.28, 0.86, 0.4, 0.2, 0.2, 0.08, glow, true),
+    b(0.28, 0.86, 0.4, 0.2, 0.2, 0.08, glow, true),
+    b(0, 1.16, 0.08, 0.54, 0.44, 0.5, glue),
+    b(0, 1.2, -0.18, 0.42, 0.34, 0.14, dk),
+    b(-0.12, 1.3, 0.34, 0.11, 0.11, 0.06, glowHi, true),
+    b(0.12, 1.3, 0.34, 0.11, 0.11, 0.06, glowHi, true),
+    b(0, 0.98, 0.42, 0.26, 0.24, 0.28, dk),
+    b(0, 0.84, 0.52, 0.16, 0.2, 0.12, glow, true),
+    b(0, 0.62, 0.56, 0.1, 0.26, 0.1, glow, true),
+    b(0, 1.44, 0.04, 0.3, 0.16, 0.3, hi),
+    b(0, 1.58, 0.04, 0.18, 0.14, 0.18, glow, true),
+    b(0, 1.7, 0.04, 0.09, 0.1, 0.09, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3799,6 +3833,7 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   dedouble: DEDOUBLE,
   trappe: TRAPPE,
   tourniquet: TOURNIQUET,
+  glu: GLU,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

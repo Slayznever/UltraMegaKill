@@ -20,7 +20,8 @@
 // + 2 de la v1.66 (L’AURÉOLE et LE DEVIN, couronne creuse à centre sûr et cercle qui frappe là où tu allais)
 // + 2 de la v1.67 (LE PROJECTEUR et LE VITRAIL, faisceau en ligne qui balaie la salle et bulle qui absorbe les tirs légers)
 // + 2 de la v1.68 (LE BÛCHER et LE DÉDOUBLÉ, mur de feu temporaire en travers de la salle et dédoublement unique quand on le touche)
-// + 2 de la v1.69 (LA TRAPPE et LE TOURNIQUET, cercle qui ne se referme que si tu restes immobile et bouclier tournant qui orbite autour de toi),
+// + 2 de la v1.69 (LA TRAPPE et LE TOURNIQUET, cercle qui ne se referme que si tu restes immobile et bouclier tournant qui orbite autour de toi)
+// + 1 de la v1.70 (LA GLU, flaque de colle au sol qui ralentit tes pas de moitié pendant le combat de salle),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -117,6 +118,7 @@ export type EnemyType =
   | 'dedouble'
   | 'trappe'
   | 'tourniquet'
+  | 'glu'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -157,7 +159,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1498,6 +1500,23 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x58c8ff, corpseColor: 0x1a3a5c, heal: 21, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.69',
   },
+  // ----------------------------------------------------------- NOUVELLE ESPÈCE (v1.70)
+  {
+    type: 'glu',
+    name: 'LA GLU',
+    role: 'Flaque de colle : un cercle au sol qui ralentit tes pas de moitié pendant le combat de salle',
+    tag: 'LA GLU — SON CERCLE SE POSE EN FLAQUE COLLANTE : DEDANS, TU AVANCES À MOITIÉ VITESSE PENDANT 3,5 S, SANS DÉGÂT',
+    behavior:
+      'Glu des salles procédurales (forcée en 2-06 LE PÉAGE, 3-05 LA COULÉE, 6-08 LA DYNAMO et 7-05 LA SALLE DES SERRURES) : elle garde 8 à 13 m à vue (3,4 m/s). Depuis 4 à 14 m et à vue, elle s’arrête et télégraphie 0,85 s un cercle jaune-vert 0xe2f05a à liseré sombre qui grandit de 0,8 à 1,9 m sur ta position verrouillée au début de l’armement ; à la fin des 0,85 s, la glu se pose au sol en une flaque de 1,9 m qui reste 3,5 s, sans aucun dégât : tant que tu te tiens dans la flaque, ta vitesse de déplacement est réduite de moitié. Les flaques disparaissent à la mort de la glu. Frappe 0,4 s, récupération 0,7 s, recharge 2,4 à 3,2 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle pendant les 0,85 s d’armement : le verrou se pose au début de l’armement, un pas de côté suffit. Une flaque ne blesse pas mais divise ta vitesse par deux : ne traverse pas une flaque pour échapper au gardien de salle, contourne-la. La glu ne bouge plus pendant son armement : c’est le moment de la tuer.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-06',
+    hp: 44, speed: 3.4, radius: 0.6, height: 1.72, headY: 1.48, headR: 0.32,
+    color: 0xd8e24a, corpseColor: 0x4a4a1c, heal: 21, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.70',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1601,6 +1620,9 @@ export const V168_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.69 — Les deux espèces ajoutées par la vague v1.69 (LA TRAPPE, LE TOURNIQUET). */
 export const V169_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.69').map((e) => e.type);
 
+/** v1.70 — L'espèce ajoutée par la vague v1.70 (LA GLU). */
+export const V170_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.70').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1648,4 +1670,5 @@ export const ENEMY_ROSTER_STATS = {
   v167: ENEMY_ROSTER.filter((e) => e.wave === 'v1.67').length,
   v168: ENEMY_ROSTER.filter((e) => e.wave === 'v1.68').length,
   v169: ENEMY_ROSTER.filter((e) => e.wave === 'v1.69').length,
+  v170: ENEMY_ROSTER.filter((e) => e.wave === 'v1.70').length,
 };
