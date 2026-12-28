@@ -2316,6 +2316,11 @@ export class EnemyManager {
       }
       // v1.68 — LE RODEUR : état visible/invisible (hidden) transmis à l'invité, qui le voit comme l'hôte.
       if (e.type === 'rodeur') o.hd = e.hidden ? 1 : 0;
+      // v1.71 — LA GLU et LE SOUPIRAIL : les flaques (position, rayon, minuterie) sont copiées pour que l'invité
+      // ralentisse aussi dans la colle et le givre (zoneFieldSlow local de l'invité).
+      if ((e.type === 'glu' || (e.type === 'salle' && e.variant === 'soupirail')) && e.puddles.length > 0) {
+        o.pu = e.puddles.map((n) => r2(n));
+      }
       // v1.27 — GÉMEAU : une moitié séparée (gen 1) est signalée pour le rendu réduit côté invité.
       if (e.type === 'gemeau' && e.gen === 1) o.g = 1;
       // v1.44 — BOURRON : les deux petits (gen 1) sont signalés pour le rendu réduit côté invité.
@@ -2491,6 +2496,7 @@ export class EnemyManager {
       ba?: number;
       hd?: number;
       tg?: number[][];
+      pu?: number[];
     };
     const seen = new Set<number>();
     for (const raw of list) {
@@ -2552,9 +2558,16 @@ export class EnemyManager {
       }
       // v1.68 — LE RODEUR : invisible chez l'hôte (hd = 1), invisible chez l'invité (corps, lueur et ombre masqués).
       if (e.type === 'rodeur') e.hidden = s.hd === 1;
+      // v1.71 — LA GLU et LE SOUPIRAIL : flaques copiées de l'hôte (21 nombres = 3 flaques au plus), pour que
+      // zoneFieldSlow ralentisse aussi l'invité dans la colle et le givre.
+      if (e.type === 'glu' || (e.type === 'salle' && e.variant === 'soupirail')) {
+        if (Array.isArray(s.pu)) e.puddles = s.pu.slice(0, 21).map((n) => Number(n) || 0);
+        else if (e.puddles.length > 0) e.puddles = [];
+      }
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
+      // v1.71 — plafond porté de 10 à 18 : L'ÉQUERRE émet jusqu'à 18 anneaux (AXE / DIAGONALE).
       if (Array.isArray(s.tg)) {
-        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 10).map((r) => r.slice(0, 6));
+        e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 18).map((r) => r.slice(0, 6));
       } else if (e.tg.length > 0) {
         e.tg = [];
       }

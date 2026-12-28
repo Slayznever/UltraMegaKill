@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v171-a',
+    src: 'img/captures/v171-a.webp',
+    title: 'L’ÉQUERRE, TÉLÉGRAPHE DE DIAGONALE, DEUX JOUEURS — 6-02 LES GRANDS ROUAGES (v1.71.0)',
+    legend:
+      'Salle de 6-02 LES GRANDS ROUAGES (LA MACHINE-MONDE), build v1.71.0, coop à deux, vue de l’hôte à la première personne. Au sol, des anneaux vert lime vif à liseré sombre dessinent une croix en X : l’armement de DIAGONALE de L’ÉQUERRE. À droite, au fond, L’ÉQUERRE : grand gardien cubique vert lime à tête carrée, bras et jambes sombres, de face. À gauche, au premier plan, l’avatar de l’invité : silhouette cubique sombre à épaules et pieds sombres, bandes jaunes et orange sur le torse et la tête. Au bas à droite, le revolver du joueur. Décor : grands engrenages verts et gris au fond et à droite, cône blanc à gauche, plaques sombres et petits objets colorés au sol, éclaboussures rouges au sol et sur le mur de droite.',
+    alt: 'Capture v1.71-a : coop à deux dans la salle sombre de 6-02 LES GRANDS ROUAGES ; au sol, des anneaux vert lime en croix en X ; au fond à droite, L’ÉQUERRE, gardien cubique vert lime ; à gauche, l’avatar cubique sombre à bandes jaunes et orange de l’invité ; revolver au premier plan à droite ; grands engrenages verts et gris.',
+  },
+  {
+    id: 'v171-b',
+    src: 'img/captures/v171-b.webp',
+    title: 'L’ÉQUERRE ET SON TÉLÉGRAPHE D’AXE, DEUX JOUEURS — 6-02 LES GRANDS ROUAGES (v1.71.0)',
+    legend:
+      'Salle de 6-02 LES GRANDS ROUAGES (LA MACHINE-MONDE), build v1.71.0, coop à deux, vue de l’hôte à la première personne. Au centre, tout proche, L’ÉQUERRE : grand gardien cubique vert lime à tête carrée, deux yeux sombres, bras et jambes sombres, de face. À ses pieds, au premier plan, un anneau vert lime vif à liseré sombre : l’armement d’AXE. À droite, l’avatar de l’invité : silhouette cubique sombre à bandes jaunes et orange, de profil. Au bas à droite, le revolver du joueur. Décor : grands engrenages verts et gris au fond, plaques sombres au sol, éclats et traînées brunes au sol et sur les murs.',
+    alt: 'Capture v1.71-b : coop à deux dans la salle sombre de 6-02 LES GRANDS ROUAGES ; au centre, tout proche, L’ÉQUERRE, gardien cubique vert lime ; à ses pieds, un anneau vert lime vif au sol ; à droite, l’avatar cubique sombre à bandes jaunes et orange de l’invité ; revolver au premier plan à droite ; engrenages verts et gris au fond.',
+  },
+  {
     id: 'v170-a',
     src: 'img/captures/v170-a.webp',
     title: 'L’ÉQUERRE ET SES BANDES — 6-02 LES GRANDS ROUAGES (v1.70.0)',
@@ -861,8 +877,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.70 ouvrent la galerie, puis les v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.71 ouvrent la galerie, puis les v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v171-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v170-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v169-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v168-')),

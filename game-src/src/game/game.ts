@@ -4825,6 +4825,8 @@ export class Game {
       this.hud.toast(`${def.name} VAINCU — CRÂNE D’OR · LA HERSE S’OUVRE`, 3);
     } else {
       this.player.heal(40, false);
+      // v1.71 — COOP : le soin du gardien de salle (+40 PV) s'applique aussi à l'invité (PV tenus par l'hôte).
+      if (coop && this.coop.role === 'host') this.coop.guestHp = Math.min(this.coop.guestMax, this.coop.guestHp + 40);
       this.hud.toast(`${def.name} VAINCU — SOIN +40 PV · LA HERSE S’OUVRE`, 3);
     }
     this.style.add(STYLE_GAIN.elite);

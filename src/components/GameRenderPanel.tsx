@@ -24,6 +24,7 @@ import { DESIGN_V166, RENDER_PERF_V166 } from '../data/gameV166Render';
 import { DESIGN_V168, RENDER_PERF_V168 } from '../data/gameV168Render';
 import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
+import { DESIGN_V171 } from '../data/gameV171Render';
 import { V169_FORM_ROOM } from '../data/gameV169';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
@@ -805,6 +806,42 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v171" data-design-v171="true" data-design-v171-perf="false">
+          <h5>LECTURE v1.71 — CORRECTIONS COOP : TÉLÉGRAPHES tg DE L’ÉQUERRE (10 → 18 CERCLES), FLAQUES DE LA GLU ET DES PILES DANS LE SNAPSHOT (CHAMP pu), SOIN +40 PV DU GARDIEN DE SALLE REVERSÉ À L’INVITÉ ; SESSION RÉELLE À DEUX PAGES ; AUCUNE MESURE DE TRAME NOUVELLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V171.resume}
+          </p>
+          <p>
+            <b>TÉLÉGRAPHES tg DE L’ÉQUERRE :</b> {DESIGN_V171.tg}
+          </p>
+          <p>
+            <b>FLAQUES DE LA GLU (CHAMP pu) :</b> {DESIGN_V171.pu}
+          </p>
+          <p>
+            <b>SOIN +40 PV COOP :</b> {DESIGN_V171.heal}
+          </p>
+          <p>
+            <b>SESSION À DEUX PAGES :</b> {DESIGN_V171.session}
+          </p>
+          <p>
+            <b>RELEVÉ DES DEUX CÔTÉS :</b> {DESIGN_V171.observed}
+          </p>
+          <p>
+            <b>ÉCARTS SIGNALÉS, NON CORRIGÉS :</b> {DESIGN_V171.gaps}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V171.notTested}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V171.perf}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V171.version}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V171.captures}
           </p>
         </div>
         <div className="grn-v124" id="design-v170" data-design-v170="true">
