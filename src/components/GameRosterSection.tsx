@@ -154,7 +154,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.63 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.64 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 
