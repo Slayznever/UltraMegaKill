@@ -42,13 +42,17 @@ const WAVES = [
       'Add LE PROJECTEUR and LE VITRAIL, the 34th layout L’ARÊTE and the 19th guardian LE CARROUSEL for v1.67',
       'Publish v1.67: LE PROJECTEUR, LE VITRAIL, L’ARÊTE, LE CARROUSEL, captures, perf, design-v167, journal and version 1.67.0',
       'Freeze the wave 72 journal hashes after the v1.67 lot checks',
+      'Reread v1.67 in wave 81: add the lecture-v167, correct the site texts and rewrite the v167 capture legends',
     ],
     pendingSubjects: [
       'Add LE PROJECTEUR and LE VITRAIL, the 34th layout L’ARÊTE and the 19th guardian LE CARROUSEL for v1.67',
       'Publish v1.67: LE PROJECTEUR, LE VITRAIL, L’ARÊTE, LE CARROUSEL, captures, perf, design-v167, journal and version 1.67.0',
       'Freeze the wave 72 journal hashes after the v1.67 lot checks',
+      'Reread v1.67 in wave 81: add the lecture-v167, correct the site texts and rewrite the v167 capture legends',
     ],
-    patterns: [/LE PROJECTEUR/i, /LE VITRAIL/i, /L’ARÊTE/i, /LE CARROUSEL/i, /Publish v1\.67/i, /wave 72/i, /Freeze the wave 72 journal/i, /Refresh the v1\.67 journal/i],
+    // Pas de motif générique /v1\.67/ : il réclamerait aussi le commit « Temp workflow: push v1.67 through bundle » (696182d)
+    // et le commit « [skip ci] Remove temporary v1.67 push workflow » (91ca0c9), hors journal comme commits de workflow.
+    patterns: [/LE PROJECTEUR/i, /LE VITRAIL/i, /L’ARÊTE/i, /LE CARROUSEL/i, /Publish v1\.67/i, /wave 72/i, /Freeze the wave 72 journal/i, /Refresh the v1\.67 journal/i, /lecture-v167/i, /Reread v1\.67 in wave 81/i],
   },
   {
     tag: 'VAGUE 71',
