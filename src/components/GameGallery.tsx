@@ -103,10 +103,12 @@ export function GameGallery() {
           </span>
         </h3>
         <p className="gcap__lead">
-          Captures prises directement dans le jeu en ligne, en 1440×900, sans retouche : les deux captures de
-          la v1.66 (L’AURÉOLE en 1-04 SALLE DES PISTONS, LE DEVIN en 1-07 LES FOURCHES), celles de la v1.65
-          (LE PISTEUR en 1-02 LES CENDRES, L’ÉVENTAIL en 1-03 LE CONVOYEUR) et celles de la v1.64 (L’ÉCHO en
-          2-05 ARCHIVES FROIDES, L’ÉCUEIL en 3-02 LES BRAISES) ouvrent la galerie, devant les captures de
+          Captures prises directement dans le jeu en ligne, en 1440×900, sans retouche : les trois captures de
+          la v1.67 (LE PROJECTEUR en 2-05 ARCHIVES FROIDES, LE VITRAIL et sa bulle en 2-03 COFFRE-FORT 02,
+          LE CARROUSEL en 5-08 LES MARCHES D’OR), celles de la v1.66 (L’AURÉOLE en 1-04 SALLE DES PISTONS,
+          LE DEVIN en 1-07 LES FOURCHES), celles de la v1.65 (LE PISTEUR en 1-02 LES CENDRES, L’ÉVENTAIL en
+          1-03 LE CONVOYEUR) et celles de la v1.64 (L’ÉCHO en 2-05 ARCHIVES FROIDES, L’ÉCUEIL en 3-02 LES
+          BRAISES) ouvrent la galerie, devant les captures de
           la v1.55 (LE PESE-OR en 5-03 LE CHŒUR DE MARBRE, LA SOUPAPE en 6-02 LES GRANDS ROUAGES), de la v1.54 (LE MIROIR en 2-03 COFFRE-FORT 02, LA LOUPE en 3-02 LES BRAISES) et de la v1.53 (LE
           BALAYEUR en 6-02 LES GRANDS ROUAGES, LA CLOISON en 7-04 LE PONT DE LAMES) ouvrent la galerie,
           devant le menu des

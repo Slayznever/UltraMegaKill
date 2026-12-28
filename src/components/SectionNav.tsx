@@ -4,6 +4,7 @@ const sections = [
   { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
   { id: 'v167', label: 'v1.67', num: '01+' },
+  { id: 'lecture-v167', label: 'LECTURE v1.67', num: '01+' },
   { id: 'v166', label: 'v1.66', num: '01+' },
   { id: 'lecture-v166', label: 'LECTURE v1.66', num: '01+' },
   { id: 'v165', label: 'v1.65', num: '01+' },
