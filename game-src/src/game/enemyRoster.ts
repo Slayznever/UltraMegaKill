@@ -22,7 +22,8 @@
 // + 2 de la v1.68 (LE BÛCHER et LE DÉDOUBLÉ, mur de feu temporaire en travers de la salle et dédoublement unique quand on le touche)
 // + 2 de la v1.69 (LA TRAPPE et LE TOURNIQUET, cercle qui ne se referme que si tu restes immobile et bouclier tournant qui orbite autour de toi)
 // + 1 de la v1.70 (LA GLU, flaque de colle au sol qui ralentit tes pas de moitié pendant le combat de salle)
-// + 2 de la v1.72 (LE VERGLAS, cercle qui gèle ton dash 3 s sans dégât, et LA VOÛTE, onde qui ne blesse que ce qui est en l’air),
+// + 2 de la v1.72 (LE VERGLAS, cercle qui gèle ton dash 3 s sans dégât, et LA VOÛTE, onde qui ne blesse que ce qui est en l’air)
+// + 2 de la v1.73 (LE CRIBLE, grille de huit cercles qui laisse une seule case creuse, et L’ENTONNOIR, front qui revient de 9 m vers lui),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -122,6 +123,8 @@ export type EnemyType =
   | 'glu'
   | 'verglas'
   | 'voute'
+  | 'crible'
+  | 'entonnoir'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -162,7 +165,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1553,6 +1556,49 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd0b0e8, corpseColor: 0x453055, heal: 20, points: 500, ranged: 0,
     newcomer: true, wave: 'v1.72',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.73)
+  // CE QU’IL FAIT : il télégraphie 1,2 s une grille de 3 × 3 cases autour de ta position verrouillée ; huit cases sont
+  // des cercles ocre de 1,2 m, la neuvième (tirée au hasard à chaque armement) reste creuse. À la fin, 9 dégâts dans les
+  // huit cases pleines seulement. / COMMENT LE CONTRE : tiens-toi dans la case creuse (aucun cercle n’y est dessiné) ou
+  // sors de la grille ; il ne bouge plus pendant son armement. / OÙ ON LE RENCONTRE : forcé en 1-02 LES CENDRES,
+  // 3-03 LE CREUSET et 7-07 LE LABYRINTHE D’ÉTAIN ; Survie à partir de la vague 12.
+  {
+    type: 'crible',
+    name: 'LE CRIBLE',
+    role: 'Grille à trou : huit cercles au sol, une seule case creuse où se tenir',
+    tag: 'LE CRIBLE — SA GRILLE DE HUIT CERCLES LAISSE UNE SEULE CASE CREUSE : TIENS-TOI DEDANS OU HORS DE LA GRILLE',
+    behavior:
+      'Crible des salles procédurales (forcé en 1-02 LES CENDRES, 3-03 LE CREUSET et 7-07 LE LABYRINTHE D’ÉTAIN) : il garde 8 à 13 m à vue (3,3 m/s). Depuis 4 à 14 m et à vue, il s’arrête et télégraphie 1,2 s une grille de 3 × 3 cases centrée sur ta position verrouillée au début de l’armement : huit cercles ocre 0xffc24a à liseré sombre de 1,2 m, centrés à 2,4 m les uns des autres (de −2,4 à +2,4 m autour du point verrouillé), qui grandissent de 0,8 à 1,2 m ; la neuvième case, tirée au hasard à chaque armement, reste creuse et n’est pas dessinée. À la fin des 1,2 s, 9 dégâts non parables une seule fois si tu te tiens dans une des huit cases pleines (distance au centre d’un cercle ≤ 1,2 m, |Δy| < 2,6 m) ; la case creuse et tout ce qui est hors de la grille ne craignent rien. Frappe 0,3 s, récupération 0,9 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Repère la case vide et tiens-toi dedans : huit cases sont dessinées, la neuvième est le trou ; un pas de 2,4 m suffit pour passer d’une case voisine au trou. Sinon, sors de la grille : elle s’arrête à 3,6 m du point verrouillé. Le crible ne bouge plus pendant son armement : c’est le moment de le tuer.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-02',
+    hp: 54, speed: 3.3, radius: 0.6, height: 1.95, headY: 1.66, headR: 0.32,
+    color: 0xe0a84a, corpseColor: 0x4a3620, heal: 22, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.73',
+  },
+  // CE QU’IL FAIT : il télégraphie 1,0 s un cercle turquoise sous lui qui grandit jusqu’à 9,0 m, puis un front repart de
+  // 9,0 m et se referme vers lui jusqu’à 2,4 m en 1,8 s : 12 dégâts au passage du front. / COMMENT LE CONTRE : cours
+  // vers lui et colle-toi à moins de 1,8 m, ou laisse le front te dépasser en allant vers lui : le front ne revient
+  // jamais en arrière. / OÙ ON LE RENCONTRE : forcé en 4-03 LE LAC NOIR, 5-06 LA COURONNE et 7-08 LA FORGE DES PORTES ;
+  // Survie à partir de la vague 12.
+  {
+    type: 'entonnoir',
+    name: 'L’ENTONNOIR',
+    role: 'Ressac : un front qui revient de 9 m vers lui, il faut se coller à lui',
+    tag: 'L’ENTONNOIR — SON FRONT REVIENT DE 9 M VERS LUI : COURS VERS LUI ET COLLE-TOI À MOINS DE 1,8 M',
+    behavior:
+      'Entonnoir des salles procédurales (forcé en 4-03 LE LAC NOIR, 5-06 LA COURONNE et 7-08 LA FORGE DES PORTES) : il garde 8 à 13 m à vue (3,2 m/s). Depuis 4 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un cercle turquoise 0x4ae0c8 à liseré sombre sous lui, qui grandit de 0,8 à 9,0 m. À la fin des 1,0 s, le front repart de 9,0 m et se referme vers lui jusqu’à 2,4 m en 1,8 s (3,67 m/s) : 12 dégâts non parables, une seule touche par attaque, si le front passe sur toi (|distance − rayon| ≤ 0,6 m, |Δy| < 2,6 m). À moins de 1,8 m de lui, ou à l’intérieur du front (il suffit de courir vers lui), rien ne t’atteint. Frappe 1,8 s, récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Ne recule pas : c’est l’inverse d’un anneau à esquiver. Cours vers l’entonnoir et reste à moins de 1,8 m, ou laisse le front te dépasser en allant vers lui : le front se referme toujours vers l’intérieur et ne revient jamais en arrière. Un dash vers lui marche aussi. Il ne bouge plus pendant l’armement et la fermeture (2,8 s au total) : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-03',
+    hp: 50, speed: 3.2, radius: 0.62, height: 1.85, headY: 1.6, headR: 0.32,
+    color: 0x4ae0c8, corpseColor: 0x1c4a44, heal: 21, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.73',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1662,6 +1708,9 @@ export const V170_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.72 — Les deux espèces ajoutées par la vague v1.72 (LE VERGLAS, LA VOÛTE). */
 export const V172_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.72').map((e) => e.type);
 
+/** v1.73 — Les deux espèces ajoutées par la vague v1.73 (LE CRIBLE, L’ENTONNOIR). */
+export const V173_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.73').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1711,4 +1760,5 @@ export const ENEMY_ROSTER_STATS = {
   v169: ENEMY_ROSTER.filter((e) => e.wave === 'v1.69').length,
   v170: ENEMY_ROSTER.filter((e) => e.wave === 'v1.70').length,
   v172: ENEMY_ROSTER.filter((e) => e.wave === 'v1.72').length,
+  v173: ENEMY_ROSTER.filter((e) => e.wave === 'v1.73').length,
 };

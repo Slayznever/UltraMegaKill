@@ -3809,6 +3809,81 @@ const VOUTE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE CRIBLE (v1.73)
+// Grand tamis ocre : socle et pieds de bois sombre, torse-panneau à six trous lumineux (deux rangées de trois),
+// tête ronde à deux yeux clairs, barre de tamis tenue devant lui et couronne de trois petits plots sur les épaules.
+const CRIBLE: Vox[] = (() => {
+  const dk = 0x3a2a14;
+  const wood = 0x8a5e26;
+  const hi = 0xe0a84a;
+  const glow = 0xffc24a;
+  const glowHi = 0xfff0c8;
+  return [
+    b(0, 0.09, 0.0, 1.04, 0.18, 0.86, dk),
+    b(-0.32, 0.36, 0.0, 0.3, 0.6, 0.36, dk),
+    b(0.32, 0.36, 0.0, 0.3, 0.6, 0.36, dk),
+    b(0, 0.82, 0.0, 1.02, 0.88, 0.42, wood),
+    b(0, 0.82, 0.2, 0.9, 0.76, 0.08, dk),
+    b(-0.3, 1.02, 0.25, 0.18, 0.18, 0.06, glow, true),
+    b(0, 1.02, 0.25, 0.18, 0.18, 0.06, glow, true),
+    b(0.3, 1.02, 0.25, 0.18, 0.18, 0.06, glow, true),
+    b(-0.3, 0.7, 0.25, 0.18, 0.18, 0.06, glow, true),
+    b(0, 0.7, 0.25, 0.18, 0.18, 0.06, glow, true),
+    b(0.3, 0.7, 0.25, 0.18, 0.18, 0.06, glow, true),
+    b(0, 0.7, 0.27, 0.7, 0.08, 0.06, hi),
+    b(0, 1.06, 0.27, 0.7, 0.08, 0.06, hi),
+    b(0, 1.42, 0.02, 0.62, 0.46, 0.56, wood),
+    b(-0.17, 1.46, 0.3, 0.15, 0.1, 0.06, glowHi, true),
+    b(0.17, 1.46, 0.3, 0.15, 0.1, 0.06, glowHi, true),
+    b(0, 1.7, 0.02, 0.5, 0.12, 0.44, dk),
+    b(-0.16, 1.82, 0.02, 0.1, 0.16, 0.1, hi),
+    b(0.16, 1.82, 0.02, 0.1, 0.16, 0.1, hi),
+    b(0, 1.86, 0.02, 0.1, 0.2, 0.1, glow, true),
+    b(-0.56, 0.98, 0.16, 0.14, 0.5, 0.14, wood),
+    b(0.56, 0.98, 0.16, 0.14, 0.5, 0.14, wood),
+    b(-0.56, 0.62, 0.16, 0.12, 0.28, 0.12, glow, true),
+    b(0.56, 0.62, 0.16, 0.12, 0.28, 0.12, glow, true),
+    b(0, 1.2, 0.42, 0.9, 0.08, 0.08, hi),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ENTONNOIR (v1.73)
+// Tourbillon turquoise : socle de spirale à deux anneaux clairs au sol, pieds courts, corps en cône renversé
+// (large en haut, étroit en bas), grand œil-cœur lumineux au centre et bras-ailerons en V.
+const ENTONNOIR: Vox[] = (() => {
+  const dk = 0x123a36;
+  const teal = 0x1f6e66;
+  const hi = 0x4ae0c8;
+  const glow = 0x6af0dc;
+  const glowHi = 0xe0fff8;
+  return [
+    b(0, 0.07, 0.0, 1.1, 0.14, 1.1, dk),
+    b(-0.38, 0.14, 0.3, 0.34, 0.1, 0.3, glow, true),
+    b(0.38, 0.14, -0.3, 0.34, 0.1, 0.3, glow, true),
+    b(-0.34, 0.4, 0.0, 0.3, 0.42, 0.36, dk),
+    b(0.34, 0.4, 0.0, 0.3, 0.42, 0.36, dk),
+    b(0, 0.72, 0.0, 0.56, 0.3, 0.5, teal),
+    b(0, 0.92, 0.0, 0.92, 0.34, 0.72, teal),
+    b(0, 1.22, 0.0, 1.24, 0.36, 0.86, dk),
+    b(0, 1.24, 0.06, 1.06, 0.26, 0.7, hi),
+    b(0, 1.24, 0.36, 0.34, 0.2, 0.1, dk),
+    b(0, 1.24, 0.42, 0.2, 0.1, 0.06, glowHi, true),
+    b(0, 0.9, 0.3, 0.28, 0.2, 0.1, glow, true),
+    b(0, 0.9, 0.36, 0.14, 0.1, 0.06, glowHi, true),
+    b(0, 1.56, 0.0, 0.74, 0.3, 0.56, teal),
+    b(-0.18, 1.58, 0.26, 0.14, 0.12, 0.06, glowHi, true),
+    b(0.18, 1.58, 0.26, 0.14, 0.12, 0.06, glowHi, true),
+    b(0, 1.78, 0.0, 0.4, 0.14, 0.36, dk),
+    b(0, 1.88, 0.0, 0.2, 0.1, 0.2, glow, true),
+    b(-0.76, 1.22, 0.1, 0.3, 0.12, 0.6, hi),
+    b(0.76, 1.22, 0.1, 0.3, 0.12, 0.6, hi),
+    b(-0.98, 1.32, 0.1, 0.14, 0.3, 0.46, teal),
+    b(0.98, 1.32, 0.1, 0.14, 0.3, 0.46, teal),
+    b(-0.98, 1.5, 0.1, 0.1, 0.1, 0.2, glow, true),
+    b(0.98, 1.5, 0.1, 0.1, 0.1, 0.2, glow, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3905,6 +3980,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   glu: GLU,
   verglas: VERGLAS,
   voute: VOUTE,
+  crible: CRIBLE,
+  entonnoir: ENTONNOIR,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

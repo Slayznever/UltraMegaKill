@@ -25,6 +25,7 @@ import { DESIGN_V168, RENDER_PERF_V168 } from '../data/gameV168Render';
 import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
+import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
 import { V169_FORM_ROOM } from '../data/gameV169';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
@@ -806,6 +807,124 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v173" data-design-v173="true">
+          <h5>LECTURE v1.73 — 22e GARDIEN DE SALLE LE BATTANT (7-04 LE PONT DE LAMES, 295 PV, DEUX TEMPS), 97e ESPÈCE L’ENTONNOIR (FRONT DE 9,0 À 2,4 m), 96e ESPÈCE LE CRIBLE (GRILLE DE HUIT CERCLES, UNE CASE CREUSE), 39e DISPOSITION LE PEIGNE (2-10 ET 6-10), TRAME 6-06 HAUTE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V173.resume}
+          </p>
+          <p>
+            <b>LE CRIBLE :</b> {DESIGN_V173.crible}
+          </p>
+          <p>
+            <b>GRILLE ET CASE CREUSE :</b> {DESIGN_V173.cribleGrille}
+          </p>
+          <p>
+            <b>L’ENTONNOIR :</b> {DESIGN_V173.entonnoir}
+          </p>
+          <p>
+            <b>CERCLE ET FRONT :</b> {DESIGN_V173.entonnoirFront}
+          </p>
+          <p>
+            <b>LE BATTANT :</b> {DESIGN_V173.battant}
+          </p>
+          <p>
+            <b>LA LAME ET LE BATTANT :</b> {DESIGN_V173.battantMotif}
+          </p>
+          <p>
+            <b>LE PEIGNE :</b> {DESIGN_V173.peigne}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V173.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V173.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V173.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V173.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V173.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V173.limites}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v173-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), deux passes en v1.73.0 ; référence v1.69.0 sur la même salle (même protocole). Environnement : navigateur cloud Chromium, ANGLE Metal, 1440×900.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.69 (6-06, 2 PASSES)</th>
+                  <th scope="col">HAUT v1.73 (6-06, 2 PASSES)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">TRIANGLES</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="6-06">
+                  <th scope="row">
+                    6-06<small className="grn-perf-mark"> LE CARILLON</small>
+                  </th>
+                  <td data-label="v1.69">
+                    {RENDER_PERF_V173.refV169.map((pass, index) => (
+                      <span key={index} style={{ display: 'block' }}>
+                        {pass.median} / {pass.p95}
+                      </span>
+                    ))}
+                  </td>
+                  <td data-label="v1.73">
+                    {RENDER_PERF_V173.passes.map((pass, index) => (
+                      <span key={index} style={{ display: 'block' }}>
+                        {pass.median} / {pass.p95}
+                      </span>
+                    ))}
+                  </td>
+                  <td data-label="APPELS">
+                    {RENDER_PERF_V173.refV169.map((pass) => pass.calls).join(' / ')} →{' '}
+                    {RENDER_PERF_V173.passes.map((pass) => pass.calls).join(' / ')}
+                  </td>
+                  <td data-label="TRIANGLES">
+                    {RENDER_PERF_V173.refV169.map((pass) => pass.tris).join(' / ')} →{' '}
+                    {RENDER_PERF_V173.passes.map((pass) => pass.tris).join(' / ')}
+                  </td>
+                  <td data-label="PROGRAMMES">
+                    {RENDER_PERF_V173.refV169.map((pass) => pass.programs).join(' / ')} →{' '}
+                    {RENDER_PERF_V173.passes.map((pass) => pass.programs).join(' / ')}
+                  </td>
+                  <td data-label="LUMIÈRES">
+                    {RENDER_PERF_V173.refV169.map((pass) => pass.lights).join(' / ')} →{' '}
+                    {RENDER_PERF_V173.passes.map((pass) => pass.lights).join(' / ')}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V173.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V173.protocol}
+          </p>
+          <p className="grn-note" data-perf-v173-before="true">
+            <b>AVANT (v1.69.0, 6-06 LE CARILLON) :</b> {RENDER_PERF_V173.before}
+          </p>
+          <p className="grn-note" data-perf-v173-after="true">
+            <b>APRÈS (v1.73.0, 6-06 LE CARILLON) :</b> {RENDER_PERF_V173.after}
+          </p>
+          <p className="grn-note" data-perf-v173-note="true">
+            {RENDER_PERF_V173.note}
+          </p>
+          <p className="grn-note" data-perf-v173-caveat="true">
+            <b>NON-RÉGRESSION NON PROUVÉE :</b> {RENDER_PERF_V173.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v171" data-design-v171="true" data-design-v171-perf="false">

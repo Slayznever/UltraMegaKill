@@ -47,10 +47,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "enclume": "L’ENCLUME",
   "cage": "LA CAGE",
   "cloitre": "LE CLOÎTRE",
-  "echiquier": "L’ÉCHIQUIER"
+  "echiquier": "L’ÉCHIQUIER",
+  "peigne": "LE PEIGNE"
 };
 
-export const GAME_LAYOUT_COUNT = 38;
+export const GAME_LAYOUT_COUNT = 39;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -79,9 +80,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "galerie",
     "name": "GALERIES SURÉLEVÉES",
-    "levels": [
-      "6-10"
-    ]
+    "levels": []
   },
   {
     "id": "machinerie",
@@ -98,9 +97,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "coffres",
     "name": "SALLE DES COFFRES",
-    "levels": [
-      "2-10"
-    ]
+    "levels": []
   },
   {
     "id": "forges",
@@ -339,6 +336,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "3-06",
       "5-05"
+    ]
+  },
+  {
+    "id": "peigne",
+    "name": "LE PEIGNE",
+    "levels": [
+      "2-10",
+      "6-10"
     ]
   }
 ];

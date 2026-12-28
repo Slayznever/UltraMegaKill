@@ -13,6 +13,30 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v173-a',
+    src: 'img/captures/v173-a.webp',
+    title: 'LE CRIBLE ET SA GRILLE DE HUIT ANNEAUX AU SOL — 1-02 LES CENDRES (v1.73.0)',
+    legend:
+      'Salle de 1-02 LES CENDRES (LE PRÉLUDE), vue à la première personne, 1440×900. Au fond au centre, LE CRIBLE : petit ennemi cubique orange-ambre à corps en barreaux empilés, de face, dans une ouverture claire. Au sol, huit anneaux jaune vif à liseré noir (les cercles 0xffc24a du code, rayon 0,8 → 1,2 m) dessinent la grille de 3 × 3 : un grand anneau coupé par le bas de l’image, un à gauche au premier plan, un à droite coupé par l’arme, puis trois au milieu et deux au fond ; au centre-gauche, une case sombre cerclée de noir reste sans anneau jaune : c’est la case creuse, la seule où l’on ne craint rien. Décor : murs et piliers de rouille rouge sombre, sol de plaques brunes, cartouche « LES CENDRES » en haut à gauche sur une machine, paquet d’éclats jaunes pointus au sol à gauche, porte ouverte éclairée en bleu-vert au fond à gauche, caisses et panneaux clairs au fond à droite, arêtes jaune et noir à droite. Au premier plan à droite, l’arme du joueur, rougeâtre. La capture montre la grille complète dessinée, pas un impact ni un PV perdu.',
+    alt: 'Capture v1.73-a : salle de 1-02 LES CENDRES, murs de rouille rouge sombre ; au sol huit anneaux jaune vif à liseré noir disposés en grille, une case sombre sans anneau au centre-gauche ; au fond au centre LE CRIBLE, petit ennemi orangé en barreaux ; cartouche « LES CENDRES » en haut à gauche ; arme du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v173-b',
+    src: 'img/captures/v173-b.webp',
+    title: 'LE BATTANT, 22e GARDIEN DE SALLE, ET SES CERCLES ORANGE AU SOL — 7-04 LE PONT DE LAMES (v1.73.0)',
+    legend:
+      'Salle de 7-04 LE PONT DE LAMES (LA PORTE DE CUIVRE), vue à la première personne, 1440×900. Au centre, LE BATTANT : gardien cubique orange-ambre, tête carrée à deux yeux clairs, carré lumineux pâle au torse, épaules et bras courts, jambes à bandes sombres, de face ; un halo cyan brille derrière son bras droit. À ses pieds, un disque jaune pâle au sol et un petit arc jaune. Devant lui, des cercles orange à liseré noir, traversés par un fin trait cyan-vert : un grand coupé par le bas à gauche, un au centre, un autre à gauche au fond près des caisses. Le télégraphe du code compte cinq cercles 0xff8a5a de 1,3 m au tempo 1 (LA LAME) puis un cercle de 1,2 → 3,2 m au tempo 2 (LE BATTANT) : l’image n’en montre que trois, les autres sont hors champ ou masqués. Décor : murs de métal vert-noir à rivets, deux piliers sombres, grand engrenage orange-jaune au mur à gauche, faisceaux de barres orange suspendus au plafond, caisses et fûts brun-rouge à gauche. Au premier plan à droite, l’arme gris-vert du joueur. La capture montre le gardien et des cercles au sol, pas un impact ni la herse.',
+    alt: 'Capture v1.73-b : salle vert-noir de 7-04 LE PONT DE LAMES ; au centre LE BATTANT, gardien cubique orange-ambre à carré clair au torse ; devant lui des cercles orange à liseré noir traversés d’un trait cyan-vert ; grand engrenage orange au mur à gauche ; arme gris-vert au premier plan à droite.',
+  },
+  {
+    id: 'v173-c',
+    src: 'img/captures/v173-c.webp',
+    title: 'LE PEIGNE, 39e DISPOSITION : LES DENTS SOUS LA COLONNE DE LUMIÈRE — 2-10 LE BUTIN (v1.73.0)',
+    legend:
+      'Salle de 2-10 LE BUTIN (LE COFFRE), vue à la première personne, 1440×900. Au centre, rangée de dents sombres — blocs de pierre gris-noir à pieds rayés jaune et noir — qui barrent la salle : quatre sont visibles sur les cinq du code, une à gauche, une au centre gauche sous un panneau holographique orange (cercle et triangle), une au centre et une à droite de celle-ci, les autres masquées ou hors champ. Une large colonne de lumière bleu pâle descend du plafond sur la rangée. Décor : murs bleu nuit à panneaux et grilles, poutres du plafond portant des tubes néon cyan et jaune, engrenage jaune au mur à droite, grand bloc orange à droite et silhouette orange claire derrière les dents, caisses de bois à gauche. Au sol, un grand disque translucide rouge-brun cerclé de bleu couvre le premier plan, avec un arc jaune coupé par le bas de l’image. Au premier plan à droite, l’arme gris-vert du joueur. La capture montre la rangée telle qu’elle apparaît en arrivant, pas le franchissement des passages ni la sortie.',
+    alt: 'Capture v1.73-c : grande salle bleu nuit de 2-10 LE BUTIN ; au centre une rangée de dents sombres à pieds zébrés jaune et noir sous une colonne de lumière bleu pâle ; panneau holographique orange au-dessus d’une dent ; tubes néon cyan et jaune au plafond ; grand disque rouge-brun translucide au sol ; arme gris-vert au premier plan à droite.',
+  },
+  {
     id: 'v172-a',
     src: 'img/captures/v172-a.webp',
     title: 'LE VERGLAS ET SON CERCLE DE GEL AU SOL — 5-02 LES COLONNES (v1.72.0)',
@@ -893,8 +917,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.72 ouvrent la galerie, puis les v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.73 ouvrent la galerie, puis les v1.72, v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v173-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v172-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v171-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v170-')),

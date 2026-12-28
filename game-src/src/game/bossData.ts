@@ -1506,8 +1506,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.67 ajoute LE CARROUSEL (chapitre 5 LE PANTHÉON, index 4, niveau 47 = 5-08 LES MARCHES D'OR) : dix-neuvième gardien.
 // La v1.70 ajoute L'ÉQUERRE (chapitre 6 LA MACHINE-MONDE, index 5, niveau 51 = 6-02 LES GRANDS ROUAGES) : vingtième gardien.
 // La v1.72 ajoute LE MOULIN (chapitre 2 LE COFFRE, index 1, niveau 15 = 2-06 LE PÉAGE) : vingt et unième gardien.
+// La v1.73 ajoute LE BATTANT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 63 = 7-04 LE PONT DE LAMES) : vingt-deuxième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1909,6 +1910,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'LES AILES : deux ailes opposées de 10 m, chacune en cinq cercles de 1,0 m tous les 2,0 m, alignées sur ta direction (télégraphe 1,0 s) puis tournant autour de lui à 1,2 rad/s pendant 2,4 s (12 dégâts si une aile te touche, une fois par rotation) ; récupération 1,3 s (dégâts ×1,5), recharge 1,3 à 1,8 s.',
     attacks: [
       { name: 'LES AILES', windup: 1.0, damage: 12, text: 'Deux ailes opposées (180°) de 10 m partant du gardien, chacune dessinée par cinq cercles ambre 0xffd05a de 1,0 m (centres à 1, 3, 5, 7 et 9 m), alignées sur ta direction au début de l’armement (cercles immobiles pendant 1,0 s) ; puis elles tournent autour du gardien à 1,2 rad/s pendant 2,4 s (environ 165°) : 12 dégâts non parables si un cercle te touche (distance au centre ≤ 1,0 m, |Δy| < 2,6 m), une seule fois par rotation. Suis le secteur libre en tournant autour de lui, ou reste au-delà des 10 m. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5) et recharge 1,3 à 1,8 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.73 : LA PORTE DE CUIVRE a un troisième gardien (chapitre 7, index 6, 7-04 LE PONT DE LAMES) — LE BATTANT
+  {
+    id: 'battant',
+    name: 'LE BATTANT',
+    subtitle: 'Heurtoir du pont de lames',
+    chapter: 6,
+    level: 63,
+    hp: 295,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX TEMPS au même point verrouillé : LA LAME — cinq cercles de 1,3 m le long de ta direction verrouillée, de 0,9 à 13,5 m (télégraphe 0,95 s, 11 dégâts) ; puis LE BATTANT — un grand cercle de 3,2 m sur le même point (télégraphe 0,9 s, 14 dégâts) ; récupération 1,3 s (dégâts ×1,5), recharge 1,4 à 1,9 s.',
+    attacks: [
+      { name: 'LA LAME', windup: 0.95, damage: 11, text: 'Cinq cercles orange-rouge 0xff8a5a à liseré sombre de 1,3 m, centrés à 2,2, 4,7, 7,2, 9,7 et 12,2 m du gardien le long de la direction vers ta position verrouillée au début de l’armement (cercles immobiles pendant 0,95 s) ; 11 dégâts non parables si tu restes dans un cercle (distance au centre ≤ 1,3 m, |Δy| < 2,6 m). Les cercles au-delà de la herse ou dans un bloc ne comptent pas. Un pas de côté de plus de 1,3 m hors du couloir t’évite.' },
+      { name: 'LE BATTANT', windup: 0.9, damage: 14, text: 'Juste après LA LAME, un grand cercle orange-rouge 0xff8a5a de 3,2 m centré sur le même point verrouillé, qui grandit de 1,2 à 3,2 m pendant 0,9 s ; 14 dégâts non parables si tu es dans le cercle à la fin (|Δy| < 2,6 m). Le point verrouillé ne change pas entre les deux temps : éloigne-toi de plus de 3,2 m de ce point ou enchaîne un dash. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5) et recharge 1,4 à 1,9 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

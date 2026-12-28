@@ -314,7 +314,8 @@ export type RoomLayout =
   | 'enclume'
   | 'cage'
   | 'cloitre'
-  | 'echiquier';
+  | 'echiquier'
+  | 'peigne';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -355,6 +356,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   cage: 'LA CAGE',
   cloitre: 'LE CLOÎTRE',
   echiquier: 'L’ÉCHIQUIER',
+  peigne: 'LE PEIGNE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -532,6 +534,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // reste libre, les cinq blocs étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   25: 'echiquier',
   44: 'echiquier',
+  // v1.73 — 39e disposition, LE PEIGNE, pour le chapitre 2 (LE COFFRE, indices 1) et le chapitre 6 (LA MACHINE-MONDE,
+  // indices 5) : 2-10 LE BUTIN (19) et 6-10 LE CŒUR DE LA MACHINE (59), deux niveaux sans gardien de salle et sans
+  // disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  19: 'peigne',
+  59: 'peigne',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -913,6 +920,14 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       for (const sz of [-1, 1]) blocks.push({ x: x + sx * sp, z: cz + sz * sp, sx: 1.9, sy: 0.95, sz: 1.9 });
     }
     blocks.push({ x, z: cz, sx: 1.9, sy: 0.95, sz: 1.9 });
+  } else if (layout === 'peigne') {
+    // Le Peigne (chapitres 2 et 6, v1.73, 2-10 et 6-10) : une seule rangée de cinq dents hautes et fines (0,6 m de large,
+    // 2,2 m de haut, 1,2 m de profondeur) en travers de la salle à z = −0,56 l, centrées à x − 3,8, − 1,9, 0, + 1,9 et
+    // + 3,8 m : quatre passages de 1,3 m entre les dents, plus 0,9 m entre chaque dent extérieure et le mur (salle de
+    // 10 m). Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien
+    // (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.56;
+    for (const dx of [-3.8, -1.9, 0, 1.9, 3.8]) blocks.push({ x: x + dx, z: cz, sx: 0.6, sy: 2.2, sz: 1.2 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1483,7 +1498,7 @@ const V170_FORCED_GLU: Record<number, EnemyType> = {
   15: 'glu', 24: 'glu', 57: 'glu', 64: 'glu',   // 2-06 LE PÉAGE, 3-05 LA COULÉE, 6-08 LA DYNAMO, 7-05 LA SALLE DES SERRURES
 };
 
-// v1.72 — placement en dur : quatre niveaux précis par espèce, tous dans les chapitres 5 à 7 (LE PANTHÉON, LA
+// v1.72 — placement en dur : trois niveaux précis par espèce, tous dans les chapitres 5 à 7 (LE PANTHÉON, LA
 // MACHINE-MONDE, LA PORTE DE CUIVRE), hors niveaux à gardien de salle, hors niveaux de fin de chapitre et hors 6-06
 // (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant
 // change de type), à (p.x + 4,5 ; −8,5) pour LE VERGLAS et à (p.x − 4,5 ; −8,5) pour LA VOÛTE : même z que la v1.69
@@ -1493,6 +1508,18 @@ const V172_FORCED_VERGLAS: Record<number, EnemyType> = {
 };
 const V172_FORCED_VOUTE: Record<number, EnemyType> = {
   46: 'voute', 57: 'voute', 67: 'voute',   // 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO, 7-08 LA FORGE DES PORTES
+};
+
+// v1.73 — placement en dur : trois niveaux précis par espèce (chapitres différents, dont un chapitre 6 ou 7), hors
+// niveaux à gardien de salle, hors niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un
+// emplacement imposé de plus (même effectif : un emplacement existant change de type), à (p.x + 6,0 ; −8,5) pour LE
+// CRIBLE et à (p.x − 6,0 ; −8,5) pour L’ENTONNOIR : même z que la v1.69, la v1.70 et la v1.72 (qui occupent ±0,9, +2,7
+// et ±4,5), hors sas d’entrée et hors des blocs.
+const V173_FORCED_CRIBLE: Record<number, EnemyType> = {
+  1: 'crible', 22: 'crible', 66: 'crible',     // 1-02 LES CENDRES, 3-03 LE CREUSET, 7-07 LE LABYRINTHE D’ÉTAIN
+};
+const V173_FORCED_ENTONNOIR: Record<number, EnemyType> = {
+  32: 'entonnoir', 45: 'entonnoir', 67: 'entonnoir',   // 4-03 LE LAC NOIR, 5-06 LA COURONNE, 7-08 LA FORGE DES PORTES
 };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -1851,6 +1878,22 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const type = (forcedV172Verglas ?? forcedV172Voute)!;
     const fx = forcedV172Verglas ? p.x + 4.5 : p.x - 4.5;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 5.0)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.73 — placement en dur, en dernier : un emplacement de plus porte LE CRIBLE (à p.x + 6,0 ; −8,5) ou L’ENTONNOIR
+  // (à p.x − 6,0 ; −8,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 5,0).
+  const forcedV173Crible = V173_FORCED_CRIBLE[level];
+  const forcedV173Entonnoir = V173_FORCED_ENTONNOIR[level];
+  if (forcedV173Crible || forcedV173Entonnoir) {
+    const type = (forcedV173Crible ?? forcedV173Entonnoir)!;
+    const fx = forcedV173Crible ? p.x + 6.0 : p.x - 6.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 6.2)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4519,6 +4562,26 @@ void main() {
     this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, teal, 36, 24, 2.0);
   }
 
+  // v1.73 — LE PEIGNE (chapitres 2 et 6, 2-10 et 6-10) : décor non solide de la rangée de dents — liseré cuivré
+  // 0xffb86a au sommet de chacune des cinq dents, halo crème 0xfff0d0 au-dessus de la dent centrale (halo + faisceau),
+  // arche au-dessus, brume basse et deux lampes à arc. Déterministe, aucune collision nouvelle (les cinq blocs de
+  // layoutBlocks font foi), kits existants.
+  private dressV173Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb86a;
+    const cream = 0xfff0d0;
+    const cz = -l * 0.56;
+    for (const dx of [-3.8, -1.9, 0, 1.9, 3.8]) {
+      this.lightBar(x + dx, 2.26, cz, 0.5, 0.05, 1.0, copper, 0.75);
+      this.addGlow(x + dx, 2.6, cz, cream, 1.2, 1.2, 0.12);
+    }
+    this.addGlow(x, 3.6, cz, cream, 1.8, 1.8, 0.16);
+    this.lightShaft(x, cz, h, 0.9, 2.6, cream);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', copper, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.34, 1.5, 2.8, copper, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, cz, cream, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, copper, 36, 24, 2.0);
+  }
+
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
   // du fond, de la galerie surélevée et de ses deux degrés, des deux blocs de couvert.
   // Déterministe, aucune collision nouvelle (les huit blocs de layoutBlocks font foi), matériaux et kits existants
@@ -7124,6 +7187,9 @@ void main() {
     // v1.72 — L'ÉCHIQUIER (chapitres 3 et 5) : liseré, lanterne, halos d'angle, faisceau, arche, brume et deux lampes ;
     // acier et kits existants, aucun shader neuf.
     if (layout === 'echiquier') this.dressV172Layout(x, w, l, h);
+    // v1.73 — LE PEIGNE (chapitres 2 et 6) : liseré cuivré, halo crème, faisceau, arche, brume et deux lampes ;
+    // acier et kits existants, aucun shader neuf.
+    if (layout === 'peigne') this.dressV173Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
