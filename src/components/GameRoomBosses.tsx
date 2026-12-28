@@ -62,7 +62,11 @@ export function GameRoomBosses() {
           côtés en coop. Ils ne sont pas des espèces du bestiaire (les {ENEMY_ROSTER_STATS.total} espèces restent
           seules dans <code>enemyRoster.ts</code>), mais ils comptent au musée et dans la page « boss par type d’attaque » :
           {ROOM_BOSS_STATS.levelBosses} boss de niveau + {ROOM_BOSS_STATS.count} boss de salle = {ROOM_BOSS_STATS.totalBosses}{' '}
-          boss. Tout est lu dans <code>{ROOM_BOSS_SOURCE}</code>.
+          boss. Tout est lu dans <code>{ROOM_BOSS_SOURCE}</code>. Chaque gardien a sa fiche à part (chapitre, niveau et nom du niveau, PV, type d’attaque, attaques avec télégraphe et dégâts, récompense), avec tri et recherche, dans la page{' '}
+          <a href="#gardiens-salle" onClick={() => audio.click()}>
+            LES {ROOM_BOSS_STATS.count} GARDIENS DE SALLE
+          </a>
+          .
         </p>
       </div>
 
@@ -167,6 +171,10 @@ export function GameRoomBosses() {
                 ·{' '}
                 <a href="#sim-boss-types" onClick={() => audio.click()}>
                   PAGE BOSS PAR TYPE D’ATTAQUE
+                </a>{' '}
+                ·{' '}
+                <a href={`#gardien-${def.id}`} onClick={() => audio.click()}>
+                  FICHE DANS LA PAGE DES GARDIENS
                 </a>
               </p>
             </article>

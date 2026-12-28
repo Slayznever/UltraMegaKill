@@ -49,6 +49,7 @@ import { Timeline } from './components/Timeline';
 import { Dossiers } from './components/Dossiers';
 import { Bestiary } from './components/Bestiary';
 import { GameSpeciesLevels } from './components/GameSpeciesLevels';
+import { GameRoomBossIndex } from './components/GameRoomBossIndex';
 import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
@@ -227,6 +228,7 @@ export default function App() {
               <Dossiers />
               <Bestiary />
               <GameSpeciesLevels />
+              <GameRoomBossIndex />
               <Glossary />
               <StyleSection />
               <Secrets />

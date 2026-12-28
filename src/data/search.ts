@@ -29,6 +29,7 @@ import {
 import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, V124_ENEMY_TYPES, V126_ENEMY_TYPES, V127_ENEMY_TYPES, V131_ENEMY_TYPES, V132_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { ROOM_BOSSES, roomBossLevelCode } from './gameRoomBosses';
+import { GUARDIANS, GUARDIAN_COUNT, guardianHaystack } from './gameGuardians';
 import { SPECIES_LEVELS, SPECIES_LEVELS_STATS } from './gameSpeciesLevels';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from './gameHazards';
@@ -295,7 +296,15 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     label: 'OÙ TROUVER CHAQUE ESPÈCE',
     sub: `Où trouver chacune des ${SPECIES_LEVELS_STATS.total} espèces du jeu, lue dans game-src : points de vie, placement forcé (cartes V14x_FORCED de level.ts), présence en dur (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS), apparitions de niveau (pool de chapitre et de palier), liste réelle tirée par spawnsForLevel et première vague de la Survie (survivalPool). Filtres par chapitre et par espèce ; ${SPECIES_LEVELS_STATS.withForced} espèces avec placement forcé, ${SPECIES_LEVELS_STATS.withHard} posées en dur, ${SPECIES_LEVELS_STATS.withPool} avec pool de niveau, ${SPECIES_LEVELS_STATS.withSurvival} en Survie, ${SPECIES_LEVELS_STATS.noKnownPlacement} sans placement connu ; chaque fiche a son lien profond #espece-<type>.`,
     extra:
-      'ou trouver chaque espece especes niveaux emplacement force placement force pose en dur presence en dur pool apparitions de niveau liste reelle spawnsforlevel generatedspawns survivalpool survie vague level.ts game.ts enemyroster.ts 93 especes bestiaire roster huit plus 08+',
+      'ou trouver chaque espece especes niveaux emplacement force placement force pose en dur presence en dur pool apparitions de niveau liste reelle spawnsforlevel generatedspawns survivalpool survie vague level.ts game.ts enemyroster.ts 97 especes bestiaire roster huit plus 08+',
+  },
+  {
+    id: 'gardiens-salle',
+    num: '08++',
+    label: 'LES 22 GARDIENS DE SALLE',
+    sub: `Les ${GUARDIAN_COUNT} gardiens de salle du jeu, lus dans bossData.ts (ROOM_BOSSES) et levels.ts (LEVEL_META, CHAPTERS) : nom, surnom, chapitre, niveau et nom du niveau, points de vie, type d’attaque, attaques avec télégraphe et dégâts, récompense. Tri par chapitre, PV ou type d’attaque, recherche locale, une fiche par gardien avec le lien profond #gardien-<id>.`,
+    extra:
+      'gardiens de salle gardien boss de salle 22 gardiens herse fiche lien profond gardien- tri chapitre pv type attaque recherche locale bossdata.ts levels.ts room_bosses battant le battant moulin le moulin pilon le pilon lien le lien fourcheur le fourcheur brasier le brasier verrou le verrou soupirail le soupirail tambour le tambour fondeur le fondeur veilleur le veilleur sonneur le sonneur briseur le briseur noyeur le noyeur oeil de la faille oeil de salle couronne la couronne carrousel le carrousel equerre l’equerre regulateur le regulateur forge la forge contrepoids le contrepoids 08++',
   },
   {
     id: 'lexique',
@@ -895,6 +904,14 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     rank: `${row.name} OU TROUVER NIVEAUX EMPLACEMENT SURVIE`,
     sub: `${row.hp} PV. Placement forcé : ${row.forcedLevels.length > 0 ? row.forcedLevels.join(', ') : 'aucun'}.${row.hardLevels.length > 0 ? ` Posé en dur (${row.hardSources.join(', ')}) : ${row.hardLevels.join(', ')}.` : ''} Apparitions de niveau (pool) : ${row.poolLevels.length > 0 ? row.poolLevels.join(', ') : 'aucun pool'}. Liste réelle (spawnsForLevel) : ${row.spawnLevels.length > 0 ? row.spawnLevels.join(', ') : 'aucune apparition'}. Survie : ${row.survivalWave > 0 ? `dès la vague ${row.survivalWave}` : 'absent de survivalPool'}.`,
     extra: `${row.type} ou trouver ${row.name} niveaux emplacement force pool survie vague ${row.survivalWave} ${row.forcedLevels.join(' ')} ${row.hardLevels.join(' ')} ${row.poolLevels.join(' ')} ${row.spawnLevels.join(' ')}`,
+  })),
+  ...GUARDIANS.map((row) => ({
+    id: `gardien-${row.id}`,
+    meta: `SECTION 08++ · GARDIEN DE SALLE · ${row.levelCode}`,
+    title: `${row.name} — GARDIEN DE SALLE, ${row.levelLabel} (${row.hp} PV)`,
+    rank: `${row.name} GARDIEN DE SALLE ${row.chapter} ${row.chapterName} ${row.levelCode} ${row.levelName} ${row.hp} PV ${row.attackTypeLabel} ${row.rewardText}`,
+    sub: `${row.subtitle}. Chapitre ${row.chapter} ${row.chapterName}, niveau ${row.levelLabel}. ${row.hp} PV, type d’attaque ${row.attackTypeLabel}. Attaques : ${row.attacks.map((attack) => `${attack.name} (télégraphe ${String(attack.windup).replace('.', ',')} s, ${attack.damage} dégâts)`).join(' ; ')}. Récompense : ${row.rewardText}.`,
+    extra: `${guardianHaystack(row)} gardien de salle gardien-${row.id} ${row.attackTypeLabel}`,
   })),
 ];
 

@@ -856,75 +856,50 @@ export function GameRenderPanel() {
           <div className="grn-table-wrap">
             <table className="gsn-table grn-table" id="render-perf-v173-table">
               <caption>
-                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), deux passes en v1.73.0 ; référence v1.69.0 sur la même salle (même protocole). Environnement : navigateur cloud Chromium, ANGLE Metal, 1440×900.
+                Trame 6-06 LE CARILLON en HAUTE, deux passes en v1.73.0 ; référence v1.69.0 sur la même salle et le même protocole (budget 13 ms en médiane).
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">NIVEAU</th>
-                  <th scope="col">HAUT v1.69 (6-06, 2 PASSES)</th>
-                  <th scope="col">HAUT v1.73 (6-06, 2 PASSES)</th>
-                  <th scope="col">APPELS</th>
-                  <th scope="col">TRIANGLES</th>
-                  <th scope="col">PROGRAMMES</th>
-                  <th scope="col">LUMIÈRES</th>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.69 — MÉDIANE / P95</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
                 </tr>
               </thead>
               <tbody>
-                <tr data-level="6-06">
-                  <th scope="row">
-                    6-06<small className="grn-perf-mark"> LE CARILLON</small>
-                  </th>
-                  <td data-label="v1.69">
-                    {RENDER_PERF_V173.refV169.map((pass, index) => (
-                      <span key={index} style={{ display: 'block' }}>
-                        {pass.median} / {pass.p95}
-                      </span>
-                    ))}
-                  </td>
-                  <td data-label="v1.73">
-                    {RENDER_PERF_V173.passes.map((pass, index) => (
-                      <span key={index} style={{ display: 'block' }}>
-                        {pass.median} / {pass.p95}
-                      </span>
-                    ))}
-                  </td>
-                  <td data-label="APPELS">
-                    {RENDER_PERF_V173.refV169.map((pass) => pass.calls).join(' / ')} →{' '}
-                    {RENDER_PERF_V173.passes.map((pass) => pass.calls).join(' / ')}
-                  </td>
-                  <td data-label="TRIANGLES">
-                    {RENDER_PERF_V173.refV169.map((pass) => pass.tris).join(' / ')} →{' '}
-                    {RENDER_PERF_V173.passes.map((pass) => pass.tris).join(' / ')}
-                  </td>
-                  <td data-label="PROGRAMMES">
-                    {RENDER_PERF_V173.refV169.map((pass) => pass.programs).join(' / ')} →{' '}
-                    {RENDER_PERF_V173.passes.map((pass) => pass.programs).join(' / ')}
-                  </td>
-                  <td data-label="LUMIÈRES">
-                    {RENDER_PERF_V173.refV169.map((pass) => pass.lights).join(' / ')} →{' '}
-                    {RENDER_PERF_V173.passes.map((pass) => pass.lights).join(' / ')}
-                  </td>
-                </tr>
+                {RENDER_PERF_V173.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.69">
+                      {RENDER_PERF_V173.refV169[index]?.median} / {RENDER_PERF_V173.refV169[index]?.p95}
+                    </td>
+                    <td data-label="v1.73">
+                      {pass.median} / {pass.p95}
+                    </td>
+                    <td data-label="BUDGET">{RENDER_PERF_V173.budget} ms</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
           <p>
-            <b>MACHINE :</b> {RENDER_PERF_V173.machine}
-          </p>
-          <p>
             <b>PROTOCOLE :</b> {RENDER_PERF_V173.protocol}
           </p>
-          <p className="grn-note" data-perf-v173-before="true">
-            <b>AVANT (v1.69.0, 6-06 LE CARILLON) :</b> {RENDER_PERF_V173.before}
-          </p>
-          <p className="grn-note" data-perf-v173-after="true">
-            <b>APRÈS (v1.73.0, 6-06 LE CARILLON) :</b> {RENDER_PERF_V173.after}
+          <p>
+            <b>RÉFÉRENCE v1.69.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V173.refV169
+              .map(
+                (pass) =>
+                  `${pass.pass} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`,
+              )
+              .join(' ; ')}
+            .
           </p>
           <p className="grn-note" data-perf-v173-note="true">
             {RENDER_PERF_V173.note}
           </p>
           <p className="grn-note" data-perf-v173-caveat="true">
-            <b>NON-RÉGRESSION NON PROUVÉE :</b> {RENDER_PERF_V173.caveat}
+            <b>ÉCART NON CONCLUANT :</b> {RENDER_PERF_V173.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v171" data-design-v171="true" data-design-v171-perf="false">

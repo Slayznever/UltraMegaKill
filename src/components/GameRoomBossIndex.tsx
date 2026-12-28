@@ -1,0 +1,247 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  GUARDIANS,
+  GUARDIAN_COUNT,
+  GUARDIAN_SOURCE,
+  GUARDIANS_BY_ID,
+  guardianHaystack,
+  type GuardianRow,
+} from '../data/gameGuardians';
+import { normalizeSearch } from '../data/search';
+import { parseHashId } from '../lib/deepLink';
+import { audio } from '../lib/audio';
+import { SectionHead } from './ui';
+
+type SortKey = 'chapter' | 'hp' | 'type';
+
+const SORTS: { id: SortKey; label: string }[] = [
+  { id: 'chapter', label: 'CHAPITRE' },
+  { id: 'hp', label: 'PV (DÉCROISSANT)' },
+  { id: 'type', label: 'TYPE D’ATTAQUE' },
+];
+
+const byChapter = (a: GuardianRow, b: GuardianRow): number =>
+  a.chapter - b.chapter || a.levelCode.localeCompare(b.levelCode) || a.order - b.order;
+
+const SORTERS: Record<SortKey, (a: GuardianRow, b: GuardianRow) => number> = {
+  chapter: byChapter,
+  hp: (a, b) => b.hp - a.hp || byChapter(a, b),
+  type: (a, b) => a.attackTypeLabel.localeCompare(b.attackTypeLabel, 'fr') || b.hp - a.hp || byChapter(a, b),
+};
+
+function GuardianCard({ row }: { row: GuardianRow }) {
+  return (
+    <li
+      className="gsl-card"
+      id={`gardien-${row.id}`}
+      data-guardian={row.id}
+      data-order={row.order}
+      data-chapter={row.chapter}
+      data-level={row.levelCode}
+      data-hp={row.hp}
+      data-attack-type={row.attackType}
+      tabIndex={-1}
+    >
+      <header className="gsl-card__head">
+        <h3>
+          {String(row.order).padStart(2, '0')} — {row.name}
+        </h3>
+        <span className="gsl-card__hp">{row.hp} PV</span>
+      </header>
+      <p className="gsl-card__note">{row.subtitle}</p>
+      <dl className="gsl-card__dl">
+        <div data-guardian-row="chapter">
+          <dt>CHAPITRE</dt>
+          <dd>
+            CHAPITRE {row.chapter} · {row.chapterName}
+          </dd>
+        </div>
+        <div data-guardian-row="level">
+          <dt>NIVEAU</dt>
+          <dd>
+            <span className="gsl-card__levels">{row.levelLabel}</span>
+          </dd>
+        </div>
+        <div data-guardian-row="type">
+          <dt>TYPE D’ATTAQUE</dt>
+          <dd>
+            {row.attackTypeLabel} ({row.attackTypeLabels.join(', ')})
+          </dd>
+        </div>
+        <div data-guardian-row="reward">
+          <dt>RÉCOMPENSE</dt>
+          <dd>{row.rewardText}</dd>
+        </div>
+        <div data-guardian-row="attacks">
+          <dt>ATTAQUES — TÉLÉGRAPHE ET DÉGÂTS</dt>
+          <dd>
+            <ul className="gsl-card__attacks">
+              {row.attacks.map((attack) => (
+                <li key={attack.name}>
+                  <b>
+                    {attack.name} — télégraphe {String(attack.windup).replace('.', ',')} s, {attack.damage} dégâts
+                  </b>{' '}
+                  <span>{attack.text}</span>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      <p className="gsl-card__note">{row.attackSummary}</p>
+      <p className="gsl-card__links">
+        <a href={`#sim-room-boss-${row.id}`} onClick={() => audio.click()}>
+          FICHE BOSS DE SALLE
+        </a>{' '}
+        ·{' '}
+        <a href="#gardiens-salle" onClick={() => audio.click()}>
+          LES {GUARDIAN_COUNT} GARDIENS DE SALLE
+        </a>{' '}
+        ·{' '}
+        <a href="#sim-boss-room" onClick={() => audio.click()}>
+          BOSS DE SALLE — LA HERSE
+        </a>{' '}
+        ·{' '}
+        <a href="#bestiaire" onClick={() => audio.click()}>
+          BESTIAIRE
+        </a>
+      </p>
+    </li>
+  );
+}
+
+/**
+ * Page « LES 22 GARDIENS DE SALLE » : les 22 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
+ * leur niveau (levels.ts, LEVEL_META). Tri par chapitre, PV ou type d’attaque, recherche locale,
+ * une fiche par gardien avec le lien profond #gardien-<id>.
+ */
+export function GameRoomBossIndex() {
+  const [sort, setSort] = useState<SortKey>('chapter');
+  const [query, setQuery] = useState('');
+  const [target, setTarget] = useState<{ id: string; tick: number } | null>(null);
+
+  // Lien profond #gardien-<id> : efface la recherche, remet le tri par chapitre et vise la fiche.
+  useEffect(() => {
+    const apply = () => {
+      const id = parseHashId(window.location.hash, 'gardien');
+      if (!id || !GUARDIANS_BY_ID.has(id)) return;
+      setQuery('');
+      setSort('chapter');
+      setTarget((prev) => ({ id, tick: (prev?.tick ?? 0) + 1 }));
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, []);
+
+  useEffect(() => {
+    if (!target || query.trim()) return;
+    const card = document.getElementById(`gardien-${target.id}`);
+    if (!card) return;
+    const timer = window.setTimeout(() => {
+      card.scrollIntoView({ behavior: 'instant', block: 'start' });
+      card.focus({ preventScroll: true });
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [target, query, sort]);
+
+  const list = useMemo(() => {
+    const needle = normalizeSearch(query.trim());
+    return GUARDIANS.filter((row) => !needle || normalizeSearch(guardianHaystack(row)).includes(needle)).sort(SORTERS[sort]);
+  }, [query, sort]);
+
+  const pick = (next: SortKey): void => {
+    setSort(next);
+    audio.click();
+  };
+
+  return (
+    <section id="gardiens-salle" className="guide-section gsl" aria-labelledby="gardiens-salle-title">
+      <SectionHead
+        id="gardiens-salle"
+        kicker="08++ // LES 22 GARDIENS DE SALLE"
+        title={
+          <>
+            LES {GUARDIAN_COUNT} GARDIENS DE SALLE,
+            <br />
+            <span className="is-blood">CHACUN AVEC SES CHIFFRES, SON NIVEAU ET SES ATTAQUES.</span>
+          </>
+        }
+        intro={`Les ${GUARDIAN_COUNT} gardiens de salle du jeu, lus dans ${GUARDIAN_SOURCE} : nom, surnom, chapitre, niveau et nom du niveau, points de vie, type d’attaque, attaques avec télégraphe et dégâts, récompense. Aucune donnée nouvelle : tout vient de bossData.ts et de levels.ts.`}
+        tag="FAIT"
+      />
+
+      <p className="grn-note gsl__lead">
+        Un gardien de salle n’est pas une espèce du bestiaire : il défend une salle intermédiaire derrière une herse. La
+        mécanique de la salle, la mort, la récompense et le musée sont dans{' '}
+        <a href="#sim-boss-room" onClick={() => audio.click()}>
+          BOSS DE SALLE — LA SALLE QUI SE FERME
+        </a>
+        , les espèces dans le{' '}
+        <a href="#bestiaire" onClick={() => audio.click()}>
+          BESTIAIRE
+        </a>{' '}
+        et le{' '}
+        <a href="#sim-roster" onClick={() => audio.click()}>
+          BESTIAIRE DU MODULE (ROSTER)
+        </a>
+        . Chaque fiche a son lien profond : <code>#gardien-&lt;id&gt;</code> (par exemple <code>#gardien-battant</code>).
+      </p>
+
+      <p className="gsl__stats" data-gsl-total={GUARDIAN_COUNT} data-guardians-total={GUARDIAN_COUNT}>
+        {GUARDIAN_COUNT} GARDIENS DE SALLE · {new Set(GUARDIANS.map((row) => row.chapter)).size} CHAPITRES ·{' '}
+        {new Set(GUARDIANS.map((row) => row.levelCode)).size} NIVEAUX · {Math.min(...GUARDIANS.map((row) => row.hp))} À{' '}
+        {Math.max(...GUARDIANS.map((row) => row.hp))} PV
+      </p>
+
+      <div className="gsl__tools">
+        <label className="search">
+          <span className="sr-only">Rechercher un gardien de salle</span>
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="RECHERCHER UN GARDIEN (NOM, NIVEAU, TYPE, ATTAQUE)…"
+            autoComplete="off"
+          />
+          {query ? (
+            <button type="button" onClick={() => setQuery('')} aria-label="Effacer la recherche">
+              ✕
+            </button>
+          ) : null}
+        </label>
+        <div className="filters filters--small gro__filters gsl__filters" role="group" aria-label="Trier les gardiens">
+          {SORTS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={sort === option.id}
+              className={sort === option.id ? 'is-active' : ''}
+              onClick={() => pick(option.id)}
+              data-guardian-sort={option.id}
+            >
+              TRI : {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="gsl__count" aria-live="polite" data-guardians-count={list.length}>
+        {list.length} GARDIEN{list.length > 1 ? 'S' : ''} AFFICHÉ{list.length > 1 ? 'S' : ''} SUR {GUARDIAN_COUNT}
+      </p>
+
+      {list.length > 0 ? (
+        <ul className="gsl__list">
+          {list.map((row) => (
+            <GuardianCard key={row.id} row={row} />
+          ))}
+        </ul>
+      ) : (
+        <p className="grn-note">
+          AUCUN GARDIEN NE CORRESPOND À CETTE RECHERCHE. Effacer la recherche pour revoir les {GUARDIAN_COUNT} gardiens.
+        </p>
+      )}
+    </section>
+  );
+}

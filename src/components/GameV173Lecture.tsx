@@ -86,6 +86,12 @@ export function GameV173Lecture() {
         <a href="#sim-room-boss-battant">
           FICHE BOSS DE SALLE : LE BATTANT <span aria-hidden="true">→</span>
         </a>
+        <a href="#gardien-battant">
+          PAGE DES GARDIENS DE SALLE : FICHE DE LE BATTANT <span aria-hidden="true">→</span>
+        </a>
+        <a href="#gardiens-salle">
+          LES 22 GARDIENS DE SALLE — TRI, RECHERCHE ET FICHES <span aria-hidden="true">→</span>
+        </a>
         <a href="#coop">
           COOP : RÈGLES, LIMITES ET CE QUI EST VÉRIFIÉ <span aria-hidden="true">→</span>
         </a>

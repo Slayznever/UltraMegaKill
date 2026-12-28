@@ -9,13 +9,23 @@
    2. section « OÙ TROUVER CHAQUE ESPÈCE » (#trouver-especes).
    ========================================================= */
 
+@media screen and (min-width: 1025px) {
+  /* Bureau : les blocs #design-v* et les tableaux #render-perf-* ne sont pas des sections ;
+     sans marge d'ancrage, leur titre passait sous la barre du haut (68 px). 84 px = 16 px de marge. */
+  .guide-shell main [id^='design-v'],
+  .guide-shell main [id^='render-perf-'] {
+    scroll-margin-top: 84px;
+  }
+}
+
 @media screen and (max-width: 1024px) {
   /* barre du haut 68 px + sommaire collant 43 px = 111 px : 124 px laisse 13 px de marge. */
   .guide-shell main section[id],
   .guide-shell main [id^='lecture-v'],
   .guide-shell main [id^='design-v'],
   .guide-shell main [id^='render-perf-'],
-  .guide-shell main [id^='sim-room-boss-'] {
+  .guide-shell main [id^='sim-room-boss-'],
+  .guide-shell main [id^='gardien-'] {
     scroll-margin-top: 124px !important;
   }
 }
@@ -26,12 +36,13 @@
   .guide-shell main [id^='lecture-v'],
   .guide-shell main [id^='design-v'],
   .guide-shell main [id^='render-perf-'],
-  .guide-shell main [id^='sim-room-boss-'] {
+  .guide-shell main [id^='sim-room-boss-'],
+  .guide-shell main [id^='gardien-'] {
     scroll-margin-top: 152px !important;
   }
 
-  /* v1.72 — badges de #lecture-v172 : un texte long passe à la ligne au lieu de déborder. */
-  #lecture-v172 .v151-species__hp {
+  /* v1.72 / v1.73 — badges des blocs #lecture-v* : un texte long passe à la ligne au lieu de déborder. */
+  [id^='lecture-v'] .v151-species__hp {
     flex: 0 1 auto;
     max-width: 100%;
     white-space: normal;
@@ -233,6 +244,25 @@
     letter-spacing: 0.1em;
     line-height: 1.6;
     color: var(--muted);
+  }
+
+  .gsl-card__attacks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .gsl-card__attacks li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .gsl-card__attacks b {
+    color: var(--bone);
+    font-weight: 600;
   }
 }
 

@@ -76,6 +76,7 @@ const sections = [
   { id: 'dossiers', label: 'DOSSIERS', num: '07' },
   { id: 'bestiaire', label: 'BESTIAIRE', num: '08' },
   { id: 'trouver-especes', label: 'OÙ TROUVER CHAQUE ESPÈCE', num: '08+' },
+  { id: 'gardiens-salle', label: 'LES 22 GARDIENS DE SALLE', num: '08++' },
   { id: 'lexique', label: 'LEXIQUE', num: '09' },
   { id: 'style', label: 'STYLE', num: '10' },
   { id: 'secrets', label: 'SECRETS', num: '11' },
