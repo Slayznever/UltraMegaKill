@@ -10,7 +10,7 @@ import {
 import { ENEMY_ROSTER_STATS } from '../data/gameRoster';
 import { audio } from '../lib/audio';
 
-/** Boss de salle (v1.26–v1.62) : les dix-huit gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
+/** Boss de salle (v1.26–v1.72) : les vingt et un gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
 export function GameRoomBosses() {
   const pilon = ROOM_BOSSES.find((def) => def.id === 'pilon');
   const couronne = ROOM_BOSSES.find((def) => def.id === 'couronne');

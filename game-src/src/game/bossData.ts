@@ -1505,8 +1505,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.62 ajoute LE FOURCHEUR (chapitre 1 LE PRÉLUDE, index 0, niveau 5 = 1-06 LES FOURCHES) : dix-huitième gardien.
 // La v1.67 ajoute LE CARROUSEL (chapitre 5 LE PANTHÉON, index 4, niveau 47 = 5-08 LES MARCHES D'OR) : dix-neuvième gardien.
 // La v1.70 ajoute L'ÉQUERRE (chapitre 6 LA MACHINE-MONDE, index 5, niveau 51 = 6-02 LES GRANDS ROUAGES) : vingtième gardien.
+// La v1.72 ajoute LE MOULIN (chapitre 2 LE COFFRE, index 1, niveau 15 = 2-06 LE PÉAGE) : vingt et unième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1891,6 +1892,23 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'AXE', windup: 1.0, damage: 13, text: 'Deux bandes de 2,2 m de large centrées sur ta position verrouillée au début de l’armement, l’une dans l’axe des murs, l’autre perpendiculaire (cercles vert lime 0x9cff5a au sol pendant 1,0 s) ; 13 dégâts non parables si tu restes dans une bande. Un pas de biais hors des deux bandes, ou le dash, t’évite.' },
       { name: 'DIAGONALE', windup: 0.9, damage: 13, text: 'Les deux mêmes bandes de 2,2 m de large, tournées à 45° (en X) autour de ta position verrouillée (cercles vert lime au sol pendant 0,9 s) ; 13 dégâts non parables si tu restes dans une bande. Un pas le long d’un mur, ou le dash, t’évite. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5) et recharge 1,4 à 1,9 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.72 : LE COFFRE a un troisième gardien (chapitre 2, index 1, 2-06 LE PÉAGE) — LE MOULIN
+  {
+    id: 'moulin',
+    name: 'LE MOULIN',
+    subtitle: 'Moulin du péage',
+    chapter: 1,
+    level: 15,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'LES AILES : deux ailes opposées de 10 m, chacune en cinq cercles de 1,0 m tous les 2,0 m, alignées sur ta direction (télégraphe 1,0 s) puis tournant autour de lui à 1,2 rad/s pendant 2,4 s (12 dégâts si une aile te touche, une fois par rotation) ; récupération 1,3 s (dégâts ×1,5), recharge 1,3 à 1,8 s.',
+    attacks: [
+      { name: 'LES AILES', windup: 1.0, damage: 12, text: 'Deux ailes opposées (180°) de 10 m partant du gardien, chacune dessinée par cinq cercles ambre 0xffd05a de 1,0 m (centres à 1, 3, 5, 7 et 9 m), alignées sur ta direction au début de l’armement (cercles immobiles pendant 1,0 s) ; puis elles tournent autour du gardien à 1,2 rad/s pendant 2,4 s (environ 165°) : 12 dégâts non parables si un cercle te touche (distance au centre ≤ 1,0 m, |Δy| < 2,6 m), une seule fois par rotation. Suis le secteur libre en tournant autour de lui, ou reste au-delà des 10 m. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5) et recharge 1,3 à 1,8 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

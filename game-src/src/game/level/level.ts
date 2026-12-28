@@ -313,7 +313,8 @@ export type RoomLayout =
   | 'arete'
   | 'enclume'
   | 'cage'
-  | 'cloitre';
+  | 'cloitre'
+  | 'echiquier';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -353,6 +354,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   enclume: 'L’ENCLUME',
   cage: 'LA CAGE',
   cloitre: 'LE CLOÎTRE',
+  echiquier: 'L’ÉCHIQUIER',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -525,6 +527,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // libre, les neuf blocs étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   8: 'cloitre',
   58: 'cloitre',
+  // v1.72 — 38e disposition, L'ÉCHIQUIER, pour le chapitre 3 (LA FOURNAISE, indices 2) et le chapitre 5 (LE PANTHÉON,
+  // indices 4) : 3-06 MÉTAL EN FUSION (25) et 5-05 LES GRANDES ORGUES (44), deux niveaux à gardien de salle dont l'arène
+  // reste libre, les cinq blocs étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  25: 'echiquier',
+  44: 'echiquier',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -895,6 +902,17 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       }
     }
     blocks.push({ x, z: cz, sx: 1.6, sy: 0.95, sz: 1.6 });
+  } else if (layout === 'echiquier') {
+    // L'Échiquier (chapitres 3 et 5, v1.72, 3-06 et 5-05) : cinq piliers bas de pierre (0,95 m de haut, 1,9 m de côté)
+    // aux quatre coins et au centre d'un damier de 8,3 m de côté centré à z = −0,56 l ; couloirs de 1,3 m entre les
+    // blocs. Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien
+    // (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.56;
+    const sp = 3.2;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) blocks.push({ x: x + sx * sp, z: cz + sz * sp, sx: 1.9, sy: 0.95, sz: 1.9 });
+    }
+    blocks.push({ x, z: cz, sx: 1.9, sy: 0.95, sz: 1.9 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1465,6 +1483,18 @@ const V170_FORCED_GLU: Record<number, EnemyType> = {
   15: 'glu', 24: 'glu', 57: 'glu', 64: 'glu',   // 2-06 LE PÉAGE, 3-05 LA COULÉE, 6-08 LA DYNAMO, 7-05 LA SALLE DES SERRURES
 };
 
+// v1.72 — placement en dur : quatre niveaux précis par espèce, tous dans les chapitres 5 à 7 (LE PANTHÉON, LA
+// MACHINE-MONDE, LA PORTE DE CUIVRE), hors niveaux à gardien de salle, hors niveaux de fin de chapitre et hors 6-06
+// (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant
+// change de type), à (p.x + 4,5 ; −8,5) pour LE VERGLAS et à (p.x − 4,5 ; −8,5) pour LA VOÛTE : même z que la v1.69
+// et la v1.70 (où LA TRAPPE occupe +0,9, LE TOURNIQUET −0,9 et LA GLU +2,7), hors sas d'entrée et hors des blocs.
+const V172_FORCED_VERGLAS: Record<number, EnemyType> = {
+  41: 'verglas', 54: 'verglas', 66: 'verglas',   // 5-02 LES COLONNES, 6-05 L’HORLOGE MÈRE, 7-07 LE LABYRINTHE D’ÉTAIN
+};
+const V172_FORCED_VOUTE: Record<number, EnemyType> = {
+  46: 'voute', 57: 'voute', 67: 'voute',   // 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO, 7-08 LA FORGE DES PORTES
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1811,6 +1841,22 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -8.5;
     } else {
       list.push({ type: forcedV170Glu, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.72 — placement en dur, en dernier : un emplacement de plus porte LE VERGLAS (à p.x + 4,5 ; −8,5) ou LA VOÛTE
+  // (à p.x − 4,5 ; −8,5), même effectif et sans effacer les placements précédents.
+  const forcedV172Verglas = V172_FORCED_VERGLAS[level];
+  const forcedV172Voute = V172_FORCED_VOUTE[level];
+  if (forcedV172Verglas || forcedV172Voute) {
+    const type = (forcedV172Verglas ?? forcedV172Voute)!;
+    const fx = forcedV172Verglas ? p.x + 4.5 : p.x - 4.5;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 5.0)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
     }
   }
   return list;
@@ -4449,6 +4495,30 @@ void main() {
     this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, pale, 36, 24, 1.9);
   }
 
+  // v1.72 — L'ÉCHIQUIER (chapitres 3 et 5, 3-06 et 5-05) : décor non solide du damier — liseré turquoise pâle
+  // 0x9ae0d0 au sommet de chacun des cinq piliers bas, lanterne crème 0xffe6b0 au-dessus du pilier central (halo +
+  // faisceau), quatre halos pâles aux coins du damier, arche au-dessus, brume basse et deux lampes à arc.
+  // Déterministe, aucune collision nouvelle (les cinq blocs de layoutBlocks font foi), kits existants.
+  private dressV172Layout(x: number, w: number, l: number, h: number): void {
+    const teal = 0x9ae0d0;
+    const cream = 0xffe6b0;
+    const cz = -l * 0.56;
+    const sp = 3.2;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        this.lightBar(x + sx * sp, 1.02, cz + sz * sp, 1.0, 0.05, 1.0, teal, 0.7);
+        this.addGlow(x + sx * sp, 1.35, cz + sz * sp, cream, 1.4, 1.4, 0.14);
+      }
+    }
+    this.lightBar(x, 1.02, cz, 1.0, 0.05, 1.0, teal, 0.85);
+    this.addGlow(x, 2.5, cz, cream, 1.9, 1.9, 0.18);
+    this.lightShaft(x, cz, h, 0.9, 2.8, cream);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', teal, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.34, 1.7, 3.0, teal, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, cz, cream, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, teal, 36, 24, 2.0);
+  }
+
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
   // du fond, de la galerie surélevée et de ses deux degrés, des deux blocs de couvert.
   // Déterministe, aucune collision nouvelle (les huit blocs de layoutBlocks font foi), matériaux et kits existants
@@ -7051,6 +7121,9 @@ void main() {
     // v1.70 — LE CLOÎTRE (chapitres 1 et 6) : liseré, lanterne, halos d'angle, faisceau, arche, brume et deux lampes ;
     // acier et kits existants, aucun shader neuf.
     if (layout === 'cloitre') this.dressV170Layout(x, w, l, h);
+    // v1.72 — L'ÉCHIQUIER (chapitres 3 et 5) : liseré, lanterne, halos d'angle, faisceau, arche, brume et deux lampes ;
+    // acier et kits existants, aucun shader neuf.
+    if (layout === 'echiquier') this.dressV172Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

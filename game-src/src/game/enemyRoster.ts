@@ -21,7 +21,8 @@
 // + 2 de la v1.67 (LE PROJECTEUR et LE VITRAIL, faisceau en ligne qui balaie la salle et bulle qui absorbe les tirs légers)
 // + 2 de la v1.68 (LE BÛCHER et LE DÉDOUBLÉ, mur de feu temporaire en travers de la salle et dédoublement unique quand on le touche)
 // + 2 de la v1.69 (LA TRAPPE et LE TOURNIQUET, cercle qui ne se referme que si tu restes immobile et bouclier tournant qui orbite autour de toi)
-// + 1 de la v1.70 (LA GLU, flaque de colle au sol qui ralentit tes pas de moitié pendant le combat de salle),
+// + 1 de la v1.70 (LA GLU, flaque de colle au sol qui ralentit tes pas de moitié pendant le combat de salle)
+// + 2 de la v1.72 (LE VERGLAS, cercle qui gèle ton dash 3 s sans dégât, et LA VOÛTE, onde qui ne blesse que ce qui est en l’air),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -119,6 +120,8 @@ export type EnemyType =
   | 'trappe'
   | 'tourniquet'
   | 'glu'
+  | 'verglas'
+  | 'voute'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -159,7 +162,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1517,6 +1520,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd8e24a, corpseColor: 0x4a4a1c, heal: 21, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.70',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.72)
+  {
+    type: 'verglas',
+    name: 'LE VERGLAS',
+    role: 'Gèle le dash : un cercle au sol qui, sans dégât, t’empêche de dasher pendant 3 s',
+    tag: 'LE VERGLAS — SON CERCLE TE GÈLE LE DASH 3 S : DEDANS À LA FIN DU TÉLÉGRAPHE, PLUS AUCUN DASH PENDANT 3 S, SANS DÉGÂT',
+    behavior:
+      'Verre gelé des chapitres 5 à 7 (forcé en 5-02 LES COLONNES, 6-05 L’HORLOGE MÈRE et 7-07 LE LABYRINTHE D’ÉTAIN) : il garde 7 à 12 m à vue (3,6 m/s). Depuis 4 à 14 m et à vue, il s’arrête et télégraphie 0,9 s un cercle bleu pâle 0xaef0ff à liseré sombre qui grandit de 0,9 à 2,4 m sur ta position verrouillée au début de l’armement ; à la fin des 0,9 s, il ne fait aucun dégât : si tu es dans le cercle, ton dash est gelé pendant 3,0 s (tu peux marcher, sauter, tirer et parer, mais pas dasher ; les charges reprennent leur recharge normale). En coop, le gel du dash s’applique aussi à l’invité. Frappe 0,35 s, récupération 0,6 s, recharge 2,4 à 3,2 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle pendant les 0,9 s d’armement : le verrou se pose au début, un pas de côté suffit, et le dash lui-même marche encore pour sortir. Un gel ne blesse pas mais te prive de dash 3 s : ne le prends pas juste avant un gardien de salle ou une charge. Le verglas ne bouge plus pendant son armement : c’est le moment de le tuer.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 38, speed: 3.6, radius: 0.58, height: 1.85, headY: 1.6, headR: 0.32,
+    color: 0xbfe8ff, corpseColor: 0x3a5266, heal: 20, points: 480, ranged: 0,
+    newcomer: true, wave: 'v1.72',
+  },
+  {
+    type: 'voute',
+    name: 'LA VOÛTE',
+    role: 'Onde basse : ne blesse que ce qui est en l’air',
+    tag: 'LA VOÛTE — SON ONDE NE BLESSE QUE CE QUI EST EN L’AIR : RESTE AU SOL, NE SAUTE PAS',
+    behavior:
+      'Voûte des chapitres 5 à 7 (forcée en 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO et 7-08 LA FORGE DES PORTES) : elle garde 8 à 13 m à vue (3,4 m/s). Depuis 4 à 14 m et à vue, elle s’arrête et télégraphie 0,9 s un cercle rose-lilas 0xe0b0f0 à liseré sombre sous elle, qui grandit de 0,8 à 1,8 m ; à la fin des 0,9 s, un anneau part de ses pieds et balaie la salle de 1,5 à 14,5 m en 0,8 s (16,25 m/s) : 11 dégâts non parables, une seule touche par onde, mais SEULEMENT si tu es en l’air au passage du front (|distance − rayon| < 1,2 m). Au sol, l’onde passe sans rien faire. Frappe 0,8 s, récupération 0,7 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Reste au sol quand l’onde passe : c’est l’inverse d’un anneau à sauter. Ne saute pas, ne monte pas sur un bloc au moment du front, et garde tes dashes (un dash ne blesse pas ici, il sert seulement à sortir de portée avant le front). La voûte ne bouge plus pendant son armement : tire-la pendant les 0,9 s.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-07',
+    hp: 34, speed: 3.4, radius: 0.6, height: 2.0, headY: 1.72, headR: 0.34,
+    color: 0xd0b0e8, corpseColor: 0x453055, heal: 20, points: 500, ranged: 0,
+    newcomer: true, wave: 'v1.72',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1623,6 +1659,9 @@ export const V169_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.70 — L'espèce ajoutée par la vague v1.70 (LA GLU). */
 export const V170_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.70').map((e) => e.type);
 
+/** v1.72 — Les deux espèces ajoutées par la vague v1.72 (LE VERGLAS, LA VOÛTE). */
+export const V172_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.72').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1671,4 +1710,5 @@ export const ENEMY_ROSTER_STATS = {
   v168: ENEMY_ROSTER.filter((e) => e.wave === 'v1.68').length,
   v169: ENEMY_ROSTER.filter((e) => e.wave === 'v1.69').length,
   v170: ENEMY_ROSTER.filter((e) => e.wave === 'v1.70').length,
+  v172: ENEMY_ROSTER.filter((e) => e.wave === 'v1.72').length,
 };

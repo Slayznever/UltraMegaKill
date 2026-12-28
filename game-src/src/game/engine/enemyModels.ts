@@ -3740,6 +3740,75 @@ const GLU: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE VERGLAS (v1.72)
+// Statue de glace bleu pâle : socle de givre, torse fendu, visière lumineuse à deux fentes, bras-stalactites
+// et couronne de trois éclats. Le froid se lit à la lueur cyan des fentes et du cœur.
+const VERGLAS: Vox[] = (() => {
+  const dk = 0x1c3a4a;
+  const ice = 0x4f88a8;
+  const hi = 0xbfe8ff;
+  const glow = 0xaef0ff;
+  const glowHi = 0xffffff;
+  return [
+    b(0, 0.09, 0.02, 1.0, 0.18, 0.9, dk),
+    b(0.26, 0.08, 0.3, 0.38, 0.14, 0.36, ice),
+    b(-0.3, 0.08, 0.26, 0.3, 0.14, 0.3, glow, true),
+    b(-0.3, 0.42, -0.04, 0.3, 0.78, 0.44, dk),
+    b(0.3, 0.42, -0.04, 0.3, 0.78, 0.44, dk),
+    b(-0.3, 0.24, 0.12, 0.24, 0.3, 0.34, ice),
+    b(0.3, 0.24, 0.12, 0.24, 0.3, 0.34, ice),
+    b(0, 0.86, -0.02, 0.86, 0.98, 0.68, dk),
+    b(0, 0.92, 0.1, 0.66, 0.72, 0.54, ice),
+    b(0, 0.98, 0.32, 0.34, 0.42, 0.1, hi),
+    b(0, 0.86, 0.38, 0.12, 0.34, 0.08, glow, true),
+    b(0, 0.94, 0.4, 0.06, 0.2, 0.06, glowHi, true),
+    b(-0.2, 1.52, 0.0, 0.46, 0.4, 0.46, ice),
+    b(0.2, 1.52, 0.0, 0.46, 0.4, 0.46, ice),
+    b(0, 1.5, 0.2, 0.34, 0.28, 0.14, dk),
+    b(-0.17, 1.6, 0.3, 0.13, 0.07, 0.06, glow, true),
+    b(0.17, 1.6, 0.3, 0.13, 0.07, 0.06, glow, true),
+    b(-0.26, 1.84, 0.0, 0.12, 0.3, 0.12, hi),
+    b(0.26, 1.84, 0.0, 0.12, 0.3, 0.12, hi),
+    b(0, 1.9, 0.0, 0.14, 0.4, 0.14, glow, true),
+    b(0, 2.12, 0.0, 0.08, 0.14, 0.08, glowHi, true),
+    b(0.46, 0.96, 0.16, 0.14, 0.5, 0.16, hi),
+    b(0.46, 0.62, 0.16, 0.1, 0.3, 0.1, glow, true),
+    b(-0.46, 0.9, 0.16, 0.14, 0.42, 0.16, hi),
+    b(-0.46, 0.58, 0.16, 0.1, 0.26, 0.1, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA VOÛTE (v1.72)
+// Arche de pierre lilas : deux pieds courts, deux montants, un linteau large en tête et une voûte lumineuse
+// sous le linteau, d'où part l'onde. Rose-lilas pâle sur pierre sombre.
+const VOUTE: Vox[] = (() => {
+  const dk = 0x32243e;
+  const stone = 0x6a5078;
+  const hi = 0xd0b0e8;
+  const glow = 0xe0b0f0;
+  const glowHi = 0xfff0ff;
+  return [
+    b(-0.42, 0.2, 0.0, 0.36, 0.4, 0.44, dk),
+    b(0.42, 0.2, 0.0, 0.36, 0.4, 0.44, dk),
+    b(-0.46, 0.92, 0.0, 0.34, 1.1, 0.46, stone),
+    b(0.46, 0.92, 0.0, 0.34, 1.1, 0.46, stone),
+    b(-0.46, 0.5, 0.26, 0.26, 0.3, 0.1, hi),
+    b(0.46, 0.5, 0.26, 0.26, 0.3, 0.1, hi),
+    b(0, 1.56, 0.0, 1.96, 0.42, 0.86, dk),
+    b(0, 1.6, 0.08, 1.5, 0.3, 0.66, hi),
+    b(0, 1.8, -0.06, 1.56, 0.14, 0.6, stone),
+    b(0, 1.34, 0.0, 1.1, 0.12, 0.3, glow, true),
+    b(0, 1.26, 0.0, 0.72, 0.12, 0.2, glowHi, true),
+    b(-0.82, 1.86, 0.18, 0.16, 0.2, 0.16, glow, true),
+    b(0.82, 1.86, 0.18, 0.16, 0.2, 0.16, glow, true),
+    b(0, 0.52, 0.0, 0.5, 0.62, 0.5, stone),
+    b(0, 0.6, 0.22, 0.3, 0.34, 0.14, glow, true),
+    b(0, 0.84, 0.3, 0.14, 0.14, 0.08, glowHi, true),
+    b(-0.9, 1.74, 0.0, 0.14, 0.22, 0.6, stone),
+    b(0.9, 1.74, 0.0, 0.14, 0.22, 0.6, stone),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3834,6 +3903,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   trappe: TRAPPE,
   tourniquet: TOURNIQUET,
   glu: GLU,
+  verglas: VERGLAS,
+  voute: VOUTE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

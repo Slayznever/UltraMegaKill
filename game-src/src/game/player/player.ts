@@ -57,6 +57,8 @@ export class Player {
   deadTime = 0;
   jumpsUsed = 0;
   speed = 0;
+  /** v1.72 — LE VERGLAS : temps restant de gel du dash (s) ; > 0, le dash est refusé. */
+  iceT = 0;
 
   /** Pour le style : instant du dernier dash, du dernier dégât. */
   lastDashAt = -99;
@@ -163,6 +165,7 @@ export class Player {
     this.dashing = false;
     this.slamming = false;
     this.invulnerable = 0.6;
+    this.iceT = 0;
     this.jumpsUsed = 0;
     this.coyote = 0;
     this.jumpBuffer = 0;
@@ -233,6 +236,15 @@ export class Player {
 
   isInvulnerable(): boolean {
     return this.invulnerable > 0 || this.dashing;
+  }
+
+  /** v1.72 — LE VERGLAS : gèle le dash pendant `t` secondes (sans dégât) ; le gel ne s'ajoute jamais, il se prolonge. */
+  applyIce(t: number): void {
+    if (this.dead || t <= 0) return;
+    if (t > this.iceT) {
+      this.iceT = t;
+      this.audio.play('click', { volume: 0.35, pitch: 0.5 });
+    }
   }
 
   /** Mutateur « pas de soin » : tout gain de vie est bloqué (sang, élimination, checkpoint, boss). */
@@ -361,6 +373,7 @@ export class Player {
     this.damageFlash = Math.max(0, this.damageFlash - dt * 2.4);
     this.shakeTrauma = Math.max(0, this.shakeTrauma - dt * 1.9);
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+    this.iceT = Math.max(0, this.iceT - dt);
     this.whiplashCooldown = Math.max(0, this.whiplashCooldown - dt);
 
     if (this.dashes < MAX_DASHES) {
@@ -438,7 +451,7 @@ export class Player {
     }
 
     // Dash : 3 charges, 2 s chacune, invincibilité 150 ms.
-    if (this.input.pressed('dash') && this.dashes > 0 && this.dashCooldown <= 0 && !this.dashing) {
+    if (this.input.pressed('dash') && this.dashes > 0 && this.dashCooldown <= 0 && !this.dashing && this.iceT <= 0) {
       this.dashes--;
       this.dashCooldown = 0.2;
       this.dashing = true;

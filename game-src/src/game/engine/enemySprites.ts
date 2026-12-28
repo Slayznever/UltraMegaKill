@@ -103,6 +103,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'trappe',
   'tourniquet',
   'glu',
+  'verglas',
+  'voute',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -200,6 +202,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   trappe: 0x3a1e34,
   tourniquet: 0x14304a,
   glu: 0x30340e,
+  verglas: 0x1e3a4a,
+  voute: 0x2e1c3c,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

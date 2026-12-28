@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v172-a',
+    src: 'img/captures/v172-a.webp',
+    title: 'LE VERGLAS ET SON CERCLE DE GEL AU SOL — 5-02 LES COLONNES (v1.72.0)',
+    legend:
+      'Salle de 5-02 LES COLONNES (LE PANTHÉON, disposition COULOIR DES MARTYRS), build v1.72.0, solo, vue à la première personne, 1440×900. Au centre, LE VERGLAS : silhouette cubique bleu-violet pâle, tête carrée, deux yeux blancs luisants, de face, à environ 8 m. Au premier plan, coupé par le bas de l’image, un large anneau bleu pâle à liseré sombre (le télégraphe du gel, rayon 1,73 m au relevé, centré sur le joueur). Au sol à gauche, un disque sombre cerclé de clair. Décor : colonnes ivoire à chapiteaux, murs bleu nuit à panneaux, poutres sombres au plafond, structure et barrière jaune, deux lanternes à tubes colorés et une rosace dorée au fond à gauche, caisses rouge sombre et boîtes claires de part et d’autre du gardien, plateforme claire à gauche. Au premier plan à droite, le revolver gris-bleu du joueur ; au bord droit, un cartouche coupé « LES COL… ».',
+    alt: 'Capture v1.72-a : salle de 5-02 LES COLONNES, colonnes ivoire et murs bleu nuit ; au centre LE VERGLAS, silhouette cubique bleu-violet pâle aux yeux blancs ; au premier plan un large anneau bleu pâle au sol ; revolver au premier plan à droite.',
+  },
+  {
+    id: 'v172-b',
+    src: 'img/captures/v172-b.webp',
+    title: 'LE MOULIN, 21e GARDIEN DE SALLE, EN PLEINE ROTATION DE SES AILES — 2-06 LE PÉAGE (v1.72.0)',
+    legend:
+      'Salle de 2-06 LE PÉAGE (LE COFFRE), build v1.72.0, solo, vue à la première personne, 1440×900. Au centre, dans une travée encadrée de deux piliers sombres à motifs, LE MOULIN : gardien cubique gris clair et doré, tête à trois pointes dorées, deux yeux clairs, carré lumineux au torse, bras et jambes gris foncé. À ses pieds et devant lui, des anneaux jaune ambre à liseré sombre (neuf au relevé) forment deux files opposées qui balaient le sol, de la gauche du couloir jusqu’au premier plan à droite. Sol de métal sombre et luisant ; au premier plan, une zone rouge bordée de bandes jaune et noir ; néons cyan au plafond, lampe blanc-jaune au-dessus du gardien, écran bleu à gauche. Au premier plan à droite, le revolver gris-bleu du joueur.',
+    alt: 'Capture v1.72-b : travée sombre de 2-06 LE PÉAGE ; au centre LE MOULIN, gardien cubique gris et doré à tête dorée ; à ses pieds des anneaux jaune ambre au sol en deux files ; zone rouge à bandes jaune et noir au premier plan ; revolver à droite.',
+  },
+  {
     id: 'v171-a',
     src: 'img/captures/v171-a.webp',
     title: 'L’ÉQUERRE, TÉLÉGRAPHE DE DIAGONALE, DEUX JOUEURS — 6-02 LES GRANDS ROUAGES (v1.71.0)',
@@ -879,6 +895,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.71 ouvrent la galerie, puis les v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v172-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v171-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v170-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v169-')),

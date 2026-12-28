@@ -46,10 +46,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "arete": "L’ARÊTE",
   "enclume": "L’ENCLUME",
   "cage": "LA CAGE",
-  "cloitre": "LE CLOÎTRE"
+  "cloitre": "LE CLOÎTRE",
+  "echiquier": "L’ÉCHIQUIER"
 };
 
-export const GAME_LAYOUT_COUNT = 37;
+export const GAME_LAYOUT_COUNT = 38;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -177,8 +178,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "2-08",
       "2-09",
-      "3-04",
-      "3-06"
+      "3-04"
     ]
   },
   {
@@ -195,7 +195,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "ROTONDE DES STATUES",
     "levels": [
       "5-04",
-      "5-05",
       "5-08"
     ]
   },
@@ -332,6 +331,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-09",
       "6-09"
+    ]
+  },
+  {
+    "id": "echiquier",
+    "name": "L’ÉCHIQUIER",
+    "levels": [
+      "3-06",
+      "5-05"
     ]
   }
 ];

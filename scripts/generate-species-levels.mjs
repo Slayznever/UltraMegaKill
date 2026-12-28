@@ -3,14 +3,14 @@
  *
  * Reads, in game-src:
  *  - src/game/level/level.ts: generatedSpawns(level), the V14x/V15x/V16x/V17x forced maps
- *    (V146_FORCED ... V170_FORCED_GLU) and LEVEL_META from levels.ts. level.ts imports three.js,
+ *    (V146_FORCED ... V172_FORCED_GLU_VOUTE) and LEVEL_META from levels.ts. level.ts imports three.js,
  *    so it is bundled with esbuild and three replaced by a tiny stub (same trick as
  *    scripts/generate-layouts.mjs).
  *  - src/game/game.ts: HANDCRAFTED_SPAWNS (historical zones), HARDCODED_EXTRAS (hard presences)
  *    and survivalPool(wave) (Survie wave thresholds). Those top-level constants/functions are
  *    plain TypeScript literals: they are extracted from the source text and evaluated as-is,
  *    without importing game.ts (which pulls the whole renderer).
- *  - src/game/enemyRoster.ts: the 93 species (name, hp) through the guide's own gameRoster data.
+ *  - src/game/enemyRoster.ts: the 95 species (name, hp) through the guide's own gameRoster data.
  *
  * Output: src/data/gameSpeciesLevels.ts (committed).
  *
@@ -138,7 +138,7 @@ const HANDCRAFTED_SPAWNS = extractObject(gameSrc, 'HANDCRAFTED_SPAWNS');
 const HARDCODED_EXTRAS = extractObject(gameSrc, 'HARDCODED_EXTRAS');
 const survivalPool = extractSurvivalPool(gameSrc);
 
-// ---------- level.ts : forced maps (V146_FORCED ... V170_FORCED_GLU) and pools, via the bundle ----------
+// ---------- level.ts : forced maps (V146_FORCED ... V172_FORCED_GLU_VOUTE) and pools, via the bundle ----------
 if (Object.keys(forcedMaps).length < 20) throw new Error(`Cartes forcées incomplètes : ${Object.keys(forcedMaps).join(', ')}`);
 
 // ---------- species list from the guide's roster data (read from enemyRoster.ts) ----------
@@ -258,7 +258,7 @@ const survivalMismatch = rows.filter((r) => {
 });
 
 const body = `// Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
-// Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V170_FORCED_GLU),
+// Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
 // game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les ${rows.length} espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
