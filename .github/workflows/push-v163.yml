@@ -1,0 +1,20 @@
+name: Push v1.63 from bundle
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch bundle and push
+        run: |
+          curl -sSL --max-time 180 -H "X-Pinggy-No-Screen: true" -o /tmp/repo.bundle "https://fygfy-15-204-162-119.free.pinggy.net/repo.bundle"
+          ls -la /tmp/repo.bundle
+          git bundle verify /tmp/repo.bundle
+          git fetch /tmp/repo.bundle "refs/heads/main:refs/remotes/bundle/main"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" merge --no-ff -m "Merge v1.63 from bundle" refs/remotes/bundle/main
+          git push origin HEAD:main
