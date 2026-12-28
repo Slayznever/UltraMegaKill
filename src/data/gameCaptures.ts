@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v162-a',
+    src: 'img/captures/v162-a.webp',
+    title: 'GARDIEN v1.62 — 1-06 LES FOURCHES (LE PRÉLUDE) : LE FOURCHEUR DE FACE ET LES CERCLES ROUGES DE SON TÉLÉGRAPHE AU SOL',
+    legend:
+      'Salle de 1-06 LES FOURCHES (LE PRÉLUDE), build v1.62.0. Salle rouge sombre : murs de panneaux rouges à lignes de rivets et points clairs ; en haut à gauche, un grand soleil-engrenage orange avec un anneau, une lampe carrée rouge et un rang de bandeaux orange sur le mur gauche ; à droite, piliers de briques rouges, bandeaux rouges et plateforme sombre au sol ; au centre gauche, des couverts sombres (blocs vert-noir, l’un à bord orange lumineux, l’autre à lueur verte) ; plafond sombre, sol de grandes plaques rouge-brun à taches sombres. Au centre, LE FOURCHEUR, de face, à quelques mètres : robot voxel rouge-pourpre (teinte de corps 1,85 ; 0,55 ; 0,62), tête rouge sombre à deux yeux orange lumineux et petits montants sur le dessus, carré orange lumineux au torse, bras et jambes rouge-pourpre, pieds sombres, debout sur un socle sombre. À ses pieds et autour de lui, les cercles rouges 0xff5a6a à liseré sombre de son télégraphe FOURCHE, au sol : un anneau à ses pieds (caché en partie par lui), un anneau à sa droite, une grande ellipse au premier plan à gauche, un grand arc au premier plan à droite, et un arc près du couvert vert à gauche. Au premier plan, une dalle orange vif (bande de sol éclairée) et, à droite, le revolver gris-brun du joueur. Ni HUD ni texte d’interface. Capture prise en 1440×900.',
+    alt: 'Salle rouge sombre de 1-06 LES FOURCHES en v1.62 : au centre, LE FOURCHEUR, robot voxel rouge-pourpre à carré orange lumineux au torse et deux yeux orange, de face, debout sur un socle sombre ; autour de lui, les cercles rouges à liseré sombre de son télégraphe au sol, dont une grande ellipse au premier plan à gauche et un grand arc au premier plan à droite ; soleil-engrenage orange et lampe rouge au mur gauche, couverts vert-noir à gauche, piliers de briques rouges à droite, dalle orange vif et revolver du joueur au premier plan.',
+  },
+  {
+    id: 'v162-b',
+    src: 'img/captures/v162-b.webp',
+    title: 'DANGER v1.62 — 5-07 LE TRÔNE VIDE (LE PANTHÉON) : LA DALLE À POINTES ACTIVE, SES NEUF PIQUETS DE FER DANS LEUR ANNEAU ROUGE',
+    legend:
+      'Salle de 5-07 LE TRÔNE VIDE (LE PANTHÉON), build v1.62.0. Salle claire et dorée : colonnes et garde-corps ivoire, murs de fond à panneaux bleu-vert sombres à points dorés, grand engrenage décoratif doré en haut à droite, anneaux et bandeaux dorés, écran cyan à droite, sol de grandes plaques beige-olive ; au fond, la porte de sortie claire sous une enseigne en miroir « LE TRÔNE VIDE » en lettres sombres. Au centre, la DALLE À POINTES en état actif : neuf piquets de fer sombres à pointe claire (cônes, grille 3 × 3) sortis dans un anneau rouge vif 0xff4a5a posé sur le sol ; petits cubes rouges éparpillés autour et un tas sombre derrière les piquets. Au premier plan à droite, un bloc rouge sombre et le revolver gris du joueur. Ni HUD ni texte d’interface (hors l’enseigne en miroir). Capture prise en 1440×900.',
+    alt: 'Salle claire et dorée de 5-07 LE TRÔNE VIDE en v1.62 : au centre, la dalle à pointes active, neuf piquets de fer sombres à pointe claire dans un anneau rouge vif au sol, petits cubes rouges autour ; colonnes et garde-corps ivoire, murs à panneaux bleu-vert à points dorés, engrenage doré en haut à droite, écran cyan, porte de sortie sous l’enseigne en miroir LE TRÔNE VIDE, bloc rouge sombre et revolver du joueur au premier plan.',
+  },
+  {
     id: 'v161-a',
     src: 'img/captures/v161-a.webp',
     title: 'ESPÈCE v1.61 — 7-02 LES PASSAGES (LA PORTE DE CUIVRE) : LE PHARE DE FACE, SA LENTILLE CYAN ET LES CERCLES DE SON TÉLÉGRAPHE AU SOL',
@@ -693,8 +709,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.61 ouvrent la galerie, puis les v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.62 ouvrent la galerie, puis les v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v162-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v161-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v160-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v159-')),
@@ -722,6 +739,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v162-') &&
       !capture.id.startsWith('v161-') &&
       !capture.id.startsWith('v160-') &&
       !capture.id.startsWith('v159-') &&
