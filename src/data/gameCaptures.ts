@@ -13,6 +13,20 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v166-a',
+    src: 'img/captures/v166-a.webp',
+    title: 'L’AURÉOLE — 1-04 SALLE DES PISTONS (v1.66.0)',
+    legend: 'Salle de 1-04 SALLE DES PISTONS (LE PRÉLUDE), build v1.66.0, vue à la première personne. Salle rouge et rouille : grand mur de tôle rouge rivetée à droite, rangée de colonnes de pierre sombre au fond devant des panneaux rouges, plafond à poutres bleu-vert avec fines barres lumineuses orange et blanches, marches et poutres orange, un écran bleu vif et un engrenage orange sur le mur à gauche. Au centre, L’AURÉOLE de face, silhouette voxel à capuche et torse jaune vif à facettes claires, cases jaunes lumineuses au torse, base sombre. Au premier plan, deux grands arcs jaune vif à liseré noir (la couronne creuse de son télégraphe) : l’arc extérieur traverse toute la largeur de l’image et l’arc intérieur passe tout en bas ; le pistolet gris-bleu à taches blanches du joueur est tenu à droite. Ni HUD ni texte d’interface.',
+    alt: 'Capture v1.66-a : vue à la première personne dans la salle rouge de 1-04 SALLE DES PISTONS ; au centre, L’AURÉOLE jaune vif de face, deux grands arcs jaunes à liseré noir au sol au premier plan, colonnes de pierre au fond, pistolet gris-bleu à droite.',
+  },
+  {
+    id: 'v166-b',
+    src: 'img/captures/v166-b.webp',
+    title: 'LE DEVIN — 1-07 LES FOURCHES (v1.66.0)',
+    legend: 'Salle de 1-07 LES FOURCHES (LE PRÉLUDE), build v1.66.0, vue à la première personne. Salle rouge vif : murs de tôle rouge rivetée à gauche et au fond, plafond à poutres sombres et barres lumineuses orange et blanches, deux engrenages orange sur le mur du fond, cubes rouges sur des étagères sombres, un bloc-pyramide brun-rouge et un bloc sombre à droite, un tapis de sol orange à bordure noire à droite. Au centre gauche, LE DEVIN de face, silhouette voxel à capuche et visage cyan pâle, deux yeux cyan, panneau cyan clair au torse, mains claires, jambes gris-bleu. Devant lui, un pilier de couvert noir à sommet orange et, au premier plan à droite, le pistolet gris-bleu à taches blanches du joueur. Tout en bas, le bord d’un grand disque cyan pâle à liseré noir (le cercle de son télégraphe, centré sur la position du joueur) sort du cadre. Ni HUD ni texte d’interface.',
+    alt: 'Capture v1.66-b : vue à la première personne dans la salle rouge de 1-07 LES FOURCHES ; LE DEVIN cyan pâle au centre gauche, pilier de couvert noir à sommet orange devant lui, engrenages orange au fond, bord d’un grand disque cyan à liseré noir en bas, pistolet gris-bleu à droite.',
+  },
+  {
     id: 'v165-a',
     src: 'img/captures/v165-a.webp',
     title: 'LE PISTEUR — 1-02 LES CENDRES (v1.65.0)',
@@ -757,8 +771,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.64 ouvrent la galerie, puis les v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.66 ouvrent la galerie, puis les v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v166-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v165-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v164-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v163-')),
@@ -790,6 +805,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v166-') &&
       !capture.id.startsWith('v165-') &&
       !capture.id.startsWith('v164-') &&
       !capture.id.startsWith('v163-') &&
