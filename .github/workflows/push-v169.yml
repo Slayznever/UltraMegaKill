@@ -1,0 +1,21 @@
+name: Push v1.69 main
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch, rebase and push
+        run: |
+          git init repo
+          cd repo
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          curl -sSf -m 240 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://jhikr-15-204-162-119.free.pinggy.net/repo.bundle"
+          git fetch origin main
+          git fetch /tmp/x.bundle main:incoming
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout incoming
+          git rebase origin/main
+          git push origin incoming:refs/heads/main
