@@ -97,8 +97,9 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.57 — Un de plus, chapitre 3 en 3-04 : TAMBOUR (zone, BATTUE de deux cercles et BANDE en ligne).
  *  v1.60 — Un de plus, index de chapitre 3 = chapitre 4 L'ABÎME, en 4-07 LE SILENCE (niveau 36) : NOYEUR (zone, MARÉE en onde, BOURBIER de quatre cercles et CRUE/NOYADE en phase 2).
  *  v1.61 — Deux espèces de plus : RODEUR (invisible en approche, embuscade de 1,0 s) en LE COFFRE et PHARE (rayon continu de 2,2 s) en LA PORTE DE CUIVRE.
- *  v1.62 — Un de plus, chapitre 1 (LE PRÉLUDE, index 0) en 1-06 LES FOURCHES (niveau 5) : FOURCHEUR (zone, FOURCHE en V et POINTE en cercle). */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur';
+ *  v1.62 — Un de plus, chapitre 1 (LE PRÉLUDE, index 0) en 1-06 LES FOURCHES (niveau 5) : FOURCHEUR (zone, FOURCHE en V et POINTE en cercle).
+ *  v1.67 — Un de plus, chapitre 5 (LE PANTHÉON, index 4) en 5-08 LES MARCHES D'OR (niveau 47) : CARROUSEL (zone, RONDE le long du pourtour de l'arène et COUPE au contact). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -119,13 +120,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   tambour: 'TAMBOUR',
   noyeur: 'NOYEUR',
   fourcheur: 'FOURCHEUR',
+  carrousel: 'CARROUSEL',
 };
 /** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 — Variante de boss de salle ↔ numéro de snapshot coop (1..11). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : v === 'sonneur' ? 15 : v === 'tambour' ? 16 : v === 'noyeur' ? 17 : 18;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : v === 'sonneur' ? 15 : v === 'tambour' ? 16 : v === 'noyeur' ? 17 : v === 'fourcheur' ? 18 : 19;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : code === 16 ? 'tambour' : code === 17 ? 'noyeur' : code === 18 ? 'fourcheur' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : code === 16 ? 'tambour' : code === 17 ? 'noyeur' : code === 18 ? 'fourcheur' : code === 19 ? 'carrousel' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -212,6 +214,31 @@ const DEVIN_R = 2.2;
 const DEVIN_R0 = 1.4;
 const DEVIN_WINDUP = 1.0;
 const DEVIN_DMG = 7;
+/** v1.67 — LE PROJECTEUR : demi-longueur du faisceau (m), demi-largeur blessante (m), angle du balayage (rad), durée du
+ *  balayage (s), durée de l'armement (s) et dégâts au passage. */
+const PROJ_LEN = 11.0;
+const PROJ_HALF = 0.85;
+const PROJ_SWEEP = 1.75;
+const PROJ_SWEEP_T = 1.3;
+const PROJ_WINDUP = 1.0;
+const PROJ_DMG = 6;
+/** v1.67 — LE VITRAIL : rayon de la bulle (m), dégâts légers absorbés par la bulle, durée de la bulle (s), durée de
+ *  l'armement (s) et recharge (s) après la fin ou la rupture de la bulle. */
+const VITRAIL_R = 2.8;
+const VITRAIL_HP = 30;
+const VITRAIL_T = 14.0;
+const VITRAIL_WINDUP = 0.9;
+const VITRAIL_CD_MIN = 4.5;
+const VITRAIL_CD_MAX = 5.5;
+/** v1.67 — LE CARROUSEL : rayon blessant de la meule (m), durée d'un tour complet de l'arène (s), durée de l'armement
+ *  de la RONDE (s), dégâts de la RONDE, rayon et dégâts de la COUPE et armement de la COUPE (s). */
+const CARROUSEL_RING = 1.9;
+const CARROUSEL_LAP_T = 2.4;
+const CARROUSEL_WINDUP = 1.0;
+const CARROUSEL_DMG = 15;
+const CARROUSEL_SLAM_R = 3.4;
+const CARROUSEL_SLAM_DMG = 13;
+const CARROUSEL_SLAM_WINDUP = 0.85;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -569,6 +596,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   eventail: [1.5, 2.2, 0.6],
   aureole: [2.6, 2.0, 0.8],
   devin: [0.8, 2.0, 2.4],
+  projecteur: [2.6, 1.4, 0.5],
+  vitrail: [1.6, 1.4, 2.6],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -633,6 +662,7 @@ class TypeVisuals {
     tambour: new THREE.Color(1.6, 1.15, 0.62),
     noyeur: new THREE.Color(0.5, 1.05, 1.6),
     fourcheur: new THREE.Color(1.85, 0.55, 0.62),
+    carrousel: new THREE.Color(1.9, 0.75, 1.45),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -653,6 +683,7 @@ class TypeVisuals {
     tambour: new THREE.Color(2.2, 1.55, 0.75),
     noyeur: new THREE.Color(0.7, 1.5, 2.3),
     fourcheur: new THREE.Color(2.4, 0.75, 0.85),
+    carrousel: new THREE.Color(2.4, 0.9, 1.8),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -1080,6 +1111,11 @@ export class Enemy implements EnemyLike {
   /** v1.60 — LE CHANTRE : points de RENFORT restants (absorbe les dégâts) et temps restant avant qu'il retombe (6,0 s). */
   renfort = 0;
   renfortT = 0;
+  /** v1.67 — LE VITRAIL : points d'absorption restants de la bulle, temps restant de la bulle (s) et porteur protégé
+   *  (0 = lui-même, sinon id de l'allié porteur). */
+  bubbleHp = 0;
+  bubbleT = 0;
+  bubbleAim = 0;
   /** v1.46 — PORTE-SCEAU : porteur du sceau (0 = aucun, > 0 = actif, < 0 = brisé lié au porteur -id). */
   sealOwner = 0;
   /** v1.46 — PORTE-SCEAU : dégâts de tirs légers encore absorbés par le sceau. */
@@ -1303,6 +1339,10 @@ export class Enemy implements EnemyLike {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
+    if (this.type === 'projecteur' || this.type === 'vitrail') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
   }
 
   get headPos(): THREE.Vector3 {
@@ -1348,6 +1388,10 @@ export class Enemy implements EnemyLike {
       this.state = 'recover';
       this.stateTime = 0;
     }
+    // v1.67 — LE VITRAIL : la bulle d'un vitrail vivant (autour de lui ou de l'allié qu'il porte) absorbe les tirs légers
+    // jusqu'à 30 dégâts ; un coup lourd (rail, roquette, explosion, mêlée, arc, fouet, renvoi, environnement) la perce.
+    amount = this.manager.bubbleAbsorb(this, amount, info);
+    if (amount <= 0.01) return;
     // ŒIL DE LA FAILLE (v1.34) : paupières fermées = aucun dégât. Seule la LENTILLE DE FAILLE brisée
     // dans la salle l'aveugle 6 s (failleBlind > 0) et l'ouvre alors à tous les tirs.
     if (this.type === 'salle' && this.variant === 'faille' && this.failleBlind <= 0) {
@@ -2154,6 +2198,11 @@ export class EnemyManager {
           o.fb = r2(e.failleBlind);
         }
       }
+      // v1.67 — LE VITRAIL : bulle de protection (points d'absorption restants et porteur protégé) pour l'invité.
+      if (e.type === 'vitrail' && e.bubbleHp > 0) {
+        o.bh = Math.round(e.bubbleHp);
+        o.ba = e.bubbleAim;
+      }
       // v1.27 — GÉMEAU : une moitié séparée (gen 1) est signalée pour le rendu réduit côté invité.
       if (e.type === 'gemeau' && e.gen === 1) o.g = 1;
       // v1.44 — BOURRON : les deux petits (gen 1) sont signalés pour le rendu réduit côté invité.
@@ -2325,6 +2374,8 @@ export class EnemyManager {
       v?: number;
       fo?: number;
       fb?: number;
+      bh?: number;
+      ba?: number;
       tg?: number[][];
     };
     const seen = new Set<number>();
@@ -2380,6 +2431,11 @@ export class EnemyManager {
         }
       }
       if (e.type === 'gemeau') e.gen = s.g === 1 ? 1 : 0;
+      // v1.67 — LE VITRAIL : bulle de protection copiée de l'hôte (porteur = id de l'allié porté, 0 = lui-même).
+      if (e.type === 'vitrail') {
+        e.bubbleHp = s.bh ?? 0;
+        e.bubbleAim = s.ba ?? 0;
+      }
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
         e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 10).map((r) => r.slice(0, 6));
@@ -2497,12 +2553,61 @@ export class EnemyManager {
       this.fx.tracer(from, e.arcTarget, 0x5af0e0, 0.09, 0.16);
       this.fx.tracer(from, e.arcTarget, 0xd8fff8, 0.045, 0.065);
     }
+    // v1.67 — LE VITRAIL : arc 0xc8a0ff entre le vitrail et le porteur de sa bulle quand il protège un allié (invité).
+    for (const e of this.list) {
+      if (e.type !== 'vitrail' || e.bubbleHp <= 0) continue;
+      const c = this.vitrailCentre(e);
+      if (e.bubbleAim > 0) {
+        const from = new THREE.Vector3(e.pos.x, e.pos.y + 1.3, e.pos.z);
+        const to = new THREE.Vector3(c.x, c.y + 1.3, c.z);
+        this.fx.tracer(from, to, 0xc8a0ff, 0.05, 0.12);
+      }
+    }
     this.netUpdateProjectilesRemote(dt);
     this.netUpdateLobsRemote(dt);
     this.updateRemoteRings();
+    this.updateBubbles();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) this.visuals[type].update();
     this.updateBossVisual(dt);
     this.updateFaille(dt);
+  }
+
+  // v1.67 — LE VITRAIL : bulle de protection visible autour du porteur (sphère lavande 0xc8a0ff translucide, rayon 2,8 m,
+  // centre à 1,15 m au-dessus du sol) tant que bubbleHp > 0 ; pool de 8 sphères, additive, sans écriture de profondeur.
+  private bubbleMesh: THREE.InstancedMesh | null = null;
+  private readonly bubbleTmp = new THREE.Matrix4();
+  private updateBubbles(): void {
+    let n = 0;
+    for (const e of this.list) {
+      if (e.type !== 'vitrail' || e.bubbleHp <= 0 || !e.alive) continue;
+      if (!this.bubbleMesh) {
+        const geo = new THREE.IcosahedronGeometry(1, 2);
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0xc8a0ff,
+          transparent: true,
+          opacity: 0.16,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        });
+        this.bubbleMesh = new THREE.InstancedMesh(geo, mat, 8);
+        this.bubbleMesh.frustumCulled = false;
+        this.scene.add(this.bubbleMesh);
+      }
+      if (n >= 8) break;
+      const c = this.vitrailCentre(e);
+      let gy = this.world.groundAt(c.x, c.y + 1.0, c.z);
+      if (gy < -20) gy = c.y;
+      this.bubbleTmp.makeScale(VITRAIL_R, VITRAIL_R, VITRAIL_R);
+      this.bubbleTmp.setPosition(c.x, gy + 1.15, c.z);
+      this.bubbleMesh.setMatrixAt(n, this.bubbleTmp);
+      n++;
+    }
+    if (this.bubbleMesh) {
+      this.bubbleMesh.count = n;
+      this.bubbleMesh.instanceMatrix.needsUpdate = true;
+      this.bubbleMesh.visible = n > 0;
+    }
   }
 
   // v1.23 — COOP invité : dessine au sol les anneaux de télégraphe et ondes de choc envoyés par l'hôte
@@ -2590,7 +2695,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -2605,10 +2710,12 @@ export class EnemyManager {
               !(e.type === 'rodeur' && (e.state === 'chase' || e.state === 'attack')) &&
               !(e.type === 'phare' && e.state === 'attack') &&
               !(e.type === 'entrave' && e.chainT > 0) &&
-              !(e.type === 'ecueil' && e.wardT > 0)
+              !(e.type === 'ecueil' && e.wardT > 0) &&
+              !(e.type === 'projecteur' && e.state === 'attack') &&
+              !(e.type === 'vitrail' && e.bubbleHp > 0)
             )
               continue;
-          } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur') continue;
+          } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur' && e.variant !== 'carrousel') continue;
         }
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
@@ -2978,6 +3085,7 @@ export class EnemyManager {
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
     }
+    this.updateBubbles();
     this.updateBossVisual(dt);
     this.updateFaille(dt);
     this.updateSeals();
@@ -3353,6 +3461,12 @@ export class EnemyManager {
         break;
       case 'devin':
         this.aiDevin(enemy, dt, dist);
+        break;
+      case 'projecteur':
+        this.aiProjecteur(enemy, dt, dist);
+        break;
+      case 'vitrail':
+        this.aiVitrail(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -9813,6 +9927,266 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.67 — LE PROJECTEUR, LE VITRAIL
+  /** LE PROJECTEUR (v1.67) : faisceau balayant. Il garde 9 à 14 m à vue (2,6 m/s), approche au-delà de 14 m, recule
+   *  sous 9 m (×0,6) et orbite entre les deux (×0,4). L'armement se fait de 5 à 14 m et à vue : il s'arrête et
+   *  télégraphie 1,0 s six cercles 0xff8a4a le long d'un trait de 11 m de chaque côté de lui, dans l'axe verrouillé
+   *  vers le joueur. Puis le trait s'allume et balaie 100° (PROJ_SWEEP 1,75 rad) en 1,3 s (PROJ_SWEEP_T) autour de lui,
+   *  du côté de son orbite : 6 dégâts non parables (PROJ_DMG) au passage si le joueur est à 0,85 m ou moins du trait
+   *  (PROJ_HALF) et à moins de 0,85 m du sol, une seule fois par balayage. Les murs arrêtent le trait. Récupération
+   *  0,8 s, recharge 2,8 à 3,6 s. */
+  private aiProjecteur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = PROJ_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 14) * 0.03;
+      enemy.yaw = Math.atan2(enemy.volley[0] ?? 0, enemy.volley[1] ?? 1);
+      if (enemy.stateTime >= PROJ_WINDUP) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        this.audio.play('beam', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 1.3 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const lx = enemy.volley[0] ?? 0;
+      const lz = enemy.volley[1] ?? 1;
+      const k = Math.min(1, enemy.stateTime / PROJ_SWEEP_T);
+      const a = enemy.orbitDir * PROJ_SWEEP * k;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const bx = lx * ca - lz * sa;
+      const bz = lx * sa + lz * ca;
+      const ox = enemy.pos.x;
+      const oz = enemy.pos.z;
+      const oy = enemy.pos.y + 0.55;
+      const origin = new THREE.Vector3(ox, oy, oz);
+      const endA = new THREE.Vector3(ox + bx * PROJ_LEN, oy, oz + bz * PROJ_LEN);
+      const endB = new THREE.Vector3(ox - bx * PROJ_LEN, oy, oz - bz * PROJ_LEN);
+      const hitA = this.world.raycast(origin, new THREE.Vector3(bx, 0, bz), PROJ_LEN);
+      const hitB = this.world.raycast(origin, new THREE.Vector3(-bx, 0, -bz), PROJ_LEN);
+      if (hitA) endA.copy(hitA.point).setY(oy);
+      if (hitB) endB.copy(hitB.point).setY(oy);
+      this.fx.tracer(endA, endB, 0xff8a4a, 0.07, 0.22);
+      this.fx.tracer(endA, endB, 0xffe0b0, 0.05, 0.08);
+      if (enemy.dashCombo === 0 && this.player.isAlive()) {
+        const rx = this.player.pos.x - ox;
+        const rz = this.player.pos.z - oz;
+        const along = rx * bx + rz * bz;
+        const side = Math.abs(rx * bz - rz * bx);
+        const maxA = hitA ? Math.hypot(endA.x - ox, endA.z - oz) : PROJ_LEN;
+        const maxB = hitB ? Math.hypot(endB.x - ox, endB.z - oz) : PROJ_LEN;
+        if (along >= -maxB && along <= maxA && side <= PROJ_HALF && this.player.pos.y - enemy.pos.y < 0.85) {
+          enemy.dashCombo = 1;
+          this.damagePlayer(PROJ_DMG, enemy);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 8, 0xffb070);
+          this.audio.play('parry', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.2 });
+        }
+      }
+      if (enemy.stateTime >= PROJ_SWEEP_T) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.projecteur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist <= 14 && this.canSee(enemy)) {
+      enemy.volley.length = 0;
+      enemy.volley.push(ux, uz);
+      enemy.yaw = Math.atan2(ux, uz);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
+  /** v1.67 — Centre de la bulle d'un VITRAIL : le porteur vivant (bubbleAim) ou lui-même. */
+  private vitrailCentre(enemy: Enemy): { x: number; z: number; y: number } {
+    if (enemy.bubbleAim > 0) {
+      const bearer = this.list.find((o) => o.alive && o.id === enemy.bubbleAim);
+      if (bearer) return { x: bearer.pos.x, z: bearer.pos.z, y: bearer.pos.y };
+      enemy.bubbleAim = 0;
+    }
+    return { x: enemy.pos.x, z: enemy.pos.z, y: enemy.pos.y };
+  }
+
+  /** v1.67 — LE VITRAIL : la bulle du porteur absorbe les tirs légers (jusqu'à VITRAIL_HP 30 dégâts) ; un coup lourd
+   *  (rail, roquette, explosion, mêlée, arc, fouet, renvoi, environnement) la perce et passe. Renvoie les dégâts restants. */
+  bubbleAbsorb(target: Enemy, amount: number, info: HitInfo): number {
+    if (amount <= 0) return 0;
+    let owner: Enemy | null = null;
+    if (target.type === 'vitrail' && target.bubbleHp > 0) owner = target;
+    else if (target.type !== 'salle' && target.type !== 'boss' && target.type !== 'sentinelle' && target.type !== 'target') {
+      for (const e of this.list) {
+        if (e.alive && e.type === 'vitrail' && e.bubbleHp > 0 && e.bubbleAim === target.id) {
+          owner = e;
+          break;
+        }
+      }
+    }
+    if (!owner) return amount;
+    const c = this.vitrailCentre(owner);
+    const heavy =
+      info.source === 'rail' || info.source === 'rocket' || info.source === 'explosion' || info.source === 'melee' ||
+      info.source === 'environment' || info.source === 'reflect' || info.source === 'arc' || info.source === 'whiplash';
+    const burst = (): void => {
+      owner!.bubbleHp = 0;
+      owner!.bubbleT = 0;
+      owner!.attackCd = rand(VITRAIL_CD_MIN, VITRAIL_CD_MAX);
+      this.fx.ring(new THREE.Vector3(c.x, c.y + 0.12, c.z), VITRAIL_R);
+    };
+    if (heavy) {
+      burst();
+      this.fx.sparks(info.point, info.dir.clone().negate(), 10, 0xc8a0ff);
+      this.audio.play('coinBounce', { volume: 0.65, pitch: 0.8, pan: this.panFor(owner.pos) });
+      return amount;
+    }
+    const absorbed = Math.min(owner.bubbleHp, amount);
+    owner.bubbleHp = Math.max(0, owner.bubbleHp - absorbed);
+    amount -= absorbed;
+    this.fx.sparks(info.point, info.dir.clone().negate(), 5, 0xc8a0ff);
+    if (owner.bubbleHp <= 0.01) {
+      burst();
+      this.audio.play('coinBounce', { volume: 0.6, pitch: 1.2, pan: this.panFor(owner.pos) });
+    } else {
+      this.audio.play('coinBounce', { volume: 0.3, pitch: 1.7, pan: this.panFor(owner.pos) });
+    }
+    return amount > 0.01 ? amount : 0;
+  }
+
+  /** LE VITRAIL (v1.67) : protecteur. Il garde 9 à 13 m à vue (2,9 m/s). Toutes les 4,5 à 5,5 s (attackCd), il s'arrête et
+   *  télégraphie 0,9 s (VITRAIL_WINDUP) un cercle 0xc8a0ff qui grandit de 1,2 à 2,8 m (VITRAIL_R) autour de lui ou de
+   *  l'allié vivant le plus proche dans 8 m (hors gardiens, boss, sentinelles et cible) ; puis une bulle de 2,8 m se
+   *  referme sur ce porteur : VITRAIL_HP 30 dégâts légers absorbés, VITRAIL_T 14,0 s. Le VITRAIL ne frappe pas. */
+  private aiVitrail(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.bubbleHp > 0) {
+      enemy.bubbleT -= dt;
+      if (enemy.bubbleT <= 0) {
+        const c = this.vitrailCentre(enemy);
+        enemy.bubbleHp = 0;
+        enemy.bubbleT = 0;
+        enemy.bubbleAim = 0;
+        enemy.attackCd = rand(VITRAIL_CD_MIN, VITRAIL_CD_MAX);
+        this.fx.ring(new THREE.Vector3(c.x, c.y + 0.12, c.z), VITRAIL_R);
+        this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.9 });
+      }
+    }
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = VITRAIL_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 16) * 0.03;
+      const c = this.vitrailCentre(enemy);
+      enemy.yaw = Math.atan2(c.x - enemy.pos.x, c.z - enemy.pos.z);
+      if (enemy.stateTime >= VITRAIL_WINDUP) {
+        enemy.bubbleHp = VITRAIL_HP;
+        enemy.bubbleT = VITRAIL_T;
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        this.fx.ring(new THREE.Vector3(c.x, c.y + 0.12, c.z), VITRAIL_R);
+        this.fx.sparks(new THREE.Vector3(c.x, c.y + 1.2, c.z), new THREE.Vector3(0, 1, 0), 10, 0xc8a0ff);
+        this.audio.play('coinBounce', { volume: 0.55, pan: this.panFor(enemy.pos), pitch: 0.7 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.3) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 9) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.vitrail.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.04;
+    if (enemy.attackCd <= 0 && enemy.bubbleHp <= 0) {
+      // Porteur : l'allié vivant le plus proche dans 8 m (hors gardiens, boss, sentinelles, cible), sinon lui-même.
+      let best: Enemy | null = null;
+      let bestD = 8.0;
+      for (const o of this.list) {
+        if (o === enemy || !o.alive) continue;
+        if (o.type === 'salle' || o.type === 'sentinelle' || o.type === 'boss' || o.type === 'target') continue;
+        const d = Math.hypot(o.pos.x - enemy.pos.x, o.pos.z - enemy.pos.z);
+        if (d < bestD) {
+          bestD = d;
+          best = o;
+        }
+      }
+      enemy.bubbleAim = best ? best.id : 0;
+      const c = this.vitrailCentre(enemy);
+      enemy.lockX = c.x;
+      enemy.lockZ = c.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.15 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -9840,6 +10214,7 @@ export class EnemyManager {
     else if (enemy.variant === 'tambour') this.aiSalleTambour(enemy, dt, dist);
     else if (enemy.variant === 'noyeur') this.aiSalleNoyeur(enemy, dt, dist);
     else if (enemy.variant === 'fourcheur') this.aiSalleFourcheur(enemy, dt, dist);
+    else if (enemy.variant === 'carrousel') this.aiSalleCarrousel(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -11542,6 +11917,139 @@ export class EnemyManager {
     enemy.stateTime = 0;
   }
 
+  // ============================================================ v1.67 — LE CARROUSEL (LE PANTHÉON, 5-08 LES MARCHES D'OR, zone)
+  // Deux attaques et une mécanique de salle propre : la RONDE fait faire à une meule le tour complet du pourtour de
+  // l'arène (ellipse mesurée entre les murs et la herse) en 2,4 s ; le télégraphe de 1,0 s pose six cercles rose
+  // 0xff8ad0 sur ce pourtour ; la meule (rayon 1,9 m) blesse 15 dégâts au passage, le centre de la salle est sûr.
+  // La COUPE (télégraphe 0,85 s, cercle 0xff8ad0 de 3,4 m autour du gardien) frappe 13 dégâts. Récupération 1,4 s,
+  // recharge 1,6 à 2,2 s.
+  private aiSalleCarrousel(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.2);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      const tele = enemy.nextAtk === 0 ? CARROUSEL_WINDUP : CARROUSEL_SLAM_WINDUP;
+      enemy.telegraph = tele;
+      if (enemy.nextAtk === 0 && enemy.volley.length === 0) {
+        const c = this.salleEllipse(enemy);
+        enemy.volley.push(c.cx, c.cz, c.hx, c.hz);
+        enemy.lockX = c.a0;
+      }
+      if (enemy.stateTime >= tele) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        if (enemy.nextAtk === 1) {
+          this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.15, enemy.pos.z), CARROUSEL_SLAM_R);
+          this.fx.smoke(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.6, enemy.pos.z), 2.0, 0.8, 0xff8ad0);
+          if (
+            this.player.isAlive() &&
+            Math.abs(this.player.pos.y - enemy.pos.y) < 2.4 &&
+            Math.hypot(this.player.pos.x - enemy.pos.x, this.player.pos.z - enemy.pos.z) <= CARROUSEL_SLAM_R
+          ) {
+            enemy.dashCombo = 1;
+            this.damagePlayer(CARROUSEL_SLAM_DMG, enemy);
+            this.player.addShake(0.3);
+          }
+          this.audio.play('slam', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 0.68 });
+        } else {
+          this.audio.play('charge', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.9 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.nextAtk === 0 && enemy.volley.length >= 4) {
+        const cx = enemy.volley[0]!;
+        const cz = enemy.volley[1]!;
+        const hx = enemy.volley[2]!;
+        const hz = enemy.volley[3]!;
+        const prog = Math.min(1, enemy.stateTime / CARROUSEL_LAP_T);
+        const a = (enemy.lockX ?? 0) + (enemy.orbitDir >= 0 ? 1 : -1) * prog * Math.PI * 2;
+        const px = cx + Math.cos(a) * hx;
+        const pz = cz + Math.sin(a) * hz;
+        if (Math.floor(enemy.stateTime * 14) !== Math.floor((enemy.stateTime - dt) * 14)) {
+          this.fx.ring(new THREE.Vector3(px, enemy.pos.y + 0.1, pz), CARROUSEL_RING - 0.2);
+          this.fx.steam(new THREE.Vector3(px, enemy.pos.y + 0.3, pz), 1);
+        }
+        if (
+          enemy.dashCombo === 0 &&
+          this.player.isAlive() &&
+          Math.abs(this.player.pos.y - enemy.pos.y) < 2.4 &&
+          Math.hypot(this.player.pos.x - px, this.player.pos.z - pz) <= CARROUSEL_RING
+        ) {
+          enemy.dashCombo = 1;
+          this.damagePlayer(CARROUSEL_DMG, enemy);
+          this.player.addShake(0.3);
+        }
+        if (enemy.stateTime >= CARROUSEL_LAP_T) {
+          enemy.state = 'recover';
+          enemy.stateTime = 0;
+          enemy.volley.length = 0;
+        }
+        return;
+      }
+      if (enemy.stateTime >= 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.6, 2.2);
+      }
+      return;
+    }
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.3;
+      dz = ux * enemy.orbitDir * 0.3;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.55, dt);
+    enemy.bobY = 0.2 + Math.sin(enemy.anim * 2.2) * 0.08;
+    if (enemy.attackCd <= 0 && dist < 26) {
+      enemy.nextAtk = Math.random() < 0.65 ? 0 : 1;
+      enemy.volley.length = 0;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.5 });
+    }
+  }
+
+  /** v1.67 — CARROUSEL : ellipse du pourtour de l'arène (centre, demi-axes) mesurée depuis le point d'apparition du
+   *  gardien (murs par pas de 0,5 m ; la herse fermée borne l'avant à spawn.z + 0,8 m), et angle de départ de la meule. */
+  private salleEllipse(enemy: Enemy): { cx: number; cz: number; hx: number; hz: number; a0: number } {
+    const c = enemy.spawnPoint;
+    let back = 0;
+    while (back < 24 && !this.world.pointSolid(c.x, c.y + 1.0, c.z - back - 0.5, 0.2)) back += 0.5;
+    let left = 0;
+    let right = 0;
+    while (left < 20 && !this.world.pointSolid(c.x - left - 0.5, c.y + 1.0, c.z, 0.2)) left += 0.5;
+    while (right < 20 && !this.world.pointSolid(c.x + right + 0.5, c.y + 1.0, c.z, 0.2)) right += 0.5;
+    const front = c.z + 0.8;
+    const rear = c.z - Math.max(4, back - 0.6);
+    const cx = c.x;
+    const cz = (front + rear) / 2;
+    const hx = Math.max(2.0, Math.min(left, right) - 1.9);
+    const hz = Math.max(2.0, (front - rear) / 2 - 1.6);
+    const a0 = Math.atan2((enemy.pos.z - cz) / hz, (enemy.pos.x - cx) / hx);
+    return { cx, cz, hx, hz, a0 };
+  }
+
   // ============================================================ v1.60 — LE NOYEUR (L'ABÎME, 4-07 LE SILENCE, zone)
   // PHASE 1 tant qu'il a plus de la moitié de ses PV ; à 50 % de ses PV ou moins, CRUE (télégraphe 1,0 s,
   // cercle bleu 0x8ad8ff à liseré sombre de 1,4 à 9,0 m) le fait passer en PHASE 2 : il gagne NOYADE et sa
@@ -13069,6 +13577,55 @@ export class EnemyManager {
       out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(DEVIN_R0 + k * (DEVIN_R - DEVIN_R0)), 0x7ae0ff, 1]);
       return out.slice(0, 1);
     }
+    // v1.67 — LE PROJECTEUR (six cercles orange 0xff8a4a à liseré sombre le long du trait verrouillé pendant les 1,0 s,
+    // puis trois cercles 0xffb070 le long du faisceau en balayage) et LE VITRAIL (cercle lavande 0xc8a0ff à liseré sombre
+    // qui grandit de 1,2 à 2,8 m à l'armement, puis bulle de 2,8 m autour du porteur tant qu'elle tient).
+    if (e.type === 'projecteur') {
+      const lx = e.volley[0] ?? 0;
+      const lz = e.volley[1] ?? 1;
+      if (e.state === 'windup') {
+        for (const d of [-10, -6.5, -3, 3, 6.5, 10]) {
+          const tx = e.pos.x + lx * d;
+          const tz = e.pos.z + lz * d;
+          const gy = this.world.groundAt(tx, e.pos.y + 1.0, tz);
+          if (gy < e.pos.y - 3) continue;
+          out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.1, 0xff8a4a, 1]);
+        }
+        return out.slice(0, 6);
+      }
+      if (e.state === 'attack') {
+        const k = Math.min(1, e.stateTime / PROJ_SWEEP_T);
+        const a = e.orbitDir * PROJ_SWEEP * k;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const bx = lx * ca - lz * sa;
+        const bz = lx * sa + lz * ca;
+        for (const d of [-8, 0, 8]) {
+          const tx = e.pos.x + bx * d;
+          const tz = e.pos.z + bz * d;
+          const gy = this.world.groundAt(tx, e.pos.y + 1.0, tz);
+          if (gy < e.pos.y - 3) continue;
+          out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.1, 0xffb070, 1]);
+        }
+        return out.slice(0, 3);
+      }
+      return out;
+    }
+    if (e.type === 'vitrail') {
+      const c = this.vitrailCentre(e);
+      if (e.state === 'windup') {
+        const k = Math.min(1, e.stateTime / VITRAIL_WINDUP);
+        const gy = this.world.groundAt(c.x, e.pos.y + 1.0, c.z);
+        out.push([r2(c.x), r2(gy + 0.1), r2(c.z), r2(1.2 + k * (VITRAIL_R - 1.2)), 0xc8a0ff, 1]);
+        return out.slice(0, 1);
+      }
+      if (e.bubbleHp > 0) {
+        const gy = this.world.groundAt(c.x, e.pos.y + 1.0, c.z);
+        out.push([r2(c.x), r2(gy + 0.1), r2(c.z), VITRAIL_R, 0xc8a0ff, 1]);
+        return out.slice(0, 1);
+      }
+      return out;
+    }
     // v1.60 — LE MORTIER (cercle ambre 0xffb040 à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant
     // l'armement, puis jaune pâle 0xffe08a pendant le vol de l'obus) et LE CHANTRE (cercle doré 0xffe070 à liseré
     // sombre, 2,0 → 7,0 m autour de lui pendant le chant).
@@ -13275,6 +13832,44 @@ export class EnemyManager {
           out.push([r2(tx), r2(gy + 0.1), r2(tz), FOURCHEUR_R, 0xff5a6a, 1]);
           return out;
         }
+      }
+      return out;
+    }
+    // v1.67 — LE CARROUSEL : RONDE (six cercles rose 0xff8ad0 à liseré sombre répartis sur l'ellipse du pourtour pendant
+    // l'armement de 1,0 s, puis un cercle 0xffb0e0 au passage de la meule), COUPE (cercle 0xff8ad0 de 3,4 m qui grandit
+    // sous lui pendant 0,85 s) et RÉCUPÉRATION (anneau doré 1,5 → 2,5 m).
+    if (e.type === 'salle' && e.variant === 'carrousel') {
+      if (e.state === 'recover') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.5 + Math.min(1, e.stateTime / 1.4) * 1.0), 0xffe08a]);
+        return out;
+      }
+      if (e.state === 'windup') {
+        if (e.nextAtk === 0 && e.volley.length >= 4) {
+          const cx = e.volley[0]!;
+          const cz = e.volley[1]!;
+          const hx = e.volley[2]!;
+          const hz = e.volley[3]!;
+          for (let i = 0; i < 6; i++) {
+            const a = i * (Math.PI / 3);
+            out.push([r2(cx + Math.cos(a) * hx), r2(e.pos.y + 0.1), r2(cz + Math.sin(a) * hz), CARROUSEL_RING, 0xff8ad0, 1]);
+          }
+          return out.slice(0, 6);
+        }
+        if (e.nextAtk === 1) {
+          out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.6 + Math.min(1, e.stateTime / CARROUSEL_SLAM_WINDUP) * 1.8), 0xff8ad0, 1]);
+          return out;
+        }
+        return out;
+      }
+      if (e.state === 'attack' && e.nextAtk === 0 && e.volley.length >= 4) {
+        const cx = e.volley[0]!;
+        const cz = e.volley[1]!;
+        const hx = e.volley[2]!;
+        const hz = e.volley[3]!;
+        const prog = Math.min(1, e.stateTime / CARROUSEL_LAP_T);
+        const a = (e.lockX ?? 0) + (e.orbitDir >= 0 ? 1 : -1) * prog * Math.PI * 2;
+        out.push([r2(cx + Math.cos(a) * hx), r2(e.pos.y + 0.1), r2(cz + Math.sin(a) * hz), CARROUSEL_RING, 0xffb0e0, 1]);
+        return out;
       }
       return out;
     }

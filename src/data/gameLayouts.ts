@@ -42,10 +42,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "belvedere": "BELVÉDÈRE SUR PILOTIS",
   "amphitheatre": "L’AMPHITHÉÂTRE",
   "bastion": "LE BASTION",
-  "dedale": "LE DÉDALE"
+  "dedale": "LE DÉDALE",
+  "arete": "L’ARÊTE"
 };
 
-export const GAME_LAYOUT_COUNT = 33;
+export const GAME_LAYOUT_COUNT = 34;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -71,8 +72,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "couloir",
     "name": "COULOIR CENTRAL",
     "levels": [
-      "1-10",
-      "7-07"
+      "1-10"
     ]
   },
   {
@@ -92,9 +92,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "cables",
     "name": "CHICANE DES CÂBLES",
-    "levels": [
-      "1-03"
-    ]
+    "levels": []
   },
   {
     "id": "coffres",
@@ -305,6 +303,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-02",
       "2-06"
+    ]
+  },
+  {
+    "id": "arete",
+    "name": "L’ARÊTE",
+    "levels": [
+      "1-03",
+      "7-07"
     ]
   }
 ];

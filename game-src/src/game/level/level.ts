@@ -309,7 +309,8 @@ export type RoomLayout =
   | 'belvedere'
   | 'amphitheatre'
   | 'bastion'
-  | 'dedale';
+  | 'dedale'
+  | 'arete';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -345,6 +346,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   amphitheatre: 'L’AMPHITHÉÂTRE',
   bastion: 'LE BASTION',
   dedale: 'LE DÉDALE',
+  arete: 'L’ARÊTE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -495,6 +497,12 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   1: 'dedale',
   15: 'dedale',
+  // v1.67 — 34e disposition, L'ARÊTE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 7
+  // (LA PORTE DE CUIVRE, indices 6) : 1-03 LE CONVOYEUR (2) et 7-07 LE LABYRINTHE D'ÉTAIN (66), deux niveaux
+  // sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage
+  // (salle de trame).
+  2: 'arete',
+  66: 'arete',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -816,6 +824,17 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (let i = 0; i < 3; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       blocks.push({ x: x + side * 0.25 * w, z: -l * (0.42 + 0.16 * i), sx: 1.5 * w, sy: 2.2, sz: 0.8 });
+    }
+  } else if (layout === 'arete') {
+    // L'Arête (chapitres 1 et 7, v1.67) : arête solide longitudinale de 2,2 m au centre de la salle (0,8 m d'épaisseur,
+    // 0,32 l de long, à z = −0,58 l), quatre couverts bas de 1,7 m sur 0,95 m (un de chaque côté de l'arête, à
+    // z = −0,40 l et −0,72 l), laissant deux couloirs de 1,55 m entre l'arête et chaque couvert et le tour des
+    // couverts libre. Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et les deux flancs
+    // (|dx| > 3,7 m) restent libres.
+    blocks.push({ x, z: -l * 0.58, sx: 0.8, sy: 2.2, sz: l * 0.32 });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 2.8, z: -l * 0.40, sx: 1.7, sy: 0.95, sz: 1.7 });
+      blocks.push({ x: x + side * 2.8, z: -l * 0.72, sx: 1.7, sy: 0.95, sz: 1.7 });
     }
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
@@ -1338,6 +1357,20 @@ const V166_FORCED_DEVIN: Record<number, EnemyType> = {
   6: 'devin', 11: 'devin', 27: 'devin', 45: 'devin',              // 1-07 LES FOURCHES, 2-02 SALLE DES COMPTES, 3-08 SCORIES, 5-06 LA COURONNE
 };
 
+// v1.67 — placement en dur : quatre niveaux précis par espèce (chapitres différents, hors chapitres 4 et 7),
+// hors niveaux à gardien de salle et hors niveaux de fin de chapitre. La 6-06 (55), salle de trame, reste sans
+// espèce v1.67 imposée. Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant
+// change de type), à (p.x + 8,9 ; −5,5) pour LE PROJECTEUR et à (p.x − 8,9 ; −5,5) pour LE VITRAIL, sans effacer
+// les placements v1.46 à v1.66 (tous à |dx| ≤ 9,0 ; le filtre de prise du nouvel emplacement teste |dx| ≤ 9,1).
+// 8,9 laisse 0,8 m entre le centre de l'ennemi et la face intérieure du mur latéral (à 9,7 m de l'axe en 1-03 et
+// 2-03) : un rayon de 0,62 m ne touche pas le mur.
+const V167_FORCED_PROJECTEUR: Record<number, EnemyType> = {
+  2: 'projecteur', 14: 'projecteur', 22: 'projecteur', 46: 'projecteur',  // 1-03 LE CONVOYEUR, 2-05 ARCHIVES FROIDES, 3-03 LE CREUSET, 5-07 LE TRÔNE VIDE
+};
+const V167_FORCED_VITRAIL: Record<number, EnemyType> = {
+  7: 'vitrail', 12: 'vitrail', 26: 'vitrail', 57: 'vitrail',             // 1-08 LE VENTRE, 2-03 COFFRE-FORT 02, 3-07 LE MARTEAU, 6-08 LA DYNAMO
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1605,6 +1638,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   // p.x − 8,8 ; −5,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 8,4).
   const forcedV166Aureole = V166_FORCED_AUREOLE[level];
   const forcedV166Devin = V166_FORCED_DEVIN[level];
+  // v1.67 — placement en dur : un emplacement de plus porte LE PROJECTEUR (à p.x + 8,9 ; −5,5) ou LE VITRAIL (à
+  // p.x − 8,9 ; −5,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV167Projecteur = V167_FORCED_PROJECTEUR[level];
+  const forcedV167Vitrail = V167_FORCED_VITRAIL[level];
+  if (forcedV167Projecteur || forcedV167Vitrail) {
+    const type = (forcedV167Projecteur ?? forcedV167Vitrail)!;
+    const fx = forcedV167Projecteur ? p.x + 8.9 : p.x - 8.9;
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 9.1;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
   if (forcedV166Aureole || forcedV166Devin) {
     const type = (forcedV166Aureole ?? forcedV166Devin)!;
     const fx = forcedV166Aureole ? p.x + 8.8 : p.x - 8.8;
@@ -4107,6 +4157,37 @@ void main() {
     this.fogVolume(x, 0.5, -l * 0.58, 0, 1, 0, w * 0.5, 1.6, 4.0, emerald, 0.1);
     this.pulseLamp(this.buildLevel, x - 0.5 * w, h - 2.4, -l * 0.5, emerald, 38, 24, 1.4);
     this.pulseLamp(this.buildLevel, x + 0.5 * w, h - 2.4, -l * 0.66, pale, 36, 24, 1.9);
+  }
+
+  // v1.67 — L'ARÊTE (chapitres 1 et 7, 1-03 et 7-07) : décor de l'arête centrale et des quatre couverts (couronnement
+  // d'acier, liseré et halo ambre 0xffb050 aux deux bouts de l'arête, faisceaux verticaux, barres lumineuses sur les
+  // couverts, arche au-dessus de l'arête, brume basse, deux lampes à arc). Déterministe, aucune collision nouvelle
+  // (les cinq blocs de layoutBlocks font foi), matériaux et kits existants (acier, barres lumineuses, halos,
+  // faisceaux, brume, arche, lampes à arc).
+  private dressV167Layout(x: number, w: number, l: number, h: number): void {
+    const amber = 0xffb050;
+    const pale = 0xfff0d8;
+    const az = l * 0.32;
+    for (const side of [-1, 1]) {
+      const z = -l * 0.58 + side * (az / 2 + 0.05);
+      this.lightBar(x, 2.34, z, 0.78, 0.07, 0.1, amber, 0.8);
+      this.addGlow(x, 2.5, z, amber, 1.6, 1.6, 0.16);
+      this.lightShaft(x, z, h, 0.8, 2.4, pale);
+    }
+    this.solid(x, 2.24, -l * 0.58, 0.9, 0.08, az + 0.1, 'steel', false);
+    for (const sx of [-1, 1]) {
+      for (const f of [0.4, 0.72]) {
+        const cx = x + sx * 2.8;
+        const cz = -l * f;
+        this.solid(cx, 1.0, cz, 1.78, 0.06, 1.78, 'steel', false);
+        this.lightBar(cx + sx * 0.9, 0.72, cz, 0.06, 0.5, 0.5, amber, 0.7);
+        this.addGlow(cx + sx * 0.96, 0.72, cz, amber, 0.9, 0.9, 0.12);
+      }
+    }
+    this.ceilingArch(x, w - 0.2, -l * 0.58, h, 'steel', amber, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, -l * 0.58, 0, 1, 0, w * 0.35, 1.6, l * 0.18, amber, 0.1);
+    this.pulseLamp(this.buildLevel, x - 2.8, h - 2.4, -l * 0.56, amber, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 2.8, h - 2.4, -l * 0.56, pale, 36, 24, 1.9);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6699,6 +6780,9 @@ void main() {
     // v1.66 — LE DÉDALE (chapitres 1 et 2) : trois murs en chicane, couronnements, liserés, halos, faisceaux,
     // arche, brume et deux lampes ; acier et kits existants, aucun shader neuf.
     if (layout === 'dedale') this.dressV166Layout(x, w, l, h);
+    // v1.67 — L'ARÊTE (chapitres 1 et 7) : arête centrale, quatre couverts, liserés, halos, faisceaux, arche, brume
+    // et deux lampes ; acier et kits existants, aucun shader neuf.
+    if (layout === 'arete') this.dressV167Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {

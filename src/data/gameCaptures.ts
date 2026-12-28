@@ -13,6 +13,27 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v167-a',
+    src: 'img/captures/v167-a.webp',
+    title: 'LE PROJECTEUR — 2-05 ARCHIVES FROIDES (v1.67.0)',
+    legend: 'Salle de 2-05 ARCHIVES FROIDES (LE COFFRE), build v1.67.0, vue à la première personne. Salle bleu-vert sombre : murs de panneaux bleu-vert à cadre sombre et rangées de rivets clairs à droite et au fond, tuyaux et caissons orange-rouille sur le mur de droite, néons et barres lumineuses jaune, orange et bleu-cyan le long des poutres, caisson bleu nuit à chevron jaune et engrenage jaune sur le mur du fond à gauche, comptoirs bas à liseré jaune, caisses jaunes, grille claire et caisse sombre au fond à droite ; au sol, dalles vert-gris à lignes de guidage et, au premier plan à gauche, un grand cercle noir à bord rouge (zone à danger de la salle). Au centre, LE PROJECTEUR : socle et mât sombres, corps rouille et orange, grosse tête carrée à lentille orange-blanc lumineuse, collier orange au-dessous, fines pointes claires sur les flancs. Son faisceau est allumé : un long trait orange vif à cœur jaune-blanc part de lui et traverse l’image vers la gauche, à hauteur de sa tête. En bas à droite, le revolver bleu-gris du joueur, pointé vers le projecteur. Ni HUD ni texte d’interface.',
+    alt: 'Capture v1.67-a : vue à la première personne dans la salle bleu-vert sombre de 2-05 ARCHIVES FROIDES ; au centre, LE PROJECTEUR, mât sombre, corps rouille-orange et grosse tête carrée à lentille orange-blanc lumineuse ; un long faisceau orange vif à cœur jaune-blanc part de lui vers la gauche ; murs de panneaux rivetés, tuyaux orange-rouille à droite, engrenage jaune au fond, caisses jaunes, cercle noir à bord rouge au sol à gauche et revolver bleu-gris en bas à droite.',
+  },
+  {
+    id: 'v167-b',
+    src: 'img/captures/v167-b.webp',
+    title: 'LE VITRAIL ET SA BULLE — 2-03 COFFRE-FORT 02 (v1.67.0)',
+    legend: 'Salle de 2-03 COFFRE-FORT 02 (LE COFFRE), build v1.67.0, vue à la première personne. Salle bleu-vert : murs de panneaux rivetés clairs, poutres sombres, néons jaune, bleu et vert sur le mur du fond, grand engrenage orange lumineux au mur de droite avec l’enseigne « COFFRE-FORT 02 » en capitales claires, caisses à bandes jaune et noir à gauche et à droite, caisse de bois et borne sombre sur le sol aux dalles vert-gris. Au centre, LE VITRAIL, silhouette lavande à robe violette et dais de vitrail lumineux au-dessus de la tête, enfermé dans une grande bulle sphérique translucide lavande (2,8 m) qui l’entoure du sol au-dessus de sa tête ; un anneau lavande de 2,8 m est tracé au sol autour de lui. En bas à droite, le revolver bleu-gris du joueur. Ni HUD ni texte d’interface (hors l’enseigne).',
+    alt: 'Capture v1.67-b : vue à la première personne dans la salle bleu-vert de 2-03 COFFRE-FORT 02 ; au centre, LE VITRAIL, silhouette lavande à dais lumineux, entouré d’une grande bulle sphérique translucide lavande et d’un anneau lavande au sol ; engrenage orange et enseigne COFFRE-FORT 02 au mur de droite, néons jaune, bleu et vert au fond, caisses à bandes jaune et noir, revolver bleu-gris en bas à droite.',
+  },
+  {
+    id: 'v167-c',
+    src: 'img/captures/v167-c.webp',
+    title: 'LE CARROUSEL — 5-08 LES MARCHES D’OR (v1.67.0)',
+    legend: 'Salle de 5-08 LES MARCHES D’OR (LE PANTHÉON), build v1.67.0, vue à la première personne. Salle du Panthéon : murs sombres à panneaux dorés en haut et à droite, grilles de dentelles claires, grands engrenages dorés à gauche et au fond, colonnes claires, consoles et barres dorées, cubes de cuivre rouge à gauche et à droite, sol de dalles brun-or à lignes jaunes et blanches. Au centre, LE CARROUSEL, grand gardien rose-magenta (torse rose vif, tête à deux yeux orange, jambes sombres, bras levés) ; autour de lui, les six grands cercles rose vif à liseré noir de la RONDE, répartis sur une ellipse au sol à gauche, devant et à droite (le milieu de l’arène reste libre) ; de petits ennemis (blancs, jaunes, verts) debout de part et d’autre du gardien. Au premier plan, le revolver bleu-gris du joueur, pointé vers le gardien. Ni HUD ni texte d’interface.',
+    alt: 'Capture v1.67-c : vue à la première personne dans la salle dorée de 5-08 LES MARCHES D’OR ; au centre, LE CARROUSEL, grand gardien rose-magenta à tête rose et yeux orange ; six grands cercles rose vif à liseré noir répartis sur une ellipse au sol autour de lui ; engrenages et consoles dorés, cubes de cuivre rouge, petits ennemis blancs, jaunes et verts de part et d’autre, revolver bleu-gris en bas à droite.',
+  },
+  {
     id: 'v166-a',
     src: 'img/captures/v166-a.webp',
     title: 'L’AURÉOLE — 1-04 SALLE DES PISTONS (v1.66.0)',
@@ -773,6 +794,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.66 ouvrent la galerie, puis les v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v167-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v166-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v165-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v164-')),

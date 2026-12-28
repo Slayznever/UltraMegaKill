@@ -1503,8 +1503,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 SOUFFLET 03) : seizième gardien.
 // La v1.60 ajoute LE NOYEUR (index de chapitre 3 = chapitre 4 L'ABÎME dans levels.ts, niveau 36 = 4-07 LE SILENCE) : dix-septième gardien.
 // La v1.62 ajoute LE FOURCHEUR (chapitre 1 LE PRÉLUDE, index 0, niveau 5 = 1-06 LES FOURCHES) : dix-huitième gardien.
+// La v1.67 ajoute LE CARROUSEL (chapitre 5 LE PANTHÉON, index 4, niveau 47 = 5-08 LES MARCHES D'OR) : dix-neuvième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1853,6 +1854,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'FOURCHE', windup: 1.0, damage: 13, text: 'Deux branches en V depuis le gardien (±0,42 rad autour de l’axe verrouillé, 14 m de long sur 2,2 m de large chacune ; télégraphe 1,0 s, cercles rouges 0xff5a6a à liseré sombre, quatre par branche à 2, 6, 10 et 14 m, seuls ceux posés sur le sol de la salle sont dessinés, huit au plus) ; 13 dégâts non parables dans une branche, un seul coup par FOURCHE. Un pas de côté ou le dash vers le gardien l’évite.' },
       { name: 'POINTE', windup: 0.95, damage: 12, text: 'Cercle de 2,8 m verrouillé sur ta position (télégraphe 0,95 s, cercle rouge à liseré sombre) ; 12 dégâts non parables si tu restes dedans. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.67 : LE PANTHÉON a un troisième gardien (chapitre 5, index 4, 5-08 LES MARCHES D'OR) — LE CARROUSEL
+  {
+    id: 'carrousel',
+    name: 'LE CARROUSEL',
+    subtitle: 'Carrousel des marches d’or',
+    chapter: 4,
+    level: 47,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'RONDE : la meule fait le tour du pourtour de l’arène (télégraphe 1,0 s, six cercles rose sur l’ellipse mesurée entre les murs et la herse ; tour complet en 2,4 s, 15 dégâts au passage dans 1,9 m, le centre est sûr) et COUPE : cercle rose de 3,4 m sous le gardien (télégraphe 0,85 s, 13 dégâts) ; récupération 1,4 s, recharge 1,6 à 2,2 s.',
+    attacks: [
+      { name: 'RONDE', windup: 1.0, damage: 15, text: 'Six cercles rose 0xff8ad0 à liseré sombre répartis sur l’ellipse du pourtour de l’arène (mesurée entre les murs et la herse fermée, à 1,9 m des murs) ; puis la meule fait un tour complet de ce pourtour en 2,4 s : 15 dégâts non parables au passage si tu es à 1,9 m ou moins d’elle, un seul coup par RONDE. Le centre de la salle est sûr.' },
+      { name: 'COUPE', windup: 0.85, damage: 13, text: 'Cercle rose 0xff8ad0 à liseré sombre sous le gardien, de 1,6 à 3,4 m (télégraphe 0,85 s) ; 13 dégâts non parables et un recul si tu es à 3,4 m ou moins. Puis il récupère 1,4 s (anneau doré, sans bonus de dégâts), recharge 1,6 à 2,2 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

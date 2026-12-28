@@ -21,6 +21,7 @@ import { V145_SHOTS } from '../data/gameV145';
 import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
 import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
 import { DESIGN_V166, RENDER_PERF_V166 } from '../data/gameV166Render';
+import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
 import { DESIGN_V164, RENDER_PERF_V164 } from '../data/gameV164Render';
 import { DESIGN_V162, RENDER_PERF_V162 } from '../data/gameV162Render';
@@ -686,6 +687,120 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v167" data-design-v167="true">
+          <h5>LECTURE v1.67 — DEUX ESPÈCES NEUVES (86 → 88 : LE PROJECTEUR ET LE VITRAIL), 34e DISPOSITION L’ARÊTE, 19e GARDIEN LE CARROUSEL (5-08 LES MARCHES D’OR), CORRECTION DE TEXTE DE L’AURÉOLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V167.resume}
+          </p>
+          <p>
+            <b>LE PROJECTEUR :</b> {DESIGN_V167.projecteur}
+          </p>
+          <p>
+            <b>FAISCEAU DU PROJECTEUR :</b> {DESIGN_V167.projecteurFaisceau}
+          </p>
+          <p>
+            <b>LE VITRAIL :</b> {DESIGN_V167.vitrail}
+          </p>
+          <p>
+            <b>BULLE DU VITRAIL :</b> {DESIGN_V167.vitrailBulle}
+          </p>
+          <p>
+            <b>L’ARÊTE :</b> {DESIGN_V167.arete}
+          </p>
+          <p>
+            <b>LE CARROUSEL :</b> {DESIGN_V167.carrousel}
+          </p>
+          <p>
+            <b>RONDE ET COUPE :</b> {DESIGN_V167.carrouselRonde}
+          </p>
+          <p>
+            <b>CORRECTION DE TEXTE :</b> {DESIGN_V167.correction}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V167.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V167.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V167.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V167.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V167.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V167.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V167.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v167-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.66.0 → v1.67.0. Environnement : navigateur cloud Chromium, 1440×900, même protocole que la v1.66.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.66 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.67 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V167.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.66">
+                      {formatMs(row.v166.median)} ms / {formatMs(row.v166.p95)} ms
+                    </td>
+                    <td data-label="v1.67">
+                      {formatMs(row.v167.median)} ms / {formatMs(row.v167.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v166.calls} → {row.v167.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v166.programs} → {row.v167.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v166.lights} → {row.v167.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V167.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V167.protocol}
+          </p>
+          <p className="grn-note" data-perf-v167-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V167.before}
+          </p>
+          <p className="grn-note" data-perf-v167-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V167.after}
+          </p>
+          <p className="grn-note" data-perf-v167-note="true">
+            {RENDER_PERF_V167.note}
+          </p>
+          <p className="grn-note" data-perf-v167-caveat="true">
+            {RENDER_PERF_V167.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v166" data-design-v166="true">

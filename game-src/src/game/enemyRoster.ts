@@ -17,7 +17,8 @@
 // + 2 de la v1.63 (LE PIVOT et L’ENTRAVE, échange de place et chaîne au sol)
 // + 2 de la v1.64 (L’ÉCHO et L’ÉCUEIL, copie des pas et cercle solide)
 // + 2 de la v1.65 (LE PISTEUR et L’ÉVENTAIL, cercle qui poursuit le joueur et éventail de cinq cercles)
-// + 2 de la v1.66 (L’AURÉOLE et LE DEVIN, couronne creuse à centre sûr et cercle qui frappe là où tu allais),
+// + 2 de la v1.66 (L’AURÉOLE et LE DEVIN, couronne creuse à centre sûr et cercle qui frappe là où tu allais)
+// + 2 de la v1.67 (LE PROJECTEUR et LE VITRAIL, faisceau en ligne qui balaie la salle et bulle qui absorbe les tirs légers),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -108,6 +109,8 @@ export type EnemyType =
   | 'eventail'
   | 'aureole'
   | 'devin'
+  | 'projecteur'
+  | 'vitrail'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -148,7 +151,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1364,7 +1367,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     role: 'Couronne creuse : le bord blesse, le centre et le dehors sont sûrs',
     tag: 'L’AURÉOLE — COURONNE CREUSE : LE BORD BLESSE, LE CENTRE ET LE DEHORS SONT SÛRS',
     behavior:
-      'Dresseur de couronne des salles procédurales (forcé en 1-04 SALLE DES PISTONS, 2-08 LA CHAMBRE FORTE, 3-02 LES BRAISES et 6-02 LES GRANDS ROUAGES) : il garde 7 à 12 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s une couronne (anneau creux) dorée 0xf8c040 à liseré sombre verrouillée sur ta position au début de l’armement, de rayon intérieur 1,2 → 1,8 m et de rayon extérieur 2,8 → 4,2 m. À la fin des 1,0 s, si tu es dans la couronne (à plus de 1,8 m et à 4,2 m ou moins du centre, |Δy| < 2,6 m) : 6 dégâts non parables ; le disque intérieur (1,8 m ou moins) et l’extérieur (plus de 4,2 m) sont sûrs. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+      'Dresseur de couronne des salles procédurales (forcé en 1-04 SALLE DES PISTONS, 2-08 LA CHAMBRE FORTE, 3-02 LES BRAISES et 6-02 LES GRANDS ROUAGES) : il garde 7 à 12 m à vue (2,9 m/s). L’armement se fait de 5 à 14 m et à vue : il s’arrête et télégraphie 1,0 s une couronne (anneau creux) dorée 0xf8c040 à liseré sombre, verrouillée sur ta position au début de l’armement, dont les deux rayons s’ouvrent pendant les 1,0 s de 1,2 à 1,8 m (bord intérieur) et de 2,8 à 4,2 m (bord extérieur). À la fin des 1,0 s, si tu es dans la couronne (à plus de 1,8 m et à 4,2 m ou moins du centre, |Δy| < 2,6 m) : 6 dégâts non parables ; le disque intérieur (1,8 m ou moins) et l’extérieur (plus de 4,2 m) sont sûrs. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
     counter:
       'Reste sur place (1,8 m ou moins du centre) ou fuis au-delà de 4,2 m pendant les 1,0 s ; entre les deux, tu es dans la couronne. Le cercle est verrouillé sur ta position au début de l’armement : c’est ton propre déplacement qui te fait entrer dans l’anneau.',
     survivalWave: 12,
@@ -1389,6 +1392,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     hp: 44, speed: 3.0, radius: 0.56, height: 1.98, headY: 1.7, headR: 0.31,
     color: 0x7ae0ff, corpseColor: 0x24505c, heal: 21, points: 505, ranged: 0,
     newcomer: true, wave: 'v1.66',
+  },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.67)
+  {
+    type: 'projecteur',
+    name: 'LE PROJECTEUR',
+    role: 'Faisceau balayant : un trait au sol qui tourne autour de lui',
+    tag: 'LE PROJECTEUR — SON FAISCEAU BALAIE LA SALLE : PASSE DERRIÈRE LUI OU SAUTE LE TRAIT',
+    behavior:
+      'Balayeur de faisceaux des salles procédurales (forcé en 1-03 LE CONVOYEUR, 2-05 ARCHIVES FROIDES, 3-03 LE CREUSET et 5-07 LE TRÔNE VIDE) : il garde 9 à 14 m à vue (2,6 m/s). L’armement se fait de 5 à 14 m et à vue : il s’arrête et télégraphie 1,0 s six cercles orange 0xff8a4a à liseré sombre alignés sur un trait de 11 m de chaque côté de lui, dans l’axe verrouillé vers toi au début de l’armement. Puis, pendant 1,3 s, le trait s’allume (faisceau orange 0xff8a4a) et balaie la salle de 100° (1,75 rad) autour de lui, dans le sens de son orbite : si tu es à 0,85 m ou moins du trait au moment où il passe (pieds à moins de 0,85 m du sol) : 6 dégâts non parables, une seule fois par balayage. Les murs arrêtent le trait. Récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du trait avant qu’il passe : le faisceau tourne de 100° en 1,3 s, un dash de l’autre côté ou un saut (pieds à 0,85 m ou plus) suffit ; un mur ou un bloc de couvert l’arrête. Il ne bouge plus pendant l’armement et le balayage.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-03',
+    hp: 52, speed: 2.6, radius: 0.62, height: 2.12, headY: 1.84, headR: 0.34,
+    color: 0xff7a3c, corpseColor: 0x5a2410, heal: 23, points: 525, ranged: 0,
+    newcomer: true, wave: 'v1.67',
+  },
+  {
+    type: 'vitrail',
+    name: 'LE VITRAIL',
+    role: 'Bulle de protection : absorbe les tirs légers autour d’elle ou d’un allié',
+    tag: 'LE VITRAIL — SA BULLE ABSORBE LES TIRS LÉGERS : BRISE-LA AU CORPS À CORPS, AU RAIL OU À L’EXPLOSIF',
+    behavior:
+      'Protecteur des salles procédurales (forcé en 1-08 LE VENTRE, 2-03 COFFRE-FORT 02, 3-07 LE MARTEAU et 6-08 LA DYNAMO) : il garde 9 à 13 m à vue (2,9 m/s). Toutes les 4,5 à 5,5 s, il s’arrête et télégraphie 0,9 s un cercle lavande 0xc8a0ff à liseré sombre qui grandit de 1,2 à 2,8 m autour de lui ou de l’allié vivant le plus proche dans 8 m (hors gardiens, boss et sentinelles). À la fin des 0,9 s, une bulle de 2,8 m se referme sur ce porteur et absorbe jusqu’à 30 dégâts de tirs légers (revolver, fusil à pompe, clous, pièces, scie, feu) pendant 14,0 s : tant qu’elle tient, les dégâts légers touchent la bulle, pas le porteur. Un coup lourd (rail, roquette, explosion, mêlée, arc, fouet, renvoi, environnement) perce la bulle et frappe le porteur ; une fois la bulle à 0 ou expirée, il faut 4,5 à 5,5 s pour en poser une autre. Le VITRAIL ne frappe pas. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Vise le VITRAIL d’abord (46 PV) ou brise sa bulle : 30 dégâts de tirs légers la percent, un seul coup lourd (rail, roquette, mêlée) la fait éclater et passe. La bulle protège un porteur à la fois ; quand elle est sur un allié, le VITRAIL lui-même est sans protection.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-08',
+    hp: 46, speed: 2.9, radius: 0.6, height: 2.04, headY: 1.76, headR: 0.32,
+    color: 0xc8a0ff, corpseColor: 0x40305c, heal: 21, points: 510, ranged: 0,
+    newcomer: true, wave: 'v1.67',
   },
 ];
 
@@ -1484,6 +1520,9 @@ export const V165_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.66 — Les deux espèces ajoutées par la vague v1.66 (L’AURÉOLE, LE DEVIN). */
 export const V166_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.66').map((e) => e.type);
 
+/** v1.67 — Les deux espèces ajoutées par la vague v1.67 (LE PROJECTEUR, LE VITRAIL). */
+export const V167_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.67').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1528,4 +1567,5 @@ export const ENEMY_ROSTER_STATS = {
   v164: ENEMY_ROSTER.filter((e) => e.wave === 'v1.64').length,
   v165: ENEMY_ROSTER.filter((e) => e.wave === 'v1.65').length,
   v166: ENEMY_ROSTER.filter((e) => e.wave === 'v1.66').length,
+  v167: ENEMY_ROSTER.filter((e) => e.wave === 'v1.67').length,
 };

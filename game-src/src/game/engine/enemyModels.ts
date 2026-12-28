@@ -3494,6 +3494,77 @@ const DEVIN: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE PROJECTEUR (v1.67)
+// Phare-projecteur orange : trépied et mât sombres, fût de rouille, collier orange, grosse tête de projecteur
+// à lentille claire et deux feux orange sur les flancs (le faisceau qui balaie la salle).
+const PROJECTEUR: Vox[] = (() => {
+  const dk = 0x3a1e0a;
+  const rust = 0x8a4a1e;
+  const orange = 0xff8a4a;
+  const glow = 0xffd0a0;
+  const glowHi = 0xfff4e0;
+  return [
+    b(0, 0.06, 0, 0.72, 0.12, 0.66, dk),
+    b(-0.26, 0.3, 0, 0.16, 0.4, 0.18, dk),
+    b(0.26, 0.3, 0, 0.16, 0.4, 0.18, dk),
+    b(0, 0.3, -0.22, 0.16, 0.4, 0.18, dk),
+    b(0, 0.62, 0, 0.34, 0.26, 0.34, rust),
+    b(0, 0.98, 0, 0.26, 0.5, 0.26, rust),
+    b(0, 1.28, 0, 0.44, 0.18, 0.4, orange),
+    b(-0.3, 1.24, 0, 0.12, 0.1, 0.32, orange),
+    b(0.3, 1.24, 0, 0.12, 0.1, 0.32, orange),
+    b(-0.3, 1.24, 0.2, 0.12, 0.12, 0.12, glow, true),
+    b(0.3, 1.24, 0.2, 0.12, 0.12, 0.12, glow, true),
+    b(0, 1.66, 0, 0.3, 0.3, 0.3, dk),
+    b(0, 1.86, 0.02, 0.62, 0.42, 0.5, rust),
+    b(0, 1.86, 0.28, 0.5, 0.32, 0.06, orange),
+    b(0, 1.86, 0.32, 0.34, 0.2, 0.06, glow, true),
+    b(-0.16, 1.86, 0.36, 0.12, 0.12, 0.04, glowHi, true),
+    b(0.16, 1.86, 0.36, 0.12, 0.12, 0.04, glowHi, true),
+    b(0, 2.12, 0.02, 0.68, 0.08, 0.56, dk),
+    b(-0.24, 2.06, 0.02, 0.1, 0.1, 0.1, glow, true),
+    b(0.24, 2.06, 0.02, 0.1, 0.1, 0.1, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE VITRAIL (v1.67)
+// Verrier lavande : robe violette, vitrail clair au torse, bras levés portant un dais de vitrail lumineux au-dessus
+// de la tête (la bulle de protection), montants lavande et pointes claires sur les côtés.
+const VITRAIL: Vox[] = (() => {
+  const dk = 0x2c2044;
+  const lav = 0x7a5cb8;
+  const hi = 0xc8a0ff;
+  const glow = 0xe8d8ff;
+  const glowHi = 0xf8f0ff;
+  return [
+    b(0, 0.06, 0, 0.74, 0.12, 0.68, dk),
+    b(-0.2, 0.34, 0, 0.22, 0.44, 0.28, dk),
+    b(0.2, 0.34, 0, 0.22, 0.44, 0.28, dk),
+    b(0, 0.68, 0, 0.6, 0.28, 0.44, lav),
+    b(0, 1.0, 0, 0.56, 0.42, 0.38, lav),
+    b(0, 1.02, 0.2, 0.34, 0.26, 0.06, hi),
+    b(0, 1.02, 0.24, 0.2, 0.16, 0.04, glow, true),
+    b(-0.4, 1.02, 0, 0.14, 0.36, 0.24, lav),
+    b(0.4, 1.02, 0, 0.14, 0.36, 0.24, lav),
+    b(-0.42, 0.82, 0.12, 0.14, 0.14, 0.14, glowHi, true),
+    b(0.42, 0.82, 0.12, 0.14, 0.14, 0.14, glowHi, true),
+    b(-0.46, 1.24, 0, 0.1, 0.42, 0.42, hi),
+    b(0.46, 1.24, 0, 0.1, 0.42, 0.42, hi),
+    b(-0.52, 1.5, 0, 0.08, 0.1, 0.1, glow, true),
+    b(0.52, 1.5, 0, 0.08, 0.1, 0.1, glow, true),
+    b(0, 1.42, 0, 0.3, 0.18, 0.3, dk),
+    b(0, 1.62, 0.02, 0.48, 0.36, 0.42, dk),
+    b(0, 1.64, 0.25, 0.4, 0.14, 0.06, hi),
+    b(-0.11, 1.64, 0.28, 0.12, 0.1, 0.05, glow, true),
+    b(0.11, 1.64, 0.28, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.88, 0.02, 0.56, 0.14, 0.52, hi),
+    b(0, 1.88, 0.02, 0.3, 0.22, 0.68, glow, true),
+    b(-0.2, 2.0, 0.02, 0.1, 0.1, 0.1, glowHi, true),
+    b(0.2, 2.0, 0.02, 0.1, 0.1, 0.1, glowHi, true),
+    b(0, 2.04, 0.02, 0.14, 0.12, 0.14, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3581,6 +3652,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   eventail: EVENTAIL,
   aureole: AUREOLE,
   devin: DEVIN,
+  projecteur: PROJECTEUR,
+  vitrail: VITRAIL,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
