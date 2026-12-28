@@ -1501,7 +1501,7 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.49 ajoute LE FONDEUR (chapitre 3, 3-06) : quatorzième gardien.
 // La v1.52 ajoute LE SONNEUR (chapitre 4, 4-04 LES CLOCHES) : quinzième gardien, l'arène des cloches.
 // La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 SOUFFLET 03) : seizième gardien.
-// La v1.60 ajoute LE NOYEUR (chapitre 3 = L'ABÎME, 4-07 LE SILENCE) : dix-septième gardien.
+// La v1.60 ajoute LE NOYEUR (index de chapitre 3 = chapitre 4 L'ABÎME dans levels.ts, niveau 36 = 4-07 LE SILENCE) : dix-septième gardien.
 
 export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
@@ -1518,7 +1518,7 @@ export interface RoomBossDef {
   id: RoomBossId;
   name: string;
   subtitle: string;
-  /** Chapitre (index 0..6) : 3 = L'ABÎME, 4 = LE PANTHÉON, 5 = LA MACHINE-MONDE, 6 = LA PORTE DE CUIVRE. */
+  /** Chapitre (index 0..6) : 0 = PRÉLUDE, 1 = LE COFFRE, 2 = LA FOURNAISE, 3 = L'ABÎME (chapitre 4), 4 = LE PANTHÉON (chapitre 5), 5 = LA MACHINE-MONDE (chapitre 6), 6 = LA PORTE DE CUIVRE (chapitre 7). */
   chapter: number;
   /** Niveau (index 0..69) où se trouve la salle du boss. */
   level: number;
@@ -1819,7 +1819,7 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     reward: 'soin',
     rewardText: 'Soin +40 PV',
   },
-  // ---- v1.60 : L'ABÎME a un quatrième gardien (chapitre 4, 4-07 LE SILENCE) — LE NOYEUR
+  // ---- v1.60 : L'ABÎME (chapitre 4, index 3) a un quatrième gardien (niveau 36 = 4-07 LE SILENCE) — LE NOYEUR
   {
     id: 'noyeur',
     name: 'LE NOYEUR',

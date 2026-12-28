@@ -301,7 +301,8 @@ export type RoomLayout =
   | 'cloches'
   | 'terrasses'
   | 'estrade'
-  | 'martyrs';
+  | 'martyrs'
+  | 'remparts';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -332,6 +333,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   terrasses: 'TERRASSES DE MARBRE',
   estrade: 'ESTRADE DES NOYÉS',
   martyrs: 'COULOIR DES MARTYRS',
+  remparts: 'REMPARTS CROISÉS',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -457,6 +459,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // garde son décor et son tirage (salle de trame).
   41: 'martyrs',
   45: 'martyrs',
+  // v1.61 — 29e disposition, REMPARTS CROISÉS, pour le chapitre 3 (LA FOURNAISE, indices 2) : 3-05 LA COULÉE (24)
+  // et 3-07 LE MARTEAU (26), deux niveaux sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55)
+  // garde son décor et son tirage (salle de trame).
+  24: 'remparts',
+  26: 'remparts',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -723,6 +730,27 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     const lx = x - (w - 2.2);
     blocks.push({ x: lx, z: -l * 0.46, sx: 1.6, sy: 0.95, sz: 1.6 });
     blocks.push({ x: lx, z: -l * 0.7, sx: 1.6, sy: 0.95, sz: 1.6 });
+  } else if (layout === 'remparts') {
+    // Remparts croisés (Fournaise, chapitre 3, v1.61) : deux hauteurs de part et d'autre de la nef et un mur
+    // haut au centre qui casse la ligne de vue. À gauche, un rempart bas (0,95 m) gravit par deux degrés
+    // (0,32 m puis 0,64 m) ; à droite, un rempart haut (1,60 m) gravit par trois degrés (0,40 m, 0,80 m puis
+    // 1,20 m) ; au centre, un mur de 4,2 m sur 2,4 m (z = −0,60 l) ; deux couverts bas (0,95 m) de part et
+    // d'autre de l'axe, en avant du mur. Dix blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m)
+    // et l'arène du gardien (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.6;
+    const lx = x - (w - 2.2);
+    const rx = x + (w - 2.2);
+    const lf = cz + l * 0.14;
+    blocks.push({ x: lx, z: cz, sx: 3.6, sy: 0.95, sz: l * 0.28 });
+    blocks.push({ x: lx, z: lf + 0.45, sx: 3.0, sy: 0.64, sz: 0.9 });
+    blocks.push({ x: lx, z: lf + 1.35, sx: 3.0, sy: 0.32, sz: 0.9 });
+    blocks.push({ x: rx, z: cz, sx: 3.6, sy: 1.6, sz: l * 0.28 });
+    blocks.push({ x: rx, z: lf + 0.45, sx: 3.0, sy: 1.2, sz: 0.9 });
+    blocks.push({ x: rx, z: lf + 1.35, sx: 3.0, sy: 0.8, sz: 0.9 });
+    blocks.push({ x: rx, z: lf + 2.25, sx: 3.0, sy: 0.4, sz: 0.9 });
+    blocks.push({ x, z: cz, sx: 4.2, sy: 2.4, sz: 0.8 });
+    blocks.push({ x: x - 2.6, z: -l * 0.4, sx: 1.8, sy: 0.95, sz: 1.8 });
+    blocks.push({ x: x + 2.6, z: -l * 0.38, sx: 1.8, sy: 0.95, sz: 1.8 });
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -1150,6 +1178,27 @@ const V160_FORCED: Record<number, EnemyType> = {
   41: 'chantre', 43: 'chantre', 46: 'chantre', 47: 'chantre',   // 5-02 LES COLONNES, 5-04 LA NEF BLANCHE, 5-07 LE TRÔNE VIDE, 5-08 LES MARCHES D’OR
 };
 
+// v1.61 — les deux nouvelles espèces (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE) entrent dans le pool de
+// leur chapitre à partir du 2e palier (stage 1), comme les espèces v1.47 à v1.60.
+const V161_POOL_CHAPTER: [number, EnemyType, number][] = [
+  [1, 'rodeur', 1], [6, 'phare', 1],
+];
+for (const [ch, type, first] of V161_POOL_CHAPTER) {
+  for (let stage = first; stage < 5; stage++) {
+    const p = CHAPTER_POOLS[ch]?.[stage];
+    if (p && !p.includes(type)) p.push(type);
+  }
+}
+
+// v1.61 — placement en dur : quatre niveaux précis par espèce, dans son chapitre, hors niveaux à gardien de salle
+// (2-07, 2-09, 7-03, 7-06) et hors niveaux de fin de chapitre (2-10, 7-10). La 6-06 (55), salle de trame,
+// reste sans espèce v1.61 imposée. Chaque niveau porte un DIXIÈME emplacement imposé (même effectif : un emplacement
+// existant change de type), à (p.x − 5,5 ; −5,5), sans effacer les placements v1.46 à v1.60.
+const V161_FORCED: Record<number, EnemyType> = {
+  11: 'rodeur', 13: 'rodeur', 14: 'rodeur', 15: 'rodeur',   // 2-02 SALLE DES COMPTES, 2-04 LE GRAND LIVRE, 2-05 ARCHIVES FROIDES, 2-06 LE PÉAGE
+  61: 'phare', 63: 'phare', 66: 'phare', 68: 'phare',       // 7-02 LES PASSAGES, 7-04 LE PONT DE LAMES, 7-07 LA FORGE DES PORTES, 7-09 LE GRAND PASSAGE
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1347,6 +1396,19 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV160, x: Number((p.x + 5.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.61 — placement en dur : un DIXIÈME emplacement de la salle porte l'espèce imposée (même effectif).
+  const forcedV161 = V161_FORCED[level];
+  if (forcedV161) {
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 5.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = forcedV161;
+      list[at]!.x = Number((p.x - 5.5).toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type: forcedV161, x: Number((p.x - 5.5).toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;
@@ -4280,7 +4342,7 @@ void main() {
     void accent;
   }
 
-  // v1.44 : relief réel des chapitres 4 à 7 — passerelles et balcons de fonte dans L'ABÎME (ch 3),
+  // v1.44 : relief réel des chapitres 4 à 7 — passerelles et balcons de fonte dans L'ABÎME (index 3 = chapitre 4),
   // arcatures et statues en niche dans LE PANTHÉON (ch 4), conduites et passerelles techniques dans
   // LA MACHINE-MONDE (ch 5), linteaux et grilles de cuivre dans LA PORTE DE CUIVRE (ch 6).
   // Mêmes règles de placement que la v1.43 : hors herse (±2,8 m), hors blocs de la disposition et

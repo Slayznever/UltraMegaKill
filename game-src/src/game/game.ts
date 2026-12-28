@@ -656,6 +656,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('boutoir', 'ronde');
   // Nouvelles espèces (v1.60) : LE MORTIER et LE CHANTRE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('mortier', 'chantre');
+  // Nouvelles espèces (v1.61) : LE RODEUR et LE PHARE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('rodeur', 'phare');
   return pool;
 }
 
@@ -731,6 +733,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'ronde') return wave >= 16 ? 2 : 1;
   if (type === 'mortier') return wave >= 16 ? 2 : 1;
   if (type === 'chantre') return wave >= 16 ? 2 : 1;
+  if (type === 'rodeur') return wave >= 16 ? 2 : 1;
+  if (type === 'phare') return wave >= 16 ? 2 : 1;
   return 99;
 }
 

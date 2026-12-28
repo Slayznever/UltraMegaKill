@@ -3006,6 +3006,86 @@ const CHANTRE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE RODEUR (v1.61)
+// Rôdeur du Coffre : silhouette fine et voûtée, capuche profonde, deux yeux violets, longs bras griffus
+// et pans de manteau effilés ; le corps s'effface quand il rôde invisible (TypeVisuals, champ hidden).
+const RODEUR: Vox[] = (() => {
+  const coat = 0x3a3458;
+  const coatHi = 0x5a5288;
+  const coatDk = 0x1e1a30;
+  const steel = 0x6a6a78;
+  const bone = 0xc8bcd8;
+  const glow = 0xb08cff;
+  const glowHi = 0xe8d8ff;
+  return [
+    b(-0.16, 0.12, 0.02, 0.2, 0.24, 0.34, coatDk),
+    b(0.16, 0.12, 0.02, 0.2, 0.24, 0.34, coatDk),
+    b(-0.3, 0.62, -0.06, 0.16, 0.56, 0.22, coatDk),
+    b(0.3, 0.62, -0.06, 0.16, 0.56, 0.22, coatDk),
+    b(0, 0.56, -0.02, 0.46, 0.62, 0.34, coat),
+    b(0, 0.6, 0.16, 0.3, 0.4, 0.06, coatHi),
+    b(0, 0.96, 0.02, 0.62, 0.34, 0.42, coat),
+    b(0, 1.02, 0.2, 0.34, 0.24, 0.08, coatDk),
+    b(-0.4, 0.98, 0.04, 0.2, 0.3, 0.3, coatHi),
+    b(0.4, 0.98, 0.04, 0.2, 0.3, 0.3, coatHi),
+    b(-0.46, 0.7, 0.14, 0.16, 0.42, 0.18, coatDk),
+    b(-0.48, 0.46, 0.26, 0.14, 0.24, 0.2, coat),
+    b(-0.48, 0.34, 0.38, 0.1, 0.1, 0.22, bone),
+    b(-0.54, 0.34, 0.42, 0.06, 0.06, 0.18, bone),
+    b(0.46, 0.7, 0.14, 0.16, 0.42, 0.18, coatDk),
+    b(0.48, 0.46, 0.26, 0.14, 0.24, 0.2, coat),
+    b(0.48, 0.34, 0.38, 0.1, 0.1, 0.22, bone),
+    b(0.54, 0.34, 0.42, 0.06, 0.06, 0.18, bone),
+    b(0, 1.28, 0.02, 0.46, 0.3, 0.4, coatDk),
+    b(0, 1.44, 0.06, 0.4, 0.3, 0.42, coat),
+    b(0, 1.52, 0.24, 0.3, 0.22, 0.1, coatDk),
+    b(-0.09, 1.5, 0.28, 0.08, 0.07, 0.04, glow, true),
+    b(0.09, 1.5, 0.28, 0.08, 0.07, 0.04, glow, true),
+    b(0, 1.38, 0.3, 0.12, 0.05, 0.04, glowHi, true),
+    b(-0.2, 1.5, -0.2, 0.1, 0.34, 0.12, steel),
+    b(0.2, 1.5, -0.2, 0.1, 0.34, 0.12, steel),
+    b(0, 1.68, -0.04, 0.2, 0.14, 0.2, coatHi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE PHARE (v1.61)
+// Projecteur de la Porte de Cuivre : trépied de fonte et de laiton, fût à volants, lanterne carrée à
+// lentille cyan, deux ailettes de refroidissement et un câble qui pend dans le dos.
+const PHARE: Vox[] = (() => {
+  const steel = 0x5a6470;
+  const steelHi = 0x8a96a4;
+  const dk = 0x222a30;
+  const brass = 0xa07a3a;
+  const brassHi = 0xd8a850;
+  const glow = 0x38d8e8;
+  const glowHi = 0xd8ffff;
+  return [
+    b(-0.42, 0.08, 0.08, 0.3, 0.16, 0.5, dk),
+    b(0.42, 0.08, 0.08, 0.3, 0.16, 0.5, dk),
+    b(0, 0.08, -0.3, 0.3, 0.16, 0.42, dk),
+    b(-0.3, 0.44, 0, 0.14, 0.62, 0.14, steel),
+    b(0.3, 0.44, 0, 0.14, 0.62, 0.14, steel),
+    b(0, 0.44, -0.26, 0.14, 0.62, 0.14, steel),
+    b(0, 0.74, 0, 0.44, 0.16, 0.44, brass),
+    b(0, 1.06, 0, 0.34, 0.5, 0.34, steel),
+    b(0, 1.06, 0.16, 0.24, 0.36, 0.06, steelHi),
+    b(0, 1.32, 0, 0.52, 0.16, 0.52, brassHi),
+    b(0, 1.72, 0, 0.66, 0.64, 0.6, dk),
+    b(-0.3, 1.72, 0, 0.08, 0.5, 0.44, steelHi),
+    b(0.3, 1.72, 0, 0.08, 0.5, 0.44, steelHi),
+    b(0, 1.72, 0.28, 0.5, 0.46, 0.08, glow, true),
+    b(0, 1.72, 0.32, 0.34, 0.3, 0.06, glowHi, true),
+    b(0, 1.72, -0.3, 0.46, 0.42, 0.06, steel),
+    b(0, 2.12, 0, 0.7, 0.14, 0.64, brass),
+    b(-0.16, 2.2, 0, 0.12, 0.1, 0.12, glow, true),
+    b(0.16, 2.2, 0, 0.12, 0.1, 0.12, glow, true),
+    b(-0.44, 1.24, -0.06, 0.12, 0.36, 0.36, steel),
+    b(0.44, 1.24, -0.06, 0.12, 0.36, 0.36, steel),
+    b(0.1, 0.9, -0.3, 0.1, 0.5, 0.1, dk),
+    b(0.14, 0.6, -0.34, 0.1, 0.12, 0.1, brass),
+  ];
+})();
+
 // --------------------------------------------------------------- GUETTEUR (v1.44)
 // Tireur embusqué bleu nuit : longue capote, capuche, fente à œil clair, fusil à canon long et sac à dos.
 const GUETTEUR: Vox[] = (() => {
@@ -3188,6 +3268,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   ronde: RONDE,
   mortier: MORTIER,
   chantre: CHANTRE,
+  rodeur: RODEUR,
+  phare: PHARE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

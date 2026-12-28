@@ -95,7 +95,8 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.43 — Un de plus, chapitre 5 en 5-05 : COURONNE (zone, ruée dorée et pluie de trois orbes d'or).
  *  v1.44 — Un de plus, chapitre 6 en 6-03 : REGULATEUR (tir et mêlée, balayage de cinq orbes et presse en ligne).
  *  v1.57 — Un de plus, chapitre 3 en 3-04 : TAMBOUR (zone, BATTUE de deux cercles et BANDE en ligne).
- *  v1.60 — Un de plus, chapitre 3 (L'ABÎME) en 4-07 : NOYEUR (zone, MARÉE en onde, BOURBIER de quatre cercles et CRUE/NOYADE en phase 2). */
+ *  v1.60 — Un de plus, index de chapitre 3 = chapitre 4 L'ABÎME, en 4-07 LE SILENCE (niveau 36) : NOYEUR (zone, MARÉE en onde, BOURBIER de quatre cercles et CRUE/NOYADE en phase 2).
+ *  v1.61 — Deux espèces de plus : RODEUR (invisible en approche, embuscade de 1,0 s) en LE COFFRE et PHARE (rayon continu de 2,2 s) en LA PORTE DE CUIVRE. */
 export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
@@ -144,6 +145,17 @@ const CHANTRE_RADIUS = 7.0;
 const CHANTRE_RENFORT = 24;
 const CHANTRE_RENFORT_T = 6.0;
 const CHANTRE_MAX = 4;
+/** v1.61 — LE RODEUR : rayon du cercle d'embuscade (m), durée de l'armement (s) et dégâts au centre. */
+const RODEUR_R = 2.8;
+const RODEUR_WINDUP = 1.0;
+const RODEUR_DMG = 14;
+/** v1.61 — LE PHARE : longueur du rayon continu (m), demi-largeur de la bande blessante (m),
+ *  durée du rayon (s), intervalle entre deux touches (s) et dégâts par touche. */
+const PHARE_LEN = 16;
+const PHARE_HALF = 0.75;
+const PHARE_BEAM_T = 2.2;
+const PHARE_TICK = 0.7;
+const PHARE_DMG = 6;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -491,6 +503,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   ronde: [1.5, 1.1, 2.2],
   mortier: [2.7, 1.5, 0.6],
   chantre: [1.8, 1.7, 0.7],
+  rodeur: [1.1, 0.9, 2.3],
+  phare: [0.5, 2.0, 2.2],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -505,6 +519,8 @@ const VIS_S = new THREE.Vector3();
 const VIS_P = new THREE.Vector3();
 const VIS_SM = new THREE.Matrix4();
 const VIS_SQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+// v1.61 — LE RODEUR invisible : matrice zéro réutilisée (corps, lueur et ombre masqués).
+const VIS_ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
 class TypeVisuals {
   body: THREE.InstancedMesh;
@@ -678,6 +694,13 @@ class TypeVisuals {
     for (const [slot, enemy] of this.used) {
       if (!enemy.alive) {
         this.release(slot);
+        continue;
+      }
+      // v1.61 — LE RODEUR : invisible hors de son embuscade (corps, lueur et ombre à l'échelle zéro).
+      if (enemy.hidden) {
+        this.body.setMatrixAt(slot, VIS_ZERO);
+        this.glow.setMatrixAt(slot, VIS_ZERO);
+        this.shadows.setMatrixAt(slot, VIS_ZERO);
         continue;
       }
       const t = enemy.anim;
@@ -918,6 +941,12 @@ export class Enemy implements EnemyLike {
   /** Baliste : point visé verrouillé. */
   lockX = 0;
   lockZ = 0;
+  /** v1.61 — LE RODEUR : invisible (corps, lueur et ombre masqués) tant que hidden est vrai. */
+  hidden = false;
+  /** v1.61 — LE PHARE : axe au sol du rayon continu verrouillé (vecteur unitaire) et délai avant la prochaine touche. */
+  beamDX = 0;
+  beamDZ = 1;
+  beamTick = 0;
   /** v1.53 — LE BALAYEUR : le rideau a déjà touché le joueur pendant ce balayage (un seul coup par rideau). */
   curtainHit = false;
   /** v1.53 — LA CLOISON : axe de la cloison à venir (0 = mur mince en x, 1 = mur mince en z). */
@@ -1170,6 +1199,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'mortier' || this.type === 'chantre') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'rodeur' || this.type === 'phare') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -2458,7 +2491,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -2469,7 +2502,9 @@ export class EnemyManager {
               !(e.type === 'balayeur' && e.state === 'attack') &&
               !(e.type === 'miroir' && e.state === 'attack') &&
               !(e.type === 'suintement' && e.puddles.length > 0) &&
-              !(e.type === 'mortier' && e.state === 'attack')
+              !(e.type === 'mortier' && e.state === 'attack') &&
+              !(e.type === 'rodeur' && (e.state === 'chase' || e.state === 'attack')) &&
+              !(e.type === 'phare' && e.state === 'attack')
             )
               continue;
           } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur') continue;
@@ -3187,6 +3222,12 @@ export class EnemyManager {
         break;
       case 'chantre':
         this.aiChantre(enemy, dt, dist);
+        break;
+      case 'rodeur':
+        this.aiRodeur(enemy, dt, dist);
+        break;
+      case 'phare':
+        this.aiPhare(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -8614,6 +8655,208 @@ export class EnemyManager {
     return n;
   }
 
+  // ============================================================ v1.61 — LE RODEUR (LE COFFRE), LE PHARE (LA PORTE DE CUIVRE)
+  /** LE RODEUR : invisible en approche (seul l'anneau violet 0x6a5cc8 de 0,55 m à ses pieds le trahit) ; entre 4 et 9 m il se montre, verrouille la position du joueur et télégraphie 1,0 s un cercle violet 0x9a8cff à liseré sombre, rayon 1,6 → 2,8 m ; à la fin des 1,0 s, jusqu'à 14 dégâts non parables au centre (dégressifs, 4 au bord). Frappe 0,45 s, récupération visible 0,7 s, puis il redevient invisible après 0,7 s de traque. Recharge 2,4 à 3,2 s. */
+  private aiRodeur(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      enemy.hidden = true;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.hidden = false;
+      enemy.telegraph = RODEUR_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.04 + Math.sin(enemy.anim * 14) * 0.05;
+      if (enemy.stateTime >= RODEUR_WINDUP) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const at = new THREE.Vector3(enemy.lockX, gy, enemy.lockZ);
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), RODEUR_R);
+        this.fx.sparks(new THREE.Vector3(enemy.lockX, gy + 1.0, enemy.lockZ), new THREE.Vector3(0, 1, 0), 10, 0x9a8cff);
+        this.audio.play('slam', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.4 });
+        this.damageAreaPlayer(at, RODEUR_R, RODEUR_DMG);
+        const p = this.partner;
+        if (p && p.alive()) {
+          const pd = Math.hypot(p.pos.x - enemy.lockX, p.pos.z - enemy.lockZ);
+          if (pd < RODEUR_R) p.onDamage(RODEUR_DMG * this.dmgMul() * (1 - pd / (RODEUR_R * 1.4)), enemy.pos.clone());
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      enemy.hidden = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // Exposé : visible et vulnérable, il recule un peu avant de se fondre dans le décor.
+      enemy.hidden = false;
+      this.facePlayer(enemy, dt, 7);
+      const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+      const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+      this.moveGround(enemy, -ux * 0.6, -uz * 0.6, CFG.rodeur.speed * 0.6, dt);
+      if (enemy.stateTime > 0.7) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.4, 3.2);
+      }
+      return;
+    }
+    // Traque : visible 0,7 s après la récupération, puis invisible (hidden).
+    enemy.hidden = enemy.stateTime > 0.7;
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 8) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 4) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.6;
+      dz = ux * enemy.orbitDir * 0.6;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.rodeur.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.03;
+    if (enemy.attackCd <= 0 && dist < 9) {
+      enemy.hidden = false;
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.7 });
+    }
+  }
+
+  /** LE PHARE : garde 8 à 14 m, à vue ; depuis 4 à 16 m il s'arrête et télégraphie 1,0 s cinq cercles cyan 0x38d8e8 à liseré sombre (rayon 0,9 m, centrés de 2,5 à 14,5 m) sur l'axe verrouillé (la visée suit le joueur 0,6 s puis se fige) ; puis un rayon continu cyan 0x38d8e8 de 16 m pendant 2,2 s : 6 dégâts non parables toutes les 0,7 s (trois touches au plus, 18 dégâts) si la capsule du joueur (0,75 m de l'axe) coupe la ligne avant le mur. Récupération 0,8 s, recharge 3,2 à 4,0 s. */
+  private aiPhare(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = 1.0;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.02 + Math.sin(enemy.anim * 18) * 0.03;
+      // La visée suit le joueur pendant 0,6 s ; l'axe se fige ensuite pour les 0,4 dernières secondes.
+      if (enemy.stateTime < 0.6) {
+        const ddx = this.player.pos.x - enemy.pos.x;
+        const ddz = this.player.pos.z - enemy.pos.z;
+        const d = Math.hypot(ddx, ddz) || 1;
+        enemy.beamDX = ddx / d;
+        enemy.beamDZ = ddz / d;
+      }
+      enemy.yaw = Math.atan2(enemy.beamDX, enemy.beamDZ);
+      if (enemy.stateTime >= 1.0) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.beamTick = PHARE_TICK;
+        this.audio.play('beam', { volume: 0.8, pan: this.panFor(enemy.pos), pitch: 1.1 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.04 + Math.sin(enemy.anim * 26) * 0.04;
+      const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + enemy.headY, enemy.pos.z);
+      const along = new THREE.Vector3(enemy.beamDX, 0, enemy.beamDZ);
+      const ray = this.world.raycast(from, along, PHARE_LEN);
+      const wallD = ray ? Math.hypot(ray.point.x - from.x, ray.point.z - from.z) : PHARE_LEN;
+      const end = from.clone().addScaledVector(along, wallD);
+      // Rayon continu : deux traçantes ré-armées chaque image (cyan 0x38d8e8 et cœur pâle 0xd8ffff).
+      this.fx.tracer(from, end, 0x38d8e8, 0.07, 0.26);
+      this.fx.tracer(from, end, 0xd8ffff, 0.05, 0.1);
+      enemy.beamTick -= dt;
+      if (enemy.beamTick <= 0) {
+        enemy.beamTick += PHARE_TICK;
+        // Touche si la capsule du joueur (rayon 0,72 m) coupe la bande, avant le mur.
+        const px = this.player.pos.x - from.x;
+        const pz = this.player.pos.z - from.z;
+        const pAlong = px * enemy.beamDX + pz * enemy.beamDZ;
+        const perp = Math.abs(px * enemy.beamDZ - pz * enemy.beamDX);
+        if (pAlong > 0 && pAlong < wallD && perp < PHARE_HALF + 0.02) {
+          this.damagePlayer(PHARE_DMG, enemy);
+          this.fx.sparks(this.player.pos.clone().setY(this.player.pos.y + 1.1), new THREE.Vector3(0, 1, 0), 6, 0x38d8e8);
+        }
+        const p = this.partner;
+        if (p && p.alive()) {
+          const qx = p.pos.x - from.x;
+          const qz = p.pos.z - from.z;
+          const qAlong = qx * enemy.beamDX + qz * enemy.beamDZ;
+          const qPerp = Math.abs(qx * enemy.beamDZ - qz * enemy.beamDX);
+          if (qAlong > 0 && qAlong < wallD && qPerp < PHARE_HALF + 0.02) p.onDamage(PHARE_DMG * this.dmgMul(), enemy.pos.clone());
+        }
+      }
+      // Un mur entre lui et le joueur casse le rayon ; la durée écoulée le termine aussi.
+      if (enemy.stateTime >= PHARE_BEAM_T || !this.canSee(enemy)) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.2, 4.0);
+        this.audio.play('click', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 0.8 });
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 14) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.5;
+      dz = ux * enemy.orbitDir * 0.5;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.phare.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.03;
+    if (enemy.attackCd <= 0 && dist >= 4 && dist <= PHARE_LEN && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      const ddx = enemy.lockX - enemy.pos.x;
+      const ddz = enemy.lockZ - enemy.pos.z;
+      const d = Math.hypot(ddx, ddz) || 1;
+      enemy.beamDX = ddx / d;
+      enemy.beamDZ = ddz / d;
+      enemy.yaw = Math.atan2(enemy.beamDX, enemy.beamDZ);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.25 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -11600,6 +11843,35 @@ export class EnemyManager {
         out.push([r2(px), r2(gy + 0.12), r2(pz), r2(e.puddles[i + 2]!), e.puddles[i + 6]! < 0.8 ? 0xd8ffb0 : 0x9aff6a, 1]);
       }
       return out.slice(0, 6);
+    }
+    // v1.61 — LE RODEUR (cercle violet 0x9a8cff à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant
+    // l'embuscade de 1,0 s, puis rose pâle 0xffc8f0 à la frappe ; en approche invisible, un petit anneau
+    // violet 0x6a5cc8 de 0,55 m à ses pieds signale sa présence) et LE PHARE (cinq cercles cyan 0x38d8e8
+    // à liseré sombre le long de l'axe verrouillé, de 2,5 à 14,5 m, rayon 0,9 m pendant l'armement de 1,0 s,
+    // puis 0xd8ffff pendant le rayon continu).
+    if (e.type === 'rodeur') {
+      if (e.state === 'windup' || e.state === 'attack') {
+        const k = e.state === 'windup' ? Math.min(1, e.stateTime / RODEUR_WINDUP) : 1;
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.6 + k * 1.2), e.state === 'windup' ? 0x9a8cff : 0xffc8f0, 1]);
+        return out.slice(0, 1);
+      }
+      if (e.state === 'chase' && e.hidden) {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), 0.55, 0x6a5cc8, 1]);
+        return out.slice(0, 1);
+      }
+      return out;
+    }
+    if (e.type === 'phare' && (e.state === 'windup' || e.state === 'attack')) {
+      const k = e.state === 'windup' ? Math.min(1, e.stateTime / 1.0) : 1;
+      for (let i = 0; i < 5; i++) {
+        const d = 2.5 + i * 3;
+        const px = e.pos.x + e.beamDX * d;
+        const pz = e.pos.z + e.beamDZ * d;
+        const gy = this.world.groundAt(px, e.pos.y + 1.0, pz);
+        out.push([r2(px), r2(gy + 0.1), r2(pz), r2(0.9 * (e.state === 'windup' ? 0.6 + 0.4 * k : 1)), e.state === 'windup' ? 0x38d8e8 : 0xd8ffff, 1]);
+      }
+      return out.slice(0, 5);
     }
     // v1.60 — LE MORTIER (cercle ambre 0xffb040 à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant
     // l'armement, puis jaune pâle 0xffe08a pendant le vol de l'obus) et LE CHANTRE (cercle doré 0xffe070 à liseré
