@@ -1,4 +1,5 @@
 import { V165_FEATURES, V165_PERF, V165_SHOTS } from '../data/gameV165';
+import { GameV165Lecture } from './GameV165Lecture';
 import { SectionHead } from './ui';
 
 /** VAGUE 70 — section de la v1.65.0 : deux nouvelles espèces LE PISTEUR et L’ÉVENTAIL (84 espèces), 32e disposition LE BASTION, deux captures, trame 6-06 HAUTE, compteurs relus (84 espèces, 32 dispositions, 88 boss). */
@@ -78,6 +79,8 @@ export function GameV165Section() {
           </figure>
         ))}
       </div>
+
+      <GameV165Lecture />
     </section>
   );
 }
