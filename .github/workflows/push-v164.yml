@@ -2,6 +2,10 @@ name: Push v1.64 from bundle
 on:
   workflow_dispatch:
     inputs:
+      bundle_url:
+        description: 'URL of the git bundle to fetch and push'
+        required: true
+        default: 'https://e79a3c40b0c626f6-15-204-162-119.serveousercontent.com/repo.bundle'
       delete_branch:
         description: 'Delete the temporary push branch after the push'
         default: 'false'
@@ -17,9 +21,9 @@ jobs:
           fetch-depth: 0
       - name: Fetch bundle and push
         env:
-          BUNDLE_URL: https://d97fd6d06b8d3e.app.lhr.life/repo.bundle
+          BUNDLE_URL: ${{ inputs.bundle_url }}
         run: |
-          curl -sSL --max-time 1200 -o /tmp/repo.bundle "$BUNDLE_URL"
+          curl -sSL --max-time 600 -o /tmp/repo.bundle "$BUNDLE_URL"
           ls -la /tmp/repo.bundle
           git bundle verify /tmp/repo.bundle
           git fetch /tmp/repo.bundle "refs/heads/main:refs/remotes/bundle/main"
