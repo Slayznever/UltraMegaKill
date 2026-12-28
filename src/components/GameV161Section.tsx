@@ -1,7 +1,8 @@
 import { V161_FEATURES, V161_PERF, V161_SHOTS } from '../data/gameV161';
 import { SectionHead } from './ui';
+import { GameV161Lecture } from './GameV161Lecture';
 
-/** VAGUE 66 — section de la v1.61.0 : LE RODEUR et LE PHARE (76 → 78 espèces), 29e disposition REMPARTS CROISÉS en 3-05 et 3-07, deux captures, trame 6-06 HAUTE, compteurs relus. Pas de lecture détaillée #lecture-v161. */
+/** VAGUE 66 — section de la v1.61.0 : LE RODEUR et LE PHARE (76 → 78 espèces), 29e disposition REMPARTS CROISÉS en 3-05 et 3-07, deux captures, trame 6-06 HAUTE, compteurs relus. Lecture détaillée #lecture-v161 embarquée en fin de section. */
 export function GameV161Section() {
   return (
     <section id="v161" className="guide-section v144" aria-labelledby="v161-title">
@@ -71,6 +72,8 @@ export function GameV161Section() {
           </figure>
         ))}
       </div>
+
+      <GameV161Lecture />
     </section>
   );
 }
