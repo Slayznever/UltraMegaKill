@@ -25,8 +25,9 @@ export const changelog: ChangelogWave[] = [
     date: "2026-12-28",
     commits: [
       { hash: "PUBLICATION", date: "2026-12-28", subject: "Point the wave 66 journal to the real hashes of main for v1.61" },
-      { hash: "PUBLICATION", date: "2026-12-28", subject: "Publish v1.61: LE RODEUR, LE PHARE, REMPARTS CROISÉS, captures, perf, design-v161, journal and version 1.61.0" },
-      { hash: "PUBLICATION", date: "2026-12-28", subject: "Add LE RODEUR and LE PHARE, two new species, and the 29th layout REMPARTS CROISÉS, for v1.61" },
+      { hash: "2cb5a59", date: "2026-12-28", subject: "Merge v1.61 from bundle" },
+      { hash: "db2e7d7", date: "2026-12-28", subject: "Publish v1.61: LE RODEUR, LE PHARE, REMPARTS CROISÉS, captures, perf, design-v161, journal and version 1.61.0" },
+      { hash: "54cb5d8", date: "2026-12-28", subject: "Add LE RODEUR and LE PHARE, two new species, and the 29th layout REMPARTS CROISÉS, for v1.61" },
       { hash: "81b5c5b", date: "2026-12-27", subject: "Point the wave 66 journal after the v1.60 site reread" },
       { hash: "a0651f3", date: "2026-12-27", subject: "Point the wave 66 journal to the real hashes of main for the v1.60 site reread" },
       { hash: "fd140c2", date: "2026-12-27", subject: "Reread v1.60 in wave 74: add the lecture-v160, fix the 4-07 chapter and rewrite the v160 capture legends" },
