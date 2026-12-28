@@ -181,6 +181,9 @@ interface RoomHazardDef {
   ring: THREE.Mesh;
   spin: THREE.Object3D | null;
   jetT: number;
+  /** v1.62 — DALLES À POINTES : état du déclenchement et temps écoulé dans cet état (s). */
+  trig: 'idle' | 'warn' | 'active' | 'cool';
+  trigT: number;
 }
 
 export interface LevelInfo {
@@ -769,7 +772,9 @@ export function inLayoutBlocks(blocks: LayoutBlock[], x: number, z: number, r: n
 // Un danger réutilisable par chapitre : visible, télégraphié (avertissement ~0,9 s), puis actif (~1,3 s,
 // la zone blesse), puis repos (~2,4 s). Les dégâts sont appliqués par game.ts à partir de hazardZones().
 // En qualité BAS, les meshes lourds sont masqués (trackHeavy) et les dangers ne s'arment jamais.
-export type HazardKind = 'brulures' | 'broyeurs' | 'forges' | 'failles' | 'lames' | 'vapeur' | 'courant';
+// v1.62 — huitième type, 'pointes' : dalle à pointes déclenchée au passage du joueur, placée dans trois niveaux seulement
+// (V162_POINTES_LEVELS) et hors du choix automatique par chapitre (HAZARD_BY_CHAPTER reste à sept types).
+export type HazardKind = 'brulures' | 'broyeurs' | 'forges' | 'failles' | 'lames' | 'vapeur' | 'courant' | 'pointes';
 
 export interface HazardZone {
   x: number;
@@ -788,7 +793,14 @@ export const HAZARD_BY_CHAPTER: HazardKind[] = ['brulures', 'broyeurs', 'forges'
 export const HAZARD_PERIOD = 4.6;
 export const HAZARD_WARN = 0.9;
 export const HAZARD_ACTIVE = 1.3;
-const HAZARD_RADIUS: Record<HazardKind, number> = { brulures: 1.8, broyeurs: 2.0, forges: 1.9, failles: 2.2, lames: 1.7, vapeur: 2.0, courant: 2.1 };
+const HAZARD_RADIUS: Record<HazardKind, number> = { brulures: 1.8, broyeurs: 2.0, forges: 1.9, failles: 2.2, lames: 1.7, vapeur: 2.0, courant: 2.1, pointes: 1.9 };
+/** v1.62 — Dalles à pointes : télégraphe (s), actif (s), repos (s) et rayon de déclenchement au passage du joueur (m). */
+export const POINTES_WARN = 1.0;
+export const POINTES_ACTIVE = 0.8;
+export const POINTES_REST = 1.2;
+export const POINTES_TRIGGER = 2.6;
+/** v1.62 — Niveaux à dalle à pointes (trois seulement) : 4 = 1-05 FONDERIE 09, 14 = 2-05 ARCHIVES FROIDES, 46 = 5-07 LE TRÔNE VIDE. */
+export const V162_POINTES_LEVELS: Set<number> = new Set([4, 14, 46]);
 
 // Nom de la disposition d'une salle pour les cartons et les info-bulles (vide pour les salles historiques du slot 0).
 export function roomLayoutLabel(level: number): string {
@@ -2673,9 +2685,9 @@ void main() {
   private chapterHazard(level: number, kind: HazardKind, x: number, z: number, phase: number): void {
     const r = HAZARD_RADIUS[kind];
     const col =
-      kind === 'brulures' ? 0xff5a24 : kind === 'broyeurs' ? 0xffc040 : kind === 'forges' ? 0xff7030 : kind === 'failles' ? 0xb46cff : kind === 'lames' ? 0xffe08a : kind === 'courant' ? 0xffb050 : 0xffa050;
+      kind === 'brulures' ? 0xff5a24 : kind === 'broyeurs' ? 0xffc040 : kind === 'forges' ? 0xff7030 : kind === 'failles' ? 0xb46cff : kind === 'lames' ? 0xffe08a : kind === 'courant' ? 0xffb050 : kind === 'pointes' ? 0xff4a5a : 0xffa050;
     const coreCol =
-      kind === 'brulures' ? 0xffa040 : kind === 'broyeurs' ? 0xff4a30 : kind === 'forges' ? 0xffd060 : kind === 'failles' ? 0x45f0d0 : kind === 'lames' ? 0xfff2c0 : kind === 'courant' ? 0xbffff0 : 0xfff0d8;
+      kind === 'brulures' ? 0xffa040 : kind === 'broyeurs' ? 0xff4a30 : kind === 'forges' ? 0xffd060 : kind === 'failles' ? 0x45f0d0 : kind === 'lames' ? 0xfff2c0 : kind === 'courant' ? 0xbffff0 : kind === 'pointes' ? 0xffe0e0 : 0xfff0d8;
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     // Plaque au sol (grille sombre) et anneau de télégraphe.
@@ -2788,6 +2800,23 @@ void main() {
       gl.rotation.x = -Math.PI / 2;
       gl.position.y = 0.07;
       core.add(gl);
+    } else if (kind === 'pointes') {
+      // Dalles à pointes (v1.62) : neuf piquets de fer à pointe claire qui jaillissent quand la dalle est active.
+      const steel = this.surfaceMat('steel');
+      const tipMat = this.decoMat(coreCol, true);
+      for (let ix = -1; ix <= 1; ix++) {
+        for (let iz = -1; iz <= 1; iz++) {
+          const px = ix * r * 0.48;
+          const pz = iz * r * 0.48;
+          const hh = 1.05 + ((Math.abs(ix) + Math.abs(iz)) % 2) * 0.25;
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.22, hh, 5), steel);
+          spike.position.set(px, hh / 2, pz);
+          core.add(spike);
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 5), tipMat);
+          tip.position.set(px, hh + 0.12, pz);
+          core.add(tip);
+        }
+      }
     } else {
       // Vapeur brûlante : buse centrale et jet épais.
       const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 0.5, 10), this.surfaceMat('steel'));
@@ -2808,7 +2837,7 @@ void main() {
     });
     this.group.add(g);
     this.trackHeavy(g);
-    this.hazards.push({ level, kind, x, z, r, phase, timer: 0, core, ring, spin, jetT: 0 });
+    this.hazards.push({ level, kind, x, z, r, phase, timer: 0, core, ring, spin, jetT: 0, trig: 'idle', trigT: 0 });
   }
 
   // Habillage approfondi des chapitres 1 à 5 (v1.22) : tuyauteries murales et de plafond, caisses et
@@ -6371,6 +6400,24 @@ void main() {
         }
       }
     }
+    // v1.62 — DALLES À POINTES : danger à déclenchement, posé dans TROIS niveaux seulement (V162_POINTES_LEVELS :
+    // 1-05 FONDERIE 09, 2-05 ARCHIVES FROIDES, 5-07 LE TRÔNE VIDE). Un seul par salle, au centre du passage, hors
+    // blocs de la disposition et hors des autres dangers ; les dangers de chapitre restent inchangés.
+    if (V162_POINTES_LEVELS.has(info.index)) {
+      const pr = HAZARD_RADIUS.pointes;
+      const pc: [number, number, number][] = [];
+      for (const fz of [0.26, 0.48, 0.36, 0.58, 0.2]) {
+        for (const dx of [0, 2, -2, 3.4, -3.4, 4.8, -4.8]) pc.push([x + dx, -l * fz, pr + 0.5]);
+      }
+      for (const c of [...pc]) pc.push([c[0], c[1], 0.9]);
+      for (const [hx, hz, pad] of pc) {
+        if (hz > -l * 0.2) continue;
+        if (inLayoutBlocks(blocks, hx, hz, pad)) continue;
+        if (this.hazards.some((o) => o.level === info.index && Math.hypot(o.x - hx, o.z - hz) < (o.r + pr) * 1.6)) continue;
+        this.chapterHazard(info.index, 'pointes', hx, hz, 0);
+        break;
+      }
+    }
     // Habillage approfondi des chapitres 1 à 5 (v1.22) : plus de props, tuyaux, décors de sol, fumée,
     // et une lampe à arc supplémentaire par chambre. Chapitre 6 : inchangé (v1.21).
     if (ch <= 4 || ch === COPPER_CHAPTER) this.dressChapterDeep(info, ch, blocks, rng);
@@ -7820,6 +7867,11 @@ void main() {
     const out: HazardZone[] = [];
     for (const hz of this.hazards) {
       if (hz.level !== this.activeLevel) continue;
+      // v1.62 — Dalle à pointes : elle ne blesse que pendant son état actif (0,8 s après le télégraphe de 1,0 s).
+      if (hz.kind === 'pointes') {
+        if (hz.trig === 'active') out.push({ x: hz.x, z: hz.z, r: hz.r, kind: hz.kind });
+        continue;
+      }
       const t = (hz.timer + hz.phase) % HAZARD_PERIOD;
       if (t >= HAZARD_WARN && t < HAZARD_WARN + HAZARD_ACTIVE) out.push({ x: hz.x, z: hz.z, r: hz.r, kind: hz.kind });
     }
@@ -7832,7 +7884,20 @@ void main() {
     for (const hz of this.hazards) {
       if (hz.level !== this.activeLevel) continue;
       const t = (hz.timer + hz.phase) % HAZARD_PERIOD;
-      const phase: HazardMark['phase'] = this.quality === 'low' ? 'rest' : t < HAZARD_WARN ? 'warn' : t < HAZARD_WARN + HAZARD_ACTIVE ? 'active' : 'rest';
+      const phase: HazardMark['phase'] =
+        this.quality === 'low'
+          ? 'rest'
+          : hz.kind === 'pointes'
+            ? hz.trig === 'warn'
+              ? 'warn'
+              : hz.trig === 'active'
+                ? 'active'
+                : 'rest'
+            : t < HAZARD_WARN
+              ? 'warn'
+              : t < HAZARD_WARN + HAZARD_ACTIVE
+                ? 'active'
+                : 'rest';
       out.push({ level: hz.level, x: hz.x, z: hz.z, r: hz.r, kind: hz.kind, phase });
     }
     return out;
@@ -7903,6 +7968,10 @@ void main() {
         hz.core.visible = false;
         hz.core.scale.y = 1;
         hz.core.rotation.y = 0;
+        // v1.62 : une dalle à pointes repart au repos à chaque entrée dans la salle.
+        hz.trig = 'idle';
+        hz.trigT = 0;
+        hz.ring.scale.set(1, 1, 1);
       }
     }
   }
@@ -8139,9 +8208,58 @@ void main() {
         hz.core.visible = false;
         continue;
       }
+      const ringMat = hz.ring.material as THREE.MeshBasicMaterial;
+      if (hz.kind === 'pointes') {
+        // v1.62 — Dalle à pointes : elle se déclenche au passage du joueur (2,6 m au sol au plus), télégraphie
+        // 1,0 s (anneau rouge clignotant qui grandit de 0,45 à 1 × le rayon), frappe 0,8 s (piquets sortis) puis
+        // se repose 1,2 s avant de pouvoir se réarmer.
+        const dxp = playerPos.x - hz.x;
+        const dzp = playerPos.z - hz.z;
+        const near = dxp * dxp + dzp * dzp <= POINTES_TRIGGER * POINTES_TRIGGER && Math.abs(playerPos.y) < 1.5;
+        if (hz.trig === 'idle') {
+          ringMat.opacity = 0.34;
+          hz.ring.scale.set(1, 1, 1);
+          hz.core.visible = false;
+          if (near) {
+            hz.trig = 'warn';
+            hz.trigT = 0;
+          }
+        } else if (hz.trig === 'warn') {
+          hz.trigT += dt;
+          const k = Math.min(1, hz.trigT / POINTES_WARN);
+          ringMat.opacity = 0.35 + 0.55 * Math.abs(Math.sin(hz.trigT * 12));
+          hz.ring.scale.set(0.45 + 0.55 * k, 0.45 + 0.55 * k, 1);
+          hz.core.visible = false;
+          if (hz.trigT >= POINTES_WARN) {
+            hz.trig = 'active';
+            hz.trigT = 0;
+            hz.ring.scale.set(1, 1, 1);
+            hz.core.visible = true;
+            hz.core.scale.y = 1;
+          }
+        } else if (hz.trig === 'active') {
+          hz.trigT += dt;
+          ringMat.opacity = 0.95;
+          hz.core.visible = true;
+          hz.core.scale.y = Math.min(1, 0.25 + hz.trigT / 0.12);
+          if (hz.trigT >= POINTES_ACTIVE) {
+            hz.trig = 'cool';
+            hz.trigT = 0;
+            hz.core.visible = false;
+          }
+        } else {
+          hz.trigT += dt;
+          ringMat.opacity = 0.22;
+          hz.core.visible = false;
+          if (hz.trigT >= POINTES_REST) {
+            hz.trig = 'idle';
+            hz.trigT = 0;
+          }
+        }
+        continue;
+      }
       hz.timer += dt;
       const t = (hz.timer + hz.phase) % HAZARD_PERIOD;
-      const ringMat = hz.ring.material as THREE.MeshBasicMaterial;
       if (t < HAZARD_WARN) {
         // Avertissement : anneau clignotant, cœur encore éteint.
         ringMat.opacity = 0.35 + 0.55 * Math.abs(Math.sin(t * 12));

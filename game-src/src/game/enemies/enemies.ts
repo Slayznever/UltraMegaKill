@@ -96,8 +96,9 @@ export type SentinelleVariant = 'brute' | 'tireuse' | 'zone';
  *  v1.44 — Un de plus, chapitre 6 en 6-03 : REGULATEUR (tir et mêlée, balayage de cinq orbes et presse en ligne).
  *  v1.57 — Un de plus, chapitre 3 en 3-04 : TAMBOUR (zone, BATTUE de deux cercles et BANDE en ligne).
  *  v1.60 — Un de plus, index de chapitre 3 = chapitre 4 L'ABÎME, en 4-07 LE SILENCE (niveau 36) : NOYEUR (zone, MARÉE en onde, BOURBIER de quatre cercles et CRUE/NOYADE en phase 2).
- *  v1.61 — Deux espèces de plus : RODEUR (invisible en approche, embuscade de 1,0 s) en LE COFFRE et PHARE (rayon continu de 2,2 s) en LA PORTE DE CUIVRE. */
-export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur';
+ *  v1.61 — Deux espèces de plus : RODEUR (invisible en approche, embuscade de 1,0 s) en LE COFFRE et PHARE (rayon continu de 2,2 s) en LA PORTE DE CUIVRE.
+ *  v1.62 — Un de plus, chapitre 1 (LE PRÉLUDE, index 0) en 1-06 LES FOURCHES (niveau 5) : FOURCHEUR (zone, FOURCHE en V et POINTE en cercle). */
+export type RoomBossVariant = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur';
 /** v1.26 — Nom affiché d'un boss de salle (barre de vie, musée, coop). */
 export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   briseur: 'BRISEUR',
@@ -117,13 +118,14 @@ export const ROOM_BOSS_NAMES: Record<RoomBossVariant, string> = {
   sonneur: 'SONNEUR',
   tambour: 'TAMBOUR',
   noyeur: 'NOYEUR',
+  fourcheur: 'FOURCHEUR',
 };
 /** v1.27 / v1.30 / v1.34 / v1.42 / v1.43 / v1.44 — Variante de boss de salle ↔ numéro de snapshot coop (1..11). */
 export function roomBossVariantCode(v: RoomBossVariant): number {
-  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : v === 'sonneur' ? 15 : v === 'tambour' ? 16 : 17;
+  return v === 'briseur' ? 1 : v === 'oeil' ? 2 : v === 'forge' ? 3 : v === 'lien' ? 4 : v === 'verrou' ? 5 : v === 'veilleur' ? 6 : v === 'brasier' ? 7 : v === 'faille' ? 8 : v === 'pilon' ? 9 : v === 'couronne' ? 10 : v === 'regulateur' ? 11 : v === 'contrepoids' ? 12 : v === 'soupirail' ? 13 : v === 'fondeur' ? 14 : v === 'sonneur' ? 15 : v === 'tambour' ? 16 : v === 'noyeur' ? 17 : 18;
 }
 export function roomBossVariantFromCode(code: number): RoomBossVariant {
-  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : code === 16 ? 'tambour' : code === 17 ? 'noyeur' : 'briseur';
+  return code === 2 ? 'oeil' : code === 3 ? 'forge' : code === 4 ? 'lien' : code === 5 ? 'verrou' : code === 6 ? 'veilleur' : code === 7 ? 'brasier' : code === 8 ? 'faille' : code === 9 ? 'pilon' : code === 10 ? 'couronne' : code === 11 ? 'regulateur' : code === 12 ? 'contrepoids' : code === 13 ? 'soupirail' : code === 14 ? 'fondeur' : code === 15 ? 'sonneur' : code === 16 ? 'tambour' : code === 17 ? 'noyeur' : code === 18 ? 'fourcheur' : 'briseur';
 }
 /** Nombre de coups dans le dos qui brisent le pavois du PAVIOS. */
 const PAVIOS_GUARD = 3;
@@ -156,6 +158,12 @@ const PHARE_HALF = 0.75;
 const PHARE_BEAM_T = 2.2;
 const PHARE_TICK = 0.7;
 const PHARE_DMG = 6;
+/** v1.62 — LE FOURCHEUR : longueur d'une branche de la FOURCHE (m), demi-largeur (m), demi-angle entre les
+ *  deux branches (rad) et rayon du cercle de la POINTE (m). */
+const FOURCHEUR_LEN = 14;
+const FOURCHEUR_HALF = 1.1;
+const FOURCHEUR_ANGLE = 0.42;
+const FOURCHEUR_R = 2.8;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -568,6 +576,7 @@ class TypeVisuals {
     sonneur: new THREE.Color(1.15, 0.9, 1.75),
     tambour: new THREE.Color(1.6, 1.15, 0.62),
     noyeur: new THREE.Color(0.5, 1.05, 1.6),
+    fourcheur: new THREE.Color(1.85, 0.55, 0.62),
   };
   private salleGlowTint: Record<RoomBossVariant, THREE.Color> = {
     briseur: new THREE.Color(1.9, 0.6, 0.5),
@@ -587,6 +596,7 @@ class TypeVisuals {
     sonneur: new THREE.Color(1.7, 1.05, 2.3),
     tambour: new THREE.Color(2.2, 1.55, 0.75),
     noyeur: new THREE.Color(0.7, 1.5, 2.3),
+    fourcheur: new THREE.Color(2.4, 0.75, 0.85),
   };
   salleBody(v: RoomBossVariant): THREE.Color {
     return this.salleBodyTint[v] ?? this.white;
@@ -752,6 +762,8 @@ class TypeVisuals {
               ? 1.22
             : enemy.variant === 'tambour'
               ? 1.18
+            : enemy.variant === 'fourcheur'
+              ? 1.16
             : enemy.variant === 'briseur'
             ? 1.32
             : enemy.variant === 'oeil'
@@ -1272,6 +1284,8 @@ export class Enemy implements EnemyLike {
     if (this.type === 'salle' && this.variant === 'tambour' && this.state === 'recover') amount *= 1.5;
     // v1.60 — NOYEUR : après sa série, il s'ouvre 1,4 s : dégâts ×1,5.
     if (this.type === 'salle' && this.variant === 'noyeur' && this.state === 'recover') amount *= 1.5;
+    // v1.62 — FOURCHEUR : après la frappe, il s'ouvre 1,4 s : dégâts ×1,5.
+    if (this.type === 'salle' && this.variant === 'fourcheur' && this.state === 'recover') amount *= 1.5;
     // v1.46 — PORTE-SCEAU : le sceau absorbe les tirs légers (revolver, clous, pièces) tant qu'il a des PV ;
     // les coups lourds (explosion, rail, mêlée, environnement, renvoi, arc, fouet) et les tirs à la tête le traversent.
     if (this.sealHp > 0 && !info.headshot) {
@@ -2507,7 +2521,7 @@ export class EnemyManager {
               !(e.type === 'phare' && e.state === 'attack')
             )
               continue;
-          } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur') continue;
+          } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur') continue;
         }
         for (const r of this.groundRings(e)) {
           if (n >= 40) break;
@@ -8883,6 +8897,7 @@ export class EnemyManager {
     else if (enemy.variant === 'sonneur') this.aiSalleSonneur(enemy, dt, dist);
     else if (enemy.variant === 'tambour') this.aiSalleTambour(enemy, dt, dist);
     else if (enemy.variant === 'noyeur') this.aiSalleNoyeur(enemy, dt, dist);
+    else if (enemy.variant === 'fourcheur') this.aiSalleFourcheur(enemy, dt, dist);
     else this.aiSalleBrasier(enemy, dt, dist);
   }
 
@@ -10429,6 +10444,156 @@ export class EnemyManager {
         dz /= len;
       }
       enemy.volley.push(dx, dz);
+      enemy.yaw = Math.atan2(dx, dz);
+    }
+    enemy.state = 'windup';
+    enemy.stateTime = 0;
+  }
+
+  // ============================================================ v1.62 — LE FOURCHEUR (LE PRÉLUDE, 1-06 LES FOURCHES, zone)
+  // Deux attaques. FOURCHE : télégraphe 1,0 s (huit cercles rouges 0xff5a6a à liseré sombre, quatre par branche,
+  // à 2, 6, 10 et 14 m), puis deux branches en V depuis le gardien (±0,42 rad autour de l'axe verrouillé, 14 m
+  // de long sur 2,2 m de large chacune) frappent : 13 dégâts non parables dans une branche, un seul coup.
+  // POINTE : télégraphe 0,95 s (un cercle rouge de 2,8 m sur la position verrouillée du joueur), puis 12 dégâts
+  // non parables dans le cercle. Puis RÉCUPÉRATION 1,4 s (anneau doré, dégâts ×1,5), recharge 1,6 à 2,2 s.
+  private aiSalleFourcheur(enemy: Enemy, dt: number, dist: number): void {
+    this.facePlayer(enemy, dt, 2.2);
+    if (enemy.state === 'windup') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.telegraph = enemy.nextAtk === 0 ? 1.0 : 0.95;
+      if (enemy.stateTime >= enemy.telegraph) {
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        enemy.dashCombo = 0;
+        if (enemy.nextAtk === 0) {
+          // FOURCHE : les deux branches en V frappent.
+          const a1x = enemy.volley[0] ?? 0;
+          const a1z = enemy.volley[1] ?? 1;
+          const a2x = enemy.volley[2] ?? 0;
+          const a2z = enemy.volley[3] ?? 1;
+          for (const [bx, bz] of [[a1x, a1z], [a2x, a2z]] as [number, number][]) {
+            for (let i = 1; i <= 4; i++) {
+              const d = i * 4 - 2;
+              const tx = enemy.pos.x + bx * d;
+              const tz = enemy.pos.z + bz * d;
+              const gy = this.world.groundAt(tx, enemy.pos.y + 1.0, tz);
+              // Au-delà du sol de la salle (mur ou vide), pas d'anneau d'impact.
+              if (gy < enemy.pos.y - 3) continue;
+              this.fx.ring(new THREE.Vector3(tx, gy + 0.15, tz), 1.3);
+            }
+          }
+          if (this.player.isAlive() && Math.abs(this.player.pos.y - enemy.pos.y) < 2.6) {
+            const rx = this.player.pos.x - enemy.pos.x;
+            const rz = this.player.pos.z - enemy.pos.z;
+            let hit = false;
+            for (const [bx, bz] of [[a1x, a1z], [a2x, a2z]] as [number, number][]) {
+              const along = rx * bx + rz * bz;
+              const side = Math.abs(rx * bz - rz * bx);
+              if (along >= 0 && along <= FOURCHEUR_LEN && side <= FOURCHEUR_HALF) hit = true;
+            }
+            if (hit) {
+              enemy.dashCombo = 1;
+              this.damagePlayer(13, enemy);
+              this.player.addShake(0.3);
+            }
+          }
+          this.audio.play('slam', { volume: 0.7, pan: this.panFor(enemy.pos), pitch: 0.55 });
+        } else {
+          // POINTE : le cercle verrouillé éclate.
+          const tx = enemy.volley[0] ?? enemy.pos.x;
+          const tz = enemy.volley[1] ?? enemy.pos.z;
+          const gy = this.world.groundAt(tx, enemy.pos.y + 1.0, tz);
+          this.fx.ring(new THREE.Vector3(tx, gy + 0.15, tz), FOURCHEUR_R);
+          this.fx.smoke(new THREE.Vector3(tx, gy + 0.6, tz), 1.8, 0.8, 0xff5a6a);
+          if (
+            this.player.isAlive() &&
+            Math.abs(this.player.pos.y - gy) < 2.4 &&
+            Math.hypot(this.player.pos.x - tx, this.player.pos.z - tz) <= FOURCHEUR_R
+          ) {
+            enemy.dashCombo = 1;
+            this.damagePlayer(12, enemy);
+            this.player.addShake(0.26);
+          }
+          this.audio.play('slam', { volume: 0.65, pan: this.panFor(enemy.pos), pitch: 0.72 });
+        }
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime >= 0.45) {
+        enemy.volley.length = 0;
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      // 1,4 s : il s'ouvre, dégâts ×1,5 (voir takeDamage) ; anneau doré au sol.
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 1.4) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(1.6, 2.2);
+      }
+      return;
+    }
+    // chase : garde 8 à 13 m, orbite entre les deux.
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.8;
+      dz = -uz * 0.8;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.3;
+      dz = ux * enemy.orbitDir * 0.3;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.salle.speed * 0.55, dt);
+    enemy.bobY = 0.2 + Math.sin(enemy.anim * 2.2) * 0.08;
+    if (enemy.attackCd <= 0 && dist < 26) {
+      this.startFourcheurAttack(enemy);
+      this.audio.play('click', { volume: 0.6, pan: this.panFor(enemy.pos), pitch: 0.56 });
+    }
+  }
+
+  /** v1.62 — FOURCHEUR : arme la FOURCHE (0, deux branches à ±0,42 rad) ou la POINTE (1, cercle de 2,8 m sur le joueur). */
+  private startFourcheurAttack(enemy: Enemy): void {
+    enemy.volley.length = 0;
+    if (Math.random() < 0.5) {
+      enemy.nextAtk = 1;
+      // Position verrouillée du joueur (cercle de 2,8 m), bornée à 14 m du gardien.
+      let tx = this.player.pos.x;
+      let tz = this.player.pos.z;
+      const rx = tx - enemy.pos.x;
+      const rz = tz - enemy.pos.z;
+      const d = Math.hypot(rx, rz) || 1;
+      if (d > 14) {
+        tx = enemy.pos.x + (rx / d) * 14;
+        tz = enemy.pos.z + (rz / d) * 14;
+      }
+      enemy.volley.push(tx, tz);
+    } else {
+      enemy.nextAtk = 0;
+      let dx = this.player.pos.x - enemy.pos.x;
+      let dz = this.player.pos.z - enemy.pos.z;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.6) {
+        dx = 0;
+        dz = 1;
+      } else {
+        dx /= len;
+        dz /= len;
+      }
+      // Deux branches à ±0,42 rad autour de l'axe verrouillé : (dx1, dz1) et (dx2, dz2).
+      const c = Math.cos(FOURCHEUR_ANGLE);
+      const s = Math.sin(FOURCHEUR_ANGLE);
+      enemy.volley.push(dx * c - dz * s, dx * s + dz * c, dx * c + dz * s, -dx * s + dz * c);
       enemy.yaw = Math.atan2(dx, dz);
     }
     enemy.state = 'windup';
@@ -12046,6 +12211,39 @@ export class EnemyManager {
       if (e.state === 'attack' && e.nextAtk === 0) {
         out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(2.4 + Math.min(1, e.stateTime) * 6.6), 0xa8e8ff, 1]);
         return out;
+      }
+      return out;
+    }
+    // v1.62 — LE FOURCHEUR : FOURCHE (huit cercles rouges 0xff5a6a à liseré sombre, quatre par branche, à 2, 6,
+    // 10 et 14 m du gardien), POINTE (cercle 0xff5a6a de 2,8 m sur la position verrouillée) et RÉCUPÉRATION
+    // (anneau doré 1,5 → 2,5 m).
+    if (e.type === 'salle' && e.variant === 'fourcheur') {
+      if (e.state === 'recover') {
+        out.push([r2(e.pos.x), r2(e.pos.y + 0.1), r2(e.pos.z), r2(1.5 + Math.min(1, e.stateTime / 1.4) * 1.0), 0xffe08a]);
+        return out;
+      }
+      if (e.state === 'windup') {
+        if (e.nextAtk === 0 && e.volley.length >= 4) {
+          for (const [bx, bz] of [[e.volley[0]!, e.volley[1]!], [e.volley[2]!, e.volley[3]!]] as [number, number][]) {
+            for (let i = 1; i <= 4; i++) {
+              const d = i * 4 - 2;
+              const tx = e.pos.x + bx * d;
+              const tz = e.pos.z + bz * d;
+              const gy = this.world.groundAt(tx, e.pos.y + 1.0, tz);
+              // v1.62 : un cercle hors du sol de la salle (mur ou vide) n'est pas dessiné.
+              if (gy < e.pos.y - 3) continue;
+              out.push([r2(tx), r2(gy + 0.1), r2(tz), 1.3, 0xff5a6a, 1]);
+            }
+          }
+          return out.slice(0, 8);
+        }
+        if (e.nextAtk === 1 && e.volley.length >= 2) {
+          const tx = e.volley[0]!;
+          const tz = e.volley[1]!;
+          const gy = this.world.groundAt(tx, e.pos.y + 1.0, tz);
+          out.push([r2(tx), r2(gy + 0.1), r2(tz), FOURCHEUR_R, 0xff5a6a, 1]);
+          return out;
+        }
       }
       return out;
     }

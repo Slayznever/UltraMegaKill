@@ -2527,7 +2527,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.60) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — 1-09, 2-07, 2-09, 3-04, 3-06, 3-09, 4-04, 4-05, 4-07, 4-08, 5-05, 5-09, 6-03, 6-07, 6-09, 7-03, 7-06</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.62) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — 1-06, 1-09, 2-07, 2-09, 3-04, 3-06, 3-09, 4-04, 4-05, 4-07, 4-08, 5-05, 5-09, 6-03, 6-07, 6-09, 7-03, 7-06</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -2988,7 +2988,7 @@ export class Game {
       this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false, { variant: sentinelVariant });
       this.onEnemySpawned();
     }
-    // BOSS DE SALLE (v1.26) : un gardien court par chapitre 4 à 7 (ROOM_BOSSES), hors épreuve, Rush et défi.
+    // BOSS DE SALLE (v1.26, dix-huit gardiens en v1.62 dans ROOM_BOSSES) : un gardien court par salle, hors épreuve, Rush et défi.
     // La herse reste ouverte tant que le joueur n'entre pas dans la salle intermédiaire (updateRoomBoss).
     {
       const def = trial || this.rush.active ? null : roomBossForLevel(level);

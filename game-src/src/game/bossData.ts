@@ -1502,8 +1502,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.52 ajoute LE SONNEUR (chapitre 4, 4-04 LES CLOCHES) : quinzième gardien, l'arène des cloches.
 // La v1.57 ajoute LE TAMBOUR (chapitre 3, 3-04 SOUFFLET 03) : seizième gardien.
 // La v1.60 ajoute LE NOYEUR (index de chapitre 3 = chapitre 4 L'ABÎME dans levels.ts, niveau 36 = 4-07 LE SILENCE) : dix-septième gardien.
+// La v1.62 ajoute LE FOURCHEUR (chapitre 1 LE PRÉLUDE, index 0, niveau 5 = 1-06 LES FOURCHES) : dix-huitième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1834,6 +1835,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
       { name: 'MARÉE', windup: 0.95, damage: 12, text: 'Quatre cercles bleus à 2,4 / 4,6 / 6,8 / 9,0 m (télégraphe 0,95 s, liseré sombre) ; l’onde part de lui et grandit de 2,4 à 9,0 m en 1,0 s : 12 dégâts non parables au passage du front, un seul coup par MARÉE. Sauter (pieds à 0,85 m ou plus) ou sortir des 9,0 m l’évite.' },
       { name: 'BOURBIER', windup: 1.0, damage: 11, text: 'Quatre cercles de 1,9 m verrouillés au sol (sous le joueur puis trois autour, télégraphe 1,0 s, bleu clair à liseré sombre) ; un seul coup de 11 dégâts non parables si tu te tiens dans l’un d’eux.' },
       { name: 'NOYADE', windup: 1.05, damage: 15, text: 'Phase 2 seulement : cercle de 3,4 m verrouillé sur ta position (télégraphe 1,05 s, bleu profond à liseré sombre) ; 15 dégâts non parables si tu restes dedans. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.62 : LE PRÉLUDE a un deuxième gardien (chapitre 1, index 0, 1-06 LES FOURCHES) — LE FOURCHEUR
+  {
+    id: 'fourcheur',
+    name: 'LE FOURCHEUR',
+    subtitle: 'Gardien des fourches',
+    chapter: 0,
+    level: 5,
+    hp: 285,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'FOURCHE : deux branches rouges en V (±0,42 rad autour de l’axe verrouillé, télégraphe 1,0 s, 14 m de long sur 2,2 m de large chacune, 13 dégâts) et POINTE : un cercle rouge de 2,8 m verrouillé sur ta position (télégraphe 0,95 s, 12 dégâts) ; récupération 1,4 s (dégâts ×1,5, anneau doré), recharge 1,6 à 2,2 s.',
+    attacks: [
+      { name: 'FOURCHE', windup: 1.0, damage: 13, text: 'Deux branches en V depuis le gardien (±0,42 rad autour de l’axe verrouillé, 14 m de long sur 2,2 m de large chacune ; télégraphe 1,0 s, cercles rouges 0xff5a6a à liseré sombre, quatre par branche à 2, 6, 10 et 14 m, seuls ceux posés sur le sol de la salle sont dessinés, huit au plus) ; 13 dégâts non parables dans une branche, un seul coup par FOURCHE. Un pas de côté ou le dash vers le gardien l’évite.' },
+      { name: 'POINTE', windup: 0.95, damage: 12, text: 'Cercle de 2,8 m verrouillé sur ta position (télégraphe 0,95 s, cercle rouge à liseré sombre) ; 12 dégâts non parables si tu restes dedans. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
