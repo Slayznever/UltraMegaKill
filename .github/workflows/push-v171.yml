@@ -1,0 +1,20 @@
+name: push-v171
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch and push v1.71
+        run: |
+          git -c http.extraHeader="X-Pinggy-No-Screen: true" fetch https://ktuar-15-204-162-119.free.pinggy.net/v171.bundle main:incoming
+          git config user.name "Freebuff"
+          git config user.email "cloud@freebuff.local"
+          git rebase incoming
+          git push origin HEAD:main
