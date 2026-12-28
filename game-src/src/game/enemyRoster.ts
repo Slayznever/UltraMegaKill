@@ -14,7 +14,8 @@
 // + 2 de la v1.55 (LE PESE-OR en LE PANTHÉON, LA SOUPAPE en LA MACHINE-MONDE) + 2 de la v1.58 (L’ENRAYEUR en LA PORTE DE CUIVRE, LE SUINTEMENT en L’ABÎME)
 // + 2 de la v1.59 (LE BOUTOIR en LA FOURNAISE, LA RONDE en LA MACHINE-MONDE) + 2 de la v1.60 (LE MORTIER en L’ABÎME, LE CHANTRE en LE PANTHÉON)
 // + 2 de la v1.61 (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE)
-// + 2 de la v1.63 (LE PIVOT et L’ENTRAVE, échange de place et chaîne au sol),
+// + 2 de la v1.63 (LE PIVOT et L’ENTRAVE, échange de place et chaîne au sol)
+// + 2 de la v1.64 (L’ÉCHO et L’ÉCUEIL, copie des pas et cercle solide),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -99,6 +100,8 @@ export type EnemyType =
   | 'phare'
   | 'pivot'
   | 'entrave'
+  | 'echo'
+  | 'ecueil'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -139,7 +142,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1282,6 +1285,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x4ad88a, corpseColor: 0x1e5a3a, heal: 22, points: 500, ranged: 0,
     newcomer: true, wave: 'v1.63',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.64)
+  {
+    type: 'echo',
+    name: 'L’ÉCHO',
+    role: 'Copie tes pas, décalé de 7 m',
+    tag: 'L’ÉCHO — IL COPIE TES PAS DÉCALÉS : SON CERCLE SE VERROUILLE SUR TOI, BOUGE',
+    behavior:
+      'Copieur des salles procédurales (chapitres 2 à 7, forcé en 2-05 ARCHIVES FROIDES, 3-08 SCORIES, 4-09 LA DERNIÈRE PORTE et 6-08 LA DYNAMO) : il ne te poursuit pas. Il garde à tes côtés un décalage fixe de 6 à 8 m et refait tes pas à l’identique — si tu avances, il avance ; si tu tournes à gauche, il tourne à gauche. Depuis 3,5 à 10 m et à vue, il s’arrête et télégraphie 1,0 s un cercle cyan 0x36c8b8 à liseré sombre de 2,7 m verrouillé sur ta position. À la fin des 1,0 s, si tu es encore dans le cercle : 5 dégâts non parables, puis il change de côté (le décalage s’inverse). Récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle cyan pendant les 1,0 s. Comme il copie tes pas avec 7 m de décalage, mène-le contre un mur ou un bloc : bloqué, il ne peut pas te suivre et reste hors de portée de tir.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-05',
+    hp: 44, speed: 3.4, radius: 0.55, height: 1.95, headY: 1.66, headR: 0.32,
+    color: 0x36c8b8, corpseColor: 0x14524a, heal: 20, points: 490, ranged: 0,
+    newcomer: true, wave: 'v1.64',
+  },
+  {
+    type: 'ecueil',
+    name: 'L’ÉCUEIL',
+    role: 'Dresse un cercle solide qui bloque le passage',
+    tag: 'L’ÉCUEIL — SON CERCLE DEVIENT UN BLOC PLEIN 3,0 s : CONTOURNE-LE',
+    behavior:
+      'Dresseur de mur des salles procédurales (chapitres 1 à 7, forcé en 1-05 LE DÉTROIT, 3-02 LES BRAISES, 5-03 LE CHŒUR DE MARBRE et 7-02 LES PASSAGES) : il garde 6 à 10 m à vue. Depuis 4 à 14 m, il s’arrête et télégraphie 1,0 s un cercle ardoise 0x7a9ab8 à liseré sombre de 3,0 m verrouillé sur ta position. À la fin des 1,0 s : si tu es dans le cercle, 4 dégâts non parables et tu es repoussé au bord ; puis le cercle devient SOLIDE 3,0 s — impossible d’y entrer, il barre le passage (tes tirs le traversent). Un seul cercle solide à la fois. Récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle ardoise pendant les 1,0 s. Pendant les 3,0 s où il est solide, contourne-le ou attends ; il ne peut pas en poser un autre tant que celui-ci tient.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 56, speed: 2.8, radius: 0.64, height: 2.1, headY: 1.8, headR: 0.34,
+    color: 0x7a9ab8, corpseColor: 0x2e3e4e, heal: 24, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.64',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1367,6 +1403,9 @@ export const V161_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.63 — Les deux espèces ajoutées par la vague v1.63 (LE PIVOT, L’ENTRAVE). */
 export const V163_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.63').map((e) => e.type);
 
+/** v1.64 — Les deux espèces ajoutées par la vague v1.64 (L’ÉCHO, L’ÉCUEIL). */
+export const V164_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.64').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1408,4 +1447,5 @@ export const ENEMY_ROSTER_STATS = {
   v160: ENEMY_ROSTER.filter((e) => e.wave === 'v1.60').length,
   v161: ENEMY_ROSTER.filter((e) => e.wave === 'v1.61').length,
   v163: ENEMY_ROSTER.filter((e) => e.wave === 'v1.63').length,
+  v164: ENEMY_ROSTER.filter((e) => e.wave === 'v1.64').length,
 };

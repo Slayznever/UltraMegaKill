@@ -306,7 +306,8 @@ export type RoomLayout =
   | 'estrade'
   | 'martyrs'
   | 'remparts'
-  | 'belvedere';
+  | 'belvedere'
+  | 'amphitheatre';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -339,6 +340,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   martyrs: 'COULOIR DES MARTYRS',
   remparts: 'REMPARTS CROISÉS',
   belvedere: 'BELVÉDÈRE SUR PILOTIS',
+  amphitheatre: 'L’AMPHITHÉÂTRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -474,6 +476,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   7: 'belvedere',
   12: 'belvedere',
+  // v1.64 — 31e disposition, L'AMPHITHÉÂTRE, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 2
+  // (LA FOURNAISE, indices 2) : 2-05 ARCHIVES FROIDES (14) et 3-02 LES BRAISES (21), deux niveaux sans gardien de
+  // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  14: 'amphitheatre',
+  21: 'amphitheatre',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -761,6 +768,19 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x, z: cz, sx: 4.2, sy: 2.4, sz: 0.8 });
     blocks.push({ x: x - 2.6, z: -l * 0.4, sx: 1.8, sy: 0.95, sz: 1.8 });
     blocks.push({ x: x + 2.6, z: -l * 0.38, sx: 1.8, sy: 0.95, sz: 1.8 });
+  } else if (layout === 'amphitheatre') {
+    // Amphithéâtre (chapitres 1 et 2, v1.64) : trois gradins solides en coin au fond à gauche (0,95 m, puis
+    // 1,6 m et 2,3 m : on monte de marche en marche, 0,65 m puis 0,70 m d'écart, les trois gradins se touchent),
+    // un pilier de pierre de 2,3 m à droite-sur et deux blocs de couvert bas (0,95 m) sur les flancs en avant.
+    // Six blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 − 7 m) et l'axe central (entrée → fond)
+    // restent libres.
+    const bz0 = -l * 0.58;
+    blocks.push({ x: x - 2.9, z: bz0, sx: 4.6, sy: 0.95, sz: 1.6 });
+    blocks.push({ x: x - 3.5, z: bz0 - 1.5, sx: 3.4, sy: 1.6, sz: 1.4 });
+    blocks.push({ x: x - 4.2, z: bz0 - 2.9, sx: 2.2, sy: 2.3, sz: 1.4 });
+    blocks.push({ x: x + 2.9, z: -l * 0.66, sx: 1.9, sy: 2.3, sz: 1.9 });
+    blocks.push({ x: x - 2.6, z: -l * 0.3, sx: 1.7, sy: 0.95, sz: 1.7 });
+    blocks.push({ x: x + 2.6, z: -l * 0.3, sx: 1.7, sy: 0.95, sz: 1.7 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1245,6 +1265,18 @@ const V163_FORCED_ENTRAVE: Record<number, EnemyType> = {
   7: 'entrave', 15: 'entrave', 26: 'entrave', 46: 'entrave', // 1-08 LE VENTRE, 2-06 LE PÉAGE, 3-07 LE MARTEAU, 5-07 LE TRÔNE VIDE
 };
 
+// v1.64 — placement en dur : quatre niveaux précis par espèce (chapitres différents), hors niveaux à gardien de
+// salle et hors niveaux de fin de chapitre. La 6-06 (55), salle de trame, reste sans espèce v1.64 imposée.
+// Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant change de type),
+// à (p.x + 7,0 ; −5,5) pour L'ÉCHO et à (p.x − 7,0 ; −5,5) pour L'ÉCUEIL, sans effacer les placements
+// v1.46 à v1.63 (tous à |dx| ≤ 7,0).
+const V164_FORCED_ECHO: Record<number, EnemyType> = {
+  14: 'echo', 27: 'echo', 38: 'echo', 57: 'echo',         // 2-05 ARCHIVES FROIDES, 3-08 SCORIES, 4-09 LA DERNIÈRE PORTE, 6-08 LA DYNAMO
+};
+const V164_FORCED_ECUEIL: Record<number, EnemyType> = {
+  4: 'ecueil', 21: 'ecueil', 42: 'ecueil', 61: 'ecueil',  // 1-05 LE DÉTROIT, 3-02 LES BRAISES, 5-03 LE CHŒUR DE MARBRE, 7-02 LES PASSAGES
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1464,6 +1496,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   if (forcedV163Pivot || forcedV163Entrave) {
     const type = (forcedV163Pivot ?? forcedV163Entrave)!;
     const fx = forcedV163Pivot ? p.x + 7.0 : p.x - 7.0;
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 7.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.64 — placement en dur : un emplacement de plus porte L'ÉCHO (à p.x + 7,0 ; −5,5) ou L'ÉCUEIL (à
+  // p.x − 7,0 ; −5,5), même effectif et sans effacer les placements précédents.
+  const forcedV164Echo = V164_FORCED_ECHO[level];
+  const forcedV164Ecueil = V164_FORCED_ECUEIL[level];
+  if (forcedV164Echo || forcedV164Ecueil) {
+    const type = (forcedV164Echo ?? forcedV164Ecueil)!;
+    const fx = forcedV164Echo ? p.x + 7.0 : p.x - 7.0;
     const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 7.0;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
     if (at >= 0) {
@@ -3867,6 +3916,44 @@ void main() {
     this.fogVolume(x - 1.0, 0.5, cz, 0, 1, 0, 2.2, 1.6, 4.0, amber, 0.1);
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz + 1.2, amber, 38, 24, 1.2);
     this.pulseLamp(this.buildLevel, rx, h - 2.4, -l * 0.44 + 0.4, pale, 36, 24, 1.9);
+  }
+
+  // v1.64 — L'AMPHITHÉÂTRE (chapitres 1 et 2, 2-05 et 3-02) : décor des trois gradins, du pilier de pierre et
+  // des deux couverts. Déterministe, aucune collision nouvelle (les six blocs de layoutBlocks font foi),
+  // matériaux et kits existants (acier, barres lumineuses, halos, faisceaux, brume, arche, lampes à arc).
+  private dressV164Layout(x: number, w: number, l: number, h: number): void {
+    void w;
+    const gold = 0xffc060;
+    const pale = 0xfff0d8;
+    // Trois gradins : liseré doré et halo au nez de chaque marche.
+    const bz0 = -l * 0.58;
+    const gx = [x - 2.9, x - 3.5, x - 4.2];
+    const gz = [bz0, bz0 - 1.5, bz0 - 2.9];
+    const gh = [0.95, 1.6, 2.3];
+    const gs = [4.6, 3.4, 2.2];
+    for (let i = 0; i < 3; i++) {
+      this.lightBar(gx[i]!, gh[i]! + 0.05, gz[i]! + 0.72, gs[i]! - 0.4, 0.05, 0.07, gold, 0.8);
+      this.addGlow(gx[i]!, gh[i]! + 0.24, gz[i]! + 0.5, gold, 1.4, 1.4, 0.15);
+    }
+    // Gradin haut : faisceau vertical et arche.
+    this.lightShaft(x - 4.2, gz[2]!, h, 1.0, 2.6, pale);
+    this.ceilingArch(x - 4.2, 2.9, gz[2]!, h, 'steel', gold, Math.min(1.6, h * 0.2));
+    // Pilier de pierre à droite : liseré, halo et faisceau court.
+    this.lightBar(x + 2.9, 2.42, -l * 0.66, 1.5, 0.05, 0.08, pale, 0.8);
+    this.addGlow(x + 2.9, 2.56, -l * 0.66, gold, 1.8, 1.8, 0.2);
+    this.lightShaft(x + 2.9, -l * 0.66, h, 0.8, 2.4, pale);
+    // Deux couverts bas : couronnement, liseré et halo.
+    for (const side of [-1, 1]) {
+      const cx = x + side * 2.6;
+      const cz = -l * 0.3;
+      this.solid(cx, 0.95, cz, 1.78, 0.08, 1.78, 'steel', false);
+      this.lightBar(cx, 1.08, cz, 1.4, 0.05, 0.07, gold, 0.75);
+      this.addGlow(cx, 1.24, cz, pale, 1.5, 1.5, 0.16);
+    }
+    // Brume basse sur les gradins et deux lampes à arc.
+    this.fogVolume(x - 1.6, 0.5, bz0, 0, 1, 0, 2.2, 1.6, 4.0, gold, 0.1);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, bz0 + 1.0, gold, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 2.9, h - 2.4, -l * 0.66 + 0.6, pale, 36, 24, 1.9);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6450,6 +6537,9 @@ void main() {
     // v1.63 — BELVÉDÈRE SUR PILOTIS (chapitres 1 et 2) : tour de guet, promenade haute, retour sur pilotis,
     // deux degrés et deux blocs de couvert ; acier et kits existants, aucun shader neuf.
     if (layout === 'belvedere') this.dressV163Layout(x, w, l, h);
+    // v1.64 — L'AMPHITHÉÂTRE (chapitres 1 et 2) : trois gradins, un pilier de pierre et deux couverts ; acier
+    // et kits existants, aucun shader neuf.
+    if (layout === 'amphitheatre') this.dressV164Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {

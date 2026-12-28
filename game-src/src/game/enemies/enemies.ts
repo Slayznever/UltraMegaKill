@@ -173,6 +173,17 @@ const ENTRAVE_R = 2.6;
 const ENTRAVE_WINDUP = 1.0;
 const ENTRAVE_CHAIN_T = 2.0;
 const ENTRAVE_DMG = 5;
+/** v1.64 — L'ÉCHO : rayon du cercle verrouillé (m), durée de l'armement (s), décalage de copie (m) et dégâts. */
+const ECHO_R = 2.7;
+const ECHO_WINDUP = 1.0;
+const ECHO_OFFSET_MIN = 6.0;
+const ECHO_OFFSET_MAX = 8.0;
+const ECHO_DMG = 5;
+/** v1.64 — L'ÉCUEIL : rayon du cercle solide (m), durée de l'armement (s), durée du cercle solide (s) et dégâts. */
+const ECUEIL_R = 3.0;
+const ECUEIL_WINDUP = 1.0;
+const ECUEIL_WARD_T = 3.0;
+const ECUEIL_DMG = 4;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -524,6 +535,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   phare: [0.5, 2.0, 2.2],
   pivot: [2.3, 0.7, 2.6],
   entrave: [0.5, 2.2, 1.0],
+  echo: [0.5, 2.0, 1.9],
+  ecueil: [1.2, 1.7, 2.2],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -974,6 +987,11 @@ export class Enemy implements EnemyLike {
   chainX = 0;
   chainZ = 0;
   chainT = 0;
+  /** v1.64 — L'ÉCHO : décalage fixe (x, z) qu'il garde avec le joueur en copiant ses pas (0, 0 = à fixer). */
+  copyX = 0;
+  copyZ = 0;
+  /** v1.64 — L'ÉCUEIL : temps restant du cercle solide (0 = aucun), centré sur lockX/lockZ. */
+  wardT = 0;
   /** v1.53 — LE BALAYEUR : le rideau a déjà touché le joueur pendant ce balayage (un seul coup par rideau). */
   curtainHit = false;
   /** v1.53 — LA CLOISON : axe de la cloison à venir (0 = mur mince en x, 1 = mur mince en z). */
@@ -1234,6 +1252,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'pivot' || this.type === 'entrave') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'echo' || this.type === 'ecueil') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -2524,7 +2546,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -2538,7 +2560,8 @@ export class EnemyManager {
               !(e.type === 'mortier' && e.state === 'attack') &&
               !(e.type === 'rodeur' && (e.state === 'chase' || e.state === 'attack')) &&
               !(e.type === 'phare' && e.state === 'attack') &&
-              !(e.type === 'entrave' && e.chainT > 0)
+              !(e.type === 'entrave' && e.chainT > 0) &&
+              !(e.type === 'ecueil' && e.wardT > 0)
             )
               continue;
           } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur') continue;
@@ -3268,6 +3291,12 @@ export class EnemyManager {
         break;
       case 'entrave':
         this.aiEntrave(enemy, dt, dist);
+        break;
+      case 'echo':
+        this.aiEcho(enemy, dt, dist);
+        break;
+      case 'ecueil':
+        this.aiEcueil(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -9119,6 +9148,216 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.64 — L'ÉCHO, L'ÉCUEIL
+  /** L'ÉCHO (v1.64) : copieur. Il ne poursuit pas : il garde avec le joueur un décalage fixe de 6 à 8 m
+   *  (copyX/copyZ) et refait ses pas à l'identique (sa cible est joueur + décalage, atteinte à 3,4 m/s par
+   *  moveGround : murs et blocs l'arrêtent). Depuis 3,5 à 10 m et à vue, il s'arrête et télégraphie 1,0 s un
+   *  cercle cyan 0x36c8b8 à liseré sombre de 2,7 m sur la position verrouillée du joueur. À la fin des 1,0 s,
+   *  joueur dans le cercle : 5 dégâts non parables ; puis il change de côté (le décalage s'inverse).
+   *  Récupération 0,8 s, recharge 2,8 à 3,6 s. */
+  private aiEcho(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 7);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = ECHO_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 18) * 0.05;
+      if (enemy.stateTime >= ECHO_WINDUP) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const inCircle =
+          Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= ECHO_R &&
+          Math.abs(this.player.pos.y - gy) < 2.6 &&
+          this.player.isAlive();
+        if (inCircle) {
+          this.damagePlayer(ECHO_DMG, enemy);
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), ECHO_R);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0x36c8b8);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.2 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.facePlayer(enemy, dt, 7);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        // L'ÉCHO change de côté après chaque cercle : le décalage s'inverse.
+        enemy.copyX = -enemy.copyX;
+        enemy.copyZ = -enemy.copyZ;
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 7);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    // Copie des pas : la cible est le joueur plus le décalage fixe ; il refait donc chaque pas du joueur.
+    if (enemy.copyX === 0 && enemy.copyZ === 0) {
+      let ox = enemy.pos.x - this.player.pos.x;
+      let oz = enemy.pos.z - this.player.pos.z;
+      let od = Math.hypot(ox, oz);
+      if (od < 0.01) {
+        ox = 0;
+        oz = 1;
+        od = 1;
+      }
+      const want = Math.min(ECHO_OFFSET_MAX, Math.max(ECHO_OFFSET_MIN, od));
+      enemy.copyX = (ox / od) * want;
+      enemy.copyZ = (oz / od) * want;
+    }
+    const tx = this.player.pos.x + enemy.copyX;
+    const tz = this.player.pos.z + enemy.copyZ;
+    const mx = tx - enemy.pos.x;
+    const mz = tz - enemy.pos.z;
+    const md = Math.hypot(mx, mz);
+    const sep = this.separation(enemy);
+    const dx = md > 0.35 ? mx / md : 0;
+    const dz = md > 0.35 ? mz / md : 0;
+    this.facePlayer(enemy, dt, 7);
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.echo.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 3.5 && dist <= 10 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
+  /** L'ÉCUEIL (v1.64) : dresseur de mur. Il garde 6 à 10 m à vue (2,8 m/s) ; depuis 4 à 14 m et à vue, il
+   *  s'arrête et télégraphie 1,0 s un cercle ardoise 0x7a9ab8 à liseré sombre de 3,0 m verrouillé sur la
+   *  position du joueur. À la fin des 1,0 s : joueur dans le cercle → 4 dégâts non parables et repoussé au
+   *  bord ; puis le cercle devient SOLIDE 3,0 s (wardT) : le joueur qui tente d'y entrer est repoussé au bord
+   *  et sa vitesse entrante est annulée. Un seul cercle solide à la fois. Récupération 0,8 s, recharge 2,6 à 3,4 s. */
+  private aiEcueil(enemy: Enemy, dt: number, dist: number): void {
+    // Cercle solide actif : le joueur ne peut pas y entrer (poussé au bord, vitesse entrante annulée).
+    if (enemy.wardT > 0) {
+      enemy.wardT = Math.max(0, enemy.wardT - dt);
+      if (this.player.isAlive()) {
+        const cx = this.player.pos.x - enemy.lockX;
+        const cz = this.player.pos.z - enemy.lockZ;
+        const cd = Math.hypot(cx, cz);
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        if (cd < ECUEIL_R && Math.abs(this.player.pos.y - gy) < 2.6) {
+          const ux = cd > 0.001 ? cx / cd : 1;
+          const uz = cd > 0.001 ? cz / cd : 0;
+          this.player.pos.x = enemy.lockX + ux * (ECUEIL_R + 0.02);
+          this.player.pos.z = enemy.lockZ + uz * (ECUEIL_R + 0.02);
+          const inward = -(this.player.vel.x * ux + this.player.vel.z * uz);
+          if (inward > 0) {
+            this.player.vel.x += ux * inward;
+            this.player.vel.z += uz * inward;
+          }
+        }
+      }
+    }
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = ECUEIL_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 16) * 0.03;
+      if (enemy.stateTime >= ECUEIL_WINDUP) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const cx = this.player.pos.x - enemy.lockX;
+        const cz = this.player.pos.z - enemy.lockZ;
+        const cd = Math.hypot(cx, cz);
+        const inCircle = cd <= ECUEIL_R && Math.abs(this.player.pos.y - gy) < 2.6 && this.player.isAlive();
+        if (inCircle) {
+          const ux = cd > 0.001 ? cx / cd : 1;
+          const uz = cd > 0.001 ? cz / cd : 0;
+          this.damagePlayer(ECUEIL_DMG, enemy);
+          this.player.pos.x = enemy.lockX + ux * (ECUEIL_R + 0.05);
+          this.player.pos.z = enemy.lockZ + uz * (ECUEIL_R + 0.05);
+          this.player.addShake(0.2);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0x7a9ab8);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+        enemy.wardT = ECUEIL_WARD_T;
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), ECUEIL_R);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.5) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 10) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 6) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.ecueil.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.04;
+    if (enemy.attackCd <= 0 && enemy.wardT <= 0 && dist >= 4 && dist <= 14 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.8 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -12308,6 +12547,30 @@ export class EnemyManager {
       if (e.chainT > 0) {
         const gy = this.world.groundAt(e.chainX, e.pos.y + 1.0, e.chainZ);
         out.push([r2(e.chainX), r2(gy + 0.1), r2(e.chainZ), ENTRAVE_R, 0x6aff9a, 1]);
+        return out.slice(0, 1);
+      }
+      return out;
+    }
+    // v1.64 — L'ÉCHO (cercle cyan 0x36c8b8 à liseré sombre, 1,6 → 2,7 m sur le point verrouillé pendant
+    // l'armement de 1,0 s) et L'ÉCUEIL (cercle ardoise 0x7a9ab8 à liseré sombre, 1,8 → 3,0 m sur le point
+    // verrouillé pendant les 1,0 s, puis cercle solide 0x7a9ab8 de 3,0 m au même point tant que wardT > 0).
+    if (e.type === 'echo') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / ECHO_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.6 + k * 1.1), 0x36c8b8, 1]);
+      return out.slice(0, 1);
+    }
+    if (e.type === 'ecueil') {
+      if (e.state === 'windup') {
+        const k = Math.min(1, e.stateTime / ECUEIL_WINDUP);
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.8 + k * 1.2), 0x7a9ab8, 1]);
+        return out.slice(0, 1);
+      }
+      if (e.wardT > 0) {
+        const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+        out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), ECUEIL_R, 0x7a9ab8, 1]);
         return out.slice(0, 1);
       }
       return out;

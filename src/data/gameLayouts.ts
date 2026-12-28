@@ -39,10 +39,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "estrade": "ESTRADE DES NOYÉS",
   "martyrs": "COULOIR DES MARTYRS",
   "remparts": "REMPARTS CROISÉS",
-  "belvedere": "BELVÉDÈRE SUR PILOTIS"
+  "belvedere": "BELVÉDÈRE SUR PILOTIS",
+  "amphitheatre": "L’AMPHITHÉÂTRE"
 };
 
-export const GAME_LAYOUT_COUNT = 30;
+export const GAME_LAYOUT_COUNT = 31;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -162,7 +163,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-02",
       "1-04",
-      "2-05",
       "3-08",
       "3-10",
       "4-05"
@@ -173,7 +173,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "COUR DES PILIERS",
     "levels": [
       "2-02",
-      "3-02",
       "4-09"
     ]
   },
@@ -284,6 +283,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-08",
       "2-03"
+    ]
+  },
+  {
+    "id": "amphitheatre",
+    "name": "L’AMPHITHÉÂTRE",
+    "levels": [
+      "2-05",
+      "3-02"
     ]
   }
 ];

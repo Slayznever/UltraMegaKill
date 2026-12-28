@@ -3270,6 +3270,75 @@ const ENTRAVE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- L'ÉCHO (v1.64)
+// Copieur cyan : socle de fonte, corps en miroir à deux panneaux clairs, bras tendus en décalage, tête ronde
+// à deux yeux cyan et anneau lumineux au-dessus du crâne (l'écho de sa propre place).
+const ECHO: Vox[] = (() => {
+  const iron = 0x2e5a58;
+  const ironHi = 0x6ab8b0;
+  const dk = 0x16302f;
+  const glass = 0x36c8b8;
+  const glow = 0x7dfff0;
+  const glowHi = 0xe0fffa;
+  return [
+    b(0, 0.06, 0, 0.72, 0.12, 0.66, dk),
+    b(-0.22, 0.34, 0, 0.22, 0.44, 0.26, dk),
+    b(0.22, 0.34, 0, 0.22, 0.44, 0.26, dk),
+    b(0, 0.72, 0, 0.56, 0.46, 0.36, iron),
+    b(-0.14, 0.72, 0.19, 0.2, 0.34, 0.05, glass, true),
+    b(0.14, 0.72, 0.19, 0.2, 0.34, 0.05, glass, true),
+    b(0, 1.12, 0, 0.62, 0.36, 0.4, ironHi),
+    b(0, 1.12, 0.21, 0.38, 0.22, 0.05, glass, true),
+    b(-0.4, 1.14, 0.02, 0.16, 0.3, 0.2, iron),
+    b(0.4, 1.14, 0.02, 0.16, 0.3, 0.2, iron),
+    b(-0.46, 0.94, 0.12, 0.14, 0.14, 0.3, ironHi, false),
+    b(0.46, 0.94, 0.12, 0.14, 0.14, 0.3, ironHi, false),
+    b(-0.5, 0.94, 0.28, 0.08, 0.08, 0.08, glow, true),
+    b(0.5, 0.94, 0.28, 0.08, 0.08, 0.08, glow, true),
+    b(0, 1.4, 0, 0.44, 0.2, 0.38, dk),
+    b(0, 1.6, 0.02, 0.5, 0.34, 0.44, dk),
+    b(-0.12, 1.62, 0.25, 0.12, 0.1, 0.05, glow, true),
+    b(0.12, 1.62, 0.25, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.8, 0.02, 0.22, 0.1, 0.22, ironHi),
+    b(0, 1.9, 0.02, 0.08, 0.16, 0.08, glow, true),
+    b(-0.2, 1.9, 0.02, 0.14, 0.06, 0.14, glowHi, true),
+    b(0.2, 1.9, 0.02, 0.14, 0.06, 0.14, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ÉCUEIL (v1.64)
+// Dresseur de mur ardoise : bloc de pierre bleu-gris à trois étages (socle large, torse massif, tête plate),
+// épaulières de pierre claire, fente lumineuse au torse, deux yeux ardoise et pics de pierre sur les épaules.
+const ECUEIL: Vox[] = (() => {
+  const stone = 0x4a5e74;
+  const stoneHi = 0x8fa6bc;
+  const stoneDk = 0x26303e;
+  const glow = 0x7a9ab8;
+  const glowHi = 0xd0e4f4;
+  return [
+    b(0, 0.08, 0, 0.86, 0.16, 0.78, stoneDk),
+    b(-0.26, 0.34, 0, 0.28, 0.36, 0.38, stoneDk),
+    b(0.26, 0.34, 0, 0.28, 0.36, 0.38, stoneDk),
+    b(0, 0.6, 0, 0.8, 0.3, 0.6, stone),
+    b(0, 1.04, 0, 0.98, 0.62, 0.68, stone),
+    b(0, 1.06, 0.35, 0.46, 0.14, 0.06, glow, true),
+    b(0, 1.28, 0.35, 0.22, 0.08, 0.06, glowHi, true),
+    b(-0.64, 1.24, 0, 0.3, 0.44, 0.54, stoneHi),
+    b(0.64, 1.24, 0, 0.3, 0.44, 0.54, stoneHi),
+    b(-0.64, 1.5, 0, 0.22, 0.16, 0.38, stoneDk),
+    b(0.64, 1.5, 0, 0.22, 0.16, 0.38, stoneDk),
+    b(-0.56, 0.88, 0.28, 0.22, 0.3, 0.22, stone),
+    b(0.56, 0.88, 0.28, 0.22, 0.3, 0.22, stone),
+    b(0, 1.46, 0, 0.62, 0.2, 0.56, stoneDk),
+    b(0, 1.68, 0.02, 0.56, 0.36, 0.5, stone),
+    b(0, 1.7, 0.28, 0.44, 0.12, 0.06, stoneHi),
+    b(-0.13, 1.72, 0.3, 0.12, 0.1, 0.05, glow, true),
+    b(0.13, 1.72, 0.3, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.9, 0.02, 0.36, 0.14, 0.34, stoneDk),
+    b(0, 2.0, 0.02, 0.16, 0.1, 0.16, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3351,6 +3420,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   phare: PHARE,
   pivot: PIVOT,
   entrave: ENTRAVE,
+  echo: ECHO,
+  ecueil: ECUEIL,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
