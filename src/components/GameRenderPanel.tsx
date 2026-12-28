@@ -20,6 +20,7 @@ import { V140_SHOTS } from '../data/gameV140';
 import { V145_SHOTS } from '../data/gameV145';
 import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
 import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
+import { DESIGN_V164, RENDER_PERF_V164 } from '../data/gameV164Render';
 import { DESIGN_V162, RENDER_PERF_V162 } from '../data/gameV162Render';
 import { V162_POINTES } from '../data/gameV162';
 import { DESIGN_V160, RENDER_PERF_V160 } from '../data/gameV160Render';
@@ -683,6 +684,111 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note" data-perf-v141-caveat="true">
             {RENDER_PERF_V141.caveat}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v164" data-design-v164="true">
+          <h5>LECTURE v1.64 — DEUX ESPÈCES NEUVES (80 → 82 : L’ÉCHO, 44 PV, 3,4 m/s, TÉLÉGRAPHE 1,0 s, CERCLE CYAN 0x36c8b8 DE 1,6 À 2,7 m VERROUILLÉ SUR LE JOUEUR, 5 DÉGÂTS NON PARABLES ET CHANGEMENT DE CÔTÉ, RÉCUPÉRATION 0,8 s, RECHARGE 2,8 À 3,6 s, FORCÉ EN 2-05, 3-08, 4-09, 6-08 ; L’ÉCUEIL, 56 PV, 2,8 m/s, TÉLÉGRAPHE 1,0 s, CERCLE ARDOISE 0x7a9ab8 DE 1,8 À 3,0 m, 4 DÉGÂTS NON PARABLES ET CERCLE SOLIDE 3,0 s AU POINT VERROUILLÉ, RAYON 3,0 m, RÉCUPÉRATION 0,8 s, RECHARGE 2,6 À 3,4 s, FORCÉ EN 1-05, 3-02, 5-03, 7-02 ; TOUTES DEUX SURVIE DÈS LA VAGUE 12, 1 JUSQU’À LA VAGUE 15, 2 DÈS LA VAGUE 16, télégraphes EN COOP PAR LE CHAMP tg) ET 31e DISPOSITION L’AMPHITHÉÂTRE EN 2-05 ARCHIVES FROIDES ET 3-02 LES BRAISES (SIX BLOCS SOLIDES : GRADIN BAS 0,95 m, GRADIN MOYEN 1,6 m, GRADIN HAUT 2,3 m, PILIER 2,3 m, DEUX COUVERTS 0,95 m) — 82 ESPÈCES, 31 DISPOSITIONS, 70 NIVEAUX, 18 GARDIENS, 8 DANGERS, 70 BOSS DE NIVEAU, 88 BOSS, 57 CRÂNES, 10 AMBIANCES, MUSÉE 18/18 — TRAME 6-06 HAUTE 13,3 ms / 18,2 ms (MÉDIANE ET p95 AU-DESSUS DU BUDGET DE 13 ms, SALLE NON TOUCHÉE, NON-RÉGRESSION DU CONTENU, PAS UN GAIN)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V164.resume}
+          </p>
+          <p>
+            <b>L’ÉCHO :</b> {DESIGN_V164.echo}
+          </p>
+          <p>
+            <b>ATTAQUE DE L’ÉCHO :</b> {DESIGN_V164.echoAttaque}
+          </p>
+          <p>
+            <b>L’ÉCUEIL :</b> {DESIGN_V164.ecueil}
+          </p>
+          <p>
+            <b>CERCLE SOLIDE DE L’ÉCUEIL :</b> {DESIGN_V164.ecueilCercle}
+          </p>
+          <p>
+            <b>L’AMPHITHÉÂTRE :</b> {DESIGN_V164.amphitheatre}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V164.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V164.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V164.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V164.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V164.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V164.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V164.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v164-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.63.0 → v1.64.0. Vivants : 12 au départ et 10 à la fin en v1.63, 12 au départ et 11 à la fin en v1.64. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Médiane et p95 au-dessus du budget de 13 ms ; non-régression du contenu, pas un gain : la 6-06 n’est pas touchée par la v1.64.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.63 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.64 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V164.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.63">
+                      {formatMs(row.v163.median)} ms / {formatMs(row.v163.p95)} ms
+                    </td>
+                    <td data-label="v1.64">
+                      {formatMs(row.v164.median)} ms / {formatMs(row.v164.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v163.calls} → {row.v164.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v163.programs} → {row.v164.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v163.lights} → {row.v164.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V164.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V164.protocol}
+          </p>
+          <p className="grn-note" data-perf-v164-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V164.before}
+          </p>
+          <p className="grn-note" data-perf-v164-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V164.after}
+          </p>
+          <p className="grn-note" data-perf-v164-note="true">
+            {RENDER_PERF_V164.note}
+          </p>
+          <p className="grn-note" data-perf-v164-caveat="true">
+            {RENDER_PERF_V164.caveat}
+          </p>
+          <p className="grn-note">
+            <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V164.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v163">

@@ -371,6 +371,16 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
  */
 const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; extra: string; rank: string }[] = [
   {
+    id: 'v164',
+    meta: 'SECTION 01 · LE JEU · VAGUE 69',
+    title:
+      'V1.64 — DEUX ESPÈCES NEUVES (80 → 82 : L’ÉCHO, 44 PV, 3,4 m/s, TÉLÉGRAPHE 1,0 s, CERCLE CYAN 0x36c8b8 DE 1,6 À 2,7 m, 5 DÉGÂTS NON PARABLES ET CHANGEMENT DE CÔTÉ ; L’ÉCUEIL, 56 PV, 2,8 m/s, TÉLÉGRAPHE 1,0 s, CERCLE ARDOISE 0x7a9ab8 DE 1,8 À 3,0 m, 4 DÉGÂTS NON PARABLES ET CERCLE SOLIDE 3,0 s ; TOUS DEUX FORCÉS DANS 4 NIVEAUX ET SURVIE DÈS LA VAGUE 12) ET 31e DISPOSITION L’AMPHITHÉÂTRE EN 2-05 ARCHIVES FROIDES ET 3-02 LES BRAISES — 82 ESPÈCES, 31 DISPOSITIONS, 88 BOSS, VERSION 1.64.0',
+    rank: 'V1.64 V164 ÉCHO L’ÉCHO ÉCUEIL L’ÉCUEIL COPIEUR CERCLE SOLIDE MUR AMPHITHÉÂTRE L’AMPHITHÉÂTRE 31e DISPOSITION 82 ESPÈCES 31 DISPOSITIONS 88 BOSS MUSÉE 18/18 BUDGET 13 MS',
+    sub: 'Lot de contenu seul, aucun chiffre existant touché. L’ÉCHO, 81e espèce (44 PV, 3,4 m/s, 490 points, soin 20, 0x36c8b8) : copie des pas avec un décalage fixe de 6 à 8 m, armé de 3,5 à 10 m à vue, télégraphe 1,0 s (cercle cyan 0x36c8b8 à liseré sombre de 1,6 à 2,7 m verrouillé sur le joueur), 5 dégâts non parables puis changement de côté, récupération 0,8 s, recharge 2,8 à 3,6 s ; forcé en 2-05 ARCHIVES FROIDES, 3-08 SCORIES, 4-09 LA DERNIÈRE PORTE, 6-08 LA DYNAMO. L’ÉCUEIL, 82e espèce (56 PV, 2,8 m/s, 520 points, soin 24, 0x7a9ab8) : garde 6 à 10 m, armé de 4 à 14 m à vue, télégraphe 1,0 s (cercle ardoise 0x7a9ab8 de 1,8 à 3,0 m), 4 dégâts non parables et repoussé au bord, puis cercle SOLIDE de 3,0 m pendant 3,0 s (un seul à la fois), récupération 0,8 s, recharge 2,6 à 3,4 s ; forcé en 1-05 LE DÉTROIT, 3-02 LES BRAISES, 5-03 LE CHŒUR DE MARBRE, 7-02 LES PASSAGES. Survie dès la vague 12 (1 jusqu’à 15, 2 dès 16), télégraphes tg en coop. L’AMPHITHÉÂTRE, 31e disposition (GAME_LAYOUT_COUNT = 31) en 2-05 ARCHIVES FROIDES et 3-02 LES BRAISES : six blocs solides de 0,95 m, 1,6 m et 2,3 m (trois gradins, un pilier, deux couverts). Captures v164-a et v164-b, traversée de 2-05 jusqu’au portail par script, trame 6-06 HAUTE 13,3 ms / 18,2 ms (médiane et p95 au-dessus du budget de 13 ms, non-régression du contenu, pas un gain).',
+    extra:
+      'v1.64 v164 vague 69 écho l’écho echo ecueil l’écueil copie des pas décalage 6 à 8 m 44 pv 3,4 m/s 0x36c8b8 1,0 s 2,7 m 5 dégâts changement de côté 2,8 à 3,6 s 56 pv 2,8 m/s 0x7a9ab8 1,8 à 3,0 m 4 dégâts cercle solide 3,0 s 2,6 à 3,4 s amphithéâtre amphitheatre 31e disposition 30 → 31 31 dispositions 82 espèces 80 → 82 81e 82e 0,95 m 1,6 m 2,3 m six blocs 2-05 archives froides 3-02 les braises 3-08 scories 4-09 la dernière porte 6-08 la dynamo 1-05 le détroit 5-03 le chœur de marbre 7-02 les passages survie vague 12 tg coop 88 boss musée 18/18 13,3 ms 18,2 ms 244 appels 99 070 triangles pas un gain version 1.64.0',
+  },
+  {
     id: 'v163',
     meta: 'SECTION 01 · LE JEU · VAGUE 68',
     title:

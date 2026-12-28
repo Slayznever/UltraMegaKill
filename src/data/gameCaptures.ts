@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v164-a',
+    src: 'img/captures/v164-a.webp',
+    title: 'ESPÈCE v1.64 — 2-05 ARCHIVES FROIDES (LE COFFRE) : L’ÉCHO DE FACE DANS L’AXE DE LA SALLE, SON GRAND CERCLE CYAN DE TÉLÉGRAPHE AU PREMIER PLAN ET LES GRADINS DE L’AMPHITHÉÂTRE À GAUCHE',
+    legend:
+      'Salle de 2-05 ARCHIVES FROIDES (LE COFFRE), build v1.64.0, disposition L’AMPHITHÉÂTRE. Salle bleu-vert froide : murs de panneaux à cadres clairs et rivets, plafond à traverses sombres et néons (barres orange pâle, barre bleu-vert), deux grands faisceaux de lumière pâle descendus du plafond, petit lustre rond en hauteur. Au fond, l’enseigne « ARCHIVES FROIDES » dans un cadre clair à liseré orange, au-dessus de la baie du fond. À gauche, les trois gradins de L’AMPHITHÉÂTRE : degrés d’acier sombres à liserés dorés 0xffc060 et halos, du plus bas au plus haut. À droite, de grands rouages muraux clairs, des panneaux jaune vif et un bloc bas sombre au premier plan. Au sol, un anneau orange de repère. Au centre, L’ÉCHO, de face à quelques mètres : silhouette voxel cyan-vert, jambes et socle sombres, torse et épaules à deux panneaux de verre cyan lumineux, bras écartés à embouts lumineux, tête sombre à deux yeux cyan vifs et anneau clair au sommet, halo cyan-vert autour de la tête ; debout entre les deux faisceaux de lumière. Au premier plan, le grand cercle cyan 0x36c8b8 à liseré sombre de son télégraphe (rayon en cours de croissance, jusqu’à 2,7 m) tracé autour du joueur et coupé par le bord bas, doublé d’un anneau orange de repère ; au premier plan à droite, le pistolet mitrailleur clair et sombre du joueur. Ni HUD ni texte d’interface (hors l’enseigne). Capture prise en 1440×900.',
+    alt: 'Salle bleu-vert froide de 2-05 ARCHIVES FROIDES en v1.64, disposition L’AMPHITHÉÂTRE : au centre, sous l’enseigne ARCHIVES FROIDES à liseré orange, L’ÉCHO, silhouette voxel cyan-vert à torse et épaules à deux panneaux de verre cyan lumineux, bras écartés à embouts lumineux, tête sombre à deux yeux cyan et anneau clair ; trois gradins d’acier à liserés dorés à gauche, grands rouages clairs et panneaux jaune vif à droite ; au premier plan, un grand cercle cyan à liseré sombre autour du joueur, deux faisceaux de lumière pâle, pistolet mitrailleur du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v164-b',
+    src: 'img/captures/v164-b.webp',
+    title: 'ESPÈCE v1.64 — 3-02 LES BRAISES (LA FOURNAISE) : L’ÉCUEIL DE FACE ENTRE LES GRADINS ET LE PILIER, SON CERCLE SOLIDE ARDOISE AU PREMIER PLAN',
+    legend:
+      'Salle de 3-02 LES BRAISES (LA FOURNAISE), build v1.64.0, disposition L’AMPHITHÉÂTRE. Salle rouge et orange de la Fournaise : murs de lave craquelée incandescente, plafond à traverses sombres et néons orange, deux grands faisceaux de lumière chaude, panneaux jaune vif et carrés orange sur les flancs. Au fond, l’enseigne « LES BRAISES » dans un cadre clair au-dessus de la baie, néons orange en hauteur. À gauche, les trois gradins de L’AMPHITHÉÂTRE : degrés sombres à liserés dorés 0xffc060 et halos, le plus bas au premier plan. À droite, le pilier de pierre sombre de 2,3 m à couronnement clair, puis un couvert bas et des caisses à panneaux jaune vif. Au centre, L’ÉCUEIL, de face dans l’encadrement clair de la baie : bloc de pierre ardoise à trois étages, épaulières claires à pics sombres, fente lumineuse bleu pâle au torse, deux yeux bleu pâle et tête claire au sommet. Au premier plan, son cercle SOLIDE ardoise 0x7a9ab8 de 3,0 m : disque bleu-gris clair à cœur rouge sombre, au sol, entre le joueur et L’ÉCUEIL ; au premier plan à droite, le pistolet mitrailleur du joueur. Ni HUD ni texte d’interface (hors l’enseigne). Capture prise en 1440×900.',
+    alt: 'Salle rouge et orange de 3-02 LES BRAISES en v1.64, disposition L’AMPHITHÉÂTRE : au centre, sous l’enseigne LES BRAISES, L’ÉCUEIL, bloc de pierre ardoise voxel à trois étages, épaulières claires à pics sombres, fente lumineuse bleu pâle au torse et tête claire ; trois gradins sombres à liserés dorés à gauche, pilier de pierre sombre à couronnement clair et couverts bas à droite ; au premier plan, un grand cercle solide bleu-gris clair à cœur rouge sombre, pistolet mitrailleur du joueur au premier plan à droite.',
+  },
+  {
     id: 'v163-a',
     src: 'img/captures/v163-a.webp',
     title: 'ESPÈCE v1.63 — 2-03 COFFRE-FORT 02 (LE COFFRE) : LE PIVOT DE FACE, SON ANNEAU MAGENTA À SES PIEDS ET LE GRAND CERCLE MAGENTA DE SON TÉLÉGRAPHE AU PREMIER PLAN',
@@ -725,8 +741,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.62 ouvrent la galerie, puis les v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.64 ouvrent la galerie, puis les v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v164-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v163-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v162-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v161-')),
@@ -756,6 +773,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v164-') &&
       !capture.id.startsWith('v163-') &&
       !capture.id.startsWith('v162-') &&
       !capture.id.startsWith('v161-') &&
