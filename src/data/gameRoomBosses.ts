@@ -35,7 +35,7 @@ export const ROOM_BOSS_STATS = {
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
   namedHealthBar: true,
-  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur ROOM_BOSSES.length (22). */
+  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur ROOM_BOSSES.length (23). */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
   /** 70 boss de niveau + 23 boss de salle = 93 boss dans la page « boss par type d’attaque ». */
