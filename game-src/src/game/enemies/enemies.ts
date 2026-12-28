@@ -230,6 +230,25 @@ const VITRAIL_T = 14.0;
 const VITRAIL_WINDUP = 0.9;
 const VITRAIL_CD_MIN = 4.5;
 const VITRAIL_CD_MAX = 5.5;
+/** v1.68 — LE BÛCHER : rayon d'un disque du mur de feu (m), pas entre deux disques (m), nombre de disques, distance du
+ *  mur devant lui (m), durée de l'armement (s), durée des flammes (s), intervalle entre deux brûlures (s) et dégâts. */
+const BUCHER_R = 0.75;
+const BUCHER_STEP = 0.85;
+const BUCHER_COUNT = 7;
+const BUCHER_DIST = 4.0;
+const BUCHER_WINDUP = 1.0;
+const BUCHER_T = 3.0;
+const BUCHER_TICK = 0.5;
+const BUCHER_DMG = 5;
+/** v1.68 — LE DÉDOUBLÉ : rayon du cercle d'attaque (m), rayon au début (m), armement de l'attaque (s), dégâts,
+ *  armement du dédoublement (s), PV de la copie et écart latéral de la copie (m). */
+const DEDOUBLE_R = 2.2;
+const DEDOUBLE_R0 = 1.4;
+const DEDOUBLE_WINDUP = 0.95;
+const DEDOUBLE_DMG = 5;
+const DEDOUBLE_SPLIT_WINDUP = 0.9;
+const DEDOUBLE_COPY_HP = 24;
+const DEDOUBLE_COPY_OFFSET = 1.8;
 /** v1.67 — LE CARROUSEL : rayon blessant de la meule (m), durée d'un tour complet de l'arène (s), durée de l'armement
  *  de la RONDE (s), dégâts de la RONDE, rayon et dégâts de la COUPE et armement de la COUPE (s). */
 const CARROUSEL_RING = 1.9;
@@ -598,6 +617,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   devin: [0.8, 2.0, 2.4],
   projecteur: [2.6, 1.4, 0.5],
   vitrail: [1.6, 1.4, 2.6],
+  bucher: [2.8, 1.3, 0.4],
+  dedouble: [1.3, 2.4, 1.8],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -1116,6 +1137,18 @@ export class Enemy implements EnemyLike {
   bubbleHp = 0;
   bubbleT = 0;
   bubbleAim = 0;
+  /** v1.68 — LE BÛCHER : mur de feu au sol (centre x/z, direction unitaire x/z, temps de flammes restant (s) et délai
+   *  avant la prochaine brûlure (s)). */
+  wallX = 0;
+  wallZ = 0;
+  wallDX = 0;
+  wallDZ = 1;
+  wallT = 0;
+  wallCd = 0;
+  /** v1.68 — LE DÉDOUBLÉ : dédoublement armé (touché vivant), temps écoulé de son télégraphe (s) et dédoublement fait. */
+  splitArmed = false;
+  splitT = 0;
+  splitDone = false;
   /** v1.46 — PORTE-SCEAU : porteur du sceau (0 = aucun, > 0 = actif, < 0 = brisé lié au porteur -id). */
   sealOwner = 0;
   /** v1.46 — PORTE-SCEAU : dégâts de tirs légers encore absorbés par le sceau. */
@@ -1340,6 +1373,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'projecteur' || this.type === 'vitrail') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'bucher' || this.type === 'dedouble') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -1672,6 +1709,13 @@ export class Enemy implements EnemyLike {
       this.die(info);
       return;
     }
+    // v1.68 — LE DÉDOUBLÉ : touché et encore vivant, il arme son unique dédoublement (0,90 s de télégraphe).
+    if (this.type === 'dedouble' && this.gen === 0 && !this.splitDone && !this.splitArmed && this.hp > 0) {
+      this.splitArmed = true;
+      this.splitT = 0;
+      this.state = 'windup';
+      this.stateTime = 0;
+    }
     // ÉPINE (v1.27) : chaque touche au corps à corps déclenche sa couronne de pointes (si elle survit).
     if (this.type === 'epine' && info.source === 'melee' && this.guardCd <= 0) {
       this.guardCd = 0.35;
@@ -1952,6 +1996,8 @@ export class EnemyManager {
   /** File d'attente de dédoublement (Sosie, v1.22), traitée après la boucle d'IA. */
   private splitQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   private bourronQueue: { x: number; y: number; z: number; yaw: number }[] = [];
+  /** v1.68 — LE DÉDOUBLÉ : copies en attente (traitées après la boucle d'IA). */
+  private dedoubleQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   /** v1.27 — GÉMEAU : séparations en deux moitiés liées en attente. */
   private gemeauQueue: { x: number; y: number; z: number; yaw: number }[] = [];
   private remoteTargets = new Map<number, { pos: THREE.Vector3; yaw: number }>();
@@ -2203,6 +2249,8 @@ export class EnemyManager {
         o.bh = Math.round(e.bubbleHp);
         o.ba = e.bubbleAim;
       }
+      // v1.68 — LE RODEUR : état visible/invisible (hidden) transmis à l'invité, qui le voit comme l'hôte.
+      if (e.type === 'rodeur') o.hd = e.hidden ? 1 : 0;
       // v1.27 — GÉMEAU : une moitié séparée (gen 1) est signalée pour le rendu réduit côté invité.
       if (e.type === 'gemeau' && e.gen === 1) o.g = 1;
       // v1.44 — BOURRON : les deux petits (gen 1) sont signalés pour le rendu réduit côté invité.
@@ -2376,6 +2424,7 @@ export class EnemyManager {
       fb?: number;
       bh?: number;
       ba?: number;
+      hd?: number;
       tg?: number[][];
     };
     const seen = new Set<number>();
@@ -2436,6 +2485,8 @@ export class EnemyManager {
         e.bubbleHp = s.bh ?? 0;
         e.bubbleAim = s.ba ?? 0;
       }
+      // v1.68 — LE RODEUR : invisible chez l'hôte (hd = 1), invisible chez l'invité (corps, lueur et ombre masqués).
+      if (e.type === 'rodeur') e.hidden = s.hd === 1;
       // v1.23 — Anneaux au sol (télégraphes et ondes) copiés de l'hôte pour le rendu invité.
       if (Array.isArray(s.tg)) {
         e.tg = s.tg.filter((r) => Array.isArray(r) && r.length >= 5).slice(0, 10).map((r) => r.slice(0, 6));
@@ -2695,7 +2746,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail' || e.type === 'bucher' || e.type === 'dedouble';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -2712,7 +2763,9 @@ export class EnemyManager {
               !(e.type === 'entrave' && e.chainT > 0) &&
               !(e.type === 'ecueil' && e.wardT > 0) &&
               !(e.type === 'projecteur' && e.state === 'attack') &&
-              !(e.type === 'vitrail' && e.bubbleHp > 0)
+              !(e.type === 'vitrail' && e.bubbleHp > 0) &&
+              !(e.type === 'bucher' && e.wallT > 0) &&
+              !(e.type === 'dedouble' && e.splitArmed)
             )
               continue;
           } else if (e.state !== 'windup' && !(e.variant === 'lien' && e.state === 'attack') && e.variant !== 'soupirail' && e.variant !== 'fondeur' && e.variant !== 'sonneur' && e.variant !== 'tambour' && e.variant !== 'noyeur' && e.variant !== 'fourcheur' && e.variant !== 'carrousel') continue;
@@ -3079,9 +3132,11 @@ export class EnemyManager {
     this.updateTrails(dt);
     this.updateSoupirail(dt);
     this.updateSuintement(dt);
+    this.updateBucherWalls(dt);
     this.processSplits();
     this.processGemeauSplits();
     this.processBourronSplits();
+    this.processDedoubleSplits();
     for (const type of Object.keys(this.visuals) as EnemyModelType[]) {
       this.visuals[type].update();
     }
@@ -3467,6 +3522,12 @@ export class EnemyManager {
         break;
       case 'vitrail':
         this.aiVitrail(enemy, dt, dist);
+        break;
+      case 'bucher':
+        this.aiBucher(enemy, dt, dist);
+        break;
+      case 'dedouble':
+        this.aiDedouble(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -8549,6 +8610,30 @@ export class EnemyManager {
     }
   }
 
+  /** v1.68 — LE BÛCHER (hôte) : le mur de feu brûle 3,0 s ; 5 dégâts non parables toutes les 0,5 s tant que le joueur
+   *  reste à 0,75 m ou moins du segment (|Δy| < 2,6 m). */
+  private updateBucherWalls(dt: number): void {
+    if (this.netGuest) return;
+    for (const e of this.list) {
+      if (e.type !== 'bucher' || !e.alive || e.wallT <= 0) continue;
+      if (e.wallCd > 0) e.wallCd = Math.max(0, e.wallCd - dt);
+      if (e.wallCd > 0 || !this.player.isAlive()) continue;
+      const half = ((BUCHER_COUNT - 1) / 2) * BUCHER_STEP;
+      const rx = this.player.pos.x - e.wallX;
+      const rz = this.player.pos.z - e.wallZ;
+      const along = clamp(rx * e.wallDX + rz * e.wallDZ, -half, half);
+      const cx = e.wallX + e.wallDX * along;
+      const cz = e.wallZ + e.wallDZ * along;
+      if (Math.hypot(this.player.pos.x - cx, this.player.pos.z - cz) <= BUCHER_R && Math.abs(this.player.pos.y - e.pos.y) < 2.6) {
+        e.wallCd = BUCHER_TICK;
+        this.damagePlayer(BUCHER_DMG, e);
+        this.player.addShake(0.12);
+        this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.6, this.player.pos.z), new THREE.Vector3(0, 1, 0), 6, 0xff8a3c);
+        this.audio.play('bone', { volume: 0.35, pan: this.panFor(e.pos), pitch: 1.5 });
+      }
+    }
+  }
+
   // ============================================================ v1.59 — LE BOUTOIR (chapitre 3), LA RONDE (chapitre 6)
   /** LE BOUTOIR : garde 8 à 14 m, verrouille 0,95 s un couloir rouge 0xff5a3c de 16 m (six cercles de 1,5 m de rayon), puis charge à 19 m/s sur 16 m : 15 dégâts non parables à 1,9 m ou moins pendant la charge, 1,0 s de récupération. */
   private aiBoutoir(enemy: Enemy, dt: number, dist: number): void {
@@ -10184,6 +10269,193 @@ export class EnemyManager {
       enemy.state = 'windup';
       enemy.stateTime = 0;
       this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.15 });
+    }
+  }
+
+  // ============================================================ v1.68 — LE BÛCHER, LE DÉDOUBLÉ
+  /** LE BÛCHER (v1.68) : garde 8 à 13 m à vue (2,7 m/s). Depuis 5 à 14 m et à vue, il s'arrête et télégraphie 1,0 s
+   *  (BUCHER_WINDUP) un mur de feu de sept cercles 0xff5a28 (rayon 0,75 m, centres espacés de 0,85 m sur 5,1 m) :
+   *  perpendiculaire à l'axe verrouillé vers le joueur, à 4,0 m de lui. À la fin des 1,0 s le mur brûle 3,0 s
+   *  (BUCHER_T) : 5 dégâts non parables (BUCHER_DMG) toutes les 0,5 s (BUCHER_TICK) tant que le joueur reste à 0,75 m
+   *  ou moins du segment (|Δy| < 2,6 m). Récupération 0,8 s, recharge 3,2 à 4,0 s. */
+  private aiBucher(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.wallT > 0) enemy.wallT = Math.max(0, enemy.wallT - dt);
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = BUCHER_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 14) * 0.03;
+      if (enemy.stateTime >= BUCHER_WINDUP) {
+        enemy.wallT = BUCHER_T;
+        enemy.wallCd = 0;
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+        const gy = this.world.groundAt(enemy.wallX, enemy.pos.y + 1.0, enemy.wallZ);
+        this.fx.ring(new THREE.Vector3(enemy.wallX, gy + 0.12, enemy.wallZ), 2.8);
+        this.fx.sparks(new THREE.Vector3(enemy.wallX, gy + 0.5, enemy.wallZ), new THREE.Vector3(0, 1, 0), 12, 0xff8a3c);
+        this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.1 });
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      // Le mur brûle : il reste sur place tant que les flammes tiennent (3,0 s).
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.wallT <= 0) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(3.2, 4.0);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.bucher.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.04;
+    if (enemy.attackCd <= 0 && enemy.wallT <= 0 && dist >= 5 && dist <= 14 && this.canSee(enemy)) {
+      // Mur de feu perpendiculaire à l'axe verrouillé vers le joueur, à 4,0 m de lui.
+      enemy.wallX = enemy.pos.x + ux * BUCHER_DIST;
+      enemy.wallZ = enemy.pos.z + uz * BUCHER_DIST;
+      enemy.wallDX = -uz;
+      enemy.wallDZ = ux;
+      enemy.yaw = Math.atan2(ux, uz);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.9 });
+    }
+  }
+
+  /** LE DÉDOUBLÉ (v1.68) : garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, il s'arrête et télégraphie 0,95 s
+   *  (DEDOUBLE_WINDUP) un cercle 0x6affc0 de 1,4 → 2,2 m (DEDOUBLE_R) verrouillé sur le joueur : 5 dégâts non parables
+   *  (DEDOUBLE_DMG) à 2,2 m ou moins (|Δy| < 2,6 m). Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s.
+   *  DÉDOUBLEMENT : la première fois qu'un coup le laisse vivant (splitArmed), il s'arrête et télégraphie 0,90 s
+   *  (DEDOUBLE_SPLIT_WINDUP) un cercle 0x9affd0 autour de lui (1,0 → 2,2 m) puis une copie de 24 PV naît à 1,8 m
+   *  sur son flanc (gen 1, ne se dédouble jamais). */
+  private aiDedouble(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.splitArmed) {
+      enemy.splitT += dt;
+      enemy.state = 'windup';
+      enemy.telegraph = Math.max(0, DEDOUBLE_SPLIT_WINDUP - enemy.splitT);
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.04 + Math.sin(enemy.anim * 18) * 0.04;
+      if (enemy.splitT >= DEDOUBLE_SPLIT_WINDUP) {
+        enemy.splitArmed = false;
+        enemy.splitDone = true;
+        this.queueDedoubleSplit(enemy.pos.x, enemy.pos.y, enemy.pos.z, enemy.yaw);
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+        this.fx.ring(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.12, enemy.pos.z), 2.2);
+        this.fx.sparks(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.2, enemy.pos.z), new THREE.Vector3(0, 1, 0), 12, 0x9affd0);
+        this.audio.play('steam', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.4 });
+      }
+      return;
+    }
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = DEDOUBLE_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 16) * 0.03;
+      if (enemy.stateTime >= DEDOUBLE_WINDUP) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const pd = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ);
+        if (this.player.isAlive() && pd <= DEDOUBLE_R && Math.abs(this.player.pos.y - gy) < 2.6) {
+          this.damagePlayer(DEDOUBLE_DMG, enemy);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 8, 0x6affc0);
+          this.audio.play('parry', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.25 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.15 });
+        }
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), DEDOUBLE_R);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.dedouble.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist <= 14 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.05 });
     }
   }
 
@@ -13626,6 +13898,38 @@ export class EnemyManager {
       }
       return out;
     }
+    // v1.68 — LE BÛCHER (mur de feu : sept cercles 0xff5a28 à liseré sombre, 0,55 → 0,75 m, perpendiculaires à l'axe
+    // verrouillé à 4,0 m de lui pendant les 1,0 s, puis 0xff8a3c pendant les 3,0 s de flammes) et LE DÉDOUBLÉ (cercle
+    // 0x6affc0 à liseré sombre, 1,4 → 2,2 m au point verrouillé pendant les 0,95 s ; cercle 0x9affd0, 1,0 → 2,2 m
+    // autour de lui pendant les 0,90 s du dédoublement).
+    if (e.type === 'bucher') {
+      const burning = e.wallT > 0;
+      if (!burning && e.state !== 'windup') return out;
+      const k = burning ? 1 : Math.min(1, e.stateTime / BUCHER_WINDUP);
+      const half = ((BUCHER_COUNT - 1) / 2) * BUCHER_STEP;
+      for (let i = 0; i < BUCHER_COUNT; i++) {
+        const d = -half + i * BUCHER_STEP;
+        const tx = e.wallX + e.wallDX * d;
+        const tz = e.wallZ + e.wallDZ * d;
+        const gy = this.world.groundAt(tx, e.pos.y + 1.0, tz);
+        if (gy < e.pos.y - 3) continue;
+        out.push([r2(tx), r2(gy + 0.1), r2(tz), r2(burning ? BUCHER_R : 0.55 + k * (BUCHER_R - 0.55)), burning ? 0xff8a3c : 0xff5a28, 1]);
+      }
+      return out.slice(0, BUCHER_COUNT);
+    }
+    if (e.type === 'dedouble') {
+      if (e.splitArmed) {
+        const k = Math.min(1, e.splitT / DEDOUBLE_SPLIT_WINDUP);
+        const gy = this.world.groundAt(e.pos.x, e.pos.y + 1.0, e.pos.z);
+        out.push([r2(e.pos.x), r2(gy + 0.1), r2(e.pos.z), r2(1.0 + k * 1.2), 0x9affd0, 1]);
+        return out.slice(0, 1);
+      }
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / DEDOUBLE_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(DEDOUBLE_R0 + k * (DEDOUBLE_R - DEDOUBLE_R0)), 0x6affc0, 1]);
+      return out.slice(0, 1);
+    }
     // v1.60 — LE MORTIER (cercle ambre 0xffb040 à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant
     // l'armement, puis jaune pâle 0xffe08a pendant le vol de l'obus) et LE CHANTRE (cercle doré 0xffe070 à liseré
     // sombre, 2,0 → 7,0 m autour de lui pendant le chant).
@@ -14249,6 +14553,38 @@ export class EnemyManager {
   /** v1.27 — GÉMEAU : met une séparation en deux moitiés liées en attente (traitée après la boucle d'IA). */
   queueGemeauSplit(x: number, y: number, z: number, yaw: number): void {
     this.gemeauQueue.push({ x, y, z, yaw });
+  }
+
+  /** v1.68 — LE DÉDOUBLÉ : met une copie en attente (traitée après la boucle d'IA). */
+  queueDedoubleSplit(x: number, y: number, z: number, yaw: number): void {
+    this.dedoubleQueue.push({ x, y, z, yaw });
+  }
+
+  // v1.68 — LE DÉDOUBLÉ : une copie (24 PV, gen 1, ne se dédouble jamais) naît à 1,8 m sur le flanc de l'original.
+  private processDedoubleSplits(): void {
+    if (this.netGuest || this.dedoubleQueue.length === 0) return;
+    const q = this.dedoubleQueue.splice(0, this.dedoubleQueue.length);
+    for (const s of q) {
+      let sx = s.x + Math.cos(s.yaw) * DEDOUBLE_COPY_OFFSET;
+      let sz = s.z - Math.sin(s.yaw) * DEDOUBLE_COPY_OFFSET;
+      if (this.world.pointSolid(sx, s.y + 0.7, sz, CFG.dedouble.radius + 0.1)) {
+        sx = s.x - Math.cos(s.yaw) * DEDOUBLE_COPY_OFFSET;
+        sz = s.z + Math.sin(s.yaw) * DEDOUBLE_COPY_OFFSET;
+      }
+      if (this.world.pointSolid(sx, s.y + 0.7, sz, CFG.dedouble.radius + 0.1)) {
+        sx = s.x;
+        sz = s.z;
+      }
+      const gy = this.world.groundAt(sx, s.y + 0.6, sz);
+      const child = this.spawn('dedouble', new THREE.Vector3(sx, gy, sz), false);
+      child.gen = 1;
+      child.splitDone = true;
+      child.hp = DEDOUBLE_COPY_HP;
+      child.maxHp = DEDOUBLE_COPY_HP;
+      child.attackCd = rand(0.8, 1.4);
+      this.fx.ring(new THREE.Vector3(sx, gy + 0.3, sz), 1.4);
+      this.fx.steam(new THREE.Vector3(sx, gy + 0.6, sz), 4);
+    }
   }
 
   /** v1.44 — BOURRON : met un éclatement en deux BOURRONS MINEURS en attente (traité après la boucle d'IA). */

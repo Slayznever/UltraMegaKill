@@ -310,7 +310,8 @@ export type RoomLayout =
   | 'amphitheatre'
   | 'bastion'
   | 'dedale'
-  | 'arete';
+  | 'arete'
+  | 'enclume';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -347,6 +348,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   bastion: 'LE BASTION',
   dedale: 'LE DÉDALE',
   arete: 'L’ARÊTE',
+  enclume: 'L’ENCLUME',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -503,6 +505,12 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // (salle de trame).
   2: 'arete',
   66: 'arete',
+  // v1.68 — 35e disposition, L'ENCLUME, pour le chapitre 2 (LE COFFRE, indices 1) et le chapitre 7
+  // (LA PORTE DE CUIVRE, indices 6) : 2-07 CHAMBRE 404 (16, niveau à gardien de salle dont l'arène reste
+  // libre, les cinq blocs étant derrière la herse) et 7-02 LES PASSAGES (61), deux niveaux sans disposition
+  // imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  16: 'enclume',
+  61: 'enclume',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -836,6 +844,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       blocks.push({ x: x + side * 2.8, z: -l * 0.40, sx: 1.7, sy: 0.95, sz: 1.7 });
       blocks.push({ x: x + side * 2.8, z: -l * 0.72, sx: 1.7, sy: 0.95, sz: 1.7 });
     }
+  } else if (layout === 'enclume') {
+    // L'Enclume (chapitres 2 et 7, v1.68) : une enclume solide centrale de 2,3 m (3,4 m de large, 2,6 m de profondeur,
+    // à z = −0,62 l), un socle bas de 0,95 m devant elle (2,2 × 1,4 m, à z = −0,44 l), deux bigorneaux bas de 0,95 m
+    // sur les flancs (1,8 m de côté, à x ± 3,2 m et z = −0,58 l) et un bloc bas de 0,95 m au fond (1,8 × 1,2 m, à
+    // z = −0,84 l). Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien
+    // (z de −0,34 l à 0) restent libres.
+    blocks.push({ x, z: -l * 0.62, sx: 3.4, sy: 2.3, sz: 2.6 });
+    blocks.push({ x, z: -l * 0.44, sx: 2.2, sy: 0.95, sz: 1.4 });
+    for (const side of [-1, 1]) blocks.push({ x: x + side * 3.2, z: -l * 0.58, sx: 1.8, sy: 0.95, sz: 1.8 });
+    blocks.push({ x, z: -l * 0.84, sx: 1.8, sy: 0.95, sz: 1.2 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1371,6 +1389,19 @@ const V167_FORCED_VITRAIL: Record<number, EnemyType> = {
   7: 'vitrail', 12: 'vitrail', 26: 'vitrail', 57: 'vitrail',             // 1-08 LE VENTRE, 2-03 COFFRE-FORT 02, 3-07 LE MARTEAU, 6-08 LA DYNAMO
 };
 
+// v1.68 — placement en dur : quatre niveaux précis par espèce (chapitres différents, hors chapitres 4 et 7 pour
+// LE BÛCHER, hors chapitres 4, 6 et 7 pour LE DÉDOUBLÉ), hors niveaux à gardien de salle et hors niveaux de fin de
+// chapitre. La 6-06 (55), salle de trame, reste sans espèce v1.68 imposée. Chaque niveau porte un emplacement imposé
+// de plus (même effectif : un emplacement existant change de type), à (p.x + 9,0 ; −5,5) pour LE BÛCHER et à
+// (p.x − 9,0 ; −5,5) pour LE DÉDOUBLÉ, sans effacer les placements v1.46 à v1.67 (tous à |dx| ≤ 9,0 ; le filtre de
+// prise du nouvel emplacement teste |dx| ≤ 9,1).
+const V168_FORCED_BUCHER: Record<number, EnemyType> = {
+  4: 'bucher', 13: 'bucher', 24: 'bucher', 51: 'bucher',     // 1-05 LE DÉTROIT, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE, 6-02 LES GRANDS ROUAGES
+};
+const V168_FORCED_DEDOUBLE: Record<number, EnemyType> = {
+  1: 'dedouble', 12: 'dedouble', 26: 'dedouble', 41: 'dedouble', // 1-02 LES CENDRES, 2-03 COFFRE-FORT 02, 3-07 LE MARTEAU, 5-02 LES COLONNES
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1645,6 +1676,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   if (forcedV167Projecteur || forcedV167Vitrail) {
     const type = (forcedV167Projecteur ?? forcedV167Vitrail)!;
     const fx = forcedV167Projecteur ? p.x + 8.9 : p.x - 8.9;
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 9.1;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.68 — placement en dur : un emplacement de plus porte LE BÛCHER (à p.x + 9,0 ; −5,5) ou LE DÉDOUBLÉ (à
+  // p.x − 9,0 ; −5,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV168Bucher = V168_FORCED_BUCHER[level];
+  const forcedV168Dedouble = V168_FORCED_DEDOUBLE[level];
+  if (forcedV168Bucher || forcedV168Dedouble) {
+    const type = (forcedV168Bucher ?? forcedV168Dedouble)!;
+    const fx = forcedV168Bucher ? p.x + 9.0 : p.x - 9.0;
     const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 9.1;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
     if (at >= 0) {
@@ -4188,6 +4236,34 @@ void main() {
     this.fogVolume(x, 0.5, -l * 0.58, 0, 1, 0, w * 0.35, 1.6, l * 0.18, amber, 0.1);
     this.pulseLamp(this.buildLevel, x - 2.8, h - 2.4, -l * 0.56, amber, 38, 24, 1.4);
     this.pulseLamp(this.buildLevel, x + 2.8, h - 2.4, -l * 0.56, pale, 36, 24, 1.9);
+  }
+
+  // v1.68 — L'ENCLUME (chapitres 2 et 7, 2-07 et 7-02) : décor de l'enclume centrale, du socle, des deux bigorneaux
+  // et du bloc du fond (couronnements d'acier, liserés et halos ambre 0xff9a40, barres pâles 0xffe8c8, faisceaux
+  // verticaux, arche au-dessus de l'enclume, brume basse ambre, deux lampes à arc). Déterministe, aucune collision
+  // nouvelle (les cinq blocs de layoutBlocks font foi), matériaux et kits existants (acier, barres lumineuses, halos,
+  // faisceaux, brume, arche, lampes à arc).
+  private dressV168Layout(x: number, w: number, l: number, h: number): void {
+    const amber = 0xff9a40;
+    const pale = 0xffe8c8;
+    const az = -l * 0.62;
+    this.solid(x, 2.38, az, 3.5, 0.08, 2.7, 'steel', false);
+    this.lightBar(x, 2.48, az, 3.0, 0.06, 0.1, amber, 0.8);
+    this.addGlow(x, 2.62, az, amber, 1.8, 1.8, 0.16);
+    this.lightShaft(x, az, h, 0.9, 2.6, pale);
+    this.lightBar(x, 1.02, -l * 0.44, 2.2, 0.05, 0.1, pale, 0.7);
+    for (const side of [-1, 1]) {
+      const cx = x + side * 3.2;
+      const cz = -l * 0.58;
+      this.solid(cx, 1.0, cz, 1.86, 0.06, 1.86, 'steel', false);
+      this.lightBar(cx, 1.0, cz, 1.7, 0.05, 0.1, amber, 0.7);
+      this.addGlow(cx, 1.16, cz, amber, 1.0, 1.0, 0.12);
+    }
+    this.lightBar(x, 1.02, -l * 0.84, 1.8, 0.05, 0.1, pale, 0.6);
+    this.ceilingArch(x, w - 0.2, az, h, 'steel', amber, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, az, 0, 1, 0, w * 0.32, 1.6, 2.6, amber, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, az, amber, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, az, pale, 36, 24, 1.9);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6783,6 +6859,9 @@ void main() {
     // v1.67 — L'ARÊTE (chapitres 1 et 7) : arête centrale, quatre couverts, liserés, halos, faisceaux, arche, brume
     // et deux lampes ; acier et kits existants, aucun shader neuf.
     if (layout === 'arete') this.dressV167Layout(x, w, l, h);
+    // v1.68 — L'ENCLUME (chapitres 2 et 7) : enclume centrale, socle, deux bigorneaux, bloc du fond, liserés, halos,
+    // faisceaux, arche, brume et deux lampes ; acier et kits existants, aucun shader neuf.
+    if (layout === 'enclume') this.dressV168Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {

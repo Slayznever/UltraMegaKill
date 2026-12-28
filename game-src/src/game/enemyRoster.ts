@@ -18,7 +18,8 @@
 // + 2 de la v1.64 (L’ÉCHO et L’ÉCUEIL, copie des pas et cercle solide)
 // + 2 de la v1.65 (LE PISTEUR et L’ÉVENTAIL, cercle qui poursuit le joueur et éventail de cinq cercles)
 // + 2 de la v1.66 (L’AURÉOLE et LE DEVIN, couronne creuse à centre sûr et cercle qui frappe là où tu allais)
-// + 2 de la v1.67 (LE PROJECTEUR et LE VITRAIL, faisceau en ligne qui balaie la salle et bulle qui absorbe les tirs légers),
+// + 2 de la v1.67 (LE PROJECTEUR et LE VITRAIL, faisceau en ligne qui balaie la salle et bulle qui absorbe les tirs légers)
+// + 2 de la v1.68 (LE BÛCHER et LE DÉDOUBLÉ, mur de feu temporaire en travers de la salle et dédoublement unique quand on le touche),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -111,6 +112,8 @@ export type EnemyType =
   | 'devin'
   | 'projecteur'
   | 'vitrail'
+  | 'bucher'
+  | 'dedouble'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -151,7 +154,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1426,6 +1429,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xc8a0ff, corpseColor: 0x40305c, heal: 21, points: 510, ranged: 0,
     newcomer: true, wave: 'v1.67',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.68)
+  {
+    type: 'bucher',
+    name: 'LE BÛCHER',
+    role: 'Mur de feu : coupe la salle d’une nappe enflammée temporaire',
+    tag: 'LE BÛCHER — SON MUR DE FEU TRAVERSE LA SALLE 3,0 s : CONTOURNE-LE OU RESTE À PLUS DE 0,75 m',
+    behavior:
+      'Brasier des salles procédurales (forcé en 1-05 LE DÉTROIT, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE et 6-02 LES GRANDS ROUAGES) : il garde 8 à 13 m à vue (2,7 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s une nappe de sept cercles orange-rouge 0xff5a28 à liseré sombre (rayon 0,75 m, centres espacés de 0,85 m sur 5,1 m) : un mur de 6,6 m de large, perpendiculaire à l’axe verrouillé vers toi au début de l’armement, à 4,0 m de lui. À la fin des 1,0 s, le mur s’embrase 3,0 s : 5 dégâts non parables toutes les 0,5 s tant que tu restes à 0,75 m ou moins du mur (|Δy| < 2,6 m). Récupération 0,8 s, recharge 3,2 à 4,0 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Contourne le mur par un flanc (6,6 m de large, les côtés de la salle restent ouverts) ou reste à plus de 0,75 m de la nappe pendant les 3,0 s : le mur ne bloque ni les tirs ni les déplacements, et ne brûle pas au-dessus de 2,6 m du sol. Il ne bouge plus pendant l’armement ni tant que le mur brûle : frappe-le à ce moment-là.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 54, speed: 2.7, radius: 0.6, height: 2.1, headY: 1.82, headR: 0.33,
+    color: 0xff5a28, corpseColor: 0x5a1e0a, heal: 24, points: 530, ranged: 0,
+    newcomer: true, wave: 'v1.68',
+  },
+  {
+    type: 'dedouble',
+    name: 'LE DÉDOUBLÉ',
+    role: 'Se dédouble une fois quand tu le touches',
+    tag: 'LE DÉDOUBLÉ — TOUCHÉ SANS MOURIR, IL SE DÉDOUBLE : ACHEVE-LE EN UN COUP OU FINIS-LE PENDANT LES 0,9 s',
+    behavior:
+      'Double des salles procédurales (forcé en 1-02 LES CENDRES, 2-03 COFFRE-FORT 02, 3-07 LE MARTEAU et 5-02 LES COLONNES) : il garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s un cercle menthe 0x6affc0 à liseré sombre de 1,4 → 2,2 m verrouillé sur ta position ; à la fin des 0,95 s, si tu es à 2,2 m ou moins (|Δy| < 2,6 m) : 5 dégâts non parables. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. DÉDOUBLEMENT : la première fois qu’un coup le laisse vivant, il s’arrête et télégraphie 0,90 s un cercle menthe pâle 0x9affd0 autour de lui qui grandit de 1,0 à 2,2 m (sans dégâts) ; à la fin des 0,90 s, une copie identique de 24 PV (la moitié de ses 48 PV) apparaît à 1,8 m sur son flanc. Un coup qui le tue, ou qui l’achève pendant les 0,90 s, l’empêche de se dédoubler ; la copie ne se dédouble jamais (un seul dédoublement par DÉDOUBLÉ). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Un coup qui le tue net (rail, roquette, mêlée appuyée ou plusieurs tirs groupés) l’empêche de se dédoubler ; sinon, profite des 0,90 s où il ne bouge plus pour l’achever avant la copie. La copie a 24 PV et ne se dédouble pas : abats-la d’abord si tu ne peux pas l’éviter.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-02',
+    hp: 48, speed: 3.0, radius: 0.58, height: 2.02, headY: 1.74, headR: 0.32,
+    color: 0x4ae0a0, corpseColor: 0x1a4a36, heal: 21, points: 515, ranged: 0,
+    newcomer: true, wave: 'v1.68',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1523,6 +1559,9 @@ export const V166_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.67 — Les deux espèces ajoutées par la vague v1.67 (LE PROJECTEUR, LE VITRAIL). */
 export const V167_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.67').map((e) => e.type);
 
+/** v1.68 — Les deux espèces ajoutées par la vague v1.68 (LE BÛCHER, LE DÉDOUBLÉ). */
+export const V168_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.68').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1568,4 +1607,5 @@ export const ENEMY_ROSTER_STATS = {
   v165: ENEMY_ROSTER.filter((e) => e.wave === 'v1.65').length,
   v166: ENEMY_ROSTER.filter((e) => e.wave === 'v1.66').length,
   v167: ENEMY_ROSTER.filter((e) => e.wave === 'v1.67').length,
+  v168: ENEMY_ROSTER.filter((e) => e.wave === 'v1.68').length,
 };

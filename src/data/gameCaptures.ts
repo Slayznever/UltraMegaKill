@@ -13,6 +13,27 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v168-a',
+    src: 'img/captures/v168-a.webp',
+    title: 'LE BÛCHER ET SON MUR DE FEU — 1-05 LE DÉTROIT (v1.68.0)',
+    legend: 'Salle de 1-05 LE DÉTROIT (LE PRÉLUDE), build v1.68.0, vue à la première personne. Salle rouge : murs de panneaux d’acier rouge rivetés, poutres et rampes orange, piliers sombres coiffés de blocs orange, un écran bleu clair à gauche ; le revolver gris-bleu est au premier plan à droite. Au centre, LE BÛCHER : silhouette cubique brun-rouge sombre, panneau de poitrine orange vif à barres jaune-orange, deux feux orange sur les flancs, points jaune pâle sur le dessus. Devant lui, à même le sol, son mur de feu : une rangée de grands anneaux jaune-orange cerclés de noir qui se chevauchent au premier plan, et une large nappe rouge sombre translucide qui couvre le sol entre le joueur et lui ; quelques éclats rouges flottent à droite.',
+    alt: 'Capture v1.68-a : vue à la première personne dans la salle rouge à panneaux rivetés de 1-05 LE DÉTROIT ; au centre, LE BÛCHER, silhouette cubique brun-rouge à panneau de poitrine orange vif et feux orange ; au sol devant lui, une rangée d’anneaux jaune-orange cerclés de noir et une large nappe rouge sombre translucide ; revolver gris-bleu au premier plan à droite.',
+  },
+  {
+    id: 'v168-b',
+    src: 'img/captures/v168-b.webp',
+    title: 'LE DÉDOUBLÉ ET SA COPIE — 5-02 LES COLONNES (v1.68.0)',
+    legend: 'Salle de 5-02 LES COLONNES (LE PANTHÉON), build v1.68.0, vue à la première personne. Salle dorée : mur de casiers d’acier sombre à gauche, colonnes et poutres crème, engrenage doré et enseigne « LES COLONNES » à droite avec une roue claire, néon rose-violet au fond ; le revolver gris-bleu est au premier plan à droite. Derrière une colonne pâle, deux créatures cubiques menthe à visière et panneaux vert menthe lumineux, l’une à gauche de la colonne et sa copie à droite près d’un pilier sombre surmonté d’un cube rose ; un rectangle rose translucide et un anneau blanc sont tracés au sol.',
+    alt: 'Capture v1.68-b : vue à la première personne dans la salle dorée de 5-02 LES COLONNES ; derrière une colonne pâle, deux créatures cubiques menthe à visière et panneaux vert menthe lumineux, LE DÉDOUBLÉ et sa copie ; enseigne LES COLONNES, engrenage doré, cube rose, rectangle rose et anneau blanc au sol ; revolver gris-bleu au premier plan à droite.',
+  },
+  {
+    id: 'v168-c',
+    src: 'img/captures/v168-c.webp',
+    title: 'L’ENCLUME — 2-07 CHAMBRE 404 (v1.68.0)',
+    legend: 'Salle de 2-07 CHAMBRE 404 (LE COFFRE), build v1.68.0, vue à la première personne. Salle bleue : murs de panneaux bleu sombre, plafond à bandes claires et liserés jaunes et cyan, engrenage jaune au mur de droite, cylindre bleu à gauche. Au centre, L’ENCLUME : un bloc bas bleu sombre à liseré jaune (le socle, 0,95 m) devant un bloc plus haut (2,3 m) à panneau encadré et emblème rond jaune, éclairé par un cône de lumière blanche ; de part et d’autre, deux blocs bas bleu sombre à dessus beige et liseré jaune (les bigorneaux) ; le bloc du fond est caché derrière l’enclume. Autour : une créature jaune pâle lumineuse à gauche du socle, une autre plus petite à droite, une violette et une bleue plus loin, et une grande créature crème au bord droit ; au sol, un grand disque rouge translucide et un arc jaune ; le revolver bleu est au premier plan à droite.',
+    alt: 'Capture v1.68-c : vue à la première personne dans la salle bleue de 2-07 CHAMBRE 404 ; au centre, L’ENCLUME, socle bas bleu sombre à liseré jaune devant un bloc de 2,3 m à panneau et emblème rond jaune sous un cône de lumière blanche, blocs bas à dessus beige de part et d’autre ; créatures jaune pâle, violette, bleue et crème autour ; grand disque rouge et arc jaune au sol ; revolver bleu au premier plan à droite.',
+  },
+  {
     id: 'v167-a',
     src: 'img/captures/v167-a.webp',
     title: 'LE PROJECTEUR — 2-05 ARCHIVES FROIDES (v1.67.0)',
@@ -794,6 +815,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.66 ouvrent la galerie, puis les v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v168-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v167-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v166-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v165-')),
@@ -827,6 +849,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v167-') &&
       !capture.id.startsWith('v166-') &&
       !capture.id.startsWith('v165-') &&
       !capture.id.startsWith('v164-') &&

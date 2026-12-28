@@ -98,6 +98,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'devin',
   'projecteur',
   'vitrail',
+  'bucher',
+  'dedouble',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -190,6 +192,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   devin: 0x12303a,
   projecteur: 0x3a1e0a,
   vitrail: 0x2a2046,
+  bucher: 0x3a1e0a,
+  dedouble: 0x143a2c,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

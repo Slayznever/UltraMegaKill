@@ -21,6 +21,7 @@ import { V145_SHOTS } from '../data/gameV145';
 import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
 import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
 import { DESIGN_V166, RENDER_PERF_V166 } from '../data/gameV166Render';
+import { DESIGN_V168, RENDER_PERF_V168 } from '../data/gameV168Render';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
 import { DESIGN_V164, RENDER_PERF_V164 } from '../data/gameV164Render';
@@ -801,6 +802,111 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v168" data-design-v168="true">
+          <h5>LECTURE v1.68 — DEUX ESPÈCES NEUVES (88 → 90 : LE BÛCHER ET LE DÉDOUBLÉ), 35e DISPOSITION L’ENCLUME (2-07 CHAMBRE 404, 7-02 LES PASSAGES), CORRECTIF COOP DE LE RODEUR (CHAMP hd)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V168.resume}
+          </p>
+          <p>
+            <b>LE BÛCHER :</b> {DESIGN_V168.bucher}
+          </p>
+          <p>
+            <b>MUR DE FEU DU BÛCHER :</b> {DESIGN_V168.bucherMur}
+          </p>
+          <p>
+            <b>LE DÉDOUBLÉ :</b> {DESIGN_V168.dedouble}
+          </p>
+          <p>
+            <b>ATTAQUE ET DÉDOUBLEMENT :</b> {DESIGN_V168.dedoubleBoucle}
+          </p>
+          <p>
+            <b>L’ENCLUME :</b> {DESIGN_V168.enclume}
+          </p>
+          <p>
+            <b>COOP — LE RODEUR :</b> {DESIGN_V168.rodeur}
+          </p>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V168.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V168.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V168.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V168.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V168.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V168.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V168.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v168-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.67.0 → v1.68.0. Environnement : navigateur cloud Chromium, 1440×900, même protocole que la v1.67.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.67 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.68 (1 PASSE)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V168.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.67">
+                      {formatMs(row.v167.median)} ms / {formatMs(row.v167.p95)} ms
+                    </td>
+                    <td data-label="v1.68">
+                      {formatMs(row.v168.median)} ms / {formatMs(row.v168.p95)} ms
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v167.calls} → {row.v168.calls}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v167.programs} → {row.v168.programs}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v167.lights} → {row.v168.lights}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V168.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V168.protocol}
+          </p>
+          <p className="grn-note" data-perf-v168-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V168.before}
+          </p>
+          <p className="grn-note" data-perf-v168-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V168.after}
+          </p>
+          <p className="grn-note" data-perf-v168-note="true">
+            {RENDER_PERF_V168.note}
+          </p>
+          <p className="grn-note" data-perf-v168-caveat="true">
+            {RENDER_PERF_V168.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v166" data-design-v166="true">

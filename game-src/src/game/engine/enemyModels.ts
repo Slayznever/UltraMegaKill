@@ -3565,6 +3565,78 @@ const VITRAIL: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE BÛCHER (v1.68)
+// Brasier sur pieds : trois pieds de fonte sombre, cuve de braise orange-rouge, hotte et cheminée de fonte,
+// deux soufflets sur les flancs et trois flammes claires au-dessus de la cuve (le mur de feu qui traverse la salle).
+const BUCHER: Vox[] = (() => {
+  const dk = 0x3a180a;
+  const iron = 0x6a3418;
+  const ember = 0xff5a28;
+  const glow = 0xffa060;
+  const glowHi = 0xfff0c8;
+  return [
+    b(-0.34, 0.3, 0, 0.16, 0.6, 0.18, dk),
+    b(0.34, 0.3, 0, 0.16, 0.6, 0.18, dk),
+    b(0, 0.3, -0.28, 0.16, 0.6, 0.18, dk),
+    b(0, 0.66, 0, 0.78, 0.16, 0.72, iron),
+    b(-0.42, 0.72, 0, 0.14, 0.3, 0.5, iron),
+    b(0.42, 0.72, 0, 0.14, 0.3, 0.5, iron),
+    b(-0.44, 0.86, 0.26, 0.14, 0.14, 0.24, glow, true),
+    b(0.44, 0.86, 0.26, 0.14, 0.14, 0.24, glow, true),
+    b(0, 0.94, 0, 0.86, 0.4, 0.76, dk),
+    b(0, 1.12, 0, 0.64, 0.2, 0.56, ember),
+    b(0, 1.14, 0, 0.34, 0.14, 0.32, glow, true),
+    b(-0.2, 1.28, 0, 0.16, 0.28, 0.16, glow, true),
+    b(0.2, 1.28, 0, 0.16, 0.28, 0.16, glow, true),
+    b(0, 1.36, 0, 0.22, 0.36, 0.22, glowHi, true),
+    b(0, 1.66, 0, 0.58, 0.5, 0.5, iron),
+    b(0, 1.56, 0.26, 0.3, 0.18, 0.06, ember),
+    b(0, 1.56, 0.3, 0.16, 0.1, 0.04, glow, true),
+    b(0, 1.98, 0, 0.3, 0.3, 0.3, dk),
+    b(0, 2.12, 0, 0.4, 0.08, 0.4, iron),
+    b(-0.2, 2.12, 0, 0.1, 0.12, 0.1, glow, true),
+    b(0.2, 2.12, 0, 0.1, 0.12, 0.1, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE DÉDOUBLÉ (v1.68)
+// Jumeau menthe : corps fendu en deux moitiés symétriques (fente sombre verticale au milieu), deux têtes
+// jumelles à visière menthe claire à côté l'une de l'autre, deux panneaux menthe au torse (le double).
+const DEDOUBLE: Vox[] = (() => {
+  const dk = 0x123a2c;
+  const mint = 0x2e9a72;
+  const hi = 0x4ae0a0;
+  const glow = 0x9affd0;
+  const glowHi = 0xe8fff4;
+  return [
+    b(-0.18, 0.34, 0, 0.22, 0.48, 0.28, dk),
+    b(0.18, 0.34, 0, 0.22, 0.48, 0.28, dk),
+    b(-0.28, 0.12, 0.06, 0.24, 0.14, 0.34, dk),
+    b(0.28, 0.12, 0.06, 0.24, 0.14, 0.34, dk),
+    b(0, 0.72, 0, 0.58, 0.2, 0.4, mint),
+    b(0, 1.02, 0, 0.6, 0.44, 0.42, mint),
+    b(0, 1.02, -0.22, 0.06, 0.44, 0.06, dk),
+    b(-0.16, 1.04, 0.22, 0.2, 0.24, 0.05, hi),
+    b(0.16, 1.04, 0.22, 0.2, 0.24, 0.05, hi),
+    b(-0.16, 1.04, 0.25, 0.1, 0.14, 0.04, glow, true),
+    b(0.16, 1.04, 0.25, 0.1, 0.14, 0.04, glow, true),
+    b(-0.42, 0.98, 0, 0.14, 0.36, 0.24, hi),
+    b(0.42, 0.98, 0, 0.14, 0.36, 0.24, hi),
+    b(-0.46, 0.78, 0.12, 0.12, 0.12, 0.12, glowHi, true),
+    b(0.46, 0.78, 0.12, 0.12, 0.12, 0.12, glowHi, true),
+    b(-0.17, 1.5, 0, 0.32, 0.3, 0.32, dk),
+    b(0.17, 1.5, 0, 0.32, 0.3, 0.32, dk),
+    b(-0.17, 1.5, 0.2, 0.24, 0.1, 0.05, hi),
+    b(0.17, 1.5, 0.2, 0.24, 0.1, 0.05, hi),
+    b(-0.17, 1.5, 0.23, 0.14, 0.06, 0.04, glowHi, true),
+    b(0.17, 1.5, 0.23, 0.14, 0.06, 0.04, glowHi, true),
+    b(-0.17, 1.69, 0, 0.16, 0.1, 0.16, hi),
+    b(0.17, 1.69, 0, 0.16, 0.1, 0.16, hi),
+    b(-0.17, 1.76, 0, 0.08, 0.08, 0.08, glowHi, true),
+    b(0.17, 1.76, 0, 0.08, 0.08, 0.08, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3654,6 +3726,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   devin: DEVIN,
   projecteur: PROJECTEUR,
   vitrail: VITRAIL,
+  bucher: BUCHER,
+  dedouble: DEDOUBLE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
