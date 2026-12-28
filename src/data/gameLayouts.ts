@@ -41,10 +41,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "remparts": "REMPARTS CROISÉS",
   "belvedere": "BELVÉDÈRE SUR PILOTIS",
   "amphitheatre": "L’AMPHITHÉÂTRE",
-  "bastion": "LE BASTION"
+  "bastion": "LE BASTION",
+  "dedale": "LE DÉDALE"
 };
 
-export const GAME_LAYOUT_COUNT = 32;
+export const GAME_LAYOUT_COUNT = 33;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -78,7 +79,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "galerie",
     "name": "GALERIES SURÉLEVÉES",
     "levels": [
-      "2-06",
       "6-10"
     ]
   },
@@ -160,7 +160,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "nef",
     "name": "NEF DES GALERIES",
     "levels": [
-      "1-02",
       "1-04",
       "3-08",
       "3-10",
@@ -298,6 +297,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-05",
       "3-03"
+    ]
+  },
+  {
+    "id": "dedale",
+    "name": "LE DÉDALE",
+    "levels": [
+      "1-02",
+      "2-06"
     ]
   }
 ];

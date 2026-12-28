@@ -16,7 +16,8 @@
 // + 2 de la v1.61 (LE RODEUR en LE COFFRE, LE PHARE en LA PORTE DE CUIVRE)
 // + 2 de la v1.63 (LE PIVOT et L’ENTRAVE, échange de place et chaîne au sol)
 // + 2 de la v1.64 (L’ÉCHO et L’ÉCUEIL, copie des pas et cercle solide)
-// + 2 de la v1.65 (LE PISTEUR et L’ÉVENTAIL, cercle qui poursuit le joueur et éventail de cinq cercles),
+// + 2 de la v1.65 (LE PISTEUR et L’ÉVENTAIL, cercle qui poursuit le joueur et éventail de cinq cercles)
+// + 2 de la v1.66 (L’AURÉOLE et LE DEVIN, couronne creuse à centre sûr et cercle qui frappe là où tu allais),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -105,6 +106,8 @@ export type EnemyType =
   | 'ecueil'
   | 'pisteur'
   | 'eventail'
+  | 'aureole'
+  | 'devin'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -145,7 +148,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1311,7 +1314,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     role: 'Dresse un cercle solide qui bloque le passage',
     tag: 'L’ÉCUEIL — SON CERCLE DEVIENT UN BLOC PLEIN 3,0 s : CONTOURNE-LE',
     behavior:
-      'Dresseur de mur des salles procédurales (chapitres 1 à 7, forcé en 1-05 LE DÉTROIT, 3-02 LES BRAISES, 5-03 LE CHŒUR DE MARBRE et 7-02 LES PASSAGES) : il garde 6 à 10 m à vue. Depuis 4 à 14 m, il s’arrête et télégraphie 1,0 s un cercle ardoise 0x7a9ab8 à liseré sombre de 3,0 m verrouillé sur ta position. À la fin des 1,0 s : si tu es dans le cercle, 4 dégâts non parables et tu es repoussé au bord ; puis le cercle devient SOLIDE 3,0 s — impossible d’y entrer, il barre le passage (tes tirs le traversent). Un seul cercle solide à la fois. Récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+      'Dresseur de mur des salles procédurales (chapitres 1 à 7, forcé en 1-05 LE DÉTROIT, 3-02 LES BRAISES, 5-03 LE CHŒUR DE MARBRE et 7-02 LES PASSAGES) : il garde 6 à 10 m à vue. Depuis 4 à 14 m, il s’arrête et télégraphie 1,0 s un cercle ardoise 0x7a9ab8 à liseré sombre de 3,0 m verrouillé sur ta position. À la fin des 1,0 s : si tu es dans le cercle, 4 dégâts non parables et tu es repoussé au bord ; puis le cercle devient SOLIDE 3,0 s — impossible d’y entrer, il barre le passage (tes tirs le traversent). Un écueil ne garde qu’un seul cercle solide à la fois (aiEcueil exige wardT ≤ 0 pour en poser un nouveau) ; deux écueils peuvent exister en Survie dès la vague 16 (plafond 2), et chacun peut alors avoir son propre cercle solide. Récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
     counter:
       'Sors du cercle ardoise pendant les 1,0 s. Pendant les 3,0 s où il est solide, contourne-le ou attends ; il ne peut pas en poser un autre tant que celui-ci tient.',
     survivalWave: 12,
@@ -1328,7 +1331,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     role: 'Cercle qui poursuit le joueur',
     tag: 'LE PISTEUR — SON CERCLE TE SUIT 1,2 s : COURS OU DASH POUR EN SORTIR',
     behavior:
-      'Traqueur des salles procédurales (chapitres 1 à 3 et 6, forcé en 1-02 LES CENDRES, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE et 6-04 LE CONVOYEUR CÉLESTE) : il garde 8 à 13 m à vue (2,8 m/s). Depuis 6 à 15 m et à vue, il s’arrête et traque 1,2 s un cercle rose 0xe060a0 à liseré sombre dont le rayon se referme de 3,2 à 2,4 m : son centre n’est PAS verrouillé, il se déplace vers toi à 4,0 m/s pendant les 1,2 s (les murs ne l’arrêtent pas). À la fin des 1,2 s, si tu es encore à 2,4 m ou moins du centre du cercle : 7 dégâts non parables ; sinon, clic sans dégât. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+      'Traqueur des salles procédurales (chapitres 1 à 3 et 6, forcé en 1-02 LES CENDRES, 2-04 LE GRAND LIVRE, 3-05 LA COULÉE et 5-04 LA NEF BLANCHE) : il garde 8 à 13 m à vue (2,8 m/s). Depuis 6 à 15 m et à vue, il s’arrête et traque 1,2 s un cercle rose 0xe060a0 à liseré sombre dont le rayon se referme de 3,2 à 2,4 m : son centre n’est PAS verrouillé, il se déplace vers toi à 4,0 m/s pendant les 1,2 s (les murs ne l’arrêtent pas). À la fin des 1,2 s, si tu es encore à 2,4 m ou moins du centre du cercle : 7 dégâts non parables ; sinon, clic sans dégât. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
     counter:
       'Cours ou dash pendant les 1,2 s pour rester à plus de 2,4 m du centre : le cercle te suit à 4,0 m/s et frappe là où il se trouve à la fin, pas là où tu étais au début. Il ne bouge pas pendant qu’il traque.',
     survivalWave: 12,
@@ -1353,6 +1356,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     hp: 52, speed: 2.6, radius: 0.62, height: 2.15, headY: 1.86, headR: 0.34,
     color: 0x9ae04a, corpseColor: 0x3a5a1e, heal: 24, points: 530, ranged: 0,
     newcomer: true, wave: 'v1.65',
+  },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.66)
+  {
+    type: 'aureole',
+    name: 'L’AURÉOLE',
+    role: 'Couronne creuse : le bord blesse, le centre et le dehors sont sûrs',
+    tag: 'L’AURÉOLE — COURONNE CREUSE : LE BORD BLESSE, LE CENTRE ET LE DEHORS SONT SÛRS',
+    behavior:
+      'Dresseur de couronne des salles procédurales (forcé en 1-04 SALLE DES PISTONS, 2-08 LA CHAMBRE FORTE, 3-02 LES BRAISES et 6-02 LES GRANDS ROUAGES) : il garde 7 à 12 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s une couronne (anneau creux) dorée 0xf8c040 à liseré sombre verrouillée sur ta position au début de l’armement, de rayon intérieur 1,2 → 1,8 m et de rayon extérieur 2,8 → 4,2 m. À la fin des 1,0 s, si tu es dans la couronne (à plus de 1,8 m et à 4,2 m ou moins du centre, |Δy| < 2,6 m) : 6 dégâts non parables ; le disque intérieur (1,8 m ou moins) et l’extérieur (plus de 4,2 m) sont sûrs. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Reste sur place (1,8 m ou moins du centre) ou fuis au-delà de 4,2 m pendant les 1,0 s ; entre les deux, tu es dans la couronne. Le cercle est verrouillé sur ta position au début de l’armement : c’est ton propre déplacement qui te fait entrer dans l’anneau.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-04',
+    hp: 48, speed: 2.9, radius: 0.6, height: 2.02, headY: 1.74, headR: 0.32,
+    color: 0xf8c040, corpseColor: 0x5c4212, heal: 22, points: 515, ranged: 0,
+    newcomer: true, wave: 'v1.66',
+  },
+  {
+    type: 'devin',
+    name: 'LE DEVIN',
+    role: 'Anticipe ta course : frappe là où tu allais',
+    tag: 'LE DEVIN — SON CERCLE FRAPPE LÀ OÙ TU ALLAIS, PAS LÀ OÙ TU ES',
+    behavior:
+      'Anticipateur des salles procédurales (forcé en 1-07 LES FOURCHES, 2-02 SALLE DES COMPTES, 3-08 SCORIES et 5-06 LA COURONNE) : il garde 8 à 13 m à vue (3,0 m/s). Depuis 6 à 14 m et à vue, il s’arrête et calcule à l’armement le point où tu seras dans 1,0 s si tu gardes ta vitesse : ta position + ta vitesse × 1,0 s, décalage plafonné à 9,0 m. Il télégraphie 1,0 s un cercle cyan pâle 0x7ae0ff à liseré sombre, de rayon 1,4 → 2,2 m, centré sur ce point prévu (il ne suit plus le joueur pendant l’armement). À la fin des 1,0 s, si tu es à 2,2 m ou moins de ce point (|Δy| < 2,6 m) : 7 dégâts non parables ; sinon clic sans dégât. Frappe 0,45 s, récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Arrête-toi, change de direction ou dash pendant les 1,0 s : le cercle reste au point prévu d’après ta vitesse du début, il ne te suit pas. Si tu étais immobile au début de l’armement, le point prévu est ta position.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-07',
+    hp: 44, speed: 3.0, radius: 0.56, height: 1.98, headY: 1.7, headR: 0.31,
+    color: 0x7ae0ff, corpseColor: 0x24505c, heal: 21, points: 505, ranged: 0,
+    newcomer: true, wave: 'v1.66',
   },
 ];
 
@@ -1445,6 +1481,9 @@ export const V164_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.65 — Les deux espèces ajoutées par la vague v1.65 (LE PISTEUR, L’ÉVENTAIL). */
 export const V165_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.65').map((e) => e.type);
 
+/** v1.66 — Les deux espèces ajoutées par la vague v1.66 (L’AURÉOLE, LE DEVIN). */
+export const V166_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.66').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1488,4 +1527,5 @@ export const ENEMY_ROSTER_STATS = {
   v163: ENEMY_ROSTER.filter((e) => e.wave === 'v1.63').length,
   v164: ENEMY_ROSTER.filter((e) => e.wave === 'v1.64').length,
   v165: ENEMY_ROSTER.filter((e) => e.wave === 'v1.65').length,
+  v166: ENEMY_ROSTER.filter((e) => e.wave === 'v1.66').length,
 };

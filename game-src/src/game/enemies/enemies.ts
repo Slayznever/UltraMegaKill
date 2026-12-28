@@ -199,6 +199,19 @@ const EVENTAIL_R = 2.0;
 const EVENTAIL_R0 = 1.5;
 const EVENTAIL_WINDUP = 1.1;
 const EVENTAIL_DMG = 8;
+/** v1.66 — L’AURÉOLE : rayon intérieur de la couronne (m), rayon extérieur (m), durée de l’armement (s) et dégâts. */
+const AUREOLE_R_IN = 1.8;
+const AUREOLE_R_OUT = 4.2;
+const AUREOLE_WINDUP = 1.0;
+const AUREOLE_DMG = 6;
+/** v1.66 — LE DEVIN : avance de prédiction (s), décalage maximal prévu (m), rayon à la frappe (m), rayon au début
+ *  de l’armement (m), durée de l’armement (s) et dégâts. */
+const DEVIN_LEAD = 1.0;
+const DEVIN_LEAD_MAX = 9.0;
+const DEVIN_R = 2.2;
+const DEVIN_R0 = 1.4;
+const DEVIN_WINDUP = 1.0;
+const DEVIN_DMG = 7;
 /** Nom affiché de la seconde sentinelle (barre de vie, carnet). */
 export const SENTINELLE_TIREUSE_NAME = 'SENTINELLE TIREUSE';
 /** v1.24 — Nom affiché de la troisième sentinelle (celle qui pose un champ de force temporaire). */
@@ -554,6 +567,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   ecueil: [1.2, 1.7, 2.2],
   pisteur: [2.4, 0.9, 1.9],
   eventail: [1.5, 2.2, 0.6],
+  aureole: [2.6, 2.0, 0.8],
+  devin: [0.8, 2.0, 2.4],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -1281,6 +1296,10 @@ export class Enemy implements EnemyLike {
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
     if (this.type === 'pisteur' || this.type === 'eventail') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
+    if (this.type === 'aureole' || this.type === 'devin') {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
@@ -2571,7 +2590,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -3328,6 +3347,12 @@ export class EnemyManager {
         break;
       case 'eventail':
         this.aiEventail(enemy, dt, dist);
+        break;
+      case 'aureole':
+        this.aiAureole(enemy, dt, dist);
+        break;
+      case 'devin':
+        this.aiDevin(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -9597,6 +9622,197 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.66 — L’AURÉOLE, LE DEVIN
+  /** L’AURÉOLE (v1.66) : couronne creuse. Il garde 7 à 12 m à vue (2,9 m/s), approche au-delà de 12 m, recule
+   *  sous 7 m (×0,6) et orbite entre les deux (×0,4). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s
+   *  une couronne 0xf8c040 verrouillée sur la position du joueur : rayon intérieur 1,2 → 1,8 m (AUREOLE_R_IN),
+   *  rayon extérieur 2,8 → 4,2 m (AUREOLE_R_OUT). À la fin des 1,0 s, joueur à plus de 1,8 m et à 4,2 m ou moins
+   *  du centre (|Δy| < 2,6 m) : 6 dégâts non parables (AUREOLE_DMG) ; le disque intérieur et l’extérieur sont
+   *  sûrs. Frappe 0,45 s, récupération 0,8 s, recharge 2,6 à 3,4 s. */
+  private aiAureole(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = AUREOLE_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 14) * 0.03;
+      if (enemy.stateTime >= AUREOLE_WINDUP) {
+        let gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        if (Math.abs(gy - this.player.pos.y) > 2.6) gy = this.player.pos.y;
+        const cd = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ);
+        const inRing =
+          cd > AUREOLE_R_IN &&
+          cd <= AUREOLE_R_OUT &&
+          Math.abs(this.player.pos.y - gy) < 2.6 &&
+          this.player.isAlive();
+        if (inRing) {
+          this.damagePlayer(AUREOLE_DMG, enemy);
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), AUREOLE_R_OUT);
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), AUREOLE_R_IN);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0xf8c040);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.05 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.6, 3.4);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 12) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 7) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.aureole.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.2) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist <= 14 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.75 });
+    }
+  }
+
+  /** LE DEVIN (v1.66) : anticipateur. Il garde 8 à 13 m à vue (3,0 m/s), approche au-delà de 13 m, recule
+   *  sous 8 m (×0,6) et orbite entre les deux (×0,4). Depuis 6 à 14 m et à vue, il s’arrête et calcule le point
+   *  où le joueur sera dans 1,0 s à vitesse constante (position + vitesse × DEVIN_LEAD 1,0 s, décalage plafonné
+   *  à DEVIN_LEAD_MAX 9,0 m). Il télégraphie 1,0 s un cercle 0x7ae0ff, rayon 1,4 → 2,2 m (DEVIN_R0 → DEVIN_R),
+   *  centré sur ce point prévu. À la fin des 1,0 s, joueur à 2,2 m ou moins du point (|Δy| < 2,6 m) :
+   *  7 dégâts non parables (DEVIN_DMG) ; sinon clic sans dégât. Frappe 0,45 s, récupération 0,8 s,
+   *  recharge 2,8 à 3,6 s. */
+  private aiDevin(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = DEVIN_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 18) * 0.04;
+      if (enemy.stateTime >= DEVIN_WINDUP) {
+        // Point prévu parfois hors de la salle (décalage plafonné à 9,0 m) : on retombe sur le sol du joueur.
+        let gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        if (Math.abs(gy - this.player.pos.y) > 2.6) gy = this.player.pos.y;
+        const inCircle =
+          Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ) <= DEVIN_R &&
+          Math.abs(this.player.pos.y - gy) < 2.6 &&
+          this.player.isAlive();
+        if (inCircle) {
+          this.damagePlayer(DEVIN_DMG, enemy);
+          this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), DEVIN_R);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 12, 0x7ae0ff);
+          this.audio.play('parry', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.1 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.0 });
+        }
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.devin.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.4) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 6 && dist <= 14 && this.canSee(enemy)) {
+      // Le point prévu : position du joueur + vitesse × 1,0 s, décalage plafonné à 9,0 m.
+      let lx = this.player.pos.x + this.player.vel.x * DEVIN_LEAD;
+      let lz = this.player.pos.z + this.player.vel.z * DEVIN_LEAD;
+      const ox = lx - this.player.pos.x;
+      const oz = lz - this.player.pos.z;
+      const od = Math.hypot(ox, oz);
+      if (od > DEVIN_LEAD_MAX) {
+        lx = this.player.pos.x + (ox / od) * DEVIN_LEAD_MAX;
+        lz = this.player.pos.z + (oz / od) * DEVIN_LEAD_MAX;
+      }
+      enemy.lockX = lx;
+      enemy.lockZ = lz;
+      enemy.yaw = Math.atan2(lx - enemy.pos.x, lz - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.95 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -12834,6 +13050,24 @@ export class EnemyManager {
         out.push([r2(c.x), r2(gy + 0.1), r2(c.z), r2(rad), 0x9ae04a, 1]);
       }
       return out.slice(0, EVENTAIL_COUNT);
+    }
+    // v1.66 — L’AURÉOLE (couronne dorée 0xf8c040 à liseré sombre verrouillée sur le joueur pendant les 1,0 s : anneau
+    // intérieur 1,2 → 1,8 m et anneau extérieur 2,8 → 4,2 m) et LE DEVIN (cercle cyan pâle 0x7ae0ff à liseré
+    // sombre, 1,4 → 2,2 m, au point prévu où le joueur sera dans 1,0 s).
+    if (e.type === 'aureole') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / AUREOLE_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(1.2 + k * 0.6), 0xf8c040, 1]);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(2.8 + k * 1.4), 0xf8c040, 1]);
+      return out.slice(0, 2);
+    }
+    if (e.type === 'devin') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / DEVIN_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(DEVIN_R0 + k * (DEVIN_R - DEVIN_R0)), 0x7ae0ff, 1]);
+      return out.slice(0, 1);
     }
     // v1.60 — LE MORTIER (cercle ambre 0xffb040 à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant
     // l'armement, puis jaune pâle 0xffe08a pendant le vol de l'obus) et LE CHANTRE (cercle doré 0xffe070 à liseré

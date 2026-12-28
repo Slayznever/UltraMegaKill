@@ -3414,6 +3414,86 @@ const EVENTAIL: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- L’AURÉOLE (v1.66)
+// Porte-couronne doré : robe de bronze sombre, grand anneau doré lumineux autour du torse (le bord qui blesse),
+// disque clair au ventre (le centre sûr), bras ouverts à mains lumineuses, tête à visière dorée et halo au-dessus.
+const AUREOLE: Vox[] = (() => {
+  const dk = 0x3a2c10;
+  const gold = 0x9a7424;
+  const goldHi = 0xf8c040;
+  const glow = 0xffe080;
+  const glowHi = 0xfff4d0;
+  return [
+    b(0, 0.06, 0, 0.74, 0.12, 0.66, dk),
+    b(-0.22, 0.34, 0, 0.22, 0.44, 0.28, dk),
+    b(0.22, 0.34, 0, 0.22, 0.44, 0.28, dk),
+    b(0, 0.68, 0, 0.62, 0.28, 0.44, gold),
+    b(0, 1.02, 0, 0.56, 0.44, 0.38, gold),
+    b(0, 1.02, 0.2, 0.32, 0.28, 0.06, glow, true),
+    b(0, 1.02, 0.24, 0.12, 0.12, 0.04, dk),
+    b(-0.44, 1.02, 0, 0.12, 0.32, 0.5, goldHi),
+    b(0.44, 1.02, 0, 0.12, 0.32, 0.5, goldHi),
+    b(-0.5, 1.02, 0.26, 0.06, 0.12, 0.12, glow, true),
+    b(0.5, 1.02, 0.26, 0.06, 0.12, 0.12, glow, true),
+    b(-0.36, 1.3, 0, 0.2, 0.24, 0.28, goldHi),
+    b(0.36, 1.3, 0, 0.2, 0.24, 0.28, goldHi),
+    b(-0.42, 1.06, 0.06, 0.16, 0.4, 0.2, gold),
+    b(0.42, 1.06, 0.06, 0.16, 0.4, 0.2, gold),
+    b(-0.44, 0.84, 0.14, 0.14, 0.14, 0.14, glowHi, true),
+    b(0.44, 0.84, 0.14, 0.14, 0.14, 0.14, glowHi, true),
+    b(0, 1.46, 0, 0.3, 0.16, 0.3, dk),
+    b(0, 1.66, 0.02, 0.5, 0.36, 0.44, dk),
+    b(0, 1.68, 0.26, 0.4, 0.14, 0.06, goldHi),
+    b(-0.12, 1.68, 0.29, 0.12, 0.1, 0.05, glow, true),
+    b(0.12, 1.68, 0.29, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.96, 0.02, 0.62, 0.08, 0.1, goldHi),
+    b(-0.32, 1.96, 0.02, 0.1, 0.08, 0.4, goldHi),
+    b(0.32, 1.96, 0.02, 0.1, 0.08, 0.4, goldHi),
+    b(-0.32, 2.02, 0.02, 0.08, 0.08, 0.08, glowHi, true),
+    b(0.32, 2.02, 0.02, 0.08, 0.08, 0.08, glowHi, true),
+    b(0, 2.04, 0.02, 0.12, 0.12, 0.12, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE DEVIN (v1.66)
+// Voyant cyan : robe de fonte bleu-vert, tablette lumineuse tenue devant lui, œil unique clair au torse,
+// tête à bandeau cyan et troisième œil au front (il voit où tu seras), capuche et pointe lumineuse au sommet.
+const DEVIN: Vox[] = (() => {
+  const dk = 0x16323a;
+  const teal = 0x2e7a8a;
+  const cyanHi = 0x7ae0ff;
+  const glow = 0xc8f4ff;
+  const glowHi = 0xf0ffff;
+  return [
+    b(0, 0.06, 0, 0.7, 0.12, 0.64, dk),
+    b(-0.2, 0.32, 0, 0.2, 0.4, 0.26, dk),
+    b(0.2, 0.32, 0, 0.2, 0.4, 0.26, dk),
+    b(0, 0.66, 0, 0.56, 0.26, 0.4, teal),
+    b(0, 0.98, 0, 0.52, 0.42, 0.36, teal),
+    b(0, 1.0, 0.2, 0.26, 0.16, 0.05, glow, true),
+    b(0, 1.0, 0.23, 0.1, 0.1, 0.04, dk),
+    b(-0.34, 1.26, 0, 0.2, 0.24, 0.26, cyanHi),
+    b(0.34, 1.26, 0, 0.2, 0.24, 0.26, cyanHi),
+    b(-0.4, 1.0, 0.1, 0.16, 0.36, 0.2, teal),
+    b(0.4, 1.0, 0.1, 0.16, 0.36, 0.2, teal),
+    b(-0.42, 0.78, 0.2, 0.14, 0.14, 0.14, glowHi, true),
+    b(0.42, 0.78, 0.2, 0.14, 0.14, 0.14, glowHi, true),
+    b(0, 0.86, 0.42, 0.4, 0.08, 0.08, cyanHi),
+    b(0, 0.92, 0.42, 0.16, 0.06, 0.06, glow, true),
+    b(0, 1.4, 0, 0.28, 0.16, 0.28, dk),
+    b(0, 1.6, 0.02, 0.48, 0.34, 0.42, dk),
+    b(0, 1.66, 0.24, 0.44, 0.1, 0.06, cyanHi),
+    b(-0.12, 1.62, 0.26, 0.12, 0.1, 0.05, glow, true),
+    b(0.12, 1.62, 0.26, 0.12, 0.1, 0.05, glow, true),
+    b(0, 1.78, 0.24, 0.14, 0.12, 0.06, glowHi, true),
+    b(0, 1.9, 0.02, 0.34, 0.16, 0.4, teal),
+    b(-0.24, 1.86, 0.02, 0.1, 0.2, 0.2, cyanHi),
+    b(0.24, 1.86, 0.02, 0.1, 0.2, 0.2, cyanHi),
+    b(0, 2.02, 0.02, 0.08, 0.16, 0.08, glow, true),
+    b(0, 2.1, 0.02, 0.16, 0.06, 0.16, glowHi, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3499,6 +3579,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   ecueil: ECUEIL,
   pisteur: PISTEUR,
   eventail: EVENTAIL,
+  aureole: AUREOLE,
+  devin: DEVIN,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
