@@ -685,7 +685,7 @@ export function GameRenderPanel() {
           </p>
         </div>
         <div className="grn-v124" id="design-v162">
-          <h5>LECTURE v1.62 — 18e GARDIEN DE SALLE LE FOURCHEUR EN 1-06 LES FOURCHES (LE PRÉLUDE, 285 PV, TYPE ZONE, FOURCHE 1,0 s / 13 DÉGÂTS, POINTE 0,95 s / 12 DÉGÂTS, RÉCUPÉRATION 1,4 s À ×1,5, SOIN +40 PV, CODE COOP 18) ET 8e TYPE DE DANGER DALLES À POINTES DÉCLENCHÉ AU PASSAGE (1,05 FONDERIE 09, 2-05 ARCHIVES FROIDES, 5-07 LE TRÔNE VIDE ; RAYON 1,9 m, DÉCLENCHEMENT 2,6 m, 1,0 s / 0,8 s / 1,2 s, 7 DÉGÂTS TOUTES LES 0,4 s, ÉTEINT EN BAS) — 18 GARDIENS, 8 DANGERS, 70 BOSS DE NIVEAU, 88 BOSS, 78 ESPÈCES, 29 DISPOSITIONS, 70 NIVEAUX, 57 CRÂNES, 10 AMBIANCES, MUSÉE 18/18 — TRAME 6-06 HAUTE 27,6 ms / 35,5 ms (MÉDIANE ET p95 AU-DESSUS DU BUDGET DE 13 ms, SALLE NON TOUCHÉE, PAS UN GAIN)</h5>
+          <h5>LECTURE v1.62 — 18e GARDIEN DE SALLE LE FOURCHEUR EN 1-06 LES FOURCHES (LE PRÉLUDE, 285 PV, TYPE ZONE, FOURCHE 1,0 s / 13 DÉGÂTS, POINTE 0,95 s / 12 DÉGÂTS, RÉCUPÉRATION 1,4 s À ×1,5, SOIN +40 PV, CODE COOP 18) ET 8e TYPE DE DANGER DALLES À POINTES DÉCLENCHÉ AU PASSAGE (1-05 FONDERIE 09, 2-05 ARCHIVES FROIDES, 5-07 LE TRÔNE VIDE ; RAYON 1,9 m, DÉCLENCHEMENT 2,6 m, 1,0 s / 0,8 s / 1,2 s, 7 DÉGÂTS TOUTES LES 0,4 s, ÉTEINT EN BAS) — 18 GARDIENS, 8 DANGERS, 70 BOSS DE NIVEAU, 88 BOSS, 78 ESPÈCES, 29 DISPOSITIONS, 70 NIVEAUX, 57 CRÂNES, 10 AMBIANCES, MUSÉE 18/18 — TRAME 6-06 HAUTE 27,6 ms / 35,5 ms (SALLE NON TOUCHÉE : NON-RÉGRESSION DU CONTENU, PAS UN GAIN ; BUDGET DE 13 ms NON TENU : MÉDIANE ET p95 AU-DESSUS)</h5>
           <p>
             <b>CHANTIER :</b> {DESIGN_V162.resume}
           </p>
@@ -722,7 +722,7 @@ export function GameRenderPanel() {
           <div className="grn-table-wrap">
             <table className="gsn-table grn-table" id="render-perf-v162-table">
               <caption>
-                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.61.0 → v1.62.0. Vivants : 12 au départ et 10 à la fin dans les deux passes. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Médiane et p95 au-dessus du budget de 13 ms, pas un gain : la 6-06 n’est pas touchée par la v1.62.
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), une passe chacun : v1.61.0 → v1.62.0. Vivants : 12 au départ et 10 à la fin dans les deux passes. Environnement : navigateur cloud Chromium (ANGLE Metal Apple M4 Pro), 1440×900. Salle non touchée par la v1.62 (non-régression du contenu), pas un gain ; budget de 13 ms non tenu : médiane et p95 au-dessus.
               </caption>
               <thead>
                 <tr>

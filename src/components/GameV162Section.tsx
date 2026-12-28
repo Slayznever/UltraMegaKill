@@ -1,7 +1,8 @@
 import { V162_FEATURES, V162_PERF, V162_SHOTS } from '../data/gameV162';
 import { SectionHead } from './ui';
+import { GameV162Lecture } from './GameV162Lecture';
 
-/** VAGUE 67 — section de la v1.62.0 : 18e gardien de salle LE FOURCHEUR (1-06 LES FOURCHES, 285 PV) et 8e type de danger DALLES À POINTES (trois niveaux), deux captures, trame 6-06 HAUTE, compteurs relus (18 gardiens, 8 dangers, 88 boss). */
+/** VAGUE 67 — section de la v1.62.0 : 18e gardien de salle LE FOURCHEUR (1-06 LES FOURCHES, 285 PV) et 8e type de danger DALLES À POINTES (trois niveaux), deux captures, trame 6-06 HAUTE, compteurs relus (18 gardiens, 8 dangers, 88 boss). Lecture détaillée #lecture-v162 embarquée en fin de section. */
 export function GameV162Section() {
   return (
     <section id="v162" className="guide-section v144" aria-labelledby="v162-title">
@@ -77,6 +78,8 @@ export function GameV162Section() {
           </figure>
         ))}
       </div>
+
+      <GameV162Lecture />
     </section>
   );
 }
