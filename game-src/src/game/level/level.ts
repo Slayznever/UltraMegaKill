@@ -311,7 +311,8 @@ export type RoomLayout =
   | 'bastion'
   | 'dedale'
   | 'arete'
-  | 'enclume';
+  | 'enclume'
+  | 'cage';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -349,6 +350,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   dedale: 'LE DÉDALE',
   arete: 'L’ARÊTE',
   enclume: 'L’ENCLUME',
+  cage: 'LA CAGE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -511,6 +513,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   16: 'enclume',
   61: 'enclume',
+  // v1.69 — 36e disposition, LA CAGE, pour le chapitre 4 (L'ABÎME, indices 3) et le chapitre 6 (LA MACHINE-MONDE,
+  // indices 5) : 4-05 LE LABYRINTHE (34, niveau à gardien de salle dont l'arène reste libre, les cinq blocs étant
+  // derrière la herse) et 6-03 LA CHAUDIÈRE (52, même cas). La 6-06 (55) garde son décor et son tirage (salle de trame).
+  34: 'cage',
+  52: 'cage',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -854,6 +861,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x, z: -l * 0.44, sx: 2.2, sy: 0.95, sz: 1.4 });
     for (const side of [-1, 1]) blocks.push({ x: x + side * 3.2, z: -l * 0.58, sx: 1.8, sy: 0.95, sz: 1.8 });
     blocks.push({ x, z: -l * 0.84, sx: 1.8, sy: 0.95, sz: 1.2 });
+  } else if (layout === 'cage') {
+    // La Cage (chapitres 4 et 6, v1.69) : quatre montants de fer de 2,6 m (1,3 m de côté) aux coins d'un carré de
+    // 4,8 m de côté centré à z = −0,52 l, et un bloc bas central de 0,95 m (2,2 m de côté) que l'on saute.
+    // Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien
+    // (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.52;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) blocks.push({ x: x + sx * 2.4, z: cz + sz * 2.4, sx: 1.3, sy: 2.6, sz: 1.3 });
+    }
+    blocks.push({ x, z: cz, sx: 2.2, sy: 0.95, sz: 2.2 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1402,6 +1419,18 @@ const V168_FORCED_DEDOUBLE: Record<number, EnemyType> = {
   1: 'dedouble', 12: 'dedouble', 26: 'dedouble', 41: 'dedouble', // 1-02 LES CENDRES, 2-03 COFFRE-FORT 02, 3-07 LE MARTEAU, 5-02 LES COLONNES
 };
 
+// v1.69 — placement en dur : quatre niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle
+// et hors niveaux de fin de chapitre. La 6-06 (55), salle de trame, reste sans espèce v1.69 imposée. Chaque niveau
+// porte un emplacement imposé de plus (même effectif : un emplacement existant change de type), à (p.x + 0,9 ; −8,5)
+// pour LA TRAPPE et à (p.x − 0,9 ; −8,5) pour LE TOURNIQUET : un autre z que −5,5 (les vingt emplacements à −5,5 sont
+// déjà pris), hors sas d'entrée (z de 0 à −7 m) et hors des blocs des huit salles (vérifié par shots/v169-spawns.mjs).
+const V169_FORCED_TRAPPE: Record<number, EnemyType> = {
+  14: 'trappe', 31: 'trappe', 43: 'trappe', 63: 'trappe',   // 2-05 ARCHIVES FROIDES, 4-02 LES FOSSES, 5-04 LA NEF BLANCHE, 7-04 LE PONT DE LAMES
+};
+const V169_FORCED_TOURNIQUET: Record<number, EnemyType> = {
+  3: 'tourniquet', 22: 'tourniquet', 35: 'tourniquet', 53: 'tourniquet', // 1-04 SALLE DES PISTONS, 3-03 LE CREUSET, 4-06 SANS FOND, 6-04 LE CONVOYEUR CÉLESTE
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1714,6 +1743,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.69 — placement en dur, en dernier (après le bloc v1.66 qui prend le premier emplacement libre) : un emplacement
+  // de plus porte LA TRAPPE (à p.x + 0,9 ; −8,5) ou LE TOURNIQUET (à p.x − 0,9 ; −8,5), même effectif et sans effacer
+  // les placements précédents.
+  const forcedV169Trappe = V169_FORCED_TRAPPE[level];
+  const forcedV169Tourniquet = V169_FORCED_TOURNIQUET[level];
+  if (forcedV169Trappe || forcedV169Tourniquet) {
+    const type = (forcedV169Trappe ?? forcedV169Tourniquet)!;
+    const fx = forcedV169Trappe ? p.x + 0.9 : p.x - 0.9;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 1.0)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
     }
   }
   return list;
@@ -4264,6 +4310,69 @@ void main() {
     this.fogVolume(x, 0.5, az, 0, 1, 0, w * 0.32, 1.6, 2.6, amber, 0.1);
     this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, az, amber, 38, 24, 1.4);
     this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, az, pale, 36, 24, 1.9);
+  }
+
+  // v1.69 — LA CAGE (chapitres 4 et 6, 4-05 et 6-03) : élément de décor non solide au-dessus des quatre montants —
+  // couronne de la cage (quatre barres lumineuses ambre 0xffc060 en cadre), barreaux verticaux décoratifs, chaîne et
+  // lanterne pâle 0xfff0d0 suspendue au centre (halo + faisceau), liseré du bloc bas central, arche au-dessus de la
+  // cage, brume basse ambre et deux lampes à arc. Déterministe, aucune collision nouvelle (les cinq blocs de
+  // layoutBlocks font foi), matériaux et kits existants (barres lumineuses, halos, faisceaux, brume, arche, lampes).
+  private dressV169Layout(x: number, w: number, l: number, h: number): void {
+    const amber = 0xffc060;
+    const pale = 0xfff0d0;
+    const cz = -l * 0.52;
+    const half = 2.4;
+    // Couronne de la cage (non solide) : cadre carré de barres lumineuses au sommet des montants.
+    for (const side of [-1, 1]) {
+      this.lightBar(x, 2.78, cz + side * half, half * 2 + 0.2, 0.08, 0.1, amber, 0.85);
+      this.lightBar(x + side * half, 2.78, cz, 0.1, 0.08, half * 2 + 0.2, amber, 0.85);
+    }
+    // Barreaux décoratifs (non solides) sur les deux faces latérales, de la couronne au sol.
+    for (const side of [-1, 1]) {
+      for (const d of [-1.2, 0, 1.2]) {
+        this.lightBar(x + side * half, 1.6, cz + d, 0.06, 2.2, 0.06, amber, 0.5);
+      }
+    }
+    // Chaîne et lanterne pâle suspendue au-dessus du bloc bas central, halo et faisceau.
+    this.lightBar(x, (h + 2.8) / 2, cz, 0.06, Math.max(0.4, h - 2.8), 0.06, amber, 0.7);
+    this.addGlow(x, 2.55, cz, pale, 1.8, 1.8, 0.2);
+    this.lightShaft(x, cz, h, 0.9, 2.8, pale);
+    this.lightBar(x, 1.02, cz, 2.2, 0.05, 2.2, amber, 0.7);
+    // Arche au-dessus de la cage, brume basse ambre et deux lampes à arc.
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', amber, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.36, 1.8, 3.4, amber, 0.1);
+    this.pulseLamp(this.buildLevel, x - 2.8, h - 2.4, cz, amber, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 2.8, h - 2.4, cz, pale, 36, 24, 1.9);
+  }
+
+  // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48, SALLE OUVERTE sans bloc ni décor propre, Panthéon). Rendu seul :
+  // aucune collision nouvelle (tout est posé en collide = false), aucun ennemi ni placement modifié. Trois paires de
+  // pilastres d'ivoire non solides le long des deux murs (fût, base, chapiteau doré, fente lumineuse et halo), deux
+  // arches de plafond, une bande de sol le long des murs, un faisceau sur l'arène, une brume basse pâle et quatre
+  // lampes à arc dorées/pâles : les murs cessent d'être noirs et la salle prend un rythme lisible.
+  private dressV169Sanctuaire(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffe08a;
+    const pale = 0xfff6e0;
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 0.6);
+      this.floorBand(px - 0.45, px + 0.45, -0.5, -l + 0.5, 'hazard');
+      for (const f of [0.12, 0.4, 0.68]) {
+        const z = -l * f;
+        this.solid(px, 0, z, 0.78, h - 1.5, 0.78, 'tile', false);
+        this.solid(px, 0, z, 1.1, 0.36, 1.1, 'tile', false);
+        this.lightBar(px, h - 1.64, z, 1.02, 0.07, 1.02, gold, 0.9);
+        this.lightBar(px - side * 0.42, 3.0, z, 0.06, 3.0, 0.14, pale, 0.5);
+        this.addGlow(px, h - 1.3, z, gold, 1.7, 1.7, 0.18);
+        this.addGlow(px - side * 0.5, 3.0, z, pale, 1.2, 2.6, 0.12);
+      }
+    }
+    for (const f of [0.24, 0.54, 0.84]) this.ceilingArch(x, w - 0.2, -l * f, h, 'steel', gold, Math.min(2.0, h * 0.2));
+    this.lightShaft(x, -l * 0.28, h, 1.2, 3.4, pale);
+    this.fogVolume(x, 0.5, -l * 0.4, 0, 1, 0, w * 0.5, 1.8, 4.0, gold, 0.08);
+    this.pulseLamp(this.buildLevel, x - (w - 2.4), 3.2, -l * 0.18, gold, 40, 26, 1.3);
+    this.pulseLamp(this.buildLevel, x + (w - 2.4), 3.2, -l * 0.18, pale, 38, 26, 1.8);
+    this.pulseLamp(this.buildLevel, x - (w - 2.4), 3.2, -l * 0.62, pale, 40, 26, 1.5);
+    this.pulseLamp(this.buildLevel, x + (w - 2.4), 3.2, -l * 0.62, gold, 38, 26, 2.0);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6862,6 +6971,11 @@ void main() {
     // v1.68 — L'ENCLUME (chapitres 2 et 7) : enclume centrale, socle, deux bigorneaux, bloc du fond, liserés, halos,
     // faisceaux, arche, brume et deux lampes ; acier et kits existants, aucun shader neuf.
     if (layout === 'enclume') this.dressV168Layout(x, w, l, h);
+    // v1.69 — LA CAGE (chapitres 4 et 6) : couronne, barreaux décoratifs, lanterne, faisceau, arche, brume et deux
+    // lampes ; acier et kits existants, aucun shader neuf.
+    if (layout === 'cage') this.dressV169Layout(x, w, l, h);
+    // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
+    if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {

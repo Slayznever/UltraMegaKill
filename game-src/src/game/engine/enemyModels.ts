@@ -3637,6 +3637,75 @@ const DEDOUBLE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA TRAPPE (v1.69)
+// Trappe de fer à quatre pattes : grand battant horizontal à fente rose vif, charnières et loquet à dents claires,
+// poignée-anneau sur le dessus, petite tête basse soudée au battant avec deux yeux roses.
+const TRAPPE: Vox[] = (() => {
+  const dk = 0x3a1e34;
+  const iron = 0x5a3050;
+  const hi = 0xff5ad0;
+  const glow = 0xff9ae0;
+  const glowHi = 0xffe0f4;
+  return [
+    b(-0.42, 0.22, 0.3, 0.22, 0.44, 0.26, dk),
+    b(0.42, 0.22, 0.3, 0.22, 0.44, 0.26, dk),
+    b(-0.42, 0.22, -0.34, 0.22, 0.44, 0.26, dk),
+    b(0.42, 0.22, -0.34, 0.22, 0.44, 0.26, dk),
+    b(-0.42, 0.06, 0.42, 0.26, 0.12, 0.34, iron),
+    b(0.42, 0.06, 0.42, 0.26, 0.12, 0.34, iron),
+    b(0, 0.62, -0.34, 1.28, 0.3, 0.3, iron),
+    b(-0.45, 0.82, -0.42, 0.16, 0.16, 0.2, hi),
+    b(0.45, 0.82, -0.42, 0.16, 0.16, 0.2, hi),
+    b(0, 0.92, 0.02, 1.42, 0.24, 0.95, iron),
+    b(0, 1.08, -0.26, 1.46, 0.14, 0.42, dk),
+    b(0, 1.05, 0.2, 1.0, 0.06, 0.3, hi),
+    b(0, 1.06, 0.2, 0.6, 0.06, 0.16, glow, true),
+    b(0, 0.72, 0.5, 0.9, 0.3, 0.16, dk),
+    b(-0.32, 0.58, 0.56, 0.1, 0.16, 0.1, glowHi, true),
+    b(0, 0.58, 0.56, 0.1, 0.16, 0.1, glowHi, true),
+    b(0.32, 0.58, 0.56, 0.1, 0.16, 0.1, glowHi, true),
+    b(0, 1.28, 0.02, 0.4, 0.1, 0.1, hi),
+    b(-0.18, 1.22, 0.02, 0.1, 0.14, 0.1, dk),
+    b(0.18, 1.22, 0.02, 0.1, 0.14, 0.1, dk),
+    b(0, 1.42, -0.14, 0.42, 0.26, 0.36, dk),
+    b(-0.11, 1.44, 0.05, 0.1, 0.1, 0.05, glowHi, true),
+    b(0.11, 1.44, 0.05, 0.1, 0.1, 0.05, glowHi, true),
+    b(0, 1.6, -0.14, 0.3, 0.08, 0.26, iron),
+  ];
+})();
+
+// --------------------------------------------------------------- LE TOURNIQUET (v1.69)
+// Tourniquet de guichet : mât central sur socle, grand bouclier arrondi bleu face au joueur (+z) à cœur clair,
+// deux traverses en croix sur les flancs et à l'arrière avec embouts lumineux, lanterne bleue au sommet.
+const TOURNIQUET: Vox[] = (() => {
+  const dk = 0x16324a;
+  const steel = 0x2a5a7a;
+  const hi = 0x58c8ff;
+  const glow = 0x9ae4ff;
+  const glowHi = 0xe8f8ff;
+  return [
+    b(0, 0.16, 0, 0.72, 0.32, 0.72, dk),
+    b(0, 0.42, 0, 0.5, 0.2, 0.5, steel),
+    b(0, 1.0, 0, 0.34, 1.1, 0.34, dk),
+    b(0, 1.0, 0.18, 0.2, 0.7, 0.06, hi),
+    b(0, 1.06, 0.3, 1.1, 1.2, 0.12, steel),
+    b(0, 1.06, 0.38, 0.7, 0.84, 0.08, hi),
+    b(0, 1.06, 0.43, 0.34, 0.46, 0.05, glowHi, true),
+    b(-0.62, 1.06, 0.3, 0.14, 0.84, 0.12, steel),
+    b(0.62, 1.06, 0.3, 0.14, 0.84, 0.12, steel),
+    b(-0.86, 1.02, 0.0, 0.46, 0.16, 0.16, hi),
+    b(0.86, 1.02, 0.0, 0.46, 0.16, 0.16, hi),
+    b(-1.08, 1.02, 0.0, 0.14, 0.26, 0.26, glow, true),
+    b(1.08, 1.02, 0.0, 0.14, 0.26, 0.26, glow, true),
+    b(0, 1.02, -0.7, 0.16, 0.16, 0.7, steel),
+    b(0, 1.02, -1.02, 0.26, 0.26, 0.14, glow, true),
+    b(0, 1.72, 0, 0.36, 0.26, 0.36, steel),
+    b(0, 1.7, 0.2, 0.16, 0.14, 0.06, glowHi, true),
+    b(0, 1.88, 0, 0.24, 0.1, 0.24, dk),
+    b(0, 1.96, 0, 0.1, 0.1, 0.1, glow, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -3728,6 +3797,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   vitrail: VITRAIL,
   bucher: BUCHER,
   dedouble: DEDOUBLE,
+  trappe: TRAPPE,
+  tourniquet: TOURNIQUET,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

@@ -19,7 +19,8 @@
 // + 2 de la v1.65 (LE PISTEUR et L’ÉVENTAIL, cercle qui poursuit le joueur et éventail de cinq cercles)
 // + 2 de la v1.66 (L’AURÉOLE et LE DEVIN, couronne creuse à centre sûr et cercle qui frappe là où tu allais)
 // + 2 de la v1.67 (LE PROJECTEUR et LE VITRAIL, faisceau en ligne qui balaie la salle et bulle qui absorbe les tirs légers)
-// + 2 de la v1.68 (LE BÛCHER et LE DÉDOUBLÉ, mur de feu temporaire en travers de la salle et dédoublement unique quand on le touche),
+// + 2 de la v1.68 (LE BÛCHER et LE DÉDOUBLÉ, mur de feu temporaire en travers de la salle et dédoublement unique quand on le touche)
+// + 2 de la v1.69 (LA TRAPPE et LE TOURNIQUET, cercle qui ne se referme que si tu restes immobile et bouclier tournant qui orbite autour de toi),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -114,6 +115,8 @@ export type EnemyType =
   | 'vitrail'
   | 'bucher'
   | 'dedouble'
+  | 'trappe'
+  | 'tourniquet'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -154,7 +157,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1462,6 +1465,39 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x4ae0a0, corpseColor: 0x1a4a36, heal: 21, points: 515, ranged: 0,
     newcomer: true, wave: 'v1.68',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.69)
+  {
+    type: 'trappe',
+    name: 'LA TRAPPE',
+    role: 'Trappe : ne se referme que si tu restes immobile',
+    tag: 'LA TRAPPE — SON CERCLE TE SUIT : VIF, IL SE REFERME SUR TOI ; ÉTEINT, TU AS BOUGÉ ASSEZ VITE',
+    behavior:
+      'Trappe des salles procédurales (forcée en 2-05 ARCHIVES FROIDES, 4-02 LES FOSSES, 5-04 LA NEF BLANCHE et 7-04 LE PONT DE LAMES) : elle garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,0 s un cercle rose vif 0xff5ad0 à liseré sombre de 1,6 m qui suit ta position en continu ; à la fin des 1,0 s, la trappe se referme si tu as parcouru moins de 1,6 m pendant les 0,40 dernières secondes : 6 dégâts non parables (|Δy| < 2,6 m), sinon rien. Le cercle est rose vif quand tu es immobile (tu seras touché) et rose éteint 0x9a5a78 quand tu as assez bougé (tu es à l’abri) ; il reste rose vif tant que tu n’as pas parcouru 1,6 m. Frappe 0,25 s, récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Bouge : il faut avoir parcouru 1,6 m dans les 0,40 s qui précèdent la fermeture. Le cercle devient rose éteint dès que c’est gagné : continue de courir ou de strafer, ne t’arrête pas pour tirer ; un saut ou un dash compte aussi. Elle ne bouge plus pendant son armement : profites-en pour la frapper.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '2-05',
+    hp: 50, speed: 3.2, radius: 0.62, height: 1.86, headY: 1.6, headR: 0.32,
+    color: 0xff5ad0, corpseColor: 0x5a1e44, heal: 22, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.69',
+  },
+  {
+    type: 'tourniquet',
+    name: 'LE TOURNIQUET',
+    role: 'Bouclier tournant : orbite autour de toi et bloque les tirs légers tant qu’il tourne',
+    tag: 'LE TOURNIQUET — TANT QU’IL TOURNE, SON BOUCLIER BLOQUE LES TIRS LÉGERS : FRAPPE PENDANT SA RIPOSTE OU AU COUP LOURD',
+    behavior:
+      'Bouclier tournant des salles procédurales (forcé en 1-04 SALLE DES PISTONS, 3-03 LE CREUSET, 4-06 SANS FOND et 6-04 LE CONVOYEUR CÉLESTE) : il tourne autour de toi à 4,2 m/s en gardant son bouclier face à toi, à 6,5 m (il se rapproche au-delà de 7,5 m, recule en dessous de 5,5 m, sinon il orbite). Tant qu’il tourne (et pendant son apparition), son bouclier bloque les tirs légers (revolver, fusil à pompe, clous, pièces, scie, feu) : ils l’éclaboussent sans dégât ; un coup lourd (rail, roquette, explosion, mêlée, arc, fouet, renvoi, environnement) passe toujours. Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s un cercle bleu 0x58c8ff à liseré sombre de 1,2 → 2,0 m verrouillé sur ta position : à la fin, 5 dégâts non parables si tu es à 2,0 m ou moins (|Δy| < 2,6 m). Pendant l’armement, la frappe (0,45 s) et la récupération (0,8 s), son bouclier est baissé : tous les tirs passent. Recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Attends qu’il cesse de tourner pour tirer au revolver : pendant l’armement (0,95 s), la frappe (0,45 s) et la récupération (0,8 s), le bouclier est baissé et tous les tirs passent. Sinon, un coup lourd (rail, roquette, explosion, mêlée, arc, fouet, renvoi) traverse le bouclier à tout moment.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-04',
+    hp: 46, speed: 4.2, radius: 0.6, height: 1.94, headY: 1.66, headR: 0.32,
+    color: 0x58c8ff, corpseColor: 0x1a3a5c, heal: 21, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.69',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1562,6 +1598,9 @@ export const V167_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.68 — Les deux espèces ajoutées par la vague v1.68 (LE BÛCHER, LE DÉDOUBLÉ). */
 export const V168_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.68').map((e) => e.type);
 
+/** v1.69 — Les deux espèces ajoutées par la vague v1.69 (LA TRAPPE, LE TOURNIQUET). */
+export const V169_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.69').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1608,4 +1647,5 @@ export const ENEMY_ROSTER_STATS = {
   v166: ENEMY_ROSTER.filter((e) => e.wave === 'v1.66').length,
   v167: ENEMY_ROSTER.filter((e) => e.wave === 'v1.67').length,
   v168: ENEMY_ROSTER.filter((e) => e.wave === 'v1.68').length,
+  v169: ENEMY_ROSTER.filter((e) => e.wave === 'v1.69').length,
 };

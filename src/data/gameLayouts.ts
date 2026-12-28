@@ -44,10 +44,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "bastion": "LE BASTION",
   "dedale": "LE DÉDALE",
   "arete": "L’ARÊTE",
-  "enclume": "L’ENCLUME"
+  "enclume": "L’ENCLUME",
+  "cage": "LA CAGE"
 };
 
-export const GAME_LAYOUT_COUNT = 35;
+export const GAME_LAYOUT_COUNT = 36;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -56,7 +57,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "4-08",
       "5-09",
-      "6-03",
       "7-03"
     ]
   },
@@ -160,8 +160,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-04",
       "3-08",
-      "3-10",
-      "4-05"
+      "3-10"
     ]
   },
   {
@@ -318,6 +317,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "2-07",
       "7-02"
+    ]
+  },
+  {
+    "id": "cage",
+    "name": "LA CAGE",
+    "levels": [
+      "4-05",
+      "6-03"
     ]
   }
 ];

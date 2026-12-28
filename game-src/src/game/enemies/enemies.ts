@@ -249,6 +249,21 @@ const DEDOUBLE_DMG = 5;
 const DEDOUBLE_SPLIT_WINDUP = 0.9;
 const DEDOUBLE_COPY_HP = 24;
 const DEDOUBLE_COPY_OFFSET = 1.8;
+/** v1.69 — LA TRAPPE : rayon du cercle qui suit le joueur (m), armement (s), fenêtre d'immobilité (s), distance à
+ *  parcourir dans cette fenêtre pour être à l'abri (m) et dégâts si la trappe se referme. */
+const TRAPPE_R = 1.6;
+const TRAPPE_WINDUP = 1.0;
+const TRAPPE_STILL = 0.4;
+const TRAPPE_MOVE = 1.6;
+const TRAPPE_DMG = 6;
+/** v1.69 — LE TOURNIQUET : rayon d'orbite autour du joueur (m), rayon du cercle d'attaque (m), rayon au début (m),
+ *  armement de l'attaque (s), dégâts, durée de la frappe (s). */
+const TOURNIQUET_ORBIT = 6.5;
+const TOURNIQUET_R = 2.0;
+const TOURNIQUET_R0 = 1.2;
+const TOURNIQUET_WINDUP = 0.95;
+const TOURNIQUET_DMG = 5;
+const TOURNIQUET_STRIKE = 0.45;
 /** v1.67 — LE CARROUSEL : rayon blessant de la meule (m), durée d'un tour complet de l'arène (s), durée de l'armement
  *  de la RONDE (s), dégâts de la RONDE, rayon et dégâts de la COUPE et armement de la COUPE (s). */
 const CARROUSEL_RING = 1.9;
@@ -619,6 +634,8 @@ const FAMILY_GLOW: Partial<Record<string, [number, number, number]>> = {
   vitrail: [1.6, 1.4, 2.6],
   bucher: [2.8, 1.3, 0.4],
   dedouble: [1.3, 2.4, 1.8],
+  trappe: [2.6, 1.0, 2.2],
+  tourniquet: [1.0, 2.2, 2.8],
   repiqueur: [0.4, 1.0, 0.6],
   soufflerie: [1.2, 0.6, 0.3],
   clou: [1.3, 0.4, 0.3],
@@ -1149,6 +1166,12 @@ export class Enemy implements EnemyLike {
   splitArmed = false;
   splitT = 0;
   splitDone = false;
+  /** v1.69 — LA TRAPPE : ancre de la fenêtre d'immobilité (position du joueur à 0,60 s de l'armement, x/z), pavillon
+   *  d'ancre posée (0 = pas encore, 1 = posée) et état « prise » (moins de 1,6 m parcourus depuis l'ancre : cercle vif). */
+  pinX = 0;
+  pinZ = 0;
+  pinT = 0;
+  trappeHot = false;
   /** v1.46 — PORTE-SCEAU : porteur du sceau (0 = aucun, > 0 = actif, < 0 = brisé lié au porteur -id). */
   sealOwner = 0;
   /** v1.46 — PORTE-SCEAU : dégâts de tirs légers encore absorbés par le sceau. */
@@ -1380,6 +1403,10 @@ export class Enemy implements EnemyLike {
       this.attackCd = rand(1.4, 2.2);
       this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     }
+    if (this.type === 'trappe' || this.type === 'tourniquet') {
+      this.attackCd = rand(1.4, 2.2);
+      this.orbitDir = Math.random() < 0.5 ? 1 : -1;
+    }
   }
 
   get headPos(): THREE.Vector3 {
@@ -1424,6 +1451,22 @@ export class Enemy implements EnemyLike {
     if (this.type === 'repiqueur' && this.alive && this.state !== 'spawn' && this.state !== 'recover') {
       this.state = 'recover';
       this.stateTime = 0;
+    }
+    // v1.69 — LE TOURNIQUET : tant qu'il tourne autour du joueur (ou sort de terre), son bouclier face au joueur bloque
+    // les tirs légers (revolver, fusil à pompe, clous, pièces, scie, feu) ; un coup lourd (rail, roquette, explosion,
+    // mêlée, arc, fouet, renvoi, environnement) passe toujours. Bouclier baissé pendant l'armement, la frappe et la récupération.
+    if (this.type === 'tourniquet' && (this.state === 'chase' || this.state === 'spawn')) {
+      const heavy =
+        info.source === 'rail' || info.source === 'rocket' || info.source === 'explosion' || info.source === 'melee' ||
+        info.source === 'environment' || info.source === 'reflect' || info.source === 'arc' || info.source === 'whiplash';
+      if (!heavy) {
+        this.hitFlash = 0.05;
+        this.lastSource = info.source;
+        this.lastHeadshot = false;
+        this.manager.fx.sparks(info.point, info.dir.clone().negate(), 6, 0x58c8ff);
+        this.manager.audio.play('coinBounce', { volume: 0.35, pitch: 1.5, pan: this.manager.panFor(this.pos) });
+        return;
+      }
     }
     // v1.67 — LE VITRAIL : la bulle d'un vitrail vivant (autour de lui ou de l'allié qu'il porte) absorbe les tirs légers
     // jusqu'à 30 dégâts ; un coup lourd (rail, roquette, explosion, mêlée, arc, fouet, renvoi, environnement) la perce.
@@ -2746,7 +2789,7 @@ export class EnemyManager {
         // v1.58 — L'ENRAYEUR et LE SUINTEMENT passent par le même pool ; la flaque du SUINTEMENT reste affichée
         // tant qu'elle vit (e.puddles non vide), même après l'armement.
         const speciesWarn =
-          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail' || e.type === 'bucher' || e.type === 'dedouble';
+          e.type === 'balayeur' || e.type === 'cloison' || e.type === 'miroir' || e.type === 'loupe' || e.type === 'peseor' || e.type === 'soupape' || e.type === 'enrayeur' || e.type === 'suintement' ||           e.type === 'boutoir' || e.type === 'ronde' || e.type === 'mortier' || e.type === 'chantre' || e.type === 'rodeur' || e.type === 'phare' || e.type === 'pivot' || e.type === 'entrave' || e.type === 'echo' || e.type === 'ecueil' || e.type === 'pisteur' || e.type === 'eventail' || e.type === 'aureole' || e.type === 'devin' || e.type === 'projecteur' || e.type === 'vitrail' || e.type === 'bucher' || e.type === 'dedouble' || e.type === 'trappe' || e.type === 'tourniquet';
         // v1.60 — LE CHANTRE : tout ennemi renforcé (renfort > 0) montre son anneau doré, quel que soit son type.
         const warded = e.renfort > 0;
         if (!e.alive || (e.type !== 'salle' && !speciesWarn && !warded) || e.variant === 'faille') continue;
@@ -3528,6 +3571,12 @@ export class EnemyManager {
         break;
       case 'dedouble':
         this.aiDedouble(enemy, dt, dist);
+        break;
+      case 'trappe':
+        this.aiTrappe(enemy, dt, dist);
+        break;
+      case 'tourniquet':
+        this.aiTourniquet(enemy, dt, dist);
         break;
       case 'salle':
         this.aiSalle(enemy, dt, dist);
@@ -10459,6 +10508,186 @@ export class EnemyManager {
     }
   }
 
+  // ============================================================ v1.69 — LA TRAPPE, LE TOURNIQUET
+  /** LA TRAPPE (v1.69) : garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, elle s'arrête et télégraphie 1,0 s
+   *  (TRAPPE_WINDUP) un cercle 0xff5ad0 de 1,6 m (TRAPPE_R) centré sur la position courante du joueur. À 0,60 s
+   *  (WINDUP − STILL) elle pose l'ancre sur la position du joueur ; à la fin des 1,0 s, si le joueur a parcouru moins
+   *  de 1,6 m (TRAPPE_MOVE) depuis l'ancre pendant les 0,40 s (TRAPPE_STILL) écoulées : 6 dégâts non parables
+   *  (TRAPPE_DMG, |Δy| < 2,6 m). Le cercle est vif (0xff5ad0) tant que le joueur est « pris » (moins de 1,6 m depuis
+   *  l'ancre), éteint (0x9a5a78) dès qu'il a assez bougé. Frappe 0,25 s, récupération 0,8 s, recharge 2,8 à 3,6 s. */
+  private aiTrappe(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = TRAPPE_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 15) * 0.03;
+      // Le cercle suit le joueur : centre = sa position courante.
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      if (enemy.pinT === 0 && enemy.stateTime >= TRAPPE_WINDUP - TRAPPE_STILL) {
+        enemy.pinX = this.player.pos.x;
+        enemy.pinZ = this.player.pos.z;
+        enemy.pinT = 1;
+      }
+      const moved = enemy.pinT === 0 ? 0 : Math.hypot(this.player.pos.x - enemy.pinX, this.player.pos.z - enemy.pinZ);
+      enemy.trappeHot = moved < TRAPPE_MOVE;
+      if (enemy.stateTime >= TRAPPE_WINDUP) {
+        const gy = this.world.groundAt(this.player.pos.x, enemy.pos.y + 1.0, this.player.pos.z);
+        if (this.player.isAlive() && moved < TRAPPE_MOVE && Math.abs(this.player.pos.y - gy) < 2.6) {
+          this.damagePlayer(TRAPPE_DMG, enemy);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 0.4, this.player.pos.z), new THREE.Vector3(0, 1, 0), 8, 0xff5ad0);
+          this.audio.play('slam', { volume: 0.4, pan: this.panFor(enemy.pos), pitch: 1.35 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.3 });
+        }
+        this.fx.ring(new THREE.Vector3(this.player.pos.x, gy + 0.12, this.player.pos.z), TRAPPE_R);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.25) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    this.facePlayer(enemy, dt, 6);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > 13) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < 8) {
+      dx = -ux * 0.6;
+      dz = -uz * 0.6;
+    } else {
+      dx = -uz * enemy.orbitDir * 0.4;
+      dz = ux * enemy.orbitDir * 0.4;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.6, dz + sep.z * 0.6, CFG.trappe.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 2.6) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist <= 14 && this.canSee(enemy)) {
+      enemy.pinT = 0;
+      enemy.trappeHot = true;
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 0.85 });
+    }
+  }
+
+  /** LE TOURNIQUET (v1.69) : il orbite autour du joueur à 4,2 m/s (rayon 6,5 m : approche au-delà de 7,5 m, recule en
+   *  dessous de 5,5 m), bouclier tourné vers lui ; en état chase/spawn son bouclier bloque les tirs légers (voir
+   *  takeDamage). Depuis 5 à 14 m et à vue, il s'arrête et télégraphie 0,95 s (TOURNIQUET_WINDUP) un cercle 0x58c8ff
+   *  de 1,2 → 2,0 m (TOURNIQUET_R) verrouillé sur le joueur : 5 dégâts non parables (TOURNIQUET_DMG) à 2,0 m ou moins
+   *  (|Δy| < 2,6 m). Frappe 0,45 s (TOURNIQUET_STRIKE), récupération 0,8 s (bouclier baissé pendant windup + frappe +
+   *  récupération), recharge 2,8 à 3,6 s. */
+  private aiTourniquet(enemy: Enemy, dt: number, dist: number): void {
+    if (enemy.state === 'spawn') {
+      this.facePlayer(enemy, dt, 6);
+      if (enemy.stateTime > 0.45) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+      }
+      this.moveGround(enemy, 0, 0, 0, dt);
+      return;
+    }
+    if (enemy.state === 'windup') {
+      enemy.telegraph = TOURNIQUET_WINDUP;
+      enemy.parryWindow = false;
+      this.moveGround(enemy, 0, 0, 0, dt);
+      enemy.bobY = 0.03 + Math.sin(enemy.anim * 16) * 0.03;
+      if (enemy.stateTime >= TOURNIQUET_WINDUP) {
+        const gy = this.world.groundAt(enemy.lockX, enemy.pos.y + 1.0, enemy.lockZ);
+        const pd = Math.hypot(this.player.pos.x - enemy.lockX, this.player.pos.z - enemy.lockZ);
+        if (this.player.isAlive() && pd <= TOURNIQUET_R && Math.abs(this.player.pos.y - gy) < 2.6) {
+          this.damagePlayer(TOURNIQUET_DMG, enemy);
+          this.fx.sparks(new THREE.Vector3(this.player.pos.x, this.player.pos.y + 1.0, this.player.pos.z), new THREE.Vector3(0, 1, 0), 8, 0x58c8ff);
+          this.audio.play('parry', { volume: 0.45, pan: this.panFor(enemy.pos), pitch: 1.15 });
+        } else {
+          this.audio.play('click', { volume: 0.35, pan: this.panFor(enemy.pos), pitch: 1.2 });
+        }
+        this.fx.ring(new THREE.Vector3(enemy.lockX, gy + 0.12, enemy.lockZ), TOURNIQUET_R);
+        enemy.state = 'attack';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'attack') {
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > TOURNIQUET_STRIKE) {
+        enemy.state = 'recover';
+        enemy.stateTime = 0;
+      }
+      return;
+    }
+    if (enemy.state === 'recover') {
+      this.facePlayer(enemy, dt, 6);
+      this.moveGround(enemy, 0, 0, 0, dt);
+      if (enemy.stateTime > 0.8) {
+        enemy.state = 'chase';
+        enemy.stateTime = 0;
+        enemy.attackCd = rand(2.8, 3.6);
+      }
+      return;
+    }
+    // Orbite : bouclier face au joueur, rayon maintenu autour de TOURNIQUET_ORBIT.
+    this.facePlayer(enemy, dt, 10);
+    const sep = this.separation(enemy);
+    const ux = dist > 0.001 ? (this.player.pos.x - enemy.pos.x) / dist : 0;
+    const uz = dist > 0.001 ? (this.player.pos.z - enemy.pos.z) / dist : 0;
+    let dx = 0;
+    let dz = 0;
+    if (dist > TOURNIQUET_ORBIT + 1.0) {
+      dx = ux;
+      dz = uz;
+    } else if (dist < TOURNIQUET_ORBIT - 1.0) {
+      dx = -ux;
+      dz = -uz;
+    } else {
+      const pull = (dist - TOURNIQUET_ORBIT) * 0.6;
+      dx = -uz * enemy.orbitDir + ux * pull;
+      dz = ux * enemy.orbitDir + uz * pull;
+    }
+    this.moveGround(enemy, dx + sep.x * 0.4, dz + sep.z * 0.6, CFG.tourniquet.speed, dt);
+    enemy.bobY = Math.sin(enemy.anim * 3.0) * 0.04;
+    if (enemy.attackCd <= 0 && dist >= 5 && dist <= 14 && this.canSee(enemy)) {
+      enemy.lockX = this.player.pos.x;
+      enemy.lockZ = this.player.pos.z;
+      enemy.yaw = Math.atan2(enemy.lockX - enemy.pos.x, enemy.lockZ - enemy.pos.z);
+      enemy.state = 'windup';
+      enemy.stateTime = 0;
+      this.audio.play('click', { volume: 0.5, pan: this.panFor(enemy.pos), pitch: 1.25 });
+    }
+  }
+
   private aiSalle(enemy: Enemy, dt: number, dist: number): void {
     if (enemy.state === 'spawn') {
       if (enemy.stateTime > 0.6) {
@@ -13928,6 +14157,22 @@ export class EnemyManager {
       const k = Math.min(1, e.stateTime / DEDOUBLE_WINDUP);
       const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
       out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(DEDOUBLE_R0 + k * (DEDOUBLE_R - DEDOUBLE_R0)), 0x6affc0, 1]);
+      return out.slice(0, 1);
+    }
+    // v1.69 — LA TRAPPE (cercle 0xff5ad0 vif tant que le joueur est « pris », 0x9a5a78 éteint dès qu'il a parcouru
+    // 1,6 m depuis l'ancre, rayon 1,6 m, centré sur la position courante du joueur pendant les 1,0 s d'armement) et
+    // LE TOURNIQUET (cercle 0x58c8ff à liseré sombre, 1,2 → 2,0 m au point verrouillé pendant les 0,95 s).
+    if (e.type === 'trappe') {
+      if (e.state !== 'windup') return out;
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), TRAPPE_R, e.trappeHot ? 0xff5ad0 : 0x9a5a78, 1]);
+      return out.slice(0, 1);
+    }
+    if (e.type === 'tourniquet') {
+      if (e.state !== 'windup') return out;
+      const k = Math.min(1, e.stateTime / TOURNIQUET_WINDUP);
+      const gy = this.world.groundAt(e.lockX, e.pos.y + 1.0, e.lockZ);
+      out.push([r2(e.lockX), r2(gy + 0.1), r2(e.lockZ), r2(TOURNIQUET_R0 + k * (TOURNIQUET_R - TOURNIQUET_R0)), 0x58c8ff, 1]);
       return out.slice(0, 1);
     }
     // v1.60 — LE MORTIER (cercle ambre 0xffb040 à liseré sombre, 1,6 → 2,8 m sur le point verrouillé pendant

@@ -22,6 +22,8 @@ import { DESIGN_V161, RENDER_PERF_V161 } from '../data/gameV161Render';
 import { DESIGN_V163, RENDER_PERF_V163 } from '../data/gameV163Render';
 import { DESIGN_V166, RENDER_PERF_V166 } from '../data/gameV166Render';
 import { DESIGN_V168, RENDER_PERF_V168 } from '../data/gameV168Render';
+import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
+import { V169_FORM_ROOM } from '../data/gameV169';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
 import { DESIGN_V165, RENDER_PERF_V165 } from '../data/gameV165Render';
 import { DESIGN_V164, RENDER_PERF_V164 } from '../data/gameV164Render';
@@ -802,6 +804,149 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v169" data-design-v169="true">
+          <h5>LECTURE v1.69 — DEUX ESPÈCES NEUVES (90 → 92 : LA TRAPPE ET LE TOURNIQUET), 36e DISPOSITION LA CAGE (4-05 LE LABYRINTHE, 6-03 LA CHAUDIÈRE), FORME DE 5-09 LE SANCTUAIRE (NIVEAU 48, RENDU SEUL)</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V169.resume}
+          </p>
+          <p>
+            <b>LA TRAPPE :</b> {DESIGN_V169.trappe}
+          </p>
+          <p>
+            <b>CERCLE DE LA TRAPPE :</b> {DESIGN_V169.trappeCercle}
+          </p>
+          <p>
+            <b>LE TOURNIQUET :</b> {DESIGN_V169.tourniquet}
+          </p>
+          <p>
+            <b>BOUCLIER ET RIPOSTE :</b> {DESIGN_V169.tourniquetBoucle}
+          </p>
+          <p>
+            <b>LA CAGE :</b> {DESIGN_V169.cage}
+          </p>
+          <p>
+            <b>FORME — 5-09 LE SANCTUAIRE :</b> {DESIGN_V169.sanctuaire}
+          </p>
+          <div
+            style={{
+              display: 'grid',
+              gap: '10px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              margin: '10px 0 14px',
+            }}
+            data-form-v169="true"
+          >
+            <figure style={{ margin: 0 }}>
+              <img
+                src={V169_FORM_ROOM.before}
+                alt="Avant la v1.69 : salle de 5-09 LE SANCTUAIRE depuis le point de départ, murs latéraux presque noirs et portail rouge au fond."
+                width={1200}
+                height={750}
+                loading="lazy"
+                decoding="async"
+                style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '6px' }}
+              />
+              <figcaption>AVANT (v1.68.0) — 5-09 LE SANCTUAIRE, point de départ (4392 ; 9), 1440×900.</figcaption>
+            </figure>
+            <figure style={{ margin: 0 }}>
+              <img
+                src={V169_FORM_ROOM.after}
+                alt="Après la v1.69 : même salle de 5-09 LE SANCTUAIRE depuis le même point, murs éclairés en bleu et en or, trois arches dorées, bandes de sol et pilastres visibles."
+                width={1200}
+                height={750}
+                loading="lazy"
+                decoding="async"
+                style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '6px' }}
+              />
+              <figcaption>APRÈS (v1.69.0) — 5-09 LE SANCTUAIRE, même point de départ, 1440×900.</figcaption>
+            </figure>
+          </div>
+          <p>
+            <b>PLACEMENT :</b> {DESIGN_V169.placement}
+          </p>
+          <p>
+            <b>VÉRIFIÉ EN JEU :</b> {DESIGN_V169.verif}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V169.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V169.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V169.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V169.perf}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V169.captures}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v169-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, profile(24, 6), deux passes en v1.69.0 contre une en v1.68.0 : v1.68.0 → v1.69.0. Environnement : navigateur cloud Chromium, 1440×900, même protocole que la v1.68.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NIVEAU</th>
+                  <th scope="col">HAUT v1.68 (1 PASSE)</th>
+                  <th scope="col">HAUT v1.69 (2 PASSES)</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">PROGRAMMES</th>
+                  <th scope="col">LUMIÈRES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V169.levels.map((row) => (
+                  <tr key={row.code} data-level={row.code}>
+                    <th scope="row">
+                      {row.code}
+                      {row.mark ? <small className="grn-perf-mark"> {row.mark}</small> : null}
+                    </th>
+                    <td data-label="v1.68">
+                      {formatMs(row.v168.median)} ms / {formatMs(row.v168.p95)} ms
+                    </td>
+                    <td data-label="v1.69">
+                      {row.v169.map((pass, index) => (
+                        <span key={index} style={{ display: 'block' }}>
+                          {formatMs(pass.median)} ms / {formatMs(pass.p95)} ms
+                        </span>
+                      ))}
+                    </td>
+                    <td data-label="APPELS">
+                      {row.v168.calls} → {row.v169.map((pass) => pass.calls).join(' / ')}
+                    </td>
+                    <td data-label="PROGRAMMES">
+                      {row.v168.programs} → {row.v169.map((pass) => pass.programs).join(' / ')}
+                    </td>
+                    <td data-label="LUMIÈRES">
+                      {row.v168.lights} → {row.v169.map((pass) => pass.lights).join(' / ')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>MACHINE :</b> {RENDER_PERF_V169.machine}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V169.protocol}
+          </p>
+          <p className="grn-note" data-perf-v169-before="true">
+            <b>AVANT :</b> {RENDER_PERF_V169.before}
+          </p>
+          <p className="grn-note" data-perf-v169-after="true">
+            <b>APRÈS :</b> {RENDER_PERF_V169.after}
+          </p>
+          <p className="grn-note" data-perf-v169-note="true">
+            {RENDER_PERF_V169.note}
+          </p>
+          <p className="grn-note" data-perf-v169-caveat="true">
+            {RENDER_PERF_V169.caveat}
           </p>
         </div>
         <div className="grn-v124" id="design-v168" data-design-v168="true">

@@ -670,6 +670,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('projecteur', 'vitrail');
   // Nouvelles espèces (v1.68) : LE BÛCHER et LE DÉDOUBLÉ rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('bucher', 'dedouble');
+  // Nouvelles espèces (v1.69) : LA TRAPPE et LE TOURNIQUET rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('trappe', 'tourniquet');
   return pool;
 }
 
@@ -759,6 +761,8 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'vitrail') return wave >= 16 ? 2 : 1;
   if (type === 'bucher') return wave >= 16 ? 2 : 1;
   if (type === 'dedouble') return wave >= 16 ? 2 : 1;
+  if (type === 'trappe') return wave >= 16 ? 2 : 1;
+  if (type === 'tourniquet') return wave >= 16 ? 2 : 1;
   return 99;
 }
 

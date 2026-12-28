@@ -13,6 +13,30 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v169-a',
+    src: 'img/captures/v169-a.webp',
+    title: 'LA TRAPPE ET SON CERCLE ROSE — 4-02 LES FOSSES (v1.69.0)',
+    legend:
+      'Salle de 4-02 LES FOSSES (L’ABÎME), build v1.69.0, vue à la première personne depuis le sas d’entrée. Salle bleu-violet à néons : murs de grilles étoilées à lignes cyan et magenta, poutres et barres cyan au plafond ; à gauche, un cube orange en hauteur, une pile de caissons sombres, un cube jaune, un engrenage cyan, des triangles roses et un cube rose ; à droite, des caissons et des panneaux orange et roses ; au fond, l’enseigne « LES FOSSES » en néon cyan et rose au-dessus d’un anneau à losange jaune et d’une porte orange, sous un cône de lumière blanche, avec un disque de plateforme turquoise. Au centre de la salle, à 9 m environ : LA TRAPPE, petite et basse — un bloc bleu-violet à panneau carré rose vif lumineux, une rangée de dents rose pâle en dessous, et au-dessus une petite tête sombre à deux yeux carrés roses ; c’est la seule espèce de la salle (les autres ont été retirées pour la capture). Au bas de l’image, le télégraphe : un grand arc de disque rose vif à liseré sombre centré sur le joueur, resté vif parce qu’il n’a pas bougé. Le revolver gris-bleu du joueur est au premier plan à droite. Ni HUD ni texte d’interface (hors l’enseigne).',
+    alt: 'Capture v1.69-a : vue à la première personne dans la salle bleu-violet à néons de 4-02 LES FOSSES ; au centre, LA TRAPPE, bloc bas bleu-violet à panneau carré rose vif, dents rose pâle et petite tête à deux yeux roses ; grand arc de disque rose vif au bas de l’image ; enseigne LES FOSSES, anneau à losange jaune et porte orange au fond ; revolver gris-bleu au premier plan à droite.',
+  },
+  {
+    id: 'v169-b',
+    src: 'img/captures/v169-b.webp',
+    title: 'LE TOURNIQUET ET SON BOUCLIER — 4-06 SANS FOND (v1.69.0)',
+    legend:
+      'Salle de 4-06 SANS FOND (L’ABÎME), build v1.69.0, vue à la première personne depuis le sas d’entrée. Salle bleu-violet à néons : murs de grilles étoilées à lignes cyan et magenta, poutres et barres cyan au plafond ; à gauche, des piliers sombres à lignes cyan et roses, une pile de caissons bleu sombre à carrés roses, des cubes rose et jaune, un engrenage cyan ; au fond, l’enseigne « SANS FOND » en néon cyan et rose au-dessus d’un anneau à losange jaune sur une estrade à marches sombres et bord cyan, entourée d’un anneau rose au sol ; à droite, un gros pilier sombre à points roses et un petit objet rose au sol. Au centre, à 7 m environ : LE TOURNIQUET — socle et mât bleu sombre, grand bouclier arrondi bleu-violet tourné vers le joueur avec un carré central blanc-lavande très clair, deux embouts cyan lumineux sur les flancs et une petite lanterne claire au sommet ; c’est la seule espèce de la salle (les autres ont été retirées pour la capture). Aucun télégraphe au sol : il tourne encore, bouclier levé. Le revolver gris-bleu du joueur est au premier plan à droite. Ni HUD ni texte d’interface (hors l’enseigne).',
+    alt: 'Capture v1.69-b : vue à la première personne dans la salle bleu-violet à néons de 4-06 SANS FOND ; au centre, LE TOURNIQUET, mât bleu sombre et grand bouclier arrondi bleu-violet à carré central blanc-lavande, embouts cyan et lanterne claire ; enseigne SANS FOND et anneau à losange jaune au fond ; revolver gris-bleu au premier plan à droite.',
+  },
+  {
+    id: 'v169-c',
+    src: 'img/captures/v169-c.webp',
+    title: 'LA CAGE — 4-05 LE LABYRINTHE (v1.69.0)',
+    legend:
+      'Salle de 4-05 LE LABYRINTHE (L’ABÎME), build v1.69.0, vue à la première personne depuis l’arène, salle vide d’ennemis. Salle bleu-violet sombre à murs de grilles étoilées, plafond à poutres et barres cyan et magenta ; au fond, l’enseigne « LE LABYRINTHE » en néon cyan et rose, un portail à cadre rose et lumière rose, des cônes de lumière ambre de chaque côté. Au premier plan, LA CAGE : à gauche et à droite du cadre, deux montants de fer bleu-violet à texture étoilée, massifs (1,3 m de côté, 2,6 m de haut), à socle à bandes de danger jaune et noire ; entre eux, au centre, le bloc bas de 0,95 m, flancs bleu-violet à liseré ambre et face supérieure entièrement éclairée de jaune ambre ; derrière lui, les deux montants du fond. Au-dessus, la couronne de la cage : un cadre carré de barres ambre lumineuses à 2,78 m, un fin barreau ambre vertical (la chaîne) qui monte jusqu’au plafond, et un point lumineux rose-violet au-dessus du bloc central, dans un cône de lumière violette. Le sol est violet et rose à étoiles et traînées, avec des lignes de guidage roses et cyan ; une brume ambre longe le sol à droite. Le revolver gris-bleu du joueur est au premier plan à droite. Ni HUD ni texte d’interface (hors l’enseigne).',
+    alt: 'Capture v1.69-c : vue à la première personne dans la salle bleu-violet sombre de 4-05 LE LABYRINTHE ; LA CAGE, deux montants bleu-violet à texture étoilée à socle à bandes jaune et noire de part et d’autre, bloc bas central à dessus jaune ambre, cadre carré de barres ambre au-dessus, chaîne verticale et point lumineux rose-violet, cône de lumière violette ; enseigne LE LABYRINTHE au fond ; revolver gris-bleu au premier plan à droite.',
+  },
+  {
     id: 'v168-a',
     src: 'img/captures/v168-a.webp',
     title: 'LE BÛCHER ET SON MUR DE FEU — 1-05 LE DÉTROIT (v1.68.0)',
@@ -813,8 +837,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.66 ouvrent la galerie, puis les v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.69 ouvrent la galerie, puis les v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v169-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v168-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v167-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v166-')),

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const sections = [
   { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
+  { id: 'v169', label: 'v1.69', num: '01+' },
   { id: 'v168', label: 'v1.68', num: '01+' },
   { id: 'lecture-v168', label: 'LECTURE v1.68', num: '01+' },
   { id: 'v167', label: 'v1.67', num: '01+' },
