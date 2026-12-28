@@ -88,6 +88,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'chantre',
   'rodeur',
   'phare',
+  'pivot',
+  'entrave',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -170,6 +172,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   chantre: 0x3e3416,
   rodeur: 0x2a2450,
   phare: 0x0e3a40,
+  pivot: 0x2e1838,
+  entrave: 0x103424,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

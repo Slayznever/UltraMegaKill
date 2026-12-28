@@ -305,7 +305,8 @@ export type RoomLayout =
   | 'terrasses'
   | 'estrade'
   | 'martyrs'
-  | 'remparts';
+  | 'remparts'
+  | 'belvedere';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -337,6 +338,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   estrade: 'ESTRADE DES NOYÉS',
   martyrs: 'COULOIR DES MARTYRS',
   remparts: 'REMPARTS CROISÉS',
+  belvedere: 'BELVÉDÈRE SUR PILOTIS',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -467,6 +469,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // garde son décor et son tirage (salle de trame).
   24: 'remparts',
   26: 'remparts',
+  // v1.63 — 30e disposition, BELVÉDÈRE SUR PILOTIS, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 2
+  // (LA FOURNAISE, indices 2) : 1-08 LE VENTRE (7) et 2-03 COFFRE-FORT 02 (12), deux niveaux sans gardien de
+  // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  7: 'belvedere',
+  12: 'belvedere',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -754,6 +761,21 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x, z: cz, sx: 4.2, sy: 2.4, sz: 0.8 });
     blocks.push({ x: x - 2.6, z: -l * 0.4, sx: 1.8, sy: 0.95, sz: 1.8 });
     blocks.push({ x: x + 2.6, z: -l * 0.38, sx: 1.8, sy: 0.95, sz: 1.8 });
+  } else if (layout === 'belvedere') {
+    // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
+    // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
+    // relie, deux degrés d'accès à la promenade (0,72 m puis 0,36 m) et deux blocs de couvert bas (0,95 m) sur
+    // les flancs en avant. Sept blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'axe
+    // central (entrée → fond) restent libres.
+    const cz = -l * 0.6;
+    const rx = x + (w - 2.2);
+    blocks.push({ x: x - 2.9, z: cz, sx: 2.4, sy: 2.3, sz: 2.4 });
+    blocks.push({ x: rx, z: -l * 0.62, sx: 2.8, sy: 1.1, sz: l * 0.36 });
+    blocks.push({ x: x + (w + 0.8) / 2, z: -l * 0.82, sx: w - 2.4, sy: 1.1, sz: 2.0 });
+    blocks.push({ x: rx, z: -l * 0.44 + 0.95, sx: 2.4, sy: 0.72, sz: 0.9 });
+    blocks.push({ x: rx, z: -l * 0.44 + 1.85, sx: 2.4, sy: 0.36, sz: 0.9 });
+    blocks.push({ x: x - 2.6, z: -l * 0.3, sx: 1.7, sy: 0.95, sz: 1.7 });
+    blocks.push({ x: x + 2.6, z: -l * 0.3, sx: 1.7, sy: 0.95, sz: 1.7 });
   } else {
     // Deux galeries latérales surélevées (0,65 m) le long des murs : haute main pour le joueur.
     for (const side of [-1, 1]) {
@@ -1211,6 +1233,18 @@ const V161_FORCED: Record<number, EnemyType> = {
   61: 'phare', 63: 'phare', 66: 'phare', 68: 'phare',       // 7-02 LES PASSAGES, 7-04 LE PONT DE LAMES, 7-07 LA FORGE DES PORTES, 7-09 LE GRAND PASSAGE
 };
 
+// v1.63 — placement en dur : quatre niveaux précis par espèce (chapitres différents), hors niveaux à gardien de
+// salle et hors niveaux de fin de chapitre. La 6-06 (55), salle de trame, reste sans espèce v1.63 imposée.
+// Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant change de type),
+// à (p.x + 7,0 ; −5,5) pour LE PIVOT et à (p.x − 7,0 ; −5,5) pour L'ENTRAVE, sans effacer les placements
+// v1.46 à v1.62 (tous à |dx| ≤ 5,5).
+const V163_FORCED_PIVOT: Record<number, EnemyType> = {
+  12: 'pivot', 22: 'pivot', 32: 'pivot', 64: 'pivot',       // 2-03 COFFRE-FORT 02, 3-03 LE CREUSET, 4-03 LE LAC NOIR, 7-05 LA SALLE DES SERRURES
+};
+const V163_FORCED_ENTRAVE: Record<number, EnemyType> = {
+  7: 'entrave', 15: 'entrave', 26: 'entrave', 46: 'entrave', // 1-08 LE VENTRE, 2-06 LE PÉAGE, 3-07 LE MARTEAU, 5-07 LE TRÔNE VIDE
+};
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1421,6 +1455,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -5.5;
     } else {
       list.push({ type: forcedV161, x: Number((p.x - 5.5).toFixed(2)), y: 0, z: -5.5 });
+    }
+  }
+  // v1.63 — placement en dur : un emplacement de plus porte LE PIVOT (à p.x + 7,0 ; −5,5) ou L'ENTRAVE (à
+  // p.x − 7,0 ; −5,5), même effectif et sans effacer les placements précédents.
+  const forcedV163Pivot = V163_FORCED_PIVOT[level];
+  const forcedV163Entrave = V163_FORCED_ENTRAVE[level];
+  if (forcedV163Pivot || forcedV163Entrave) {
+    const type = (forcedV163Pivot ?? forcedV163Entrave)!;
+    const fx = forcedV163Pivot ? p.x + 7.0 : p.x - 7.0;
+    const taken = (s: LevelSpawn): boolean => s.z === -5.5 && Math.abs(s.x - p.x) <= 7.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !taken(s));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -5.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -5.5 });
     }
   }
   return list;
@@ -3774,6 +3825,48 @@ void main() {
     this.ceilingArch(x, w - 0.2, cz, h, 'abyss', teal, Math.min(2.0, h * 0.22));
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz + 1.2, teal, 38, 24, 1.2);
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz - 1.6, pale, 36, 24, 1.9);
+  }
+
+  // v1.63 — BELVÉDÈRE SUR PILOTIS (chapitres 1 et 2, 1-08 et 2-03) : décor de la tour de guet, de la promenade
+  // haute, du retour sur pilotis, des deux degrés et des deux blocs de couvert. Déterministe, aucune collision
+  // nouvelle (les sept blocs de layoutBlocks font foi), matériaux et kits existants (acier, barres lumineuses,
+  // halos, faisceaux, brume, arche, lampes à arc).
+  private dressV163Layout(x: number, w: number, l: number, h: number): void {
+    const amber = 0xffb050;
+    const pale = 0xfff0d0;
+    const cz = -l * 0.6;
+    const rx = x + (w - 2.2);
+    // Tour de guet : couronnement d'acier, liseré ambre, halo, faisceau vertical et arche.
+    this.solid(x - 2.9, 2.3, cz, 2.56, 0.08, 2.56, 'steel', false);
+    this.lightBar(x - 2.9, 2.44, cz, 2.2, 0.05, 0.08, amber, 0.85);
+    this.addGlow(x - 2.9, 2.6, cz, amber, 1.8, 1.8, 0.2);
+    this.lightShaft(x - 2.9, cz, h, 1.0, 2.8, pale);
+    this.ceilingArch(x - 2.9, 2.9, cz, h, 'steel', amber, Math.min(1.6, h * 0.2));
+    // Promenade haute : liseré de crête, fentes lumineuses sur la face intérieure, deux halos d'extrémité.
+    this.lightBar(rx, 1.22, -l * 0.62, 0.08, 0.05, l * 0.34, amber, 0.8);
+    for (const lz of [-0.76, -0.62, -0.48]) {
+      this.lightBar(rx - 1.42, 0.6, -l * lz, 0.05, 0.5, 0.08, pale, 0.6);
+    }
+    for (const lz of [-0.79, -0.45]) this.addGlow(rx, 1.36, -l * lz, pale, 1.5, 1.5, 0.16);
+    // Retour sur pilotis : liseré de crête et deux halos.
+    const bx = x + (w + 0.8) / 2;
+    this.lightBar(bx, 1.22, -l * 0.82 + 0.98, w - 2.9, 0.05, 0.06, amber, 0.8);
+    for (const side of [-1, 1]) this.addGlow(bx + side * (w - 3.6) * 0.34, 1.36, -l * 0.82, pale, 1.4, 1.4, 0.16);
+    // Deux degrés d'accès : liseré ambre sur le nez de chaque marche.
+    this.lightBar(rx, 0.78, -l * 0.44 + 0.95, 2.1, 0.05, 0.06, amber, 0.8);
+    this.lightBar(rx, 0.42, -l * 0.44 + 1.85, 2.1, 0.05, 0.06, amber, 0.8);
+    // Blocs de couvert : couronnement d'acier, liseré pâle et halo.
+    for (const side of [-1, 1]) {
+      const cx = x + side * 2.6;
+      const bz = -l * 0.3;
+      this.solid(cx, 0.95, bz, 1.78, 0.08, 1.78, 'steel', false);
+      this.lightBar(cx, 1.08, bz, 1.4, 0.05, 0.07, pale, 0.75);
+      this.addGlow(cx, 1.24, bz, amber, 1.5, 1.5, 0.16);
+    }
+    // Brume basse sur le belvédère et deux lampes à arc.
+    this.fogVolume(x - 1.0, 0.5, cz, 0, 1, 0, 2.2, 1.6, 4.0, amber, 0.1);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz + 1.2, amber, 38, 24, 1.2);
+    this.pulseLamp(this.buildLevel, rx, h - 2.4, -l * 0.44 + 0.4, pale, 36, 24, 1.9);
   }
 
   // v1.59 — COULOIR DES MARTYRS (Panthéon, chapitre 5, 5-02 et 5-06) : décor des deux murs du couloir, du muret
@@ -6354,6 +6447,9 @@ void main() {
     // v1.59 — COULOIR DES MARTYRS (chapitre 5) : murs du couloir, muret du fond, galerie et ses deux degrés,
     // blocs de couvert ; marbre et or existants, aucun shader neuf.
     if (layout === 'martyrs') this.dressV159Layout(x, w, l, h);
+    // v1.63 — BELVÉDÈRE SUR PILOTIS (chapitres 1 et 2) : tour de guet, promenade haute, retour sur pilotis,
+    // deux degrés et deux blocs de couvert ; acier et kits existants, aucun shader neuf.
+    if (layout === 'belvedere') this.dressV163Layout(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
     // déterministes et sûrs (hors blocs de couverture, hors sas de départ et hors chambre du portail).
     {

@@ -13,6 +13,22 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   {
+    id: 'v163-a',
+    src: 'img/captures/v163-a.webp',
+    title: 'ESPÈCE v1.63 — 2-03 COFFRE-FORT 02 (LE COFFRE) : LE PIVOT DE FACE, SON ANNEAU MAGENTA À SES PIEDS ET LE GRAND CERCLE MAGENTA DE SON TÉLÉGRAPHE AU PREMIER PLAN',
+    legend:
+      'Salle de 2-03 COFFRE-FORT 02 (LE COFFRE), build v1.63.0, disposition BELVÉDÈRE SUR PILOTIS. Salle bleu-vert sombre : murs de panneaux métalliques couverts de points clairs et de rivets, plage turquoise sur le mur gauche, plafond à traverses sombres, néons jaune-orangé et néon cyan, arche pâle au plafond ; au fond, l’enseigne « COFFRE-FORT 02 » (panneau sombre à bord clair, texte clair « COFFRE-FORT 02 », petite ligne « NIVEAU 2-03 // TROIS SCEAUX ») au-dessus d’un emblème rond jaune dans un cadre carré clair ; à gauche, un bloc de couvert d’acier gris à face avant cloutée ; à droite, des bandes lumineuses ambre et un panneau jaune vif le long du mur. Au centre, LE PIVOT, de face à environ 7 m : robot voxel en T, fonte gris-violet, grande barre transversale violette à extrémités et centre lumineux, tête ronde sombre à deux yeux magenta et halo magenta au sommet, colonne et socle gris ; à ses pieds, son anneau magenta 0xe060ff de 1,3 m à liseré sombre. Au premier plan, le grand cercle magenta 0xe060ff à liseré sombre de son télégraphe (2,7 m de rayon, tracé autour du joueur : large bande lumineuse coupée par le bord bas de l’image). Au sol, des débris rouges (gibs des autres ennemis, tués pour isoler la scène) ; au premier plan à droite, le pistolet mitrailleur gris-vert du joueur, petites flammes orange au-dessus. Ni HUD ni texte d’interface (hors l’enseigne). Capture prise en 1440×900.',
+    alt: 'Salle bleu-vert sombre de 2-03 COFFRE-FORT 02 en v1.63 : au centre, sous l’enseigne COFFRE-FORT 02 et son emblème rond jaune, LE PIVOT, robot voxel en T gris-violet à barre transversale violette et deux yeux magenta, debout dans un anneau magenta au sol ; au premier plan, un large cercle magenta à liseré sombre autour du joueur ; bloc de couvert d’acier gris à gauche, bandes lumineuses ambre et panneau jaune vif à droite, débris rouges au sol, pistolet mitrailleur du joueur au premier plan à droite.',
+  },
+  {
+    id: 'v163-b',
+    src: 'img/captures/v163-b.webp',
+    title: 'ESPÈCE v1.63 — 1-08 LE VENTRE (LE PRÉLUDE) : L’ENTRAVE DE FACE, SA CHAÎNE VERTE TENDUE JUSQU’AU JOUEUR ET SON GRAND CERCLE VERT AU PREMIER PLAN',
+    legend:
+      'Salle de 1-08 LE VENTRE (LE PRÉLUDE), build v1.63.0, disposition BELVÉDÈRE SUR PILOTIS. Salle rouge-brun : murs de panneaux bruns à rivets, plafond à traverses sombres, néons et anneau orange, arche de sortie au fond avec une ligne de pointes pâles ; au centre gauche, un bloc de couvert d’acier gris à face cloutée (belvédère), au premier plan à gauche un tas vert-noir de débris, de petits cubes rouges au sol ; à droite, bandes et liserés jaune-orangé au sol, panneau cyan et engrenage décoratif orange en haut du mur. Au centre, L’ENTRAVE, de face à environ 7 m : silhouette voxel vert sombre, panneaux vert clair, deux yeux verts lumineux, main gauche verte lumineuse ; de cette main part un trait vert 0x6aff9a très vif (la chaîne) qui descend jusqu’au bas de l’image, vers le joueur, avec de petites étincelles vertes près de la main. Au premier plan, le grand cercle vert 0x6aff9a à liseré sombre de la chaîne (2,6 m de rayon, autour du joueur : large bande lumineuse coupée par le bord bas) et des arcs orange au sol ; à droite, le revolver gris du joueur. Ni HUD ni texte d’interface (l’enseigne du fond est illisible). Capture prise en 1440×900.',
+    alt: 'Salle rouge-brun de 1-08 LE VENTRE en v1.63 : au centre, L’ENTRAVE, silhouette voxel vert sombre à panneaux vert clair et deux yeux verts lumineux ; un trait vert très vif part de sa main et descend jusqu’au joueur ; au premier plan, un large cercle vert à liseré sombre autour du joueur ; bloc de couvert d’acier gris à gauche, débris verts et cubes rouges au sol, bandes jaune-orangé, panneau cyan et engrenage orange à droite, revolver du joueur au premier plan à droite.',
+  },
+  {
     id: 'v162-a',
     src: 'img/captures/v162-a.webp',
     title: 'GARDIEN v1.62 — 1-06 LES FOURCHES (LE PRÉLUDE) : LE FOURCHEUR DE FACE ET LES CERCLES ROUGES DE SON TÉLÉGRAPHE AU SOL',
@@ -711,6 +727,7 @@ const CAPTURES: GameCapture[] = [
 
 /** Les captures v1.62 ouvrent la galerie, puis les v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v163-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v162-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v161-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v160-')),
@@ -739,6 +756,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v163-') &&
       !capture.id.startsWith('v162-') &&
       !capture.id.startsWith('v161-') &&
       !capture.id.startsWith('v160-') &&
