@@ -1,0 +1,26 @@
+name: push-v175-tmp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push v1.75 bundle and remove this workflow
+        run: |
+          set -euo pipefail
+          URL="https://vjifa-15-204-162-119.free.pinggy.net/v175.bundle"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          curl -fsSL -o /tmp/v175.bundle "$URL"
+          git bundle verify /tmp/v175.bundle
+          git fetch /tmp/v175.bundle refs/heads/main:refs/heads/incoming
+          git push origin refs/heads/incoming:refs/heads/main
+          git checkout -B incoming refs/heads/incoming
+          git rm -q .github/workflows/push-v175.yml
+          git commit -q -m "Remove temporary v1.75 push workflow [skip ci]"
+          git push origin HEAD:refs/heads/main
