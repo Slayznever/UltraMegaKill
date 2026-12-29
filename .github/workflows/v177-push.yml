@@ -13,5 +13,7 @@ jobs:
           ls -la /tmp/v177.bundle
           git init repo
           cd repo
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Slayznever/UltraMegaKill.git"
+          git fetch --no-tags --filter=blob:none origin main
           git fetch /tmp/v177.bundle 'refs/heads/main:refs/remotes/bundle/main'
-          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Slayznever/UltraMegaKill.git" refs/remotes/bundle/main:refs/heads/main
+          git push origin refs/remotes/bundle/main:refs/heads/main
