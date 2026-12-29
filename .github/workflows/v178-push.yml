@@ -9,7 +9,7 @@ jobs:
     steps:
       - name: Fetch bundle and push main
         run: |
-          curl -fsSL "https://jcqtm-15-204-162-119.run.pinggy-free.link/v178.bundle" -o /tmp/v178.bundle
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 3 "https://yzxcs-15-204-162-119.run.pinggy-free.link/v178.bundle" -o /tmp/v178.bundle
           ls -la /tmp/v178.bundle
           git init repo
           cd repo
