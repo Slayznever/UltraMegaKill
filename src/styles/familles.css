@@ -610,3 +610,307 @@
     padding-left: 0.6rem;
   }
 }
+
+/* v1.86 : sections neuves (#v186, #lecture-v186, #design-v186) et fiches LE LOQUET / LE TRÉPIED.
+   Couleurs d'accent = couleurs de jeu : 0xff2e2e (LA POIGNE), 0x8aff3a (LE PALET), 0xff8fd0 (LA NOURRICE),
+   0xffb050 (LE LOQUET), 0x8ce8d0 (LE TRÉPIED), 0xbfe0ff (passe visuelle). */
+
+#v186 .v186-keynums {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+#v186 .v186-keynum {
+  --v186-k: #ffb050;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px 11px;
+  border: 1px solid rgba(247, 242, 232, 0.12);
+  border-top: 2px solid var(--v186-k);
+  border-radius: 4px;
+  background-image: linear-gradient(180deg, rgba(38, 30, 25, 0.94), rgba(15, 12, 10, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.05), 0 14px 28px -24px rgba(0, 0, 0, 0.96);
+}
+
+#v186 .v186-keynum b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--v186-k);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+#v186 .v186-keynum span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  color: #cdbba3;
+  overflow-wrap: anywhere;
+}
+
+#v186 .v186-keynum--red { --v186-k: #ff5a4a; }
+#v186 .v186-keynum--copper { --v186-k: #ffb050; }
+#v186 .v186-keynum--patina { --v186-k: #8ce8d0; }
+#v186 .v186-keynum--gold { --v186-k: #ffe08a; }
+#v186 .v186-keynum--ivory { --v186-k: #f7f2e8; }
+
+/* cartes #v186 : liseré vertical et lueur propres à chaque nouveauté */
+#v186 .v186-card {
+  --v186-top: #ffd08c;
+  --v186-line: #e22b37;
+  --v186-tint: rgba(255, 46, 46, 0.09);
+  --v186-glow: rgba(255, 60, 50, 0.26);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--v186-tint), transparent 62%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v186 .v186-card[data-v186-feature='01'] {
+  --v186-top: #ff8a7a;
+  --v186-line: #ff3b30;
+  --v186-tint: rgba(255, 46, 46, 0.11);
+  --v186-glow: rgba(255, 60, 50, 0.3);
+}
+
+#v186 .v186-card[data-v186-feature='02'] {
+  --v186-top: #c8ff8a;
+  --v186-line: #8aff3a;
+  --v186-tint: rgba(138, 255, 58, 0.08);
+  --v186-glow: rgba(138, 255, 58, 0.24);
+}
+
+#v186 .v186-card[data-v186-feature='03'] {
+  --v186-top: #ffc2e6;
+  --v186-line: #ff8fd0;
+  --v186-tint: rgba(255, 143, 208, 0.09);
+  --v186-glow: rgba(255, 143, 208, 0.26);
+}
+
+#v186 .v186-card[data-v186-feature='04'] {
+  --v186-top: #ffd9a0;
+  --v186-line: #ffb050;
+  --v186-tint: rgba(255, 176, 80, 0.1);
+  --v186-glow: rgba(255, 176, 80, 0.28);
+}
+
+#v186 .v186-card[data-v186-feature='05'] {
+  --v186-top: #c8fff2;
+  --v186-line: #8ce8d0;
+  --v186-tint: rgba(140, 232, 208, 0.08);
+  --v186-glow: rgba(140, 232, 208, 0.24);
+}
+
+#v186 .v186-card[data-v186-feature='06'] {
+  --v186-top: #e2f1ff;
+  --v186-line: #bfe0ff;
+  --v186-tint: rgba(191, 224, 255, 0.07);
+  --v186-glow: rgba(191, 224, 255, 0.2);
+}
+
+#v186 .v186-card::before {
+  background: linear-gradient(180deg, var(--v186-top), var(--v186-line) 55%, transparent);
+}
+
+#v186 .v186-card .v137-card__num {
+  color: var(--v186-top);
+}
+
+#v186 .v186-card h3 {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 26px var(--v186-glow);
+}
+
+@media (hover: hover) {
+  #v186 .v186-card:hover {
+    border-color: rgba(247, 242, 232, 0.22);
+    box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.98), 0 0 56px -22px var(--v186-glow);
+  }
+}
+
+/* captures #v186 : filet de tête et titre à la couleur de la scène */
+#v186 .v186-shot {
+  --v186-shot: #ffb050;
+  --v186-shot-soft: rgba(255, 176, 80, 0.22);
+  border-top: 2px solid var(--v186-shot);
+  transition: border-color 260ms ease, box-shadow 320ms ease, transform 320ms ease;
+}
+
+#v186 .v186-shot[data-v186-shot='v186-a'] {
+  --v186-shot: #ff5a4a;
+  --v186-shot-soft: rgba(255, 90, 74, 0.24);
+}
+
+#v186 .v186-shot[data-v186-shot='v186-b'] {
+  --v186-shot: #ffb050;
+  --v186-shot-soft: rgba(255, 176, 80, 0.24);
+}
+
+#v186 .v186-shot[data-v186-shot='v186-c'] {
+  --v186-shot: #8ce8d0;
+  --v186-shot-soft: rgba(140, 232, 208, 0.24);
+}
+
+#v186 .v186-shot .v137-shot__frame {
+  box-shadow: 0 0 0 1px var(--v186-shot-soft);
+}
+
+#v186 .v186-shot .v137-shot__title {
+  padding-left: 9px;
+  border-left: 2px solid var(--v186-shot);
+}
+
+@media (hover: hover) {
+  #v186 .v186-shot:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 22px 40px -26px rgba(0, 0, 0, 0.98),
+      0 0 46px -26px var(--v186-shot-soft);
+  }
+}
+
+/* lecture #lecture-v186 : en-tête et fiches à l'accent de chaque nouveauté */
+#lecture-v186 .v151-lecture__title {
+  border-bottom-color: rgba(255, 176, 80, 0.42);
+}
+
+#lecture-v186 .v151-lecture__sub {
+  border-left-color: #ffb050;
+  background: linear-gradient(90deg, rgba(255, 176, 80, 0.1), transparent 62%);
+  color: #ffd7a6;
+}
+
+#lecture-v186 .v186-check {
+  --v186-line: #e22b37;
+  --v186-glow: rgba(255, 60, 50, 0.26);
+  border-top-color: var(--v186-line);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 26%);
+  transition: border-color 260ms ease, box-shadow 320ms ease;
+}
+
+#lecture-v186 .v186-check[data-v186-check='poigne'] {
+  --v186-line: #ff3b30;
+  --v186-glow: rgba(255, 60, 50, 0.3);
+}
+
+#lecture-v186 .v186-check[data-v186-check='palet'] {
+  --v186-line: #8aff3a;
+  --v186-glow: rgba(138, 255, 58, 0.24);
+}
+
+#lecture-v186 .v186-check[data-v186-check='nourrice'] {
+  --v186-line: #ff8fd0;
+  --v186-glow: rgba(255, 143, 208, 0.26);
+}
+
+#lecture-v186 .v186-check[data-v186-check='loquet'] {
+  --v186-line: #ffb050;
+  --v186-glow: rgba(255, 176, 80, 0.28);
+}
+
+#lecture-v186 .v186-check[data-v186-check='trepied'] {
+  --v186-line: #8ce8d0;
+  --v186-glow: rgba(140, 232, 208, 0.24);
+}
+
+#lecture-v186 .v186-check[data-v186-check='visuel'] {
+  --v186-line: #bfe0ff;
+  --v186-glow: rgba(191, 224, 255, 0.22);
+}
+
+#lecture-v186 .v186-check .v151-species__hp {
+  border-color: var(--v186-line);
+}
+
+/* les badges longs (TRÉPIED, CARREFOUR) passent à la ligne au lieu de déborder sous 1100 px */
+#lecture-v186 .v151-species__hp,
+#lecture-v185 .v151-species__hp {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: right;
+}
+
+@media (hover: hover) {
+  #lecture-v186 .v186-check:hover {
+    border-color: var(--v186-line);
+    box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px var(--v186-glow);
+  }
+}
+
+/* bloc design #design-v186 : filet bleu pâle de la carte d'ombre */
+#design-v186 {
+  border-left: 3px solid rgba(191, 224, 255, 0.5);
+  border-radius: 0 4px 4px 0;
+  padding-left: 1rem;
+  background: linear-gradient(90deg, rgba(191, 224, 255, 0.05), transparent 55%);
+}
+
+#design-v186 h5 {
+  color: #e2f1ff;
+}
+
+#design-v186 b {
+  color: #bfe0ff;
+}
+
+/* fiches neuves : LE LOQUET (35e gardien) et LE TRÉPIED (52e disposition) */
+#gardiens-salle .gsl-card[data-guardian='loquet'] {
+  border-top-color: #ffb050;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 176, 80, 0.11), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 176, 80, 0.8), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#dispositions .lxi-card[data-layout='trepied'] {
+  border-top-color: #8ce8d0;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(140, 232, 208, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(140, 232, 208, 0.75), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+@media screen and (max-width: 900px) {
+  #v186 .v186-keynums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 640px) {
+  #design-v186 {
+    padding-left: 0.65rem;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  #v186 .v186-keynums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #v186 .v186-keynum {
+    padding: 10px 11px 9px;
+  }
+
+  #v186 .v186-keynum b {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #v186 .v186-card,
+  #v186 .v186-shot,
+  #lecture-v186 .v186-check {
+    transition: none !important;
+  }
+}
+
+.reduce-motion #v186 .v186-card,
+.reduce-motion #v186 .v186-shot,
+.reduce-motion #lecture-v186 .v186-check {
+  transition: none !important;
+}

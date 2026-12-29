@@ -60,10 +60,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "cirque": "LE CIRQUE",
   "chas": "LE CHAS",
   "gradin": "LE GRADIN",
-  "carrefour": "LE CARREFOUR"
+  "carrefour": "LE CARREFOUR",
+  "trepied": "LE TRÉPIED"
 };
 
-export const GAME_LAYOUT_COUNT = 51;
+export const GAME_LAYOUT_COUNT = 52;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -291,8 +292,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "enclume",
     "name": "L’ENCLUME",
     "levels": [
-      "2-07",
-      "7-02"
+      "2-07"
     ]
   },
   {
@@ -387,8 +387,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "reduit",
     "name": "LE RÉDUIT",
     "levels": [
-      "3-07",
-      "7-09"
+      "3-07"
     ]
   },
   {
@@ -420,6 +419,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "6-05",
       "7-07"
+    ]
+  },
+  {
+    "id": "trepied",
+    "name": "LE TRÉPIED",
+    "levels": [
+      "7-02",
+      "7-09"
     ]
   }
 ];

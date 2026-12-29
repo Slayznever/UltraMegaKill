@@ -10,7 +10,7 @@ import {
 import { ENEMY_ROSTER_STATS } from '../data/gameRoster';
 import { audio } from '../lib/audio';
 
-/** Boss de salle (v1.26–v1.85) : les trente-quatre gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
+/** Boss de salle (v1.26–v1.86) : les trente-cinq gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
 export function GameRoomBosses() {
   const pilon = ROOM_BOSSES.find((def) => def.id === 'pilon');
   const couronne = ROOM_BOSSES.find((def) => def.id === 'couronne');
@@ -38,10 +38,11 @@ export function GameRoomBosses() {
   const vantail = ROOM_BOSSES.find((def) => def.id === 'vantail');
   const lustre = ROOM_BOSSES.find((def) => def.id === 'lustre');
   const noyau = ROOM_BOSSES.find((def) => def.id === 'noyau');
+  const loquet = ROOM_BOSSES.find((def) => def.id === 'loquet');
   return (
     <div className="grb" id="sim-boss-room" role="region" aria-labelledby="grb-title">
       <div className="glv__head">
-        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.85) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
+        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.86) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
         <h3 className="glv__title" id="grb-title">
           {ROOM_BOSS_STATS.count} GARDIENS DE {ROOM_BOSS_STATS.hpRangeMin} À {ROOM_BOSS_STATS.hpRangeMax} PV.
           <br />
@@ -78,7 +79,7 @@ export function GameRoomBosses() {
           {balancier ? <>, LE BALANCIER en 6-04 (zone, {balancier.hp} PV, v1.82)</> : null}
           {vantail ? <>, LE VANTAIL en 7-08 (zone, {vantail.hp} PV, v1.83)</> : null}
           {lustre ? <>, LE LUSTRE en 5-06 (zone, {lustre.hp} PV, v1.84)</> : null}
-          {noyau ? <> et LE NOYAU en 6-10 (zone, {noyau.hp} PV, v1.85)</> : null}.
+          {noyau ? <>, LE NOYAU en 6-10 (zone, {noyau.hp} PV, v1.85)</> : null}{loquet ? <> et LE LOQUET en 7-09 (zone, {loquet.hp} PV, v1.86)</> : null}.
           L’ŒIL DE LA FAILLE (v1.34) est l’ŒIL DU DÉCOR de 4-08 qui devient le gardien : paupières qui s’ouvrent et se
           ferment pour annoncer les phases, regard qui balaie le sol en télégraphe avant de frapper, et LENTILLE DE FAILLE
           (objet de la salle, 6 PV) à casser pour l’aveugler 6 s et l’ouvrir aux dégâts. Télégraphes visibles des deux
@@ -148,7 +149,7 @@ export function GameRoomBosses() {
                     {def.subtitle} · chapitre {def.chapter + 1} {roomBossChapterName(def)} · niveau {levelCode}
                   </p>
                 </div>
-                <span className="gro-card__badge">{def.id === 'fourcheur' ? 'v1.62' : def.id === 'noyeur' ? 'v1.60' : def.id === 'tambour' ? 'v1.57' : def.id === 'faille' ? 'v1.34' : def.id === 'couronne' ? 'v1.43' : def.id === 'regulateur' ? 'v1.44' : def.id === 'contrepoids' ? 'v1.46' : def.id === 'soupirail' ? 'v1.47' : def.id === 'fondeur' ? 'v1.49' : def.id === 'sonneur' ? 'v1.52' : def.id === 'pilon' ? 'v1.42' : def.id === 'carrousel' ? 'v1.67' : def.id === 'equerre' ? 'v1.70' : def.id === 'moulin' ? 'v1.72' : def.id === 'battant' ? 'v1.73' : def.id === 'treuil' ? 'v1.74' : def.id === 'lingot' ? 'v1.75' : def.id === 'ressort' ? 'v1.76' : def.id === 'reliquaire' ? 'v1.77' : def.id === 'piston' ? 'v1.78' : def.id === 'pene' ? 'v1.79' : def.id === 'gouffre' ? 'v1.81' : def.id === 'vantail' ? 'v1.83' : def.id === 'lustre' ? 'v1.84' : def.id === 'noyau' ? 'v1.85' : def.level < 30 ? 'v1.27' : 'v1.26'}</span>
+                <span className="gro-card__badge">{def.id === 'fourcheur' ? 'v1.62' : def.id === 'noyeur' ? 'v1.60' : def.id === 'tambour' ? 'v1.57' : def.id === 'faille' ? 'v1.34' : def.id === 'couronne' ? 'v1.43' : def.id === 'regulateur' ? 'v1.44' : def.id === 'contrepoids' ? 'v1.46' : def.id === 'soupirail' ? 'v1.47' : def.id === 'fondeur' ? 'v1.49' : def.id === 'sonneur' ? 'v1.52' : def.id === 'pilon' ? 'v1.42' : def.id === 'carrousel' ? 'v1.67' : def.id === 'equerre' ? 'v1.70' : def.id === 'moulin' ? 'v1.72' : def.id === 'battant' ? 'v1.73' : def.id === 'treuil' ? 'v1.74' : def.id === 'lingot' ? 'v1.75' : def.id === 'ressort' ? 'v1.76' : def.id === 'reliquaire' ? 'v1.77' : def.id === 'piston' ? 'v1.78' : def.id === 'pene' ? 'v1.79' : def.id === 'gouffre' ? 'v1.81' : def.id === 'vantail' ? 'v1.83' : def.id === 'lustre' ? 'v1.84' : def.id === 'noyau' ? 'v1.85' : def.id === 'loquet' ? 'v1.86' : def.level < 30 ? 'v1.27' : 'v1.26'}</span>
               </header>
               <dl className="gro-card__stats grb-card__stats">
                 <div>

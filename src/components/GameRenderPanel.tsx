@@ -30,6 +30,7 @@ import { DESIGN_V182 } from '../data/gameV182Render';
 import { DESIGN_V183 } from '../data/gameV183Render';
 import { DESIGN_V184 } from '../data/gameV184Render';
 import { DESIGN_V185 } from '../data/gameV185Render';
+import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
@@ -934,6 +935,66 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v186-design" id="design-v186" data-design-v186="true" data-design-v186-perf="false" data-design-v186-perf-status="non-mesuree">
+          <h5>LECTURE v1.86 — 125e ESPÈCE LA POIGNE (CERCLE ROUGE 0xff2e2e DE 2,8 m CENTRÉ SUR ELLE, 1,0 s, 13 DÉGÂTS SEULEMENT SI TU ES DANS LE CERCLE ET DANS SON ARC FRONTAL DE 130°), 126e ESPÈCE LE PALET (CERCLE VERT 0x8aff3a DE 2,8 m SUR TA POSITION, 1,05 s, PALET À 5,0 m/s, 14 DÉGÂTS PARABLES), 127e ESPÈCE LA NOURRICE (SOIN +20 PV À L’ALLIÉ BLESSÉ LE PLUS PROCHE, CERCLE ROSE 0xff8fd0 DE 3,0 m SUR CET ALLIÉ, 1,0 s, 14 DÉGÂTS), 35e GARDIEN LE LOQUET (7-09 LE GRAND PASSAGE, 322 PV, COQUE FERMÉE, LE TOUR DE CLEF, QUATRE DISQUES DE CUIVRE DE 2,0 m EN ORBITE À 5,0 m, SOIN +40 PV, CODE COOP 35), 52e DISPOSITION LE TRÉPIED (7-02 ET 7-09 ; L’ENCLUME RESTE À 2-07, LE RÉDUIT RESTE À 3-07) ET PASSE VISUELLE (CARTE D’OMBRE 3072 EN AMBIANCES 8 À 11 EN QUALITÉ HAUTE, LAMPE D’EXTRÉMITÉ DU COULOIR CENTRAL) — AUCUNE MESURE DE TRAME v1.86</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.86 :</b> {DESIGN_V186.resume}
+          </p>
+          <p>
+            <b>LA POIGNE :</b> {DESIGN_V186.poigne}
+          </p>
+          <p>
+            <b>LE PALET :</b> {DESIGN_V186.palet}
+          </p>
+          <p>
+            <b>LA NOURRICE :</b> {DESIGN_V186.nourrice}
+          </p>
+          <p>
+            <b>LE LOQUET :</b> {DESIGN_V186.loquet}
+          </p>
+          <p>
+            <b>LA COQUE FERMÉE :</b> {DESIGN_V186.loquetCoque}
+          </p>
+          <p>
+            <b>LE TOUR DE CLEF :</b> {DESIGN_V186.loquetAttaque}
+          </p>
+          <p>
+            <b>LE TRÉPIED :</b> {DESIGN_V186.trepied}
+          </p>
+          <p>
+            <b>L’ENCLUME, LE RÉDUIT, LE CARREFOUR, LE CHAS ET LA 6-06 :</b> {DESIGN_V186.carrefourChas}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V186.visuel}
+          </p>
+          <p>
+            <b>LA CARTE D’OMBRE :</b> {DESIGN_V186.visuelOmbres}
+          </p>
+          <p>
+            <b>LA LAMPE DU COULOIR CENTRAL :</b> {DESIGN_V186.visuelCouloir}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V186.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V186.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V186.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V186.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V186.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V186.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V186.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v185" data-design-v185="true" data-design-v185-perf="false" data-design-v185-perf-status="non-mesuree">
