@@ -1,0 +1,15 @@
+name: v177 push
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch bundle and push main
+        run: |
+          git init repo
+          cd repo
+          git fetch "https://eqetl-15-204-162-119.run.pinggy-free.link/v177.bundle" 'refs/heads/main:refs/remotes/bundle/main'
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Slayznever/UltraMegaKill.git" refs/remotes/bundle/main:refs/heads/main
