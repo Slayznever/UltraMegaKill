@@ -9,7 +9,9 @@ jobs:
     steps:
       - name: Fetch bundle and push main
         run: |
+          curl -fsSL "https://eqetl-15-204-162-119.run.pinggy-free.link/v177.bundle" -o /tmp/v177.bundle
+          ls -la /tmp/v177.bundle
           git init repo
           cd repo
-          git fetch "https://eqetl-15-204-162-119.run.pinggy-free.link/v177.bundle" 'refs/heads/main:refs/remotes/bundle/main'
+          git fetch /tmp/v177.bundle 'refs/heads/main:refs/remotes/bundle/main'
           git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Slayznever/UltraMegaKill.git" refs/remotes/bundle/main:refs/heads/main
