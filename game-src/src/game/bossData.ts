@@ -1512,8 +1512,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.76 ajoute LE RESSORT (chapitre 1 LE COFFRE, index 1, niveau 17 = 2-08 LA CHAMBRE FORTE) : vingt-cinquième gardien.
 // La v1.77 ajoute LE RELIQUAIRE (chapitre 4 LE PANTHÉON, index 4, niveau 43 = 5-04 LA NEF BLANCHE) : vingt-sixième gardien.
 // La v1.78 ajoute LE PISTON (chapitre 1 LE PRÉLUDE, index 0, niveau 3 = 1-04 SALLE DES PISTONS) : vingt-septième gardien.
+// La v1.79 ajoute LE PÊNE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 64 = 7-05 LA SALLE DES SERRURES) : vingt-huitième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2021,6 +2022,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LA PRESSE', windup: 1.0, damage: 13, text: 'Un cercle cuivre 0xff8a3c à liseré sombre de 3,0 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 1,0 s ; 13 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,0 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors.' },
       { name: 'LE REFOULEMENT', windup: 1.1, damage: 14, text: 'Un anneau cuivre 0xff8a3c à liseré sombre centré sur ta position verrouillée : bord intérieur 1,4 m, bord extérieur 4,6 m, pendant 1,1 s ; 14 dégâts non parables si tu es dans la couronne à la fin (1,4 m < distance au centre ≤ 4,6 m, |Δy| < 2,6 m). Le centre (≤ 1,4 m) et l’extérieur (> 4,6 m) sont sûrs : reste près de ton point de départ ou sors du grand cercle. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.79 : LA PORTE DE CUIVRE (chapitre 6, index 6) a un quatrième gardien, 7-05 LA SALLE DES SERRURES (niveau 64) — LE PÊNE
+  {
+    id: 'pene',
+    name: 'LE PÊNE',
+    subtitle: 'Verrou de la salle des serrures',
+    chapter: 6,
+    level: 64,
+    hp: 315,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX TEMPS REVERROUILLÉS : LE VERROU — un cercle vert-de-gris 0x4affd0 de 3,0 m verrouillé sur ta position (télégraphe 1,0 s, 14 dégâts) ; puis LE CONTRE-VERROU — dès que le premier coup tombe, il reverrouille un cercle vert-de-gris 0x4affd0 de 2,8 m sur l’endroit où tu te tiens à cet instant (télégraphe 0,9 s, 15 dégâts) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LE VERROU', windup: 1.0, damage: 14, text: 'Un cercle vert-de-gris 0x4affd0 à liseré sombre de 3,0 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 1,0 s ; 14 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,0 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors — mais ne t’arrête pas : le second coup reverrouille là où tu seras.' },
+      { name: 'LE CONTRE-VERROU', windup: 0.9, damage: 15, text: 'Immédiatement après la frappe de LE VERROU, il reverrouille un cercle vert-de-gris 0x4affd0 de 2,8 m centré sur l’endroit où tu te trouves à cet instant, 0,9 s ; 15 dégâts non parables si tu es dedans à la fin (distance au centre ≤ 2,8 m, |Δy| < 2,6 m). Continue de bouger pendant les 0,9 s : rester dehors du premier cercle ne suffit pas. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

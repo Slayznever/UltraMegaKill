@@ -4282,6 +4282,131 @@ export const PISTON_BOSS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE SIPHON (v1.79)
+// Sanglier-sangsue carmin : socle et pieds sombres, bassin et ventre, tête à masque sombre et deux yeux luisants, longue
+// trompe tendue devant (bout rose et pointe blanche), deux bras à gros suçoirs, bosse dorsale à épines et dorsale luisante.
+const SIPHON: Vox[] = (() => {
+  const dk = 0x3a1020;
+  const mid = 0x8a2440;
+  const hi = 0xe84a6a;
+  const glow = 0xff8aa8;
+  const glowHi = 0xffd0dc;
+  return [
+    b(0, 0.12, 0, 0.9, 0.24, 0.84, dk),
+    b(0, 0.42, -0.06, 0.62, 0.36, 0.56, mid),
+    b(0, 0.76, 0.02, 0.7, 0.32, 0.6, hi),
+    b(0, 1.08, 0.06, 0.5, 0.32, 0.46, mid),
+    b(0, 1.42, 0.12, 0.6, 0.38, 0.5, hi),
+    b(0, 1.36, 0.36, 0.36, 0.14, 0.1, dk),
+    b(-0.14, 1.5, 0.38, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.14, 1.5, 0.38, 0.1, 0.08, 0.06, glowHi, true),
+    b(0, 1.22, 0.5, 0.12, 0.12, 0.5, dk),
+    b(0, 1.22, 0.76, 0.16, 0.16, 0.12, hi),
+    b(0, 1.22, 0.84, 0.08, 0.08, 0.06, glowHi, true),
+    b(-0.46, 1.0, 0.14, 0.28, 0.34, 0.36, mid),
+    b(0.46, 1.0, 0.14, 0.28, 0.34, 0.36, mid),
+    b(-0.6, 1.24, 0.26, 0.16, 0.14, 0.3, hi),
+    b(0.6, 1.24, 0.26, 0.16, 0.14, 0.3, hi),
+    b(-0.56, 0.86, 0.4, 0.16, 0.12, 0.24, glow, true),
+    b(0.56, 0.86, 0.4, 0.16, 0.12, 0.24, glow, true),
+    b(0, 1.7, -0.16, 0.34, 0.3, 0.36, mid),
+    b(0, 1.86, -0.22, 0.2, 0.18, 0.24, glow, true),
+    b(0, 1.96, -0.24, 0.12, 0.1, 0.14, glowHi, true),
+    b(-0.2, 1.72, -0.02, 0.12, 0.16, 0.2, hi),
+    b(0.2, 1.72, -0.02, 0.12, 0.16, 0.2, hi),
+    b(0, 1.18, -0.32, 0.36, 0.4, 0.26, hi),
+    b(0, 0.66, -0.38, 0.44, 0.34, 0.22, mid),
+    b(-0.28, 0.12, 0.24, 0.24, 0.14, 0.36, dk),
+    b(0.28, 0.12, 0.24, 0.24, 0.14, 0.36, dk),
+    b(0, 0.56, 0.34, 0.26, 0.12, 0.1, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE TISON (v1.79)
+// Braise qui marche : socle et pieds de mâchefer, foyer ouvert à braise devant, buste et poitrine luisante, tête à deux
+// yeux, deux bras tendus à mains de braise, couronne de quatre langues de flamme et dos de mâchefer fendu de lumière.
+const TISON: Vox[] = (() => {
+  const dk = 0x2c1608;
+  const crust = 0x5a2c10;
+  const mid = 0x9a4818;
+  const hi = 0xff9a3a;
+  const glow = 0xffd060;
+  const glowHi = 0xfff4c8;
+  return [
+    b(0, 0.12, 0, 0.92, 0.24, 0.88, dk),
+    b(-0.32, 0.14, 0.22, 0.26, 0.16, 0.36, crust),
+    b(0.32, 0.14, 0.22, 0.26, 0.16, 0.36, crust),
+    b(0, 0.44, -0.02, 0.72, 0.42, 0.64, crust),
+    b(0, 0.5, 0.24, 0.4, 0.22, 0.2, hi, true),
+    b(0, 0.86, 0.02, 0.62, 0.38, 0.56, mid),
+    b(0, 0.94, 0.26, 0.44, 0.24, 0.12, glow, true),
+    b(0, 1.24, 0.04, 0.54, 0.34, 0.48, hi),
+    b(0, 1.26, 0.28, 0.3, 0.16, 0.08, glowHi, true),
+    b(0, 1.5, 0.12, 0.42, 0.26, 0.4, crust),
+    b(-0.12, 1.52, 0.32, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.12, 1.52, 0.32, 0.1, 0.08, 0.06, glowHi, true),
+    b(-0.44, 1.0, 0.16, 0.24, 0.36, 0.32, mid),
+    b(0.44, 1.0, 0.16, 0.24, 0.36, 0.32, mid),
+    b(-0.5, 0.82, 0.4, 0.2, 0.2, 0.34, hi),
+    b(0.5, 0.82, 0.4, 0.2, 0.2, 0.34, hi),
+    b(-0.44, 0.76, 0.58, 0.14, 0.14, 0.14, glow, true),
+    b(0.44, 0.76, 0.58, 0.14, 0.14, 0.14, glow, true),
+    b(0, 1.68, 0.1, 0.2, 0.3, 0.2, glow, true),
+    b(0, 1.9, 0.1, 0.14, 0.22, 0.14, glowHi, true),
+    b(-0.22, 1.7, 0.02, 0.14, 0.22, 0.14, hi, true),
+    b(0.22, 1.7, 0.02, 0.14, 0.22, 0.14, hi, true),
+    b(-0.16, 1.86, -0.06, 0.1, 0.14, 0.1, glow, true),
+    b(0.16, 1.86, -0.06, 0.1, 0.14, 0.1, glow, true),
+    b(0, 1.26, -0.32, 0.44, 0.5, 0.22, crust),
+    b(0, 1.62, -0.34, 0.2, 0.16, 0.16, glow, true),
+    b(0, 0.72, -0.34, 0.34, 0.22, 0.14, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE PÊNE (gardien, v1.79)
+// Serrure de cuivre vivante : socle et patins sombres, bloc et plaque de cuivre à trou de serrure luisant (cœur blanc froid
+// et tige vert-de-gris), couronne à trois boulons, deux pênes latéraux à pointes luisantes, colonnes avant, fente basse.
+// Exporté à part : le gardien LE PÊNE a son propre modèle voxel, pool peneVis.
+export const PENE_BOSS: Vox[] = (() => {
+  const dk = 0x1c1c18;
+  const steel = 0x6a6660;
+  const copper = 0x9a5a2c;
+  const copperHi = 0xe0924a;
+  const trim = 0xffc070;
+  const patina = 0x4affd0;
+  const glow = 0xd8fff4;
+  const eye = 0xf4fffc;
+  return [
+    b(0, 0.14, 0, 1.5, 0.28, 1.24, dk),
+    b(-0.56, 0.4, 0.18, 0.34, 0.32, 0.9, steel),
+    b(0.56, 0.4, 0.18, 0.34, 0.32, 0.9, steel),
+    b(0, 0.62, 0, 1.0, 0.62, 0.86, copper),
+    b(0, 0.96, 0.04, 0.8, 0.24, 0.72, copperHi),
+    b(0, 1.34, 0.04, 0.66, 0.56, 0.6, copper),
+    b(0, 1.4, 0.34, 0.42, 0.42, 0.08, dk),
+    b(0, 1.48, 0.38, 0.2, 0.2, 0.06, eye, true),
+    b(0, 1.26, 0.38, 0.1, 0.2, 0.06, patina, true),
+    b(0, 1.84, 0.04, 0.72, 0.3, 0.64, copperHi),
+    b(-0.26, 2.04, 0.04, 0.18, 0.24, 0.18, steel),
+    b(0, 2.1, 0.04, 0.2, 0.3, 0.2, trim),
+    b(0.26, 2.04, 0.04, 0.18, 0.24, 0.18, steel),
+    b(-0.82, 1.22, 0.1, 0.42, 0.26, 0.34, copper),
+    b(0.82, 1.22, 0.1, 0.42, 0.26, 0.34, copper),
+    b(-1.08, 1.22, 0.1, 0.22, 0.16, 0.24, trim),
+    b(1.08, 1.22, 0.1, 0.22, 0.16, 0.24, trim),
+    b(-1.22, 1.22, 0.1, 0.1, 0.1, 0.16, patina, true),
+    b(1.22, 1.22, 0.1, 0.1, 0.1, 0.16, patina, true),
+    b(-0.58, 0.74, 0.36, 0.16, 0.5, 0.16, steel),
+    b(0.58, 0.74, 0.36, 0.16, 0.5, 0.16, steel),
+    b(0, 0.62, 0.46, 0.5, 0.14, 0.1, patina, true),
+    b(0, 1.6, -0.3, 0.44, 0.3, 0.2, steel),
+    b(0, 0.98, -0.44, 0.6, 0.4, 0.12, copperHi),
+    b(-0.34, 0.22, 0.46, 0.6, 0.1, 0.12, trim),
+    b(0.34, 0.22, 0.46, 0.6, 0.1, 0.12, trim),
+    b(0, 1.34, 0.36, 0.3, 0.08, 0.04, glow, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4390,6 +4515,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   basilic: BASILIC,
   ressac: RESSAC,
   etreinte: ETREINTE,
+  siphon: SIPHON,
+  tison: TISON,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

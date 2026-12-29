@@ -29,6 +29,7 @@
 // + 2 de la v1.76 (LES CISEAUX, deux cercles croisés dont seul le recouvrement frappe, et LA GIRANDOLE, trois disques qui tournent autour du point verrouillé)
 // + 2 de la v1.77 (LA NICHE, cercle-refuge où tout ce qui est dehors est frappé, et LE BASILIC, cercle verrouillé qui ne frappe que si tu le regardes),
 // + 2 de la v1.78 (LE RESSAC, demi-cercle arrière où reculer blesse, et L’ÉTREINTE, cercle refermant qui frappe tout ce qui sort de 2,0 m),
+// + 2 de la v1.79 (LE SIPHON, cercle qui vole des PV et le soigne, et LE TISON, couronne de feu qui marche vers toi),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -140,6 +141,8 @@ export type EnemyType =
   | 'basilic'
   | 'ressac'
   | 'etreinte'
+  | 'siphon'
+  | 'tison'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -180,7 +183,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1819,6 +1822,48 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd86aff, corpseColor: 0x3a1c4a, heal: 22, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.78',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.79)
+  // CE QU’IL FAIT : il télégraphie 0,95 s un cercle carmin 0xe84a6a de 2,8 m centré sur ta position ; à la fin, s’il t’atteint,
+  // 10 dégâts ET il se soigne de 12 PV (sans dépasser ses PV max) : son attaque lui rend de la vie. / COMMENT LE CONTRE : sors
+  // du cercle pendant les 0,95 s : sans cible dedans, il ne se soigne pas. / OÙ ON LE RENCONTRE : forcé en 1-08 LE VENTRE,
+  // 3-07 LE MARTEAU et 6-04 LE CONVOYEUR CÉLESTE ; Survie à partir de la vague 12.
+  {
+    type: 'siphon',
+    name: 'LE SIPHON',
+    role: 'Vampire : son cercle te vole des PV et le soigne',
+    tag: 'LE SIPHON — SON CERCLE VOLE TES PV ET LE SOIGNE : SORS-EN PENDANT 0,95 s',
+    behavior:
+      'Siphon des salles procédurales (forcé en 1-08 LE VENTRE, 3-07 LE MARTEAU et 6-04 LE CONVOYEUR CÉLESTE) : il garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s un cercle carmin 0xe84a6a à liseré sombre de rayon fixe 2,8 m centré sur le point verrouillé (ta position au début de l’armement), doublé d’un anneau carmin de 1,1 m à ses propres pieds. À la fin des 0,95 s, si tu es dans le cercle (distance au centre ≤ 2,8 m, |Δy| < 2,6 m), tu prends 10 dégâts non parables et LE SIPHON se soigne de 12 PV, sans dépasser ses PV max (anneau carmin à ses pieds). Hors du cercle, clic sans dégât et sans soin. En coop, le coéquipier pris dans le cercle prend 10 dégâts et le siphon se soigne aussi. Frappe 0,35 s, récupération 0,85 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle de 2,8 m pendant les 0,95 s : le cercle est verrouillé sur ta position d’alors et ne bouge plus. Chaque coup qu’il place le soigne de 12 PV : ne le laisse pas te toucher, ou tue-le vite (44 PV). Il ne bouge pas pendant son armement : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-08',
+    hp: 44, speed: 3.2, radius: 0.60, height: 2.05, headY: 1.74, headR: 0.32,
+    color: 0xe84a6a, corpseColor: 0x4a1626, heal: 22, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.79',
+  },
+  // CE QU’IL FAIT : il télégraphie 0,95 s un cercle orange 0xffb24a de 3,4 m à ses propres pieds ; à la fin, sa couronne
+  // s’allume 2,4 s et il marche vers toi à 4,6 m/s avec le cercle létal : la première fois qu’il te touche (distance ≤ 3,4 m),
+  // 12 dégâts et la couronne s’éteint ; sinon elle s’éteint au bout des 2,4 s. / COMMENT LE CONTRE : ne reste pas à moins
+  // de 3,4 m à la fin de l’armement, puis cours ou dash : il avance à 4,6 m/s, moins vite que toi. / OÙ ON LE RENCONTRE :
+  // forcé en 2-10 LE BUTIN, 4-02 LES FOSSES et 7-08 LA FORGE DES PORTES ; Survie à partir de la vague 12.
+  {
+    type: 'tison',
+    name: 'LE TISON',
+    role: 'Braise qui marche : sa couronne de feu te poursuit',
+    tag: 'LE TISON — SA COURONNE DE FEU S’ALLUME À SES PIEDS PUIS LE SUIT 2,4 s : FUIS HORS DES 3,4 m',
+    behavior:
+      'Tison des salles procédurales (forcé en 2-10 LE BUTIN, 4-02 LES FOSSES et 7-08 LA FORGE DES PORTES) : il garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s un cercle orange 0xffb24a à liseré sombre centré sur lui, dont le rayon s’ouvre de 2,2 à 3,4 m. À la fin des 0,95 s, la couronne s’allume : le cercle de 3,4 m reste létal 2,4 s et le tison marche vers toi à 4,6 m/s en la portant. La première fois qu’il te touche (distance ≤ 3,4 m, |Δy| < 2,6 m), tu prends 12 dégâts non parables et la couronne s’éteint aussitôt ; s’il ne te touche pas, elle s’éteint au bout des 2,4 s. Un seul coup par allumage. En coop, le coéquipier touché prend 12 dégâts et la couronne s’éteint de même (calculé par l’hôte). Récupération 0,9 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'À la fin des 0,95 s, sois à plus de 3,4 m de lui : la couronne s’allume sous ses pieds, pas sous les tiens. Ensuite il marche vers toi à 4,6 m/s avec le cercle : cours ou dash pour rester hors des 3,4 m pendant 2,4 s, ou laisse-le te toucher une fois (12 dégâts) : la couronne s’éteint aussitôt. Il ne bouge pas pendant l’armement : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-10',
+    hp: 52, speed: 3.1, radius: 0.64, height: 2.1, headY: 1.74, headR: 0.34,
+    color: 0xffb24a, corpseColor: 0x5a2a10, heal: 22, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.79',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1946,6 +1991,9 @@ export const V177_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.78 — Les deux espèces ajoutées par la vague v1.78 (LE RESSAC, L’ÉTREINTE). */
 export const V178_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.78').map((e) => e.type);
 
+/** v1.79 — Les deux espèces ajoutées par la vague v1.79 (LE SIPHON, LE TISON). */
+export const V179_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.79').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2001,4 +2049,5 @@ export const ENEMY_ROSTER_STATS = {
   v176: ENEMY_ROSTER.filter((e) => e.wave === 'v1.76').length,
   v177: ENEMY_ROSTER.filter((e) => e.wave === 'v1.77').length,
   v178: ENEMY_ROSTER.filter((e) => e.wave === 'v1.78').length,
+  v179: ENEMY_ROSTER.filter((e) => e.wave === 'v1.79').length,
 };

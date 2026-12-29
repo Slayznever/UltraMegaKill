@@ -320,7 +320,8 @@ export type RoomLayout =
   | 'orgues'
   | 'stalles'
   | 'diagonale'
-  | 'tirebouchon';
+  | 'tirebouchon'
+  | 'ratelier';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -367,6 +368,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   stalles: 'LES STALLES',
   diagonale: 'LA DIAGONALE',
   tirebouchon: 'LE TIRE-BOUCHON',
+  ratelier: 'LE RÂTELIER',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -573,6 +575,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // imposée jusque-là. Les quatre murs sont derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   29: 'tirebouchon',
   49: 'tirebouchon',
+  // v1.79 — 45e disposition, LE RÂTELIER, pour le chapitre 2 (LA FOURNAISE, indices 2) et le chapitre 6 (LA PORTE DE CUIVRE,
+  // indices 6) : 3-09 LA CHEMINÉE (28) et 7-06 LES GOULOTTES (65), deux niveaux à gardien de salle dont l'arène reste libre,
+  // les sept poteaux étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  28: 'ratelier',
+  65: 'ratelier',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -1017,6 +1024,15 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       const side = i % 2 === 0 ? -1 : 1;
       blocks.push({ x: x + side * 0.2 * w, z: -l * (0.40 + 0.105 * i), sx: 1.6 * w, sy: 2.4, sz: 0.8 });
     }
+  } else if (layout === 'ratelier') {
+    // Le Râtelier (v1.79, 45e disposition ; 3-09 LA CHEMINÉE (28) et 7-06 LES GOULOTTES (65)) : deux rangées décalées de
+    // poteaux de pierre fins (0,5 m de côté, 2,4 m de haut, base y = 0) — quatre à z = −0,46 l (x = x − 3,3, − 1,1, + 1,1,
+    // + 3,3 m) et trois à z = −0,64 l (x = x − 2,2, 0, + 2,2 m) : passages de 1,7 m entre deux poteaux d'une rangée et
+    // 1,2 m au moins le long des murs (w = 10). Sept blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et
+    // l'arène du gardien (z de −0,34 l à 0) restent libres : la première rangée est à −0,46 l (3,3 m au moins derrière la
+    // herse pour l = 28).
+    for (const dx of [-3.3, -1.1, 1.1, 3.3]) blocks.push({ x: x + dx, z: -l * 0.46, sx: 0.5, sy: 2.4, sz: 0.5 });
+    for (const dx of [-2.2, 0, 2.2]) blocks.push({ x: x + dx, z: -l * 0.64, sx: 0.5, sy: 2.4, sz: 0.5 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1673,6 +1689,18 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     11: 'etreinte', 38: 'etreinte', 54: 'etreinte',    // 2-02 SALLE DES COMPTES, 4-09 LA DERNIÈRE PORTE, 6-05 L'HORLOGE MÈRE
   };
 
+  // v1.79 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle, hors
+  // niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même
+  // effectif : un emplacement existant change de type), à (p.x + 5,4 / + 3,8 / + 7,0 ; −8,5) pour LE SIPHON (1-08, 3-07,
+  // 6-04) et à (p.x + 4,2 / − 3,2 / − 2,0 ; −8,5) pour LE TISON (2-10, 4-02, 7-08) : même z que les vagues v1.69 à v1.78,
+  // hors blocs, hors des caisses et barils et hors des autres emplacements (vérifié par shots/v179-check.mjs).
+  const V179_FORCED_SIPHON: Record<number, EnemyType> = {
+    7: 'siphon', 26: 'siphon', 53: 'siphon',     // 1-08 LE VENTRE, 3-07 LE MARTEAU, 6-04 LE CONVOYEUR CÉLESTE
+  };
+  const V179_FORCED_TISON: Record<number, EnemyType> = {
+    19: 'tison', 31: 'tison', 67: 'tison',    // 2-10 LE BUTIN, 4-02 LES FOSSES, 7-08 LA FORGE DES PORTES
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -2148,6 +2176,24 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const type = (forcedV178Ressac ?? forcedV178Etreinte)!;
     const fx = forcedV178Ressac ? p.x + 9.0 : p.x - 9.0;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.7)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.79 — placement en dur, en dernier : un emplacement de plus porte LE SIPHON ou LE TISON (à z = −8,5), même effectif et
+  // sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV179Siphon = V179_FORCED_SIPHON[level];
+  const forcedV179Tison = V179_FORCED_TISON[level];
+  if (forcedV179Siphon || forcedV179Tison) {
+    const type = (forcedV179Siphon ?? forcedV179Tison)!;
+    const fx = forcedV179Siphon
+      ? level === 7 ? p.x + 5.4 : level === 53 ? p.x + 7.0 : p.x + 3.8
+      : level === 19 ? p.x + 4.2 : level === 31 ? p.x - 3.2 : p.x - 2.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4952,6 +4998,57 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.17, amber, 42, 26, 1.6);
   }
 
+  // v1.79 — LE RÂTELIER (3-09 LA CHEMINÉE et 7-06 LES GOULOTTES) : décor non solide des sept poteaux — chapeau de cuivre au
+  // sommet, halo vert-de-gris, deux lisses de cuivre non solides qui relient les poteaux de chaque rangée, liserés, arche
+  // d'acier, brume basse et deux lampes à arc. Déterministe, aucune collision nouvelle (les sept poteaux de layoutBlocks font
+  // foi), acier et kits existants, aucun shader neuf.
+  private dressV179Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xe08a4a;
+    const patina = 0x4affd0;
+    const zA = -l * 0.46;
+    const zB = -l * 0.64;
+    for (const dx of [-3.3, -1.1, 1.1, 3.3]) {
+      this.lightBar(x + dx, 2.44, zA, 0.56, 0.07, 0.56, copper, 0.85);
+      this.addGlow(x + dx, 2.62, zA, patina, 1.3, 1.3, 0.14);
+    }
+    for (const dx of [-2.2, 0, 2.2]) {
+      this.lightBar(x + dx, 2.44, zB, 0.56, 0.07, 0.56, copper, 0.85);
+      this.addGlow(x + dx, 2.62, zB, patina, 1.3, 1.3, 0.14);
+    }
+    this.solid(x, 0.52, zA, 7.3, 0.08, 0.12, 'steel', false);
+    this.solid(x, 0.52, zB, 5.1, 0.08, 0.12, 'steel', false);
+    this.lightBar(x, 1.7, zA, 7.3, 0.05, 0.08, copper, 0.5);
+    this.lightBar(x, 1.7, zB, 5.1, 0.05, 0.08, copper, 0.5);
+    this.lightBar(x, 0.98, zA, 7.0, 0.04, 0.06, patina, 0.35);
+    this.lightBar(x, 0.98, zB, 4.8, 0.04, 0.06, patina, 0.35);
+    this.ceilingArch(x, w - 0.2, -l * 0.55, h, 'steel', copper, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, -l * 0.55, 0, 1, 0, w * 0.34, 1.5, 3.2, patina, 0.09);
+    this.pulseLamp(this.buildLevel, x - 3.3, h - 2.4, zA, copper, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.3, h - 2.4, zB, patina, 36, 24, 2.0);
+  }
+
+  // v1.79 — SALLE DU PÊNE (7-05 LA SALLE DES SERRURES, niveau 64) : décor non solide de la salle du 28e gardien — deux
+  // piliers-verrous de cuivre le long des murs de l'arène (fût d'acier, tête d'acier, pointe vert-de-gris luisante), croix
+  // de liserés au sol sous le gardien, arche d'acier, brume basse et une lampe à arc turquoise. Aucune collision nouvelle.
+  private dressV179Pene(x: number, w: number, l: number, h: number): void {
+    const copper = 0xe08a4a;
+    const patina = 0x4affd0;
+    const cz = -l * 0.17;
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 1.7);
+      this.solid(px, 0, cz, 0.9, 3.0, 0.9, 'steel', false);
+      this.solid(px, 3.0, cz, 1.15, 0.24, 1.15, 'steel', false);
+      this.lightBar(px, 3.3, cz, 0.26, 0.1, 0.26, patina, 0.9);
+      this.lightBar(px, 0.08, cz, 1.5, 0.06, 1.5, patina, 0.35);
+      this.addGlow(px, 3.45, cz, patina, 1.6, 2.0, 0.12);
+    }
+    this.lightBar(x, 0.045, cz, 0.08, 0.02, 5.2, copper, 0.45);
+    this.lightBar(x, 0.045, cz, 4.2, 0.02, 0.08, patina, 0.4);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', patina, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.3, 1.4, 2.8, copper, 0.09);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, patina, 42, 26, 1.6);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7617,6 +7714,11 @@ void main() {
     if (layout === 'tirebouchon') this.dressV178Layout(x, w, l, h);
     // v1.78 — SALLE DU PISTON (1-04, niveau 3) : deux vérins de cuivre factices, bande au sol, arche, brume et une lampe.
     if (info.index === 3) this.dressV178Piston(x, w, l, h);
+    // v1.79 — LE RÂTELIER (3-09 et 7-06) : chapeaux de cuivre, halos vert-de-gris, lisses non solides, arche, brume et deux
+    // lampes ; acier et kits existants, aucun shader neuf.
+    if (layout === 'ratelier') this.dressV179Layout(x, w, l, h);
+    // v1.79 — SALLE DU PÊNE (7-05, niveau 64) : deux piliers-verrous de cuivre, croix au sol, arche, brume et une lampe.
+    if (info.index === 64) this.dressV179Pene(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements
