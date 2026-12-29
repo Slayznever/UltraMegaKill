@@ -132,7 +132,7 @@ function SpeciesCard({ row }: { row: SpeciesLevelRow }) {
 }
 
 /**
- * Section « OÙ TROUVER CHAQUE ESPÈCE » : les 127 espèces du jeu (enemyRoster.ts), leurs points de vie
+ * Section « OÙ TROUVER CHAQUE ESPÈCE » : les 130 espèces du jeu (enemyRoster.ts), leurs points de vie
  * et, pour chacune, les niveaux lus dans game-src (placement forcé, présence en dur, pool de niveau,
  * liste réelle tirée par spawnsForLevel) et la vague de Survie (survivalPool). Filtres par chapitre
  * et par espèce ; liens profonds #espece-<type>.

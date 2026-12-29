@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 127 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 130 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -40,22 +40,22 @@ export const FAMILIES: FamilyDef[] = [
     id: 'cercle-mouvant',
     num: '04',
     name: 'CERCLE QUI SUIT, GLISSE OU S’AGRANDIT',
-    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit ou balaie la salle.',
-    source: 'enemies.ts (aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant) et constantes FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_.',
+    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit, se fend en disques qui filent ou balaie la salle.',
+    source: 'enemies.ts (aiBielle, aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant) et constantes BIELLE_ / FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_.',
   },
   {
     id: 'conditionnel',
     num: '05',
     name: 'DÉGÂTS CONDITIONNELS',
-    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge.',
-    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
+    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge.',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
   },
   {
     id: 'geometrie',
     num: '06',
     name: 'ÉVENTAIL, COURONNE ET GÉOMÉTRIE MULTIPLE',
-    rule: 'Plusieurs cercles, une couronne, une grille, une croix, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément.',
-    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_.',
+    rule: 'Plusieurs cercles, une couronne, une grille, une croix, une rangée de disques en travers, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément.',
+    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur, aiCoulis) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_ / COULIS_.',
   },
   {
     id: 'charge',
@@ -250,6 +250,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   poigne: { family: 'conditionnel', windup: '1,0 s', damage: '13 (cercle de 2,8 m CENTRÉ SUR ELLE, seulement si tu es dans le cercle ET dans son arc frontal de 130°)' },
   palet: { family: 'conditionnel', windup: '1,05 s', damage: '14 parables (palet à 5,0 m/s, seulement si tu es encore dans le cercle de 2,8 m à la fin de l’armement)' },
   nourrice: { family: 'conditionnel', windup: '1,0 s', damage: '14 (cercle de 3,0 m sur l’allié soigné de +20 PV, seulement si tu es dedans)' },
+  faraud: { family: 'conditionnel', windup: '1,0 s', damage: '13 (cercle de 3,0 m au point verrouillé, seulement si tu es dedans ET intact — tous tes PV pleins)' },
+  bielle: { family: 'cercle-mouvant', windup: '1,0 s', damage: '14 (le cercle de 3,0 m se fend en 2 disques de 1,4 m filant de part et d’autre le long de l’axe à 10,0 m/s pendant 0,6 s, 6,0 m chacun)' },
+  coulis: { family: 'geometrie', windup: '1,0 s', damage: '13 (onze disques de 1,0 m en travers, espacés de 1,8 m, centrés sur ta position verrouillée)' },
 };
 
 export interface FamilySpeciesRow {
@@ -326,7 +329,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 127 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 130 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;
