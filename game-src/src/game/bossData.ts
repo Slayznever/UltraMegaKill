@@ -1510,8 +1510,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.74 ajoute LE TREUIL (chapitre 1 LE PRÉLUDE, index 0, niveau 2 = 1-03 LE CONVOYEUR) : vingt-troisième gardien.
 // La v1.75 ajoute LE LINGOT (chapitre 2 LA FOURNAISE, index 2, niveau 27 = 3-08 SCORIES) : vingt-quatrième gardien.
 // La v1.76 ajoute LE RESSORT (chapitre 1 LE COFFRE, index 1, niveau 17 = 2-08 LA CHAMBRE FORTE) : vingt-cinquième gardien.
+// La v1.77 ajoute LE RELIQUAIRE (chapitre 4 LE PANTHÉON, index 4, niveau 43 = 5-04 LA NEF BLANCHE) : vingt-sixième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1983,6 +1984,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE : LA POUTRE — une bande de 2,4 m de large (1,2 m de part et d’autre de l’axe) et de 14,0 m de long, tendue de lui vers ta position verrouillée (télégraphe 1,1 s, 13 dégâts) ; récupération 1,3 s (dégâts ×1,5), recharge 1,6 à 2,2 s.',
     attacks: [
       { name: 'LA POUTRE', windup: 1.1, damage: 13, text: 'Une bande acier 0xa0c8ff à liseré sombre, de 2,4 m de large (1,2 m de part et d’autre de l’axe) et de 14,0 m de long, tendue de lui vers ta position verrouillée au début de l’armement (six cercles de 1,4 m la marquent au sol), pendant 1,1 s ; 13 dégâts non parables si tu es dans la bande à la fin (à 1,2 m ou moins de l’axe, entre lui et 14,0 m, |Δy| < 2,6 m). Fais un pas de côté hors de la bande. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.77 : LE PANTHÉON (chapitre 4, index 4) a un quatrième gardien, 5-04 LA NEF BLANCHE (niveau 43) — LE RELIQUAIRE
+  {
+    id: 'reliquaire',
+    name: 'LE RELIQUAIRE',
+    subtitle: 'Châsse d’or de la nef',
+    chapter: 4,
+    level: 43,
+    hp: 310,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX TEMPS AU MÊME POINT : LA RELIQUE — un cercle d’or blanc 0xffe9b0 de 3,2 m verrouillé sur ta position (télégraphe 1,0 s, 12 dégâts) ; puis LA RIPOSTE — le même cercle 0,5 s plus tard (0,35 s de frappe entre les deux, 11 dégâts) ; récupération 1,5 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LA RELIQUE', windup: 1.0, damage: 12, text: 'Un cercle or blanc 0xffe9b0 à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 1,0 s ; 12 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors, et reste dehors : le même point frappe une seconde fois.' },
+      { name: 'LA RIPOSTE', windup: 0.5, damage: 11, text: '0,35 s après LA RELIQUE, le même cercle 0xffe9b0 de 3,2 m se rallume au même point verrouillé pendant 0,5 s ; 11 dégâts non parables si tu es dedans à la fin. Puis il s’ouvre 1,5 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

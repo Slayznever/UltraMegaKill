@@ -318,7 +318,8 @@ export type RoomLayout =
   | 'peigne'
   | 'calvaire'
   | 'orgues'
-  | 'stalles';
+  | 'stalles'
+  | 'diagonale';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -363,6 +364,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   calvaire: 'LE CALVAIRE',
   orgues: 'LES ORGUES',
   stalles: 'LES STALLES',
+  diagonale: 'LA DIAGONALE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -559,6 +561,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   22: 'stalles',
   45: 'stalles',
+  // v1.77 — 43e disposition, LA DIAGONALE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 4 (L'ABÎME, indices 3) :
+  // 1-10 LA VEILLE (9) et 4-10 LE CŒUR DE L'ABÎME (39), deux niveaux sans gardien de salle et sans disposition imposée
+  // jusque-là. L'escalier diagonal est entièrement derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  9: 'diagonale',
+  39: 'diagonale',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -980,6 +987,18 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     const zs = [-0.5 * l, -0.65 * l, -0.8 * l];
     for (const side of [-1, 1]) {
       for (const bz of zs) blocks.push({ x: x + side * 2.4, z: bz, sx: 1.4, sy: 1.9, sz: 2.0 });
+    }
+  } else if (layout === 'diagonale') {
+    // La Diagonale (chapitres 1 et 4, v1.77, 1-10 et 4-10) : un escalier de pierre de six marches solides qui monte en
+    // diagonale de la gauche-sur (basse) vers la droite-sur (haute) : marches de 1,4 m de large, 2,2 m de profondeur, à
+    // x = x − 3,5, − 2,1, − 0,7, + 0,7, + 2,1 et + 3,5 m, à z = −0,46 l, −0,51 l, −0,56 l, −0,61 l, −0,66 l et −0,71 l,
+    // base y = 0, hauteurs en gradins 0,40 / 0,80 / 1,20 / 1,60 / 2,00 / 2,40 m (pas de 0,40 m) : six blocs jointifs (ils
+    // se touchent en x et se recouvrent en z), tous solides (layoutBlocks). Passages latéraux de 5,8 m (w = 10), 6,8 m
+    // (w = 11) ou 7,8 m (w = 12) de chaque côté ; on monte les marches depuis la gauche ou on contourne par les flancs.
+    // Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres : la première marche est à
+    // plus de 3,6 m derrière la herse.
+    for (let i = 0; i < 6; i++) {
+      blocks.push({ x: x - 3.5 + 1.4 * i, z: -l * (0.46 + 0.05 * i), sx: 1.4, sy: 0.4 * (i + 1), sz: 2.2 });
     }
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
@@ -1611,7 +1630,18 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     13: 'ciseaux', 35: 'ciseaux', 67: 'ciseaux',   // 2-04 LE GRAND LIVRE, 4-06 SANS FOND, 7-08 LA FORGE DES PORTES
   };
   const V176_FORCED_GIRANDOLE: Record<number, EnemyType> = {
-    4: 'girandole', 24: 'girandole', 45: 'girandole',   // 1-05 LE DÉTROIT, 3-05 LA COULÉE, 5-06 LA COURONNE
+    4: 'girandole', 24: 'girandole', 45: 'girandole', // 1-05 LE DÉTROIT, 3-05 LA COULÉE, 5-06 LA COURONNE
+  };
+
+  // v1.77 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle, hors
+  // niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même
+  // effectif : un emplacement existant change de type), à (p.x + 8,5 ; −8,5) pour LA NICHE et à (p.x − 8,5 ; −8,5) pour LE
+  // BASILIC : même z que les vagues v1.69 à v1.76, hors blocs et hors des caisses et barils (vérifié par shots/v177-check.mjs).
+  const V177_FORCED_NICHE: Record<number, EnemyType> = {
+    6: 'niche', 29: 'niche', 68: 'niche',     // 1-07 LES FOURCHES, 3-10 CŒUR DU FOUR, 7-09 LE GRAND PASSAGE
+  };
+  const V177_FORCED_BASILIC: Record<number, EnemyType> = {
+    31: 'basilic', 19: 'basilic', 53: 'basilic',    // 4-02 LES FOSSES, 2-10 LE BUTIN, 6-04 LE CONVOYEUR CÉLESTE
   };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -2057,6 +2087,22 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       ? level === 35 ? p.x - 7.0 : p.x + 7.0
       : level === 24 ? p.x - 6.5 : level === 45 ? p.x + 6.5 : p.x + 6.0;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.2)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.77 — placement en dur, en dernier : un emplacement de plus porte LA NICHE (à p.x + 8,5 ; −8,5) ou LE BASILIC (à p.x − 8,5 ;
+  // −8,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 8,5).
+  const forcedV177Niche = V177_FORCED_NICHE[level];
+  const forcedV177Basilic = V177_FORCED_BASILIC[level];
+  if (forcedV177Niche || forcedV177Basilic) {
+    const type = (forcedV177Niche ?? forcedV177Basilic)!;
+    const fx = forcedV177Niche ? p.x + 8.5 : p.x - 8.5;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.6)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4787,6 +4833,34 @@ void main() {
     this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, gold, 36, 24, 2.0);
   }
 
+  // v1.77 — LA DIAGONALE (chapitres 1 et 4, 1-10 et 4-10) : décor non solide des six marches — liseré d'or sur la crête de
+  // chacune, liseré d'ivoire sur la contremarche (face vers l'entrée), halo doré par marche, fanal d'ivoire au sommet de
+  // l'escalier (halo + faisceau), arche d'acier, brume dorée basse et deux lampes à arc. Déterministe, aucune collision
+  // nouvelle (les six marches de layoutBlocks font foi), marbre, or et kits existants, aucun shader neuf.
+  private dressV177Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffd870;
+    const ivory = 0xfff2d8;
+    for (let i = 0; i < 6; i++) {
+      const px = x - 3.5 + 1.4 * i;
+      const pz = -l * (0.46 + 0.05 * i);
+      const top = 0.4 * (i + 1);
+      this.lightBar(px, top + 0.04, pz, 1.4, 0.05, 0.1, gold, 0.85);
+      this.lightBar(px, top * 0.5, pz + 1.12, 1.1, 0.05, 0.05, ivory, 0.35);
+      this.lightBar(px, 0.06, pz + 1.12, 1.4, 0.05, 0.05, gold, 0.25);
+      this.addGlow(px, top + 0.35, pz, gold, 0.9, 0.9, 0.08);
+    }
+    // Fanal d'ivoire au sommet de l'escalier (droite-sur), halo, faisceau, arche, brume et deux lampes.
+    const sx = x + 3.5;
+    const sz = -l * 0.71;
+    this.lightBar(sx, 3.1, sz, 0.5, 0.06, 0.5, ivory, 0.95);
+    this.addGlow(sx, 3.55, sz, ivory, 1.8, 1.8, 0.16);
+    this.lightShaft(sx, sz, h, 0.9, 2.4, ivory);
+    this.ceilingArch(x, w - 0.2, -l * 0.58, h, 'steel', gold, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, -l * 0.58, 0, 1, 0, w * 0.28, 1.5, 2.8, gold, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.4, h - 2.4, -l * 0.46, ivory, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.4, h - 2.4, -l * 0.71, gold, 36, 24, 2.0);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7444,6 +7518,9 @@ void main() {
     // v1.76 — LES STALLES (chapitres 2 et 5) : liserés d'or, lanterne d'ivoire, faisceau, arche, brume et deux lampes ;
     // marbre, or et kits existants, aucun shader neuf.
     if (layout === 'stalles') this.dressV176Layout(x, w, l, h);
+    // v1.77 — LA DIAGONALE (chapitres 1 et 4, 1-10 et 4-10) : liserés d'or et d'ivoire sur les six marches, fanal d'ivoire
+    // au sommet, arche, brume et deux lampes ; marbre, or et kits existants, aucun shader neuf.
+    if (layout === 'diagonale') this.dressV177Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

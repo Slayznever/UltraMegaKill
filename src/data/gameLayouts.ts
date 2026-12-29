@@ -51,10 +51,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "peigne": "LE PEIGNE",
   "calvaire": "LE CALVAIRE",
   "orgues": "LES ORGUES",
-  "stalles": "LES STALLES"
+  "stalles": "LES STALLES",
+  "diagonale": "LA DIAGONALE"
 };
 
-export const GAME_LAYOUT_COUNT = 42;
+export const GAME_LAYOUT_COUNT = 43;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -72,9 +73,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "couloir",
     "name": "COULOIR CENTRAL",
-    "levels": [
-      "1-10"
-    ]
+    "levels": []
   },
   {
     "id": "galerie",
@@ -181,8 +180,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "PUITS DES PASSERELLES",
     "levels": [
       "1-06",
-      "4-03",
-      "4-10"
+      "4-03"
     ]
   },
   {
@@ -364,6 +362,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "3-03",
       "5-06"
+    ]
+  },
+  {
+    "id": "diagonale",
+    "name": "LA DIAGONALE",
+    "levels": [
+      "1-10",
+      "4-10"
     ]
   }
 ];

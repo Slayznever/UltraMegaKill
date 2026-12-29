@@ -21,24 +21,24 @@ export function roomBossChapterName(def: RoomBossDef): string {
   return CHAPTERS[def.chapter]?.name ?? `CHAPITRE ${def.chapter + 1}`;
 }
 
-/** Chiffres communs aux vingt-cinq boss de salle, lus dans bossData.ts et game.ts. */
+/** Chiffres communs aux vingt-six boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
-  /** La plage réelle des vingt-cinq gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
+  /** La plage réelle des vingt-six gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
   hpRangeMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpRangeMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
-  chapterCodes: 'chapitres 1 à 7 : trois dans LE PRÉLUDE (1-03 LE TREUIL v1.74, 1-06 LE FOURCHEUR v1.62, 1-09 LE BRASIER), quatre dans LE COFFRE (2-06 LE MOULIN v1.72, 2-07 LE VERROU, 2-08 LE RESSORT v1.76, 2-09 LE SOUPIRAIL v1.47), quatre dans LA FOURNAISE (3-04 LE TAMBOUR v1.57, 3-06 LE FONDEUR v1.49, 3-08 LE LINGOT v1.75, 3-09 LE VEILLEUR), quatre dans L’ABÎME (4-04 LE SONNEUR v1.52, 4-05 LE BRISEUR, 4-07 LE NOYEUR v1.60, 4-08 L’ŒIL DE LA FAILLE), trois dans LE PANTHÉON (5-05 LA COURONNE, 5-08 LE CARROUSEL v1.67, 5-09 L’ŒIL DE SALLE), quatre dans LA MACHINE-MONDE (6-02 L’ÉQUERRE v1.70, 6-03 LE RÉGULATEUR v1.44, 6-07 LA FORGE, 6-09 LE CONTREPOIDS v1.46) et trois dans LA PORTE DE CUIVRE (7-03 LE PILON v1.42, 7-04 LE BATTANT v1.73, 7-06 LE LIEN) — 25 gardiens de salle.',
+  chapterCodes: 'chapitres 1 à 7 : trois dans LE PRÉLUDE (1-03 LE TREUIL v1.74, 1-06 LE FOURCHEUR v1.62, 1-09 LE BRASIER), quatre dans LE COFFRE (2-06 LE MOULIN v1.72, 2-07 LE VERROU, 2-08 LE RESSORT v1.76, 2-09 LE SOUPIRAIL v1.47), quatre dans LA FOURNAISE (3-04 LE TAMBOUR v1.57, 3-06 LE FONDEUR v1.49, 3-08 LE LINGOT v1.75, 3-09 LE VEILLEUR), quatre dans L’ABÎME (4-04 LE SONNEUR v1.52, 4-05 LE BRISEUR, 4-07 LE NOYEUR v1.60, 4-08 L’ŒIL DE LA FAILLE), quatre dans LE PANTHÉON (5-04 LE RELIQUAIRE v1.77, 5-05 LA COURONNE, 5-08 LE CARROUSEL v1.67, 5-09 L’ŒIL DE SALLE), quatre dans LA MACHINE-MONDE (6-02 L’ÉQUERRE v1.70, 6-03 LE RÉGULATEUR v1.44, 6-07 LA FORGE, 6-09 LE CONTREPOIDS v1.46) et trois dans LA PORTE DE CUIVRE (7-03 LE PILON v1.42, 7-04 LE BATTANT v1.73, 7-06 LE LIEN) — 26 gardiens de salle.',
   /** Points de base du type 'salle' dans enemies.ts CFG.salle (awardPoints garde max(500, points)). */
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
   namedHealthBar: true,
-  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur ROOM_BOSSES.length (25). */
+  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur ROOM_BOSSES.length (26). */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
-  /** 70 boss de niveau + 25 boss de salle = 95 boss dans la page « boss par type d’attaque ». */
+  /** 70 boss de niveau + 26 boss de salle = 96 boss dans la page « boss par type d’attaque ». */
   levelBosses: 70,
   totalBosses: 70 + ROOM_BOSSES.length,
 } as const;
@@ -56,7 +56,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'emplacement',
     kicker: 'UNE HERSE PAR NIVEAU CONCERNÉ',
     title: 'LA SALLE INTERMÉDIAIRE VA DE zDoor = −0,34 × LONGUEUR À L’ENTRÉE',
-    text: 'Vingt-cinq niveaux ont une salle de boss de salle : 1-03 (LE TREUIL, v1.74), 1-06 (LE FOURCHEUR, v1.62), 1-09 (LE BRASIER), 2-06 (LE MOULIN, v1.72), 2-07 (LE VERROU), 2-08 (LE RESSORT, v1.76), 2-09 (LE SOUPIRAIL, v1.47), 3-04 (LE TAMBOUR, v1.57), 3-06 (LE FONDEUR, v1.49), 3-08 (LE LINGOT, v1.75), 3-09 (LE VEILLEUR), 4-04 (LE SONNEUR, v1.52), 4-05 (LE BRISEUR), 4-07 (LE NOYEUR, v1.60), 4-08 (L’ŒIL DE LA FAILLE), 5-05 (LA COURONNE), 5-08 (LE CARROUSEL, v1.67), 5-09 (L’ŒIL DE SALLE), 6-02 (L’ÉQUERRE, v1.70), 6-03 (LE RÉGULATEUR, v1.44), 6-07 (LA FORGE), 6-09 (LE CONTREPOIDS, v1.46), 7-03 (LE PILON, v1.42), 7-04 (LE BATTANT, v1.73) et 7-06 (LE LIEN) — trois dans LE PRÉLUDE, LE PANTHÉON et LA PORTE DE CUIVRE, quatre dans LE COFFRE, LA FOURNAISE, L’ABÎME et LA MACHINE-MONDE.'
+    text: 'Vingt-six niveaux ont une salle de boss de salle : 1-03 (LE TREUIL, v1.74), 1-06 (LE FOURCHEUR, v1.62), 1-09 (LE BRASIER), 2-06 (LE MOULIN, v1.72), 2-07 (LE VERROU), 2-08 (LE RESSORT, v1.76), 2-09 (LE SOUPIRAIL, v1.47), 3-04 (LE TAMBOUR, v1.57), 3-06 (LE FONDEUR, v1.49), 3-08 (LE LINGOT, v1.75), 3-09 (LE VEILLEUR), 4-04 (LE SONNEUR, v1.52), 4-05 (LE BRISEUR), 4-07 (LE NOYEUR, v1.60), 4-08 (L’ŒIL DE LA FAILLE), 5-04 (LE RELIQUAIRE, v1.77), 5-05 (LA COURONNE), 5-08 (LE CARROUSEL, v1.67), 5-09 (L’ŒIL DE SALLE), 6-02 (L’ÉQUERRE, v1.70), 6-03 (LE RÉGULATEUR, v1.44), 6-07 (LA FORGE), 6-09 (LE CONTREPOIDS, v1.46), 7-03 (LE PILON, v1.42), 7-04 (LE BATTANT, v1.73) et 7-06 (LE LIEN) — trois dans LE PRÉLUDE et LA PORTE DE CUIVRE, quatre dans LE COFFRE, LA FOURNAISE, L’ABÎME, LE PANTHÉON et LA MACHINE-MONDE.'
   },
   {
     id: 'fermeture',
@@ -80,19 +80,19 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'recompense',
     kicker: 'LA RÉCOMPENSE',
     title: 'SOIN +40 PV, RECHARGE DES ARMES À FEU OU CRÂNE D’OR',
-    text: 'LE VERROU et L’ŒIL DE SALLE rechargent complètement les armes à feu (weapons.refillAmmo : 6 fers du LANCE-CUIVRE, refroidissement de la chaleur, recharge remise à zéro). LE BRASIER, LE VEILLEUR, LE BRISEUR, LE LIEN, L’ŒIL DE LA FAILLE, LE TAMBOUR, LE NOYEUR, LE FOURCHEUR, LE CARROUSEL (v1.67), L’ÉQUERRE (v1.70), LE MOULIN (v1.72), LE BATTANT (v1.73), LE TREUIL (v1.74), LE LINGOT (v1.75) et LE RESSORT (v1.76) rendent +40 PV. LA FORGE donne le crâne d’or du niveau (6-07 en cache un) s’il reste à prendre, hors coop et hors Rush, sinon +40 PV. En coop, le crâne d’or cède la place au soin +40 PV ; la recharge des armes reste accordée.',
+    text: 'LE VERROU et L’ŒIL DE SALLE rechargent complètement les armes à feu (weapons.refillAmmo : 6 fers du LANCE-CUIVRE, refroidissement de la chaleur, recharge remise à zéro). LE BRASIER, LE VEILLEUR, LE BRISEUR, LE LIEN, L’ŒIL DE LA FAILLE, LE TAMBOUR, LE NOYEUR, LE FOURCHEUR, LE CARROUSEL (v1.67), L’ÉQUERRE (v1.70), LE MOULIN (v1.72), LE BATTANT (v1.73), LE TREUIL (v1.74), LE LINGOT (v1.75), LE RESSORT (v1.76) et LE RELIQUAIRE (v1.77) rendent +40 PV. LA FORGE donne le crâne d’or du niveau (6-07 en cache un) s’il reste à prendre, hors coop et hors Rush, sinon +40 PV. En coop, le crâne d’or cède la place au soin +40 PV ; la recharge des armes reste accordée.',
   },
   {
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
-    title: 'SECTION « BOSS DE SALLE » : 0/25 À 25/25 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 103 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/25 à 25/25 gardiens vaincus, et 95 boss au total (70 de niveau + 25 de salle) dans la page « boss par type d’attaque ».',
+    title: 'SECTION « BOSS DE SALLE » : 0/26 À 26/26 VAINCUS',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 105 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/26 à 26/26 gardiens vaincus, et 96 boss au total (70 de niveau + 26 de salle) dans la page « boss par type d’attaque ».',
   },
   {
     id: 'coop',
     kicker: 'COOP',
     title: 'LA HERSE ET LE BOSS SONT DIFFUSÉS À L’INVITÉ',
-    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 25 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9, LA COURONNE le code 10, LE RÉGULATEUR le code 11, LE CONTREPOIDS le code 12, LE SOUPIRAIL le code 13, LE FONDEUR le code 14, LE SONNEUR le code 15, LE TAMBOUR le code 16, LE NOYEUR le code 17, LE FOURCHEUR le code 18, LE CARROUSEL le code 19, L’ÉQUERRE le code 20, LE MOULIN le code 21, LE BATTANT le code 22, LE TREUIL le code 23, LE LINGOT le code 24, LE RESSORT le code 25) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
+    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 26 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9, LA COURONNE le code 10, LE RÉGULATEUR le code 11, LE CONTREPOIDS le code 12, LE SOUPIRAIL le code 13, LE FONDEUR le code 14, LE SONNEUR le code 15, LE TAMBOUR le code 16, LE NOYEUR le code 17, LE FOURCHEUR le code 18, LE CARROUSEL le code 19, L’ÉQUERRE le code 20, LE MOULIN le code 21, LE BATTANT le code 22, LE TREUIL le code 23, LE LINGOT le code 24, LE RESSORT le code 25, LE RELIQUAIRE le code 26) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
   },
   {
     id: 'faille',

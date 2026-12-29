@@ -568,6 +568,8 @@ export class Fx {
     this.sparks(pos, normal, Math.round(6 * power), color);
     _v.copy(pos).addScaledVector(normal, 0.06);
     this.flash(_v, Math.min(2.3, 0.24 * power), color);
+    // v1.77 — petite lueur d'impact : la gerbe éclaire brièvement le mur ou le sol touché (pool de lumières existant).
+    this.light(_v, color, 9 + 7 * power, 0.09, 5 + 2 * power);
     if (power >= 1.4) this.ring(pos, 0.7 * power);
     this.impactMark(pos, normal, 0.26 + 0.16 * power);
     this.smoke(_v.copy(pos).addScaledVector(normal, 0.12), power >= 1.4 ? 2 : 1, 0.5, 0x4a4038);

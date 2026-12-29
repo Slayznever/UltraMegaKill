@@ -26,7 +26,8 @@
 // + 2 de la v1.73 (LE CRIBLE, grille de huit cercles qui laisse une seule case creuse, et L’ENTONNOIR, front qui revient de 9 m vers lui)
 // + 2 de la v1.74 (LA BRIDE, cercle verrouillé où le dash te dénonce, et LA CHAPELLE, grand cercle létal avec un seul petit refuge)
 // + 2 de la v1.75 (L’ÉTAU, deux cercles fixes de part et d’autre de toi sur une barre transversale, et L’ARGUS, cercle fixe verrouillé qui ne frappe que si la ligne de vue tient)
-// + 2 de la v1.76 (LES CISEAUX, deux cercles croisés dont seul le recouvrement frappe, et LA GIRANDOLE, trois disques qui tournent autour du point verrouillé),
+// + 2 de la v1.76 (LES CISEAUX, deux cercles croisés dont seul le recouvrement frappe, et LA GIRANDOLE, trois disques qui tournent autour du point verrouillé)
+// + 2 de la v1.77 (LA NICHE, cercle-refuge où tout ce qui est dehors est frappé, et LE BASILIC, cercle verrouillé qui ne frappe que si tu le regardes),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -134,6 +135,8 @@ export type EnemyType =
   | 'argus'
   | 'ciseaux'
   | 'girandole'
+  | 'niche'
+  | 'basilic'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -174,7 +177,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1731,6 +1734,47 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xff9a3c, corpseColor: 0x5a2c10, heal: 22, points: 550, ranged: 0,
     newcomer: true, wave: 'v1.76',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.77)
+  // CE QU’IL FAIT : elle télégraphie 1,1 s un cercle-refuge turquoise de 2,6 m centré à 4,0 m du point verrouillé, sur la
+  // perpendiculaire à l’axe (à ta gauche) ; à la fin, 12 dégâts si tu es HORS de ce cercle. / COMMENT LE CONTRE : entre dans
+  // le cercle turquoise avant la fin des 1,1 s (son bord le plus proche est à 1,4 m de ton point de départ). / OÙ ON LA
+  // RENCONTRE : forcée en 1-07 LES FOURCHES, 3-10 CŒUR DU FOUR et 7-09 LE GRAND PASSAGE ; Survie à partir de la vague 12.
+  {
+    type: 'niche',
+    name: 'LA NICHE',
+    role: 'Cercle-refuge : reste dans le cercle, dehors tout blesse',
+    tag: 'LA NICHE — CERCLE-REFUGE : RESTE DANS LE CERCLE TURQUOISE, DEHORS TOUT BLESSE',
+    behavior:
+      'Niche des salles procédurales (forcée en 1-07 LES FOURCHES, 3-10 CŒUR DU FOUR et 7-09 LE GRAND PASSAGE) : elle garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,1 s un cercle-refuge turquoise 0x3ae8c0 à liseré sombre de rayon fixe 2,6 m, centré à 4,0 m du point verrouillé (ta position au début de l’armement) sur la perpendiculaire à l’axe elle → toi, à ta gauche (si ce centre tombe dans un solide ou derrière la herse, il passe à droite). À la fin des 1,1 s, 12 dégâts non parables une seule fois si tu es HORS du cercle (distance au centre du refuge > 2,6 m, |Δy| < 2,6 m) : le cercle est le seul abri, tout le reste de la salle est frappé. Frappe 0,35 s, récupération 0,9 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Entre dans le cercle turquoise avant la fin des 1,1 s : il est à 4,0 m de ton point de départ, à ta gauche, et son bord le plus proche est à 1,4 m de toi. Rester sur place, reculer ou s’écarter à droite ne suffit pas : dehors, tout blesse. Elle ne bouge plus pendant son armement : c’est la fenêtre pour la tuer.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-07',
+    hp: 52, speed: 3.0, radius: 0.58, height: 1.92, headY: 1.66, headR: 0.31,
+    color: 0x3ae8c0, corpseColor: 0x14483c, heal: 21, points: 530, ranged: 0,
+    newcomer: true, wave: 'v1.77',
+  },
+  // CE QU’IL FAIT : il télégraphie 1,0 s un cercle vert de 3,0 m verrouillé sur toi ; à la fin, 11 dégâts seulement si tu
+  // es dans le cercle ET si tu le regardes (ton regard dans un cône de 50° vers lui). / COMMENT LE CONTRE : sors du cercle
+  // ou tourne le dos au basilic avant la fin des 1,0 s. / OÙ ON LE RENCONTRE : forcé en 4-02 LES FOSSES, 2-10 LE BUTIN et
+  // 6-04 LE CONVOYEUR CÉLESTE ; Survie à partir de la vague 12.
+  {
+    type: 'basilic',
+    name: 'LE BASILIC',
+    role: 'Cercle verrouillé : détourne les yeux, ne le regarde pas',
+    tag: 'LE BASILIC — CERCLE VERROUILLÉ : NE LE REGARDE PAS PENDANT L’ARMEMENT',
+    behavior:
+      'Basilic des salles procédurales (forcé en 4-02 LES FOSSES, 2-10 LE BUTIN et 6-04 LE CONVOYEUR CÉLESTE) : il garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un cercle vert 0x8ee04a à liseré sombre de rayon fixe 3,0 m centré sur ta position au début de l’armement. À la fin des 1,0 s, 11 dégâts non parables une seule fois si tu es dans le cercle (distance au centre ≤ 3,0 m, |Δy| < 2,6 m) ET si tu le regardes : ton regard est dans un cône de 50° autour de la direction qui va de toi à lui. Sortir du cercle ou détourner les yeux annule le coup. Frappe 0,35 s, récupération 0,85 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Deux façons d’annuler le coup : sors du cercle, ou tourne le dos au basilic (regarde à plus de 50° de lui) avant la fin des 1,0 s : un regard détourné ne pétrifie pas. Il ne bouge plus pendant son armement : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 46, speed: 3.2, radius: 0.55, height: 1.88, headY: 1.64, headR: 0.30,
+    color: 0x8ee04a, corpseColor: 0x2c4a16, heal: 20, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.77',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1852,6 +1896,9 @@ export const V175_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.76 — Les deux espèces ajoutées par la vague v1.76 (LES CISEAUX, LA GIRANDOLE). */
 export const V176_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.76').map((e) => e.type);
 
+/** v1.77 — Les deux espèces ajoutées par la vague v1.77 (LA NICHE, LE BASILIC). */
+export const V177_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.77').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1905,4 +1952,5 @@ export const ENEMY_ROSTER_STATS = {
   v174: ENEMY_ROSTER.filter((e) => e.wave === 'v1.74').length,
   v175: ENEMY_ROSTER.filter((e) => e.wave === 'v1.75').length,
   v176: ENEMY_ROSTER.filter((e) => e.wave === 'v1.76').length,
+  v177: ENEMY_ROSTER.filter((e) => e.wave === 'v1.77').length,
 };

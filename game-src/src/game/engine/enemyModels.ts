@@ -4094,6 +4094,78 @@ const GIRANDOLE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA NICHE (v1.77)
+// Niche de pierre turquoise : socle sombre, deux piliers et un linteau formant une niche, panneau lumineux au creux,
+// chapiteau à pointe (silhouette d'édicule), petits bras latéraux et seuil éclairé.
+const NICHE: Vox[] = (() => {
+  const dk = 0x123a34;
+  const mid = 0x1f8a78;
+  const hi = 0x3ae8c0;
+  const glow = 0x7dffe0;
+  const glowHi = 0xe0fff8;
+  return [
+    b(0, 0.09, 0, 0.9, 0.18, 0.84, dk),
+    b(0, 0.34, 0, 0.66, 0.32, 0.6, mid),
+    b(-0.34, 0.86, 0.06, 0.2, 0.72, 0.3, hi),
+    b(0.34, 0.86, 0.06, 0.2, 0.72, 0.3, hi),
+    b(0, 1.3, 0.06, 0.88, 0.2, 0.34, mid),
+    b(0, 1.52, 0.02, 0.6, 0.2, 0.4, dk),
+    b(0, 0.92, -0.02, 0.36, 0.62, 0.18, glow, true),
+    b(0, 0.62, 0.06, 0.38, 0.08, 0.1, glowHi, true),
+    b(-0.44, 1.06, 0.08, 0.08, 0.42, 0.08, glow, true),
+    b(0.44, 1.06, 0.08, 0.08, 0.42, 0.08, glow, true),
+    b(0, 1.2, 0.24, 0.2, 0.08, 0.06, glowHi, true),
+    b(-0.2, 0.44, 0.32, 0.1, 0.1, 0.06, glow, true),
+    b(0.2, 0.44, 0.32, 0.1, 0.1, 0.06, glow, true),
+    b(0, 0.4, 0.34, 0.14, 0.06, 0.05, glowHi, true),
+    b(-0.52, 0.42, 0, 0.14, 0.5, 0.14, dk),
+    b(0.52, 0.42, 0, 0.14, 0.5, 0.14, dk),
+    b(-0.52, 0.74, 0.02, 0.2, 0.16, 0.2, hi),
+    b(0.52, 0.74, 0.02, 0.2, 0.16, 0.2, hi),
+    b(0, 1.74, 0, 0.34, 0.14, 0.3, hi),
+    b(0, 1.9, 0, 0.14, 0.16, 0.14, glow, true),
+    b(0, 1.66, 0.22, 0.12, 0.08, 0.06, glowHi, true),
+    b(0, 0.2, -0.44, 0.4, 0.16, 0.1, mid),
+    b(0, 1.44, -0.22, 0.44, 0.12, 0.08, hi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE BASILIC (v1.77)
+// Serpent vert debout : spire sombre au sol, torse et cou verts, tête large à museau, trois épis de couronne sur la tête
+// (dont un lumineux), écailles de poitrine et yeux luisants, queue dressée derrière.
+const BASILIC: Vox[] = (() => {
+  const dk = 0x243a10;
+  const mid = 0x4e7e22;
+  const hi = 0x8ee04a;
+  const glow = 0xc8ff70;
+  const glowHi = 0xf0ffd0;
+  return [
+    b(0, 0.12, 0, 0.9, 0.24, 0.9, dk),
+    b(0, 0.34, 0.06, 0.62, 0.22, 0.62, mid),
+    b(0, 0.56, 0.02, 0.46, 0.3, 0.42, hi),
+    b(0, 0.9, 0, 0.4, 0.42, 0.38, mid),
+    b(0, 0.92, 0.2, 0.26, 0.3, 0.06, glow, true),
+    b(-0.24, 0.9, 0.06, 0.1, 0.26, 0.14, hi),
+    b(0.24, 0.9, 0.06, 0.1, 0.26, 0.14, hi),
+    b(0, 1.24, 0.02, 0.28, 0.24, 0.26, hi),
+    b(0, 1.48, 0.08, 0.44, 0.3, 0.5, hi),
+    b(0, 1.44, 0.36, 0.3, 0.16, 0.16, mid),
+    b(0, 1.38, 0.44, 0.18, 0.05, 0.05, glowHi, true),
+    b(-0.15, 1.54, 0.3, 0.1, 0.08, 0.06, glow, true),
+    b(0.15, 1.54, 0.3, 0.1, 0.08, 0.06, glow, true),
+    b(-0.16, 1.7, 0, 0.1, 0.18, 0.12, mid),
+    b(0, 1.76, 0, 0.12, 0.24, 0.12, glow, true),
+    b(0.16, 1.7, 0, 0.1, 0.18, 0.12, mid),
+    b(-0.28, 1.66, 0, 0.08, 0.12, 0.1, hi),
+    b(0.28, 1.66, 0, 0.08, 0.12, 0.1, hi),
+    b(0, 0.34, -0.4, 0.3, 0.2, 0.5, mid),
+    b(0, 0.52, -0.66, 0.22, 0.16, 0.24, hi),
+    b(0, 0.7, -0.8, 0.16, 0.2, 0.14, dk),
+    b(-0.36, 0.28, 0.22, 0.16, 0.16, 0.2, dk),
+    b(0.36, 0.28, 0.22, 0.16, 0.16, 0.2, dk),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4198,6 +4270,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   argus: ARGUS,
   ciseaux: CISEAUX,
   girandole: GIRANDOLE,
+  niche: NICHE,
+  basilic: BASILIC,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

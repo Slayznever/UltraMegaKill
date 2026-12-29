@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V177, RENDER_PERF_V177 } from '../data/gameV177Render';
 import { DESIGN_V176, RENDER_PERF_V176 } from '../data/gameV176Render';
 import { DESIGN_V175, RENDER_PERF_V175 } from '../data/gameV175Render';
 import { DESIGN_V174, RENDER_PERF_V174 } from '../data/gameV174Render';
@@ -810,6 +811,114 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v177" data-design-v177="true" data-design-v177-perf="true" data-design-v177-perf-status="concluante-medianes">
+          <h5>LECTURE v1.77 — 104e ESPÈCE LA NICHE (CERCLE-REFUGE TURQUOISE 0x3ae8c0 DE 2,6 m À 4,0 m DU POINT VERROUILLÉ, 1,1 s, 12 DÉGÂTS SI TU ES HORS DU CERCLE), 105e ESPÈCE LE BASILIC (CERCLE VERT 0x8ee04a DE 3,0 m VERROUILLÉ, 1,0 s, 11 DÉGÂTS SI TU ES DEDANS ET SI TU LE REGARDES, CÔNE DE 50°), 26e GARDIEN LE RELIQUAIRE (5-04 LA NEF BLANCHE, LE PANTHÉON, 310 PV, LA RELIQUE PUIS LA RIPOSTE), 43e DISPOSITION LA DIAGONALE (1-10 ET 4-10), PASSE VISUELLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V177.resume}
+          </p>
+          <p>
+            <b>LA NICHE :</b> {DESIGN_V177.niche}
+          </p>
+          <p>
+            <b>LE CERCLE-REFUGE :</b> {DESIGN_V177.nicheRefuge}
+          </p>
+          <p>
+            <b>LE BASILIC :</b> {DESIGN_V177.basilic}
+          </p>
+          <p>
+            <b>LE CERCLE VERROUILLÉ ET LE REGARD :</b> {DESIGN_V177.basilicCercle}
+          </p>
+          <p>
+            <b>LE RELIQUAIRE :</b> {DESIGN_V177.reliquaire}
+          </p>
+          <p>
+            <b>LA RELIQUE PUIS LA RIPOSTE :</b> {DESIGN_V177.reliquaireDeuxTemps}
+          </p>
+          <p>
+            <b>LA DIAGONALE :</b> {DESIGN_V177.diagonale}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V177.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V177.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V177.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V177.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V177.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V177.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v177-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900 : deux passes complètes pour la v1.77.0 (médianes 8,5 et 9,7 ms sous le budget de 13,2 ms, p95 17,3 et 913,2 ms) ; référence publiée par le site : v1.73.0, même salle et même protocole.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">v1.77 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
+                  <th scope="col">STATUT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V177.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.73">
+                      {RENDER_PERF_V177.refV173[index]?.median} / {RENDER_PERF_V177.refV173[index]?.p95}
+                    </td>
+                    <td data-label="v1.77">
+                      {pass.median} / {pass.p95}
+                    </td>
+                    <td data-label="BUDGET">{RENDER_PERF_V177.budget} ms</td>
+                    <td data-label="STATUT">{index === 0 ? 'MÉDIANE SOUS LE BUDGET' : 'MÉDIANE SOUS LE BUDGET, P95 EN PIC'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V177.status}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V177.protocol}
+          </p>
+          <p>
+            <b>COMPTEURS v1.77.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V177.passes
+              .map((pass) => `${pass.label} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.73.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V177.refV173
+              .map((pass) => `${pass.pass} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p className="grn-note" data-perf-v177-note="true">
+            {RENDER_PERF_V177.note}
+          </p>
+          <p className="grn-note" data-perf-v177-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V177.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V177.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V177.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v176" data-design-v176="true" data-design-v176-perf="true" data-design-v176-perf-status="non-concluante">
