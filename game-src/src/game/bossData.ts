@@ -1508,8 +1508,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.72 ajoute LE MOULIN (chapitre 2 LE COFFRE, index 1, niveau 15 = 2-06 LE PÉAGE) : vingt et unième gardien.
 // La v1.73 ajoute LE BATTANT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 63 = 7-04 LE PONT DE LAMES) : vingt-deuxième gardien.
 // La v1.74 ajoute LE TREUIL (chapitre 1 LE PRÉLUDE, index 0, niveau 2 = 1-03 LE CONVOYEUR) : vingt-troisième gardien.
+// La v1.75 ajoute LE LINGOT (chapitre 2 LA FOURNAISE, index 2, niveau 27 = 3-08 SCORIES) : vingt-quatrième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1947,6 +1948,23 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LA CORDE', windup: 1.0, damage: 12, text: 'Six cercles bleu acier 0x8ad8ff à liseré sombre de 1,4 m, centrés à 3,6 m de lui tous les 60° (ils grandissent de 0,8 à 1,4 m pendant 1,0 s) ; 12 dégâts non parables si tu es dans un des six cercles à la fin (distance au centre ≤ 1,4 m, |Δy| < 2,6 m). Le centre (à 2,2 m de lui ou moins) et l’extérieur (à plus de 5,0 m) ne craignent rien : reste collé à lui ou recule au-delà de 5,0 m. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
       { name: 'LA MANILLE', windup: 0.95, damage: 13, text: 'Un cercle bleu acier 0x8ad8ff de 2,6 m centré sous lui (il grandit de 1,8 à 2,6 m) et un cercle de 3,0 m sur ta position verrouillée au début de l’armement (il grandit de 1,6 à 3,0 m) pendant 0,95 s ; 13 dégâts non parables si tu es dans l’un des deux à la fin (|Δy| < 2,6 m). Sors du cercle verrouillé et éloigne-toi de plus de 2,6 m de lui, ou dash hors du cercle. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.75 : LA FOURNAISE (chapitre 2, index 2) a un troisième gardien, 3-08 SCORIES (niveau 27) — LE LINGOT
+  {
+    id: 'lingot',
+    name: 'LE LINGOT',
+    subtitle: 'Lingot de scories',
+    chapter: 2,
+    level: 27,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE : LA COULÉE — un cercle de 4,2 m (rayon fixe) verrouillé sur ta position (télégraphe 1,1 s, 12 dégâts) ; récupération 1,3 s (dégâts ×1,5), recharge 1,6 à 2,2 s.',
+    attacks: [
+      { name: 'LA COULÉE', windup: 1.1, damage: 12, text: 'Un cercle or 0xffb050 à liseré sombre de 4,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe (il ne grandit pas) pendant 1,1 s ; 12 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 4,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

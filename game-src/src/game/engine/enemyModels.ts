@@ -3961,6 +3961,79 @@ const CHAPELLE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- L'ÉTAU (v1.75)
+// Deux mâchoires d'étau en U de part et d'autre d'un corps court : socle sombre, colonne, deux bras latéraux qui
+// s'avancent puis se referment vers l'avant, lumière ambre au creux des mâchoires et sur la tête.
+const ETAU: Vox[] = (() => {
+  const dk = 0x3e3014;
+  const amb = 0x8a6a24;
+  const hi = 0xe0b048;
+  const glow = 0xffc85a;
+  const glowHi = 0xfff0c0;
+  return [
+    b(0, 0.09, 0, 0.9, 0.18, 0.8, dk),
+    b(0, 0.38, 0, 0.56, 0.42, 0.52, amb),
+    b(0, 0.68, 0, 0.7, 0.22, 0.6, hi),
+    b(0, 0.68, 0.31, 0.3, 0.1, 0.06, glow, true),
+    b(0, 0.92, 0, 0.42, 0.3, 0.4, dk),
+    b(0, 1.12, 0, 0.34, 0.16, 0.34, hi),
+    b(-0.1, 1.14, 0.18, 0.09, 0.08, 0.06, glowHi, true),
+    b(0.1, 1.14, 0.18, 0.09, 0.08, 0.06, glowHi, true),
+    b(-0.1, 1.3, 0, 0.1, 0.14, 0.1, hi),
+    b(0.1, 1.3, 0, 0.1, 0.14, 0.1, hi),
+    b(-0.46, 0.6, 0.1, 0.28, 0.3, 0.7, amb),
+    b(0.46, 0.6, 0.1, 0.28, 0.3, 0.7, amb),
+    b(-0.46, 0.78, 0.46, 0.28, 0.5, 0.2, hi),
+    b(0.46, 0.78, 0.46, 0.28, 0.5, 0.2, hi),
+    b(-0.46, 0.5, 0.58, 0.28, 0.12, 0.3, hi),
+    b(0.46, 0.5, 0.58, 0.28, 0.12, 0.3, hi),
+    b(-0.36, 0.68, 0.58, 0.08, 0.4, 0.08, glow, true),
+    b(0.36, 0.68, 0.58, 0.08, 0.4, 0.08, glow, true),
+    b(-0.36, 0.92, 0.58, 0.12, 0.1, 0.12, glowHi, true),
+    b(0.36, 0.92, 0.58, 0.12, 0.1, 0.12, glowHi, true),
+    b(-0.46, 0.98, 0.1, 0.32, 0.08, 0.74, dk),
+    b(0.46, 0.98, 0.1, 0.32, 0.08, 0.74, dk),
+    b(0, 0.36, -0.4, 0.5, 0.12, 0.14, glow, true),
+    b(0, 0.3, -0.46, 0.24, 0.2, 0.08, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ARGUS (v1.75)
+// Grand veilleur cyan : robe longue, épaules hautes, une large visière unique sur la tête, trois yeux-fentes
+// lumineux sur le torse et une hampe à œil au-dessus de l'épaule.
+const ARGUS: Vox[] = (() => {
+  const dk = 0x12323c;
+  const cy = 0x2a7a92;
+  const hi = 0x58c8e8;
+  const glow = 0x8ae8ff;
+  const glowHi = 0xe8ffff;
+  return [
+    b(0, 0.1, 0, 0.94, 0.2, 0.8, dk),
+    b(-0.22, 0.42, 0, 0.24, 0.62, 0.34, dk),
+    b(0.22, 0.42, 0, 0.24, 0.62, 0.34, dk),
+    b(0, 0.72, 0, 0.62, 0.34, 0.46, cy),
+    b(0, 1.04, 0, 0.52, 0.36, 0.4, hi),
+    b(0, 1.06, 0.21, 0.36, 0.12, 0.06, glow, true),
+    b(0, 0.86, 0.24, 0.2, 0.06, 0.06, glow, true),
+    b(-0.14, 0.94, 0.24, 0.08, 0.06, 0.06, glowHi, true),
+    b(0.14, 0.94, 0.24, 0.08, 0.06, 0.06, glowHi, true),
+    b(-0.4, 1.22, 0, 0.24, 0.24, 0.3, cy),
+    b(0.4, 1.22, 0, 0.24, 0.24, 0.3, cy),
+    b(-0.46, 1.02, 0, 0.16, 0.34, 0.18, dk),
+    b(0.46, 1.02, 0, 0.16, 0.34, 0.18, dk),
+    b(0, 1.44, 0, 0.42, 0.34, 0.4, dk),
+    b(0, 1.48, 0.21, 0.34, 0.18, 0.06, glow, true),
+    b(0, 1.48, 0.24, 0.14, 0.1, 0.06, glowHi, true),
+    b(0, 1.66, 0, 0.48, 0.1, 0.44, hi),
+    b(-0.2, 1.76, 0, 0.08, 0.16, 0.08, hi),
+    b(0.5, 1.62, 0.06, 0.08, 0.86, 0.08, dk),
+    b(0.5, 2.12, 0.06, 0.3, 0.3, 0.3, hi),
+    b(0.5, 2.12, 0.22, 0.18, 0.18, 0.06, glow, true),
+    b(0.5, 2.12, 0.25, 0.08, 0.08, 0.06, glowHi, true),
+    b(0, 0.52, 0.24, 0.1, 0.3, 0.06, glow, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4061,6 +4134,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   entonnoir: ENTONNOIR,
   bride: BRIDE,
   chapelle: CHAPELLE,
+  etau: ETAU,
+  argus: ARGUS,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

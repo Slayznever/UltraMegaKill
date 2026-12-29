@@ -680,6 +680,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('crible', 'entonnoir');
   // Nouvelles espèces (v1.74) : LA BRIDE et LA CHAPELLE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('bride', 'chapelle');
+  // Nouvelles espèces (v1.75) : L’ÉTAU et L’ARGUS rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('etau', 'argus');
   return pool;
 }
 
@@ -775,6 +777,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'verglas' || type === 'voute') return wave >= 16 ? 2 : 1;
   if (type === 'crible' || type === 'entonnoir') return wave >= 16 ? 2 : 1;
   if (type === 'bride' || type === 'chapelle') return wave >= 16 ? 2 : 1;
+  if (type === 'etau' || type === 'argus') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -2567,7 +2570,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.74) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.75) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -3028,7 +3031,7 @@ export class Game {
       this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false, { variant: sentinelVariant });
       this.onEnemySpawned();
     }
-    // BOSS DE SALLE (v1.26, vingt-trois gardiens en v1.74 dans ROOM_BOSSES) : un gardien court par salle, hors épreuve, Rush et défi.
+    // BOSS DE SALLE (v1.26, vingt-quatre gardiens en v1.75 dans ROOM_BOSSES) : un gardien court par salle, hors épreuve, Rush et défi.
     // La herse reste ouverte tant que le joueur n'entre pas dans la salle intermédiaire (updateRoomBoss).
     {
       const def = trial || this.rush.active ? null : roomBossForLevel(level);

@@ -49,10 +49,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "cloitre": "LE CLOÎTRE",
   "echiquier": "L’ÉCHIQUIER",
   "peigne": "LE PEIGNE",
-  "calvaire": "LE CALVAIRE"
+  "calvaire": "LE CALVAIRE",
+  "orgues": "LES ORGUES"
 };
 
-export const GAME_LAYOUT_COUNT = 40;
+export const GAME_LAYOUT_COUNT = 41;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -65,9 +66,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "piliers",
     "name": "PILIERS",
-    "levels": [
-      "6-07"
-    ]
+    "levels": []
   },
   {
     "id": "couloir",
@@ -173,7 +172,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "HALLE AUX CUVES",
     "levels": [
       "2-08",
-      "2-09",
       "3-04"
     ]
   },
@@ -351,6 +349,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "4-08",
       "7-03"
+    ]
+  },
+  {
+    "id": "orgues",
+    "name": "LES ORGUES",
+    "levels": [
+      "2-09",
+      "6-07"
     ]
   }
 ];

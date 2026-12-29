@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V175, RENDER_PERF_V175 } from '../data/gameV175Render';
 import { DESIGN_V174, RENDER_PERF_V174 } from '../data/gameV174Render';
 import { V169_FORM_ROOM } from '../data/gameV169';
 import { DESIGN_V167, RENDER_PERF_V167 } from '../data/gameV167Render';
@@ -808,6 +809,109 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v175" data-design-v175="true" data-design-v175-perf="true">
+          <h5>LECTURE v1.75 — 100e ESPÈCE L’ÉTAU (DEUX CERCLES FIXES 0xffc85a DE 2,8 m À 2,2 m SUR TES FLANCS, 1,0 s, 11 DÉGÂTS), 101e ESPÈCE L’ARGUS (CERCLE FIXE 0x58c8e8 DE 4,6 m VERROUILLÉ, 1,1 s, 10 DÉGÂTS SEULEMENT À VUE INTACTE), 24e GARDIEN LE LINGOT (3-08 SCORIES, 300 PV, LA COULÉE), 41e DISPOSITION LES ORGUES (2-09 ET 6-07), CORRECTION DE COMMENTAIRE DE LE CALVAIRE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V175.resume}
+          </p>
+          <p>
+            <b>L’ÉTAU :</b> {DESIGN_V175.etau}
+          </p>
+          <p>
+            <b>DEUX CERCLES FIXES :</b> {DESIGN_V175.etauCercles}
+          </p>
+          <p>
+            <b>L’ARGUS :</b> {DESIGN_V175.argus}
+          </p>
+          <p>
+            <b>CERCLE VERROUILLÉ ET LIGNE DE VUE :</b> {DESIGN_V175.argusCercle}
+          </p>
+          <p>
+            <b>LE LINGOT :</b> {DESIGN_V175.lingot}
+          </p>
+          <p>
+            <b>LA COULÉE :</b> {DESIGN_V175.lingotMotif}
+          </p>
+          <p>
+            <b>LES ORGUES :</b> {DESIGN_V175.orgues}
+          </p>
+          <p>
+            <b>CORRECTION DE COMMENTAIRE (LE CALVAIRE) :</b> {DESIGN_V175.commentaire}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V175.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V175.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V175.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V175.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V175.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v175-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900, deux passes en v1.75.0 ; dernière référence publiée : v1.73.0, même salle et même protocole (budget 13 ms en médiane).
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">v1.75 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V175.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.73">
+                      {RENDER_PERF_V175.refV173[index]?.median} / {RENDER_PERF_V175.refV173[index]?.p95}
+                    </td>
+                    <td data-label="v1.75">
+                      {pass.median} / {pass.p95}
+                    </td>
+                    <td data-label="BUDGET">{RENDER_PERF_V175.budget} ms</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V175.protocol}
+          </p>
+          <p>
+            <b>COMPTEURS v1.75.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V175.passes
+              .map((pass) => `${pass.label} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.73.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V175.refV173
+              .map((pass) => `${pass.pass} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p className="grn-note" data-perf-v175-note="true">
+            {RENDER_PERF_V175.note}
+          </p>
+          <p className="grn-note" data-perf-v175-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V175.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V175.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V175.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v174" data-design-v174="true" data-design-v174-perf="false">

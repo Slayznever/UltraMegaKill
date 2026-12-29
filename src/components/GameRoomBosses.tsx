@@ -10,7 +10,7 @@ import {
 import { ENEMY_ROSTER_STATS } from '../data/gameRoster';
 import { audio } from '../lib/audio';
 
-/** Boss de salle (v1.26–v1.74) : les vingt-trois gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
+/** Boss de salle (v1.26–v1.75) : les vingt-quatre gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
 export function GameRoomBosses() {
   const pilon = ROOM_BOSSES.find((def) => def.id === 'pilon');
   const couronne = ROOM_BOSSES.find((def) => def.id === 'couronne');
@@ -27,17 +27,18 @@ export function GameRoomBosses() {
   const moulin = ROOM_BOSSES.find((def) => def.id === 'moulin');
   const battant = ROOM_BOSSES.find((def) => def.id === 'battant');
   const treuil = ROOM_BOSSES.find((def) => def.id === 'treuil');
+  const lingot = ROOM_BOSSES.find((def) => def.id === 'lingot');
   return (
     <div className="grb" id="sim-boss-room" role="region" aria-labelledby="grb-title">
       <div className="glv__head">
-        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.74) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
+        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.75) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
         <h3 className="glv__title" id="grb-title">
           {ROOM_BOSS_STATS.count} GARDIENS DE {ROOM_BOSS_STATS.hpRangeMin} À {ROOM_BOSS_STATS.hpRangeMax} PV.
           <br />
           <span className="is-blood">UNE HERSE, UNE RÉCOMPENSE.</span>
         </h3>
         <p className="glv__lead">
-          En plus du boss de fin de niveau, vingt-trois niveaux — dans les sept chapitres, trois
+          En plus du boss de fin de niveau, vingt-quatre niveaux — dans les sept chapitres, trois
           dans le chapitre 1, LE COFFRE, LA FOURNAISE, LE PANTHÉON et LA PORTE DE CUIVRE, quatre dans L’ABÎME et LA MACHINE-MONDE — ferment une salle intermédiaire avec une herse et font surgir un gardien court :
           LE BRASIER en 1-09 (zone, {ROOM_BOSSES[6].hp} PV), LE VERROU en 2-07 (mêlée, {ROOM_BOSSES[4].hp} PV),
           LE VEILLEUR en 3-09 (tir, {ROOM_BOSSES[5].hp} PV), LE BRISEUR en 4-05 (mêlée, {ROOM_BOSSES[0].hp} PV),
@@ -57,7 +58,8 @@ export function GameRoomBosses() {
           {equerre ? <>, L’ÉQUERRE en 6-02 (zone, {equerre.hp} PV, v1.70)</> : null}
           {moulin ? <>, LE MOULIN en 2-06 (zone, {moulin.hp} PV, v1.72)</> : null}
           {battant ? <>, LE BATTANT en 7-04 (zone, {battant.hp} PV, v1.73)</> : null}
-          {treuil ? <> et LE TREUIL en 1-03 (zone, {treuil.hp} PV, v1.74)</> : null}.
+          {treuil ? <>, LE TREUIL en 1-03 (zone, {treuil.hp} PV, v1.74)</> : null}
+          {lingot ? <> et LE LINGOT en 3-08 (zone, {lingot.hp} PV, v1.75)</> : null}.
           L’ŒIL DE LA FAILLE (v1.34) est l’ŒIL DU DÉCOR de 4-08 qui devient le gardien : paupières qui s’ouvrent et se
           ferment pour annoncer les phases, regard qui balaie le sol en télégraphe avant de frapper, et LENTILLE DE FAILLE
           (objet de la salle, 6 PV) à casser pour l’aveugler 6 s et l’ouvrir aux dégâts. Télégraphes visibles des deux
@@ -127,7 +129,7 @@ export function GameRoomBosses() {
                     {def.subtitle} · chapitre {def.chapter + 1} {roomBossChapterName(def)} · niveau {levelCode}
                   </p>
                 </div>
-                <span className="gro-card__badge">{def.id === 'fourcheur' ? 'v1.62' : def.id === 'noyeur' ? 'v1.60' : def.id === 'tambour' ? 'v1.57' : def.id === 'faille' ? 'v1.34' : def.id === 'couronne' ? 'v1.43' : def.id === 'regulateur' ? 'v1.44' : def.id === 'contrepoids' ? 'v1.46' : def.id === 'soupirail' ? 'v1.47' : def.id === 'fondeur' ? 'v1.49' : def.id === 'sonneur' ? 'v1.52' : def.id === 'pilon' ? 'v1.42' : def.id === 'carrousel' ? 'v1.67' : def.id === 'equerre' ? 'v1.70' : def.id === 'moulin' ? 'v1.72' : def.id === 'battant' ? 'v1.73' : def.id === 'treuil' ? 'v1.74' : def.level < 30 ? 'v1.27' : 'v1.26'}</span>
+                <span className="gro-card__badge">{def.id === 'fourcheur' ? 'v1.62' : def.id === 'noyeur' ? 'v1.60' : def.id === 'tambour' ? 'v1.57' : def.id === 'faille' ? 'v1.34' : def.id === 'couronne' ? 'v1.43' : def.id === 'regulateur' ? 'v1.44' : def.id === 'contrepoids' ? 'v1.46' : def.id === 'soupirail' ? 'v1.47' : def.id === 'fondeur' ? 'v1.49' : def.id === 'sonneur' ? 'v1.52' : def.id === 'pilon' ? 'v1.42' : def.id === 'carrousel' ? 'v1.67' : def.id === 'equerre' ? 'v1.70' : def.id === 'moulin' ? 'v1.72' : def.id === 'battant' ? 'v1.73' : def.id === 'treuil' ? 'v1.74' : def.id === 'lingot' ? 'v1.75' : def.level < 30 ? 'v1.27' : 'v1.26'}</span>
               </header>
               <dl className="gro-card__stats grb-card__stats">
                 <div>

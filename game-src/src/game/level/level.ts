@@ -316,7 +316,8 @@ export type RoomLayout =
   | 'cloitre'
   | 'echiquier'
   | 'peigne'
-  | 'calvaire';
+  | 'calvaire'
+  | 'orgues';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -359,6 +360,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   echiquier: 'L’ÉCHIQUIER',
   peigne: 'LE PEIGNE',
   calvaire: 'LE CALVAIRE',
+  orgues: 'LES ORGUES',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -546,6 +548,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // libre, la croix étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   37: 'calvaire',
   62: 'calvaire',
+  // v1.75 — 41e disposition, LES ORGUES, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 5 (LA MACHINE-MONDE,
+  // indices 5) : 2-09 SERRURE D'OR (18) et 6-07 LE PILON (56), deux niveaux à gardien de salle dont l'arène reste
+  // libre, les six tuyaux étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  18: 'orgues',
+  56: 'orgues',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -938,15 +945,25 @@ export function layoutBlocks(level: number): LayoutBlock[] {
   } else if (layout === 'calvaire') {
     // Le Calvaire (chapitres 4 et 7, v1.74, 4-08 et 7-03) : une croix de pierre au centre de la salle, à z = −0,56 l : un
     // noyau de 2,2 m de côté (0,95 m de haut) et quatre bras de 2,7 m sur 1,5 m (1,6 m de haut) placés à 2,45 m du centre
-    // sur les quatre côtés (chacun laisse un jeu de 0,25 m avec le noyau ; la croix s'étend de 1,1 à 3,8 m du centre, soit
-    // 7,6 m d'un bout à l'autre). Cinq blocs, tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du
-    // gardien (z de −0,34 l à 0) restent libres.
+    // sur les quatre côtés (chaque bras touche le noyau : 2,45 − 1,35 = 1,10 m = demi-noyau, donc aucun jeu ; la croix
+    // forme un bloc continu de 1,1 à 3,8 m du centre, soit 7,6 m d'un bout à l'autre). Cinq blocs, tous solides
+    // (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres.
     const cz = -l * 0.56;
     blocks.push({ x, z: cz, sx: 2.2, sy: 0.95, sz: 2.2 });
     for (const s of [-1, 1]) {
       blocks.push({ x: x + s * 2.45, z: cz, sx: 2.7, sy: 1.6, sz: 1.5 });
       blocks.push({ x, z: cz + s * 2.45, sx: 1.5, sy: 1.6, sz: 2.7 });
     }
+  } else if (layout === 'orgues') {
+    // Les Orgues (chapitres 1 et 5, v1.75, 2-09 et 6-07) : une rangée de six tuyaux de pierre jointifs (1,2 m de large,
+    // 1,4 m de profondeur, base y = 0) en travers de la salle à z = −0,56 l, centrés à x − 3,0, − 1,8, − 0,6, + 0,6,
+    // + 1,8 et + 3,0 m, de hauteurs en gradins 1,4 / 2,0 / 2,6 / 2,6 / 2,0 / 1,4 m : la rangée fait 7,2 m de large, avec
+    // 1,4 m entre chaque tuyau extérieur et le mur (salle de 10 m) ou 2,4 m (salle de 12 m). Six blocs, tous solides
+    // (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres.
+    const cz = -l * 0.56;
+    const dxs = [-3.0, -1.8, -0.6, 0.6, 1.8, 3.0];
+    const hts = [1.4, 2.0, 2.6, 2.6, 2.0, 1.4];
+    for (let i = 0; i < 6; i++) blocks.push({ x: x + dxs[i]!, z: cz, sx: 1.2, sy: hts[i]!, sz: 1.4 });
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1555,6 +1572,19 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   43: 'chapelle', 57: 'chapelle', 61: 'chapelle', 68: 'chapelle',   // 5-04 LA NEF BLANCHE, 6-08 LA DYNAMO, 7-02 LES PASSAGES, 7-09 LE GRAND PASSAGE
 };
 
+// v1.75 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle,
+  // hors niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus
+  // (même effectif : un emplacement existant change de type), à (p.x + 6,0 ; −8,5) pour L'ÉTAU (sauf 4-03 : −8,0) et à
+  // (p.x + 6,0 ; −8,5) pour L'ARGUS (1-04 : +3,0 ; 5-03 : +6,5 ; 7-02 : +8,5) : même z que la v1.69, la v1.70, la v1.72, la v1.73 et la
+  // v1.74 (qui occupent ±0,9, +2,7, ±4,5, ±6,0 et ±7,8), hors sas d'entrée, hors des blocs et hors des caisses et barils
+  // (vérifié par shots/v175-spots.mjs).
+  const V175_FORCED_ETAU: Record<number, EnemyType> = {
+    11: 'etau', 21: 'etau', 32: 'etau',     // 2-02 SALLE DES COMPTES, 3-02 LES BRAISES, 4-03 LE LAC NOIR
+  };
+  const V175_FORCED_ARGUS: Record<number, EnemyType> = {
+    3: 'argus', 42: 'argus', 61: 'argus',   // 1-04 SALLE DES PISTONS, 5-03 LE CHŒUR DE MARBRE, 7-02 LES PASSAGES
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -1960,6 +1990,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     // à −8,5 et LA BRIDE est posée à −8,0 ; en 7-09 (68), un baril occupe −7,9 et LA CHAPELLE est posée à −4,6.
     const fx = forcedV174Bride ? (level === 41 ? p.x - 8.0 : p.x + 7.8) : level === 68 ? p.x - 4.6 : p.x - 7.8;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 8.0)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.75 — placement en dur, en dernier : un emplacement de plus porte L'ÉTAU (à p.x + 6,0 ; −8,5, sauf 4-03 : −8,0) ou
+  // L'ARGUS (à p.x + 6,0 ; −8,5, sauf 1-04 : +3,0, 5-03 : +6,5 et 7-02 : +8,5), même effectif et sans effacer les placements précédents
+  // (tous à |dx| ≤ 8,0).
+  const forcedV175Etau = V175_FORCED_ETAU[level];
+  const forcedV175Argus = V175_FORCED_ARGUS[level];
+  if (forcedV175Etau || forcedV175Argus) {
+    const type = (forcedV175Etau ?? forcedV175Argus)!;
+    const fx = forcedV175Etau
+      ? level === 32 ? p.x - 8.0 : p.x + 6.0
+      : level === 42 ? p.x + 6.5 : level === 61 ? p.x + 8.5 : level === 3 ? p.x + 3.0 : p.x + 6.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 8.8)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4636,6 +4685,33 @@ void main() {
   // bras et du noyau, halo rouge braise à la croisée, faisceau d'ivoire, arche de marbre, brume dorée basse et deux lampes à
   // arc. Déterministe, aucune collision nouvelle (les cinq blocs de layoutBlocks font foi), marbre, or et kits existants,
   // aucun shader neuf.
+  // v1.75 — LES ORGUES (chapitres 1 et 5, 2-09 et 6-07) : décor non solide des six tuyaux — liseré d'or sur la crête de
+  // chacun, lanterne ivoire au-dessus du tuyau central (halo + faisceau), arche de cuivre, brume dorée basse et deux
+  // lampes à arc. Déterministe, aucune collision nouvelle (les six blocs de layoutBlocks font foi), marbre, or et kits
+  // existants, aucun shader neuf.
+  private dressV175Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffd870;
+    const ivory = 0xfff2d8;
+    const cz = -l * 0.56;
+    const dxs = [-3.0, -1.8, -0.6, 0.6, 1.8, 3.0];
+    const hts = [1.4, 2.0, 2.6, 2.6, 2.0, 1.4];
+    for (let i = 0; i < 6; i++) {
+      const px = x + dxs[i]!;
+      const top = hts[i]! + 0.04;
+      this.lightBar(px, top, cz, 1.0, 0.05, 0.08, gold, 0.8);
+      this.lightBar(px, top - hts[i]! / 2, cz + 0.71, 0.1, hts[i]! - 0.3, 0.05, ivory, 0.35);
+      this.addGlow(px, hts[i]! + 0.35, cz, gold, 1.1, 1.1, 0.12);
+    }
+    // Tuyau central : lanterne d'ivoire, halo, faisceau, arche, brume et deux lampes.
+    this.lightBar(x, 2.66, cz, 0.5, 0.06, 0.5, ivory, 0.95);
+    this.addGlow(x, 3.1, cz, ivory, 1.9, 1.9, 0.18);
+    this.lightShaft(x, cz, h, 0.9, 2.6, ivory);
+    this.ceilingArch(x, w - 0.2, cz, h, 'brass', gold, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.3, 1.5, 2.8, gold, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, cz, ivory, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, gold, 36, 24, 2.0);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7287,6 +7363,9 @@ void main() {
     // v1.74 — LE CALVAIRE (chapitres 4 et 7) : liserés d'or, halos braise, faisceau, arche, brume et deux lampes ; marbre,
     // or et kits existants, aucun shader neuf.
     if (layout === 'calvaire') this.dressV174Layout(x, w, l, h);
+    // v1.75 — LES ORGUES (chapitres 1 et 5) : liserés d'or, lanterne d'ivoire, faisceau, arche, brume et deux lampes ;
+    // marbre, or et kits existants, aucun shader neuf.
+    if (layout === 'orgues') this.dressV175Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

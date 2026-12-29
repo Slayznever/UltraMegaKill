@@ -24,7 +24,8 @@
 // + 1 de la v1.70 (LA GLU, flaque de colle au sol qui ralentit tes pas de moitié pendant le combat de salle)
 // + 2 de la v1.72 (LE VERGLAS, cercle qui gèle ton dash 3 s sans dégât, et LA VOÛTE, onde qui ne blesse que ce qui est en l’air)
 // + 2 de la v1.73 (LE CRIBLE, grille de huit cercles qui laisse une seule case creuse, et L’ENTONNOIR, front qui revient de 9 m vers lui)
-// + 2 de la v1.74 (LA BRIDE, cercle verrouillé où le dash te dénonce, et LA CHAPELLE, grand cercle létal avec un seul petit refuge),
+// + 2 de la v1.74 (LA BRIDE, cercle verrouillé où le dash te dénonce, et LA CHAPELLE, grand cercle létal avec un seul petit refuge)
+// + 2 de la v1.75 (L’ÉTAU, deux cercles fixes de part et d’autre de toi sur une barre transversale, et L’ARGUS, cercle fixe verrouillé qui ne frappe que si la ligne de vue tient),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -128,6 +129,8 @@ export type EnemyType =
   | 'entonnoir'
   | 'bride'
   | 'chapelle'
+  | 'etau'
+  | 'argus'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -168,7 +171,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1643,6 +1646,47 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xb0a0e8, corpseColor: 0x40386a, heal: 22, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.74',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.75)
+  // CE QU’IL FAIT : il télégraphie 1,0 s deux cercles fixes de 2,8 m de part et d’autre de toi, à 2,2 m sur les flancs
+  // (une barre transversale) ; à la fin, 11 dégâts dans l’un des deux cercles. / COMMENT LE CONTRE : avance vers lui ou
+  // recule loin de lui le long de l’axe : ne t’écarte pas de côté. / OÙ ON LE RENCONTRE : forcé en 2-02 SALLE DES
+  // COMPTES, 3-02 LES BRAISES et 4-03 LE LAC NOIR ; Survie à partir de la vague 12.
+  {
+    type: 'etau',
+    name: 'L’ÉTAU',
+    role: 'Deux cercles fixes sur tes flancs : avance ou recule le long de l’axe',
+    tag: 'L’ÉTAU — DEUX CERCLES FIXES SUR TES FLANCS : NE T’ÉCARTE PAS DE CÔTÉ, AVANCE OU RECULE',
+    behavior:
+      'Étau des salles procédurales (forcé en 2-02 SALLE DES COMPTES, 3-02 LES BRAISES et 4-03 LE LAC NOIR) : il garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s deux cercles or 0xffc85a à liseré sombre de rayon fixe 2,8 m, centrés à 2,2 m du point verrouillé (ta position au début de l’armement) sur la perpendiculaire à l’axe lui → toi : ils se recouvrent au centre et forment une barre transversale de 10,0 m de large. Le rayon ne bouge pas. À la fin des 1,0 s, 11 dégâts non parables une seule fois si tu es dans l’un des deux cercles (distance au centre ≤ 2,8 m, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,8 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Avance vers lui ou recule loin de lui le long de l’axe : à 1,75 m du point verrouillé sur l’axe, tu es déjà hors des deux disques, alors que rester sur place ou t’écarter de côté te laisse dans la barre de 10,0 m. Il ne bouge plus pendant son armement : c’est le moment de le tuer.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-02',
+    hp: 54, speed: 3.1, radius: 0.6, height: 1.95, headY: 1.7, headR: 0.33,
+    color: 0xe0b048, corpseColor: 0x5a4418, heal: 21, points: 530, ranged: 0,
+    newcomer: true, wave: 'v1.75',
+  },
+  // CE QU’IL FAIT : il télégraphie 1,1 s un cercle fixe de 4,6 m verrouillé sur toi ; à la fin, 10 dégâts seulement si tu
+  // es dans le cercle ET si sa ligne de vue est intacte. / COMMENT LE CONTRE : sors du cercle ou mets un solide entre vous.
+  // / OÙ ON LE RENCONTRE : forcé en 1-04 SALLE DES PISTONS, 5-03 LE CHŒUR DE MARBRE et 7-02 LES PASSAGES ; Survie à
+  // partir de la vague 12.
+  {
+    type: 'argus',
+    name: 'L’ARGUS',
+    role: 'Cercle fixe verrouillé : ne frappe que si la ligne de vue tient',
+    tag: 'L’ARGUS — SORS DU CERCLE OU ROMPTS LA LIGNE DE VUE : LE SOLIDE ANNULE LE COUP',
+    behavior:
+      'Argus des salles procédurales (forcé en 1-04 SALLE DES PISTONS, 5-03 LE CHŒUR DE MARBRE et 7-02 LES PASSAGES) : il garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,1 s un cercle cyan 0x58c8e8 à liseré sombre de rayon fixe 4,6 m verrouillé sur ta position au début de l’armement. Le rayon ne bouge pas. À la fin des 1,1 s, 10 dégâts non parables une seule fois si tu es dans le cercle (distance au point verrouillé ≤ 4,6 m, |Δy| < 2,6 m) et si sa ligne de vue est intacte : un pilier, un bloc ou un mur entre lui et toi annule le coup. Frappe 0,35 s, récupération 0,85 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Deux façons d’annuler le coup : sortir du cercle à pied, ou passer derrière un solide (pilier, bloc de la salle) pour rompre la ligne de vue avant la fin de l’armement. Il ne bouge plus pendant son armement : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-04',
+    hp: 52, speed: 3.2, radius: 0.58, height: 1.9, headY: 1.66, headR: 0.32,
+    color: 0x58c8e8, corpseColor: 0x1c4450, heal: 21, points: 520, ranged: 0,
+    newcomer: true, wave: 'v1.75',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1758,6 +1802,9 @@ export const V173_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.74 — Les deux espèces ajoutées par la vague v1.74 (LA BRIDE, LA CHAPELLE). */
 export const V174_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.74').map((e) => e.type);
 
+/** v1.75 — Les deux espèces ajoutées par la vague v1.75 (L’ÉTAU, L’ARGUS). */
+export const V175_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.75').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1809,4 +1856,5 @@ export const ENEMY_ROSTER_STATS = {
   v172: ENEMY_ROSTER.filter((e) => e.wave === 'v1.72').length,
   v173: ENEMY_ROSTER.filter((e) => e.wave === 'v1.73').length,
   v174: ENEMY_ROSTER.filter((e) => e.wave === 'v1.74').length,
+  v175: ENEMY_ROSTER.filter((e) => e.wave === 'v1.75').length,
 };
