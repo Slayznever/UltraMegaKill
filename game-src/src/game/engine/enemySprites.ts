@@ -140,6 +140,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'faraud',
   'bielle',
   'coulis',
+  'repons',
+  'declic',
+  'avance',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -274,6 +277,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   faraud: 0x3a3212,
   bielle: 0x12243e,
   coulis: 0x34343a,
+  repons: 0x38321c,
+  declic: 0x163a30,
+  avance: 0x3a2012,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

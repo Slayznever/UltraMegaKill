@@ -330,7 +330,8 @@ export type RoomLayout =
   | 'gradin'
   | 'carrefour'
   | 'trepied'
-  | 'clef';
+  | 'clef'
+  | 'cadran';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -386,6 +387,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   carrefour: 'LE CARREFOUR',
   trepied: 'LE TRÉPIED',
   clef: 'LA CLEF',
+  cadran: 'LE CADRAN',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -578,7 +580,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   16: 'enclume',
   // v1.86 : la 7-02 (61) passe de L'ENCLUME au TRÉPIED (52e disposition) ; L'ENCLUME reste à la 2-07 (16).
-  61: 'trepied',
+  // v1.88 : la 7-02 (61) passe du TRÉPIED à LE CADRAN (54e disposition, partagée avec la 7-10) ; LE TRÉPIED reste à la 7-09 (68).
+  61: 'cadran',
   // v1.69 — 36e disposition, LA CAGE, pour le chapitre 4 (L'ABÎME, indices 3) et le chapitre 6 (LA MACHINE-MONDE,
   // indices 5) : 4-05 LE LABYRINTHE (34, niveau à gardien de salle dont l'arène reste libre, les cinq blocs étant
   // derrière la herse) et 6-03 LA CHAUDIÈRE (52, même cas). La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -636,8 +639,9 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // quatre couverts sont derrière la herse : l'arène reste libre. La 6-06 (55) garde son décor et son tirage (trame).
   // LE PEIGNE reste en 19 et 59.
   // v1.87 : la 7-10 (69) passe du CROISILLON à LA CLEF (53e disposition, partagée avec la 7-07) ; LE CROISILLON reste à la 5-09 (48).
+  // v1.88 : la 7-10 (69) passe de LA CLEF à LE CADRAN (54e disposition, partagée avec la 7-02) ; LA CLEF reste à la 7-07 (66).
   48: 'croisillon',
-  69: 'clef',
+  69: 'cadran',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -1135,6 +1139,22 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x: x - 3.4, z: -l * 0.46, sx: 2.6, sy: 1.2, sz: 2.6 });
     blocks.push({ x: x + 3.4, z: -l * 0.46, sx: 2.6, sy: 1.2, sz: 2.6 });
     blocks.push({ x, z: -l * 0.68, sx: 3.4, sy: 2.4, sz: 3.0 });
+  } else if (layout === 'cadran') {
+    // Le Cadran (v1.88, 54e disposition ; 7-02 LES PASSAGES (61) et 7-10 LA PORTE DE CUIVRE (69)) : un cadran de cuivre posé
+    // derrière la herse — huit blocs de 1,2 m de côté autour d'un moyeu central (rayon 3,0 m, centre à z = −0,62 l) formant le
+    // tour du cadran (quatre blocs cardinaux bas de 1,2 m, quatre blocs diagonaux hauts de 1,9 m), un moyeu de 1,0 × 1,1 × 1,0 m
+    // et une aiguille de 0,4 m de large sur 2,4 m de long du moyeu vers le fond (z négatif, « midi »). On passe entre les blocs
+    // du tour. Le sas et l'arène du gardien (z ≥ −0,34 l) restent libres. Liserés, halo, brume et lampe : dressV188Layout.
+    const zc = -l * 0.62;
+    const R = 3.0;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const bx = x + Math.sin(a) * R;
+      const bz = zc - Math.cos(a) * R;
+      blocks.push({ x: bx, z: bz, sx: 1.2, sy: k % 2 === 0 ? 1.2 : 1.9, sz: 1.2 });
+    }
+    blocks.push({ x, z: zc, sx: 1.0, sy: 1.1, sz: 1.0 });
+    blocks.push({ x, z: zc - 1.4, sx: 0.4, sy: 0.8, sz: 2.4 });
   } else if (layout === 'clef') {
     // La Clef (v1.87, 53e disposition ; 7-07 LE LABYRINTHE D'ÉTAIN (66) et 7-10 LA PORTE DE CUIVRE (69)) : une clef de cuivre
     // posée derrière la herse — tige centrale (1,2 m de large, 1,6 m de haut, longueur min(4,6 ; 0,16 l)) centrée à
@@ -1964,6 +1984,21 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V187_FORCED_COULIS: Record<number, EnemyType> = {
     61: 'coulis', 64: 'coulis', 67: 'coulis', 69: 'coulis',    // 7-02 LES PASSAGES, 7-05 LA SALLE DES SERRURES, 7-08 LA FORGE DES PORTES, 7-10 LA PORTE DE CUIVRE
   };
+  // v1.88 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (5, 6 ou 7), hors 6-06 (55, salle de trame) et
+  // hors salles historiques (slot 0) : LE RÉPONS à (p.x + 6,0 ; −8,5) en 5-04 LA NEF BLANCHE (43), 5-05 LES GRANDES ORGUES (44),
+  // 5-08 LES MARCHES D'OR (47) et 5-09 LE SANCTUAIRE (48) ; LE DÉCLIC à (p.x + 7,0 ; −8,5) en 6-03 LA CHAUDIÈRE (52), 6-07 LE
+  // PILON (56), 6-09 LE VERROU (58) et 6-10 LE CŒUR DE LA MACHINE (59) ; L'AVANCE à (p.x − 4,6 ; −8,5) en 7-03 LA FONTE DES
+  // CLOCHES (62), 7-04 LE PONT DE LAMES (63), 7-06 LES GOULOTTES (65) et 7-07 LE LABYRINTHE D'ÉTAIN (66). Aucun doublon avec les
+  // placements déjà posés à z = −8,5 (écart minimal 1,1 m).
+  const V188_FORCED_REPONS: Record<number, EnemyType> = {
+    43: 'repons', 44: 'repons', 47: 'repons', 48: 'repons',    // 5-04 LA NEF BLANCHE, 5-05 LES GRANDES ORGUES, 5-08 LES MARCHES D'OR, 5-09 LE SANCTUAIRE
+  };
+  const V188_FORCED_DECLIC: Record<number, EnemyType> = {
+    52: 'declic', 56: 'declic', 58: 'declic', 59: 'declic',    // 6-03 LA CHAUDIÈRE, 6-07 LE PILON, 6-09 LE VERROU, 6-10 LE CŒUR DE LA MACHINE
+  };
+  const V188_FORCED_AVANCE: Record<number, EnemyType> = {
+    62: 'avance', 63: 'avance', 65: 'avance', 66: 'avance',    // 7-03 LA FONTE DES CLOCHES, 7-04 LE PONT DE LAMES, 7-06 LES GOULOTTES, 7-07 LE LABYRINTHE D'ÉTAIN
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2609,6 +2644,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
     }
   }
+  // v1.88 — placement en dur, en dernier : un emplacement libre de plus porte LE RÉPONS (+6,0), LE DÉCLIC (+7,0) ou L'AVANCE (−4,6)
+  // à z = −8,5, même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,8).
+  const forcedV188: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['repons', V188_FORCED_REPONS, 6.0],
+    ['declic', V188_FORCED_DECLIC, 7.0],
+    ['avance', V188_FORCED_AVANCE, -4.6],
+  ];
+  for (const [kind, map, dx] of forcedV188) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
   return list;
 }
 
@@ -2791,10 +2845,20 @@ export class Level {
       marble: 0x0a0908,
     };
     const map = maps[kind];
+    // v1.88 — passe visuelle : famille d'ambiances sombres du cuivre (indices 8, 9, 10 : REFLUX DE CUIVRE, SALLE DES VOLANTS,
+    // SEUIL DE PATINE) — le LAITON (blocs des dispositions, ponts de cuivre) prend une teinte de patine dosée par ambiance
+    // (10 %, 14 %, 20 % vers 0x8fd8c0), et surfaceMat baisse son poli dans la même famille. Aucun décor retiré, aucune couleur
+    // de mur, de sol ou de plafond touchée, aucun chiffre de gameplay touché.
+    let color = colors[kind];
+    if (kind === 'brass') {
+      const amb = ambienceIndexForLevel(this.buildLevel);
+      const patinaMix = amb === 8 ? 0.1 : amb === 9 ? 0.14 : amb === 10 ? 0.2 : 0;
+      if (patinaMix > 0) color = new THREE.Color(color).lerp(new THREE.Color(0x8fd8c0), patinaMix).getHex();
+    }
     return {
       map,
       normal: (map.userData as { normal?: THREE.CanvasTexture }).normal ?? null,
-      color: colors[kind],
+      color,
       emissive: emissives[kind],
       emissiveIntensity: kind === 'ember' ? 1.15 : 1,
     };
@@ -2826,6 +2890,23 @@ export class Level {
     if (existing) return existing;
     const base = this.surfaceBase(kind);
     const p = SURFACE_PBR[kind];
+    // v1.88 — passe visuelle : le laiton de la famille cuivre (ambiances 8 à 10) est un peu plus mat et réfléchit un peu moins,
+    // dosé par ambiance (rugosité +0,04 / +0,07 / +0,10 ; reflets × 0,94 / 0,90 / 0,86) : la patine de surfaceBase se voit.
+    let rough = p.rough;
+    let env = p.env;
+    if (kind === 'brass') {
+      const amb = ambienceIndexForLevel(this.buildLevel);
+      if (amb === 8) {
+        rough = p.rough + 0.04;
+        env = p.env * 0.94;
+      } else if (amb === 9) {
+        rough = p.rough + 0.07;
+        env = p.env * 0.9;
+      } else if (amb === 10) {
+        rough = p.rough + 0.1;
+        env = p.env * 0.86;
+      }
+    }
     const m = new THREE.MeshStandardMaterial({
       map: base.map,
       normalMap: base.normal,
@@ -2833,9 +2914,9 @@ export class Level {
       color: base.color,
       emissive: base.emissive,
       emissiveIntensity: base.emissiveIntensity,
-      roughness: p.rough,
+      roughness: rough,
       metalness: p.metal,
-      envMapIntensity: this.quality === 'high' ? p.env : p.env * 0.65,
+      envMapIntensity: this.quality === 'high' ? env : env * 0.65,
       flatShading: true,
       transparent: kind === 'grate',
       alphaTest: kind === 'grate' ? 0.35 : 0,
@@ -5789,6 +5870,28 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, bz, copper, 38, 26, 1.55);
   }
 
+  private dressV188Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const patina = 0x8ce8d0;
+    const zc = -l * 0.62;
+    // Liseré de cuivre sur les quatre blocs cardinaux, de patine sur les quatre blocs diagonaux et sur le moyeu.
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const bx = x + Math.sin(a) * 3.0;
+      const bz = zc - Math.cos(a) * 3.0;
+      const top = k % 2 === 0 ? 1.22 : 1.92;
+      this.lightBar(bx, top, bz, 0.9, 0.05, 0.9, k % 2 === 0 ? copper : patina, 0.5);
+    }
+    this.lightBar(x, 1.12, zc, 0.7, 0.05, 0.7, patina, 0.5);
+    // Aiguille : liseré de cuivre et pointe lumineuse vers le fond.
+    this.lightBar(x, 0.84, zc - 1.4, 0.24, 0.05, 2.3, copper, 0.55);
+    this.addGlow(x, 1.0, zc - 2.7, patina, 1.8, 1.4, 0.12);
+    // Moyeu : halo de cuivre, brume basse et une lampe.
+    this.addGlow(x, 1.3, zc, copper, 2.6, 2.2, 0.12);
+    this.fogVolume(x, 0.5, zc, 0, 1, 0, Math.min(3.6, w * 0.26), 1.1, 2.0, patina, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, zc, copper, 34, 26, 1.5);
+  }
+
   private dressV186Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const patina = 0x8ce8d0;
@@ -8425,7 +8528,7 @@ void main() {
           ? 'concrete'
           : layout === 'jube' || layout === 'terrasses' || layout === 'martyrs'
             ? 'marble'
-            : layout === 'pont' || layout === 'clef'
+            : layout === 'pont' || layout === 'clef' || layout === 'cadran'
               ? 'brass'
               : layout === 'cloches' || layout === 'estrade'
                 ? 'abyss'
@@ -8626,6 +8729,8 @@ void main() {
     if (layout === 'trepied') this.dressV186Layout(x, w, l, h);
     // v1.87 — LA CLEF (7-07 et 7-10) : liserés de cuivre sur la tige et l'anneau, liserés vert-de-gris sur les dents, halos, brume basse et une lampe.
     if (layout === 'clef') this.dressV187Layout(x, w, l, h);
+    // v1.88 — LE CADRAN (7-02 et 7-10) : liserés de cuivre et de patine sur le tour, aiguille, halos, brume basse et une lampe.
+    if (layout === 'cadran') this.dressV188Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {

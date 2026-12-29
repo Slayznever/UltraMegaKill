@@ -5526,6 +5526,146 @@ const COULIS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE RÉPONS (v1.88)
+// Chantre d'or blanc : socle et bottes sombres, longue robe en cloche, livre ouvert tenu devant à deux mains, bras levés,
+// tête à bouche grande ouverte lumineuse, auréole et cape dorsale.
+const REPONS: Vox[] = (() => {
+  const dk = 0x3a3420;
+  const cloth = 0x8a7a3a;
+  const mid = 0xc8b060;
+  const hi = 0xfff0c8;
+  const pale = 0xfffbe8;
+  const glow = 0xfff8e0;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.84, dk),
+    b(-0.22, 0.3, 0.02, 0.26, 0.3, 0.3, cloth),
+    b(0.22, 0.3, 0.02, 0.26, 0.3, 0.3, dk),
+    // Robe en cloche.
+    b(0, 0.6, 0.02, 0.8, 0.5, 0.62, mid),
+    b(0, 0.92, 0.02, 0.66, 0.42, 0.5, cloth),
+    b(0, 0.56, 0.32, 0.5, 0.36, 0.08, hi),
+    // Livre ouvert tenu devant.
+    b(-0.2, 0.94, 0.44, 0.34, 0.06, 0.44, pale),
+    b(0.2, 0.94, 0.44, 0.34, 0.06, 0.44, pale),
+    b(0, 0.94, 0.44, 0.06, 0.08, 0.46, hi),
+    b(-0.2, 0.99, 0.44, 0.26, 0.04, 0.34, glow, true),
+    b(0.2, 0.99, 0.44, 0.26, 0.04, 0.34, glow, true),
+    b(0, 0.86, 0.34, 0.5, 0.16, 0.06, hi),
+    // Bras et mains sur le livre.
+    b(-0.46, 1.0, 0.24, 0.22, 0.24, 0.3, hi),
+    b(0.46, 1.0, 0.24, 0.22, 0.24, 0.3, hi),
+    b(-0.46, 0.82, 0.38, 0.2, 0.22, 0.24, mid),
+    b(0.46, 0.82, 0.38, 0.2, 0.22, 0.24, mid),
+    // Épaules, col, tête à bouche ouverte, auréole.
+    b(-0.44, 1.26, 0.02, 0.32, 0.22, 0.42, mid),
+    b(0.44, 1.26, 0.02, 0.32, 0.22, 0.42, mid),
+    b(0, 1.36, 0.04, 0.5, 0.22, 0.44, hi),
+    b(0, 1.6, 0.04, 0.4, 0.34, 0.38, pale),
+    b(0, 1.5, 0.24, 0.2, 0.14, 0.06, dk),
+    b(0, 1.51, 0.27, 0.12, 0.08, 0.04, glow, true),
+    b(-0.1, 1.7, 0.23, 0.08, 0.06, 0.06, glow, true),
+    b(0.1, 1.7, 0.23, 0.08, 0.06, 0.06, glow, true),
+    b(0, 1.9, 0.02, 0.34, 0.14, 0.34, hi),
+    b(-0.2, 1.84, 0.02, 0.14, 0.24, 0.2, mid),
+    b(0.2, 1.84, 0.02, 0.14, 0.24, 0.2, mid),
+    b(0, 2.04, 0.0, 0.5, 0.08, 0.16, glow, true),
+    // Cape dorsale.
+    b(0, 0.86, -0.34, 0.66, 0.86, 0.1, dk),
+    b(0, 1.36, -0.4, 0.3, 0.12, 0.06, hi),
+    b(0, 0.74, -0.4, 0.2, 0.5, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE DÉCLIC (v1.88)
+// Machine à déclic vert d'eau : socle et bottes sombres, châssis à tablier clair, grand levier de détente dressé devant,
+// ressort à trois spires dans le dos, tête à visière lumineuse et antenne.
+const DECLIC: Vox[] = (() => {
+  const dk = 0x123028;
+  const cloth = 0x1f5a4a;
+  const mid = 0x4fa88c;
+  const hi = 0xa8ffd8;
+  const pale = 0xe0fff2;
+  const glow = 0xf0fff8;
+  return [
+    b(0, 0.1, 0, 0.94, 0.2, 0.86, dk),
+    b(-0.24, 0.4, 0.02, 0.3, 0.46, 0.34, cloth),
+    b(0.24, 0.4, 0.02, 0.3, 0.46, 0.34, dk),
+    b(-0.24, 0.12, 0.28, 0.26, 0.16, 0.38, dk),
+    b(0.24, 0.12, 0.28, 0.26, 0.16, 0.38, cloth),
+    // Châssis et tablier clair.
+    b(0, 0.86, 0.02, 0.78, 0.56, 0.52, mid),
+    b(0, 0.7, 0.3, 0.46, 0.2, 0.08, pale),
+    b(0, 0.92, 0.3, 0.18, 0.1, 0.06, glow, true),
+    // Grand levier de détente dressé devant, poignée lumineuse.
+    b(0, 1.1, 0.42, 0.2, 0.7, 0.18, hi),
+    b(0, 1.48, 0.5, 0.34, 0.22, 0.3, mid),
+    b(0, 1.62, 0.56, 0.22, 0.12, 0.16, glow, true),
+    b(0, 0.74, 0.42, 0.34, 0.2, 0.2, cloth),
+    // Bras et mains sur le levier.
+    b(-0.48, 0.98, 0.26, 0.22, 0.22, 0.34, hi),
+    b(0.48, 0.98, 0.26, 0.22, 0.22, 0.34, hi),
+    b(-0.36, 0.9, 0.42, 0.18, 0.2, 0.2, mid),
+    b(0.36, 0.9, 0.42, 0.18, 0.2, 0.2, mid),
+    // Tête à visière et antenne.
+    b(0, 1.4, 0.04, 0.44, 0.34, 0.42, pale),
+    b(0, 1.62, 0.02, 0.52, 0.14, 0.46, hi),
+    b(0, 1.44, 0.26, 0.34, 0.1, 0.06, glow, true),
+    b(0, 1.8, 0.0, 0.12, 0.24, 0.16, mid),
+    b(0, 1.96, 0.0, 0.18, 0.1, 0.18, glow, true),
+    // Ressort à trois spires dans le dos.
+    b(0, 1.1, -0.4, 0.44, 0.12, 0.2, hi),
+    b(0, 1.28, -0.4, 0.32, 0.12, 0.2, pale),
+    b(0, 1.46, -0.4, 0.44, 0.12, 0.2, hi),
+    b(0, 0.84, -0.4, 0.2, 0.4, 0.14, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- L'AVANCE (v1.88)
+// Forgeron cuivre rouge : socle et bottes sombres, tablier clair, bourse de cuivre tenue à deux mains devant le ventre,
+// marteau levé à droite, capuche à deux yeux pâles et sac dorsal.
+const AVANCE: Vox[] = (() => {
+  const dk = 0x3a1a10;
+  const cloth = 0x7a3a20;
+  const mid = 0xc86a3a;
+  const hi = 0xff8a4a;
+  const pale = 0xffd8b0;
+  const glow = 0xfff0d8;
+  return [
+    b(0, 0.1, 0, 0.92, 0.2, 0.86, dk),
+    b(-0.24, 0.36, 0.02, 0.3, 0.42, 0.34, cloth),
+    b(0.24, 0.36, 0.02, 0.3, 0.42, 0.34, dk),
+    b(-0.24, 0.12, 0.28, 0.26, 0.16, 0.38, dk),
+    b(0.24, 0.12, 0.28, 0.26, 0.16, 0.38, cloth),
+    // Buste penché et tablier.
+    b(0, 0.82, 0.04, 0.74, 0.56, 0.52, mid),
+    b(0, 0.72, 0.31, 0.44, 0.46, 0.08, pale),
+    // Bourse de cuivre tenue devant.
+    b(0, 0.76, 0.5, 0.46, 0.42, 0.3, hi),
+    b(0, 0.98, 0.5, 0.3, 0.12, 0.22, mid),
+    b(0, 0.78, 0.66, 0.2, 0.2, 0.05, glow, true),
+    b(0, 1.06, 0.5, 0.14, 0.1, 0.12, glow, true),
+    b(-0.4, 0.76, 0.44, 0.2, 0.22, 0.22, mid),
+    b(0.4, 0.76, 0.44, 0.2, 0.22, 0.22, mid),
+    // Bras gauche le long du corps, bras droit levé avec le marteau.
+    b(-0.5, 1.0, 0.18, 0.22, 0.34, 0.28, hi),
+    b(-0.5, 0.74, 0.32, 0.2, 0.26, 0.24, cloth),
+    b(0.5, 1.1, 0.18, 0.22, 0.4, 0.28, hi),
+    b(0.52, 1.38, 0.24, 0.2, 0.22, 0.24, cloth),
+    b(0.52, 1.54, 0.24, 0.16, 0.44, 0.16, mid),
+    b(0.52, 1.76, 0.24, 0.42, 0.24, 0.3, pale),
+    b(0.52, 1.78, 0.4, 0.24, 0.12, 0.06, glow, true),
+    // Capuche et yeux pâles.
+    b(0, 1.34, 0.04, 0.46, 0.34, 0.44, hi),
+    b(0, 1.58, 0.0, 0.56, 0.18, 0.48, mid),
+    b(-0.1, 1.36, 0.26, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.36, 0.26, 0.09, 0.07, 0.06, glow, true),
+    // Sac dorsal.
+    b(0, 0.9, -0.4, 0.54, 0.74, 0.18, dk),
+    b(0, 1.16, -0.48, 0.3, 0.22, 0.06, glow, true),
+    b(0, 0.7, -0.48, 0.36, 0.1, 0.05, hi),
+  ];
+})();
+
 // --------------------------------------------------------------- LE LOQUET (gardien, v1.86)
 // Serrure de cuivre : socle de fonte et de cuivre, tambour cylindrique à coque blindée, anneau de verrous, quatre dents de clé
 // rayonnantes, canon central lumineux, anse de cuivre au-dessus et éclats clairs sur les dents. Exporté à part : pool loquetVis.
@@ -5621,6 +5761,61 @@ export const PIGNON_BOSS: Vox[] = (() => {
     const w = k % 2 === 0 ? 0.4 : 0.5;
     out.push(b(tx, 1.36, tz, w, 0.54, w, bright));
     out.push(b(tx, 1.36, tz, w * 0.5, 0.2, w * 0.5, glow, true));
+  }
+  return out;
+})();
+
+// --------------------------------------------------------------- LE MANDAT (gardien, v1.88)
+// Pupitre d'huissier de cuivre : socle de fonte et de cuivre, pupitre massif à lutrin incliné, grand parchemin clair
+// déroulé devant, trois sceaux lumineux en triangle sur le parchemin, deux bras levés, couronne de trois pointes et
+// œil central. Exporté à part : pool mandatVis.
+export const MANDAT_BOSS: Vox[] = (() => {
+  const dk = 0x24160c;
+  const iron = 0x4a3624;
+  const copper = 0xa86a3a;
+  const bright = 0xffc070;
+  const glow = 0xffe6b8;
+  const spark = 0xfff6d8;
+  const out: Vox[] = [
+    b(0, 0.14, 0, 2.4, 0.28, 2.4, dk),
+    b(0, 0.42, 0, 1.9, 0.28, 1.9, iron),
+    // Pupitre : caisse centrale blindée et lutrin incliné.
+    b(0, 1.3, -0.1, 1.6, 1.5, 1.3, iron),
+    b(0, 2.06, -0.1, 1.8, 0.2, 1.5, copper),
+    b(0, 1.24, 0.62, 1.4, 1.1, 0.22, copper),
+    b(0, 0.68, 0.5, 1.8, 0.18, 1.5, bright),
+    // Parchemin clair déroulé devant, avec ses trois sceaux.
+    b(0, 1.36, 0.8, 1.0, 1.0, 0.1, glow),
+    b(0, 1.9, 0.84, 1.1, 0.12, 0.14, spark),
+    b(0, 0.84, 0.84, 1.1, 0.12, 0.14, spark),
+    b(-0.26, 1.64, 0.9, 0.24, 0.24, 0.08, bright, true),
+    b(0.26, 1.64, 0.9, 0.24, 0.24, 0.08, bright, true),
+    b(0, 1.2, 0.9, 0.26, 0.26, 0.08, spark, true),
+    // Deux bras levés de chaque côté, mains lumineuses.
+    b(-1.0, 1.6, 0.1, 0.3, 0.9, 0.34, copper),
+    b(1.0, 1.6, 0.1, 0.3, 0.9, 0.34, copper),
+    b(-1.04, 2.16, 0.12, 0.36, 0.28, 0.4, iron),
+    b(1.04, 2.16, 0.12, 0.36, 0.28, 0.4, iron),
+    b(-1.04, 2.34, 0.16, 0.16, 0.12, 0.2, spark, true),
+    b(1.04, 2.34, 0.16, 0.16, 0.12, 0.2, spark, true),
+    // Couronne de trois pointes et œil central.
+    b(0, 2.3, -0.1, 0.7, 0.3, 0.7, copper),
+    b(0, 2.6, -0.1, 0.2, 0.5, 0.2, bright),
+    b(-0.32, 2.52, -0.1, 0.18, 0.32, 0.18, bright),
+    b(0.32, 2.52, -0.1, 0.18, 0.32, 0.18, bright),
+    b(0, 2.9, -0.1, 0.3, 0.16, 0.3, glow, true),
+    b(0, 1.44, -0.78, 0.5, 0.5, 0.14, dk),
+    b(0, 1.44, -0.86, 0.26, 0.26, 0.06, glow, true),
+    // Quatre clous clairs sur le socle.
+    b(-1.0, 0.3, 1.0, 0.22, 0.22, 0.22, bright),
+    b(1.0, 0.3, 1.0, 0.22, 0.22, 0.22, bright),
+    b(-1.0, 0.3, -1.0, 0.22, 0.22, 0.22, bright),
+    b(1.0, 0.3, -1.0, 0.22, 0.22, 0.22, bright),
+  ];
+  // Deux ailes latérales de cuivre, à l'arrière du pupitre.
+  for (const side of [-1, 1]) {
+    out.push(b(side * 1.16, 1.3, -0.7, 0.3, 1.0, 0.9, copper));
+    out.push(b(side * 1.24, 1.56, -0.74, 0.14, 0.36, 0.5, bright));
   }
   return out;
 })();
@@ -5874,6 +6069,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   faraud: FARAUD,
   bielle: BIELLE,
   coulis: COULIS,
+  repons: REPONS,
+  declic: DECLIC,
+  avance: AVANCE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

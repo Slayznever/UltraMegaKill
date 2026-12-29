@@ -1521,8 +1521,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.85 ajoute LE NOYAU (chapitre 6 LA MACHINE-MONDE, index 5, niveau 59 = 6-10 LE CŒUR DE LA MACHINE) : trente-quatrième gardien.
 // La v1.86 ajoute LE LOQUET (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 68 = 7-09 LE GRAND PASSAGE) : trente-cinquième gardien.
 // La v1.87 ajoute LE PIGNON (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 66 = 7-07 LE LABYRINTHE D'ÉTAIN) : trente-sixième gardien.
+// La v1.88 ajoute LE MANDAT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 69 = 7-10 LA PORTE DE CUIVRE) : trente-septième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2195,6 +2196,26 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE : LA ROUE DENTÉE — six disques de cuivre 0xffc070 de 1,3 m dont les centres tournent autour du point verrouillé à 3,6 m du centre (rayon de l’anneau), répartis tous les 60° ; la roue fait un sixième de tour (60°) pendant 1,2 s de télégraphe ; à la fin, 14 dégâts si tu es à 1,3 m ou moins de l’un des six centres ; le centre (2,3 m autour du point verrouillé) et l’extérieur (au-delà de 4,9 m) sont sûrs ; récupération 1,3 s, recharge 1,6 à 2,2 s.',
     attacks: [
       { name: 'LA ROUE DENTÉE', windup: 1.2, damage: 14, text: 'Six disques de cuivre 0xffc070 à liseré sombre de rayon 1,3 m, dont les centres sont sur un anneau de 3,6 m de rayon (rayon de l’anneau) autour du point verrouillé (ta position au début de l’armement), répartis tous les 60° : la roue dentée fait un sixième de tour (60°) pendant les 1,2 s du télégraphe, dans le sens des aiguilles d’une montre. À la fin : 14 dégâts non parables si tu es à 1,3 m ou moins de l’un des six centres à cet instant (|Δy| < 2,6 m). Le centre est sûr : à 2,3 m ou moins du point verrouillé, aucune dent ne t’atteint ; l’extérieur aussi : au-delà de 4,9 m du point verrouillé. Entre les deux, reste dans le creux entre deux dents ou sors de l’anneau. Puis 1,3 s de récupération (il reste vulnérable pendant tout le combat : aucun coup ne ricoche), recharge 1,6 à 2,2 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.88 : LA PORTE DE CUIVRE (chapitre 7, index 6) a un huitième gardien, 7-10 LA PORTE DE CUIVRE (niveau 69) — LE MANDAT
+  // Invocation : une attaque, LE MANDAT — trois cercles d'invocation (le point verrouillé et deux cercles latéraux à 3,4 m) ;
+  // un cercle que tu tiens à la fin des 1,2 s est brisé, chaque cercle vide invoque un L'AVANCE (deux serviteurs vivants au plus) ;
+  // aucun dégât direct, recharge 2,0 à 2,6 s ; il prend des dégâts à tout moment.
+  {
+    id: 'mandat',
+    name: 'LE MANDAT',
+    subtitle: 'L’ordre de la Porte',
+    chapter: 6,
+    level: 69,
+    hp: 312,
+    attackType: 'invocation',
+    attackTypes: ['invocation'],
+    attackSummary: 'UNE ATTAQUE : LE MANDAT — trois cercles d’invocation cuivre 0xffb050 de 1,8 m, l’un centré sur le point verrouillé (ta position au début de l’armement) et deux autres à 3,4 m de part et d’autre sur l’axe perpendiculaire ; 1,2 s de télégraphe ; à la fin, chaque cercle où aucune cible vivante ne se tient (1,8 m ou moins du centre) invoque un L’AVANCE (deux serviteurs vivants au plus à la fois) et un cercle tenu est brisé ; aucun dégât direct ; recharge 2,0 à 2,6 s.',
+    attacks: [
+      { name: 'LE MANDAT', windup: 1.2, damage: 0, text: 'Trois cercles d’invocation cuivre 0xffb050 à liseré sombre de rayon 1,8 m : l’un centré sur ta position au début de l’armement (le point verrouillé), les deux autres à 3,4 m de part et d’autre sur l’axe perpendiculaire à l’axe gardien → point verrouillé. À la fin des 1,2 s du télégraphe : chaque cercle où aucune cible vivante ne se tient (à 1,8 m ou moins du centre, |Δy| < 2,6 m) invoque un serviteur — un L’AVANCE — au centre du cercle, dans la limite de deux serviteurs vivants à la fois ; un cercle tenu par le joueur est brisé et n’invoque rien. Aucun dégât direct : le danger, ce sont les serviteurs. Recharge 2,0 à 2,6 s ; il reste vulnérable pendant tout le combat.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

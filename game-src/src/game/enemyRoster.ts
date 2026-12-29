@@ -38,6 +38,7 @@
 // + 3 de la v1.85 (LA RANCUNE, cercle verrouillé qui ne frappe que si tu l’as blessée pendant l’armement — ne tire pas ; LA DÎME, cercle verrouillé qui ne frappe que si tu as regagné des PV pendant l’armement — ne te soigne pas ; et LE CORTÈGE, cercle verrouillé qui ne frappe que si un autre ennemi ordinaire vit dans 8,0 m — isole-le),
 // + 3 de la v1.86 (LA POIGNE, mêlée rapprochée : cercle sur elle qui ne frappe que si tu es devant elle pendant les 1,0 s — contourne-la ; LE PALET, cercle d’élan qui ne lance un projectile lent et parryable que si tu es encore dans le cercle à la fin des 1,05 s — sors du cercle ; et LA NOURRICE, soutien : soigne l’allié blessé le plus proche (+20 PV) et le soin éclate en un cercle de 3,0 m qui ne frappe que si tu es dedans à la fin des 1,0 s),
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
+// + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -172,6 +173,9 @@ export type EnemyType =
   | 'faraud'
   | 'bielle'
   | 'coulis'
+  | 'repons'
+  | 'declic'
+  | 'avance'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -212,7 +216,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2312,6 +2316,61 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xf0f0ff, corpseColor: 0x34343a, heal: 20, points: 555, ranged: 0,
     newcomer: true, wave: 'v1.87',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.88)
+  // CE QU'IL FAIT : cercle à deux temps — il garde 8 à 13 m à vue (2,9 m/s), s'arrête de 5 à 14 m et télégraphie 0,95 s un
+  // cercle or blanc 0xfff0c8 de rayon fixe 3,0 m au point verrouillé ; à la fin, 13 dégâts dans le cercle, puis le même cercle
+  // reprend aussitôt 0,55 s au même point et frappe une seconde fois (13 dégâts) : reste dehors pour les deux temps.
+  { type: 'repons',
+    name: 'LE RÉPONS',
+    role: 'Cercle à deux temps : frappe à 0,95 s, puis reprend 0,55 s au même point et frappe encore — reste dehors pour les deux',
+    tag: 'LE RÉPONS — SON CERCLE FRAPPE DEUX FOIS AU MÊME POINT (0,95 s PUIS 0,55 s PLUS TARD) : NE REVIENS PAS DEDANS TROP VITE',
+    behavior:
+      'Chantre des salles du Panthéon (forcé en 5-04 LA NEF BLANCHE, 5-05 LES GRANDES ORGUES, 5-08 LES MARCHES D’OR et 5-09 LE SANCTUAIRE) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s un cercle or blanc 0xfff0c8 de rayon FIXE 3,0 m centré sur ta position au début de l’armement. À la fin du premier temps : 13 dégâts non parables si tu es dans le cercle (≤ 3,0 m, |Δy| < 2,6 m). Le cercle ne s’efface pas : il reprend aussitôt 0,55 s au même point verrouillé et frappe une seconde fois, 13 dégâts, au même endroit. Frappe 0,35 s, puis récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Deux temps, un seul réflexe : reste dehors jusqu’à la fin du second. Le piège est de revenir dans le cercle dès le premier coup passé : le second temps frappe 0,55 s plus tard, au même point. Attends que le second cercle s’éteigne (0,9 s de récupération) pour retraverser, ou fais le tour par l’extérieur.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 47, speed: 2.9, radius: 0.62, height: 2.02, headY: 1.75, headR: 0.32,
+    color: 0xfff0c8, corpseColor: 0x4a4028, heal: 20, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.88',
+  },
+  // CE QU'ELLE FAIT : elle garde 4 à 7 m à vue (2,8 m/s), s'arrête et télégraphie 1,0 s un cercle vert d'eau 0xa8ffd8 de rayon
+  // fixe 3,0 m au point verrouillé ; le cercle se pare : dès 0,6 s d'armement, un coup de mêlée (F) porté face à elle et à moins
+  // de 3,6 m l'étourdit ; sinon, 14 dégâts à la fin si la cible est dans le cercle.
+  { type: 'declic',
+    name: 'LE DÉCLIC',
+    role: 'Cercle parryable : reste dedans, fais face et pare dans la fenêtre (0,6 s) pour l’étourdir — sinon sors du cercle',
+    tag: 'LE DÉCLIC — SON CERCLE SE PARE : RESTE DEDANS, FAIS FACE ET PARE DANS LA FENÊTRE POUR L’ÉTOURDIR, SINON SORS',
+    behavior:
+      'Machine à déclic des salles de la Machine-Monde (forcée en 6-03 LA CHAUDIÈRE, 6-07 LE PILON, 6-09 LE VERROU et 6-10 LE CŒUR DE LA MACHINE) : elle garde 4 à 7 m à vue (2,8 m/s), plus près que les autres. Depuis 4 à 8 m et à vue, elle s’arrête et télégraphie 1,0 s un cercle vert d’eau 0xa8ffd8 de rayon FIXE 3,0 m centré sur ta position au début de l’armement. Le cercle est PARABLE : à partir de 0,6 s d’armement, un coup de mêlée (F) porté face à elle et à moins de 3,6 m l’étourdit et l’annule. Sinon, à la fin des 1,0 s : 14 dégâts non parables si tu es dans le cercle (≤ 3,0 m, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,4 à 3,2 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Deux solutions. La simple : sors du cercle de 3,0 m pendant les 1,0 s. La récompense : reste dedans, approche-toi à moins de 3,6 m, regarde-la et pare (F) pendant la fenêtre qui s’ouvre à 0,6 s — le coup déclenche la parade, l’étourdit 2,4 s et lui coûte 8 PV. Un dash au dernier moment te sort aussi du cercle.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-03',
+    hp: 50, speed: 2.8, radius: 0.64, height: 2.06, headY: 1.78, headR: 0.32,
+    color: 0xa8ffd8, corpseColor: 0x1c3a30, heal: 21, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.88',
+  },
+  // CE QU'IL FAIT : cercle à nourrir — il garde 8 à 13 m à vue (2,9 m/s), s'arrête de 5 à 14 m et télégraphie 0,95 s un cercle
+  // cuivre rouge 0xff8a4a de rayon fixe 3,0 m au point verrouillé ; à la fin, 13 dégâts SI tu es dans le cercle ET que tu ne lui
+  // as porté aucun coup pendant l'armement ; un seul coup au but désarme le cercle.
+  { type: 'avance',
+    name: 'L’AVANCE',
+    role: 'Cercle à nourrir : ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la pour désarmer le cercle',
+    tag: 'L’AVANCE — SON CERCLE NE FRAPPE QUE SI TU NE LUI AS PORTÉ AUCUN COUP PENDANT LES 0,95 s : TOUCHE-LA',
+    behavior:
+      'Avanceur des salles de la Porte de Cuivre (forcé en 7-03 LA FONTE DES CLOCHES, 7-04 LE PONT DE LAMES, 7-06 LES GOULOTTES et 7-07 LE LABYRINTHE D’ÉTAIN) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s un cercle cuivre rouge 0xff8a4a de rayon FIXE 3,0 m centré sur ta position au début de l’armement. À la fin : 13 dégâts non parables SI tu es dans le cercle (≤ 3,0 m, |Δy| < 2,6 m) ET qu’il n’a perdu aucun PV pendant l’armement. Un seul coup au but (balle, mêlée, explosif) pendant les 0,95 s vide le cercle : il ne fait rien, mais l’AVANCE ne perd pas de PV supplémentaire. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Touche-la pendant les 0,95 s : un seul coup au but suffit, il n’a pas de bouclier. C’est l’inverse de LA RANCUNE, qui frappe si tu l’as blessée. Sans coup au but, sors du cercle de 3,0 m comme d’habitude. Attention : six L’AVANCE côte à côte demandent six touches différentes — si tu n’as qu’une cible par tir, sors du cercle plutôt que de compter sur le coup.',
+    survivalWave: 12,
+    fromChapter: 6,
+    since: '7-03',
+    hp: 48, speed: 2.9, radius: 0.62, height: 2.02, headY: 1.75, headR: 0.32,
+    color: 0xff8a4a, corpseColor: 0x4a2414, heal: 20, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.88',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2466,6 +2525,9 @@ export const V186_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.87 — Les trois espèces ajoutées par la vague v1.87 (LE FARAUD, LA BIELLE, LE COULIS). */
 export const V187_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.87').map((e) => e.type);
 
+/** v1.88 — Les trois espèces ajoutées par la vague v1.88 (LE RÉPONS, LE DÉCLIC, L’AVANCE). */
+export const V188_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.88').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2529,4 +2591,6 @@ export const ENEMY_ROSTER_STATS = {
   v184: ENEMY_ROSTER.filter((e) => e.wave === 'v1.84').length,
   v185: ENEMY_ROSTER.filter((e) => e.wave === 'v1.85').length,
   v186: ENEMY_ROSTER.filter((e) => e.wave === 'v1.86').length,
+  v187: ENEMY_ROSTER.filter((e) => e.wave === 'v1.87').length,
+  v188: ENEMY_ROSTER.filter((e) => e.wave === 'v1.88').length,
 };
