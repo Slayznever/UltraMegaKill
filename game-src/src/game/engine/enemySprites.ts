@@ -115,6 +115,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'girandole',
   'niche',
   'basilic',
+  'ressac',
+  'etreinte',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -224,6 +226,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   girandole: 0x3a1e0a,
   niche: 0x0e3a32,
   basilic: 0x243a10,
+  ressac: 0x123246,
+  etreinte: 0x34184a,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

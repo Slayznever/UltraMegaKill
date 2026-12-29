@@ -319,7 +319,8 @@ export type RoomLayout =
   | 'calvaire'
   | 'orgues'
   | 'stalles'
-  | 'diagonale';
+  | 'diagonale'
+  | 'tirebouchon';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -365,6 +366,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   orgues: 'LES ORGUES',
   stalles: 'LES STALLES',
   diagonale: 'LA DIAGONALE',
+  tirebouchon: 'LE TIRE-BOUCHON',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -566,6 +568,11 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // jusque-là. L'escalier diagonal est entièrement derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   9: 'diagonale',
   39: 'diagonale',
+  // v1.78 — 44e disposition, LE TIRE-BOUCHON, pour le chapitre 3 (LA FOURNAISE, indices 2) et le chapitre 5 (LE PANTHÉON,
+  // indices 4) : 3-10 CŒUR DU FOUR (29) et 5-10 L'ŒIL DE DIEU (49), deux niveaux sans gardien de salle et sans disposition
+  // imposée jusque-là. Les quatre murs sont derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  29: 'tirebouchon',
+  49: 'tirebouchon',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -999,6 +1006,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     // plus de 3,6 m derrière la herse.
     for (let i = 0; i < 6; i++) {
       blocks.push({ x: x - 3.5 + 1.4 * i, z: -l * (0.46 + 0.05 * i), sx: 1.4, sy: 0.4 * (i + 1), sz: 2.2 });
+    }
+  } else if (layout === 'tirebouchon') {
+    // Le Tire-bouchon (chapitres 3 et 5, v1.78, 3-10 et 5-10) : quatre murs solides de 2,4 m en chicane serrée (double S) ;
+    // chacun part d'un mur latéral et s'arrête au-delà de l'axe (1,6 w de large, 0,8 m d'épaisseur), laissant un passage
+    // de 0,4 w de l'autre côté : gauche, droite, gauche, droite, à z = −0,40 l, −0,505 l, −0,61 l et −0,715 l. Quatre blocs,
+    // tous solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres :
+    // le premier mur est à −0,40 l (2,1 m au moins derrière la herse pour l = 28).
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      blocks.push({ x: x + side * 0.2 * w, z: -l * (0.40 + 0.105 * i), sx: 1.6 * w, sy: 2.4, sz: 0.8 });
     }
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
@@ -1644,6 +1661,18 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     31: 'basilic', 19: 'basilic', 53: 'basilic',    // 4-02 LES FOSSES, 2-10 LE BUTIN, 6-04 LE CONVOYEUR CÉLESTE
   };
 
+  // v1.78 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle, hors
+  // niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même
+  // effectif : un emplacement existant change de type), à (p.x + 9,0 ; −8,5) pour LE RESSAC et à (p.x − 9,0 ; −8,5) pour
+  // L'ÉTREINTE : même z que les vagues v1.69 à v1.77, hors blocs, hors des caisses et barils et à 2,1 m au moins du mur
+  // latéral (vérifié par shots/v178-check.mjs).
+  const V178_FORCED_RESSAC: Record<number, EnemyType> = {
+    4: 'ressac', 26: 'ressac', 42: 'ressac',     // 1-05 LE DÉTROIT, 3-07 LE MARTEAU, 5-03 LE CHŒUR DE MARBRE
+  };
+  const V178_FORCED_ETREINTE: Record<number, EnemyType> = {
+    11: 'etreinte', 38: 'etreinte', 54: 'etreinte',    // 2-02 SALLE DES COMPTES, 4-09 LA DERNIÈRE PORTE, 6-05 L'HORLOGE MÈRE
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -2103,6 +2132,22 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const type = (forcedV177Niche ?? forcedV177Basilic)!;
     const fx = forcedV177Niche ? p.x + 8.5 : p.x - 8.5;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.6)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.78 — placement en dur, en dernier : un emplacement de plus porte LE RESSAC (à p.x + 9,0 ; −8,5) ou L'ÉTREINTE (à
+  // p.x − 9,0 ; −8,5), même effectif et sans effacer les placements précédents (tous à |dx| ≤ 8,5).
+  const forcedV178Ressac = V178_FORCED_RESSAC[level];
+  const forcedV178Etreinte = V178_FORCED_ETREINTE[level];
+  if (forcedV178Ressac || forcedV178Etreinte) {
+    const type = (forcedV178Ressac ?? forcedV178Etreinte)!;
+    const fx = forcedV178Ressac ? p.x + 9.0 : p.x - 9.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.7)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4861,6 +4906,52 @@ void main() {
     this.pulseLamp(this.buildLevel, x + 3.4, h - 2.4, -l * 0.71, gold, 36, 24, 2.0);
   }
 
+  // v1.78 — LE TIRE-BOUCHON (chapitres 3 et 5, 3-10 et 5-10) : décor non solide des quatre murs — couronnement d'acier,
+  // liseré de cuivre au bout du passage, halo orange, faisceau, barre lumineuse le long du mur, arche d'acier, brume basse
+  // et deux lampes à arc. Déterministe, aucune collision nouvelle (les quatre murs de layoutBlocks font foi), acier, cuivre
+  // et kits existants, aucun shader neuf.
+  private dressV178Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xe08a4a;
+    const amber = 0xffb070;
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const z = -l * (0.40 + 0.105 * i);
+      const cx = x + side * 0.2 * w;
+      const tipX = x - side * 0.3 * w;
+      this.solid(cx, 2.4, z, 1.6 * w + 0.1, 0.08, 0.9, 'steel', false);
+      this.lightBar(tipX, 2.52, z, 0.08, 0.07, 0.7, copper, 0.8);
+      this.addGlow(tipX, 2.66, z, amber, 1.6, 1.6, 0.16);
+      this.lightBar(cx + side * 0.3 * w, 0.12, z + 0.46, 2.6, 0.06, 0.08, copper, 0.55);
+      this.lightBar(cx + side * 0.3 * w, 2.52, z, 2.6, 0.05, 0.07, amber, 0.7);
+    }
+    this.ceilingArch(x, w - 0.2, -l * 0.56, h, 'steel', copper, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, -l * 0.56, 0, 1, 0, w * 0.42, 1.6, 4.0, copper, 0.1);
+    this.pulseLamp(this.buildLevel, x - 0.4 * w, h - 2.4, -l * 0.46, amber, 38, 24, 1.4);
+    this.pulseLamp(this.buildLevel, x + 0.4 * w, h - 2.4, -l * 0.66, copper, 36, 24, 1.9);
+  }
+
+  // v1.78 — SALLE DU PISTON (1-04 SALLE DES PISTONS, niveau 3) : décor non solide de la salle du 27e gardien — deux vérins
+  // de cuivre factices le long des murs de l'arène (fût d'acier, culasse, bague luisante, halo), bande de cuivre au sol
+  // sous le gardien, arche d'acier, brume basse et une lampe à arc orange. Aucune collision nouvelle, kits existants.
+  private dressV178Piston(x: number, w: number, l: number, h: number): void {
+    const copper = 0xe08a4a;
+    const amber = 0xffb070;
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 1.7);
+      const pz = -l * 0.17;
+      this.solid(px, 0, pz, 0.9, 3.2, 0.9, 'steel', false);
+      this.solid(px, 3.2, pz, 1.15, 0.22, 1.15, 'steel', false);
+      this.lightBar(px, 1.5, pz + 0.48, 0.7, 0.07, 0.06, copper, 0.9);
+      this.lightBar(px, 0.08, pz, 1.5, 0.06, 1.5, amber, 0.4);
+      this.addGlow(px, 2.2, pz, amber, 1.6, 2.0, 0.12);
+    }
+    this.floorBand(x - 3.0, x + 3.0, -l * 0.34 - 0.5, -l * 0.34 - 0.25, 'hazard');
+    this.lightBar(x, 0.045, -l * 0.17, 0.1, 0.02, Math.min(6.0, l * 0.2), copper, 0.5);
+    this.ceilingArch(x, w - 0.2, -l * 0.17, h, 'steel', amber, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, -l * 0.17, 0, 1, 0, w * 0.3, 1.4, 2.8, copper, 0.09);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.17, amber, 42, 26, 1.6);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7521,6 +7612,11 @@ void main() {
     // v1.77 — LA DIAGONALE (chapitres 1 et 4, 1-10 et 4-10) : liserés d'or et d'ivoire sur les six marches, fanal d'ivoire
     // au sommet, arche, brume et deux lampes ; marbre, or et kits existants, aucun shader neuf.
     if (layout === 'diagonale') this.dressV177Layout(x, w, l, h);
+    // v1.78 — LE TIRE-BOUCHON (chapitres 3 et 5, 3-10 et 5-10) : couronnements, liserés de cuivre, halos, faisceaux, arche,
+    // brume et deux lampes ; acier et kits existants, aucun shader neuf.
+    if (layout === 'tirebouchon') this.dressV178Layout(x, w, l, h);
+    // v1.78 — SALLE DU PISTON (1-04, niveau 3) : deux vérins de cuivre factices, bande au sol, arche, brume et une lampe.
+    if (info.index === 3) this.dressV178Piston(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

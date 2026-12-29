@@ -52,10 +52,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "calvaire": "LE CALVAIRE",
   "orgues": "LES ORGUES",
   "stalles": "LES STALLES",
-  "diagonale": "LA DIAGONALE"
+  "diagonale": "LA DIAGONALE",
+  "tirebouchon": "LE TIRE-BOUCHON"
 };
 
-export const GAME_LAYOUT_COUNT = 43;
+export const GAME_LAYOUT_COUNT = 44;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -112,9 +113,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "colonnade",
     "name": "COLONNADE CENTRALE",
-    "levels": [
-      "5-10"
-    ]
+    "levels": []
   },
   {
     "id": "passages",
@@ -155,8 +154,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "NEF DES GALERIES",
     "levels": [
       "1-04",
-      "3-08",
-      "3-10"
+      "3-08"
     ]
   },
   {
@@ -370,6 +368,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-10",
       "4-10"
+    ]
+  },
+  {
+    "id": "tirebouchon",
+    "name": "LE TIRE-BOUCHON",
+    "levels": [
+      "3-10",
+      "5-10"
     ]
   }
 ];

@@ -4166,6 +4166,122 @@ const BASILIC: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE RESSAC (v1.78)
+// Rouleau bleu : socle et pieds sombres, torse et cou penchés, tête large à mâchoire luisante, crête de vague qui monte
+// derrière la tête (trois lames d'écume), dos en rouleau, nageoires latérales et goutte lumineuse au sommet.
+const RESSAC: Vox[] = (() => {
+  const dk = 0x163a52;
+  const mid = 0x2a7ab0;
+  const hi = 0x5ac8ff;
+  const glow = 0xa8e8ff;
+  const glowHi = 0xe8ffff;
+  return [
+    b(0, 0.1, 0, 0.95, 0.2, 0.9, dk),
+    b(0, 0.36, 0.04, 0.7, 0.34, 0.64, mid),
+    b(0, 0.62, 0.18, 0.56, 0.3, 0.5, hi),
+    b(0, 0.98, 0.2, 0.42, 0.36, 0.42, mid),
+    b(0, 1.32, 0.26, 0.52, 0.34, 0.46, hi),
+    b(0, 1.26, 0.52, 0.34, 0.16, 0.12, mid),
+    b(0, 1.22, 0.59, 0.24, 0.05, 0.05, glowHi, true),
+    b(-0.16, 1.42, 0.46, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.16, 1.42, 0.46, 0.1, 0.08, 0.06, glowHi, true),
+    b(0, 1.62, -0.04, 0.2, 0.5, 0.34, hi),
+    b(0, 1.9, -0.3, 0.18, 0.4, 0.34, glow, true),
+    b(0, 1.66, -0.5, 0.3, 0.24, 0.36, mid),
+    b(0, 1.3, -0.46, 0.4, 0.6, 0.28, hi),
+    b(0, 0.8, -0.5, 0.56, 0.5, 0.3, mid),
+    b(0, 1.52, -0.06, 0.5, 0.12, 0.2, glow, true),
+    b(0.42, 0.72, 0.16, 0.26, 0.34, 0.4, mid),
+    b(-0.42, 0.72, 0.16, 0.26, 0.34, 0.4, mid),
+    b(0.62, 1.02, 0.28, 0.16, 0.12, 0.3, hi),
+    b(-0.62, 1.02, 0.28, 0.16, 0.12, 0.3, hi),
+    b(0.56, 0.5, 0.42, 0.18, 0.1, 0.26, glow, true),
+    b(-0.56, 0.5, 0.42, 0.18, 0.1, 0.26, glow, true),
+    b(0.28, 0.1, 0.2, 0.26, 0.14, 0.4, dk),
+    b(-0.28, 0.1, 0.2, 0.26, 0.14, 0.4, dk),
+    b(0, 0.5, 0.34, 0.3, 0.12, 0.1, glow, true),
+    b(0, 1.76, 0.02, 0.14, 0.14, 0.14, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ÉTREINTE (v1.78)
+// Anneau vivant violet : socle sombre, corps et cou fins, tête à grande orbite et œil luisant, deux bras en arc qui se
+// rejoignent devant en tenaille (mains luisantes), jupe de segments, halo dorsal et pointe lumineuse dorsale.
+const ETREINTE: Vox[] = (() => {
+  const dk = 0x2c1440;
+  const mid = 0x6a2a9a;
+  const hi = 0xd86aff;
+  const glow = 0xf0a8ff;
+  const glowHi = 0xfff0ff;
+  return [
+    b(0, 0.12, 0, 0.86, 0.24, 0.86, dk),
+    b(0, 0.4, -0.04, 0.56, 0.36, 0.5, mid),
+    b(0, 0.78, -0.04, 0.42, 0.36, 0.38, hi),
+    b(0, 1.12, 0.06, 0.36, 0.3, 0.34, mid),
+    b(0, 1.42, 0.1, 0.44, 0.34, 0.4, hi),
+    b(0, 1.44, 0.32, 0.28, 0.24, 0.08, dk),
+    b(0, 1.44, 0.37, 0.16, 0.16, 0.06, glowHi, true),
+    b(-0.3, 1.5, 0.1, 0.1, 0.1, 0.1, hi),
+    b(0.3, 1.5, 0.1, 0.1, 0.1, 0.1, hi),
+    b(0.46, 1.0, 0.18, 0.3, 0.3, 0.3, mid),
+    b(-0.46, 1.0, 0.18, 0.3, 0.3, 0.3, mid),
+    b(0.86, 1.02, 0.5, 0.2, 0.22, 0.38, hi),
+    b(-0.86, 1.02, 0.5, 0.2, 0.22, 0.38, hi),
+    b(0.62, 0.98, 0.86, 0.22, 0.2, 0.34, mid),
+    b(-0.62, 0.98, 0.86, 0.22, 0.2, 0.34, mid),
+    b(0.3, 0.96, 1.0, 0.16, 0.16, 0.22, glow, true),
+    b(-0.3, 0.96, 1.0, 0.16, 0.16, 0.22, glow, true),
+    b(0.9, 1.24, 0.34, 0.1, 0.1, 0.1, glowHi, true),
+    b(-0.9, 1.24, 0.34, 0.1, 0.1, 0.1, glowHi, true),
+    b(0.32, 0.24, 0.24, 0.22, 0.24, 0.3, mid),
+    b(-0.32, 0.24, 0.24, 0.22, 0.24, 0.3, mid),
+    b(0, 0.26, 0.32, 0.26, 0.2, 0.18, hi),
+    b(0, 1.66, -0.26, 0.5, 0.14, 0.2, glow, true),
+    b(0, 1.56, -0.46, 0.2, 0.36, 0.24, mid),
+    b(0, 0.62, -0.36, 0.34, 0.34, 0.2, dk),
+    b(0, 0.96, 0.2, 0.14, 0.14, 0.06, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE PISTON (gardien, v1.78)
+// Vérin de cuivre : socle et patins sombres, bloc et bagues de cuivre, tige d'acier, grosse tête de piston à plateau de
+// frappe, visière à deux yeux luisants, cœur lumineux, tubulures latérales à volants et plot de sommet.
+// Exporté à part : le gardien LE PISTON est le seul gardien de salle à ne pas dessiner le modèle SALLE.
+export const PISTON_BOSS: Vox[] = (() => {
+  const dk = 0x2c2018;
+  const steel = 0x6a6660;
+  const copper = 0x9a5a2c;
+  const copperHi = 0xe0924a;
+  const trim = 0xffc070;
+  const glow = 0xfff0c0;
+  const eye = 0xfff8e0;
+  return [
+    b(0, 0.14, 0, 1.5, 0.28, 1.3, dk),
+    b(-0.62, 0.36, 0.2, 0.34, 0.3, 0.9, steel),
+    b(0.62, 0.36, 0.2, 0.34, 0.3, 0.9, steel),
+    b(0, 0.5, 0, 1.0, 0.5, 0.9, copper),
+    b(0, 0.86, 0.02, 0.78, 0.3, 0.72, copperHi),
+    b(0, 1.24, 0.02, 0.5, 0.5, 0.5, steel),
+    b(0, 1.6, 0.02, 0.6, 0.24, 0.56, copper),
+    b(0, 2.12, 0.02, 0.56, 0.8, 0.56, copper),
+    b(0, 2.6, 0.02, 0.96, 0.28, 0.86, copperHi),
+    b(0, 2.82, 0.02, 0.7, 0.16, 0.6, trim),
+    b(0, 2.42, 0.34, 0.34, 0.2, 0.12, dk),
+    b(-0.12, 2.42, 0.41, 0.09, 0.08, 0.05, eye, true),
+    b(0.12, 2.42, 0.41, 0.09, 0.08, 0.05, eye, true),
+    b(0, 1.86, 0.34, 0.3, 0.14, 0.08, glow, true),
+    b(-0.52, 0.9, 0.02, 0.14, 0.5, 0.2, copper),
+    b(0.52, 0.9, 0.02, 0.14, 0.5, 0.2, copper),
+    b(-0.7, 1.24, 0.02, 0.24, 0.2, 0.24, trim),
+    b(0.7, 1.24, 0.02, 0.24, 0.2, 0.24, trim),
+    b(0, 0.5, 0.5, 0.6, 0.18, 0.1, glow, true),
+    b(-0.36, 2.2, -0.06, 0.1, 0.5, 0.3, copperHi),
+    b(0.36, 2.2, -0.06, 0.1, 0.5, 0.3, copperHi),
+    b(0, 2.96, 0.02, 0.3, 0.1, 0.3, copper),
+    b(0, 0.28, 0.52, 0.9, 0.1, 0.12, trim),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4272,6 +4388,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   girandole: GIRANDOLE,
   niche: NICHE,
   basilic: BASILIC,
+  ressac: RESSAC,
+  etreinte: ETREINTE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

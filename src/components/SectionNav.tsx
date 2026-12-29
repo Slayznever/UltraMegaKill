@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 const sections = [
   { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
+  { id: 'v178', label: 'v1.78', num: '01+' },
+  { id: 'lecture-v178', label: 'LECTURE v1.78', num: '01+' },
   { id: 'v177', label: 'v1.77', num: '01+' },
   { id: 'lecture-v177', label: 'LECTURE v1.77', num: '01+' },
   { id: 'v176', label: 'v1.76', num: '01+' },
@@ -84,7 +86,7 @@ const sections = [
   { id: 'dossiers', label: 'DOSSIERS', num: '07' },
   { id: 'bestiaire', label: 'BESTIAIRE', num: '08' },
   { id: 'trouver-especes', label: 'OÙ TROUVER CHAQUE ESPÈCE', num: '08+' },
-  { id: 'gardiens-salle', label: 'LES 26 GARDIENS DE SALLE', num: '08++' },
+  { id: 'gardiens-salle', label: 'LES 27 GARDIENS DE SALLE', num: '08++' },
   { id: 'lexique', label: 'LEXIQUE', num: '09' },
   { id: 'style', label: 'STYLE', num: '10' },
   { id: 'secrets', label: 'SECRETS', num: '11' },

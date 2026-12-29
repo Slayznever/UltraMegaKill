@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V178, RENDER_PERF_V178 } from '../data/gameV178Render';
 import { DESIGN_V177, RENDER_PERF_V177 } from '../data/gameV177Render';
 import { DESIGN_V176, RENDER_PERF_V176 } from '../data/gameV176Render';
 import { DESIGN_V175, RENDER_PERF_V175 } from '../data/gameV175Render';
@@ -811,6 +812,125 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v178" data-design-v178="true" data-design-v178-perf="true" data-design-v178-perf-status="concluante-medianes">
+          <h5>LECTURE v1.78 — 106e ESPÈCE LE RESSAC (DEMI-CERCLE ARRIÈRE BLEU 0x5ac8ff DE 4,0 m, 1,0 s, 12 DÉGÂTS DANS LA MOITIÉ ARRIÈRE, 8 DISQUES DE 1,9 m), 107e ESPÈCE L’ÉTREINTE (CERCLE VIOLET 0xd86aff REFERMÉ DE 6,0 m À 2,0 m, 1,2 s, 12 DÉGÂTS SI TU ES HORS DU CERCLE FINAL), 27e GARDIEN LE PISTON (1-04 SALLE DES PISTONS, LE PRÉLUDE, 305 PV, LA PRESSE PUIS LE REFOULEMENT), 44e DISPOSITION LE TIRE-BOUCHON (3-10 ET 5-10), PASSE VISUELLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V178.resume}
+          </p>
+          <p>
+            <b>LE RESSAC :</b> {DESIGN_V178.ressac}
+          </p>
+          <p>
+            <b>LE DEMI-CERCLE ARRIÈRE :</b> {DESIGN_V178.ressacDemiCercle}
+          </p>
+          <p>
+            <b>L’ÉTREINTE :</b> {DESIGN_V178.etreinte}
+          </p>
+          <p>
+            <b>LE CERCLE QUI SE REFERME :</b> {DESIGN_V178.etreinteCercle}
+          </p>
+          <p>
+            <b>LE PISTON :</b> {DESIGN_V178.piston}
+          </p>
+          <p>
+            <b>LA PRESSE PUIS LE REFOULEMENT :</b> {DESIGN_V178.pistonDeuxAttaques}
+          </p>
+          <p>
+            <b>LE TIRE-BOUCHON :</b> {DESIGN_V178.tirebouchon}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V178.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V178.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V178.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V178.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V178.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V178.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v178-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900 : deux séries de mesure pour la v1.78.0 (médianes 11,0 et 11,0 ms sous le budget de 13,2 ms, p95 14,9 et 23,5 ms) ; références publiées par le site : v1.73.0 (même salle, même protocole) et v1.77.0 (même salle, même script).
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">v1.77 — MÉDIANE / P95</th>
+                  <th scope="col">v1.78 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
+                  <th scope="col">STATUT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V178.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.73">
+                      {RENDER_PERF_V178.refV173[index]?.median} / {RENDER_PERF_V178.refV173[index]?.p95}
+                    </td>
+                    <td data-label="v1.77">
+                      {RENDER_PERF_V178.refV177[index]?.median} / {RENDER_PERF_V178.refV177[index]?.p95}
+                    </td>
+                    <td data-label="v1.78">
+                      {pass.median} / {pass.p95}
+                    </td>
+                    <td data-label="BUDGET">{RENDER_PERF_V178.budget} ms</td>
+                    <td data-label="STATUT">MÉDIANE SOUS LE BUDGET</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V178.status}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V178.protocol}
+          </p>
+          <p>
+            <b>COMPTEURS v1.78.0 (6-06 LE CARILLON, 2 SÉRIES) :</b>{' '}
+            {RENDER_PERF_V178.passes
+              .map((pass) => `${pass.label} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.73.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V178.refV173
+              .map((pass) => `${pass.pass} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.77.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V178.refV177
+              .map((pass) => `${pass.pass} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p className="grn-note" data-perf-v178-note="true">
+            {RENDER_PERF_V178.note}
+          </p>
+          <p className="grn-note" data-perf-v178-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V178.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V178.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V178.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v177" data-design-v177="true" data-design-v177-perf="true" data-design-v177-perf-status="concluante-medianes">

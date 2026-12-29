@@ -1511,8 +1511,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.75 ajoute LE LINGOT (chapitre 2 LA FOURNAISE, index 2, niveau 27 = 3-08 SCORIES) : vingt-quatrième gardien.
 // La v1.76 ajoute LE RESSORT (chapitre 1 LE COFFRE, index 1, niveau 17 = 2-08 LA CHAMBRE FORTE) : vingt-cinquième gardien.
 // La v1.77 ajoute LE RELIQUAIRE (chapitre 4 LE PANTHÉON, index 4, niveau 43 = 5-04 LA NEF BLANCHE) : vingt-sixième gardien.
+// La v1.78 ajoute LE PISTON (chapitre 1 LE PRÉLUDE, index 0, niveau 3 = 1-04 SALLE DES PISTONS) : vingt-septième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2002,6 +2003,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LA RELIQUE', windup: 1.0, damage: 12, text: 'Un cercle or blanc 0xffe9b0 à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 1,0 s ; 12 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors, et reste dehors : le même point frappe une seconde fois.' },
       { name: 'LA RIPOSTE', windup: 0.5, damage: 11, text: '0,35 s après LA RELIQUE, le même cercle 0xffe9b0 de 3,2 m se rallume au même point verrouillé pendant 0,5 s ; 11 dégâts non parables si tu es dedans à la fin. Puis il s’ouvre 1,5 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.78 : LE PRÉLUDE (chapitre 0, index 0) a un quatrième gardien, 1-04 SALLE DES PISTONS (niveau 3) — LE PISTON
+  {
+    id: 'piston',
+    name: 'LE PISTON',
+    subtitle: 'Vérin de la salle des pistons',
+    chapter: 0,
+    level: 3,
+    hp: 305,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ALTERNÉES : LA PRESSE — un cercle cuivre 0xff8a3c de 3,0 m verrouillé sur ta position (télégraphe 1,0 s, 13 dégâts) ; LE REFOULEMENT — un anneau cuivre 0xff8a3c centré sur ta position, rayon intérieur 1,4 m et extérieur 4,6 m (télégraphe 1,1 s, 14 dégâts dans la couronne) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LA PRESSE', windup: 1.0, damage: 13, text: 'Un cercle cuivre 0xff8a3c à liseré sombre de 3,0 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 1,0 s ; 13 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,0 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors.' },
+      { name: 'LE REFOULEMENT', windup: 1.1, damage: 14, text: 'Un anneau cuivre 0xff8a3c à liseré sombre centré sur ta position verrouillée : bord intérieur 1,4 m, bord extérieur 4,6 m, pendant 1,1 s ; 14 dégâts non parables si tu es dans la couronne à la fin (1,4 m < distance au centre ≤ 4,6 m, |Δy| < 2,6 m). Le centre (≤ 1,4 m) et l’extérieur (> 4,6 m) sont sûrs : reste près de ton point de départ ou sors du grand cercle. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
