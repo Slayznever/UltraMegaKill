@@ -1,6 +1,6 @@
 /* =========================================================
    VAGUE 96 — page « LES FAMILLES DE MÉCANIQUE » (#familles).
-   Les 121 espèces de ENEMY_ROSTER rangées en 14 familles par mécanique d'attaque
+   Les 124 espèces de ENEMY_ROSTER rangées en 14 familles par mécanique d'attaque
    (game-src/src/game/enemies/enemies.ts). Filtres famille + chapitre + recherche locale,
    ancres #famille-<id>, liens profonds ?fam=<id>#familles, tableau empilé sous 700 px.
    Chargé après comparateur.css. Chiffres tabulaires, survols sur pointeur fin seulement,
@@ -587,4 +587,26 @@
 .reduce-motion .fam-select select,
 .reduce-motion .fam-reset {
   transition: none !important;
+}
+
+
+/* v1.85 : retouches légères sur les seuls blocs neufs (#v185, #lecture-v185, #design-v185). */
+#v185 .v185-card {
+  border-left: 2px solid rgba(193, 18, 31, 0.55);
+}
+#v185 .v185-card[data-v185-feature='06'],
+#lecture-v185 .v185-check[data-v185-check='lisibilite'] {
+  border-left: 2px solid rgba(140, 232, 208, 0.55);
+}
+#v185 .v185-shot .v137-shot__frame {
+  box-shadow: 0 0 0 1px rgba(193, 18, 31, 0.35);
+}
+#design-v185 {
+  border-left: 2px solid rgba(140, 232, 208, 0.45);
+  padding-left: 0.9rem;
+}
+@media (max-width: 640px) {
+  #design-v185 {
+    padding-left: 0.6rem;
+  }
 }

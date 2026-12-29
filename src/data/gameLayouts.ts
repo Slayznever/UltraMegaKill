@@ -59,10 +59,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "reduit": "LE RÉDUIT",
   "cirque": "LE CIRQUE",
   "chas": "LE CHAS",
-  "gradin": "LE GRADIN"
+  "gradin": "LE GRADIN",
+  "carrefour": "LE CARREFOUR"
 };
 
-export const GAME_LAYOUT_COUNT = 50;
+export const GAME_LAYOUT_COUNT = 51;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -138,9 +139,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "turbines",
     "name": "TURBINES JUMELLES",
-    "levels": [
-      "6-05"
-    ]
+    "levels": []
   },
   {
     "id": "engrenages",
@@ -404,7 +403,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "chas",
     "name": "LE CHAS",
     "levels": [
-      "7-07",
       "7-08"
     ]
   },
@@ -414,6 +412,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "2-02",
       "4-02"
+    ]
+  },
+  {
+    "id": "carrefour",
+    "name": "LE CARREFOUR",
+    "levels": [
+      "6-05",
+      "7-07"
     ]
   }
 ];

@@ -29,6 +29,7 @@ import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
 import { DESIGN_V182 } from '../data/gameV182Render';
 import { DESIGN_V183 } from '../data/gameV183Render';
 import { DESIGN_V184 } from '../data/gameV184Render';
+import { DESIGN_V185 } from '../data/gameV185Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
@@ -933,6 +934,69 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v185" data-design-v185="true" data-design-v185-perf="false" data-design-v185-perf-status="non-mesuree">
+          <h5>LECTURE v1.85 — 122e ESPÈCE LA RANCUNE (CERCLE ROSE 0xff4a7a DE 3,0 m VERROUILLÉ, 1,0 s, 13 DÉGÂTS SEULEMENT SI TU L’AS BLESSÉE PENDANT L’ARMEMENT), 123e ESPÈCE LA DÎME (CERCLE OR PÂLE 0xffe066 DE 3,2 m VERROUILLÉ, 1,05 s, 15 DÉGÂTS SEULEMENT SI TES PV ONT AUGMENTÉ), 124e ESPÈCE LE CORTÈGE (CERCLE CYAN 0x5ac8ff DE 3,2 m VERROUILLÉ, 1,05 s, 15 DÉGÂTS SEULEMENT SI UN AUTRE ENNEMI ORDINAIRE VIVANT EST À 8,0 m OU MOINS), 34e GARDIEN LE NOYAU (6-10 LE CŒUR DE LA MACHINE, 316 PV, COQUE FERMÉE, LE COURT-CIRCUIT ET LES DEUX PÔLES, SOIN +40 PV, CODE COOP 34), 51e DISPOSITION LE CARREFOUR (6-05 ET 7-07 ; LE CHAS RESTE EN 7-08) ET PASSE DE LISIBILITÉ DES AMBIANCES 8 À 11 — AUCUNE MESURE DE TRAME v1.85</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.85 :</b> {DESIGN_V185.resume}
+          </p>
+          <p>
+            <b>LA RANCUNE :</b> {DESIGN_V185.rancune}
+          </p>
+          <p>
+            <b>LA DÎME :</b> {DESIGN_V185.dime}
+          </p>
+          <p>
+            <b>LE CORTÈGE :</b> {DESIGN_V185.cortege}
+          </p>
+          <p>
+            <b>LE NOYAU :</b> {DESIGN_V185.noyau}
+          </p>
+          <p>
+            <b>LA COQUE FERMÉE :</b> {DESIGN_V185.noyauCoque}
+          </p>
+          <p>
+            <b>LE COURT-CIRCUIT ET LES DEUX PÔLES :</b> {DESIGN_V185.noyauAttaques}
+          </p>
+          <p>
+            <b>LE CARREFOUR :</b> {DESIGN_V185.carrefour}
+          </p>
+          <p>
+            <b>LE CHAS ET LA 6-06 :</b> {DESIGN_V185.chas}
+          </p>
+          <p>
+            <b>PASSE DE LISIBILITÉ :</b> {DESIGN_V185.lisibilite}
+          </p>
+          <p>
+            <b>LA LAMPE LOCALE :</b> {DESIGN_V185.lisibiliteLampe}
+          </p>
+          <p>
+            <b>LE CONTRASTE DES SILHOUETTES :</b> {DESIGN_V185.lisibiliteContraste}
+          </p>
+          <p>
+            <b>LES TÉLÉGRAPHES AU SOL :</b> {DESIGN_V185.lisibiliteTelegraphes}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V185.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V185.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V185.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V185.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V185.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V185.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V185.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v184" data-design-v184="true" data-design-v184-perf="false" data-design-v184-perf-status="non-mesuree">

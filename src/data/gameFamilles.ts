@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 121 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 124 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -48,7 +48,7 @@ export const FAMILIES: FamilyDef[] = [
     num: '05',
     name: 'DÉGÂTS CONDITIONNELS',
     rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge.',
-    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
   },
   {
     id: 'geometrie',
@@ -244,6 +244,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   planton: { family: 'conditionnel', windup: '1,0 s', damage: '13 (3,0 m, seulement si tu t’es déplacé de plus de 1,2 m depuis le verrouillage)' },
   charognard: { family: 'conditionnel', windup: '1,05 s', damage: '15 (3,2 m, seulement si tu as moins de la moitié de tes PV)' },
   feinte: { family: 'conditionnel', windup: '0,9 s puis 0,55 s', damage: '15 au second temps (3,2 m, même point : la feinte ne blesse pas)' },
+  rancune: { family: 'conditionnel', windup: '1,0 s', damage: '13 (3,0 m, seulement si tu l’as blessée pendant l’armement)' },
+  dime: { family: 'conditionnel', windup: '1,05 s', damage: '15 (3,2 m, seulement si tes PV ont augmenté pendant l’armement)' },
+  cortege: { family: 'conditionnel', windup: '1,05 s', damage: '15 (3,2 m, seulement si un autre ennemi ordinaire vivant est à 8,0 m ou moins)' },
 };
 
 export interface FamilySpeciesRow {
@@ -320,7 +323,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 121 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 124 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;
