@@ -44,12 +44,12 @@ export function GameV175Section() {
           <span className="v137-card__num" aria-hidden="true">
             06
           </span>
-          <h3>TRAME 6-06 LE CARILLON, DEUX PASSES</h3>
-          <p className="v137-perf__value">MÉDIANE 10,0 / 11,9 ms · P95 13,4 / 16,6 ms · BUDGET 13 ms</p>
-          <p className="v137-perf__label">6-06 LE CARILLON, HAUTE, 1440×900 : 140 PAS VERS −z PUIS 100 PAS SUR PLACE</p>
-          <p className="v137-perf__ref">RÉFÉRENCE v1.73 : 11,9 / 15,1 ms PUIS 10,9 / 21,9 ms</p>
-          <p className="v137-perf__ref">243 ET 238 APPELS · 97 506 ET 97 320 TRIANGLES · 53 PROGRAMMES · 8 LUMIÈRES</p>
-          <p className="v137-perf__ref">TABLEAU #render-perf-v175-table, BLOC #design-v175</p>
+          <h3>TRAME 6-06 LE CARILLON — NON CONCLUANTE (NON REMESURÉE PAR CE LOT)</h3>
+          <p className="v137-perf__value">LOT JEU : MÉDIANE 10,0 / 11,9 ms · P95 13,4 / 16,6 ms · BUDGET 13 ms — VALEURS NON REVÉRIFIÉES ICI</p>
+          <p className="v137-perf__label">6-06 LE CARILLON, HAUTE, 1440×900 : PROTOCOLE ANNONCÉ PAR LE LOT JEU, PAS REJOUÉ PAR LA VAGUE SITE 89</p>
+          <p className="v137-perf__ref">RÉFÉRENCE PUBLIÉE v1.73 : 11,9 / 15,1 ms PUIS 10,9 / 21,9 ms</p>
+          <p className="v137-perf__ref">LOT JEU : 243 ET 238 APPELS · 97 506 ET 97 320 TRIANGLES · 53 PROGRAMMES · 8 LUMIÈRES</p>
+          <p className="v137-perf__ref">TABLEAU #render-perf-v175-table (STATUT NON CONCLUANTE), BLOC #design-v175</p>
         </article>
       </div>
 

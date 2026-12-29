@@ -811,7 +811,7 @@ export function GameRenderPanel() {
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
           </p>
         </div>
-        <div className="grn-v124" id="design-v175" data-design-v175="true" data-design-v175-perf="true">
+        <div className="grn-v124" id="design-v175" data-design-v175="true" data-design-v175-perf="true" data-design-v175-perf-status="non-concluante">
           <h5>LECTURE v1.75 — 100e ESPÈCE L’ÉTAU (DEUX CERCLES FIXES 0xffc85a DE 2,8 m À 2,2 m SUR TES FLANCS, 1,0 s, 11 DÉGÂTS), 101e ESPÈCE L’ARGUS (CERCLE FIXE 0x58c8e8 DE 4,6 m VERROUILLÉ, 1,1 s, 10 DÉGÂTS SEULEMENT À VUE INTACTE), 24e GARDIEN LE LINGOT (3-08 SCORIES, 300 PV, LA COULÉE), 41e DISPOSITION LES ORGUES (2-09 ET 6-07), CORRECTION DE COMMENTAIRE DE LE CALVAIRE</h5>
           <p>
             <b>CHANTIER :</b> {DESIGN_V175.resume}
@@ -858,14 +858,15 @@ export function GameRenderPanel() {
           <div className="grn-table-wrap">
             <table className="gsn-table grn-table" id="render-perf-v175-table">
               <caption>
-                Trame 6-06 LE CARILLON en HAUTE, 1440×900, deux passes en v1.75.0 ; dernière référence publiée : v1.73.0, même salle et même protocole (budget 13 ms en médiane).
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900 : valeurs de la v1.75.0 annoncées par le lot jeu et NON CONCLUANTES (trame non remesurée par la vague site 89) ; dernière référence publiée par le site : v1.73.0, même salle et même protocole (budget 13 ms en médiane).
               </caption>
               <thead>
                 <tr>
                   <th scope="col">PASSE</th>
                   <th scope="col">v1.73 — MÉDIANE / P95</th>
-                  <th scope="col">v1.75 — MÉDIANE / P95</th>
+                  <th scope="col">v1.75 — MÉDIANE / P95 (LOT JEU, NON REMESURÉ)</th>
                   <th scope="col">BUDGET</th>
+                  <th scope="col">STATUT</th>
                 </tr>
               </thead>
               <tbody>
@@ -879,16 +880,20 @@ export function GameRenderPanel() {
                       {pass.median} / {pass.p95}
                     </td>
                     <td data-label="BUDGET">{RENDER_PERF_V175.budget} ms</td>
+                    <td data-label="STATUT">NON CONCLUANTE</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V175.status}
+          </p>
+          <p>
             <b>PROTOCOLE :</b> {RENDER_PERF_V175.protocol}
           </p>
           <p>
-            <b>COMPTEURS v1.75.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            <b>COMPTEURS v1.75.0 (6-06 LE CARILLON, 2 PASSES — LOT JEU, NON REMESURÉS) :</b>{' '}
             {RENDER_PERF_V175.passes
               .map((pass) => `${pass.label} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
               .join(' ; ')}
