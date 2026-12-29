@@ -1517,8 +1517,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.81 ajoute LE GOUFFRE (chapitre 4 L'ABÎME, index 3, niveau 35 = 4-06 SANS FOND) : trentième gardien.
 // La v1.82 ajoute LE BALANCIER (chapitre 6 LA MACHINE-MONDE, index 5, niveau 53 = 6-04 LE CONVOYEUR CÉLESTE) : trente et unième gardien.
 // La v1.83 ajoute LE VANTAIL (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 67 = 7-08 LA FORGE DES PORTES) : trente-deuxième gardien.
+// La v1.84 ajoute LE LUSTRE (chapitre 5 LE PANTHÉON, index 4, niveau 45 = 5-06 LA COURONNE) : trente-troisième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2115,6 +2116,23 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE : LA FERMETURE — deux battants de cuivre 0xffa860 de 2,4 m, partis de 5,0 m de part et d’autre du point verrouillé sur la perpendiculaire à l’axe gardien → joueur, glissent et se referment sur lui à 1,4 m du point (télégraphe 1,1 s, 15 dégâts) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
     attacks: [
       { name: 'LA FERMETURE', windup: 1.1, damage: 15, text: 'Deux disques de cuivre 0xffa860 à liseré sombre de rayon 2,4 m, centrés sur la perpendiculaire à l’axe gardien → ta position verrouillée ; ils partent à 5,0 m de part et d’autre du point verrouillé et glissent l’un vers l’autre pendant 1,1 s pour se refermer à 1,4 m du point verrouillé. À la fin : 15 dégâts non parables si tu es dans l’un des deux battants (|Δy| < 2,6 m). Sors par le milieu de la salle : avance ou recule de plus de 2,0 m dans l’axe gardien → joueur, ou recule au-delà de 3,8 m du point verrouillé. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.84 : LE PANTHÉON (chapitre 5, index 4) a un cinquième gardien, 5-06 LA COURONNE (niveau 45) — LE LUSTRE
+  {
+    id: 'lustre',
+    name: 'LE LUSTRE',
+    subtitle: 'La couronne qui glisse',
+    chapter: 4,
+    level: 45,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE : LE CERCLE D’OR — un anneau de danger rouge 0xff5a4a de 11,0 m et un cercle-refuge vert 0x8affb0 de 1,7 m qui glisse du gardien vers ton point verrouillé pendant 1,2 s ; à la fin, 15 dégâts dans le danger hors du refuge (|Δy| < 2,6 m) ; récupération 1,4 s (dégâts ×1,5), recharge 1,6 à 2,1 s.',
+    attacks: [
+      { name: 'LE CERCLE D’OR', windup: 1.2, damage: 15, text: 'Un anneau de danger rouge 0xff5a4a de rayon 11,0 m centré sur ta position verrouillée, et un cercle-refuge vert 0x8affb0 de rayon 1,7 m qui part du gardien et glisse en ligne droite jusqu’à ton point verrouillé pendant 1,2 s (télégraphe). À la fin : 15 dégâts non parables si tu es dans le danger (à 11,0 m ou moins du point verrouillé) ET hors du refuge (à plus de 1,7 m de son centre final), |Δy| < 2,6 m. Reste dans le cercle vert, ou sors du danger au-delà de 11,0 m. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,6 à 2,1 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

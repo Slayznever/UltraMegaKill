@@ -28,6 +28,7 @@ import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
 import { DESIGN_V182 } from '../data/gameV182Render';
 import { DESIGN_V183 } from '../data/gameV183Render';
+import { DESIGN_V184 } from '../data/gameV184Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
@@ -932,6 +933,63 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v184" data-design-v184="true" data-design-v184-perf="false" data-design-v184-perf-status="non-mesuree">
+          <h5>LECTURE v1.84 — 119e ESPÈCE LE PLANTON (CERCLE VERT D'EAU 0x8ce8d0 DE 3,0 m VERROUILLÉ, 1,0 s, 13 DÉGÂTS SEULEMENT SI TU ES DEDANS ET QUE TU T'ES DÉPLACÉ DE PLUS DE 1,2 m), 120e ESPÈCE LE CHAROGNARD (CERCLE ROUGE BRAISE 0xff8a6a DE 3,2 m VERROUILLÉ, 1,05 s, 15 DÉGÂTS SEULEMENT SI TU ES DEDANS ET SOUS LA MOITIÉ DE TES PV), 121e ESPÈCE LA FEINTE (CERCLE VIOLET 0xd07aff DE 3,2 m EN DEUX TEMPS : 0,9 s DE FEINTE SANS DÉGÂT PUIS 0,55 s DE SECOND TEMPS QUI FRAPPE 15 DÉGÂTS), 33e GARDIEN LE LUSTRE (5-06 LA COURONNE, CHAPITRE 5 LE PANTHÉON, 300 PV, LE CERCLE D'OR : ANNEAU ROUGE DE 11,0 m ET REFUGE VERT DE 1,7 m QUI GLISSE, SOIN +40 PV, CODE COOP 33), 50e DISPOSITION LE GRADIN (2-02 ET 4-02) ET PASSE VISUELLE DES CHAPITRES 4 ET 5 — AUCUNE MESURE DE TRAME v1.84</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.84 :</b> {DESIGN_V184.resume}
+          </p>
+          <p>
+            <b>LE PLANTON :</b> {DESIGN_V184.planton}
+          </p>
+          <p>
+            <b>LE CERCLE VERT D'EAU ET LE DÉPLACEMENT :</b> {DESIGN_V184.plantonCercle}
+          </p>
+          <p>
+            <b>LE CHAROGNARD :</b> {DESIGN_V184.charognard}
+          </p>
+          <p>
+            <b>LE CERCLE ROUGE BRAISE ET LES PV SOUS LA MOITIÉ :</b> {DESIGN_V184.charognardPv}
+          </p>
+          <p>
+            <b>LA FEINTE :</b> {DESIGN_V184.feinte}
+          </p>
+          <p>
+            <b>LES DEUX TEMPS AU MÊME POINT :</b> {DESIGN_V184.feinteDeuxTemps}
+          </p>
+          <p>
+            <b>LE LUSTRE :</b> {DESIGN_V184.lustre}
+          </p>
+          <p>
+            <b>LE CERCLE D'OR ET LE REFUGE QUI GLISSE :</b> {DESIGN_V184.lustreCercleOr}
+          </p>
+          <p>
+            <b>LE GRADIN :</b> {DESIGN_V184.gradin}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V184.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V184.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V184.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V184.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V184.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V184.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V184.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V184.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v183" data-design-v183="true" data-design-v183-perf="false" data-design-v183-perf-status="non-mesuree">

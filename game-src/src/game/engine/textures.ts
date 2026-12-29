@@ -35,8 +35,8 @@ const NORMAL_STRENGTH: Partial<Record<TexKind, number>> = {
   hazard: 1.2,
   ember: 1.8,
   tile: 1.55,
-  abyss: 1.65,
-  marble: 1.2,
+  abyss: 1.8,
+  marble: 1.45,
   brass: 1.6,
 };
 
@@ -995,6 +995,23 @@ function drawAbyss(ctx: CanvasRenderingContext2D, rnd: () => number): void {
     ctx.stroke();
   }
   speckle(ctx, rnd, 90, ['#c9b0ff', '#5cf0dc'], 1);
+  // v1.84 : usure de l'abîme — coulures sombres sous les joints et reflets violets sur les arêtes frottées.
+  for (let i = 0; i < 10; i++) {
+    const sx = Math.floor(rnd() * 4) * 64 + 6;
+    const sy = Math.floor(rnd() * 4) * 64 + 4;
+    const sh = 18 + rnd() * 30;
+    const g = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+    g.addColorStop(0, 'rgba(4,2,10,0.55)');
+    g.addColorStop(1, 'rgba(4,2,10,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(sx, sy, 3, sh);
+  }
+  for (let i = 0; i < 16; i++) {
+    const ex = Math.floor(rnd() * 4) * 64 + (rnd() > 0.5 ? 2 : 60);
+    const ey = Math.floor(rnd() * 4) * 64 + 2;
+    ctx.fillStyle = 'rgba(190,150,255,0.4)';
+    ctx.fillRect(ex, ey, 2, 10 + rnd() * 18);
+  }
 }
 
 // Brûlure d'explosion : cœur noir charbonneux, bords irréguliers et braises éteintes (alpha).
@@ -1176,6 +1193,26 @@ function drawMarble(ctx: CanvasRenderingContext2D, rnd: () => number): void {
     g.addColorStop(1, 'rgba(120,98,52,0)');
     ctx.fillStyle = g;
     ctx.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+  }
+  // v1.84 : usure du marbre — feuilles d'or écaillées sur les joints, suie dans les angles et fins éclats clairs.
+  for (let i = 0; i < 12; i++) {
+    const gx = Math.floor(rnd() * 2) * 128 + (rnd() > 0.5 ? 3 : 124);
+    const gy = Math.floor(rnd() * 2) * 128 + 8 + rnd() * 108;
+    ctx.fillStyle = 'rgba(176,138,62,0.5)';
+    ctx.fillRect(gx, gy, 2, 8 + rnd() * 20);
+  }
+  for (let i = 0; i < 6; i++) {
+    const cx = Math.floor(rnd() * 2) * 128;
+    const cy = Math.floor(rnd() * 2) * 128;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 26);
+    g.addColorStop(0, 'rgba(60,52,40,0.34)');
+    g.addColorStop(1, 'rgba(60,52,40,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx, cy, 26, 26);
+  }
+  for (let i = 0; i < 9; i++) {
+    ctx.fillStyle = 'rgba(255,250,238,0.5)';
+    ctx.fillRect(rnd() * SIZE, rnd() * SIZE, 1 + rnd() * 2, 1);
   }
 }
 

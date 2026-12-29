@@ -34,6 +34,7 @@
 // + 2 de la v1.81 (LA SÈVE, soigneuse qui rend des PV aux autres ennemis, et L’ÉTOUPE, qui enraye tes armes 3 s sans te blesser),
 // + 2 de la v1.82 (LA SECOUSSE, onde tellurique qui ne blesse que les pieds au sol — sautez ; et LE MUET, garde-feu dont le cercle ne frappe que si tu tires dedans pendant l’armement),
 // + 3 de la v1.83 (LA LICE, cercle verrouillé qui ne frappe que si tu t’es rapproché d’elle pendant l’armement — reculez ou restez sur place ; LE BOULET, boulet de cuivre qui roule au ras du sol — sautez par-dessus ; et LE MENEUR, soutien sans attaque qui accélère la recharge des autres ennemis dans son aura — tuez-le d’abord),
+// + 3 de la v1.84 (LE PLANTON, cercle verrouillé qui ne frappe que si tu bouges pendant l’armement — reste planté ; LE CHAROGNARD, cercle verrouillé qui ne frappe que si tu as moins de la moitié de tes PV — soigne-toi ou sors ; et LA FEINTE, cercle verrouillé qui ne frappe qu’au second temps, 0,55 s après une première feinte sans dégât),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -156,6 +157,9 @@ export type EnemyType =
   | 'lice'
   | 'boulet'
   | 'meneur'
+  | 'planton'
+  | 'charognard'
+  | 'feinte'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -196,7 +200,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2064,6 +2068,68 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x6a8aff, corpseColor: 0x1c2a4a, heal: 20, points: 540, ranged: 0,
     newcomer: true, wave: 'v1.83',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.84)
+  // CE QU'IL FAIT : il verrouille un cercle vert d'eau 0x8ce8d0 de rayon fixe 3,0 m sur ta position et télégraphie 1,0 s ;
+  // à la fin, 13 dégâts si tu es dans le cercle ET que tu t'es DÉPLACÉ de plus de 1,2 m depuis le début de l'armement.
+  // Rester planté sur place : aucun dégât.
+  // / COMMENT LE CONTRE : reste immobile pendant les 1,0 s (ou sors du cercle) ; la moindre course d'un mètre déclenche le cercle.
+  // / OÙ ON LE RENCONTRE : forcé en 3-02 LES BRAISES, 4-09 LA DERNIÈRE PORTE et 6-08 LA DYNAMO ; Survie à partir de la vague 12.
+  {
+    type: 'planton',
+    name: 'LE PLANTON',
+    role: 'Cercle de faction : ne frappe que si tu bouges pendant les 1,0 s — reste planté',
+    tag: 'LE PLANTON — SON CERCLE TE FRAPPE SI TU BOUGES PENDANT LES 1,0 s : RESTE PLANTÉ',
+    behavior:
+      'Planton des salles procédurales (forcé en 3-02 LES BRAISES, 4-09 LA DERNIÈRE PORTE et 6-08 LA DYNAMO) : il garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s (PLANTON_WINDUP) un cercle vert d’eau 0x8ce8d0 à liseré sombre de rayon FIXE 3,0 m (PLANTON_R) centré sur ta position au début de l’armement (lockX / lockZ). À la fin des 1,0 s, si tu es encore dans le cercle (distance au centre ≤ 3,0 m, |Δy| < 2,6 m) ET que tu t’es DÉPLACÉ de plus de 1,2 m (PLANTON_MOVE) depuis ta position verrouillée, tu prends 13 dégâts non parables (PLANTON_DMG). Rester immobile sur place : aucun dégât, même dans le cercle. Frappe 0,35 s (PLANTON_STRIKE), récupération 0,9 s (PLANTON_RECOVER), recharge 2,8 à 3,6 s. En coop, le coéquipier est frappé selon la même règle, avec son propre point de départ mémorisé (gMateLockX / gMateLockZ). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Reste planté sur place pendant les 1,0 s : bouger de plus de 1,2 m dans le cercle déclenche les 13 dégâts, rester immobile ne les déclenche pas. Tu peux aussi sortir du cercle de 3,0 m : il est verrouillé sur ta position d’alors. Il ne bouge pas pendant son armement : c’est la fenêtre pour le tuer (48 PV).',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-02',
+    hp: 48, speed: 3.0, radius: 0.66, height: 2.02, headY: 1.72, headR: 0.32,
+    color: 0x8ce8d0, corpseColor: 0x24443c, heal: 21, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.84',
+  },
+  // CE QU'IL FAIT : il verrouille un cercle rouge braise 0xff8a6a de rayon fixe 3,2 m sur ta position et télégraphie 1,05 s ;
+  // à la fin, 15 dégâts si tu es dans le cercle ET que tu as moins de la moitié de tes PV. Au-dessus de la moitié : aucun dégât.
+  // / COMMENT LE CONTRE : garde plus de la moitié de tes PV (soigne-toi) ou sors du cercle ; tue-le d'abord (44 PV, 3,2 m/s).
+  // / OÙ ON LE RENCONTRE : forcé en 3-03 LE CREUSET, 4-02 LES FOSSES et 6-05 L'HORLOGE MÈRE ; Survie à partir de la vague 12.
+  {
+    type: 'charognard',
+    name: 'LE CHAROGNARD',
+    role: 'Cercle d’aubaine : ne frappe que si tu as moins de la moitié de tes PV — soigne-toi ou sors',
+    tag: 'LE CHAROGNARD — SON CERCLE NE FRAPPE QUE SI TU AS MOINS DE LA MOITIÉ DE TES PV : SOIGNE-TOI OU SORS-EN',
+    behavior:
+      'Charognard des salles procédurales (forcé en 3-03 LE CREUSET, 4-02 LES FOSSES et 6-05 L’HORLOGE MÈRE) : il garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,05 s (CHAROGNARD_WINDUP) un cercle rouge braise 0xff8a6a à liseré sombre de rayon FIXE 3,2 m (CHAROGNARD_R) centré sur ta position au début de l’armement (lockX / lockZ). À la fin des 1,05 s, si tu es encore dans le cercle (distance au centre ≤ 3,2 m, |Δy| < 2,6 m) ET que tu as moins de la moitié de tes PV (health < 0,5 × maxHealth, CHAROGNARD_FRAC), tu prends 15 dégâts non parables (CHAROGNARD_DMG). Au-dessus de la moitié de tes PV : aucun dégât, même dans le cercle. Frappe 0,35 s (CHAROGNARD_STRIKE), récupération 0,9 s (CHAROGNARD_RECOVER), recharge 2,8 à 3,6 s. En coop, la condition est lue sur les PV du joueur de l’hôte ; le coéquipier dans le cercle est frappé quand elle est remplie. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Reste au-dessus de la moitié de tes PV (soigne-toi avant la fin de l’armement) ou sors du cercle de 3,2 m : le cercle ne frappe que si tu es blessé à moins de la moitié ET dedans. Il ne bouge pas pendant son armement : c’est la fenêtre pour le tuer (44 PV).',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-03',
+    hp: 44, speed: 3.2, radius: 0.62, height: 2.00, headY: 1.72, headR: 0.32,
+    color: 0xff8a6a, corpseColor: 0x4a2620, heal: 20, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.84',
+  },
+  // CE QU'IL FAIT : il verrouille un cercle violet 0xd07aff de rayon fixe 3,2 m et télégraphie DEUX TEMPS au même point :
+  // 0,9 s de feinte sans aucun dégât, puis 0,55 s de second temps qui frappe 15 dégâts à la fin si tu es dans le cercle.
+  // / COMMENT LE CONTRE : ne rentre pas dans le cercle avant la fin du second temps ; tue-la pendant la feinte (45 PV).
+  // / OÙ ON LA RENCONTRE : forcée en 2-03 COFFRE-FORT 02, 5-03 LE CHŒUR DE MARBRE et 7-09 LE GRAND PASSAGE ; Survie vague 12.
+  {
+    type: 'feinte',
+    name: 'LA FEINTE',
+    role: 'Double détente : le premier cercle est une feinte, le second frappe 0,55 s plus tard au même point',
+    tag: 'LA FEINTE — SON CERCLE EST D’ABORD UNE FEINTE SANS DÉGÂT, PUIS IL FRAPPE 0,55 s PLUS TARD AU MÊME POINT',
+    behavior:
+      'Feinte des salles procédurales (forcée en 2-03 COFFRE-FORT 02, 5-03 LE CHŒUR DE MARBRE et 7-09 LE GRAND PASSAGE) : elle garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie DEUX TEMPS au même point verrouillé (lockX / lockZ), un cercle violet 0xd07aff à liseré sombre de rayon FIXE 3,2 m (FEINTE_R) : d’abord 0,9 s de FEINTE (FEINTE_TIME) où le cercle est dessiné mais où RIEN ne frappe à la fin ; puis, sans temps mort, 0,55 s de SECOND TEMPS (FEINTE_BEAT) où le même cercle reste au sol et frappe cette fois à la fin : 15 dégâts non parables (FEINTE_DMG) si tu es dans le cercle (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). La feinte ne blesse jamais, même si tu restes dedans ; seul le second temps blesse. Récupération 0,8 s (FEINTE_RECOVER), recharge 2,6 à 3,4 s. En coop, le coéquipier est frappé de même au second temps. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Le premier cercle est une feinte : ne t’y fie pas. Sors du cercle pendant les 0,55 s du second temps, ou reste en dehors jusqu’à la fin : c’est le second temps qui frappe, au même endroit que la feinte. Elle ne bouge pas pendant ses deux temps : c’est la fenêtre pour la tuer (45 PV).',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-03',
+    hp: 45, speed: 3.1, radius: 0.62, height: 2.06, headY: 1.78, headR: 0.32,
+    color: 0xd07aff, corpseColor: 0x3a2452, heal: 20, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.84',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2206,6 +2272,9 @@ export const V182_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.83 — Les trois espèces ajoutées par la vague v1.83 (LA LICE, LE BOULET, LE MENEUR). */
 export const V183_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.83').map((e) => e.type);
 
+/** v1.84 — Les trois espèces ajoutées par la vague v1.84 (LE PLANTON, LE CHAROGNARD, LA FEINTE). */
+export const V184_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.84').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2266,4 +2335,5 @@ export const ENEMY_ROSTER_STATS = {
   v181: ENEMY_ROSTER.filter((e) => e.wave === 'v1.81').length,
   v182: ENEMY_ROSTER.filter((e) => e.wave === 'v1.82').length,
   v183: ENEMY_ROSTER.filter((e) => e.wave === 'v1.83').length,
+  v184: ENEMY_ROSTER.filter((e) => e.wave === 'v1.84').length,
 };

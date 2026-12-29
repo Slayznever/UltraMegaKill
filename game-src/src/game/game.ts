@@ -699,6 +699,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('secousse', 'muet');
   // Nouvelles espèces (v1.83) : LA LICE, LE BOULET et LE MENEUR rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('lice', 'boulet', 'meneur');
+  // Nouvelles espèces (v1.84) : LE PLANTON, LE CHAROGNARD et LA FEINTE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('planton', 'charognard', 'feinte');
   return pool;
 }
 
@@ -803,6 +805,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'seve' || type === 'etoupe') return wave >= 16 ? 2 : 1;
   if (type === 'secousse' || type === 'muet') return wave >= 16 ? 2 : 1;
   if (type === 'lice' || type === 'boulet' || type === 'meneur') return wave >= 16 ? 2 : 1;
+  if (type === 'planton' || type === 'charognard' || type === 'feinte') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -2597,7 +2600,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.83) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.84) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">

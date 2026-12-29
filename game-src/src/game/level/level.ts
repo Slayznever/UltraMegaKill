@@ -325,7 +325,8 @@ export type RoomLayout =
   | 'croisillon'
   | 'reduit'
   | 'cirque'
-  | 'chas';
+  | 'chas'
+  | 'gradin';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -377,6 +378,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   reduit: 'LE RÉDUIT',
   cirque: 'LE CIRQUE',
   chas: 'LE CHAS',
+  gradin: 'LE GRADIN',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -462,7 +464,10 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   64: 'engrenages',
   3: 'nef',
   27: 'nef',
-  11: 'cour',
+  // v1.84 — 50e disposition, LE GRADIN, pour le chapitre 2 (LE COFFRE, indice 1) et le chapitre 4 (L'ABÎME, indice 3) :
+  // 2-02 SALLE DES COMPTES (11, ex-COUR, partagée avec 4-09) et 4-02 LES FOSSES (31, ex-ESTRADE DES NOYÉS, partagée avec
+  // 4-06 SANS FOND), deux niveaux sans gardien de salle et hors fin de chapitre. La 6-06 (55) garde son décor et son tirage.
+  11: 'gradin',
   38: 'cour',
   17: 'cuves',
   23: 'cuves',
@@ -492,7 +497,9 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // v1.58 — 27e disposition, ESTRADE DES NOYÉS, pour le chapitre 4 (L'ABÎME) : 4-02 LES FOSSES (31) et
   // 4-06 SANS FOND (35), deux niveaux sans gardien de salle et sans disposition imposée jusque-là.
   // La 6-06 (55) garde son décor et son tirage (salle de trame).
-  31: 'estrade',
+  // v1.84 : la 4-02 (31) passe de L'ESTRADE DES NOYÉS au GRADIN (50e disposition, partagée avec la 2-02) ; L'ESTRADE reste
+  // à la 4-06 (35).
+  31: 'gradin',
   35: 'estrade',
   // v1.59 — 28e disposition, COULOIR DES MARTYRS, pour le chapitre 5 (LE PANTHÉON) : 5-02 LES COLONNES (41) et
   // 5-06 LA COURONNE (45), deux niveaux sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55)
@@ -1098,6 +1105,18 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     const cz = -l * 0.58;
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * 2.4, z: cz, sx: 1.6, sy: 3.2, sz: 1.6 });
+    }
+  } else if (layout === 'gradin') {
+    // Le Gradin (v1.84, 50e disposition ; 2-02 SALLE DES COMPTES (11) et 4-02 LES FOSSES (31)) : deux gradins latéraux à deux
+    // degrés (0,6 m puis 1,2 m de haut) le long des parois, centrés sur z = −0,52 l, laissant entre eux une allée centrale
+    // libre de 3,2 m (x − 1,6 à x + 1,6). L'arène du gardien (z de −0,34 l à 0) et le sas d'entrée restent libres : le bord
+    // avant des gradins est à −0,52 l + 2,3 m (2,1 m au moins derrière la herse pour l = 28). Les rambardes et les liserés
+    // sont du décor non solide (dressV184Layout).
+    const cz = -l * 0.52;
+    const sz = Math.min(4.6, l * 0.18);
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 4.2, z: cz, sx: 2.8, sy: 0.6, sz });
+      blocks.push({ x: x + side * 2.4, z: cz, sx: 1.6, sy: 1.2, sz });
     }
   } else if (layout === 'reduit') {
     // Le Réduit (v1.81, 47e disposition ; 3-07 LE MARTEAU (26) et 7-09 LE GRAND PASSAGE (68)) : une enceinte solide en U
@@ -1829,6 +1848,20 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V183_FORCED_MENEUR: Record<number, EnemyType> = {
     41: 'meneur', 59: 'meneur', 66: 'meneur',    // 5-02 LES COLONNES, 6-10 LE CŒUR DE LA MACHINE, 7-07 LE LABYRINTHE D'ÉTAIN
   };
+  // v1.84 — placement en dur : trois niveaux précis par espèce, dans des chapitres variés (2 à 7), hors niveaux à gardien de
+  // salle, hors 6-06 (55, salle de trame) et hors salles historiques (slot 0). À (p.x + 1,8 ; −8,5) pour LE PLANTON (3-02,
+  // 4-09, 6-08) et à (p.x − 1,9 ; −8,5) pour LE CHAROGNARD (3-03, 4-02, 6-05) et LA FEINTE (2-03, 5-03, 7-09) : mêmes
+  // emplacements libres que la v1.83, sans doublon avec les positions déjà posées dans ces niveaux (la 5-03 a un placement à
+  // +9,0 et la 7-09 à +8,5 : −1,9 est libre dans les deux).
+  const V184_FORCED_PLANTON: Record<number, EnemyType> = {
+    21: 'planton', 38: 'planton', 57: 'planton',    // 3-02 LES BRAISES, 4-09 LA DERNIÈRE PORTE, 6-08 LA DYNAMO
+  };
+  const V184_FORCED_CHAROGNARD: Record<number, EnemyType> = {
+    22: 'charognard', 31: 'charognard', 54: 'charognard',    // 3-03 LE CREUSET, 4-02 LES FOSSES, 6-05 L'HORLOGE MÈRE
+  };
+  const V184_FORCED_FEINTE: Record<number, EnemyType> = {
+    12: 'feinte', 42: 'feinte', 68: 'feinte',    // 2-03 COFFRE-FORT 02, 5-03 LE CHŒUR DE MARBRE, 7-09 LE GRAND PASSAGE
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2391,6 +2424,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   if (forcedV183Lice || forcedV183Boulet || forcedV183Meneur) {
     const type = (forcedV183Lice ?? forcedV183Boulet ?? forcedV183Meneur)!;
     const fx = forcedV183Lice ? p.x + 1.8 : forcedV183Boulet ? p.x - 1.9 : p.x + 8.9;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.84 — placement en dur, en dernier : un emplacement de plus porte LE PLANTON, LE CHAROGNARD ou LA FEINTE (à z = −8,5),
+  // même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV184Planton = V184_FORCED_PLANTON[level];
+  const forcedV184Charognard = V184_FORCED_CHAROGNARD[level];
+  const forcedV184Feinte = V184_FORCED_FEINTE[level];
+  if (forcedV184Planton || forcedV184Charognard || forcedV184Feinte) {
+    const type = (forcedV184Planton ?? forcedV184Charognard ?? forcedV184Feinte)!;
+    const fx = forcedV184Planton ? p.x + 1.8 : p.x - 1.9;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
     if (at >= 0) {
       list[at]!.type = type;
@@ -5551,6 +5601,107 @@ void main() {
     this.pulseLamp(info.index, x, Math.min(h - 1.4, 6.3), -l * 0.86, patina, 38, 24, 1.55);
   }
 
+  // v1.84 — LE GRADIN (2-02 SALLE DES COMPTES et 4-02 LES FOSSES) : décor non solide des deux gradins — rambardes de cuivre
+  // (poteaux et lisse), nez de marche lumineux vert d'eau et cuivre, halos, brume basse et une lampe à arc. Déterministe,
+  // aucune collision nouvelle (les gradins de layoutBlocks font foi), kits existants.
+  private dressV184Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const teal = 0x8ce8d0;
+    const cz = -l * 0.52;
+    const sz = Math.min(4.6, l * 0.18);
+    for (const side of [-1, 1]) {
+      // Nez des deux degrés : liseré vert d'eau sur la marche basse, cuivre sur la marche haute.
+      this.lightBar(x + side * 2.84, 0.62, cz, 0.06, 0.05, sz, teal, 0.6);
+      this.lightBar(x + side * 1.62, 1.22, cz, 0.06, 0.05, sz, copper, 0.55);
+      // Rambarde de cuivre sur le degré bas : deux poteaux et une lisse.
+      this.solid(x + side * 4.2, 0.6, cz + sz * 0.42, 0.08, 0.78, 0.08, 'brass', false);
+      this.solid(x + side * 4.2, 0.6, cz - sz * 0.42, 0.08, 0.78, 0.08, 'brass', false);
+      this.solid(x + side * 4.2, 1.38, cz, 0.08, 0.08, sz * 0.88, 'brass', false);
+      this.addGlow(x + side * 3.0, 1.1, cz, teal, 2.2, 1.8, 0.12);
+    }
+    this.addGlow(x, 0.5, cz, copper, 2.6, 2.6, 0.1);
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.6, w * 0.26), 1.2, 2.2, teal, 0.07);
+    this.pulseLamp(this.buildLevel, x, h - 2.5, cz, copper, 40, 26, 1.5);
+  }
+
+  // v1.84 — PASSE VISUELLE, L'ABÎME (chapitre 4, index 3) : décor non solide — deux colonnes de basalte à liseré violet le long
+  // de chaque paroi (hors blocs de la disposition), fissure lumineuse violette au sol près des murs, coulures sombres et
+  // filets turquoise sur les parois, trait de gouffre au fond derrière le passage, brume violette et une lampe à arc froide.
+  // Aucune collision nouvelle, aucun décor retiré ; tout le décor ajouté est non solide et fusionné au build.
+  private dressV184Abime(info: LevelInfo, x: number, w: number, l: number, h: number, blocks: LayoutBlock[]): void {
+    const abyss = 0xb46cff;
+    const teal = 0x5cf0dc;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 2; i++) {
+        const px = x + side * (w - 1.5);
+        const pz = -l * (0.26 + i * 0.36);
+        if (inLayoutBlocks(blocks, px, pz, 0.95)) continue;
+        const ph = Math.min(h - 1.8, 3.6 + i * 0.5);
+        this.solid(px, 0, pz, 1.0, ph, 1.0, 'tile', false);
+        this.solid(px, ph, pz, 1.2, 0.22, 1.2, 'steel', false);
+        this.lightBar(px - side * 0.55, ph * 0.55, pz, 0.05, ph * 0.7, 0.12, abyss, 0.65);
+        this.addGlow(px - side * 0.75, ph * 0.62, pz, abyss, 1.8, 2.6, 0.14);
+      }
+      // Fissure lumineuse au sol le long de la paroi.
+      this.lightBar(x + side * (w - 0.5), 0.05, -l * 0.5, 0.08, 0.02, l * 0.72, abyss, 0.34);
+      // Coulures sombres et filets turquoise sur les parois.
+      for (let i = 0; i < 3; i++) {
+        const fz = -l * (0.16 + i * 0.26);
+        this.lightBar(x + side * (w - 0.14), 0.9 + (i % 2) * 0.6, fz, 0.05, 1.1, 0.09, 0x0e0a18, 0.5);
+        if (i % 2 === 0) this.lightBar(x + side * (w - 0.18), 2.8, fz, 0.05, 0.6, 0.07, teal, 0.36);
+      }
+    }
+    // Trait de gouffre au fond, derrière le passage.
+    const zBack = -l + 0.7;
+    this.lightBar(x, Math.min(h - 1.2, 3.6), zBack, Math.min(6.2, w * 1.2), 0.1, 0.1, abyss, 0.6);
+    this.addGlow(x, Math.min(h - 1.2, 3.6), zBack + 0.4, abyss, 4.6, 3.4, 0.16);
+    this.fogVolume(x, 0.5, -l * 0.45, 0, 1, 0, w * 0.32, 1.4, 2.8, abyss, 0.08);
+    this.pulseLamp(info.index, x, Math.min(h - 1.4, 6.2), -l * 0.86, abyss, 38, 26, 1.4);
+  }
+
+  // v1.84 — PASSE VISUELLE, LE PANTHÉON (chapitre 5, index 4) : décor non solide — deux files de colonnes de marbre doré
+  // (fût de marbre, base et chapiteau d'or, liseré lumineux ivoire) le long des parois derrière la herse (hors blocs de la
+  // disposition), liserés d'or au sol et au plafond de la nef, guirlande de points d'or au fond au-dessus du passage,
+  // brume ivoire et une lampe à arc dorée. Aucune collision nouvelle, aucun décor retiré.
+  private dressV184Pantheon(info: LevelInfo, x: number, w: number, l: number, h: number, blocks: LayoutBlock[]): void {
+    const gold = 0xffd870;
+    const goldDk = 0xb8904a;
+    const ivory = 0xfff2d8;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 2; i++) {
+        const px = x + side * (w - 1.6);
+        const pz = -l * (0.42 + i * 0.26);
+        if (inLayoutBlocks(blocks, px, pz, 0.95)) continue;
+        const ch = Math.min(h - 1.2, 5.0);
+        this.solid(px, 0, pz, 1.4, 0.34, 1.4, 'marble', false);
+        this.solid(px, 0.34, pz, 1.15, ch - 0.34, 1.15, 'marble', false);
+        this.solid(px, ch, pz, 1.45, 0.24, 1.45, 'brass', false);
+        this.lightBar(px - side * 0.62, ch * 0.56, pz, 0.05, ch * 0.62, 0.1, ivory, 0.5);
+        this.lightBar(px, ch + 0.3, pz, 1.3, 0.07, 0.1, gold, 0.6);
+        this.addGlow(px - side * 0.8, ch * 0.66, pz, gold, 1.8, 2.6, 0.13);
+      }
+      // Liseré de marbre clair et filet d'or au sol le long des parois.
+      this.lightBar(x + side * (w - 0.4), 0.05, -l * 0.5, 0.07, 0.02, l * 0.74, gold, 0.34);
+      // Pilastres d'or sur les parois.
+      for (let i = 0; i < 3; i++) {
+        const fz = -l * (0.14 + i * 0.28);
+        this.lightBar(x + side * (w - 0.16), 2.3, fz, 0.05, 3.0, 0.34, goldDk, 0.42);
+        if (i % 2 === 0) this.lightBar(x + side * (w - 0.2), 3.5, fz, 0.05, 0.1, 0.5, ivory, 0.45);
+      }
+    }
+    // Frise d'or au plafond et guirlande de points d'or au fond derrière le passage.
+    this.lightBar(x, Math.min(h - 0.6, 6.3), -l * 0.5, w * 1.1, 0.06, 0.08, goldDk, 0.4);
+    const zBack = -l + 0.75;
+    const gy = Math.min(h - 1.4, 4.2);
+    for (let i = -2; i <= 2; i++) {
+      this.lightBar(x + i * 1.15, gy + (i % 2 === 0 ? 0.4 : 0), zBack, 0.24, 0.24, 0.08, gold, 0.65);
+    }
+    this.lightBar(x, gy - 0.5, zBack, Math.min(5.4, w * 1.1), 0.08, 0.08, ivory, 0.5);
+    this.addGlow(x, gy, zBack + 0.4, gold, 4.6, 3.2, 0.16);
+    this.fogVolume(x, 0.5, -l * 0.45, 0, 1, 0, w * 0.3, 1.3, 2.6, ivory, 0.06);
+    this.pulseLamp(info.index, x, Math.min(h - 1.3, 6.3), -l * 0.86, gold, 40, 26, 1.45);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -8232,6 +8383,8 @@ void main() {
     if (layout === 'cirque') this.dressV182Layout(x, w, l, h);
     // v1.83 — LE CHAS (7-07 et 7-08) : linteau de cuivre à liseré vert-de-gris, liserés des piliers, seuil, brume et une lampe.
     if (layout === 'chas') this.dressV183Layout(x, w, l, h);
+    // v1.84 — LE GRADIN (2-02 et 4-02) : rambardes de cuivre, nez de marche lumineux, halos, brume basse et une lampe.
+    if (layout === 'gradin') this.dressV184Layout(x, w, l, h);
     // v1.83 — SALLE DU VANTAIL (7-08, niveau 67) : deux battants de cuivre factices, seuil, arche, chaînes, brume et une lampe.
     if (info.index === 67) this.dressV183Vantail(x, w, l, h);
     // v1.81 — SALLE DU GOUFFRE (4-06, niveau 35) : deux rampes de pierre à liseré bleu nuit, rails au sol, arche, brume et une lampe.
@@ -8313,6 +8466,10 @@ void main() {
     // silhouette et éclairage des machines, usure des parois, lampe à arc au fond. Aucune collision, aucun décor retiré.
     if (ch === MACHINE_CHAPTER && info.index !== 55) this.dressV183Machine(info, x, w, l, h, blocks);
     if (ch === COPPER_CHAPTER) this.dressV183Cuivre(info, x, w, l, h, blocks);
+    // v1.84 — PASSE VISUELLE des chapitres 4 L'ABÎME (index 3) et 5 LE PANTHÉON (index 4) : colonnes de basalte et fissures
+    // violette, colonnes de marbre doré et liserés d'or de la nef. Aucune collision nouvelle, aucun décor retiré.
+    if (ch === 3) this.dressV184Abime(info, x, w, l, h, blocks);
+    if (ch === PANTHEON_CHAPTER) this.dressV184Pantheon(info, x, w, l, h, blocks);
     const inLayout = (bx: number, bz: number, r: number): boolean => inLayoutBlocks(blocks, bx, bz, r);
 
     // Caisses et barils explosifs (jamais dans les blocs de la disposition).
