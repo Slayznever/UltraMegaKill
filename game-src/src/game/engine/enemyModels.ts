@@ -4407,6 +4407,142 @@ export const PENE_BOSS: Vox[] = (() => {
   ];
 })();
 
+
+// --------------------------------------------------------------- LE FILET (v1.80)
+// Tisseur de toile indigo : socle et pattes sombres, ventre et buste indigo, tête à masque clair et deux yeux blancs,
+// deux bras portant un cadre de toile à quatre montants luisants, échevaux croisés devant et capteur dorsal lumineux.
+const FILET: Vox[] = (() => {
+  const dk = 0x1e1840;
+  const mid = 0x4a3aa0;
+  const hi = 0x8a7aff;
+  const glow = 0xc8b8ff;
+  const glowHi = 0xf0e8ff;
+  return [
+    b(0, 0.12, 0, 0.86, 0.24, 0.8, dk),
+    b(-0.3, 0.13, 0.22, 0.24, 0.14, 0.34, dk),
+    b(0.3, 0.13, 0.22, 0.24, 0.14, 0.34, dk),
+    b(0, 0.42, -0.04, 0.64, 0.38, 0.58, mid),
+    b(0, 0.72, 0.02, 0.56, 0.28, 0.5, hi),
+    b(0, 1.0, 0.04, 0.48, 0.3, 0.44, mid),
+    b(0, 1.34, 0.08, 0.58, 0.4, 0.52, hi),
+    b(0, 1.32, 0.34, 0.4, 0.2, 0.08, dk),
+    b(-0.14, 1.44, 0.38, 0.1, 0.09, 0.06, glowHi, true),
+    b(0.14, 1.44, 0.38, 0.1, 0.09, 0.06, glowHi, true),
+    b(0, 1.58, 0.06, 0.3, 0.16, 0.34, mid),
+    b(0, 1.68, 0.1, 0.16, 0.12, 0.18, glow, true),
+    b(-0.46, 0.98, 0.16, 0.26, 0.34, 0.32, mid),
+    b(0.46, 0.98, 0.16, 0.26, 0.34, 0.32, mid),
+    b(-0.56, 0.78, 0.42, 0.16, 0.16, 0.36, hi),
+    b(0.56, 0.78, 0.42, 0.16, 0.16, 0.36, hi),
+    b(-0.56, 1.22, 0.62, 0.1, 0.62, 0.1, dk),
+    b(0.56, 1.22, 0.62, 0.1, 0.62, 0.1, dk),
+    b(-0.56, 1.52, 0.62, 0.12, 0.1, 0.12, glow, true),
+    b(0.56, 1.52, 0.62, 0.12, 0.1, 0.12, glow, true),
+    b(0, 0.94, 0.62, 0.06, 1.0, 0.06, glow, true),
+    b(-0.26, 1.06, 0.64, 0.04, 0.82, 0.04, glow, true),
+    b(0.26, 1.06, 0.64, 0.04, 0.82, 0.04, glow, true),
+    b(0, 1.3, 0.66, 0.96, 0.05, 0.05, hi, true),
+    b(0, 0.8, 0.66, 0.96, 0.05, 0.05, hi, true),
+    b(0, 1.5, -0.28, 0.34, 0.34, 0.24, mid),
+    b(0, 1.76, -0.3, 0.18, 0.2, 0.16, glow, true),
+    b(0, 0.62, -0.34, 0.4, 0.3, 0.16, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE VAN (v1.80)
+// Vanneur fuchsia : socle et pieds de fer sombre, tambour et caisse fuchsia, grille d'aérations luisantes devant,
+// tête à deux yeux clairs, deux bras à pales, grand éventail dorsal à cinq rayons et moyeu de lumière.
+const VAN: Vox[] = (() => {
+  const dk = 0x2a1028;
+  const crust = 0x6a1a56;
+  const mid = 0xb02a8a;
+  const hi = 0xff6ad8;
+  const glow = 0xff9ae8;
+  const glowHi = 0xffd8f4;
+  return [
+    b(0, 0.12, 0, 0.94, 0.24, 0.9, dk),
+    b(-0.34, 0.14, 0.22, 0.26, 0.16, 0.38, crust),
+    b(0.34, 0.14, 0.22, 0.26, 0.16, 0.38, crust),
+    b(0, 0.46, -0.02, 0.76, 0.44, 0.68, crust),
+    b(0, 0.52, 0.3, 0.56, 0.26, 0.12, mid),
+    b(-0.2, 0.52, 0.38, 0.1, 0.16, 0.05, glow, true),
+    b(0, 0.52, 0.38, 0.1, 0.16, 0.05, glow, true),
+    b(0.2, 0.52, 0.38, 0.1, 0.16, 0.05, glow, true),
+    b(0, 0.9, 0.02, 0.66, 0.4, 0.58, mid),
+    b(0, 1.24, 0.04, 0.58, 0.34, 0.5, hi),
+    b(0, 1.24, 0.3, 0.34, 0.18, 0.08, glow, true),
+    b(0, 1.52, 0.1, 0.46, 0.28, 0.42, crust),
+    b(-0.13, 1.56, 0.32, 0.11, 0.09, 0.06, glowHi, true),
+    b(0.13, 1.56, 0.32, 0.11, 0.09, 0.06, glowHi, true),
+    b(0, 1.74, 0.1, 0.24, 0.18, 0.24, mid),
+    b(0, 1.86, 0.12, 0.14, 0.12, 0.14, glowHi, true),
+    b(-0.46, 1.0, 0.16, 0.26, 0.36, 0.34, mid),
+    b(0.46, 1.0, 0.16, 0.26, 0.36, 0.34, mid),
+    b(-0.52, 0.82, 0.42, 0.18, 0.22, 0.36, hi),
+    b(0.52, 0.82, 0.42, 0.18, 0.22, 0.36, hi),
+    b(-0.52, 0.76, 0.62, 0.14, 0.14, 0.12, glow, true),
+    b(0.52, 0.76, 0.62, 0.14, 0.14, 0.12, glow, true),
+    b(0, 1.12, -0.36, 0.5, 0.5, 0.22, crust),
+    b(0, 1.12, -0.48, 0.3, 0.3, 0.1, mid),
+    b(0, 1.12, -0.54, 0.16, 0.16, 0.1, glow, true),
+    b(0, 1.12, -0.6, 0.08, 0.08, 0.06, glowHi, true),
+    b(0, 1.6, -0.36, 0.1, 0.5, 0.1, hi),
+    b(0, 0.64, -0.36, 0.1, 0.5, 0.1, hi),
+    b(-0.36, 1.12, -0.36, 0.5, 0.1, 0.1, hi),
+    b(0.36, 1.12, -0.36, 0.5, 0.1, 0.1, hi),
+    b(0, 0.76, -0.34, 0.42, 0.18, 0.12, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE MASSICOT (gardien, v1.80)
+// Massicot de fonte et de cuivre : socle et patins sombres, bâti de fonte à deux montants, table de coupe claire,
+// grand couteau de cuivre à tranchant luisant, tête à œil unique braise, deux bras à lames courtes, fente et croix au sol.
+// Exporté à part : le gardien LE MASSICOT a son propre modèle voxel, pool massicotVis.
+export const MASSICOT_BOSS: Vox[] = (() => {
+  const dk = 0x1a1614;
+  const steel = 0x6a6660;
+  const copper = 0x9a5a2c;
+  const copperHi = 0xe0924a;
+  const trim = 0xffc070;
+  const ember = 0xff7a3c;
+  const glow = 0xffe8c0;
+  const eye = 0xfff8e8;
+  return [
+    b(0, 0.14, 0, 1.5, 0.28, 1.24, dk),
+    b(-0.56, 0.4, 0.18, 0.34, 0.32, 0.9, steel),
+    b(0.56, 0.4, 0.18, 0.34, 0.32, 0.9, steel),
+    b(0, 0.62, 0, 1.05, 0.62, 0.9, steel),
+    b(0, 0.96, 0.08, 0.96, 0.18, 0.76, copperHi),
+    b(0, 0.96, 0.46, 0.7, 0.1, 0.08, glow, true),
+    b(-0.52, 1.32, 0.06, 0.24, 0.96, 0.5, steel),
+    b(0.52, 1.32, 0.06, 0.24, 0.96, 0.5, steel),
+    b(0, 1.86, 0.06, 1.3, 0.24, 0.56, copper),
+    b(0, 1.82, 0.36, 1.0, 0.14, 0.14, trim),
+    b(-0.5, 1.84, 0.34, 0.16, 0.26, 0.12, copperHi),
+    b(0.5, 1.84, 0.34, 0.16, 0.26, 0.12, copperHi),
+    b(0, 1.4, 0.3, 0.62, 0.72, 0.16, copperHi),
+    b(0, 1.22, 0.4, 0.5, 0.34, 0.1, glow, true),
+    b(0, 1.06, 0.4, 0.36, 0.1, 0.08, eye, true),
+    b(0, 2.12, 0.04, 0.56, 0.34, 0.52, copper),
+    b(0, 2.26, 0.32, 0.34, 0.2, 0.08, dk),
+    b(0, 2.28, 0.36, 0.16, 0.12, 0.06, eye, true),
+    b(-0.24, 2.3, 0.02, 0.14, 0.2, 0.16, steel),
+    b(0.24, 2.3, 0.02, 0.14, 0.2, 0.16, steel),
+    b(0, 2.42, 0.04, 0.2, 0.16, 0.2, trim),
+    b(-0.86, 1.36, 0.14, 0.4, 0.26, 0.34, copper),
+    b(0.86, 1.36, 0.14, 0.4, 0.26, 0.34, copper),
+    b(-1.12, 1.36, 0.14, 0.24, 0.16, 0.3, trim),
+    b(1.12, 1.36, 0.14, 0.24, 0.16, 0.3, trim),
+    b(-1.26, 1.36, 0.14, 0.1, 0.1, 0.2, ember, true),
+    b(1.26, 1.36, 0.14, 0.1, 0.1, 0.2, ember, true),
+    b(-0.36, 0.72, 0.46, 0.1, 0.44, 0.1, ember, true),
+    b(0.36, 0.72, 0.46, 0.1, 0.44, 0.1, ember, true),
+    b(0, 0.22, 0.46, 0.72, 0.1, 0.12, trim),
+    b(0, 1.6, -0.32, 0.5, 0.3, 0.18, steel),
+    b(0, 1.0, -0.46, 0.66, 0.42, 0.12, copperHi),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4517,6 +4653,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   etreinte: ETREINTE,
   siphon: SIPHON,
   tison: TISON,
+  filet: FILET,
+  van: VAN,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

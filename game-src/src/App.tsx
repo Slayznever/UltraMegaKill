@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Game } from './game/game';
 import { GAME_VERSION } from './game/version';
 import { ENEMY_ROSTER_STATS } from './game/enemyRoster';
+import { ROOM_LAYOUT_COUNT } from './game/levels';
 
 type View = 'home' | 'game';
 type Section = 'jeu' | 'lore';
@@ -88,10 +89,10 @@ function Landing({ onPlay, onCoop }: { onPlay: () => void; onCoop: () => void })
             <b>6</b> FAMILLES D’ARMES
           </li>
           <li>
-            <b>{ENEMY_ROSTER_STATS.total}</b> ENNEMIS · <b>50</b> BOSS
+            <b>{ENEMY_ROSTER_STATS.total}</b> ESPÈCES · <b>{ROOM_LAYOUT_COUNT}</b> DISPOSITIONS
           </li>
           <li>
-            <b>50</b> NIVEAUX · <b>5</b> CHAPITRES
+            <b>70</b> NIVEAUX · <b>7</b> CHAPITRES
           </li>
           <li>
             <b>47</b> SECRETS · <b>2</b> PHASES PAR BOSS

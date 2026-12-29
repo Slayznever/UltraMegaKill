@@ -119,6 +119,8 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'etreinte',
   'siphon',
   'tison',
+  'filet',
+  'van',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -232,6 +234,8 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   etreinte: 0x34184a,
   siphon: 0x3a0e1c,
   tison: 0x3a240c,
+  filet: 0x241c4a,
+  van: 0x3a1236,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

@@ -321,7 +321,8 @@ export type RoomLayout =
   | 'stalles'
   | 'diagonale'
   | 'tirebouchon'
-  | 'ratelier';
+  | 'ratelier'
+  | 'croisillon';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -369,6 +370,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   diagonale: 'LA DIAGONALE',
   tirebouchon: 'LE TIRE-BOUCHON',
   ratelier: 'LE RÂTELIER',
+  croisillon: 'LE CROISILLON',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -580,6 +582,13 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // les sept poteaux étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   28: 'ratelier',
   65: 'ratelier',
+  // v1.80 — 46e disposition, LE CROISILLON, pour le chapitre 5 (LE PANTHÉON, indices 4) et le chapitre 7 (LA PORTE DE CUIVRE,
+  // indices 6) : 5-09 LE SANCTUAIRE (48, arène du gardien ŒIL DE SALLE) et 7-10 LA PORTE DE CUIVRE (69), deux niveaux sans
+  // disposition imposée jusque-là (tous les autres niveaux hors slot 0 et 6-06 ont déjà la leur). La croix de murs et les
+  // quatre couverts sont derrière la herse : l'arène reste libre. La 6-06 (55) garde son décor et son tirage (trame).
+  // LE PEIGNE reste en 19 et 59.
+  48: 'croisillon',
+  69: 'croisillon',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -1033,6 +1042,21 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     // herse pour l = 28).
     for (const dx of [-3.3, -1.1, 1.1, 3.3]) blocks.push({ x: x + dx, z: -l * 0.46, sx: 0.5, sy: 2.4, sz: 0.5 });
     for (const dx of [-2.2, 0, 2.2]) blocks.push({ x: x + dx, z: -l * 0.64, sx: 0.5, sy: 2.4, sz: 0.5 });
+  } else if (layout === 'croisillon') {
+    // Le Croisillon (v1.80, 46e disposition ; 5-09 LE SANCTUAIRE (48) et 7-10 LA PORTE DE CUIVRE (69)) : une croix solide au
+    // centre de la salle — un mur de 6,0 m de long sur 0,8 m d'épaisseur et 2,4 m de haut le long de l'axe z (z = −0,56 l) et
+    // un second mur perpendiculaire de mêmes dimensions le long de l'axe x (x = x), tous deux à base y = 0 — plus quatre
+    // couverts bas de 1,6 m de côté et 0,95 m de haut aux quatre coins (x ± 3,2 ; z = −0,46 l et −0,76 l). Six blocs, tous
+    // solides (layoutBlocks). Passages de 1,8 m au moins entre les couverts et les murs latéraux (w = 10) et larges détours
+    // de 3,6 m et plus autour de la croix. Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent
+    // libres : la première rangée de couverts est à −0,46 l (3,4 m au moins derrière la herse pour l = 28).
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 6.0, sy: 2.4, sz: 0.8 });
+    blocks.push({ x, z: cz, sx: 0.8, sy: 2.4, sz: 6.0 });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 3.2, z: -l * 0.46, sx: 1.6, sy: 0.95, sz: 1.6 });
+      blocks.push({ x: x + side * 3.2, z: -l * 0.76, sx: 1.6, sy: 0.95, sz: 1.6 });
+    }
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1701,6 +1725,18 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     19: 'tison', 31: 'tison', 67: 'tison',    // 2-10 LE BUTIN, 4-02 LES FOSSES, 7-08 LA FORGE DES PORTES
   };
 
+  // v1.80 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle, hors
+  // niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même
+  // effectif : un emplacement existant change de type), à (p.x + 5,4 / + 8,6 / + 8,2 ; −8,5) pour LE FILET (2-03, 4-03,
+  // 6-08) et à (p.x − 5,8 / − 4,4 / − 3,4 ; −8,5) pour LE VAN (3-02, 5-02, 7-07) : même z que les vagues v1.69 à v1.79,
+  // hors blocs, hors des caisses et barils et hors des autres emplacements (vérifié par shots/v180-check.mjs).
+  const V180_FORCED_FILET: Record<number, EnemyType> = {
+    12: 'filet', 32: 'filet', 57: 'filet',     // 2-03 COFFRE-FORT 02, 4-03 LE LAC NOIR, 6-08 LA DYNAMO
+  };
+  const V180_FORCED_VAN: Record<number, EnemyType> = {
+    21: 'van', 41: 'van', 66: 'van',    // 3-02 LES BRAISES, 5-02 LES COLONNES, 7-07 LE LABYRINTHE D'ÉTAIN
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -2193,6 +2229,24 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const fx = forcedV179Siphon
       ? level === 7 ? p.x + 5.4 : level === 53 ? p.x + 7.0 : p.x + 3.8
       : level === 19 ? p.x + 4.2 : level === 31 ? p.x - 3.2 : p.x - 2.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.80 — placement en dur, en dernier : un emplacement de plus porte LE FILET ou LE VAN (à z = −8,5), même effectif et
+  // sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV180Filet = V180_FORCED_FILET[level];
+  const forcedV180Van = V180_FORCED_VAN[level];
+  if (forcedV180Filet || forcedV180Van) {
+    const type = (forcedV180Filet ?? forcedV180Van)!;
+    const fx = forcedV180Filet
+      ? level === 12 ? p.x + 5.4 : level === 32 ? p.x + 8.6 : p.x + 8.2
+      : level === 21 ? p.x - 5.8 : level === 41 ? p.x - 4.4 : p.x - 3.4;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
     if (at >= 0) {
       list[at]!.type = type;
@@ -5049,6 +5103,57 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz, patina, 42, 26, 1.6);
   }
 
+  // v1.80 — LE CROISILLON (5-09 LE SANCTUAIRE et 7-10 LA PORTE DE CUIVRE) : décor non solide de la croix et des quatre couverts —
+  // liserés de cuivre sur la croix (crête à 2,44 m et ceinture à 1,2 m), halos oranges aux quatre bras, liserés et couronnements
+  // des quatre couverts, halo au cœur de la croix, arche d'acier, brume basse et deux lampes à arc. Déterministe, aucune
+  // collision nouvelle (les six blocs de layoutBlocks font foi), acier et kits existants, aucun shader neuf.
+  private dressV180Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xe08a4a;
+    const ember = 0xff8a3c;
+    const cz = -l * 0.56;
+    this.lightBar(x, 2.44, cz, 6.0, 0.07, 0.1, copper, 0.85);
+    this.lightBar(x, 2.44, cz, 0.1, 0.07, 6.0, copper, 0.85);
+    this.lightBar(x, 1.2, cz, 5.6, 0.05, 0.07, ember, 0.45);
+    this.lightBar(x, 1.2, cz, 0.07, 0.05, 5.6, ember, 0.45);
+    for (const s of [-1, 1]) {
+      this.addGlow(x + s * 3.0, 2.64, cz, ember, 1.4, 1.4, 0.16);
+      this.addGlow(x, 2.64, cz + s * 3.0, ember, 1.4, 1.4, 0.16);
+      this.lightBar(x + s * 3.2, 0.99, -l * 0.46, 1.7, 0.05, 1.7, copper, 0.75);
+      this.lightBar(x + s * 3.2, 0.99, -l * 0.76, 1.7, 0.05, 1.7, copper, 0.75);
+      this.addGlow(x + s * 3.2, 1.2, -l * 0.46, ember, 1.2, 1.2, 0.12);
+      this.addGlow(x + s * 3.2, 1.2, -l * 0.76, ember, 1.2, 1.2, 0.12);
+    }
+    this.addGlow(x, 2.05, cz, copper, 2.2, 2.2, 0.22);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', copper, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.34, 1.5, 3.0, copper, 0.09);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, -l * 0.46, copper, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, -l * 0.76, ember, 36, 24, 2.0);
+  }
+
+  // v1.80 — SALLE DU MASSICOT (3-05 LA COULÉE, niveau 24) : décor non solide de la salle du 29e gardien — deux montants de
+  // massicot en fonte le long des murs de l'arène (fût d'acier, chape de cuivre, lame luisante), deux rails de cuivre au sol
+  // sous le gardien, arche d'acier, brume basse et une lampe à arc cuivre. Aucune collision nouvelle.
+  private dressV180Massicot(x: number, w: number, l: number, h: number): void {
+    const copper = 0xe08a4a;
+    const ember = 0xffb050;
+    const cz = -l * 0.17;
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 1.7);
+      this.solid(px, 0, cz, 0.9, 3.2, 0.8, 'steel', false);
+      this.solid(px, 3.2, cz, 1.2, 0.26, 1.05, 'steel', false);
+      this.lightBar(px, 3.55, cz, 0.3, 0.1, 0.3, ember, 0.9);
+      this.lightBar(px - side * 0.55, 1.6, cz, 0.12, 2.4, 0.2, copper, 0.55);
+      this.lightBar(px, 0.08, cz, 1.5, 0.06, 1.5, copper, 0.35);
+      this.addGlow(px, 3.7, cz, ember, 1.6, 2.0, 0.12);
+    }
+    this.lightBar(x, 0.045, cz, 0.08, 0.02, 6.0, copper, 0.45);
+    this.lightBar(x - 1.6, 0.045, cz, 0.06, 0.02, 5.2, ember, 0.35);
+    this.lightBar(x + 1.6, 0.045, cz, 0.06, 0.02, 5.2, ember, 0.35);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', copper, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.3, 1.4, 2.8, copper, 0.1);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, ember, 42, 26, 1.6);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7719,6 +7824,11 @@ void main() {
     if (layout === 'ratelier') this.dressV179Layout(x, w, l, h);
     // v1.79 — SALLE DU PÊNE (7-05, niveau 64) : deux piliers-verrous de cuivre, croix au sol, arche, brume et une lampe.
     if (info.index === 64) this.dressV179Pene(x, w, l, h);
+    // v1.80 — LE CROISILLON (5-09 et 7-10) : liserés de la croix et des quatre couverts, halos, arche, brume et deux lampes ;
+    // acier et kits existants, aucun shader neuf.
+    if (layout === 'croisillon') this.dressV180Layout(x, w, l, h);
+    // v1.80 — SALLE DU MASSICOT (3-05, niveau 24) : deux montants de massicot en fonte et cuivre, rails au sol, arche, brume et une lampe.
+    if (info.index === 24) this.dressV180Massicot(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

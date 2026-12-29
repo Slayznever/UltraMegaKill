@@ -30,6 +30,7 @@
 // + 2 de la v1.77 (LA NICHE, cercle-refuge où tout ce qui est dehors est frappé, et LE BASILIC, cercle verrouillé qui ne frappe que si tu le regardes),
 // + 2 de la v1.78 (LE RESSAC, demi-cercle arrière où reculer blesse, et L’ÉTREINTE, cercle refermant qui frappe tout ce qui sort de 2,0 m),
 // + 2 de la v1.79 (LE SIPHON, cercle qui vole des PV et le soigne, et LE TISON, couronne de feu qui marche vers toi),
+// + 2 de la v1.80 (LE FILET, cercle traqueur qui glisse vers toi pendant l’armement, et LE VAN, anneau qui balaie la salle en s’agrandissant),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -143,6 +144,8 @@ export type EnemyType =
   | 'etreinte'
   | 'siphon'
   | 'tison'
+  | 'filet'
+  | 'van'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -183,7 +186,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1864,6 +1867,47 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xffb24a, corpseColor: 0x5a2a10, heal: 22, points: 550, ranged: 0,
     newcomer: true, wave: 'v1.79',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.80)
+  // CE QU'IL FAIT : il télégraphie 1,1 s un cercle indigo 0x8a7aff de 2,6 m centré sur ta position, mais le cercle GLISSE vers
+  // toi à 2,6 m/s pendant tout l'armement (il te suit) ; à la fin, 11 dégâts si tu es dans le cercle. / COMMENT LE CONTRE :
+  // ne reste pas immobile : le cercle va moins vite que toi, cours ou dash pour le semer. / OÙ ON LE RENCONTRE : forcé en
+  // 2-03 COFFRE-FORT 02, 4-03 LE LAC NOIR et 6-08 LA DYNAMO ; Survie à partir de la vague 12.
+  {
+    type: 'filet',
+    name: 'LE FILET',
+    role: 'Cercle traqueur : il glisse vers toi pendant l’armement',
+    tag: 'LE FILET — SON CERCLE TE SUIT PENDANT 1,1 s : NE RESTE PAS IMMOBILE',
+    behavior:
+      'Filet des salles procédurales (forcé en 2-03 COFFRE-FORT 02, 4-03 LE LAC NOIR et 6-08 LA DYNAMO) : il garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,1 s un cercle indigo 0x8a7aff à liseré sombre de rayon fixe 2,6 m, posé sur ta position au début de l’armement. Le cercle n’est pas figé : il glisse vers toi à 2,6 m/s pendant tout l’armement, en ligne droite, et s’arrête à 1,1 s. À la fin de l’armement, 11 dégâts non parables une seule fois si tu es dans le cercle (distance au centre mobile ≤ 2,6 m, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,85 s, recharge 2,8 à 3,6 s. En coop, le coéquipier pris dans le cercle prend 11 dégâts (calculé par l’hôte). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Bouge : le cercle te suit à 2,6 m/s, bien moins vite que ta course. Un pas de côté, un dash de plus de 2,6 m ou une course de 1,1 s te laisse devant un centre qui n’a pas suivi. Rester immobile ou reculer trop lentement te garde dedans. Il ne bouge pas pendant son armement : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-03',
+    hp: 48, speed: 3.0, radius: 0.60, height: 2.0, headY: 1.72, headR: 0.32,
+    color: 0x8a7aff, corpseColor: 0x2a2450, heal: 21, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.80',
+  },
+  // CE QU'IL FAIT : il télégraphie 1,0 s un petit cercle fuchsia 0xff6ad8 de 0,9 m à ses pieds ; puis il lâche un anneau qui
+  // s'agrandit de 0,9 à 5,6 m en 0,9 s (5,2 m/s) : tu es blessé AU PASSAGE de l'anneau (12 dégâts, une fois par lâcher).
+  // / COMMENT LE CONTRE : après le passage de l'anneau à ta distance, dash vers lui ou reste au-delà de 5,6 m ; saute par-dessus
+  // ne suffit pas (|Δy| < 2,6 m). / OÙ ON LE RENCONTRE : forcé en 3-02 LES BRAISES, 5-02 LES COLONNES et 7-07 LE LABYRINTHE D'ÉTAIN.
+  {
+    type: 'van',
+    name: 'LE VAN',
+    role: 'Anneau balayeur : l’onde t’atteint au passage, pas à la fin',
+    tag: 'LE VAN — SON ANNEAU S’AGRANDIT ET BLESSE AU PASSAGE : PASSE DERRIÈRE OU RESTE AU-DELÀ',
+    behavior:
+      'Van des salles procédurales (forcé en 3-02 LES BRAISES, 5-02 LES COLONNES et 7-07 LE LABYRINTHE D’ÉTAIN) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un petit cercle fuchsia 0xff6ad8 à liseré sombre de 0,9 m centré sur lui. À la fin des 1,0 s, il lâche un anneau qui part de 0,9 m et s’agrandit jusqu’à 5,6 m en 0,9 s (environ 5,2 m/s). Tu es blessé AU MOMENT où l’anneau passe sur toi, pas à la fin : 12 dégâts non parables une seule fois par lâcher si ta distance à lui est à 0,55 m près du rayon courant (|distance − rayon| ≤ 0,55 m, |Δy| < 2,6 m). Une fois l’anneau passé devant toi, tu es hors de danger pour ce lâcher ; au bout des 5,6 m, tout ce qui est plus loin est sûr. En coop, le coéquipier est touché de même (calculé par l’hôte). Récupération 0,9 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'L’anneau balaie la salle du centre vers l’extérieur : après son passage à ta distance, dashed ou cours vers lui pour passer derrière le front, ou tiens-toi au-delà de 5,6 m. Reculer en même temps que l’anneau le laisse collé à toi. Il ne bouge pas pendant son armement ni pendant le lâcher : c’est la fenêtre pour le tuer.',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-02',
+    hp: 54, speed: 2.9, radius: 0.66, height: 2.12, headY: 1.78, headR: 0.34,
+    color: 0xff6ad8, corpseColor: 0x4a1648, heal: 22, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.80',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1994,6 +2038,9 @@ export const V178_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.79 — Les deux espèces ajoutées par la vague v1.79 (LE SIPHON, LE TISON). */
 export const V179_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.79').map((e) => e.type);
 
+/** v1.80 — Les deux espèces ajoutées par la vague v1.80 (LE FILET, LE VAN). */
+export const V180_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.80').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2050,4 +2097,5 @@ export const ENEMY_ROSTER_STATS = {
   v177: ENEMY_ROSTER.filter((e) => e.wave === 'v1.77').length,
   v178: ENEMY_ROSTER.filter((e) => e.wave === 'v1.78').length,
   v179: ENEMY_ROSTER.filter((e) => e.wave === 'v1.79').length,
+  v180: ENEMY_ROSTER.filter((e) => e.wave === 'v1.80').length,
 };

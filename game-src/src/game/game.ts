@@ -39,6 +39,7 @@ import {
   generatedSpawns,
   proceduralParams,
   roomLayoutLabel,
+  ROOM_LAYOUT_NAMES,
   type SecretKind,
 } from './level/level';
 import { Hud, RANKS, type EndData, type HudState } from './hud/hud';
@@ -690,6 +691,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('ressac', 'etreinte');
   // Nouvelles espèces (v1.79) : LE SIPHON et LE TISON rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('siphon', 'tison');
+  // Nouvelles espèces (v1.80) : LE FILET et LE VAN rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('filet', 'van');
   return pool;
 }
 
@@ -790,6 +793,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'niche' || type === 'basilic') return wave >= 16 ? 2 : 1;
   if (type === 'ressac' || type === 'etreinte') return wave >= 16 ? 2 : 1;
   if (type === 'siphon' || type === 'tison') return wave >= 16 ? 2 : 1;
+  if (type === 'filet' || type === 'van') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -1729,7 +1733,7 @@ export class Game {
     const trialPickInfo = this.trialPick ? trialDef(this.trialPick) : null;
     this.readyLayer.innerHTML = `
       <div class="menu ready-menu${allSecrets ? ' gold' : ''}${ngOn ? ' ngplus' : ''}">
-        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
+        <p class="end-kicker">SECTION 01 — ${LEVEL_COUNT} NIVEAUX · ${CHAPTERS.length} CHAPITRES · ${LEVEL_COUNT} BOSS · ${ENEMY_ROSTER.length} ESPÈCES · ${Object.keys(ROOM_LAYOUT_NAMES).length} DISPOSITIONS · ${clearedTotal}/${LEVEL_COUNT} TERMINÉS${ngUnlocked ? ` · NG+ ${ngDone}/${LEVEL_COUNT}` : ''} · ${secretsFound}/${secretTotal} SECRETS</p>
         <h2>BLOOD IS FUEL</h2>
         ${allSecrets ? `<div class="gold-badge"><span>★</span> CHASSEUR D’OR — ${secretsFound}/${secretTotal} CRÂNES D’OR TROUVÉS <span>★</span></div>` : ''}
         ${ngOn ? `<div class="ng-badge${ngMaster ? ' master' : ''}">◆ NOUVEAU JEU + — ${ngTitle || 'TITRE À CONQUÉRIR'} · RECORDS NG+ ${ngDone}/${LEVEL_COUNT} · SCORE ×${mulTxt(NG_PLUS.score)} · ANNEAUX DOUBLE COURONNE</div>` : ''}
@@ -2582,7 +2586,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.79) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.80) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">

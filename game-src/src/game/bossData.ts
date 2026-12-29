@@ -1513,8 +1513,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.77 ajoute LE RELIQUAIRE (chapitre 4 LE PANTHÉON, index 4, niveau 43 = 5-04 LA NEF BLANCHE) : vingt-sixième gardien.
 // La v1.78 ajoute LE PISTON (chapitre 1 LE PRÉLUDE, index 0, niveau 3 = 1-04 SALLE DES PISTONS) : vingt-septième gardien.
 // La v1.79 ajoute LE PÊNE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 64 = 7-05 LA SALLE DES SERRURES) : vingt-huitième gardien.
+// La v1.80 ajoute LE MASSICOT (chapitre 2 LA FOURNAISE, index 2, niveau 24 = 3-05 LA COULÉE) : vingt-neuvième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2040,6 +2041,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LE VERROU', windup: 1.0, damage: 14, text: 'Un cercle vert-de-gris 0x4affd0 à liseré sombre de 3,0 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 1,0 s ; 14 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,0 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors — mais ne t’arrête pas : le second coup reverrouille là où tu seras.' },
       { name: 'LE CONTRE-VERROU', windup: 0.9, damage: 15, text: 'Immédiatement après la frappe de LE VERROU, il reverrouille un cercle vert-de-gris 0x4affd0 de 2,8 m centré sur l’endroit où tu te trouves à cet instant, 0,9 s ; 15 dégâts non parables si tu es dedans à la fin (distance au centre ≤ 2,8 m, |Δy| < 2,6 m). Continue de bouger pendant les 0,9 s : rester dehors du premier cercle ne suffit pas. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.80 : LA FOURNAISE (chapitre 2, index 2) a un cinquième gardien, 3-05 LA COULÉE (niveau 24) — LE MASSICOT
+  {
+    id: 'massicot',
+    name: 'LE MASSICOT',
+    subtitle: 'Massicot de la coulée',
+    chapter: 2,
+    level: 24,
+    hp: 310,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ALTERNÉES : LE COULOIR — deux rangées parallèles de quatre cercles cuivre 0xffb050 de 1,5 m de part et d’autre de l’axe gardien → point verrouillé, à 2,4 m de l’axe, de 2,5 à 13,6 m (télégraphe 1,0 s, 13 dégâts ; le centre et l’extérieur sont sûrs) ; LE POINÇON — un cercle cuivre 0xffb050 de 3,2 m verrouillé sur ta position (télégraphe 0,9 s, 15 dégâts) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LE COULOIR', windup: 1.0, damage: 13, text: 'Deux rangées parallèles de quatre cercles cuivre 0xffb050 à liseré sombre de 1,5 m, centrées à 2,5, 6,2, 9,9 et 13,6 m du gardien le long de l’axe vers ta position verrouillée au début de l’armement, chacune décalée de 2,4 m de part et d’autre de l’axe (cercles immobiles pendant 1,0 s) ; 13 dégâts non parables si tu restes dans un des huit cercles (distance au centre ≤ 1,5 m, |Δy| < 2,6 m). Le couloir central (à moins de 0,9 m de l’axe) et l’extérieur (à plus de 3,9 m de l’axe) sont sûrs : reste sur l’axe ou fais un pas de côté hors des rangées.' },
+      { name: 'LE POINÇON', windup: 0.9, damage: 15, text: 'Un cercle cuivre 0xffb050 à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 0,9 s ; 15 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
