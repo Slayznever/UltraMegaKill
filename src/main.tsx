@@ -20,6 +20,7 @@ import './styles/omega.css';
 import './styles/omega2.css';
 import './styles/species-levels.css';
 import './styles/print.css';
+import './styles/wave90.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

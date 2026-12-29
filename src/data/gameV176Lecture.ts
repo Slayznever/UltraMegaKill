@@ -23,7 +23,7 @@ export const V176_CHECKS: V176Check[] = [
     num: '01',
     name: 'LES CISEAUX — CE QU’ILS FONT, COMMENT LES CONTRE, OÙ ON LES RENCONTRE',
     badge: '102e ESPÈCE · 50 PV (75 EN COOP À ×1,5)',
-    where: '2-04 LE GRAND LIVRE (13) · 4-06 SANS FOND (35) · 7-08 LA FORGE DES PORTES (67) · CHAPITRE 1 PUIS FORCÉS · SURVIE VAGUE 12',
+    where: '2-04 LE GRAND LIVRE (13) · 4-06 SANS FOND (35) · 7-08 LA FORGE DES PORTES (67) · CHAPITRE 2 PUIS FORCÉS · SURVIE VAGUE 12',
     role: 'enemyRoster.ts (type ciseaux, vague v1.76) · enemies.ts (aiCiseaux, ciseauxPair, groundRings, tg du snapshot)',
     stats: '50 PV · 3,0 m/s · rayon 0,56 m · hauteur 1,90 m · headY 1,66 · headR 0,32 · couleur 0x9a6ae0 · cadavre 0x3c2a66 · soin 21 · 540 points · garde 8 à 13 m',
     does:
@@ -55,7 +55,7 @@ export const V176_CHECKS: V176Check[] = [
     num: '03',
     name: 'LE RESSORT — 25e GARDIEN DE SALLE, FICHE COMPLÈTE',
     badge: '260 PV (390 EN COOP À ×1,5) · CODE COOP 25',
-    where: '2-08 LA CHAMBRE FORTE (niveau 17) · CHAPITRE 1 LE COFFRE · HERSE zDoor = −0,34 × longueur · RÉCOMPENSE SOIN +40 PV',
+    where: '2-08 LA CHAMBRE FORTE (niveau 17) · CHAPITRE 2 LE COFFRE · HERSE zDoor = −0,34 × longueur · RÉCOMPENSE SOIN +40 PV',
     role: 'bossData.ts (ROOM_BOSSES, id ressort) · enemies.ts (aiSalleRessort, ressortAxis, groundRings, roomBossVariantCode) · game.ts (updateRoomBoss, onRoomBossKilled)',
     stats: '260 PV · type zone · type d’attaque : zone · soin +40 PV · 1 500 points (CFG.salle) · garde 0,55 × la vitesse de CFG.salle',
     does:
@@ -63,7 +63,7 @@ export const V176_CHECKS: V176Check[] = [
     counter:
       'Fais un pas de côté hors de la bande avant la fin de l’armement (1,1 s) : la bande est droite et fixe, de lui vers ta position verrouillée, elle ne te suit pas. Pendant la récupération de 1,3 s, il subit ×1,5 : c’est la fenêtre pour tirer.',
     note:
-      'Où le trouver : 2-08 LA CHAMBRE FORTE (niveau 17), chapitre 1 LE COFFRE. LE COFFRE passe de trois à quatre gardiens (2-06 LE MOULIN, 2-07 LE VERROU, 2-08 LE RESSORT, 2-09 LE SOUPIRAIL) ; les sept chapitres comptent 3 (LE PRÉLUDE, LE PANTHÉON, LA PORTE DE CUIVRE) et 4 (LE COFFRE, LA FOURNAISE, L’ABÎME, LA MACHINE-MONDE) gardiens. Fiche du gardien de salle : #sim-room-boss-ressort.',
+      'Où le trouver : 2-08 LA CHAMBRE FORTE (niveau 17), chapitre 2 LE COFFRE. LE COFFRE passe de trois à quatre gardiens (2-06 LE MOULIN, 2-07 LE VERROU, 2-08 LE RESSORT, 2-09 LE SOUPIRAIL) ; les sept chapitres comptent 3 (LE PRÉLUDE, LE PANTHÉON, LA PORTE DE CUIVRE) et 4 (LE COFFRE, LA FOURNAISE, L’ABÎME, LA MACHINE-MONDE) gardiens. Fiche du gardien de salle : #sim-room-boss-ressort.',
     source: 'game-src/src/game/bossData.ts (ROOM_BOSSES, ressort) ; enemies/enemies.ts (aiSalleRessort, ressortAxis, groundRings, RESSORT_HALF, RESSORT_LEN, RESSORT_MARK_R, RESSORT_WINDUP, RESSORT_DMG, RESSORT_RECOVER) ; game.ts (updateRoomBoss, onRoomBossKilled) ; museum.ts (roomSeen, roomDefeated).',
   },
   {
