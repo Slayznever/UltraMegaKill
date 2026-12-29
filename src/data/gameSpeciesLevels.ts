@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 101 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 103 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -206,13 +206,12 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     "spawnLevels": [
       "1-09",
       "2-09",
-      "3-05",
       "3-10",
       "4-03",
       "4-05",
       "5-03"
     ],
-    "spawnCount": 9,
+    "spawnCount": 8,
     "survivalWave": 3
   },
   {
@@ -360,16 +359,14 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "3-01",
       "3-08",
       "4-01",
-      "4-06",
       "4-07",
       "4-08",
       "4-09",
       "5-05",
-      "5-06",
       "5-10",
       "7-08"
     ],
-    "spawnCount": 12,
+    "spawnCount": 10,
     "survivalWave": 6
   },
   {
@@ -653,6 +650,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-09",
       "4-10",
       "5-04",
+      "5-06",
       "5-07",
       "5-09",
       "5-10",
@@ -667,7 +665,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-07",
       "7-08"
     ],
-    "spawnCount": 23,
+    "spawnCount": 24,
     "survivalWave": 8
   },
   {
@@ -721,7 +719,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-10"
     ],
     "spawnLevels": [
-      "1-05",
       "1-07",
       "1-09",
       "2-01",
@@ -731,7 +728,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-07",
       "6-10"
     ],
-    "spawnCount": 10,
+    "spawnCount": 9,
     "survivalWave": 2
   },
   {
@@ -961,10 +958,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-07",
       "6-10",
       "7-06",
-      "7-08",
       "7-09"
     ],
-    "spawnCount": 11,
+    "spawnCount": 10,
     "survivalWave": 8
   },
   {
@@ -1330,13 +1326,12 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnLevels": [
       "5-02",
-      "5-06",
       "5-10",
       "7-03",
       "7-08",
       "7-09"
     ],
-    "spawnCount": 7,
+    "spawnCount": 6,
     "survivalWave": 12
   },
   {
@@ -1919,10 +1914,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnLevels": [
       "4-06",
-      "5-06",
       "6-09"
     ],
-    "spawnCount": 3,
+    "spawnCount": 2,
     "survivalWave": 12
   },
   {
@@ -2549,7 +2543,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-06",
       "5-08"
     ],
-    "spawnCount": 6,
+    "spawnCount": 7,
     "survivalWave": 14
   },
   {
@@ -3548,16 +3542,56 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 3,
     "survivalWave": 12
+  },
+  {
+    "type": "ciseaux",
+    "name": "LES CISEAUX",
+    "hp": 50,
+    "forcedLevels": [
+      "2-04",
+      "4-06",
+      "7-08"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "2-04",
+      "4-06",
+      "7-08"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
+  },
+  {
+    "type": "girandole",
+    "name": "LA GIRANDOLE",
+    "hp": 48,
+    "forcedLevels": [
+      "1-05",
+      "3-05",
+      "5-06"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "1-05",
+      "3-05",
+      "5-06"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 101,
-  withForced: 53,
+  total: 103,
+  withForced: 55,
   withHard: 32,
   withPool: 73,
-  withSpawn: 99,
-  withSurvival: 101,
+  withSpawn: 101,
+  withSurvival: 103,
   noKnownPlacement: 0,
 };
 

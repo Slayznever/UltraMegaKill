@@ -50,10 +50,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "echiquier": "L’ÉCHIQUIER",
   "peigne": "LE PEIGNE",
   "calvaire": "LE CALVAIRE",
-  "orgues": "LES ORGUES"
+  "orgues": "LES ORGUES",
+  "stalles": "LES STALLES"
 };
 
-export const GAME_LAYOUT_COUNT = 41;
+export const GAME_LAYOUT_COUNT = 42;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -251,8 +252,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "martyrs",
     "name": "COULOIR DES MARTYRS",
     "levels": [
-      "5-02",
-      "5-06"
+      "5-02"
     ]
   },
   {
@@ -283,8 +283,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "bastion",
     "name": "LE BASTION",
     "levels": [
-      "1-05",
-      "3-03"
+      "1-05"
     ]
   },
   {
@@ -357,6 +356,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "2-09",
       "6-07"
+    ]
+  },
+  {
+    "id": "stalles",
+    "name": "LES STALLES",
+    "levels": [
+      "3-03",
+      "5-06"
     ]
   }
 ];

@@ -317,7 +317,8 @@ export type RoomLayout =
   | 'echiquier'
   | 'peigne'
   | 'calvaire'
-  | 'orgues';
+  | 'orgues'
+  | 'stalles';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -361,6 +362,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   peigne: 'LE PEIGNE',
   calvaire: 'LE CALVAIRE',
   orgues: 'LES ORGUES',
+  stalles: 'LES STALLES',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -485,7 +487,6 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // 5-06 LA COURONNE (45), deux niveaux sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55)
   // garde son décor et son tirage (salle de trame).
   41: 'martyrs',
-  45: 'martyrs',
   // v1.61 — 29e disposition, REMPARTS CROISÉS, pour le chapitre 3 (LA FOURNAISE, indices 2) : 3-05 LA COULÉE (24)
   // et 3-07 LE MARTEAU (26), deux niveaux sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55)
   // garde son décor et son tirage (salle de trame).
@@ -505,7 +506,6 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // (LA FOURNAISE, indices 2) : 1-05 LE DÉTROIT (4) et 3-03 LE CREUSET (22), deux niveaux sans gardien de
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   4: 'bastion',
-  22: 'bastion',
   // v1.66 — 33e disposition, LE DÉDALE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 2
   // (LE COFFRE, indices 1) : 1-02 LES CENDRES (1) et 2-06 LE PÉAGE (15), deux niveaux sans gardien de salle et
   // sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -553,6 +553,12 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // libre, les six tuyaux étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   18: 'orgues',
   56: 'orgues',
+  // v1.76 — 42e disposition, LES STALLES, pour le chapitre 2 (LA FOURNAISE, indices 2) et le chapitre 5 (LE PANTHÉON,
+  // indices 4) : 3-03 LE CREUSET (22, ex-BASTION, partagé avec 1-05) et 5-06 LA COURONNE (45, seul niveau intérieur sans
+  // disposition imposée), deux niveaux sans gardien de salle dont l'arène reste libre, les six blocs étant derrière la
+  // herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  22: 'stalles',
+  45: 'stalles',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -964,6 +970,17 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     const dxs = [-3.0, -1.8, -0.6, 0.6, 1.8, 3.0];
     const hts = [1.4, 2.0, 2.6, 2.6, 2.0, 1.4];
     for (let i = 0; i < 6; i++) blocks.push({ x: x + dxs[i]!, z: cz, sx: 1.2, sy: hts[i]!, sz: 1.4 });
+  } else if (layout === 'stalles') {
+    // Les Stalles (chapitres 2 et 5, v1.76, 3-03 et 5-06) : deux rangées de trois blocs de pierre (1,4 m de large, 2,0 m de
+    // profondeur, 1,9 m de haut, base y = 0) face à face à x − 2,4 et + 2,4 m, à z = −0,50 l, −0,65 l et −0,80 l : allée
+    // centrale de 3,4 m (x de −1,7 à +1,7 m), passages latéraux de 6,9 m (w = 10), 7,9 m (w = 11) ou 8,9 m (w = 12), jeux de
+    // 2,2 m (l = 28), 2,5 m (l = 30) ou 2,8 m (l = 32) entre deux blocs d'une même rangée. Six blocs, tous solides
+    // (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres : le premier
+    // bloc est à plus de 3,4 m derrière la herse.
+    const zs = [-0.5 * l, -0.65 * l, -0.8 * l];
+    for (const side of [-1, 1]) {
+      for (const bz of zs) blocks.push({ x: x + side * 2.4, z: bz, sx: 1.4, sy: 1.9, sz: 2.0 });
+    }
   } else if (layout === 'belvedere') {
     // Belvédère sur pilotis (chapitres 1 et 2, v1.63) : tour de guet carrée de 2,3 m (atteignable d'un saut) à
     // gauche-sur, promenade haute de 1,1 m le long du mur droit, retour sur pilotis de 1,1 m au fond qui la
@@ -1585,6 +1602,18 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     3: 'argus', 42: 'argus', 61: 'argus',   // 1-04 SALLE DES PISTONS, 5-03 LE CHŒUR DE MARBRE, 7-02 LES PASSAGES
   };
 
+// v1.76 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle, hors
+  // niveaux de fin de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même
+  // effectif : un emplacement existant change de type), à (p.x + 7,0 ; −8,5) pour LES CISEAUX (sauf 4-06 : −7,0) et à
+  // (p.x + 6,0 ; −8,5) pour LA GIRANDOLE (3-05 : −6,5 ; 5-06 : +6,5) : même z que les vagues v1.69 à v1.75, hors blocs et
+  // hors des caisses et barils.
+  const V176_FORCED_CISEAUX: Record<number, EnemyType> = {
+    13: 'ciseaux', 35: 'ciseaux', 67: 'ciseaux',   // 2-04 LE GRAND LIVRE, 4-06 SANS FOND, 7-08 LA FORGE DES PORTES
+  };
+  const V176_FORCED_GIRANDOLE: Record<number, EnemyType> = {
+    4: 'girandole', 24: 'girandole', 45: 'girandole',   // 1-05 LE DÉTROIT, 3-05 LA COULÉE, 5-06 LA COURONNE
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -2009,6 +2038,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       ? level === 32 ? p.x - 8.0 : p.x + 6.0
       : level === 42 ? p.x + 6.5 : level === 61 ? p.x + 8.5 : level === 3 ? p.x + 3.0 : p.x + 6.0;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 8.8)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.76 — placement en dur, en dernier : un emplacement de plus porte LES CISEAUX (à p.x + 7,0 ; −8,5, sauf 4-06 : −7,0)
+  // ou LA GIRANDOLE (à p.x + 6,0 ; −8,5, sauf 3-05 : −6,5 et 5-06 : +6,5), même effectif et sans effacer les placements
+  // précédents (tous à |dx| ≤ 8,8).
+  const forcedV176Ciseaux = V176_FORCED_CISEAUX[level];
+  const forcedV176Girandole = V176_FORCED_GIRANDOLE[level];
+  if (forcedV176Ciseaux || forcedV176Girandole) {
+    const type = (forcedV176Ciseaux ?? forcedV176Girandole)!;
+    const fx = forcedV176Ciseaux
+      ? level === 35 ? p.x - 7.0 : p.x + 7.0
+      : level === 24 ? p.x - 6.5 : level === 45 ? p.x + 6.5 : p.x + 6.0;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.2)));
     if (at >= 0) {
       list[at]!.type = type;
       list[at]!.x = Number(fx.toFixed(2));
@@ -4712,6 +4760,33 @@ void main() {
     this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, gold, 36, 24, 2.0);
   }
 
+  // v1.76 — LES STALLES (chapitres 2 et 5, 3-03 et 5-06) : décor non solide des six blocs — liseré d'or sur la crête de
+  // chacun, lanterne ivoire dans l'allée centrale (halo + faisceau), arche d'acier, brume dorée basse et deux lampes à
+  // arc. Déterministe, aucune collision nouvelle (les six blocs de layoutBlocks font foi), marbre, or et kits existants,
+  // aucun shader neuf.
+  private dressV176Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffd870;
+    const ivory = 0xfff2d8;
+    const cz = -l * 0.65;
+    const zs = [-0.5 * l, -0.65 * l, -0.8 * l];
+    for (const side of [-1, 1]) {
+      for (const bz of zs) {
+        const px = x + side * 2.4;
+        this.lightBar(px, 1.94, bz, 1.2, 0.05, 0.08, gold, 0.85);
+        this.lightBar(px, 1.32, bz + side * 1.01, 0.8, 0.06, 0.05, ivory, 0.4);
+        this.addGlow(px, 2.3, bz, gold, 1.0, 1.0, 0.1);
+      }
+    }
+    // Allée centrale : lanterne d'ivoire, halo, faisceau, arche, brume et deux lampes.
+    this.lightBar(x, 2.9, cz, 0.5, 0.06, 0.5, ivory, 0.95);
+    this.addGlow(x, 3.35, cz, ivory, 1.8, 1.8, 0.16);
+    this.lightShaft(x, cz, h, 0.9, 2.6, ivory);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', gold, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.28, 1.5, 2.8, gold, 0.1);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, cz, ivory, 38, 24, 1.5);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz, gold, 36, 24, 2.0);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7366,6 +7441,9 @@ void main() {
     // v1.75 — LES ORGUES (chapitres 1 et 5) : liserés d'or, lanterne d'ivoire, faisceau, arche, brume et deux lampes ;
     // marbre, or et kits existants, aucun shader neuf.
     if (layout === 'orgues') this.dressV175Layout(x, w, l, h);
+    // v1.76 — LES STALLES (chapitres 2 et 5) : liserés d'or, lanterne d'ivoire, faisceau, arche, brume et deux lampes ;
+    // marbre, or et kits existants, aucun shader neuf.
+    if (layout === 'stalles') this.dressV176Layout(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

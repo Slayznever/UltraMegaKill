@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V176, RENDER_PERF_V176 } from '../data/gameV176Render';
 import { DESIGN_V175, RENDER_PERF_V175 } from '../data/gameV175Render';
 import { DESIGN_V174, RENDER_PERF_V174 } from '../data/gameV174Render';
 import { V169_FORM_ROOM } from '../data/gameV169';
@@ -809,6 +810,114 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v176" data-design-v176="true" data-design-v176-perf="true" data-design-v176-perf-status="non-concluante">
+          <h5>LECTURE v1.76 — 102e ESPÈCE LES CISEAUX (DEUX CERCLES CROISÉS 0x9a6ae0 DE 3,0 m, LE SECOND À 1,6 m DERRIÈRE LE POINT VERROUILLÉ, 1,1 s, 11 DÉGÂTS SEULEMENT DANS LES DEUX), 103e ESPÈCE LA GIRANDOLE (TROIS DISQUES 0xff9a3c DE 1,5 m À 3,0 m DU POINT VERROUILLÉ, 60°/s, 1,1 s, 12 DÉGÂTS), 25e GARDIEN LE RESSORT (2-08 LA CHAMBRE FORTE, 260 PV, LA POUTRE), 42e DISPOSITION LES STALLES (3-03 ET 5-06), VÉRIFICATION DU COMMENTAIRE DE LE CALVAIRE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V176.resume}
+          </p>
+          <p>
+            <b>LES CISEAUX :</b> {DESIGN_V176.ciseaux}
+          </p>
+          <p>
+            <b>DEUX CERCLES CROISÉS :</b> {DESIGN_V176.ciseauxCercles}
+          </p>
+          <p>
+            <b>LA GIRANDOLE :</b> {DESIGN_V176.girandole}
+          </p>
+          <p>
+            <b>TROIS DISQUES QUI TOURNENT :</b> {DESIGN_V176.girandoleDisques}
+          </p>
+          <p>
+            <b>LE RESSORT :</b> {DESIGN_V176.ressort}
+          </p>
+          <p>
+            <b>LA POUTRE :</b> {DESIGN_V176.ressortPoutre}
+          </p>
+          <p>
+            <b>LES STALLES :</b> {DESIGN_V176.stalles}
+          </p>
+          <p>
+            <b>VÉRIFICATION DE COMMENTAIRE (LE CALVAIRE) :</b> {DESIGN_V176.commentaire}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V176.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V176.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V176.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V176.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V176.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v176-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900 : une seule passe mesurée pour la v1.76.0, salle quasi immobile (NON CONCLUANTE) ; dernière référence publiée par le site : v1.73.0, même salle et protocole complet (budget 13 ms en médiane).
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">v1.76 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
+                  <th scope="col">STATUT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V176.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.73">
+                      {RENDER_PERF_V176.refV173[index]?.median} / {RENDER_PERF_V176.refV173[index]?.p95}
+                    </td>
+                    <td data-label="v1.76">
+                      {pass.median} / {pass.p95}
+                    </td>
+                    <td data-label="BUDGET">{RENDER_PERF_V176.budget} ms</td>
+                    <td data-label="STATUT">NON CONCLUANTE</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V176.status}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V176.protocol}
+          </p>
+          <p>
+            <b>COMPTEURS v1.76.0 (6-06 LE CARILLON, PASSE 1 SEULE) :</b>{' '}
+            {RENDER_PERF_V176.passes
+              .map((pass) => `${pass.label} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.73.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V176.refV173
+              .map((pass) => `${pass.pass} : ${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières`)
+              .join(' ; ')}
+            .
+          </p>
+          <p className="grn-note" data-perf-v176-note="true">
+            {RENDER_PERF_V176.note}
+          </p>
+          <p className="grn-note" data-perf-v176-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V176.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V176.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V176.limites}
           </p>
         </div>
         <div className="grn-v124" id="design-v175" data-design-v175="true" data-design-v175-perf="true" data-design-v175-perf-status="non-concluante">

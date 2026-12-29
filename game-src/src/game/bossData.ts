@@ -1509,8 +1509,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.73 ajoute LE BATTANT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 63 = 7-04 LE PONT DE LAMES) : vingt-deuxième gardien.
 // La v1.74 ajoute LE TREUIL (chapitre 1 LE PRÉLUDE, index 0, niveau 2 = 1-03 LE CONVOYEUR) : vingt-troisième gardien.
 // La v1.75 ajoute LE LINGOT (chapitre 2 LA FOURNAISE, index 2, niveau 27 = 3-08 SCORIES) : vingt-quatrième gardien.
+// La v1.76 ajoute LE RESSORT (chapitre 1 LE COFFRE, index 1, niveau 17 = 2-08 LA CHAMBRE FORTE) : vingt-cinquième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -1965,6 +1966,23 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE : LA COULÉE — un cercle de 4,2 m (rayon fixe) verrouillé sur ta position (télégraphe 1,1 s, 12 dégâts) ; récupération 1,3 s (dégâts ×1,5), recharge 1,6 à 2,2 s.',
     attacks: [
       { name: 'LA COULÉE', windup: 1.1, damage: 12, text: 'Un cercle or 0xffb050 à liseré sombre de 4,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe (il ne grandit pas) pendant 1,1 s ; 12 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 4,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.76 : LE COFFRE (chapitre 1, index 1) a un quatrième gardien, 2-08 LA CHAMBRE FORTE (niveau 17) — LE RESSORT
+  {
+    id: 'ressort',
+    name: 'LE RESSORT',
+    subtitle: 'Presse à poutre',
+    chapter: 1,
+    level: 17,
+    hp: 260,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE : LA POUTRE — une bande de 2,4 m de large (1,2 m de part et d’autre de l’axe) et de 14,0 m de long, tendue de lui vers ta position verrouillée (télégraphe 1,1 s, 13 dégâts) ; récupération 1,3 s (dégâts ×1,5), recharge 1,6 à 2,2 s.',
+    attacks: [
+      { name: 'LA POUTRE', windup: 1.1, damage: 13, text: 'Une bande acier 0xa0c8ff à liseré sombre, de 2,4 m de large (1,2 m de part et d’autre de l’axe) et de 14,0 m de long, tendue de lui vers ta position verrouillée au début de l’armement (six cercles de 1,4 m la marquent au sol), pendant 1,1 s ; 13 dégâts non parables si tu es dans la bande à la fin (à 1,2 m ou moins de l’axe, entre lui et 14,0 m, |Δy| < 2,6 m). Fais un pas de côté hors de la bande. Puis il s’ouvre 1,3 s (anneau doré, dégâts ×1,5).' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

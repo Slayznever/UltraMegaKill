@@ -25,7 +25,8 @@
 // + 2 de la v1.72 (LE VERGLAS, cercle qui gèle ton dash 3 s sans dégât, et LA VOÛTE, onde qui ne blesse que ce qui est en l’air)
 // + 2 de la v1.73 (LE CRIBLE, grille de huit cercles qui laisse une seule case creuse, et L’ENTONNOIR, front qui revient de 9 m vers lui)
 // + 2 de la v1.74 (LA BRIDE, cercle verrouillé où le dash te dénonce, et LA CHAPELLE, grand cercle létal avec un seul petit refuge)
-// + 2 de la v1.75 (L’ÉTAU, deux cercles fixes de part et d’autre de toi sur une barre transversale, et L’ARGUS, cercle fixe verrouillé qui ne frappe que si la ligne de vue tient),
+// + 2 de la v1.75 (L’ÉTAU, deux cercles fixes de part et d’autre de toi sur une barre transversale, et L’ARGUS, cercle fixe verrouillé qui ne frappe que si la ligne de vue tient)
+// + 2 de la v1.76 (LES CISEAUX, deux cercles croisés dont seul le recouvrement frappe, et LA GIRANDOLE, trois disques qui tournent autour du point verrouillé),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -131,6 +132,8 @@ export type EnemyType =
   | 'chapelle'
   | 'etau'
   | 'argus'
+  | 'ciseaux'
+  | 'girandole'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -171,7 +174,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1687,6 +1690,47 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x58c8e8, corpseColor: 0x1c4450, heal: 21, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.75',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.76)
+  // CE QU’IL FAIT : il télégraphie 1,1 s deux cercles violets de 3,0 m qui se croisent (l’un sur ta position verrouillée,
+  // l’autre à 1,6 m derrière toi sur l’axe) ; à la fin, 11 dégâts seulement si tu es dans les DEUX cercles à la fois.
+  // / COMMENT LE CONTRE : sors de la lentille : avance de 1,5 m vers lui ou écarte-toi de 2,6 m sur le côté. / OÙ ON LE
+  // RENCONTRE : forcé en 2-04 LE GRAND LIVRE, 4-06 SANS FOND et 7-08 LA FORGE DES PORTES ; Survie à partir de la vague 12.
+  {
+    type: 'ciseaux',
+    name: 'LES CISEAUX',
+    role: 'Deux cercles croisés : seul le recouvrement frappe',
+    tag: 'LES CISEAUX — DEUX CERCLES CROISÉS : SEUL LE RECOUVREMENT FRAPPE',
+    behavior:
+      'Ciseaux des salles procédurales (forcés en 2-04 LE GRAND LIVRE, 4-06 SANS FOND et 7-08 LA FORGE DES PORTES) : ils gardent 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, ils s’arrêtent et télégraphient 1,1 s deux cercles violets 0x9a6ae0 à liseré sombre de rayon fixe 3,0 m : le premier centré sur ta position verrouillée (ta position au début de l’armement), le second centré à 1,6 m de ce point sur l’axe qui va d’eux à toi (donc derrière toi, plus loin d’eux). Le rayon ne bouge pas : les deux disques se recouvrent en une lentille. À la fin des 1,1 s, 11 dégâts non parables une seule fois si tu es dans les DEUX cercles à la fois (distance à chacun des deux centres ≤ 3,0 m, |Δy| < 2,6 m) : être dans un seul des deux cercles ne suffit pas à te protéger si tu restes dans la lentille. Frappe 0,35 s, récupération 0,85 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors de la lentille : avance de 1,5 m vers eux (tu sors du second cercle) ou écarte-toi de 2,6 m sur le côté (tu sors du second cercle tout en restant dans le premier) ; reculer loin derrière ne te sort que du premier cercle, pas du second. Ils ne bougent plus pendant leur armement : c’est la fenêtre pour les tuer.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-04',
+    hp: 50, speed: 3.0, radius: 0.56, height: 1.9, headY: 1.66, headR: 0.32,
+    color: 0x9a6ae0, corpseColor: 0x3c2a66, heal: 21, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.76',
+  },
+  // CE QU’IL FAIT : il télégraphie 1,1 s trois disques orange de 1,5 m centrés à 3,0 m du point verrouillé, à 120°, qui
+  // tournent à 60°/s puis se figent ; à la fin, 12 dégâts si tu es dans l’un des trois. / COMMENT LE CONTRE : reste au
+  // centre (à moins de 1,5 m du point verrouillé), sors à plus de 4,5 m, ou glisse-toi dans un creux entre deux disques.
+  // / OÙ ON LE RENCONTRE : forcée en 1-05 LE DÉTROIT, 3-05 LA COULÉE et 5-06 LA COURONNE ; Survie à partir de la vague 12.
+  {
+    type: 'girandole',
+    name: 'LA GIRANDOLE',
+    role: 'Trois disques qui tournent : glisse dans un creux',
+    tag: 'LA GIRANDOLE — TROIS DISQUES QUI TOURNENT AUTOUR DE TOI : CENTRE, EXTÉRIEUR OU CREUX',
+    behavior:
+      'Girandole des salles procédurales (forcée en 1-05 LE DÉTROIT, 3-05 LA COULÉE et 5-06 LA COURONNE) : elle garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,1 s trois disques orange 0xff9a3c à liseré sombre de rayon fixe 1,5 m, centrés à 3,0 m du point verrouillé (ta position au début de l’armement), à 120° l’un de l’autre ; ils tournent autour du point verrouillé à 60°/s pendant l’armement, puis se figent. À la fin des 1,1 s, 12 dégâts non parables une seule fois si tu es dans l’un des trois disques (distance à un centre ≤ 1,5 m, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,8 à 3,6 s. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Trois refuges : reste au centre (à moins de 1,5 m du point verrouillé), sors du rayon de 4,5 m, ou glisse-toi dans un creux entre deux disques (un creux tous les 60°, à 3,0 m du point verrouillé). Les disques tournent pendant l’armement : bouge avec les creux, ou tiens le centre. Elle ne bouge plus pendant son armement : c’est la fenêtre pour la tuer.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 48, speed: 3.1, radius: 0.58, height: 1.92, headY: 1.68, headR: 0.31,
+    color: 0xff9a3c, corpseColor: 0x5a2c10, heal: 22, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.76',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -1805,6 +1849,9 @@ export const V174_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.75 — Les deux espèces ajoutées par la vague v1.75 (L’ÉTAU, L’ARGUS). */
 export const V175_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.75').map((e) => e.type);
 
+/** v1.76 — Les deux espèces ajoutées par la vague v1.76 (LES CISEAUX, LA GIRANDOLE). */
+export const V176_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.76').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -1857,4 +1904,5 @@ export const ENEMY_ROSTER_STATS = {
   v173: ENEMY_ROSTER.filter((e) => e.wave === 'v1.73').length,
   v174: ENEMY_ROSTER.filter((e) => e.wave === 'v1.74').length,
   v175: ENEMY_ROSTER.filter((e) => e.wave === 'v1.75').length,
+  v176: ENEMY_ROSTER.filter((e) => e.wave === 'v1.76').length,
 };

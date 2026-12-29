@@ -4034,6 +4034,66 @@ const ARGUS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LES CISEAUX (v1.76)
+// Deux longues lames verticales en V de part et d'autre d'un corps court : socle sombre, torse violet, deux bras-lames
+// qui montent en s'écartant, lumières lavande au creux des lames et sur la tête.
+const CISEAUX: Vox[] = (() => {
+  const dk = 0x2e2048;
+  const amb = 0x5a3f96;
+  const hi = 0x9a6ae0;
+  const glow = 0xb890ff;
+  const glowHi = 0xf0e0ff;
+  return [
+    b(0, 0.09, 0, 0.86, 0.18, 0.8, dk),
+    b(0, 0.42, 0, 0.5, 0.5, 0.46, amb),
+    b(-0.42, 0.72, 0.04, 0.22, 1.0, 0.12, hi),
+    b(0.42, 0.72, 0.04, 0.22, 1.0, 0.12, hi),
+    b(-0.62, 1.32, 0.04, 0.26, 0.26, 0.16, hi),
+    b(0.62, 1.32, 0.04, 0.26, 0.26, 0.16, hi),
+    b(-0.3, 1.16, 0.1, 0.06, 0.5, 0.06, glow, true),
+    b(0.3, 1.16, 0.1, 0.06, 0.5, 0.06, glow, true),
+    b(0, 0.62, 0.25, 0.2, 0.08, 0.06, glow, true),
+    b(0, 0.95, 0, 0.46, 0.36, 0.42, dk),
+    b(0, 1.18, 0.22, 0.3, 0.1, 0.06, glow, true),
+    b(-0.1, 1.18, 0.24, 0.06, 0.06, 0.04, glowHi, true),
+    b(0.1, 1.18, 0.24, 0.06, 0.06, 0.04, glowHi, true),
+    b(0, 1.44, 0, 0.4, 0.24, 0.38, hi),
+    b(-0.14, 1.64, 0.02, 0.1, 0.2, 0.1, hi),
+    b(0.14, 1.64, 0.02, 0.1, 0.2, 0.1, hi),
+    b(0, 0.3, -0.28, 0.3, 0.2, 0.1, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LA GIRANDOLE (v1.76)
+// Danseuse de bronze à trois bras en croix portant trois disques lumineux orange autour de la tête, jupe évasée et
+// socle sombre.
+const GIRANDOLE: Vox[] = (() => {
+  const dk = 0x3a1c0a;
+  const amb = 0x9a5218;
+  const hi = 0xff9a3c;
+  const glow = 0xffc060;
+  const glowHi = 0xfff0c0;
+  return [
+    b(0, 0.09, 0, 0.82, 0.18, 0.78, dk),
+    b(0, 0.46, 0, 0.46, 0.56, 0.4, amb),
+    b(0, 0.84, 0, 0.58, 0.28, 0.48, hi),
+    b(0, 0.84, 0.26, 0.24, 0.1, 0.06, glow, true),
+    b(0, 1.16, 0, 0.4, 0.34, 0.36, dk),
+    b(0, 1.2, 0.2, 0.28, 0.12, 0.06, glow, true),
+    b(0, 1.52, 0, 0.36, 0.28, 0.34, hi),
+    b(0, 1.52, 0.19, 0.16, 0.1, 0.06, glowHi, true),
+    b(-0.42, 1.28, 0, 0.5, 0.16, 0.16, hi),
+    b(0.42, 1.28, 0, 0.5, 0.16, 0.16, hi),
+    b(0, 1.28, -0.3, 0.16, 0.16, 0.44, hi),
+    b(-0.7, 1.28, 0, 0.28, 0.28, 0.28, glow, true),
+    b(0.7, 1.28, 0, 0.28, 0.28, 0.28, glow, true),
+    b(0, 1.28, -0.62, 0.28, 0.28, 0.28, glow, true),
+    b(-0.34, 0.4, 0, 0.14, 0.5, 0.14, dk),
+    b(0.34, 0.4, 0, 0.14, 0.5, 0.14, dk),
+    b(0, 1.74, 0, 0.3, 0.14, 0.28, hi),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4136,6 +4196,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   chapelle: CHAPELLE,
   etau: ETAU,
   argus: ARGUS,
+  ciseaux: CISEAUX,
+  girandole: GIRANDOLE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
