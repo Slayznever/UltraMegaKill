@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 115 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 118 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -27,7 +27,7 @@ export const FAMILIES: FamilyDef[] = [
     num: '02',
     name: 'PROJECTILE TIRÉ',
     rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive.',
-    source: 'enemies.ts (aiStray, aiSchism, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiFondeur), paramètres damage / windup.',
+    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiFondeur), paramètres damage / windup.',
   },
   {
     id: 'cercle-fixe',
@@ -48,7 +48,7 @@ export const FAMILIES: FamilyDef[] = [
     num: '05',
     name: 'DÉGÂTS CONDITIONNELS',
     rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge.',
-    source: 'enemies.ts (aiSecousse, aiMuet, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
   },
   {
     id: 'geometrie',
@@ -103,8 +103,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'soutien',
     num: '13',
     name: 'SOIN, RENFORT, BOUCLIER ET RENVOI',
-    rule: 'L’ennemi ne blesse pas ou protège : il soigne, renforce, pose un sceau, une bulle, un bouclier tournant ou renvoie les tirs.',
-    source: 'enemies.ts (aiSeve, aiPrieure, aiChantre, aiPortesceau, aiVitrail, aiTourniquet, aiMiroir).',
+    rule: 'L’ennemi ne blesse pas ou protège : il soigne, renforce, accélère la recharge des autres, pose un sceau, une bulle, un bouclier tournant ou renvoie les tirs.',
+    source: 'enemies.ts (aiSeve, aiPrieure, aiChantre, aiPortesceau, aiVitrail, aiTourniquet, aiMiroir, aiMeneur).',
   },
   {
     id: 'invocation',
@@ -238,6 +238,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   etoupe: { family: 'controle', windup: '0,95 s', damage: '0 (enraye les armes à feu et le LANCE-CUIVRE 3,0 s dans 2,8 m)' },
   secousse: { family: 'conditionnel', windup: '0,9 s', damage: '13 (3,0 m, au sol seulement : plus de 0,6 m du sol = sûr)' },
   muet: { family: 'conditionnel', windup: '0,95 s', damage: '14 (2,9 m, seulement si tu as tiré depuis l’armement)' },
+  lice: { family: 'conditionnel', windup: '1,0 s', damage: '13 (3,0 m, seulement si tu t’es rapproché d’elle d’au moins 0,5 m)' },
+  boulet: { family: 'projectile', windup: '0,75 s', damage: '15 (parable ; boulet roulant à 0,35 m du sol, 9 m/s ; saut > 0,65 m = sûr)' },
+  meneur: { family: 'soutien', windup: '—', damage: '0 (aura 9,0 m : recharge des autres ennemis ordinaires ×1,6)' },
 };
 
 export interface FamilySpeciesRow {
@@ -314,7 +317,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 115 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 118 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;

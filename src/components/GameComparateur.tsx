@@ -380,7 +380,7 @@ function CompareBoard({
 }
 
 /**
- * Comparateur (#comparateur) : 31 gardiens de salle, 115 espèces ou 48 dispositions de salle,
+ * Comparateur (#comparateur) : 32 gardiens de salle, 118 espèces ou 49 dispositions de salle,
  * 2 à 4 fiches côte à côte. Chiffres lus dans game-src via src/data/gameGuardians.ts,
  * gameRoster.ts, gameSpeciesLevels.ts et gameLayouts.ts ; aucun jugement, seulement un
  * repère ▲ (plus haute) / ▼ (plus basse) parmi la sélection.
@@ -517,7 +517,7 @@ export function GameComparateur() {
             <span className="is-blood">DEUX À QUATRE FICHES CÔTE À CÔTE, LES CHIFFRES SEULEMENT.</span>
           </>
         }
-        intro={`Choisis 2 à 4 gardiens de salle, 2 à 4 espèces ou 2 à 4 dispositions de salle et lis leurs chiffres en colonnes. Les gardiens viennent de ROOM_BOSSES et LEVEL_META (bossData.ts, levels.ts) : chapitre affiché, niveau, PV, type d’attaque, récompense, attaques avec télégraphe et dégâts. Les espèces viennent de ENEMY_ROSTER (enemyRoster.ts) et des niveaux forcés de SPECIES_LEVELS : PV, vitesse, rayon, hauteur, points, soin. Les dispositions viennent de GAME_LAYOUTS (gameLayouts.ts, 48 entrées lues dans roomLayoutFor) et de LEVEL_META : identifiant technique, chapitre, nombre de niveaux, niveaux où la disposition sort. Les attaques d’un gardien sont listées dans l’ordre de ROOM_BOSSES (bossData.ts). Un repère ▲ marque la valeur la plus haute et ▼ la plus basse parmi la sélection : aucun avis, aucun « meilleur ».`}
+        intro={`Choisis 2 à 4 gardiens de salle, 2 à 4 espèces ou 2 à 4 dispositions de salle et lis leurs chiffres en colonnes. Les gardiens viennent de ROOM_BOSSES et LEVEL_META (bossData.ts, levels.ts) : chapitre affiché, niveau, PV, type d’attaque, récompense, attaques avec télégraphe et dégâts. Les espèces viennent de ENEMY_ROSTER (enemyRoster.ts) et des niveaux forcés de SPECIES_LEVELS : PV, vitesse, rayon, hauteur, points, soin. Les dispositions viennent de GAME_LAYOUTS (gameLayouts.ts, 49 entrées lues dans roomLayoutFor) et de LEVEL_META : identifiant technique, chapitre, nombre de niveaux, niveaux où la disposition sort. Les attaques d’un gardien sont listées dans l’ordre de ROOM_BOSSES (bossData.ts). Un repère ▲ marque la valeur la plus haute et ▼ la plus basse parmi la sélection : aucun avis, aucun « meilleur ».`}
         tag="FAIT"
       />
 

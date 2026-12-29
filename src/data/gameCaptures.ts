@@ -3,6 +3,7 @@
 
 import { CHAPTERS, LEVELS_PER_CHAPTER } from '../../game-src/src/game/levels';
 import { V180_SHOTS } from './gameV180';
+import { V183_SHOTS } from './gameV183';
 import { V182_SHOTS } from './gameV182';
 import { V181_SHOTS } from './gameV181';
 import { V179_SHOTS } from './gameV179';
@@ -22,6 +23,7 @@ export interface GameCapture {
 
 const CAPTURES: GameCapture[] = [
   ...V180_SHOTS,
+  ...V183_SHOTS,
   ...V182_SHOTS,
   ...V181_SHOTS,
   ...V179_SHOTS,

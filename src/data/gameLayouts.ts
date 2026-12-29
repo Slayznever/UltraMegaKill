@@ -57,10 +57,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "ratelier": "LE RÂTELIER",
   "croisillon": "LE CROISILLON",
   "reduit": "LE RÉDUIT",
-  "cirque": "LE CIRQUE"
+  "cirque": "LE CIRQUE",
+  "chas": "LE CHAS"
 };
 
-export const GAME_LAYOUT_COUNT = 48;
+export const GAME_LAYOUT_COUNT = 49;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -191,8 +192,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "GALERIES DE CONDUITES",
     "levels": [
       "6-04",
-      "7-04",
-      "7-08"
+      "7-04"
     ]
   },
   {
@@ -286,8 +286,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "arete",
     "name": "L’ARÊTE",
     "levels": [
-      "1-03",
-      "7-07"
+      "1-03"
     ]
   },
   {
@@ -400,6 +399,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "4-03",
       "6-08"
+    ]
+  },
+  {
+    "id": "chas",
+    "name": "LE CHAS",
+    "levels": [
+      "7-07",
+      "7-08"
     ]
   }
 ];

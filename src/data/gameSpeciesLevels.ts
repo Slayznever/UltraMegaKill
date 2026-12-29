@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 115 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 118 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -285,10 +285,11 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-05",
       "7-06",
       "7-07",
+      "7-08",
       "7-09",
       "7-10"
     ],
-    "spawnCount": 23,
+    "spawnCount": 24,
     "survivalWave": 6
   },
   {
@@ -361,11 +362,10 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-10",
       "5-05",
       "5-10",
-      "7-08",
       "7-09",
       "7-10"
     ],
-    "spawnCount": 12,
+    "spawnCount": 11,
     "survivalWave": 6
   },
   {
@@ -453,12 +453,11 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-01",
       "4-06",
       "6-03",
-      "6-05",
       "6-06",
       "6-07",
       "7-05"
     ],
-    "spawnCount": 18,
+    "spawnCount": 17,
     "survivalWave": 3
   },
   {
@@ -536,10 +535,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-10",
       "6-10",
       "7-05",
-      "7-06",
-      "7-08"
+      "7-06"
     ],
-    "spawnCount": 17,
+    "spawnCount": 16,
     "survivalWave": 3
   },
   {
@@ -652,10 +650,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-04",
       "7-06",
       "7-07",
-      "7-08",
       "7-09"
     ],
-    "spawnCount": 22,
+    "spawnCount": 21,
     "survivalWave": 8
   },
   {
@@ -945,10 +942,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-09",
       "6-03",
       "6-07",
-      "6-10",
       "7-06"
     ],
-    "spawnCount": 7,
+    "spawnCount": 6,
     "survivalWave": 8
   },
   {
@@ -1055,9 +1051,10 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-08",
       "5-10",
       "6-06",
-      "6-07"
+      "6-07",
+      "7-07"
     ],
-    "spawnCount": 11,
+    "spawnCount": 12,
     "survivalWave": 7
   },
   {
@@ -1172,9 +1169,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     "spawnLevels": [
       "5-06",
       "5-08",
-      "5-10"
+      "7-08"
     ],
-    "spawnCount": 3,
+    "spawnCount": 4,
     "survivalWave": 7
   },
   {
@@ -1313,10 +1310,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnLevels": [
       "5-02",
-      "7-03",
-      "7-08"
+      "7-03"
     ],
-    "spawnCount": 4,
+    "spawnCount": 3,
     "survivalWave": 12
   },
   {
@@ -1726,10 +1722,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-10",
       "7-03",
       "7-06",
-      "7-07",
       "7-10"
     ],
-    "spawnCount": 8,
+    "spawnCount": 7,
     "survivalWave": 12
   },
   {
@@ -1769,10 +1764,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-09",
       "7-05",
       "7-06",
-      "7-08",
       "7-10"
     ],
-    "spawnCount": 8,
+    "spawnCount": 7,
     "survivalWave": 14
   },
   {
@@ -2043,10 +2037,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-09",
       "7-03",
       "7-05",
-      "7-07",
       "7-10"
     ],
-    "spawnCount": 14,
+    "spawnCount": 13,
     "survivalWave": 12
   },
   {
@@ -2097,9 +2090,10 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-08",
       "6-04",
       "6-07",
-      "7-04"
+      "7-04",
+      "7-08"
     ],
-    "spawnCount": 8,
+    "spawnCount": 9,
     "survivalWave": 12
   },
   {
@@ -2425,7 +2419,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-08",
       "7-09"
     ],
-    "spawnCount": 6,
+    "spawnCount": 7,
     "survivalWave": 16
   },
   {
@@ -2462,7 +2456,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-06",
       "7-09"
     ],
-    "spawnCount": 4,
+    "spawnCount": 3,
     "survivalWave": 12
   },
   {
@@ -2524,7 +2518,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-08",
       "5-10"
     ],
-    "spawnCount": 9,
+    "spawnCount": 8,
     "survivalWave": 14
   },
   {
@@ -2803,7 +2797,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-08",
       "7-09"
     ],
-    "spawnCount": 4,
+    "spawnCount": 5,
     "survivalWave": 18
   },
   {
@@ -3020,11 +3014,10 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-02",
       "7-04",
       "7-07",
-      "7-08",
       "7-09",
       "7-10"
     ],
-    "spawnCount": 6,
+    "spawnCount": 5,
     "survivalWave": 12
   },
   {
@@ -3800,16 +3793,76 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 3,
     "survivalWave": 12
+  },
+  {
+    "type": "lice",
+    "name": "LA LICE",
+    "hp": 50,
+    "forcedLevels": [
+      "5-06",
+      "6-05",
+      "7-09"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-06",
+      "6-05",
+      "7-09"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
+  },
+  {
+    "type": "boulet",
+    "name": "LE BOULET",
+    "hp": 46,
+    "forcedLevels": [
+      "5-10",
+      "6-08",
+      "7-02"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-10",
+      "6-08",
+      "7-02"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
+  },
+  {
+    "type": "meneur",
+    "name": "LE MENEUR",
+    "hp": 42,
+    "forcedLevels": [
+      "5-02",
+      "6-10",
+      "7-07"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-02",
+      "6-10",
+      "7-07"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 115,
-  withForced: 67,
+  total: 118,
+  withForced: 70,
   withHard: 32,
   withPool: 73,
-  withSpawn: 112,
-  withSurvival: 115,
+  withSpawn: 115,
+  withSurvival: 118,
   noKnownPlacement: 0,
 };
 
