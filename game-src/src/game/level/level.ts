@@ -324,7 +324,8 @@ export type RoomLayout =
   | 'ratelier'
   | 'croisillon'
   | 'reduit'
-  | 'cirque';
+  | 'cirque'
+  | 'chas';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -375,6 +376,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   croisillon: 'LE CROISILLON',
   reduit: 'LE RÉDUIT',
   cirque: 'LE CIRQUE',
+  chas: 'LE CHAS',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -472,7 +474,6 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   47: 'rotonde',
   53: 'conduites',
   63: 'conduites',
-  67: 'conduites',
   // v1.50 — trois dispositions neuves, une par chapitre 5 à 7, hors niveaux à gardien de salle et
   // hors niveaux de fin de chapitre : JUBÉ DES ORANTS en 5-07 (46, LE TRÔNE VIDE), TRÉMIE DES
   // ROUAGES en 6-02 (51, LES GRANDS ROUAGES) et PONT DE CUIVRE en 7-09 (68, LE GRAND PASSAGE).
@@ -513,6 +514,13 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // garde son décor et son tirage (salle de trame).
   32: 'cirque',
   57: 'cirque',
+  // v1.83 — 49e disposition, LE CHAS, pour le chapitre 7 (LA PORTE DE CUIVRE, indice 6) : 7-07 LE LABYRINTHE D'ÉTAIN (66,
+  // ex-ARÊTE, partagée avec 1-03) et 7-08 LA FORGE DES PORTES (67, ex-GALERIES DE CONDUITES, partagée avec 6-03 et 7-03),
+  // deux niveaux de la Porte de Cuivre : 7-07 est sans gardien de salle, 7-08 est la salle du gardien LE VANTAIL (v1.83) dont
+  // l'arène reste libre, le chas étant derrière la herse. Deux piliers de pierre de 1,6 m de côté et 3,2 m de haut à x ± 2,4 m
+  // autour de z = −0,58 l : une porte étroite de 3,2 m de passage entre les deux. La 6-06 (55) garde son décor et son tirage (trame).
+  66: 'chas',
+  67: 'chas',
   // v1.63 — 30e disposition, BELVÉDÈRE SUR PILOTIS, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 2
   // (LA FOURNAISE, indices 2) : 1-08 LE VENTRE (7) et 2-03 COFFRE-FORT 02 (12), deux niveaux sans gardien de
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -537,7 +545,7 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // sans gardien de salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage
   // (salle de trame).
   2: 'arete',
-  66: 'arete',
+  // v1.83 : la 7-07 (66) passe de L'ARÊTE au CHAS (49e disposition, partagée avec la 7-08) ; L'ARÊTE reste à la 1-03 (2).
   // v1.68 — 35e disposition, L'ENCLUME, pour le chapitre 2 (LE COFFRE, indices 1) et le chapitre 7
   // (LA PORTE DE CUIVRE, indices 6) : 2-07 CHAMBRE 404 (16, niveau à gardien de salle dont l'arène reste
   // libre, les cinq blocs étant derrière la herse) et 7-02 LES PASSAGES (61), deux niveaux sans disposition
@@ -1081,6 +1089,15 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       if (k === 4) continue;
       const a = (k * Math.PI) / 4;
       blocks.push({ x: x + Math.sin(a) * 5.0, z: cz + Math.cos(a) * 5.0, sx: 1.5, sy: 0.95, sz: 1.5 });
+    }
+  } else if (layout === 'chas') {
+    // Le Chas (v1.83, 49e disposition ; 7-07 LE LABYRINTE D'ÉTAIN (66) et 7-08 LA FORGE DES PORTES (67)) : deux piliers massifs
+    // de 1,6 m de côté et 3,2 m de haut (solides) à x ± 2,4 m autour de z = −0,58 l : ils laissent entre eux une porte étroite de
+    // 3,2 m (le chas) sur l'axe de la salle. Le sas d'entrée et l'arène du gardien (z de −0,34 l à 0) restent libres : les piliers
+    // sont derrière la herse. Le linteau et les liserés sont du décor non solide (dressV183Layout).
+    const cz = -l * 0.58;
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 2.4, z: cz, sx: 1.6, sy: 3.2, sz: 1.6 });
     }
   } else if (layout === 'reduit') {
     // Le Réduit (v1.81, 47e disposition ; 3-07 LE MARTEAU (26) et 7-09 LE GRAND PASSAGE (68)) : une enceinte solide en U
@@ -1796,6 +1813,23 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     22: 'muet', 38: 'muet', 61: 'muet',    // 3-03 LE CREUSET, 4-09 LA DERNIÈRE PORTE, 7-02 LES PASSAGES
   };
 
+  // v1.83 — placement en dur : trois niveaux précis par espèce, tous dans les chapitres 5 à 7 (LE PANTHÉON, LA MACHINE-MONDE,
+  // LA PORTE DE CUIVRE), hors niveaux à gardien de salle, hors 6-06 (55, salle de trame) et hors salles historiques (slot 0).
+  // Chaque niveau porte un emplacement imposé de plus (même effectif : un emplacement existant change de type), à
+  // (p.x + 1,8 ; −8,5) pour LA LICE (5-06, 6-05, 7-09), (p.x − 1,9 ; −8,5) pour LE BOULET (5-10, 6-08, 7-02) et
+  // (p.x + 8,9 ; −8,5) pour LE MENEUR (5-02, 6-10, 7-07) : même z que les vagues v1.69 à v1.82, hors blocs, hors des caisses et
+  // barils et hors des autres emplacements (positions libres : ni ±0,9, +2,7, ±3,3/3,4, ±4,5, ±4,6/4,8, ±5,4/5,8, ±6,0/6,4,
+  // ±6,5/6,8, ±7,0/7,8, ±8,0/8,6, ±9,0).
+  const V183_FORCED_LICE: Record<number, EnemyType> = {
+    45: 'lice', 54: 'lice', 68: 'lice',    // 5-06 LA COURONNE, 6-05 LE CARILLON, 7-09 LE GRAND PASSAGE
+  };
+  const V183_FORCED_BOULET: Record<number, EnemyType> = {
+    49: 'boulet', 57: 'boulet', 61: 'boulet',    // 5-10 L'ŒIL DE DIEU, 6-08 LA DYNAMO, 7-02 LES PASSAGES
+  };
+  const V183_FORCED_MENEUR: Record<number, EnemyType> = {
+    41: 'meneur', 59: 'meneur', 66: 'meneur',    // 5-02 LES COLONNES, 6-10 LE CŒUR DE LA MACHINE, 7-07 LE LABYRINTHE D'ÉTAIN
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -2340,6 +2374,23 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   if (forcedV182Secousse || forcedV182Muet) {
     const type = (forcedV182Secousse ?? forcedV182Muet)!;
     const fx = forcedV182Secousse ? p.x + 3.3 : p.x - 3.4;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.83 — placement en dur, en dernier : un emplacement de plus porte LA LICE, LE BOULET ou LE MENEUR (à z = −8,5), même
+  // effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV183Lice = V183_FORCED_LICE[level];
+  const forcedV183Boulet = V183_FORCED_BOULET[level];
+  const forcedV183Meneur = V183_FORCED_MENEUR[level];
+  if (forcedV183Lice || forcedV183Boulet || forcedV183Meneur) {
+    const type = (forcedV183Lice ?? forcedV183Boulet ?? forcedV183Meneur)!;
+    const fx = forcedV183Lice ? p.x + 1.8 : forcedV183Boulet ? p.x - 1.9 : p.x + 8.9;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
     if (at >= 0) {
       list[at]!.type = type;
@@ -5343,6 +5394,163 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz, gold, 42, 26, 1.7);
   }
 
+  // v1.83 — LE CHAS (7-07 LE LABYRINTHE D'ÉTAIN et 7-08 LA FORGE DES PORTES) : décor non solide des deux piliers — linteau
+  // de cuivre à liseré vert-de-gris au-dessus de la porte étroite, liserés verticaux cuivre sur les faces intérieures, halos,
+  // cercle de seuil au sol, brume basse et une lampe à arc. Déterministe, aucune collision nouvelle (les deux piliers de
+  // layoutBlocks font foi), kits existants.
+  private dressV183Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const patina = 0x7dffc8;
+    const cz = -l * 0.58;
+    const topY = Math.min(h - 0.9, 3.44);
+    this.solid(x, topY, cz, 6.4, 0.5, 1.3, 'brass', false);
+    this.lightBar(x, topY + 0.5, cz, 5.6, 0.08, 0.12, patina, 0.7);
+    this.lightBar(x, topY - 0.04, cz + 0.68, 5.8, 0.06, 0.06, copper, 0.6);
+    for (const side of [-1, 1]) {
+      const px = x + side * 2.4;
+      this.lightBar(px - side * 0.84, 1.6, cz, 0.06, 2.6, 0.3, copper, 0.7);
+      this.lightBar(px - side * 0.84, 1.5, cz + 0.72, 0.5, 0.08, 0.06, patina, 0.6);
+      this.addGlow(px - side * 0.95, 1.7, cz, copper, 1.8, 2.6, 0.14);
+      this.solid(x + side * 2.4, 3.2, cz, 1.9, 0.24, 1.9, 'steel', false);
+      this.addGlow(x + side * 2.4, 3.6, cz, patina, 1.6, 1.4, 0.12);
+    }
+    this.lightBar(x, 0.05, cz, 1.4, 0.03, 2.6, patina, 0.5);
+    this.addGlow(x, 0.6, cz, patina, 2.4, 2.4, 0.1);
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(4.0, w * 0.28), 1.2, 2.4, copper, 0.08);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 40, 26, 1.5);
+  }
+
+  // v1.83 — SALLE DU VANTAIL (7-08 LA FORGE DES PORTES, niveau 67) : décor non solide — deux grands battants de cuivre
+  // factices contre les parois (rivets, anneaux, liseré vert-de-gris), seuil de cuivre au sol sous le gardien, arche de
+  // cuivre à liseré vert-de-gris, chaînes de herse au plafond, brume basse et une lampe à arc cuivrée. Aucune collision.
+  private dressV183Vantail(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const copperHi = 0xe89a4a;
+    const patina = 0x7dffc8;
+    const cz = -l * 0.17;
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 1.4);
+      this.solid(px, 0, cz, 0.7, 4.2, 3.4, 'brass', false);
+      this.solid(px - side * 0.1, 4.2, cz, 0.9, 0.26, 3.6, 'steel', false);
+      this.solid(px - side * 0.36, 2.1, cz, 0.16, 3.6, 0.5, 'brass', false);
+      this.lightBar(px - side * 0.46, 2.1, cz, 0.06, 3.2, 0.16, patina, 0.75);
+      this.lightBar(px - side * 0.4, 3.8, cz, 0.08, 0.08, 2.6, copper, 0.6);
+      this.addGlow(px - side * 0.7, 2.2, cz, copper, 2.0, 3.2, 0.14);
+      for (const k of [-1, 1]) {
+        this.lightBar(px - side * 0.44, 1.2, cz + k * 1.1, 0.1, 0.3, 0.3, copperHi, 0.6);
+      }
+    }
+    this.lightBar(x, 0.045, cz, 0.1, 0.02, 6.4, copper, 0.5);
+    this.lightBar(x, 0.045, cz + 2.0, 3.6, 0.02, 0.08, patina, 0.45);
+    this.lightBar(x, 0.045, cz - 2.0, 3.6, 0.02, 0.08, patina, 0.45);
+    this.addGlow(x, 0.5, cz, copper, 3.0, 3.0, 0.1);
+    this.ceilingArch(x, w - 0.2, cz, h, 'brass', patina, Math.min(2.0, h * 0.22));
+    for (const k of [-1.6, 1.6]) {
+      this.cable(new THREE.Vector3(x + k, h - 0.7, cz - 1.4), new THREE.Vector3(x + k * 0.8, h - 2.6, cz + 0.6), 0.3, 0.05, 0xb87038);
+    }
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.3, 1.5, 3.0, copper, 0.08);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 42, 26, 1.6);
+  }
+
+  // v1.83 — PASSE VISUELLE, LA MACHINE-MONDE (chapitre 6, index 5, hors 6-06 = salle de trame) : silhouette et éclairage des
+  // machines — grand volant de cuivre au fond derrière le passage, deux chaudières de cuivre à bandes vert-de-gris, arbre de
+  // transmission et poulies au plafond, liserés d'usure (graisse sombre, patine turquoise) le long des parois, lampe à arc
+  // cuivrée au fond. Aucune collision nouvelle, aucun décor retiré ; tout le décor ajouté est non solide et fusionné au build.
+  private dressV183Machine(info: LevelInfo, x: number, w: number, l: number, h: number, blocks: LayoutBlock[]): void {
+    const copper = 0xffb050;
+    const teal = 0x5af0e0;
+    const patina = 0x4ac8a0;
+    const zBack = -l + 0.95;
+    // Grand volant de cuivre au fond, à plat contre le mur, dans l'axe de la salle.
+    this.gearWheel(x, Math.min(h - 3.0, 4.4), zBack, Math.min(2.6, h * 0.3), 0xe8a050, 'z', 0.55);
+    this.addGlow(x, Math.min(h - 3.0, 4.4), zBack + 0.5, copper, 5.0, 5.0, 0.2);
+    this.lightBar(x, Math.min(h - 0.55, 6.3), zBack + 0.45, 1.8, 0.08, 0.1, teal, 0.6);
+    // Deux chaudières verticales jumelles de part et d'autre du volant : cuivre, bandes vert-de-gris, regard lumineux.
+    for (const side of [-1, 1]) {
+      const bx = x + side * Math.min(w - 2.6, 5.2);
+      if (inLayoutBlocks(blocks, bx, zBack + 0.4, 0.9)) continue;
+      const bh = Math.min(h - 1.6, 4.8);
+      this.solid(bx, 0, zBack + 0.2, 1.5, bh, 1.4, 'brass', false);
+      this.solid(bx, bh, zBack + 0.2, 1.7, 0.24, 1.6, 'steel', false);
+      this.lightBar(bx, bh * 0.62, zBack + 0.92, 1.1, 0.12, 0.06, patina, 0.65);
+      this.lightBar(bx, bh * 0.34, zBack + 0.92, 1.1, 0.12, 0.06, patina, 0.55);
+      this.lightBar(bx, bh * 0.86, zBack + 0.92, 0.6, 0.16, 0.06, copper, 0.8);
+      this.addGlow(bx, bh * 0.8, zBack + 1.0, copper, 1.8, 2.0, 0.16);
+    }
+    // Arbre de transmission au plafond : deux tronçons de cuivre et deux poulies tournantes (mouvement existant gearWheel).
+    this.solid(x, h - 1.05, -l * 0.42, w * 1.5, 0.14, 0.14, 'steel', false);
+    for (const k of [-0.3, 0.3]) {
+      this.gearWheel(x + k * w * 2, h - 1.05, -l * 0.42, 0.7, 0x5ad8cc, 'x', 1.4);
+    }
+    // Usure des parois : coulures de graisse sombres et filets de patine turquoise, de part et d'autre du passage.
+    const zDoor = -l * 0.34;
+    for (const side of [-1, 1]) {
+      const wx = x + side * (w - 0.16);
+      for (let i = 0; i < 4; i++) {
+        const fz = -l * (0.1 + i * 0.22);
+        if (Math.abs(fz - zDoor) < 1.4) continue;
+        this.lightBar(wx, 0.55 + (i % 2) * 0.5, fz, 0.06, 0.9 + (i % 2) * 0.5, 0.1, 0x241a12, 0.55);
+        if (i % 2 === 0) this.lightBar(wx - side * 0.04, 2.6, fz, 0.05, 0.7, 0.08, patina, 0.4);
+      }
+      this.lightBar(x + side * (w - 0.36), 0.05, -l * 0.5, 0.07, 0.02, l * 0.74, teal, 0.32);
+    }
+    // Lampe à arc cuivrée au fond, au-dessus du volant.
+    this.pulseLamp(info.index, x, Math.min(h - 1.3, 6.4), -l * 0.88, copper, 40, 26, 1.35);
+  }
+
+  // v1.83 — PASSE VISUELLE, LA PORTE DE CUIVRE (chapitre 7, index 6) : silhouette de porte — herse de cuivre à dents pendantes
+  // au-dessus du passage du fond, deux piliers de patine le long des parois, chaînes à crochets, liseré de cuivre chaud au sol
+  // et au plafond, patine vert-de-gris sur les parois, lampe à arc vert-de-gris au fond. Aucune collision nouvelle, aucun décor
+  // retiré ; tout le décor ajouté est non solide et fusionné au build.
+  private dressV183Cuivre(info: LevelInfo, x: number, w: number, l: number, h: number, blocks: LayoutBlock[]): void {
+    const copper = 0xffb050;
+    const copperDk = 0xb87038;
+    const patina = 0x7dffc8;
+    const zBack = -l + 0.8;
+    // Herse du fond : barreau de cuivre et cinq dents pendantes au-dessus du passage.
+    const barY = Math.min(h - 1.9, 4.6);
+    this.solid(x, barY, zBack, Math.min(5.6, w * 1.2), 0.34, 0.34, 'brass', false);
+    for (let i = -2; i <= 2; i++) {
+      this.solid(x + i * 1.05, barY - 1.3, zBack, 0.26, 1.3, 0.26, 'brass', false);
+      this.lightBar(x + i * 1.05, barY - 1.38, zBack + 0.16, 0.16, 0.14, 0.06, patina, 0.75);
+    }
+    this.lightBar(x, barY + 0.4, zBack + 0.2, Math.min(5.2, w * 1.1), 0.08, 0.08, patina, 0.55);
+    this.addGlow(x, barY - 0.2, zBack + 0.5, patina, 5.0, 3.2, 0.16);
+    // Deux piliers de patine le long des parois, derrière la herse, avec liseré de cuivre.
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 1.1);
+      const pz = -l * 0.66;
+      if (inLayoutBlocks(blocks, px, pz, 0.8)) continue;
+      this.solid(px, 0, pz, 0.85, Math.min(h - 1.4, 5.0), 0.85, 'steel', false);
+      this.lightBar(px - side * 0.46, 1.8, pz, 0.05, 3.2, 0.14, patina, 0.7);
+      this.lightBar(px - side * 0.44, 0.4, pz, 0.08, 0.1, 0.7, copper, 0.65);
+      this.addGlow(px - side * 0.7, 2.2, pz, patina, 1.8, 2.8, 0.14);
+    }
+    // Chaînes à crochets suspendues, de part et d'autre du passage.
+    for (const side of [-1, 1]) {
+      for (let c = 0; c < 2; c++) {
+        const kx = x + side * Math.min(w * 0.5, 3.6);
+        const kz = -l * (0.5 + c * 0.28);
+        if (inLayoutBlocks(blocks, kx, kz, 0.7)) continue;
+        for (let s = 0; s < 5; s++) this.solid(kx, h - 0.7 - (s + 1) * 0.4, kz, 0.16, 0.32, 0.16, 'brass', false);
+        this.solid(kx, h - 3.0, kz, 0.42, 0.22, 0.42, 'steel', false);
+        this.addGlow(kx, h - 3.0, kz, copper, 1.4, 1.4, 0.12);
+      }
+    }
+    // Liserés de cuivre chaud au sol et au plafond, patine sur les parois.
+    this.lightBar(x, 0.05, -l * 0.5, 0.1, 0.02, l * 0.8, copper, 0.42);
+    for (const side of [-1, 1]) {
+      this.lightBar(x + side * (w - 0.34), 0.06, -l * 0.5, 0.07, 0.02, l * 0.72, patina, 0.3);
+      for (let i = 0; i < 3; i++) {
+        const fz = -l * (0.14 + i * 0.28);
+        this.lightBar(x + side * (w - 0.18), 2.2 + (i % 2) * 0.5, fz, 0.05, 0.8, 0.5, patina, 0.35);
+      }
+    }
+    this.lightBar(x, Math.min(h - 0.62, 6.2), -l * 0.5, w * 1.1, 0.06, 0.08, copperDk, 0.4);
+    // Lampe à arc vert-de-gris au fond.
+    this.pulseLamp(info.index, x, Math.min(h - 1.4, 6.3), -l * 0.86, patina, 38, 24, 1.55);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -8022,6 +8230,10 @@ void main() {
     if (layout === 'reduit') this.dressV181Layout(x, w, l, h);
     // v1.82 — LE CIRQUE (4-03 et 6-08) : plateaux d'or sur les six blocs, anneau central, arche, brume et deux lampes.
     if (layout === 'cirque') this.dressV182Layout(x, w, l, h);
+    // v1.83 — LE CHAS (7-07 et 7-08) : linteau de cuivre à liseré vert-de-gris, liserés des piliers, seuil, brume et une lampe.
+    if (layout === 'chas') this.dressV183Layout(x, w, l, h);
+    // v1.83 — SALLE DU VANTAIL (7-08, niveau 67) : deux battants de cuivre factices, seuil, arche, chaînes, brume et une lampe.
+    if (info.index === 67) this.dressV183Vantail(x, w, l, h);
     // v1.81 — SALLE DU GOUFFRE (4-06, niveau 35) : deux rampes de pierre à liseré bleu nuit, rails au sol, arche, brume et une lampe.
     if (info.index === 35) this.dressV181Gouffre(x, w, l, h);
     // v1.82 — SALLE DU BALANCIER (6-04, niveau 53) : deux colonnes de cuivre à liseré or, bras factices, arche, brume et une lampe.
@@ -8094,7 +8306,13 @@ void main() {
     }
     // Habillage approfondi des chapitres 1 à 5 (v1.22) : plus de props, tuyaux, décors de sol, fumée,
     // et une lampe à arc supplémentaire par chambre. Chapitre 6 : inchangé (v1.21).
-    if (ch <= 4 || ch === COPPER_CHAPTER) this.dressChapterDeep(info, ch, blocks, rng);
+    // v1.83 — la Machine-Monde (chapitre 6) reçoit aussi l'habillage approfondi (palier 5 déjà prévu dans dressChapterDeep),
+    // sauf la 6-06 (55), salle de trame, qui garde son décor et son tirage.
+    if (ch <= 4 || ch === COPPER_CHAPTER || (ch === MACHINE_CHAPTER && info.index !== 55)) this.dressChapterDeep(info, ch, blocks, rng);
+    // v1.83 — PASSE VISUELLE des chapitres 6 LA MACHINE-MONDE (index 5, hors 6-06) et 7 LA PORTE DE CUIVRE (index 6) :
+    // silhouette et éclairage des machines, usure des parois, lampe à arc au fond. Aucune collision, aucun décor retiré.
+    if (ch === MACHINE_CHAPTER && info.index !== 55) this.dressV183Machine(info, x, w, l, h, blocks);
+    if (ch === COPPER_CHAPTER) this.dressV183Cuivre(info, x, w, l, h, blocks);
     const inLayout = (bx: number, bz: number, r: number): boolean => inLayoutBlocks(blocks, bx, bz, r);
 
     // Caisses et barils explosifs (jamais dans les blocs de la disposition).

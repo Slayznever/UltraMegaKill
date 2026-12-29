@@ -27,6 +27,7 @@ import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
 import { DESIGN_V182 } from '../data/gameV182Render';
+import { DESIGN_V183 } from '../data/gameV183Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
@@ -929,6 +930,70 @@ export function GameRenderPanel() {
             <b>GARDIEN DE SALLE EN 3-05 :</b>{' '}
             <a href="#gardien-massicot" onClick={() => audio.click()}>
               LE MASSICOT — FICHE #gardien-massicot
+            </a>
+            <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v183" data-design-v183="true" data-design-v183-perf="false" data-design-v183-perf-status="non-mesuree">
+          <h5>LECTURE v1.83 — 116e ESPÈCE LA LICE (CERCLE VERT LIME 0xd8ff5a DE 3,0 m VERROUILLÉ, 1,0 s, 13 DÉGÂTS SEULEMENT SI TU ES DEDANS ET QUE TU T'ES RAPPROCHÉ D'AU MOINS 0,5 m), 117e ESPÈCE LE BOULET (BOULET DE CUIVRE 0xf0a03a QUI ROULE AU RAS DU SOL À 9 m/s, 15 DÉGÂTS PARABLES, UN SAUT PASSE AU-DESSUS), 118e ESPÈCE LE MENEUR (AUCUNE ATTAQUE, AURA BLEU-ROI 0x6a8aff DE 9,0 m QUI RECHARGE LES AUTRES ENNEMIS 1,6 FOIS PLUS VITE), 32e GARDIEN LE VANTAIL (7-08 LA FORGE DES PORTES, 312 PV, LA FERMETURE : DEUX BATTANTS DE CUIVRE QUI SE REFERMENT), 49e DISPOSITION LE CHAS (7-07 ET 7-08) ET PASSE VISUELLE DES CHAPITRES 6 ET 7</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V183.resume}
+          </p>
+          <p>
+            <b>LA LICE :</b> {DESIGN_V183.lice}
+          </p>
+          <p>
+            <b>LE CERCLE VERT LIME ET LE RAPPROCHEMENT :</b> {DESIGN_V183.liceCercle}
+          </p>
+          <p>
+            <b>LE BOULET :</b> {DESIGN_V183.boulet}
+          </p>
+          <p>
+            <b>LE BOULET ROULANT ET LE SAUT :</b> {DESIGN_V183.bouletRoulant}
+          </p>
+          <p>
+            <b>LE MENEUR :</b> {DESIGN_V183.meneur}
+          </p>
+          <p>
+            <b>L'AURA BLEU-ROI ET LA RECHARGE ACCÉLÉRÉE :</b> {DESIGN_V183.meneurAura}
+          </p>
+          <p>
+            <b>LE VANTAIL :</b> {DESIGN_V183.vantail}
+          </p>
+          <p>
+            <b>LA FERMETURE :</b> {DESIGN_V183.vantailFermeture}
+          </p>
+          <p>
+            <b>LE CHAS :</b> {DESIGN_V183.chas}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V183.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V183.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V183.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V183.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V183.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V183.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V183.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V183.limites}
+          </p>
+          <p>
+            <b>GARDIEN DE SALLE EN 7-08 :</b>{' '}
+            <a href="#gardien-vantail" onClick={() => audio.click()}>
+              LE VANTAIL — FICHE #gardien-vantail
             </a>
             <span aria-hidden="true"> →</span>
           </p>

@@ -1516,8 +1516,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.80 ajoute LE MASSICOT (chapitre 2 LA FOURNAISE, index 2, niveau 24 = 3-05 LA COULÉE) : vingt-neuvième gardien.
 // La v1.81 ajoute LE GOUFFRE (chapitre 4 L'ABÎME, index 3, niveau 35 = 4-06 SANS FOND) : trentième gardien.
 // La v1.82 ajoute LE BALANCIER (chapitre 6 LA MACHINE-MONDE, index 5, niveau 53 = 6-04 LE CONVOYEUR CÉLESTE) : trente et unième gardien.
+// La v1.83 ajoute LE VANTAIL (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 67 = 7-08 LA FORGE DES PORTES) : trente-deuxième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2097,6 +2098,23 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LE BALAYAGE', windup: 1.0, damage: 14, text: 'Sept cercles or 0xffc05a à liseré sombre de 1,7 m, en éventail sur un arc de 4,6 m centré sur la direction gardien → ta position verrouillée, de −60° à +60° (une marque tous les 20°), pendant 1,0 s ; 14 dégâts non parables si tu es à 1,7 m ou moins de l’une des sept marques à la fin (|Δy| < 2,6 m). Sors de l’éventail par le côté ou recule au-delà de l’arc.' },
       { name: 'LE CONTRE-POIDS', windup: 0.9, damage: 15, text: 'Un cercle or 0xffc05a à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 0,9 s ; 15 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.83 : LA PORTE DE CUIVRE (chapitre 6, index 6) a un cinquième gardien, 7-08 LA FORGE DES PORTES (niveau 67) — LE VANTAIL
+  {
+    id: 'vantail',
+    name: 'LE VANTAIL',
+    subtitle: 'La porte qui se referme',
+    chapter: 6,
+    level: 67,
+    hp: 312,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE : LA FERMETURE — deux battants de cuivre 0xffa860 de 2,4 m, partis de 5,0 m de part et d’autre du point verrouillé sur la perpendiculaire à l’axe gardien → joueur, glissent et se referment sur lui à 1,4 m du point (télégraphe 1,1 s, 15 dégâts) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LA FERMETURE', windup: 1.1, damage: 15, text: 'Deux disques de cuivre 0xffa860 à liseré sombre de rayon 2,4 m, centrés sur la perpendiculaire à l’axe gardien → ta position verrouillée ; ils partent à 5,0 m de part et d’autre du point verrouillé et glissent l’un vers l’autre pendant 1,1 s pour se refermer à 1,4 m du point verrouillé. À la fin : 15 dégâts non parables si tu es dans l’un des deux battants (|Δy| < 2,6 m). Sors par le milieu de la salle : avance ou recule de plus de 2,0 m dans l’axe gardien → joueur, ou recule au-delà de 3,8 m du point verrouillé. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

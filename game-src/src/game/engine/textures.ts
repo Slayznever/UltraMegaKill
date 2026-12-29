@@ -29,7 +29,7 @@ const SIZE = 256;
 const NORMAL_STRENGTH: Partial<Record<TexKind, number>> = {
   rust: 1.5,
   concrete: 1.6,
-  steel: 1.3,
+  steel: 1.55,
   grate: 1.0,
   blood: 0.6,
   hazard: 1.2,
@@ -37,7 +37,7 @@ const NORMAL_STRENGTH: Partial<Record<TexKind, number>> = {
   tile: 1.55,
   abyss: 1.65,
   marble: 1.2,
-  brass: 1.35,
+  brass: 1.6,
 };
 
 // Carte de normales (Sobel sur la luminance, bords bouclés) : joints, rivets, chanfreins et fissures
@@ -447,6 +447,49 @@ function drawSteel(ctx: CanvasRenderingContext2D, rnd: () => number): void {
     ctx.moveTo(sx, sy);
     ctx.lineTo(sx + 8 + rnd() * 22, sy + (rnd() - 0.5) * 8);
     ctx.stroke();
+  }
+  // v1.83 : usure de l'acier de la Machine-Monde — coulures de graisse depuis les bords de panneau, plaques d'acier
+  // à nu griffées, patine verdâtre dans les angles, arêtes frottées vives.
+  for (let y = 0; y < SIZE; y += 128) {
+    for (let x = 0; x < SIZE; x += 128) {
+      for (let k = 0; k < 5; k++) {
+        const dx = x + 10 + rnd() * 108;
+        const dl = 16 + rnd() * 46;
+        const gg = ctx.createLinearGradient(0, y + 4, 0, y + 4 + dl);
+        gg.addColorStop(0, `rgba(14,10,6,${0.42 + rnd() * 0.24})`);
+        gg.addColorStop(0.7, 'rgba(70,40,18,0.16)');
+        gg.addColorStop(1, 'rgba(20,14,8,0)');
+        ctx.fillStyle = gg;
+        ctx.fillRect(dx, y + 4, 1 + Math.floor(rnd() * 3), dl);
+      }
+      // Plaque d'acier à nu : zone claire griffée au milieu d'un panneau.
+      if (rnd() > 0.4) {
+        const bx = x + 16 + rnd() * 60;
+        const by = y + 40 + rnd() * 50;
+        ctx.fillStyle = 'rgba(150,176,196,0.22)';
+        ctx.fillRect(bx, by, 14 + rnd() * 18, 6 + rnd() * 8);
+        ctx.fillStyle = 'rgba(228,240,250,0.3)';
+        ctx.fillRect(bx, by, 12, 1);
+        for (let k = 0; k < 4; k++) {
+          ctx.fillStyle = 'rgba(14,18,22,0.4)';
+          ctx.fillRect(bx + 2 + rnd() * 14, by + 1 + rnd() * 4, 6 + rnd() * 10, 1);
+        }
+      }
+      // Patine verdâtre dans un angle de panneau.
+      if (rnd() > 0.5) {
+        const gx = x + (rnd() > 0.5 ? 5 : 108);
+        const gy = y + (rnd() > 0.5 ? 5 : 108);
+        const pg = ctx.createRadialGradient(gx + 8, gy + 8, 0, gx + 8, gy + 8, 18);
+        pg.addColorStop(0, 'rgba(74,150,128,0.3)');
+        pg.addColorStop(1, 'rgba(74,150,128,0)');
+        ctx.fillStyle = pg;
+        ctx.fillRect(gx - 12, gy - 12, 38, 38);
+      }
+      // Arête frottée : trait clair sur la bordure basse et la bordure droite.
+      ctx.fillStyle = 'rgba(206,226,240,0.24)';
+      ctx.fillRect(x + 12 + rnd() * 40, y + 118, 18 + rnd() * 30, 1);
+      ctx.fillRect(x + 118, y + 20 + rnd() * 40, 1, 14 + rnd() * 22);
+    }
   }
 }
 
@@ -1255,6 +1298,42 @@ function drawBrass(ctx: CanvasRenderingContext2D, rnd: () => number): void {
     ctx.moveTo(sx, sy);
     ctx.lineTo(sx + 8 + rnd() * 18, sy + (rnd() - 0.5) * 4);
     ctx.stroke();
+  }
+  // v1.83 : usure du cuivre de la Porte de Cuivre — vert-de-gris qui coule des rivets, martelage plus profond, suie dans
+  // les creux, bords polis par le frottement des herses.
+  for (let y = 0; y < SIZE; y += 64) {
+    for (let x = 0; x < SIZE; x += 64) {
+      // Coulures de vert-de-gris sous les quatre rivets.
+      for (const [rx, ry] of [[7, 12], [52, 12], [7, 57], [52, 57]] as [number, number][]) {
+        if (rnd() > 0.55) continue;
+        const dl = 10 + rnd() * 26;
+        const vg = ctx.createLinearGradient(0, y + ry, 0, y + ry + dl);
+        vg.addColorStop(0, `rgba(78,158,130,${0.42 + rnd() * 0.2})`);
+        vg.addColorStop(1, 'rgba(78,158,130,0)');
+        ctx.fillStyle = vg;
+        ctx.fillRect(x + rx, y + ry, 1 + Math.floor(rnd() * 2), dl);
+      }
+      // Martelage profond : trois creux supplémentaires, ombre marquée et reflet vif.
+      for (let k = 0; k < 3; k++) {
+        const mx = x + 10 + rnd() * 44;
+        const my = y + 10 + rnd() * 44;
+        const mr = 2.2 + rnd() * 2.6;
+        ctx.fillStyle = 'rgba(40,26,6,0.42)';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,242,190,0.42)';
+        ctx.fillRect(mx - mr * 0.8, my - mr - 1, mr * 1.3, 1);
+      }
+      // Suie dans les creux du méplat et long de la moulure.
+      ctx.fillStyle = 'rgba(24,16,6,0.35)';
+      ctx.fillRect(x + 14, y + 46, 36, 2);
+      ctx.fillRect(x + 46, y + 14, 2, 34);
+      // Bord poli : double trait clair le long de l'arête haute et de l'arête gauche.
+      ctx.fillStyle = 'rgba(255,246,206,0.34)';
+      ctx.fillRect(x + 4 + rnd() * 22, y + 3, 16 + rnd() * 22, 1);
+      ctx.fillRect(x + 3, y + 8 + rnd() * 24, 1, 12 + rnd() * 20);
+    }
   }
 }
 

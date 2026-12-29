@@ -33,6 +33,7 @@
 // + 2 de la v1.80 (LE FILET, cercle traqueur qui glisse vers toi pendant l’armement, et LE VAN, anneau qui balaie la salle en s’agrandissant),
 // + 2 de la v1.81 (LA SÈVE, soigneuse qui rend des PV aux autres ennemis, et L’ÉTOUPE, qui enraye tes armes 3 s sans te blesser),
 // + 2 de la v1.82 (LA SECOUSSE, onde tellurique qui ne blesse que les pieds au sol — sautez ; et LE MUET, garde-feu dont le cercle ne frappe que si tu tires dedans pendant l’armement),
+// + 3 de la v1.83 (LA LICE, cercle verrouillé qui ne frappe que si tu t’es rapproché d’elle pendant l’armement — reculez ou restez sur place ; LE BOULET, boulet de cuivre qui roule au ras du sol — sautez par-dessus ; et LE MENEUR, soutien sans attaque qui accélère la recharge des autres ennemis dans son aura — tuez-le d’abord),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -152,6 +153,9 @@ export type EnemyType =
   | 'etoupe'
   | 'secousse'
   | 'muet'
+  | 'lice'
+  | 'boulet'
+  | 'meneur'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -192,7 +196,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1998,6 +2002,68 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x8ad0e0, corpseColor: 0x2a4450, heal: 22, points: 555, ranged: 0,
     newcomer: true, wave: 'v1.82',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.83)
+  // CE QU'IL FAIT : elle verrouille un cercle vert lime 0xd8ff5a de rayon fixe 3,0 m sur ta position et télégraphie 1,0 s ;
+  // à la fin, 13 dégâts si tu es dans le cercle ET que tu t'es rapproché d'elle d'au moins 0,5 m depuis le début de l'armement.
+  // Rester sur place, reculer ou s'écarter latéralement : aucun dégât.
+  // / COMMENT LE CONTRE : ne t'approche pas pendant les 1,0 s (recule, reste sur place ou contourne) ; sortir du cercle suffit aussi.
+  // / OÙ ON LA RENCONTRE : forcée en 5-06 LA COURONNE, 6-05 LE CARILLON et 7-09 LE GRAND PASSAGE ; Survie à partir de la vague 12.
+  {
+    type: 'lice',
+    name: 'LA LICE',
+    role: 'Cercle d’arène : elle ne frappe que si tu avances vers elle pendant l’armement',
+    tag: 'LA LICE — SON CERCLE TE FRAPPE SI TU T’APPROCHES D’ELLE PENDANT LES 1,0 s : RECULE OU RESTE SUR PLACE',
+    behavior:
+      'Lice des salles procédurales (forcée en 5-06 LA COURONNE, 6-05 LE CARILLON et 7-09 LE GRAND PASSAGE) : elle garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,0 s (LICE_WINDUP) un cercle vert lime 0xd8ff5a à liseré sombre de rayon FIXE 3,0 m (LICE_R) centré sur ta position au début de l’armement (lockX / lockZ). Au début de l’armement, elle note ta distance à elle (gDist0) ; à la fin des 1,0 s, si tu es encore dans le cercle (distance au centre ≤ 3,0 m, |Δy| < 2,6 m) ET que tu t’es rapproché d’elle d’au moins 0,5 m (ta distance à elle ≤ distance notée − 0,5 m, LICE_APPROACH), tu prends 13 dégâts non parables (LICE_DMG). Rester sur place, reculer ou s’écarter latéralement ne rapproche pas : aucun dégât. Frappe 0,35 s (LICE_STRIKE), récupération 0,85 s (LICE_RECOVER), recharge 2,8 à 3,6 s. En coop, le coéquipier est frappé selon la même règle, avec sa propre distance notée au début de l’armement (gMateDist0, calculée par l’hôte). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Ne t’approche pas d’elle pendant les 1,0 s : reste sur place, recule ou contourne, et la frappe ne fait rien même si tu es dans le cercle. Tu peux aussi sortir du cercle de 3,0 m : il est verrouillé sur ta position d’alors. Elle ne bouge pas pendant son armement : c’est la fenêtre pour la tuer (50 PV).',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-06',
+    hp: 50, speed: 3.1, radius: 0.64, height: 2.06, headY: 1.76, headR: 0.32,
+    color: 0xd8ff5a, corpseColor: 0x3a4418, heal: 21, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.83',
+  },
+  // CE QU'IL FAIT : il télégraphie 0,75 s puis lance un boulet de cuivre 0xf0a03a qui roule au ras du sol (0,35 m au-dessus du sol,
+  // 9 m/s) droit devant lui ; 15 dégâts au contact. Un saut au-dessus du boulet le laisse passer sous toi.
+  // / COMMENT LE CONTRE : saute juste avant qu'il n'arrive (ou décale-toi sur le côté, ou pare-le au fouet/épée).
+  // / OÙ ON LE RENCONTRE : forcé en 5-10 L'ŒIL DE DIEU, 6-08 LA DYNAMO et 7-02 LES PASSAGES ; Survie à partir de la vague 12.
+  {
+    type: 'boulet',
+    name: 'LE BOULET',
+    role: 'Boulet roulant au ras du sol : sautez par-dessus',
+    tag: 'LE BOULET — SON BOULET ROULE AU RAS DU SOL : SAUTEZ PAR-DESSUS OU DÉCALEZ-VOUS',
+    behavior:
+      'Boulet des salles procédurales (forcé en 5-10 L’ŒIL DE DIEU, 6-08 LA DYNAMO et 7-02 LES PASSAGES) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,75 s (BOULET_WINDUP), puis lance un boulet de cuivre 0xf0a03a (projectile « orb » à échelle 2,1, rayon de collision 0,59 m) qui roule AU RAS DU SOL à 0,35 m au-dessus du sol, à 9 m/s (BOULET_SPEED), dans la direction verrouillée au début de l’armement (il ne corrige plus sa trajectoire) ; le boulet suit le sol et se brise sur le premier mur ou obstacle. Au contact : 15 dégâts (BOULET_DMG), parables (le pare-feu le renvoie). Le boulet passe SOUS un joueur en l’air : la collision ne prend que de −0,3 m à +1,9 m autour des pieds de la cible, donc un saut de plus de 0,65 m le laisse passer. Frappe 0,35 s (BOULET_STRIKE), récupération 0,6 s (BOULET_RECOVER), recharge 2,4 à 3,2 s. En coop, le coéquipier est touché par le même projectile (calculé par l’hôte). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Saute par-dessus le boulet au moment où il arrive (au-delà de 0,65 m du sol, il passe sous toi), ou décale-toi sur le côté : il roule droit dans la direction verrouillée et se brise sur un mur. Le fouet ou l’épée peuvent aussi le renvoyer. Il ne bouge pas pendant son armement : c’est la fenêtre pour le tuer (46 PV).',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-10',
+    hp: 46, speed: 2.9, radius: 0.70, height: 2.00, headY: 1.70, headR: 0.34,
+    color: 0xf0a03a, corpseColor: 0x4a3018, heal: 21, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.83',
+  },
+  // CE QU'IL FAIT : il ne frappe jamais. Son aura bleu-roi 0x6a8aff de 9,0 m accélère la recharge des autres ennemis vivants dedans
+  // (leur recharge s’écoule 1,6 fois plus vite) et les relie par un petit anneau.
+  // / COMMENT LE CONTRE : tue-le d'abord : sans lui, les autres reprennent leur cadence normale. Il fuit à 3,3 m/s (42 PV).
+  // / OÙ ON LE RENCONTRE : forcé en 5-02 LES COLONNES, 6-10 LE CŒUR DE LA MACHINE et 7-07 LE LABYRINTHE D'ÉTAIN ; Survie à partir de la vague 12.
+  {
+    type: 'meneur',
+    name: 'LE MENEUR',
+    role: 'Meneur d’aura : accélère la recharge des autres ennemis dans 9,0 m, ne frappe pas',
+    tag: 'LE MENEUR — SON AURA ACCÉLÈRE LA RECHARGE DES AUTRES ENNEMIS DANS 9,0 m : TUEZ-LE D’ABORD',
+    behavior:
+      'Meneur des salles procédurales (forcé en 5-02 LES COLONNES, 6-10 LE CŒUR DE LA MACHINE et 7-07 LE LABYRINTHE D’ÉTAIN) : il ne frappe jamais et ne blesse pas. Il garde 8 à 12 m de toi (3,3 m/s) et orbite. Tant qu’il vit, chaque autre ennemi ordinaire vivant dans son aura de 9,0 m (MENEUR_AURA, |Δy| < 3,0 m ; hors gardien de salle, boss, cible et sentinelle, hors autres MENEURS) voit sa recharge d’attaque s’écouler plus vite : 0,6 s de recharge en moins par seconde (MENEUR_HASTE), soit 1,6 fois plus vite. Un anneau bleu-roi 0x6a8aff de 9,0 m marque l’aura autour de lui, et un petit anneau marque chaque ennemi accéléré (six au plus). Il n’a pas d’armement, pas de frappe, pas de récupération. En coop, l’aura est calculée par l’hôte pour tous les ennemis. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Tue-le en premier (42 PV, 3,3 m/s) : son aura disparaît avec lui et les autres ennemis reprennent leur cadence normale. Il ne riposte pas et ne télégraphie rien : il fuit et orbite.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 42, speed: 3.3, radius: 0.60, height: 2.08, headY: 1.78, headR: 0.32,
+    color: 0x6a8aff, corpseColor: 0x1c2a4a, heal: 20, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.83',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2137,6 +2203,9 @@ export const V181_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.82 — Les deux espèces ajoutées par la vague v1.82 (LA SECOUSSE, LE MUET). */
 export const V182_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.82').map((e) => e.type);
 
+/** v1.83 — Les trois espèces ajoutées par la vague v1.83 (LA LICE, LE BOULET, LE MENEUR). */
+export const V183_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.83').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2196,4 +2265,5 @@ export const ENEMY_ROSTER_STATS = {
   v180: ENEMY_ROSTER.filter((e) => e.wave === 'v1.80').length,
   v181: ENEMY_ROSTER.filter((e) => e.wave === 'v1.81').length,
   v182: ENEMY_ROSTER.filter((e) => e.wave === 'v1.82').length,
+  v183: ENEMY_ROSTER.filter((e) => e.wave === 'v1.83').length,
 };

@@ -125,6 +125,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'etoupe',
   'secousse',
   'muet',
+  'lice',
+  'boulet',
+  'meneur',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -244,6 +247,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   etoupe: 0x352a48,
   secousse: 0x3a3418,
   muet: 0x1a303a,
+  lice: 0x3a4214,
+  boulet: 0x3a2a12,
+  meneur: 0x1a2452,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,
