@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
 import { DESIGN_V178, RENDER_PERF_V178 } from '../data/gameV178Render';
@@ -927,6 +928,113 @@ export function GameRenderPanel() {
             <b>GARDIEN DE SALLE EN 3-05 :</b>{' '}
             <a href="#gardien-massicot" onClick={() => audio.click()}>
               LE MASSICOT — FICHE #gardien-massicot
+            </a>
+            <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v181" data-design-v181="true" data-design-v181-perf="true" data-design-v181-perf-status="non-mesuree">
+          <h5>LECTURE v1.81 — 112e ESPÈCE LA SÈVE (ANNEAU VERT 0x6ae05a OUVERT DE 1,0 m À 8,0 m PENDANT 0,85 s, +10 PV PAR ALLIÉ VIVANT DANS 8,0 m SANS DÉPASSER SES PV MAX, ELLE NE FRAPPE PAS), 113e ESPÈCE L’ÉTOUPE (CERCLE LILAS 0xc0a0e0 DE RAYON FIXE 2,8 m VERROUILLÉ, 0,95 s, ENRAYE LES ARMES À FEU ET LE LANCE-CUIVRE 3,0 s SANS DÉGÂT), 30e GARDIEN LE GOUFFRE (4-06 SANS FOND, CHAPITRE 4 L’ABÎME, 305 PV, LES RIVES PUIS LE FOND), 47e DISPOSITION LE RÉDUIT (3-07 ET 7-09), PASSE VISUELLE ET AMBIANCE ABÎME</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V181.resume}
+          </p>
+          <p>
+            <b>LA SÈVE :</b> {DESIGN_V181.seve}
+          </p>
+          <p>
+            <b>L’ANNEAU VERT :</b> {DESIGN_V181.seveAnneau}
+          </p>
+          <p>
+            <b>L’ÉTOUPE :</b> {DESIGN_V181.etoupe}
+          </p>
+          <p>
+            <b>LE CERCLE LILAS ET L’ENRAYEMENT :</b> {DESIGN_V181.etoupeCercle}
+          </p>
+          <p>
+            <b>LE GOUFFRE :</b> {DESIGN_V181.gouffre}
+          </p>
+          <p>
+            <b>LES RIVES PUIS LE FOND :</b> {DESIGN_V181.gouffreDeuxTemps}
+          </p>
+          <p>
+            <b>LE RÉDUIT :</b> {DESIGN_V181.reduit}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V181.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V181.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V181.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V181.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V181.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V181.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v181-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900 : aucune mesure n’a été publiée pour la v1.81.0 (salle de trame non touchée par le lot) ; le tableau reprend les séries publiées par le site pour la v1.73.0, la v1.77.0 et la v1.78.0 (même salle, même protocole), budget 13,2 ms.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">v1.77 — MÉDIANE / P95</th>
+                  <th scope="col">v1.78 — MÉDIANE / P95</th>
+                  <th scope="col">v1.81 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
+                  <th scope="col">STATUT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V181.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.73">
+                      {RENDER_PERF_V181.refV173[index]?.median} / {RENDER_PERF_V181.refV173[index]?.p95}
+                    </td>
+                    <td data-label="v1.77">
+                      {RENDER_PERF_V181.refV177[index]?.median} / {RENDER_PERF_V181.refV177[index]?.p95}
+                    </td>
+                    <td data-label="v1.78">
+                      {RENDER_PERF_V181.refV178[index]?.median} / {RENDER_PERF_V181.refV178[index]?.p95}
+                    </td>
+                    <td data-label="v1.81">{pass.median} / {pass.p95}</td>
+                    <td data-label="BUDGET">{RENDER_PERF_V181.budget} ms</td>
+                    <td data-label="STATUT">NON MESURÉE EN v1.81</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V181.status}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V181.protocol}
+          </p>
+          <p className="grn-note" data-perf-v181-note="true">
+            {RENDER_PERF_V181.note}
+          </p>
+          <p className="grn-note" data-perf-v181-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V181.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V181.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V181.limites}
+          </p>
+          <p>
+            <b>GARDIEN DE SALLE EN 4-06 :</b>{' '}
+            <a href="#gardien-gouffre" onClick={() => audio.click()}>
+              LE GOUFFRE — FICHE #gardien-gouffre
             </a>
             <span aria-hidden="true"> →</span>
           </p>

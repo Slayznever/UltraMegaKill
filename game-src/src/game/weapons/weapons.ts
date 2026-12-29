@@ -142,6 +142,8 @@ export class Weapons {
   private input: Input;
 
   private fireTimer = 0;
+  /** v1.81 — L’ÉTOUPE : message « ARME ENRAYÉE » déjà affiché pour l’enrayement en cours. */
+  private jamToast = false;
   private altTimer = 0;
   private heat = 0;
   private overheated = false;
@@ -676,11 +678,19 @@ export class Weapons {
     if (this.input.pressedCode(ARM_NEXT_CODE)) this.setArm(this.arm + 1);
 
     const copperCoulee = this.family === COPPER_FAMILY && (this.variant[COPPER_FAMILY] ?? 0) === 1;
+    // v1.81 — L’ÉTOUPE : armes à feu et LANCE-CUIVRE enrayés pendant 3 s ; le poing (F et mode bras) reste.
+    const jammed = this.player.jamT > 0;
+    if (jammed && !this.jamToast) {
+      this.jamToast = true;
+      this.hud.toast('ARME ENRAYÉE — 3,0 s · LE POING RESTE');
+      this.audio.play('click', { volume: 0.5, pitch: 0.42 });
+    }
+    if (!jammed) this.jamToast = false;
     if (this.family === ARM_FAMILY) {
       // En mode bras, clic gauche / droit : coups de poing (maintien = coups répétés).
       if (this.input.firePressed || this.input.altPressed) this.useArm();
       else if ((this.input.fireDown || this.input.altDown) && this.armCooldown <= 0) this.useArm();
-    } else if (copperCoulee) {
+    } else if (!jammed && copperCoulee) {
       // COULÉE : le clic gauche maintenu fait chauffer le canon ; le relâchement tire le fer surchauffé.
       if (this.input.firePressed) this.copperCouleeCharge();
       if (this.copperCharging) {
@@ -689,8 +699,8 @@ export class Weapons {
       }
       if (this.input.altPressed) this.tryFire(true);
     } else {
-      if (this.input.firePressed || (this.input.fireDown && this.weapon.cooldown < 0.09)) this.tryFire(false);
-      if (this.input.altPressed || (this.input.altDown && this.weapon.altCooldown < 0.1)) this.tryFire(true);
+      if (!jammed && (this.input.firePressed || (this.input.fireDown && this.weapon.cooldown < 0.09))) this.tryFire(false);
+      if (!jammed && (this.input.altPressed || (this.input.altDown && this.weapon.altCooldown < 0.1))) this.tryFire(true);
     }
     // F (ou la touche remappée « Bras / parry ») frappe toujours, quelle que soit l’arme tenue.
     if (this.input.isDown('arm')) this.useArm();
@@ -726,6 +736,8 @@ export class Weapons {
 
   private tryFire(isAlt: boolean): void {
     if (this.family === ARM_FAMILY) return;
+    // v1.81 — L’ÉTOUPE : armes à feu et LANCE-CUIVRE enrayés (le poing reste).
+    if (this.player.jamT > 0) return;
     const w = this.weapon;
     if (this.family === COPPER_FAMILY) {
       const cost = this.copperCost(isAlt);

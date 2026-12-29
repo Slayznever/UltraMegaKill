@@ -43,6 +43,7 @@ import {
   V178_ENEMY_TYPES,
   V179_ENEMY_TYPES,
   V180_ENEMY_TYPES,
+  V181_ENEMY_TYPES,
   ROSTER_SOURCE,
   rosterChapters,
   rosterSinceLabel,
@@ -97,6 +98,7 @@ const LATER_ENEMY_LISTS = [
   V178_ENEMY_TYPES,
   V179_ENEMY_TYPES,
   V180_ENEMY_TYPES,
+  V181_ENEMY_TYPES,
 ];
 const V116_ENEMY_TYPES = NEW_ENEMY_TYPES.filter((type) => !LATER_ENEMY_LISTS.some((list) => list.includes(type)));
 const V116_NAMES = V116_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
@@ -140,6 +142,7 @@ const V177_NAMES = V177_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => e
 const V178_NAMES = V178_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V179_NAMES = V179_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V180_NAMES = V180_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V181_NAMES = V181_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
@@ -172,7 +175,7 @@ export function GameRosterSection() {
         <p className="glv__lead">
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
-          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} —, en v1.48 — {V148_NAMES} —, en v1.51 — {V151_NAMES} —, en v1.53 — {V153_NAMES} —, en v1.54 — {V154_NAMES} —, en v1.55 — {V155_NAMES} —, en v1.58 — {V158_NAMES} —, en v1.59 — {V159_NAMES} —, en v1.60 — {V160_NAMES} —, en v1.61 — {V161_NAMES} —, en v1.63 — {V163_NAMES} —, en v1.64 — {V164_NAMES} —, en v1.65 — {V165_NAMES} —, en v1.66 — {V166_NAMES} —, en v1.67 — {V167_NAMES} —, en v1.68 — {V168_NAMES} —, en v1.69 — {V169_NAMES} —, en v1.70 — {V170_NAMES} —, en v1.72 — {V172_NAMES} —, en v1.73 — {V173_NAMES} —, en v1.74 — {V174_NAMES} —, en v1.75 — {V175_NAMES} —, en v1.76 — {V176_NAMES} —, en v1.77 — {V177_NAMES} —, en v1.78 — {V178_NAMES} — en v1.79 — {V179_NAMES} — et en v1.80 — {V180_NAMES} — entrent progressivement dans les
+          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} —, en v1.48 — {V148_NAMES} —, en v1.51 — {V151_NAMES} —, en v1.53 — {V153_NAMES} —, en v1.54 — {V154_NAMES} —, en v1.55 — {V155_NAMES} —, en v1.58 — {V158_NAMES} —, en v1.59 — {V159_NAMES} —, en v1.60 — {V160_NAMES} —, en v1.61 — {V161_NAMES} —, en v1.63 — {V163_NAMES} —, en v1.64 — {V164_NAMES} —, en v1.65 — {V165_NAMES} —, en v1.66 — {V166_NAMES} —, en v1.67 — {V167_NAMES} —, en v1.68 — {V168_NAMES} —, en v1.69 — {V169_NAMES} —, en v1.70 — {V170_NAMES} —, en v1.72 — {V172_NAMES} —, en v1.73 — {V173_NAMES} —, en v1.74 — {V174_NAMES} —, en v1.75 — {V175_NAMES} —, en v1.76 — {V176_NAMES} —, en v1.77 — {V177_NAMES} —, en v1.78 — {V178_NAMES} — et en v1.79 — {V179_NAMES} — et en v1.80 — {V180_NAMES} — et en v1.81 — {V181_NAMES} — entrent progressivement dans les
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
         <p className="grn-note">
@@ -182,7 +185,7 @@ export function GameRosterSection() {
           </a>
           , avec la herse, les récompenses, la mort et le musée. Chaque gardien a sa fiche (chapitre, niveau et nom du niveau, PV, type d’attaque, télégraphes, dégâts, récompense) dans la page{' '}
           <a href="#gardiens-salle" onClick={() => audio.click()}>
-            LES 29 GARDIENS DE SALLE
+            LES 30 GARDIENS DE SALLE
           </a>
           .
         </p>
@@ -208,7 +211,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.80 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.81 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 

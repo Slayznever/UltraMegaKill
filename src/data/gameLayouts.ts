@@ -55,10 +55,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "diagonale": "LA DIAGONALE",
   "tirebouchon": "LE TIRE-BOUCHON",
   "ratelier": "LE RÂTELIER",
-  "croisillon": "LE CROISILLON"
+  "croisillon": "LE CROISILLON",
+  "reduit": "LE RÉDUIT"
 };
 
-export const GAME_LAYOUT_COUNT = 46;
+export const GAME_LAYOUT_COUNT = 47;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -212,9 +213,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "pont",
     "name": "PONT DE CUIVRE",
-    "levels": [
-      "7-09"
-    ]
+    "levels": []
   },
   {
     "id": "cloches",
@@ -250,8 +249,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "remparts",
     "name": "REMPARTS CROISÉS",
     "levels": [
-      "3-05",
-      "3-07"
+      "3-05"
     ]
   },
   {
@@ -387,6 +385,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "5-09",
       "7-10"
+    ]
+  },
+  {
+    "id": "reduit",
+    "name": "LE RÉDUIT",
+    "levels": [
+      "3-07",
+      "7-09"
     ]
   }
 ];

@@ -166,6 +166,7 @@ export class Player {
     this.slamming = false;
     this.invulnerable = 0.6;
     this.iceT = 0;
+    this.jamT = 0;
     this.jumpsUsed = 0;
     this.coyote = 0;
     this.jumpBuffer = 0;
@@ -244,6 +245,19 @@ export class Player {
     if (t > this.iceT) {
       this.iceT = t;
       this.audio.play('click', { volume: 0.35, pitch: 0.5 });
+    }
+  }
+
+  /** v1.81 — L’ÉTOUPE : 0 = armes à feu disponibles ; > 0 = enrayées (secondes restantes). Le poing et le fouet restent intacts. */
+  jamT = 0;
+
+  /** v1.81 — L’ÉTOUPE : enraye les armes à feu et le LANCE-CUIVRE pendant `t` secondes (sans dégât) ; le temps ne s'ajoute
+   *  jamais, il se prolonge. Le poing, le fouet et tous les déplacements restent intacts. */
+  applyJam(t: number): void {
+    if (this.dead || t <= 0) return;
+    if (t > this.jamT) {
+      this.jamT = t;
+      this.audio.play('click', { volume: 0.4, pitch: 0.42 });
     }
   }
 
@@ -374,6 +388,7 @@ export class Player {
     this.shakeTrauma = Math.max(0, this.shakeTrauma - dt * 1.9);
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     this.iceT = Math.max(0, this.iceT - dt);
+    this.jamT = Math.max(0, this.jamT - dt);
     this.whiplashCooldown = Math.max(0, this.whiplashCooldown - dt);
 
     if (this.dashes < MAX_DASHES) {

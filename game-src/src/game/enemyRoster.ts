@@ -31,6 +31,7 @@
 // + 2 de la v1.78 (LE RESSAC, demi-cercle arrière où reculer blesse, et L’ÉTREINTE, cercle refermant qui frappe tout ce qui sort de 2,0 m),
 // + 2 de la v1.79 (LE SIPHON, cercle qui vole des PV et le soigne, et LE TISON, couronne de feu qui marche vers toi),
 // + 2 de la v1.80 (LE FILET, cercle traqueur qui glisse vers toi pendant l’armement, et LE VAN, anneau qui balaie la salle en s’agrandissant),
+// + 2 de la v1.81 (LA SÈVE, soigneuse qui rend des PV aux autres ennemis, et L’ÉTOUPE, qui enraye tes armes 3 s sans te blesser),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -146,6 +147,8 @@ export type EnemyType =
   | 'tison'
   | 'filet'
   | 'van'
+  | 'seve'
+  | 'etoupe'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -186,7 +189,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1908,6 +1911,48 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xff6ad8, corpseColor: 0x4a1648, heal: 22, points: 555, ranged: 0,
     newcomer: true, wave: 'v1.80',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.81)
+  // CE QU'IL FAIT : il ne frappe pas. Toutes les 4 à 5 s, il s’arrête et télégraphie 0,85 s un anneau vert 0x6ae05a qui
+  // s’ouvre jusqu’à 8,0 m autour de lui, puis sa sève rend 10 PV à CHAQUE autre ennemi vivant dans les 8,0 m (sans dépasser
+  // ses PV max) ; lui-même n’est jamais soigné. / COMMENT LE CONTRE : tue-la d’abord, ou vide la salle de ses alliés avant
+  // qu’elle ne pulse : une sève rendue à un ennemi blessé s’annule si tu le tues. Elle fuit quand tu approches (moins de 7 m).
+  // / OÙ ON LA RENCONTRE : forcée en 1-05 LE DÉTROIT, 2-02 SALLE DES COMPTES et 5-06 LA COURONNE ; Survie à partir de la vague 12.
+  {
+    type: 'seve',
+    name: 'LA SÈVE',
+    role: 'Soigneuse : sa sève rend des PV aux autres ennemis',
+    tag: 'LA SÈVE — SA SÈVE SOIGNE LES AUTRES ENNEMIS : TUE-LA D’ABORD',
+    behavior:
+      'Sève des salles procédurales (forcée en 1-05 LE DÉTROIT, 2-02 SALLE DES COMPTES et 5-06 LA COURONNE) : elle ne frappe pas. Elle garde 7 à 12 m à vue (3,3 m/s), fuit si tu approches à moins de 7 m et orbite entre les deux. Dès qu’un autre ennemi vivant dans les 8,0 m a perdu des PV, elle s’arrête et télégraphie 0,85 s un anneau vert 0x6ae05a qui s’ouvre jusqu’à 8,0 m autour d’elle (rayon 1,0 → 8,0 m). À la fin des 0,85 s, sa sève pulse : chaque autre ennemi vivant dans les 8,0 m (|Δy| < 2,5 m, gardiens, boss, sentinelles et cible exclus) récupère 10 PV, sans dépasser ses PV max ; elle-même n’est jamais soignée. Un anneau vert et des étincelles vertes marquent chaque allié soigné. Récupération 0,35 s, recharge 4,0 à 5,0 s. En coop, les PV des ennemis sont ceux de l’hôte (le soin est calculé par l’hôte). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Tue-la d’abord : c’est elle qui rend 10 PV à chaque allié dans les 8,0 m. Pendant son armement de 0,85 s, elle ne bouge pas : c’est la fenêtre. Elle fuit dès que tu approches à moins de 7 m et n’a aucune attaque : un dash ou une course la rattrape vite (46 PV).',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-05',
+    hp: 46, speed: 3.3, radius: 0.62, height: 2.02, headY: 1.72, headR: 0.32,
+    color: 0x6ae05a, corpseColor: 0x285a20, heal: 21, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.81',
+  },
+  // CE QU'IL FAIT : il enraye tes armes sans te blesser : il télégraphie 0,95 s un cercle lilas 0xc0a0e0 de 2,8 m sur ta
+  // position ; à la fin, si tu es dedans, tes armes à feu (et le LANCE-CUIVRE) ne tirent plus pendant 3,0 s ; le poing reste.
+  // / COMMENT LE CONTRE : sors du cercle de 2,8 m pendant les 0,95 s ; enrayé, ton poing (F) et tes déplacements restent intacts.
+  // / OÙ ON LE RENCONTRE : forcée en 2-04 LE GRAND LIVRE, 3-03 LE CREUSET et 5-07 LE TRÔNE VIDE ; Survie à partir de la vague 12.
+  {
+    type: 'etoupe',
+    name: 'L’ÉTOUPE',
+    role: 'Bouche-fusil : enraye tes armes 3 s sans te blesser',
+    tag: 'L’ÉTOUPE — SON CERCLE ENRAYE TES ARMES 3 s SANS TE BLESSER : SORS-EN',
+    behavior:
+      'Étoupe des procédurales (forcée en 2-04 LE GRAND LIVRE, 3-03 LE CREUSET et 5-07 LE TRÔNE VIDE) : elle ne blesse pas. Elle garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 0,95 s un cercle lilas 0xc0a0e0 à liseré sombre de rayon fixe 2,8 m posé sur ta position au début de l’armement. À la fin des 0,95 s, si tu es dans le cercle (distance au centre ≤ 2,8 m, |Δy| < 2,6 m), tu ne prends aucun dégât mais tes armes à feu et le LANCE-CUIVRE sont enrayés 3,0 s : impossible de tirer, ni en visée ni en alternatif ; le poing, le fouet et tous les déplacements restent intacts. Un message « ARME ENRAYÉE — 3,0 s · LE POING RESTE » s’affiche. Hors du cercle : clic sans effet. Frappe 0,35 s, récupération 0,85 s, recharge 2,8 à 3,6 s. En coop, le coéquipier pris dans le cercle est enrayé de même (calculé par l’hôte). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle de 2,8 m pendant les 0,95 s : le cercle est verrouillé sur ta position d’alors et ne bouge plus. Si tu es enrayé, tu ne perds rien : recule, garde tes distances, frappe au poing (F) ou attends les 3,0 s. Elle ne bouge pas pendant son armement : c’est la fenêtre pour la tuer (50 PV).',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-04',
+    hp: 50, speed: 3.1, radius: 0.60, height: 2.05, headY: 1.78, headR: 0.32,
+    color: 0xc0a0e0, corpseColor: 0x4a3c5a, heal: 22, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.81',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2040,6 +2085,9 @@ export const V179_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 
 /** v1.80 — Les deux espèces ajoutées par la vague v1.80 (LE FILET, LE VAN). */
 export const V180_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.80').map((e) => e.type);
+
+/** v1.81 — Les deux espèces ajoutées par la vague v1.81 (LA SÈVE, L’ÉTOUPE). */
+export const V181_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.81').map((e) => e.type);
 
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;

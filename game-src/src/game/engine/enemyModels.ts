@@ -4494,6 +4494,91 @@ const VAN: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA SÈVE (v1.81)
+// Plante-bourgeon verdeoyante : socle et pieds de mousse sombre, bulbe ventru à sève luisante, buste et tête claire,
+// deux yeux jaune-vert, deux bras-feuilles à bourgeons luisants, épaules en feuilles, tige dorsale et cœur de sève au dos.
+const SEVE: Vox[] = (() => {
+  const dk = 0x1c3a14;
+  const leaf = 0x3a8a2c;
+  const mid = 0x4ac83a;
+  const hi = 0x8af05a;
+  const glow = 0xb8ff6a;
+  const glowHi = 0xe8ffc0;
+  return [
+    b(0, 0.12, 0, 0.94, 0.24, 0.9, dk),
+    b(-0.34, 0.14, 0.2, 0.26, 0.16, 0.34, leaf),
+    b(0.34, 0.14, 0.2, 0.26, 0.16, 0.34, leaf),
+    b(0, 0.42, 0, 0.72, 0.4, 0.64, leaf),
+    b(0, 0.48, 0.22, 0.42, 0.2, 0.18, hi, true),
+    b(0, 0.86, 0.02, 0.6, 0.4, 0.56, mid),
+    b(0, 0.92, 0.26, 0.38, 0.22, 0.1, glow, true),
+    b(0, 1.24, 0.04, 0.52, 0.36, 0.48, hi),
+    b(0, 1.26, 0.28, 0.3, 0.16, 0.08, glowHi, true),
+    b(0, 1.5, 0.12, 0.42, 0.26, 0.4, mid),
+    b(-0.12, 1.52, 0.32, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.12, 1.52, 0.32, 0.1, 0.08, 0.06, glowHi, true),
+    b(-0.44, 1.0, 0.14, 0.24, 0.36, 0.32, leaf),
+    b(0.44, 1.0, 0.14, 0.24, 0.36, 0.32, leaf),
+    b(-0.5, 0.82, 0.38, 0.2, 0.2, 0.32, mid),
+    b(0.5, 0.82, 0.38, 0.2, 0.2, 0.32, mid),
+    b(-0.46, 0.76, 0.56, 0.12, 0.12, 0.12, glow, true),
+    b(0.46, 0.76, 0.56, 0.12, 0.12, 0.12, glow, true),
+    b(0, 1.64, 0.1, 0.2, 0.24, 0.2, mid),
+    b(0, 1.82, 0.12, 0.34, 0.2, 0.3, hi),
+    b(0, 1.98, 0.14, 0.18, 0.16, 0.18, glow, true),
+    b(-0.24, 1.84, 0.1, 0.16, 0.12, 0.18, leaf),
+    b(0.24, 1.84, 0.1, 0.16, 0.12, 0.18, leaf),
+    b(-0.36, 1.2, -0.1, 0.12, 0.5, 0.3, leaf),
+    b(0.36, 1.2, -0.1, 0.12, 0.5, 0.3, leaf),
+    b(0, 0.72, -0.34, 0.4, 0.34, 0.18, leaf),
+    b(0, 1.14, -0.42, 0.3, 0.3, 0.12, glow, true),
+    b(0, 1.16, -0.46, 0.14, 0.14, 0.08, glowHi, true),
+  ];
+})();
+
+// --------------------------------------------------------------- L'ÉTOUPE (v1.81)
+// Étoupe lilas aux bras croisés sur un tampon : socle et bottes sombres, jupe de toile, ventre clair, tête ronde à deux
+// yeux blancs, bouchon de liège lilas tenu devant la bouche, deux bras en tenaille, houpette et filament au dos.
+const ETOUPE: Vox[] = (() => {
+  const dk = 0x2a2036;
+  const cloth = 0x5a4a78;
+  const mid = 0x9a80c0;
+  const hi = 0xd0b4f0;
+  const glow = 0xe8d4ff;
+  const glowHi = 0xfaf2ff;
+  return [
+    b(0, 0.12, 0, 0.92, 0.24, 0.88, dk),
+    b(-0.32, 0.14, 0.22, 0.26, 0.16, 0.36, cloth),
+    b(0.32, 0.14, 0.22, 0.26, 0.16, 0.36, dk),
+    b(0, 0.44, 0, 0.74, 0.42, 0.66, cloth),
+    b(0, 0.5, 0.24, 0.42, 0.22, 0.18, mid),
+    b(0, 0.86, 0.02, 0.62, 0.4, 0.56, mid),
+    b(0, 0.92, 0.26, 0.4, 0.22, 0.1, hi, true),
+    b(0, 1.24, 0.04, 0.54, 0.36, 0.5, hi),
+    b(0, 1.28, 0.3, 0.3, 0.16, 0.08, glow, true),
+    b(0, 1.5, 0.12, 0.42, 0.26, 0.4, mid),
+    b(-0.12, 1.52, 0.32, 0.1, 0.08, 0.06, glowHi, true),
+    b(0.12, 1.52, 0.32, 0.1, 0.08, 0.06, glowHi, true),
+    b(-0.46, 1.02, 0.16, 0.24, 0.36, 0.32, cloth),
+    b(0.46, 1.02, 0.16, 0.24, 0.36, 0.32, cloth),
+    b(-0.44, 0.84, 0.42, 0.2, 0.2, 0.36, mid),
+    b(0.44, 0.84, 0.42, 0.2, 0.2, 0.36, mid),
+    b(-0.3, 0.84, 0.62, 0.14, 0.14, 0.14, hi, true),
+    b(0.3, 0.84, 0.62, 0.14, 0.14, 0.14, hi, true),
+    b(0, 0.86, 0.62, 0.3, 0.3, 0.18, hi),
+    b(0, 1.0, 0.7, 0.18, 0.18, 0.1, glow, true),
+    b(0, 0.26, 0.5, 0.42, 0.14, 0.16, dk),
+    b(0, 1.66, 0.04, 0.24, 0.2, 0.22, mid),
+    b(0, 1.8, 0.04, 0.16, 0.14, 0.16, glow, true),
+    b(0, 1.9, 0.02, 0.1, 0.14, 0.1, glowHi, true),
+    b(-0.24, 1.34, -0.1, 0.12, 0.44, 0.3, cloth),
+    b(0.24, 1.34, -0.1, 0.12, 0.44, 0.3, cloth),
+    b(0, 0.74, -0.34, 0.4, 0.36, 0.18, cloth),
+    b(0, 1.12, -0.42, 0.28, 0.28, 0.12, mid),
+    b(0, 1.14, -0.46, 0.14, 0.14, 0.08, glow, true),
+  ];
+})();
+
 // --------------------------------------------------------------- LE MASSICOT (gardien, v1.80)
 // Massicot de fonte et de cuivre : socle et patins sombres, bâti de fonte à deux montants, table de coupe claire,
 // grand couteau de cuivre à tranchant luisant, tête à œil unique braise, deux bras à lames courtes, fente et croix au sol.
@@ -4540,6 +4625,53 @@ export const MASSICOT_BOSS: Vox[] = (() => {
     b(0, 0.22, 0.46, 0.72, 0.1, 0.12, trim),
     b(0, 1.6, -0.32, 0.5, 0.3, 0.18, steel),
     b(0, 1.0, -0.46, 0.66, 0.42, 0.12, copperHi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE GOUFFRE (gardien, v1.81)
+// Gouffre de pierre et de nuit : socle et patins sombres, fosse cerclée d'ardoise, mâchoire de pierre à dents claires,
+// anneau bleu luisant autour de la fosse, deux yeux pâles sous la voûte, bras-rampes de pierre, cœur bleu au fond.
+// Exporté à part : le gardien LE GOUFFRE a son propre modèle voxel, pool gouffreVis.
+export const GOUFFRE_BOSS: Vox[] = (() => {
+  const dk = 0x141020;
+  const stone = 0x4a4660;
+  const edge = 0x8a86b8;
+  const blue = 0x6a9aff;
+  const glow = 0xc8e0ff;
+  const eye = 0xf0f8ff;
+  return [
+    b(0, 0.14, 0, 1.6, 0.28, 1.32, dk),
+    b(-0.58, 0.4, 0.18, 0.36, 0.32, 0.94, stone),
+    b(0.58, 0.4, 0.18, 0.36, 0.32, 0.94, stone),
+    b(0, 0.56, 0, 1.2, 0.5, 1.04, stone),
+    b(0, 0.82, 0, 0.86, 0.16, 0.74, dk),
+    b(0, 0.84, 0, 0.66, 0.1, 0.56, blue, true),
+    b(0, 0.86, 0, 0.34, 0.08, 0.3, glow, true),
+    b(-0.62, 0.9, 0.3, 0.2, 0.68, 0.5, edge),
+    b(0.62, 0.9, 0.3, 0.2, 0.68, 0.5, edge),
+    b(0, 1.24, 0.24, 0.9, 0.18, 0.22, edge),
+    b(-0.3, 1.12, 0.34, 0.12, 0.16, 0.1, glow, true),
+    b(-0.1, 1.12, 0.34, 0.12, 0.16, 0.1, eye, true),
+    b(0.1, 1.12, 0.34, 0.12, 0.16, 0.1, eye, true),
+    b(0.3, 1.12, 0.34, 0.12, 0.16, 0.1, glow, true),
+    b(0, 1.66, 0.04, 1.06, 0.26, 0.62, stone),
+    b(0, 1.78, 0.28, 0.7, 0.14, 0.16, edge),
+    b(0, 1.92, 0.04, 0.56, 0.3, 0.46, stone),
+    b(0, 2.04, 0.26, 0.36, 0.2, 0.1, dk),
+    b(-0.1, 2.06, 0.3, 0.08, 0.1, 0.06, eye, true),
+    b(0.1, 2.06, 0.3, 0.08, 0.1, 0.06, eye, true),
+    b(0, 1.5, 0.34, 0.5, 0.2, 0.1, blue, true),
+    b(-0.86, 1.32, 0.14, 0.4, 0.26, 0.34, edge),
+    b(0.86, 1.32, 0.14, 0.4, 0.26, 0.34, edge),
+    b(-1.12, 1.32, 0.14, 0.24, 0.16, 0.3, stone),
+    b(1.12, 1.32, 0.14, 0.24, 0.16, 0.3, stone),
+    b(-1.28, 1.32, 0.14, 0.1, 0.1, 0.2, blue, true),
+    b(1.28, 1.32, 0.14, 0.1, 0.1, 0.2, blue, true),
+    b(-0.3, 0.7, 0.54, 0.08, 0.4, 0.1, blue, true),
+    b(0.3, 0.7, 0.54, 0.08, 0.4, 0.1, blue, true),
+    b(0, 0.2, 0.56, 0.8, 0.1, 0.12, glow, true),
+    b(0, 1.5, -0.34, 0.5, 0.34, 0.2, stone),
+    b(0, 0.9, -0.56, 0.7, 0.44, 0.12, edge),
   ];
 })();
 
@@ -4655,6 +4787,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   tison: TISON,
   filet: FILET,
   van: VAN,
+  seve: SEVE,
+  etoupe: ETOUPE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

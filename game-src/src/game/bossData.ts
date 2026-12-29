@@ -1514,8 +1514,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.78 ajoute LE PISTON (chapitre 1 LE PRÉLUDE, index 0, niveau 3 = 1-04 SALLE DES PISTONS) : vingt-septième gardien.
 // La v1.79 ajoute LE PÊNE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 64 = 7-05 LA SALLE DES SERRURES) : vingt-huitième gardien.
 // La v1.80 ajoute LE MASSICOT (chapitre 2 LA FOURNAISE, index 2, niveau 24 = 3-05 LA COULÉE) : vingt-neuvième gardien.
+// La v1.81 ajoute LE GOUFFRE (chapitre 4 L'ABÎME, index 3, niveau 35 = 4-06 SANS FOND) : trentième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2059,6 +2060,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LE COULOIR', windup: 1.0, damage: 13, text: 'Deux rangées parallèles de quatre cercles cuivre 0xffb050 à liseré sombre de 1,5 m, centrées à 2,5, 6,2, 9,9 et 13,6 m du gardien le long de l’axe vers ta position verrouillée au début de l’armement, chacune décalée de 2,4 m de part et d’autre de l’axe (cercles immobiles pendant 1,0 s) ; 13 dégâts non parables si tu restes dans un des huit cercles (distance au centre ≤ 1,5 m, |Δy| < 2,6 m). Le couloir central (à moins de 0,9 m de l’axe) et l’extérieur (à plus de 3,9 m de l’axe) sont sûrs : reste sur l’axe ou fais un pas de côté hors des rangées.' },
       { name: 'LE POINÇON', windup: 0.9, damage: 15, text: 'Un cercle cuivre 0xffb050 à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 0,9 s ; 15 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.81 : L'ABÎME (chapitre 4, index 3) a un cinquième gardien, 4-06 SANS FOND (niveau 35) — LE GOUFFRE
+  {
+    id: 'gouffre',
+    name: 'LE GOUFFRE',
+    subtitle: 'Gouffre sans fond',
+    chapter: 3,
+    level: 35,
+    hp: 305,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ALTERNÉES : LES RIVES — deux bandes bleu nuit 0x6a9aff de 3,0 m le long des deux murs latéraux de l’arène (télégraphe 1,0 s, 14 dégâts ; le centre est sûr) ; LE FOND — un cercle bleu nuit 0x6a9aff de 3,2 m verrouillé sur ta position (télégraphe 0,9 s, 15 dégâts) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LES RIVES', windup: 1.0, damage: 14, text: 'Deux bandes bleu nuit 0x6a9aff à liseré sombre, de 3,0 m de large le long des deux murs latéraux de l’arène (quatre cercles de 1,8 m marquent chaque bande), pendant 1,0 s ; 14 dégâts non parables si tu es à 3,0 m ou moins d’un mur latéral à la fin (|dx| ≥ demi-largeur − 3,0 m, |Δy| < 2,6 m). Le centre de la salle est sûr : reviens sur l’axe.' },
+      { name: 'LE FOND', windup: 0.9, damage: 15, text: 'Un cercle bleu nuit 0x6a9aff à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 0,9 s ; 15 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
