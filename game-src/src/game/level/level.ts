@@ -13,6 +13,7 @@ import type { TextureSet } from '../engine/textures';
 import type { Fx } from '../fx/fx';
 import type { QualityLevel } from '../engine/post';
 import { ENEMY_ROSTER_BY_TYPE } from '../enemyRoster';
+import { ambienceIndexForLevel } from '../engine/ambience';
 import type { BossArena, EnemyType } from '../enemies/enemies';
 import { clamp, damp, mulberry32, rand } from '../engine/mathx';
 import { MIRROR_DOOR_LABELS, type MirrorDoorDef } from '../mirrorData';
@@ -326,7 +327,8 @@ export type RoomLayout =
   | 'reduit'
   | 'cirque'
   | 'chas'
-  | 'gradin';
+  | 'gradin'
+  | 'carrefour';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -379,6 +381,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   cirque: 'LE CIRQUE',
   chas: 'LE CHAS',
   gradin: 'LE GRADIN',
+  carrefour: 'LE CARREFOUR',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -460,7 +463,12 @@ const CHAPTER_EXTRA_LAYOUT: Record<number, RoomLayout> = {
 const FORCED_LAYOUT: Record<number, RoomLayout> = {
   6: 'machoires',
   13: 'machoires',
-  54: 'turbines',
+  // v1.85 — 51e disposition, LE CARREFOUR, pour le chapitre 6 (LA MACHINE-MONDE, indice 5) et le chapitre 7 (LA PORTE DE
+  // CUIVRE, indice 6) : 6-05 L'HORLOGE MÈRE (54, ex-TURBINES, partagée avec 4-05) et 7-07 LE LABYRINTHE D'ÉTAIN (66,
+  // ex-CHAS, partagée avec 3-10) ; deux niveaux sans gardien de salle dont l'arène reste libre, le carrefour étant derrière
+  // la herse. Quatre blocs bas (1,1 m) en deux rangées de deux de part et d'autre de l'allée centrale de 3,0 m. 67 (7-08)
+  // garde LE CHAS. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  54: 'carrefour',
   64: 'engrenages',
   3: 'nef',
   27: 'nef',
@@ -526,7 +534,7 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // deux niveaux de la Porte de Cuivre : 7-07 est sans gardien de salle, 7-08 est la salle du gardien LE VANTAIL (v1.83) dont
   // l'arène reste libre, le chas étant derrière la herse. Deux piliers de pierre de 1,6 m de côté et 3,2 m de haut à x ± 2,4 m
   // autour de z = −0,58 l : une porte étroite de 3,2 m de passage entre les deux. La 6-06 (55) garde son décor et son tirage (trame).
-  66: 'chas',
+  66: 'carrefour',
   67: 'chas',
   // v1.63 — 30e disposition, BELVÉDÈRE SUR PILOTIS, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 2
   // (LA FOURNAISE, indices 2) : 1-08 LE VENTRE (7) et 2-03 COFFRE-FORT 02 (12), deux niveaux sans gardien de
@@ -1105,6 +1113,18 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     const cz = -l * 0.58;
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * 2.4, z: cz, sx: 1.6, sy: 3.2, sz: 1.6 });
+    }
+  } else if (layout === 'carrefour') {
+    // Le Carrefour (v1.85, 51e disposition ; 6-05 L'HORLOGE MÈRE (54) et 7-07 LE LABYRINTHE D'ÉTAIN (66)) : quatre blocs bas
+    // (1,1 m de haut) en deux rangées de deux de part et d'autre de l'allée centrale : x ± 2,9 m, sx 2,8 m → allée libre de
+    // 3,0 m (x − 1,5 à x + 1,5) ; rangée avant à z = −0,52 l, rangée arrière à z = −0,78 l, sz = min(3,8 ; 0,14 l) : une allée
+    // transversale libre entre les deux rangées, et au moins 2,6 m derrière le bord avant pour la herse et l'arène du gardien
+    // (l ≥ 26). Les liserés, plots et halos sont du décor non solide (dressV185Layout).
+    const sz = Math.min(3.8, l * 0.14);
+    for (const side of [-1, 1]) {
+      for (const row of [0.52, 0.78]) {
+        blocks.push({ x: x + side * 2.9, z: -l * row, sx: 2.8, sy: 1.1, sz });
+      }
     }
   } else if (layout === 'gradin') {
     // Le Gradin (v1.84, 50e disposition ; 2-02 SALLE DES COMPTES (11) et 4-02 LES FOSSES (31)) : deux gradins latéraux à deux
@@ -1862,6 +1882,20 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V184_FORCED_FEINTE: Record<number, EnemyType> = {
     12: 'feinte', 42: 'feinte', 68: 'feinte',    // 2-03 COFFRE-FORT 02, 5-03 LE CHŒUR DE MARBRE, 7-09 LE GRAND PASSAGE
   };
+  // v1.85 — placement en dur : trois niveaux précis par espèce, en chapitres 5, 6 et 7, hors niveaux à gardien de salle,
+  // hors 6-06 (55, salle de trame) et hors salles historiques (slot 0) : LA RANCUNE à (p.x + 1,8 ; −8,5) en 5-03 LE CHŒUR
+  // DE MARBRE (42), 6-10 LE CŒUR DE LA MACHINE (59) et 7-02 LES PASSAGES (61) ; LA DÎME à (p.x − 1,9 ; −8,5) en 5-02 LES
+  // COLONNES (41), 6-04 LE CONVOYEUR CÉLESTE (53) et 7-07 LE LABYRINTHE D'ÉTAIN (66) ; LE CORTÈGE à (p.x + 8,9 ; −8,5) en
+  // 5-07 LE TRÔNE VIDE (46), 6-08 LA DYNAMO (57) et 7-09 LE GRAND PASSAGE (68). Aucun doublon avec les placements déjà posés.
+  const V185_FORCED_RANCUNE: Record<number, EnemyType> = {
+    42: 'rancune', 59: 'rancune', 61: 'rancune',    // 5-03 LE CHŒUR DE MARBRE, 6-10 LE CŒUR DE LA MACHINE, 7-02 LES PASSAGES
+  };
+  const V185_FORCED_DIME: Record<number, EnemyType> = {
+    41: 'dime', 53: 'dime', 66: 'dime',    // 5-02 LES COLONNES, 6-04 LE CONVOYEUR CÉLESTE, 7-07 LE LABYRINTHE D'ÉTAIN
+  };
+  const V185_FORCED_CORTEGE: Record<number, EnemyType> = {
+    46: 'cortege', 57: 'cortege', 68: 'cortege',    // 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO, 7-09 LE GRAND PASSAGE
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2448,6 +2482,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       list[at]!.z = -8.5;
     } else {
       list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.85 — placement en dur, en dernier : un emplacement libre de plus porte LA RANCUNE (+1,8), LA DÎME (−1,9) ou LE CORTÈGE
+  // (+8,9) à z = −8,5, même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV185: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['rancune', V185_FORCED_RANCUNE, 1.8],
+    ['dime', V185_FORCED_DIME, -1.9],
+    ['cortege', V185_FORCED_CORTEGE, 8.9],
+  ];
+  for (const [kind, map, dx] of forcedV185) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
     }
   }
   return list;
@@ -5604,6 +5657,30 @@ void main() {
   // v1.84 — LE GRADIN (2-02 SALLE DES COMPTES et 4-02 LES FOSSES) : décor non solide des deux gradins — rambardes de cuivre
   // (poteaux et lisse), nez de marche lumineux vert d'eau et cuivre, halos, brume basse et une lampe à arc. Déterministe,
   // aucune collision nouvelle (les gradins de layoutBlocks font foi), kits existants.
+  // v1.85 — LE CARREFOUR (6-05 et 7-07) : liserés de seuil (cyan sur la rangée avant, cuivre sur la rangée arrière), plots
+  // d'angle, halos, brume basse, deux arcs et une lampe ; acier et kits existants, aucun shader neuf. Décor non solide.
+  private dressV185Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const teal = 0x8ce8d0;
+    const sz = Math.min(3.8, l * 0.14);
+    for (const side of [-1, 1]) {
+      for (const row of [0.52, 0.78]) {
+        const cz = -l * row;
+        const col = row === 0.52 ? teal : copper;
+        // Liseré de seuil sur le dessus de chaque bloc (bord avant et bord intérieur).
+        this.lightBar(x + side * 2.9, 1.12, cz + sz * 0.5, 2.6, 0.05, 0.06, col, 0.55);
+        this.lightBar(x + side * 1.52, 1.12, cz, 0.06, 0.05, sz * 0.86, col, 0.5);
+        this.addGlow(x + side * 2.9, 1.2, cz, col, 2.4, 2.0, 0.1);
+        // Plot de passage à l'angle intérieur avant.
+        this.solid(x + side * 1.62, 0.56, cz + sz * 0.46, 0.1, 1.34, 0.1, 'brass', false);
+      }
+    }
+    // Halos et brume de l'allée transversale, lampe au-dessus du croisement.
+    this.addGlow(x, 0.5, -l * 0.65, copper, 2.8, 2.8, 0.1);
+    this.fogVolume(x, 0.5, -l * 0.65, 0, 1, 0, Math.min(4.0, w * 0.28), 1.2, 2.2, teal, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.5, -l * 0.65, copper, 38, 26, 1.55);
+  }
+
   private dressV184Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const teal = 0x8ce8d0;
@@ -8385,6 +8462,16 @@ void main() {
     if (layout === 'chas') this.dressV183Layout(x, w, l, h);
     // v1.84 — LE GRADIN (2-02 et 4-02) : rambardes de cuivre, nez de marche lumineux, halos, brume basse et une lampe.
     if (layout === 'gradin') this.dressV184Layout(x, w, l, h);
+    // v1.85 — LE CARREFOUR (6-05 et 7-07) : liserés de seuil, plots, halos, brume basse et une lampe.
+    if (layout === 'carrefour') this.dressV185Layout(x, w, l, h);
+    // v1.85 — PASSE DE LISIBILITÉ des salles sombres (ambiances 8 à 11 : NUIT DE BRAISES ÉTOUFFÉES, REFLUX DE CUIVRE, SALLE
+    // DES VOLANTS, SEUIL DE PATINE) : une lampe locale de salle au-dessus du passage central, teintée selon l'ambiance, pour
+    // détacher le sol, les blocs et les silhouettes. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
+    const ambV185 = ambienceIndexForLevel(info.index);
+    if (ambV185 >= 8) {
+      const fillV185 = ambV185 === 8 ? 0xffb070 : ambV185 === 9 ? 0xffc890 : ambV185 === 10 ? 0xa8e8e0 : 0xbfe0ff;
+      this.pulseLamp(this.buildLevel, x, Math.min(h - 1.6, 4.0), -l * 0.34, fillV185, 22, 24, 1.35);
+    }
     // v1.83 — SALLE DU VANTAIL (7-08, niveau 67) : deux battants de cuivre factices, seuil, arche, chaînes, brume et une lampe.
     if (info.index === 67) this.dressV183Vantail(x, w, l, h);
     // v1.81 — SALLE DU GOUFFRE (4-06, niveau 35) : deux rampes de pierre à liseré bleu nuit, rails au sol, arche, brume et une lampe.

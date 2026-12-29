@@ -35,6 +35,7 @@
 // + 2 de la v1.82 (LA SECOUSSE, onde tellurique qui ne blesse que les pieds au sol — sautez ; et LE MUET, garde-feu dont le cercle ne frappe que si tu tires dedans pendant l’armement),
 // + 3 de la v1.83 (LA LICE, cercle verrouillé qui ne frappe que si tu t’es rapproché d’elle pendant l’armement — reculez ou restez sur place ; LE BOULET, boulet de cuivre qui roule au ras du sol — sautez par-dessus ; et LE MENEUR, soutien sans attaque qui accélère la recharge des autres ennemis dans son aura — tuez-le d’abord),
 // + 3 de la v1.84 (LE PLANTON, cercle verrouillé qui ne frappe que si tu bouges pendant l’armement — reste planté ; LE CHAROGNARD, cercle verrouillé qui ne frappe que si tu as moins de la moitié de tes PV — soigne-toi ou sors ; et LA FEINTE, cercle verrouillé qui ne frappe qu’au second temps, 0,55 s après une première feinte sans dégât),
+// + 3 de la v1.85 (LA RANCUNE, cercle verrouillé qui ne frappe que si tu l’as blessée pendant l’armement — ne tire pas ; LA DÎME, cercle verrouillé qui ne frappe que si tu as regagné des PV pendant l’armement — ne te soigne pas ; et LE CORTÈGE, cercle verrouillé qui ne frappe que si un autre ennemi ordinaire vit dans 8,0 m — isole-le),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -160,6 +161,9 @@ export type EnemyType =
   | 'planton'
   | 'charognard'
   | 'feinte'
+  | 'rancune'
+  | 'dime'
+  | 'cortege'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -200,7 +204,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2130,6 +2134,67 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd07aff, corpseColor: 0x3a2452, heal: 20, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.84',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.85)
+  // CE QU'IL FAIT : il verrouille un cercle rose 0xff4a7a de rayon fixe 3,0 m sur ta position et télégraphie 1,0 s ;
+  // à la fin, 13 dégâts si tu es dans le cercle ET que tu l'as BLESSÉE pendant l'armement. Ne pas la toucher : aucun dégât.
+  // / COMMENT LE CONTRE : ne la frappe pas pendant les 1,0 s de l'armement (ou sors du cercle) ; un seul coup reçu arme le cercle.
+  // / OÙ ON LA RENCONTRE : forcée en 5-03 LE CHŒUR DE MARBRE, 6-10 LE CŒUR DE LA MACHINE et 7-02 LES PASSAGES ; Survie à partir de la vague 12.
+  {
+    type: 'rancune',
+    name: 'LA RANCUNE',
+    role: 'Cercle de revanche : ne frappe que si tu l’as blessée pendant les 1,0 s — retiens tes tirs',
+    tag: 'LA RANCUNE — SON CERCLE NE FRAPPE QUE SI TU L’AS BLESSÉE PENDANT LES 1,0 s : NE LA TOUCHE PAS',
+    behavior:
+      'Rancune des salles procédurales (forcée en 5-03 LE CHŒUR DE MARBRE, 6-10 LE CŒUR DE LA MACHINE et 7-02 LES PASSAGES) : elle garde 8 à 13 m à vue (3,1 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,0 s (RANCUNE_WINDUP) un cercle rose 0xff4a7a à liseré sombre de rayon FIXE 3,0 m (RANCUNE_R) centré sur ta position au début de l’armement (lockX / lockZ). À la fin des 1,0 s, si tu es encore dans le cercle (distance au centre ≤ 3,0 m, |Δy| < 2,6 m) ET que tu l’as blessée pendant l’armement (au moins un coup reçu, tous types confondus), tu prends 13 dégâts non parables (RANCUNE_DMG). Si tu ne l’as pas touchée : aucun dégât, même dans le cercle. Frappe 0,35 s (RANCUNE_STRIKE), récupération 0,9 s (RANCUNE_RECOVER), recharge 2,8 à 3,6 s. En coop, un coup du coéquipier arme aussi le cercle ; le coéquipier dans le cercle est frappé quand la condition est remplie. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Ne la frappe pas pendant l’armement : un seul coup reçu, au corps à corps ou à distance, arme le cercle et les 13 dégâts partent si tu restes dedans. Tu peux aussi sortir du cercle de 3,0 m. Elle ne bouge pas pendant son armement : c’est la fenêtre pour tourner autour sans tirer, puis la tuer après la frappe (47 PV).',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-03',
+    hp: 47, speed: 3.1, radius: 0.64, height: 2.04, headY: 1.76, headR: 0.32,
+    color: 0xff4a7a, corpseColor: 0x4a1828, heal: 21, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.85',
+  },
+  // CE QU'IL FAIT : il verrouille un cercle or pâle 0xffe066 de rayon fixe 3,2 m sur ta position et télégraphie 1,05 s ;
+  // à la fin, 15 dégâts si tu es dans le cercle ET que tu as REGAGNÉ des PV depuis le début de l'armement (soin, sang, élimination).
+  // / COMMENT LE CONTRE : ne te soigne pas pendant les 1,05 s (ou sors du cercle) ; tue-la d'abord (46 PV, 3,0 m/s).
+  // / OÙ ON LA RENCONTRE : forcée en 5-02 LES COLONNES, 6-04 LE CONVOYEUR CÉLESTE et 7-07 LE LABYRINTHE D'ÉTAIN ; Survie vague 12.
+  {
+    type: 'dime',
+    name: 'LA DÎME',
+    role: 'Cercle de dîme : ne frappe que si tu as regagné des PV pendant les 1,05 s — ne te soigne pas',
+    tag: 'LA DÎME — SON CERCLE NE FRAPPE QUE SI TU AS REGAGNÉ DES PV PENDANT LES 1,05 s : NE TE SOIGNE PAS',
+    behavior:
+      'Dîme des salles procédurales (forcée en 5-02 LES COLONNES, 6-04 LE CONVOYEUR CÉLESTE et 7-07 LE LABYRINTHE D’ÉTAIN) : elle garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,05 s (DIME_WINDUP) un cercle or pâle 0xffe066 à liseré sombre de rayon FIXE 3,2 m (DIME_R) centré sur ta position au début de l’armement (lockX / lockZ). À la fin des 1,05 s, si tu es encore dans le cercle (distance au centre ≤ 3,2 m, |Δy| < 2,6 m) ET que tes PV ont augmenté depuis le début de l’armement (soin, sang, élimination, checkpoint : toute hausse des PV), tu prends 15 dégâts non parables (DIME_DMG). Sans hausse de PV : aucun dégât, même dans le cercle. Frappe 0,35 s (DIME_STRIKE), récupération 0,9 s (DIME_RECOVER), recharge 2,8 à 3,6 s. En coop, la condition est lue sur les PV du joueur de l’hôte ; le coéquipier dans le cercle est frappé quand elle est remplie. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Ne regagne pas de PV pendant les 1,05 s : un soin, une gorgée de sang ou une élimination qui te rend des PV arme le cercle et les 15 dégâts partent si tu restes dedans. Tu peux aussi sortir du cercle de 3,2 m. Elle ne bouge pas pendant son armement : c’est la fenêtre pour la tuer (46 PV).',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 46, speed: 3.0, radius: 0.62, height: 2.02, headY: 1.74, headR: 0.32,
+    color: 0xffe066, corpseColor: 0x4a3c14, heal: 20, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.85',
+  },
+  // CE QU'IL FAIT : il verrouille un cercle cyan 0x5ac8ff de rayon fixe 3,2 m sur ta position et télégraphie 1,05 s ;
+  // à la fin, 15 dégâts si tu es dans le cercle ET qu'un AUTRE ennemi ordinaire vivant se trouve dans 8,0 m de lui.
+  // / COMMENT LE CONTRE : isole-le (tue les autres ennemis ordinaires à moins de 8,0 m) ou sors du cercle ; tue-le d'abord (49 PV).
+  // / OÙ ON LE RENCONTRE : forcé en 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO et 7-09 LE GRAND PASSAGE ; Survie vague 12.
+  {
+    type: 'cortege',
+    name: 'LE CORTÈGE',
+    role: 'Cercle de meute : ne frappe que si un autre ennemi ordinaire vit dans 8,0 m — isole-le',
+    tag: 'LE CORTÈGE — SON CERCLE NE FRAPPE QUE SI UN AUTRE ENNEMI ORDINAIRE VIT DANS 8,0 m : ISOLE-LE',
+    behavior:
+      'Cortège des salles procédurales (forcé en 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO et 7-09 LE GRAND PASSAGE) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,05 s (CORTEGE_WINDUP) un cercle cyan 0x5ac8ff à liseré sombre de rayon FIXE 3,2 m (CORTEGE_R) centré sur ta position au début de l’armement (lockX / lockZ). À la fin des 1,05 s, si tu es encore dans le cercle (distance au centre ≤ 3,2 m, |Δy| < 2,6 m) ET qu’au moins un autre ennemi ordinaire vivant (hors gardien de salle, boss, cible et sentinelle, hors lui-même) se trouve à 8,0 m ou moins de lui (CORTEGE_MATE, |Δy| < 3,0 m), tu prends 15 dégâts non parables (CORTEGE_DMG). Seul, sans autre ennemi ordinaire dans 8,0 m : aucun dégât, même dans le cercle. Frappe 0,35 s (CORTEGE_STRIKE), récupération 0,9 s (CORTEGE_RECOVER), recharge 2,8 à 3,6 s. En coop, la condition est calculée par l’hôte pour tous les ennemis ; le coéquipier dans le cercle est frappé quand elle est remplie. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Tue d’abord les autres ennemis ordinaires à moins de 8,0 m de lui (ou éloigne-les) : seul, son cercle ne blesse plus. Tu peux aussi sortir du cercle de 3,2 m. Il ne bouge pas pendant son armement : c’est la fenêtre pour l’isoler puis le tuer (49 PV).',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-07',
+    hp: 49, speed: 2.9, radius: 0.66, height: 2.08, headY: 1.78, headR: 0.32,
+    color: 0x5ac8ff, corpseColor: 0x183848, heal: 21, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.85',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2275,6 +2340,9 @@ export const V183_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.84 — Les trois espèces ajoutées par la vague v1.84 (LE PLANTON, LE CHAROGNARD, LA FEINTE). */
 export const V184_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.84').map((e) => e.type);
 
+/** v1.85 — Les trois espèces ajoutées par la vague v1.85 (LA RANCUNE, LA DÎME, LE CORTÈGE). */
+export const V185_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.85').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2336,4 +2404,5 @@ export const ENEMY_ROSTER_STATS = {
   v182: ENEMY_ROSTER.filter((e) => e.wave === 'v1.82').length,
   v183: ENEMY_ROSTER.filter((e) => e.wave === 'v1.83').length,
   v184: ENEMY_ROSTER.filter((e) => e.wave === 'v1.84').length,
+  v185: ENEMY_ROSTER.filter((e) => e.wave === 'v1.85').length,
 };

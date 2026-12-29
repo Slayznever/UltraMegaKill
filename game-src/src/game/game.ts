@@ -701,6 +701,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('lice', 'boulet', 'meneur');
   // Nouvelles espèces (v1.84) : LE PLANTON, LE CHAROGNARD et LA FEINTE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('planton', 'charognard', 'feinte');
+  // Nouvelles espèces (v1.85) : LA RANCUNE, LA DÎME et LE CORTÈGE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('rancune', 'dime', 'cortege');
   return pool;
 }
 
@@ -806,6 +808,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'secousse' || type === 'muet') return wave >= 16 ? 2 : 1;
   if (type === 'lice' || type === 'boulet' || type === 'meneur') return wave >= 16 ? 2 : 1;
   if (type === 'planton' || type === 'charognard' || type === 'feinte') return wave >= 16 ? 2 : 1;
+  if (type === 'rancune' || type === 'dime' || type === 'cortege') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -9832,6 +9835,11 @@ export class Game {
     this.lamp.intensity = amb.lampInt * lk;
     // v1.45 : halo additif réduit quand la caméra est près d'une source lumineuse (ennemi, projectile).
     this.post.setHaloNear(this.level && this.state === 'playing' ? this.enemies.nearGlowFactor(this.camera.position) : 0);
+    // v1.85 — passe de lisibilité : dans les salles sombres (ambiances 8 à 11), les silhouettes des ennemis ordinaires
+    // sont éclaircies (corps et lueur ×1,22) ; partout ailleurs le facteur reste 1 (aucun changement).
+    this.enemies.setReadability(
+      this.level && this.state === 'playing' && ambienceIndexForLevel(Math.floor(Math.max(0, this.currentLevel))) >= 8 ? 1.22 : 1,
+    );
     this.post.render(this.scene, this.camera, performance.now() / 1000);
   }
 

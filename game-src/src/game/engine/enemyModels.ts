@@ -5130,6 +5130,201 @@ const FEINTE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA RANCUNE (v1.85)
+// Duelliste rose blessée : socle et bottes sombres, tunique fendue à pans roses, écharpe claire, bicorne à plumet, longue
+// rapière tenue pointe au sol dans la main droite, deux yeux pâles et une balafre lumineuse en travers du torse.
+const RANCUNE: Vox[] = (() => {
+  const dk = 0x3a1424;
+  const cloth = 0x7a2444;
+  const mid = 0xc8386a;
+  const hi = 0xff4a7a;
+  const pale = 0xffc8d8;
+  const glow = 0xffe0ea;
+  return [
+    b(0, 0.1, 0, 0.86, 0.2, 0.8, dk),
+    b(-0.2, 0.36, 0.02, 0.24, 0.42, 0.28, dk),
+    b(0.2, 0.36, 0.02, 0.24, 0.42, 0.28, dk),
+    b(-0.22, 0.12, 0.26, 0.22, 0.14, 0.34, cloth),
+    b(0.22, 0.12, 0.26, 0.22, 0.14, 0.34, cloth),
+    b(0, 0.72, 0.02, 0.6, 0.34, 0.44, cloth),
+    b(-0.18, 0.5, 0.24, 0.24, 0.62, 0.08, mid),
+    b(0.18, 0.5, 0.24, 0.24, 0.62, 0.08, mid),
+    b(-0.18, 0.78, 0.27, 0.14, 0.08, 0.05, glow, true),
+    b(0.18, 0.22, 0.27, 0.14, 0.08, 0.05, glow, true),
+    b(0, 1.04, 0.02, 0.7, 0.42, 0.5, mid),
+    b(0, 1.06, 0.25, 0.4, 0.24, 0.1, hi),
+    b(0, 0.92, 0.3, 0.46, 0.06, 0.04, glow, true),
+    b(-0.44, 1.16, 0.02, 0.26, 0.22, 0.34, hi),
+    b(0.44, 1.16, 0.02, 0.26, 0.22, 0.34, hi),
+    b(-0.46, 0.96, 0.16, 0.22, 0.36, 0.24, cloth),
+    b(0.46, 0.96, 0.2, 0.22, 0.36, 0.24, cloth),
+    b(-0.46, 0.78, 0.3, 0.16, 0.14, 0.16, dk),
+    b(0.46, 0.78, 0.34, 0.16, 0.16, 0.18, mid),
+    b(0.46, 0.9, 0.46, 0.08, 1.5, 0.08, pale),
+    b(0.46, 1.68, 0.46, 0.16, 0.22, 0.18, hi),
+    b(0.46, 1.72, 0.5, 0.06, 0.12, 0.05, glow, true),
+    b(0, 1.34, 0.04, 0.36, 0.22, 0.32, pale),
+    b(0, 1.52, 0.02, 0.48, 0.18, 0.46, hi),
+    b(-0.28, 1.6, 0.02, 0.14, 0.26, 0.36, mid),
+    b(0.28, 1.6, 0.02, 0.14, 0.26, 0.36, mid),
+    b(0, 1.74, 0.02, 0.2, 0.34, 0.2, cloth),
+    b(0.06, 1.9, 0.02, 0.1, 0.3, 0.16, hi),
+    b(-0.12, 1.4, 0.22, 0.09, 0.07, 0.06, glow, true),
+    b(0.12, 1.4, 0.22, 0.09, 0.07, 0.06, glow, true),
+    b(0, 1.12, -0.32, 0.56, 0.72, 0.1, dk),
+    b(0, 1.3, -0.38, 0.34, 0.1, 0.06, hi),
+    b(0, 0.82, -0.38, 0.24, 0.08, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA DÎME (v1.85)
+// Collecteur or pâle : socle et jambières sombres, longue robe à tablier d'or, bourse et plateau de pièces lumineuses,
+// haut col à deux pointes, visage masqué et deux yeux pâles, balance brisée dans le dos.
+const DIME: Vox[] = (() => {
+  const dk = 0x3a3014;
+  const cloth = 0x7a6424;
+  const mid = 0xc8a43a;
+  const hi = 0xffe066;
+  const pale = 0xfff0b8;
+  const glow = 0xfffbe0;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.84, dk),
+    b(-0.18, 0.42, 0.02, 0.28, 0.5, 0.34, cloth),
+    b(0.18, 0.42, 0.02, 0.28, 0.5, 0.34, cloth),
+    b(0, 0.62, 0.02, 0.62, 0.66, 0.46, mid),
+    b(0, 0.5, 0.26, 0.3, 0.7, 0.08, pale),
+    b(0, 0.82, 0.3, 0.16, 0.1, 0.05, glow, true),
+    b(0, 0.44, 0.3, 0.2, 0.08, 0.05, hi),
+    b(0, 0.28, 0.31, 0.1, 0.1, 0.05, glow, true),
+    b(-0.42, 1.02, 0.02, 0.24, 0.24, 0.34, hi),
+    b(0.42, 1.02, 0.02, 0.24, 0.24, 0.34, hi),
+    b(-0.48, 0.82, 0.16, 0.22, 0.36, 0.24, cloth),
+    b(0.48, 0.78, 0.2, 0.22, 0.36, 0.24, cloth),
+    b(-0.48, 0.62, 0.3, 0.2, 0.14, 0.2, mid),
+    b(-0.48, 0.74, 0.3, 0.14, 0.08, 0.06, glow, true),
+    b(0.48, 0.58, 0.34, 0.22, 0.2, 0.2, dk),
+    b(0.48, 0.7, 0.34, 0.16, 0.08, 0.06, glow, true),
+    b(0.48, 0.86, 0.44, 0.26, 0.08, 0.26, mid),
+    b(0.48, 0.94, 0.44, 0.18, 0.1, 0.18, hi),
+    b(0.48, 1.0, 0.44, 0.08, 0.06, 0.08, glow, true),
+    b(0, 1.24, 0.04, 0.34, 0.34, 0.34, cloth),
+    b(0, 1.46, 0.02, 0.42, 0.22, 0.42, hi),
+    b(-0.22, 1.62, 0.0, 0.12, 0.3, 0.3, mid),
+    b(0.22, 1.62, 0.0, 0.12, 0.3, 0.3, mid),
+    b(-0.1, 1.38, 0.23, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.38, 0.23, 0.09, 0.07, 0.06, glow, true),
+    b(0, 1.08, -0.36, 0.12, 0.9, 0.1, mid),
+    b(0, 1.52, -0.38, 0.76, 0.1, 0.08, hi),
+    b(-0.38, 1.36, -0.4, 0.12, 0.3, 0.06, pale),
+    b(0.38, 1.42, -0.4, 0.16, 0.24, 0.06, pale),
+    b(-0.38, 1.2, -0.42, 0.24, 0.08, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE CORTÈGE (v1.85)
+// Porte-bannière cyan : socle et bottes sombres, longue tunique bleue à étole claire, grand mât sur l'épaule droite à
+// fanion lumineux, deux acolytes en bas-relief sur les pans, charlatan à deux yeux pâles et deux rubans dans le dos.
+const CORTEGE: Vox[] = (() => {
+  const dk = 0x122a36;
+  const cloth = 0x1e5a74;
+  const mid = 0x3290b8;
+  const hi = 0x5ac8ff;
+  const pale = 0xd8f4ff;
+  const glow = 0xe8fbff;
+  return [
+    b(0, 0.1, 0, 0.94, 0.2, 0.86, dk),
+    b(-0.24, 0.38, 0.02, 0.26, 0.46, 0.3, cloth),
+    b(0.24, 0.38, 0.02, 0.26, 0.46, 0.3, dk),
+    b(-0.24, 0.12, 0.26, 0.24, 0.14, 0.34, dk),
+    b(0.24, 0.12, 0.26, 0.24, 0.14, 0.34, cloth),
+    b(0, 0.78, 0.02, 0.66, 0.5, 0.48, mid),
+    b(0, 0.7, 0.27, 0.26, 0.64, 0.08, pale),
+    b(0, 0.92, 0.31, 0.14, 0.08, 0.05, glow, true),
+    b(-0.14, 0.5, 0.3, 0.16, 0.14, 0.06, hi),
+    b(0.14, 0.5, 0.3, 0.16, 0.14, 0.06, hi),
+    b(0, 1.12, 0.02, 0.72, 0.3, 0.52, hi),
+    b(0, 1.14, 0.28, 0.42, 0.2, 0.1, mid),
+    b(-0.48, 1.14, 0.02, 0.26, 0.24, 0.34, mid),
+    b(0.48, 1.14, 0.02, 0.26, 0.24, 0.34, mid),
+    b(-0.52, 0.92, 0.2, 0.22, 0.36, 0.24, cloth),
+    b(0.52, 0.98, 0.2, 0.22, 0.36, 0.24, cloth),
+    b(-0.52, 0.72, 0.34, 0.16, 0.14, 0.16, pale),
+    b(0.52, 0.78, 0.34, 0.16, 0.14, 0.16, pale),
+    b(0.52, 1.08, 0.36, 0.08, 2.2, 0.08, pale),
+    b(0.52, 2.2, 0.56, 0.04, 0.44, 0.44, hi),
+    b(0.52, 2.26, 0.6, 0.05, 0.2, 0.2, glow, true),
+    b(0.52, 2.0, 0.56, 0.04, 0.1, 0.44, mid),
+    b(0, 1.4, 0.04, 0.4, 0.26, 0.36, pale),
+    b(0, 1.58, 0.02, 0.46, 0.16, 0.44, hi),
+    b(0, 1.74, 0.02, 0.22, 0.2, 0.22, cloth),
+    b(-0.11, 1.5, 0.24, 0.09, 0.08, 0.06, glow, true),
+    b(0.11, 1.5, 0.24, 0.09, 0.08, 0.06, glow, true),
+    b(0, 1.16, -0.34, 0.6, 0.84, 0.1, dk),
+    b(-0.2, 0.8, -0.4, 0.14, 0.6, 0.06, hi),
+    b(0.2, 0.8, -0.4, 0.14, 0.6, 0.06, hi),
+    b(0, 1.1, -0.42, 0.18, 0.14, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE NOYAU (gardien, v1.85)
+// Cœur de machine sous coque : socle de fonte et de cuivre, quatre pétales de coque blindée (haut, bas, gauche, droite)
+// autour d'un noyau cyan rayonnant, deux électrodes torsadées sur les côtés, anneau de verrouillage à la base et
+// éclats clairs sur les pétales. Exporté à part : pool noyauVis.
+export const NOYAU_BOSS: Vox[] = (() => {
+  const dk = 0x14202a;
+  const iron = 0x2e4452;
+  const steel = 0x4e7286;
+  const copper = 0xa86a3a;
+  const core = 0x2a9ac0;
+  const glow = 0x9ae8ff;
+  const spark = 0xff9a4a;
+  return [
+    b(0, 0.14, 0, 2.2, 0.28, 2.2, dk),
+    b(0, 0.4, 0, 1.6, 0.26, 1.6, iron),
+    b(0, 0.64, 0, 1.2, 0.24, 1.2, copper),
+    b(-0.7, 0.5, 0, 0.26, 0.5, 0.9, steel),
+    b(0.7, 0.5, 0, 0.26, 0.5, 0.9, steel),
+    b(0, 0.5, -0.7, 0.9, 0.5, 0.26, steel),
+    b(0, 0.5, 0.7, 0.9, 0.5, 0.26, steel),
+    // Coque : pétale supérieur, inférieur, gauche, droite.
+    b(0, 2.08, 0, 1.5, 0.5, 1.3, steel),
+    b(0, 2.36, 0, 1.1, 0.24, 0.96, iron),
+    b(0, 0.96, 0, 1.5, 0.44, 1.3, steel),
+    b(-0.74, 1.5, 0, 0.36, 1.0, 1.2, iron),
+    b(0.74, 1.5, 0, 0.36, 1.0, 1.2, iron),
+    b(-0.92, 1.5, 0, 0.14, 0.6, 0.7, copper),
+    b(0.92, 1.5, 0, 0.14, 0.6, 0.7, copper),
+    // Fentes lumineuses des pétales.
+    b(0, 1.84, 0.66, 0.7, 0.08, 0.06, glow, true),
+    b(0, 1.14, 0.66, 0.7, 0.08, 0.06, glow, true),
+    b(0, 2.2, 0.56, 0.36, 0.08, 0.06, spark, true),
+    // Noyau cyan au centre, entre les pétales.
+    b(0, 1.5, 0, 0.8, 0.6, 0.8, core),
+    b(0, 1.5, 0.34, 0.46, 0.44, 0.18, glow, true),
+    b(0, 1.5, -0.34, 0.46, 0.44, 0.18, glow, true),
+    b(-0.34, 1.5, 0, 0.18, 0.3, 0.3, glow, true),
+    b(0.34, 1.5, 0, 0.18, 0.3, 0.3, glow, true),
+    b(0, 1.5, 0.44, 0.2, 0.2, 0.06, 0xffffff, true),
+    // Électrodes torsadées.
+    b(-1.08, 1.74, 0, 0.18, 0.8, 0.18, copper),
+    b(1.08, 1.74, 0, 0.18, 0.8, 0.18, copper),
+    b(-1.08, 2.18, 0, 0.26, 0.16, 0.26, glow, true),
+    b(1.08, 2.18, 0, 0.26, 0.16, 0.26, glow, true),
+    b(-1.08, 1.36, 0, 0.26, 0.14, 0.26, steel),
+    b(1.08, 1.36, 0, 0.26, 0.14, 0.26, steel),
+    // Œil frontal et verrous.
+    b(0, 1.5, 0.6, 0.3, 0.14, 0.12, spark, true),
+    b(-1.2, 0.3, 1.0, 0.22, 0.22, 0.22, copper),
+    b(1.2, 0.3, 1.0, 0.22, 0.22, 0.22, copper),
+    b(-1.2, 0.3, -1.0, 0.22, 0.22, 0.22, copper),
+    b(1.2, 0.3, -1.0, 0.22, 0.22, 0.22, copper),
+    b(-1.2, 0.46, 1.0, 0.1, 0.1, 0.1, glow, true),
+    b(1.2, 0.46, 1.0, 0.1, 0.1, 0.1, glow, true),
+    b(-1.2, 0.46, -1.0, 0.1, 0.1, 0.1, glow, true),
+    b(1.2, 0.46, -1.0, 0.1, 0.1, 0.1, glow, true),
+  ];
+})();
+
 // --------------------------------------------------------------- LE LUSTRE (gardien, v1.84)
 // Chandelier-couronne d'or : socle de marbre et de fonte, colonne dorée à joyaux, grand cercle de six bras à bougies
 // lumineuses, couronne supérieure à pointes et chaîne de suspension au-dessus. Exporté à part : pool lustreVis.
@@ -5311,6 +5506,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   planton: PLANTON,
   charognard: CHAROGNARD,
   feinte: FEINTE,
+  rancune: RANCUNE,
+  dime: DIME,
+  cortege: CORTEGE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

@@ -1519,7 +1519,7 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.83 ajoute LE VANTAIL (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 67 = 7-08 LA FORGE DES PORTES) : trente-deuxième gardien.
 // La v1.84 ajoute LE LUSTRE (chapitre 5 LE PANTHÉON, index 4, niveau 45 = 5-06 LA COURONNE) : trente-troisième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2133,6 +2133,26 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE : LE CERCLE D’OR — un anneau de danger rouge 0xff5a4a de 11,0 m et un cercle-refuge vert 0x8affb0 de 1,7 m qui glisse du gardien vers ton point verrouillé pendant 1,2 s ; à la fin, 15 dégâts dans le danger hors du refuge (|Δy| < 2,6 m) ; récupération 1,4 s (dégâts ×1,5), recharge 1,6 à 2,1 s.',
     attacks: [
       { name: 'LE CERCLE D’OR', windup: 1.2, damage: 15, text: 'Un anneau de danger rouge 0xff5a4a de rayon 11,0 m centré sur ta position verrouillée, et un cercle-refuge vert 0x8affb0 de rayon 1,7 m qui part du gardien et glisse en ligne droite jusqu’à ton point verrouillé pendant 1,2 s (télégraphe). À la fin : 15 dégâts non parables si tu es dans le danger (à 11,0 m ou moins du point verrouillé) ET hors du refuge (à plus de 1,7 m de son centre final), |Δy| < 2,6 m. Reste dans le cercle vert, ou sors du danger au-delà de 11,0 m. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,6 à 2,1 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.85 : LA MACHINE-MONDE (chapitre 6, index 5) a un sixième gardien, 6-10 LE CŒUR DE LA MACHINE (niveau 59) — LE NOYAU
+  // Coque fermée : invulnérable hors récupération (tous les coups ricochent, comme la faille) ; il ne s'ouvre que 1,6 s après
+  // chaque attaque (sans multiplicateur de dégâts) ; deux attaques alternées, la première est LE COURT-CIRCUIT.
+  {
+    id: 'noyau',
+    name: 'LE NOYAU',
+    subtitle: 'Le cœur sous scellés',
+    chapter: 5,
+    level: 59,
+    hp: 316,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ALTERNÉES, COQUE FERMÉE (invulnérable hors récupération) : LE COURT-CIRCUIT — quatre cercles orange 0xff7a3a de 1,8 m en croix autour du point verrouillé, centres à 3,6 m (télégraphe 1,0 s, 14 dégâts) ; LES DEUX PÔLES — deux cercles cyan 0x7ae0ff de 2,8 m, l’un au point verrouillé et l’autre sur le gardien (télégraphe 1,1 s, 15 dégâts) ; récupération 1,6 s (seule fenêtre où il prend des dégâts, sans multiplicateur), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LE COURT-CIRCUIT', windup: 1.0, damage: 14, text: 'Quatre disques orange 0xff7a3a à liseré sombre de rayon 1,8 m, centrés à 3,6 m du point verrouillé : deux sur l’axe gardien → point verrouillé et deux sur sa perpendiculaire (une croix de quatre cercles autour de toi). Pendant 1,0 s. À la fin : 14 dégâts non parables si tu es dans l’un des quatre cercles (|Δy| < 2,6 m). Le centre (point verrouillé et alentour immédiat) est sûr : reste au milieu de la croix, ou sors à plus de 5,4 m du point verrouillé. Puis sa coque s’ouvre 1,6 s (anneau doré 1,5 → 2,5 m, tous les coups portent, sans multiplicateur), recharge 1,5 à 2,0 s.' },
+      { name: 'LES DEUX PÔLES', windup: 1.1, damage: 15, text: 'Deux disques cyan 0x7ae0ff à liseré sombre de rayon 2,8 m : l’un centré sur ton point verrouillé, l’autre centré sur le gardien lui-même. Pendant 1,1 s. À la fin : 15 dégâts non parables si tu es dans l’un des deux cercles (|Δy| < 2,6 m). Éloigne-toi de plus de 2,8 m du point verrouillé ET de plus de 2,8 m du gardien (il garde 8 à 13 m : recule ou contourne). Puis sa coque s’ouvre 1,6 s (anneau doré, sans multiplicateur), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
