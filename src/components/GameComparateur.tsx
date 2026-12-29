@@ -337,7 +337,7 @@ function CompareBoard({
 }
 
 /**
- * Comparateur (#comparateur) : 30 gardiens de salle ou 113 espèces, 2 à 4 fiches côte à côte.
+ * Comparateur (#comparateur) : 31 gardiens de salle ou 115 espèces, 2 à 4 fiches côte à côte.
  * Chiffres lus dans game-src via src/data/gameGuardians.ts, gameRoster.ts et gameSpeciesLevels.ts ;
  * aucun jugement, seulement un repère ▲ (plus haute) / ▼ (plus basse) parmi la sélection.
  */

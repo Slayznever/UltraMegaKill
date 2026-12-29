@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 113 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 115 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -137,7 +137,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     "spawnLevels": [
       "1-04",
       "1-06",
-      "1-07",
       "2-10",
       "3-10",
       "4-08",
@@ -146,7 +145,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-06",
       "6-10"
     ],
-    "spawnCount": 13,
+    "spawnCount": 12,
     "survivalWave": 1
   },
   {
@@ -207,10 +206,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "1-09",
       "2-09",
       "4-05",
-      "5-03",
       "7-10"
     ],
-    "spawnCount": 7,
+    "spawnCount": 6,
     "survivalWave": 3
   },
   {
@@ -284,14 +282,13 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-10",
       "6-02",
       "6-06",
-      "6-08",
       "7-05",
       "7-06",
       "7-07",
       "7-09",
       "7-10"
     ],
-    "spawnCount": 25,
+    "spawnCount": 23,
     "survivalWave": 6
   },
   {
@@ -619,12 +616,11 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "3-09",
       "4-01",
       "4-05",
-      "4-09",
       "4-10",
       "6-06",
       "6-07"
     ],
-    "spawnCount": 14,
+    "spawnCount": 13,
     "survivalWave": 5
   },
   {
@@ -3764,16 +3760,56 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 3,
     "survivalWave": 12
+  },
+  {
+    "type": "secousse",
+    "name": "LA SECOUSSE",
+    "hp": 48,
+    "forcedLevels": [
+      "1-07",
+      "3-07",
+      "5-03"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "1-07",
+      "3-07",
+      "5-03"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
+  },
+  {
+    "type": "muet",
+    "name": "LE MUET",
+    "hp": 52,
+    "forcedLevels": [
+      "3-03",
+      "4-09",
+      "7-02"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "3-03",
+      "4-09",
+      "7-02"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 113,
-  withForced: 65,
+  total: 115,
+  withForced: 67,
   withHard: 32,
   withPool: 73,
-  withSpawn: 110,
-  withSurvival: 113,
+  withSpawn: 112,
+  withSurvival: 115,
   noKnownPlacement: 0,
 };
 

@@ -4675,6 +4675,126 @@ export const GOUFFRE_BOSS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA SECOUSSE (v1.82)
+// Cloche de terre battue et d'or : socle de pierre, tambour large cerclé d'or, fente lumineuse au ventre, marteau-
+// pendule sur la tête, deux bras à masse, ondes dorées au dos et aux pieds.
+const SECOUSSE: Vox[] = (() => {
+  const dk = 0x3a2e16;
+  const stone = 0x7a6a3a;
+  const mid = 0xb89a46;
+  const hi = 0xf0dc8a;
+  const glow = 0xfff2b0;
+  return [
+    b(0, 0.12, 0, 0.96, 0.24, 0.92, dk),
+    b(-0.34, 0.14, 0.22, 0.28, 0.16, 0.36, stone),
+    b(0.34, 0.14, 0.22, 0.28, 0.16, 0.36, stone),
+    b(0, 0.42, 0, 0.78, 0.36, 0.7, stone),
+    b(0, 0.44, 0.26, 0.44, 0.2, 0.16, hi),
+    b(0, 0.84, 0.02, 0.86, 0.44, 0.74, mid),
+    b(0, 0.86, 0.3, 0.52, 0.22, 0.1, glow, true),
+    b(0, 1.22, 0.04, 0.72, 0.34, 0.62, mid),
+    b(0, 1.24, 0.28, 0.4, 0.14, 0.08, hi, true),
+    b(-0.2, 1.46, 0.04, 0.2, 0.24, 0.24, stone),
+    b(0.2, 1.46, 0.04, 0.2, 0.24, 0.24, stone),
+    b(0, 1.62, 0.1, 0.64, 0.26, 0.5, hi),
+    b(-0.14, 1.66, 0.34, 0.1, 0.08, 0.06, glow, true),
+    b(0.14, 1.66, 0.34, 0.1, 0.08, 0.06, glow, true),
+    b(0, 1.82, 0.1, 0.36, 0.18, 0.3, mid),
+    b(0, 1.94, 0.12, 0.2, 0.16, 0.2, glow, true),
+    b(-0.5, 1.06, 0.12, 0.22, 0.36, 0.3, stone),
+    b(0.5, 1.06, 0.12, 0.22, 0.36, 0.3, stone),
+    b(-0.56, 0.84, 0.36, 0.22, 0.2, 0.26, mid),
+    b(0.56, 0.84, 0.36, 0.22, 0.2, 0.26, mid),
+    b(-0.56, 0.7, 0.48, 0.14, 0.14, 0.14, hi, true),
+    b(0.56, 0.7, 0.48, 0.14, 0.14, 0.14, hi, true),
+    b(0, 0.7, -0.36, 0.5, 0.34, 0.16, stone),
+    b(0, 1.06, -0.42, 0.36, 0.3, 0.12, mid),
+    b(0, 1.08, -0.46, 0.18, 0.18, 0.08, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE MUET (v1.82)
+// Garde-feu bleu glacier : bottes et socle sombres, longue robe de veille, large plaque de poitrine à trois barres
+// lumineuses (le cadenas du tir), tête encapuchonnée à deux yeux pâles, mains pressées sur la bouche, ressort au dos.
+const MUET: Vox[] = (() => {
+  const dk = 0x1a303a;
+  const cloth = 0x35586a;
+  const mid = 0x5a94ac;
+  const hi = 0x8ad0e0;
+  const glow = 0xd8f4ff;
+  return [
+    b(0, 0.12, 0, 0.94, 0.24, 0.9, dk),
+    b(-0.3, 0.14, 0.24, 0.26, 0.16, 0.38, cloth),
+    b(0.3, 0.14, 0.24, 0.26, 0.16, 0.38, dk),
+    b(0, 0.48, 0, 0.72, 0.46, 0.62, cloth),
+    b(0, 0.9, 0.02, 0.8, 0.42, 0.6, mid),
+    b(0, 0.92, 0.32, 0.46, 0.26, 0.08, hi),
+    b(0, 0.98, 0.36, 0.36, 0.05, 0.05, glow, true),
+    b(0, 0.88, 0.36, 0.36, 0.05, 0.05, glow, true),
+    b(0, 0.78, 0.36, 0.36, 0.05, 0.05, glow, true),
+    b(0, 1.28, 0.04, 0.66, 0.34, 0.5, hi),
+    b(0, 1.32, 0.28, 0.4, 0.16, 0.08, mid),
+    b(-0.12, 1.54, 0.3, 0.1, 0.08, 0.06, glow, true),
+    b(0.12, 1.54, 0.3, 0.1, 0.08, 0.06, glow, true),
+    b(0, 1.68, 0.06, 0.52, 0.28, 0.44, cloth),
+    b(0, 1.86, 0.08, 0.42, 0.16, 0.38, hi),
+    b(-0.44, 1.26, 0.14, 0.22, 0.34, 0.3, cloth),
+    b(0.44, 1.26, 0.14, 0.22, 0.34, 0.3, cloth),
+    b(-0.36, 1.42, 0.36, 0.22, 0.2, 0.34, mid),
+    b(0.36, 1.42, 0.36, 0.22, 0.2, 0.34, mid),
+    b(-0.16, 1.44, 0.56, 0.22, 0.22, 0.14, hi),
+    b(0.16, 1.44, 0.56, 0.22, 0.22, 0.14, hi),
+    b(0, 1.4, 0.64, 0.16, 0.14, 0.08, glow, true),
+    b(0, 1.0, -0.36, 0.5, 0.44, 0.16, cloth),
+    b(0, 1.24, -0.42, 0.32, 0.3, 0.12, mid),
+    b(0, 1.26, -0.46, 0.16, 0.16, 0.08, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE BALANCIER (gardien, v1.82)
+// Balance de cuivre et d'acier : socle de fonte, tour de cuivre, fléau horizontal à deux plateaux, balancier-pendule
+// à disque d'or au centre, aiguille lumineuse, œil pâle sous le chapiteau.
+// Exporté à part : le gardien LE BALANCIER a son propre modèle voxel, pool balancierVis.
+export const BALANCIER_BOSS: Vox[] = (() => {
+  const dk = 0x1a1612;
+  const iron = 0x4a4038;
+  const steel = 0x8a8078;
+  const brass = 0xb06a2a;
+  const gold = 0xffc05a;
+  const glow = 0xffe6a8;
+  const eye = 0xfff8e0;
+  return [
+    b(0, 0.14, 0, 1.7, 0.28, 1.4, dk),
+    b(0, 0.46, 0, 1.2, 0.4, 1.0, iron),
+    b(-0.5, 0.3, 0.24, 0.34, 0.28, 0.7, steel),
+    b(0.5, 0.3, 0.24, 0.34, 0.28, 0.7, steel),
+    b(0, 0.9, 0, 0.52, 0.52, 0.5, brass),
+    b(0, 1.0, 0.26, 0.3, 0.2, 0.08, gold, true),
+    b(0, 1.8, 0, 0.36, 1.4, 0.36, steel),
+    b(-0.7, 2.46, 0, 1.76, 0.2, 0.26, brass),
+    b(0.7, 2.46, 0, 1.76, 0.2, 0.26, brass),
+    b(-1.5, 2.3, 0, 0.3, 0.3, 0.3, gold, true),
+    b(1.5, 2.3, 0, 0.3, 0.3, 0.3, gold, true),
+    b(-1.5, 1.66, 0, 0.86, 0.1, 0.86, brass),
+    b(1.5, 1.66, 0, 0.86, 0.1, 0.86, brass),
+    b(-1.5, 1.76, 0, 0.66, 0.06, 0.66, glow, true),
+    b(1.5, 1.76, 0, 0.66, 0.06, 0.66, glow, true),
+    b(-1.5, 2.1, 0, 0.08, 0.38, 0.08, steel),
+    b(1.5, 2.1, 0, 0.08, 0.38, 0.08, steel),
+    b(0, 2.86, 0.04, 0.6, 0.16, 0.5, iron),
+    b(0, 2.64, 0, 0.34, 0.4, 0.34, brass),
+    b(0, 2.2, 0.3, 0.8, 0.9, 0.14, dk),
+    b(0, 2.2, 0.39, 0.66, 0.76, 0.06, gold, true),
+    b(0, 2.2, 0.44, 0.34, 0.42, 0.06, glow, true),
+    b(-0.16, 2.52, 0.1, 0.12, 0.16, 0.1, eye, true),
+    b(0.16, 2.52, 0.1, 0.12, 0.16, 0.1, eye, true),
+    b(0, 3.0, 0, 0.3, 0.18, 0.26, gold, true),
+    b(0, 2.56, 0.5, 0.12, 0.86, 0.06, glow, true),
+    b(-0.36, 1.46, 0.34, 0.16, 0.44, 0.2, gold),
+    b(0.36, 1.46, 0.34, 0.16, 0.44, 0.2, gold),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -4789,6 +4909,8 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   van: VAN,
   seve: SEVE,
   etoupe: ETOUPE,
+  secousse: SECOUSSE,
+  muet: MUET,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

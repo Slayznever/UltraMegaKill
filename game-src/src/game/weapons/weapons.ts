@@ -752,6 +752,7 @@ export class Weapons {
       if (this.altTimer > 0) return;
       this.altTimer = w.altCooldown;
       this.shotPulse++;
+      this.player.shotSeq++;
       this.recoilAnim = Math.min(1.5, this.recoilAnim + 0.35);
       w.alt(this);
       if (this.family !== 3 || this.railCharge >= RAIL_CHARGE_TIME) this.activeRig?.fire(0.55);
@@ -767,6 +768,7 @@ export class Weapons {
     }
     this.fireTimer = w.cooldown;
     this.shotPulse++;
+    this.player.shotSeq++;
     const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35, 1.05, 1.25];
     this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
     w.fire(this);
@@ -1881,6 +1883,7 @@ freezeRocket(): void {
     this.copperAmmo -= COPPER_COULEE_COST;
     this.fireTimer = COPPER_COULEE_COOLDOWN;
     this.shotPulse++;
+    this.player.shotSeq++;
     this.recoilAnim = Math.min(1.6, this.recoilAnim + 1.3);
     this.copperCouleeShot(ratio);
     this.activeRig?.fire(1.2 + ratio * 0.4);

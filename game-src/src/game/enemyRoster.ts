@@ -32,6 +32,7 @@
 // + 2 de la v1.79 (LE SIPHON, cercle qui vole des PV et le soigne, et LE TISON, couronne de feu qui marche vers toi),
 // + 2 de la v1.80 (LE FILET, cercle traqueur qui glisse vers toi pendant l’armement, et LE VAN, anneau qui balaie la salle en s’agrandissant),
 // + 2 de la v1.81 (LA SÈVE, soigneuse qui rend des PV aux autres ennemis, et L’ÉTOUPE, qui enraye tes armes 3 s sans te blesser),
+// + 2 de la v1.82 (LA SECOUSSE, onde tellurique qui ne blesse que les pieds au sol — sautez ; et LE MUET, garde-feu dont le cercle ne frappe que si tu tires dedans pendant l’armement),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -149,6 +150,8 @@ export type EnemyType =
   | 'van'
   | 'seve'
   | 'etoupe'
+  | 'secousse'
+  | 'muet'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -189,7 +192,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -1953,6 +1956,48 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xc0a0e0, corpseColor: 0x4a3c5a, heal: 22, points: 550, ranged: 0,
     newcomer: true, wave: 'v1.81',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.82)
+  // CE QU'IL FAIT : elle ne frappe que les pieds au sol. Elle télégraphie 0,9 s un cercle paille 0xd8c05a de rayon fixe 3,0 m
+  // posé sur ta position ; à la fin, 13 dégâts si tu es dans le cercle ET que tes pieds touchent encore le sol. En l'air, rien.
+  // / COMMENT LE CONTRE : saute juste avant la fin des 0,9 s (ou sors du cercle de 3,0 m) ; un saut suffit, le double saut laisse plus de marge.
+  // / OÙ ON LA RENCONTRE : forcée en 1-07 LES FOURCHES, 3-07 LE MARTEAU et 5-03 LE CHŒUR DE MARBRE ; Survie à partir de la vague 12.
+  {
+    type: 'secousse',
+    name: 'LA SECOUSSE',
+    role: 'Onde tellurique : son cercle ne blesse que les pieds au sol',
+    tag: 'LA SECOUSSE — SON CERCLE NE BLESSE QUE LES PIEDS AU SOL : SAUTEZ PENDANT LES 0,9 s',
+    behavior:
+      'Secousse des salles procédurales (forcée en 1-07 LES FOURCHES, 3-07 LE MARTEAU et 5-03 LE CHŒUR DE MARBRE) : elle garde 8 à 13 m à vue (3,2 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 0,9 s (SECOUSSE_WINDUP) un cercle paille 0xd8c05a à liseré sombre de rayon FIXE 3,0 m (SECOUSSE_R) centré sur le point verrouillé (ta position au début de l’armement). À la fin des 0,9 s, si tu es dans le cercle (distance au centre ≤ 3,0 m, |Δy| < 2,6 m) ET que tes pieds sont à moins de 0,6 m au-dessus du sol (SECOUSSE_AIR), tu prends 13 dégâts non parables (SECOUSSE_DMG). Si tu es en l’air au moment de la frappe (saut ou double saut), tu ne prends rien. Frappe 0,35 s (SECOUSSE_STRIKE), récupération 0,85 s (SECOUSSE_RECOVER), recharge 2,8 à 3,6 s. En coop, le coéquipier est touché de même, sauf s’il est en l’air au moment de la frappe (calculé par l’hôte). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Saute pendant les 0,9 s et sois en l’air à la fin de l’armement : le cercle ne blesse que les pieds au sol. Tu peux aussi sortir du cercle de 3,0 m à pied ou d’un dash. Elle ne bouge pas pendant son armement : c’est la fenêtre pour la tuer (48 PV).',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-07',
+    hp: 48, speed: 3.2, radius: 0.64, height: 2.04, headY: 1.74, headR: 0.32,
+    color: 0xd8c05a, corpseColor: 0x4a4020, heal: 21, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.82',
+  },
+  // CE QU'IL FAIT : il compte tes tirs. Il télégraphie 0,95 s un cercle bleu glacier 0x8ad0e0 de rayon fixe 2,9 m posé sur ta position ;
+  // chaque tir d'arme à feu ou du LANCE-CUIVRE déclenché DANS le cercle pendant l'armement est compté ; à la fin, 14 dégâts si tu es
+  // encore dans le cercle ET qu'au moins un tir a été compté. Ne pas tirer (poing et fouet ne comptent pas) ou sortir : aucun dégât.
+  // / COMMENT LE CONTRE : ne tire pas pendant les 0,95 s (le poing et le fouet restent muets pour lui), ou sors du cercle de 2,9 m.
+  // / OÙ ON LE RENCONTRE : forcé en 3-03 LE CREUSET, 4-09 LA DERNIÈRE PORTE et 7-02 LES PASSAGES ; Survie à partir de la vague 12.
+  {
+    type: 'muet',
+    name: 'LE MUET',
+    role: 'Garde-feu : son cercle te frappe si tu tires pendant l’armement',
+    tag: 'LE MUET — SON CERCLE TE FRAPPE SI TU TIRES DEDANS PENDANT LES 0,95 s : NE TIRE PAS OU SORS-EN',
+    behavior:
+      'Muet des salles procédurales (forcé en 3-03 LE CREUSET, 4-09 LA DERNIÈRE PORTE et 7-02 LES PASSAGES) : il garde 8 à 13 m à vue (3,0 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,95 s (MUET_WINDUP) un cercle bleu glacier 0x8ad0e0 à liseré sombre de rayon FIXE 2,9 m (MUET_R) centré sur le point verrouillé (ta position au début de l’armement). Pendant ces 0,95 s, chaque tir d’arme à feu ou du LANCE-CUIVRE que tu déclenches EN ÉTANT DANS LE CERCLE (distance au centre ≤ 2,9 m, |Δy| < 2,6 m) est compté ; le poing, le fouet et tous les déplacements ne comptent pas. À la fin des 0,95 s, si tu es encore dans le cercle ET qu’au moins un tir a été compté, tu prends 14 dégâts non parables (MUET_DMG) ; sinon, aucun dégât : un tir parti avant l’armement ou hors du cercle ne compte pas, et sortir du cercle avant la fin annule tout. Frappe 0,35 s (MUET_STRIKE), récupération 0,85 s (MUET_RECOVER), recharge 2,8 à 3,6 s. En coop, le coéquipier pris dans le cercle est frappé selon la même règle : son compteur de tirs est transmis à l’hôte avec sa position, et l’hôte compte ses tirs dans le cercle. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Ne tire pas pendant les 0,95 s tant que tu es dans le cercle : sans tir compté, la frappe ne fait rien. Tu peux aussi sortir du cercle de 2,9 m : il est verrouillé sur ta position d’alors. Le poing et le fouet ne l’arment pas. Il ne bouge pas pendant son armement : c’est la fenêtre pour le tuer (52 PV).',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-03',
+    hp: 52, speed: 3.0, radius: 0.62, height: 2.06, headY: 1.76, headR: 0.32,
+    color: 0x8ad0e0, corpseColor: 0x2a4450, heal: 22, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.82',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2089,6 +2134,9 @@ export const V180_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.81 — Les deux espèces ajoutées par la vague v1.81 (LA SÈVE, L’ÉTOUPE). */
 export const V181_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.81').map((e) => e.type);
 
+/** v1.82 — Les deux espèces ajoutées par la vague v1.82 (LA SECOUSSE, LE MUET). */
+export const V182_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.82').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2146,4 +2194,6 @@ export const ENEMY_ROSTER_STATS = {
   v178: ENEMY_ROSTER.filter((e) => e.wave === 'v1.78').length,
   v179: ENEMY_ROSTER.filter((e) => e.wave === 'v1.79').length,
   v180: ENEMY_ROSTER.filter((e) => e.wave === 'v1.80').length,
+  v181: ENEMY_ROSTER.filter((e) => e.wave === 'v1.81').length,
+  v182: ENEMY_ROSTER.filter((e) => e.wave === 'v1.82').length,
 };

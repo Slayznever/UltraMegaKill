@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V182 } from '../data/gameV182Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
@@ -928,6 +929,71 @@ export function GameRenderPanel() {
             <b>GARDIEN DE SALLE EN 3-05 :</b>{' '}
             <a href="#gardien-massicot" onClick={() => audio.click()}>
               LE MASSICOT — FICHE #gardien-massicot
+            </a>
+            <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v182" data-design-v182="true" data-design-v182-perf="false" data-design-v182-perf-status="non-mesuree">
+          <h5>LECTURE v1.82 — 114e ESPÈCE LA SECOUSSE (CERCLE PAILLE 0xd8c05a DE 3,0 m VERROUILLÉ, 0,9 s, 13 DÉGÂTS AU SOL SEULEMENT, L’AIR À PLUS DE 0,6 m EST SÛR), 115e ESPÈCE LE MUET (CERCLE BLEU GLACIER 0x8ad0e0 DE 2,9 m VERROUILLÉ, 0,95 s, 14 DÉGÂTS SEULEMENT SI TU AS TIRÉ DEPUIS L’ARMEMENT), 31e GARDIEN LE BALANCIER (6-04 LE CONVOYEUR CÉLESTE, 308 PV, LE CONTRE-POIDS PUIS LE BALAYAGE, SOIN +40 PV, CODE COOP 31), 48e DISPOSITION LE CIRQUE (4-03 ET 6-08) — AUCUNE MESURE DE TRAME v1.82, PAS DE TABLEAU #render-perf-v182-table</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V182.resume}
+          </p>
+          <p>
+            <b>LA SECOUSSE :</b> {DESIGN_V182.secousse}
+          </p>
+          <p>
+            <b>LE CERCLE PAILLE ET L’AIR :</b> {DESIGN_V182.secousseCercle}
+          </p>
+          <p>
+            <b>LE MUET :</b> {DESIGN_V182.muet}
+          </p>
+          <p>
+            <b>LE CERCLE BLEU GLACIER ET LES TIRS :</b> {DESIGN_V182.muetCercle}
+          </p>
+          <p>
+            <b>LE BALANCIER :</b> {DESIGN_V182.balancier}
+          </p>
+          <p>
+            <b>LE CONTRE-POIDS PUIS LE BALAYAGE :</b> {DESIGN_V182.balancierDeuxTemps}
+          </p>
+          <p>
+            <b>LE CIRQUE :</b> {DESIGN_V182.cirque}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V182.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V182.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V182.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V182.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V182.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V182.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V182.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V182.limites}
+          </p>
+          <p>
+            <b>GARDIEN DE SALLE EN 6-04 :</b>{' '}
+            <a href="#gardien-balancier" onClick={() => audio.click()}>
+              LE BALANCIER — FICHE #gardien-balancier
+            </a>
+            <span aria-hidden="true"> →</span>
+          </p>
+          <p>
+            <b>DISPOSITION EN 4-03 ET 6-08 :</b>{' '}
+            <a href="#disposition-cirque" onClick={() => audio.click()}>
+              LE CIRQUE — FICHE #disposition-cirque
             </a>
             <span aria-hidden="true"> →</span>
           </p>

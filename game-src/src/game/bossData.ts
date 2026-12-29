@@ -1515,8 +1515,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.79 ajoute LE PÊNE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 64 = 7-05 LA SALLE DES SERRURES) : vingt-huitième gardien.
 // La v1.80 ajoute LE MASSICOT (chapitre 2 LA FOURNAISE, index 2, niveau 24 = 3-05 LA COULÉE) : vingt-neuvième gardien.
 // La v1.81 ajoute LE GOUFFRE (chapitre 4 L'ABÎME, index 3, niveau 35 = 4-06 SANS FOND) : trentième gardien.
+// La v1.82 ajoute LE BALANCIER (chapitre 6 LA MACHINE-MONDE, index 5, niveau 53 = 6-04 LE CONVOYEUR CÉLESTE) : trente et unième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2078,6 +2079,24 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LES RIVES', windup: 1.0, damage: 14, text: 'Deux bandes bleu nuit 0x6a9aff à liseré sombre, de 3,0 m de large le long des deux murs latéraux de l’arène (quatre cercles de 1,8 m marquent chaque bande), pendant 1,0 s ; 14 dégâts non parables si tu es à 3,0 m ou moins d’un mur latéral à la fin (|dx| ≥ demi-largeur − 3,0 m, |Δy| < 2,6 m). Le centre de la salle est sûr : reviens sur l’axe.' },
       { name: 'LE FOND', windup: 0.9, damage: 15, text: 'Un cercle bleu nuit 0x6a9aff à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 0,9 s ; 15 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.82 : LA MACHINE-MONDE (chapitre 6, index 5) a un cinquième gardien, 6-04 LE CONVOYEUR CÉLESTE (niveau 53) — LE BALANCIER
+  {
+    id: 'balancier',
+    name: 'LE BALANCIER',
+    subtitle: 'La faux du convoyeur',
+    chapter: 5,
+    level: 53,
+    hp: 308,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ALTERNÉES : LE BALAYAGE — sept cercles or 0xffc05a de 1,7 m en éventail sur un arc de 4,6 m à ±60° devant lui (télégraphe 1,0 s, 14 dégâts) ; LE CONTRE-POIDS — un cercle or 0xffc05a de 3,2 m verrouillé sur ta position (télégraphe 0,9 s, 15 dégâts) ; récupération 1,4 s (dégâts ×1,5), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LE BALAYAGE', windup: 1.0, damage: 14, text: 'Sept cercles or 0xffc05a à liseré sombre de 1,7 m, en éventail sur un arc de 4,6 m centré sur la direction gardien → ta position verrouillée, de −60° à +60° (une marque tous les 20°), pendant 1,0 s ; 14 dégâts non parables si tu es à 1,7 m ou moins de l’une des sept marques à la fin (|Δy| < 2,6 m). Sors de l’éventail par le côté ou recule au-delà de l’arc.' },
+      { name: 'LE CONTRE-POIDS', windup: 0.9, damage: 15, text: 'Un cercle or 0xffc05a à liseré sombre de 3,2 m, centré sur ta position verrouillée au début de l’armement et de rayon fixe pendant 0,9 s ; 15 dégâts non parables si tu es dans le cercle à la fin (distance au centre ≤ 3,2 m, |Δy| < 2,6 m). Sors du cercle à pied ou dash dehors. Puis il s’ouvre 1,4 s (anneau doré, dégâts ×1,5), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

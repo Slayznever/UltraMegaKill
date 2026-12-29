@@ -695,6 +695,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('filet', 'van');
   // Nouvelles espèces (v1.81) : LA SÈVE et L’ÉTOUPE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('seve', 'etoupe');
+  // Nouvelles espèces (v1.82) : LA SECOUSSE et LE MUET rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('secousse', 'muet');
   return pool;
 }
 
@@ -797,6 +799,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'siphon' || type === 'tison') return wave >= 16 ? 2 : 1;
   if (type === 'filet' || type === 'van') return wave >= 16 ? 2 : 1;
   if (type === 'seve' || type === 'etoupe') return wave >= 16 ? 2 : 1;
+  if (type === 'secousse' || type === 'muet') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -1147,6 +1150,8 @@ export class Game {
   private coopGen = 0;
   private coopMate: CoopAvatar | null = null;
   private coopMatePos = new THREE.Vector3();
+  /** v1.82 — LE MUET : dernier compteur de tirs reçu de l'invité (champ f du message de position, ~14 Hz). */
+  private coopMateShotSeq = 0;
   private coopMateYaw = 0;
   private coopMatePitch = 0;
   private coopMateRecvAt = 0;
@@ -2589,7 +2594,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.81) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.82) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -3050,7 +3055,7 @@ export class Game {
       this.enemies.spawn('sentinelle', new THREE.Vector3(sx, sy, sz), false, { variant: sentinelVariant });
       this.onEnemySpawned();
     }
-    // BOSS DE SALLE (v1.26, trente gardiens en v1.81 dans ROOM_BOSSES) : un gardien court par salle, hors épreuve, Rush et défi.
+    // BOSS DE SALLE (v1.26, trente et un gardiens en v1.82 dans ROOM_BOSSES) : un gardien court par salle, hors épreuve, Rush et défi.
     // La herse reste ouverte tant que le joueur n'entre pas dans la salle intermédiaire (updateRoomBoss).
     {
       const def = trial || this.rush.active ? null : roomBossForLevel(level);
@@ -8072,6 +8077,7 @@ export class Game {
         const z = Number(msg.z);
         if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
           this.coopMatePos.set(x, y, z);
+          if (Number.isFinite(Number(msg.f))) this.coopMateShotSeq = Math.max(0, Math.round(Number(msg.f)));
           this.coopMateYaw = Number(msg.w) || 0;
           this.coopMatePitch = Number(msg.p) || 0;
           this.coopMateRecvAt = performance.now();
@@ -8250,6 +8256,7 @@ export class Game {
       this.coopMateYaw = 0;
     }
     this.coopMatePos.set(start.x + 1.3, start.y, start.z + 0.8);
+    this.coopMateShotSeq = 0;
     this.coopMatePitch = 0;
     this.coopMateRecvAt = performance.now();
     this.coopMate = new CoopAvatar(0xffb060);
@@ -8259,6 +8266,7 @@ export class Game {
       alive: () => this.coop.active && !this.coop.ended && !this.coop.guestDowned && performance.now() - this.coopMateRecvAt < 6000,
       pos: this.coopMatePos,
       onDamage: (amount, fromPos) => this.coopHostPartnerDamage(amount, fromPos),
+      shots: () => this.coopMateShotSeq,
     });
     this.coopPeer?.send(
       JSON.stringify({
@@ -8776,6 +8784,7 @@ export class Game {
           z: Math.round(p.pos.z * 100) / 100,
           w: Math.round(p.yaw * 1000) / 1000,
           p: Math.round(p.pitch * 1000) / 1000,
+          f: p.shotSeq,
         }),
       );
     }

@@ -323,7 +323,8 @@ export type RoomLayout =
   | 'tirebouchon'
   | 'ratelier'
   | 'croisillon'
-  | 'reduit';
+  | 'reduit'
+  | 'cirque';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -373,6 +374,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   ratelier: 'LE RÂTELIER',
   croisillon: 'LE CROISILLON',
   reduit: 'LE RÉDUIT',
+  cirque: 'LE CIRQUE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -463,14 +465,12 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   17: 'cuves',
   23: 'cuves',
   5: 'puits',
-  32: 'puits',
   // v1.47 (lot 4) — deux dispositions neuves des chapitres 5 à 7, hors niveaux à gardien de salle :
   // ROTONDE DES STATUES (Panthéon) en 5-03 (43) et 5-07 (47) ; GALERIES DE CONDUITES en 6-03 (53),
   // 6-07 (57), 7-03 (63) et 7-07 (67). TURBINES JUMELLES (54) et ENGRENAGES DE CUIVRE (64) restent.
   43: 'rotonde',
   47: 'rotonde',
   53: 'conduites',
-  57: 'conduites',
   63: 'conduites',
   67: 'conduites',
   // v1.50 — trois dispositions neuves, une par chapitre 5 à 7, hors niveaux à gardien de salle et
@@ -506,6 +506,13 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // niveaux sans gardien de salle dont l'arène reste libre. L'enceinte en U est derrière la herse. La 6-06 (55) garde son
   // décor et son tirage (salle de trame).
   26: 'reduit',
+  // v1.82 — 48e disposition, LE CIRQUE, pour le chapitre 4 (L'ABÎME, indice 3) et le chapitre 6 (LA MACHINE-MONDE, indice 5) :
+  // 4-03 LE LAC NOIR (32, ex-PUITS DES PASSERELLES, partagé avec 1-06) et 6-08 LA DYNAMO (57, ex-GALERIES DE CONDUITES,
+  // partagé avec 6-03, 7-03 et 7-07), deux niveaux sans gardien de salle dont l'arène reste libre, l'anneau étant derrière
+  // la herse. Six blocs bas (0,95 m) en anneau de 5,0 m autour du centre, deux ouvertures (entrée et fond). La 6-06 (55)
+  // garde son décor et son tirage (salle de trame).
+  32: 'cirque',
+  57: 'cirque',
   // v1.63 — 30e disposition, BELVÉDÈRE SUR PILOTIS, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 2
   // (LA FOURNAISE, indices 2) : 1-08 LE VENTRE (7) et 2-03 COFFRE-FORT 02 (12), deux niveaux sans gardien de
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -1062,6 +1069,18 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * 3.2, z: -l * 0.46, sx: 1.6, sy: 0.95, sz: 1.6 });
       blocks.push({ x: x + side * 3.2, z: -l * 0.76, sx: 1.6, sy: 0.95, sz: 1.6 });
+    }
+  } else if (layout === 'cirque') {
+    // Le Cirque (v1.82, 48e disposition ; 4-03 LE LAC NOIR (32) et 6-08 LA DYNAMO (57)) : six blocs bas de 1,5 m de côté et
+    // 0,95 m de haut (sautables) posés en anneau de 5,0 m de rayon autour du centre de la salle (x ; z = −0,58 l), aux angles
+    // k × 45° sauf l'entrée (0°) et le fond (180°) : deux ouvertures de 7,1 m (arc) sur l'axe de la salle. Six blocs, tous
+    // solides (layoutBlocks). Le sas d'entrée (z de 0 à −7 m) et l'arène du gardien (z de −0,34 l à 0) restent libres : le
+    // premier bloc est à z = −0,58 l + 3,54 m au moins.
+    const cz = -l * 0.58;
+    for (let k = 1; k < 8; k++) {
+      if (k === 4) continue;
+      const a = (k * Math.PI) / 4;
+      blocks.push({ x: x + Math.sin(a) * 5.0, z: cz + Math.cos(a) * 5.0, sx: 1.5, sy: 0.95, sz: 1.5 });
     }
   } else if (layout === 'reduit') {
     // Le Réduit (v1.81, 47e disposition ; 3-07 LE MARTEAU (26) et 7-09 LE GRAND PASSAGE (68)) : une enceinte solide en U
@@ -1765,6 +1784,18 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
     13: 'etoupe', 22: 'etoupe', 46: 'etoupe',    // 2-04 LE GRAND LIVRE, 3-03 LE CREUSET, 5-07 LE TRÔNE VIDE
   };
 
+  // v1.82 — placement en dur : trois niveaux précis par espèce (chapitres différents), hors niveaux à gardien de salle, hors
+  // fins de chapitre et hors 6-06 (55, salle de trame). Chaque niveau porte un emplacement imposé de plus (même effectif : un
+  // emplacement existant change de type), à (p.x + 3,3 ; −8,5) pour LA SECOUSSE (1-07, 3-07, 5-03) et à (p.x − 3,4 ; −8,5)
+  // pour LE MUET (3-03, 4-09, 7-02) : même z que les vagues v1.69 à v1.81, hors blocs, hors des caisses et barils et hors des
+  // autres emplacements (positions libres : ni ±0,9, +2,7, ±4,5, ±6,0, ±7,0, ±7,8, ±8,5, +9,0, ni les dx propres aux v1.79–v1.81).
+  const V182_FORCED_SECOUSSE: Record<number, EnemyType> = {
+    6: 'secousse', 26: 'secousse', 42: 'secousse',    // 1-07 LES FOURCHES, 3-07 LE MARTEAU, 5-03 LE CHŒUR DE MARBRE
+  };
+  const V182_FORCED_MUET: Record<number, EnemyType> = {
+    22: 'muet', 38: 'muet', 61: 'muet',    // 3-03 LE CREUSET, 4-09 LA DERNIÈRE PORTE, 7-02 LES PASSAGES
+  };
+
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
   const ch = Math.floor(level / LEVELS_PER_CHAPTER);
@@ -2293,6 +2324,22 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     const fx = forcedV181Seve
       ? level === 4 ? p.x + 4.6 : level === 11 ? p.x + 6.8 : p.x - 7.2
       : level === 13 ? p.x - 4.8 : level === 22 ? p.x - 6.4 : p.x - 7.6;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = type;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.82 — placement en dur, en dernier : un emplacement de plus porte LA SECOUSSE ou LE MUET (à z = −8,5), même effectif et
+  // sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV182Secousse = V182_FORCED_SECOUSSE[level];
+  const forcedV182Muet = V182_FORCED_MUET[level];
+  if (forcedV182Secousse || forcedV182Muet) {
+    const type = (forcedV182Secousse ?? forcedV182Muet)!;
+    const fx = forcedV182Secousse ? p.x + 3.3 : p.x - 3.4;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
     if (at >= 0) {
       list[at]!.type = type;
@@ -5248,6 +5295,54 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz, night, 42, 26, 1.6);
   }
 
+  // v1.82 — LE CIRQUE (4-03 LE LAC NOIR et 6-08 LA DYNAMO) : décor non solide de l'anneau de six blocs — plateau d'or
+  // sur chaque bloc, halo doré, anneau de lumière au centre du cercle, arche d'acier à liseré or, brume basse et deux
+  // lampes à arc. Déterministe, aucune collision nouvelle (les six blocs de layoutBlocks font foi), kits existants.
+  private dressV182Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffc05a;
+    const night = 0x6a9aff;
+    const cz = -l * 0.58;
+    for (let k = 1; k < 8; k++) {
+      if (k === 4) continue;
+      const a = (k * Math.PI) / 4;
+      const bx = x + Math.sin(a) * 5.0;
+      const bz = cz + Math.cos(a) * 5.0;
+      this.lightBar(bx, 1.0, bz, 1.6, 0.07, 1.6, gold, 0.8);
+      this.addGlow(bx, 1.2, bz, gold, 1.5, 1.5, 0.14);
+    }
+    this.lightBar(x, 0.05, cz, 2.6, 0.03, 2.6, gold, 0.5);
+    this.lightBar(x, 0.055, cz, 1.2, 0.03, 1.2, night, 0.5);
+    this.addGlow(x, 0.5, cz, gold, 3.0, 3.0, 0.12);
+    this.ceilingArch(x, w - 0.2, cz - 0.4, h, 'steel', gold, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.32, 1.5, 2.6, gold, 0.08);
+    this.pulseLamp(this.buildLevel, x - 3.2, h - 2.4, cz + 1.6, gold, 40, 26, 1.6);
+    this.pulseLamp(this.buildLevel, x + 3.2, h - 2.4, cz - 1.6, night, 36, 24, 1.7);
+  }
+
+  // v1.82 — SALLE DU BALANCIER (6-04 LE CONVOYEUR CÉLESTE, niveau 53) : décor non solide — deux colonnes de cuivre à
+  // liseré or le long de l'arène, deux bras de fléau factices, cercle de cuivre au sol sous le gardien, arche d'acier à
+  // liseré or, brume basse et une lampe à arc dorée. Aucune collision nouvelle.
+  private dressV182Balancier(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffc05a;
+    const brass = 0xb06a2a;
+    const cz = -l * 0.17;
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 1.7);
+      this.solid(px, 0, cz, 0.9, 3.2, 0.9, 'brass', false);
+      this.solid(px, 3.2, cz, 1.2, 0.22, 1.05, 'steel', false);
+      this.lightBar(px, 3.45, cz, 0.32, 0.1, 0.32, gold, 0.9);
+      this.lightBar(px - side * 0.75, 1.6, cz, 1.4, 0.12, 0.16, brass, 0.6);
+      this.lightBar(px, 0.08, cz, 1.6, 0.06, 1.6, gold, 0.35);
+      this.addGlow(px, 3.6, cz, gold, 1.6, 2.0, 0.12);
+    }
+    this.lightBar(x, 0.045, cz, 0.08, 0.02, 6.0, brass, 0.45);
+    this.lightBar(x - 1.8, 0.045, cz, 0.06, 0.02, 5.2, gold, 0.35);
+    this.lightBar(x + 1.8, 0.045, cz, 0.06, 0.02, 5.2, gold, 0.35);
+    this.ceilingArch(x, w - 0.2, cz, h, 'steel', gold, Math.min(2.0, h * 0.22));
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, w * 0.32, 1.5, 3.0, gold, 0.08);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, gold, 42, 26, 1.7);
+  }
+
   private dressV174Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffd870;
     const ivory = 0xfff2d8;
@@ -7925,8 +8020,12 @@ void main() {
     if (info.index === 24) this.dressV180Massicot(x, w, l, h);
     // v1.81 — LE RÉDUIT (3-07 et 7-09) : liserés de l'enceinte en U et du banc, halos bleu nuit, arche, brume et deux lampes.
     if (layout === 'reduit') this.dressV181Layout(x, w, l, h);
+    // v1.82 — LE CIRQUE (4-03 et 6-08) : plateaux d'or sur les six blocs, anneau central, arche, brume et deux lampes.
+    if (layout === 'cirque') this.dressV182Layout(x, w, l, h);
     // v1.81 — SALLE DU GOUFFRE (4-06, niveau 35) : deux rampes de pierre à liseré bleu nuit, rails au sol, arche, brume et une lampe.
     if (info.index === 35) this.dressV181Gouffre(x, w, l, h);
+    // v1.82 — SALLE DU BALANCIER (6-04, niveau 53) : deux colonnes de cuivre à liseré or, bras factices, arche, brume et une lampe.
+    if (info.index === 53) this.dressV182Balancier(x, w, l, h);
     // v1.69 — FORME : 5-09 LE SANCTUAIRE (niveau 48) seulement ; décor et lumière non solides, ni blocs ni ennemis.
     if (info.index === 48) this.dressV169Sanctuaire(x, w, l, h);
     // Dangers de salle (v1.22) : un type par chapitre, 1 à 2 par salle procédurale, à des emplacements

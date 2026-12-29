@@ -167,6 +167,7 @@ export class Player {
     this.invulnerable = 0.6;
     this.iceT = 0;
     this.jamT = 0;
+    this.shotSeq = 0;
     this.jumpsUsed = 0;
     this.coyote = 0;
     this.jumpBuffer = 0;
@@ -250,6 +251,10 @@ export class Player {
 
   /** v1.81 — L’ÉTOUPE : 0 = armes à feu disponibles ; > 0 = enrayées (secondes restantes). Le poing et le fouet restent intacts. */
   jamT = 0;
+
+  /** v1.82 — LE MUET : nombre de tirs d'arme à feu ou du LANCE-CUIVRE partis depuis le début de la partie (compté par weapons.ts,
+   *  jamais par le poing, le fouet ni le whiplash) ; le Muet compare ce compteur au début et à la fin de son armement. */
+  shotSeq = 0;
 
   /** v1.81 — L’ÉTOUPE : enraye les armes à feu et le LANCE-CUIVRE pendant `t` secondes (sans dégât) ; le temps ne s'ajoute
    *  jamais, il se prolonge. Le poing, le fouet et tous les déplacements restent intacts. */
