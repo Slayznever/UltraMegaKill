@@ -934,3 +934,325 @@
     }
   }
 }
+
+/* =========================================================
+   VAGUE 91 — accents de la v1.77, tableau de trame 6-06,
+   bloc #design-v177, focus clavier (habillage seul, aucun
+   contenu, aucun chiffre, aucune ancre). Les transitions et
+   animations restent coupées par prefers-reduced-motion et
+   par le réglage .reduce-motion (règles de la vague 90).
+   ========================================================= */
+
+@media screen {
+  /* ---------------- accents v1.77 : cartes de la section ---------------- */
+
+  #guide-main .v137-card[data-v177-feature='01'] {
+    border-top-color: rgba(58, 232, 192, 0.8);
+  }
+
+  #guide-main .v137-card[data-v177-feature='02'] {
+    border-top-color: rgba(142, 224, 74, 0.8);
+  }
+
+  #guide-main .v137-card[data-v177-feature='03'] {
+    border-top-color: rgba(255, 233, 176, 0.85);
+  }
+
+  #guide-main .v137-card[data-v177-feature='04'] {
+    border-top-color: rgba(255, 216, 112, 0.8);
+  }
+
+  #guide-main .v137-card[data-v177-feature='05'] {
+    border-top-color: rgba(240, 176, 110, 0.75);
+  }
+
+  @media (hover: hover) {
+    #guide-main .v137-card[data-v177-feature='01']:hover {
+      border-top-color: #7bffe6;
+    }
+
+    #guide-main .v137-card[data-v177-feature='02']:hover {
+      border-top-color: #a8f070;
+    }
+
+    #guide-main .v137-card[data-v177-feature='03']:hover {
+      border-top-color: #fff2cf;
+    }
+
+    #guide-main .v137-card[data-v177-feature='04']:hover {
+      border-top-color: #ffdc8c;
+    }
+
+    #guide-main .v137-card[data-v177-feature='05']:hover {
+      border-top-color: #ffc890;
+    }
+  }
+
+  /* rythme de la section v1.77 : grille, galerie, lecture */
+  #guide-main #v177 .v137-grid {
+    margin-top: 6px;
+  }
+
+  #guide-main #v177 .v137-shots {
+    margin-top: 22px;
+  }
+
+  #guide-main #v177 .v151-lecture {
+    margin-top: 42px;
+    padding-top: 34px;
+    border-top: 1px solid var(--w90-line);
+  }
+
+  /* ---------------- fiches d'espèces et de gardiens v1.77 ---------------- */
+
+  #guide-main .v151-species__card[data-v177-check='niche'] {
+    border-top-color: rgba(58, 232, 192, 0.9);
+  }
+
+  #guide-main .v151-species__card[data-v177-check='basilic'] {
+    border-top-color: rgba(142, 224, 74, 0.9);
+  }
+
+  #guide-main .v151-species__card[data-v177-check='reliquaire'] {
+    border-top-color: rgba(255, 233, 176, 0.9);
+  }
+
+  #guide-main .v151-species__card[data-v177-check='diagonale'] {
+    border-top-color: rgba(255, 216, 112, 0.9);
+  }
+
+  #guide-main .gsl-card#espece-niche {
+    border-top-color: rgba(58, 232, 192, 0.9);
+  }
+
+  #guide-main .gsl-card#espece-basilic {
+    border-top-color: rgba(142, 224, 74, 0.9);
+  }
+
+  #guide-main .gsl-card#gardien-reliquaire {
+    border-top-color: rgba(255, 233, 176, 0.9);
+  }
+
+  @media (hover: hover) {
+    #guide-main .v151-species__card[data-v177-check='niche']:hover {
+      border-top-color: #7bffe6;
+    }
+
+    #guide-main .v151-species__card[data-v177-check='basilic']:hover {
+      border-top-color: #a8f070;
+    }
+
+    #guide-main .v151-species__card[data-v177-check='reliquaire']:hover {
+      border-top-color: #fff2cf;
+    }
+
+    #guide-main .v151-species__card[data-v177-check='diagonale']:hover {
+      border-top-color: #ffdc8c;
+    }
+
+    #guide-main .gsl-card#espece-niche:hover {
+      border-top-color: #7bffe6;
+    }
+
+    #guide-main .gsl-card#espece-basilic:hover {
+      border-top-color: #a8f070;
+    }
+
+    #guide-main .gsl-card#gardien-reliquaire:hover {
+      border-top-color: #fff2cf;
+    }
+  }
+
+  /* ---------------- champs de recherche : boîte compacte ---------------- */
+
+  #guide-main .gsl__tools .search {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 520px;
+    min-height: 38px;
+    background: #0a0908;
+    border-color: rgba(231, 225, 214, 0.16);
+  }
+
+  #guide-main .gsl__tools .search:focus-within {
+    border-color: var(--w90-gold);
+    box-shadow: 0 0 0 2px rgba(240, 194, 122, 0.22);
+  }
+
+  #guide-main .gsl__tools .search input {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  /* ---------------- focus clavier lisible ---------------- */
+
+  #guide-main .gsl-card:focus-visible,
+  #guide-main .v137-card:focus-visible,
+  #guide-main .v151-species__card:focus-visible,
+  #guide-main .v137-shot:focus-visible {
+    outline: 2px solid var(--w90-gold);
+    outline-offset: 3px;
+  }
+
+  #guide-main a:focus-visible,
+  #guide-main button:focus-visible,
+  #guide-main input:focus-visible {
+    outline: 2px solid var(--w90-gold);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  #guide-main .gsl-card:focus-within,
+  #guide-main .v137-card:focus-within,
+  #guide-main .v151-species__card:focus-within {
+    border-color: var(--w90-line-strong);
+  }
+
+  /* ---------------- bloc #design-v177 ---------------- */
+
+  #guide-main #design-v177 {
+    margin-top: 24px;
+    padding: 20px 22px 22px;
+    border: 1px solid var(--w90-line);
+    border-left: 2px solid rgba(240, 194, 122, 0.65);
+    border-radius: 6px;
+    background: var(--w90-panel-quiet);
+    box-shadow: var(--w90-shadow);
+  }
+
+  #guide-main #design-v177 h5 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(240, 194, 122, 0.28);
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
+    color: #ffdc9e;
+  }
+
+  #guide-main #design-v177 p {
+    font-size: 14px;
+    line-height: 1.72;
+    color: var(--w90-body);
+  }
+
+  #guide-main #design-v177 p b {
+    color: var(--w90-gold);
+    font-weight: 600;
+  }
+
+  #guide-main #design-v177 .grn-table-wrap {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  /* ---------------- tableau #render-perf-v177-table ---------------- */
+
+  #guide-main #render-perf-v177-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+  }
+
+  #guide-main #render-perf-v177-table tbody th {
+    white-space: nowrap;
+  }
+
+  #guide-main #render-perf-v177-table tbody td {
+    padding: 12px 12px;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+
+  #guide-main #render-perf-v177-table tbody tr {
+    border-left: 2px solid transparent;
+  }
+
+  #guide-main #render-perf-v177-table tr[data-perf-pass='1'] {
+    border-left-color: rgba(120, 214, 160, 0.7);
+  }
+
+  #guide-main #render-perf-v177-table tr[data-perf-pass='2'] {
+    border-left-color: rgba(240, 176, 110, 0.85);
+  }
+
+  #guide-main #render-perf-v177-table tr[data-perf-pass='1'] td[data-label='v1.77'] {
+    color: #d9f7e6;
+    font-weight: 600;
+  }
+
+  #guide-main #render-perf-v177-table tr[data-perf-pass='2'] td[data-label='v1.77'] {
+    color: #ffd9a0;
+    font-weight: 600;
+  }
+
+  #guide-main #render-perf-v177-table tr[data-perf-pass='1'] td[data-label='STATUT'] {
+    color: #bfe8cf;
+  }
+
+  #guide-main #render-perf-v177-table tr[data-perf-pass='2'] td[data-label='STATUT'] {
+    color: #ffcf8a;
+  }
+
+  /* ---------------- mobile ---------------- */
+
+  @media screen and (max-width: 640px) {
+    #guide-main .gsl__tools .search {
+      width: 100%;
+      max-width: 100%;
+      min-height: 42px;
+    }
+
+    #guide-main .gsl__tools .search input {
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    #guide-main #v177 .v137-shots {
+      margin-top: 16px;
+    }
+
+    #guide-main #v177 .v151-lecture {
+      margin-top: 30px;
+      padding-top: 24px;
+    }
+
+    #guide-main #design-v177 {
+      margin-top: 18px;
+      padding: 16px 14px 18px;
+      border-radius: 5px;
+    }
+
+    #guide-main #design-v177 h5 {
+      font-size: 13px;
+      line-height: 1.55;
+      letter-spacing: 0.06em;
+    }
+
+    #guide-main #design-v177 p {
+      font-size: 16px;
+      line-height: 1.64;
+    }
+
+    #guide-main #render-perf-v177-table {
+      min-width: 0;
+    }
+
+    #guide-main #render-perf-v177-table tbody th {
+      white-space: normal;
+    }
+
+    #guide-main #render-perf-v177-table tbody td {
+      padding: 9px 0;
+      white-space: normal;
+    }
+
+    #guide-main #render-perf-v177-table tbody tr {
+      border-left-width: 3px;
+    }
+
+    #guide-main #render-perf-v177-table tbody td::before {
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+  }
+}

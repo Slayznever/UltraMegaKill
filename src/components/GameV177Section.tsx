@@ -33,7 +33,7 @@ export function GameV177Section() {
         data-v177-tg-max="1"
       >
         {V177_FEATURES.map((feature) => (
-          <article className="v137-card" key={feature.num}>
+          <article className="v137-card" key={feature.num} data-v177-feature={feature.num}>
             <span className="v137-card__num" aria-hidden="true">
               {feature.num}
             </span>
