@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  LAYOUT_CHAPTERS,
+  LAYOUT_ROWS,
+  LAYOUT_TOTAL,
+  LAYOUT_UNUSED,
+  LAYOUTS_BY_ID,
+  layoutHaystack,
+  layoutLevelLabel,
+  type LayoutRow,
+} from '../data/layoutsIndex';
+import { normalizeSearch } from '../data/search';
+import { parseHashId } from '../lib/deepLink';
+import { audio } from '../lib/audio';
+import { SectionHead } from './ui';
+
+type ChapterFilter = 'all' | number;
+
+function LayoutCard({ row, order }: { row: LayoutRow; order: number }) {
+  const count = row.levels.length;
+  return (
+    <li
+      className="lxi-card"
+      id={`disposition-${row.id}`}
+      data-layout={row.id}
+      data-order={order}
+      data-chapter={row.chapters.map((chapter) => chapter.number).join(' ')}
+      data-levels={row.levels.map((level) => level.code).join(' ')}
+      data-count={count}
+      tabIndex={-1}
+    >
+      <header className="lxi-card__head">
+        <h3>
+          {String(order).padStart(2, '0')} — {row.name}
+        </h3>
+        <span className="lxi-card__count">
+          {count} NIVEAU{count > 1 ? 'X' : ''}
+        </span>
+      </header>
+      <p className="lxi-card__id">
+        ID TECHNIQUE · <code>{row.id}</code>
+      </p>
+      <dl className="lxi-card__dl">
+        <div data-layout-row="chapter">
+          <dt>CHAPITRE</dt>
+          <dd>
+            {row.chapters.length > 0
+              ? row.chapters.map((chapter) => `CHAPITRE ${chapter.number} · ${chapter.name}`).join(' · ')
+              : 'AUCUN NIVEAU NE TIRE CETTE DISPOSITION (roomLayoutFor)'}
+          </dd>
+        </div>
+        <div data-layout-row="levels">
+          <dt>NIVEAUX</dt>
+          <dd>
+            {count > 0 ? (
+              <span className="lxi-card__levels">{row.levels.map(layoutLevelLabel).join(' · ')}</span>
+            ) : (
+              'AUCUN'
+            )}
+          </dd>
+        </div>
+      </dl>
+      <p className="lxi-card__links">
+        <a href="#sim-rendu-dispositions" onClick={() => audio.click()}>
+          TABLEAU DES DISPOSITIONS — RENDU
+        </a>{' '}
+        ·{' '}
+        <a href="#dispositions" onClick={() => audio.click()}>
+          LES {LAYOUT_TOTAL} DISPOSITIONS DE SALLE
+        </a>
+      </p>
+    </li>
+  );
+}
+
+/**
+ * Page « LES 44 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
+ * (nom, identifiant technique, chapitre déduit du code de niveau, niveaux et nombre de niveaux),
+ * recherche par nom et filtre par chapitre, lien profond #disposition-<id>.
+ */
+export function GameLayoutIndex() {
+  const [chapter, setChapter] = useState<ChapterFilter>('all');
+  const [query, setQuery] = useState('');
+  const [target, setTarget] = useState<{ id: string; tick: number } | null>(null);
+
+  // Lien profond #disposition-<id> : efface la recherche et le filtre, vise la fiche.
+  useEffect(() => {
+    const apply = () => {
+      const id = parseHashId(window.location.hash, 'disposition');
+      if (!id || !LAYOUTS_BY_ID.has(id)) return;
+      setQuery('');
+      setChapter('all');
+      setTarget((prev) => ({ id, tick: (prev?.tick ?? 0) + 1 }));
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, []);
+
+  useEffect(() => {
+    if (!target || query.trim() || chapter !== 'all') return;
+    const card = document.getElementById(`disposition-${target.id}`);
+    if (!card) return;
+    const timer = window.setTimeout(() => {
+      card.scrollIntoView({ behavior: 'instant', block: 'start' });
+      card.focus({ preventScroll: true });
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [target, query, chapter]);
+
+  const list = useMemo(() => {
+    const needle = normalizeSearch(query.trim());
+    return LAYOUT_ROWS.filter((row) => {
+      if (chapter !== 'all' && !row.chapters.some((item) => item.id === chapter)) return false;
+      if (!needle) return true;
+      return normalizeSearch(layoutHaystack(row)).includes(needle);
+    });
+  }, [query, chapter]);
+
+  const pick = (next: ChapterFilter): void => {
+    setChapter(next);
+    audio.click();
+  };
+
+  return (
+    <section id="dispositions" className="guide-section gsl lxi" aria-labelledby="dispositions-title">
+      <SectionHead
+        id="dispositions"
+        kicker={`08+++ // LES ${LAYOUT_TOTAL} DISPOSITIONS DE SALLE`}
+        title={
+          <>
+            LES {LAYOUT_TOTAL} DISPOSITIONS DE SALLE,
+            <br />
+            <span className="is-blood">UNE FICHE PAR DISPOSITION, SES NIVEAUX ET SON CHAPITRE.</span>
+          </>
+        }
+        intro={`Les ${LAYOUT_TOTAL} dispositions de salle du jeu, lues dans src/data/gameLayouts.ts (régénéré depuis game-src/src/game/level/level.ts : ROOM_LAYOUT_NAMES, roomLayoutFor) et les noms des 70 niveaux de LEVEL_META. Chaque fiche donne le nom du jeu, l’identifiant technique, le chapitre déduit du premier chiffre du code de niveau, les niveaux où la disposition est imposée ou tirée, et leur nombre. Aucune description de décor n’est ajoutée.`}
+        tag="FAIT"
+      />
+
+      <p className="grn-note gsl__lead">
+        Une disposition est la forme de la salle d’un niveau procédural : blocs solides, couverture et passages. Le tableau
+        complet est aussi dans{' '}
+        <a href="#sim-rendu-dispositions" onClick={() => audio.click()}>
+          DISPOSITIONS DE SALLE — RENDU
+        </a>
+        , le chapitre 7 dans{' '}
+        <a href="#copper-levels-table" onClick={() => audio.click()}>
+          LE TABLEAU DU CHAPITRE 7
+        </a>{' '}
+        et la 44e dans{' '}
+        <a href="#v178" onClick={() => audio.click()}>
+          LA VAGUE v1.78
+        </a>
+        . Chaque fiche a son lien profond : <code>#disposition-&lt;id&gt;</code> (par exemple{' '}
+        <code>#disposition-tirebouchon</code>).
+      </p>
+
+      <p
+        className="gsl__stats"
+        data-layouts-total={LAYOUT_TOTAL}
+        data-layouts-unused={LAYOUT_UNUSED}
+      >
+        {LAYOUT_TOTAL} DISPOSITIONS · {LAYOUT_CHAPTERS.length} CHAPITRES ·{' '}
+        {LAYOUT_TOTAL - LAYOUT_UNUSED} TIRÉES PAR AU MOINS UN NIVEAU · {LAYOUT_UNUSED} SANS NIVEAU DANS roomLayoutFor
+      </p>
+
+      <div className="gsl__tools">
+        <label className="search">
+          <span className="sr-only">Rechercher une disposition de salle</span>
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="RECHERCHER UNE DISPOSITION (NOM, IDENTIFIANT)…"
+            autoComplete="off"
+          />
+          {query ? (
+            <button type="button" onClick={() => setQuery('')} aria-label="Effacer la recherche">
+              ✕
+            </button>
+          ) : null}
+        </label>
+        <div className="filters filters--small gro__filters gsl__filters lxi__filters" role="group" aria-label="Filtrer par chapitre">
+          <button
+            type="button"
+            aria-pressed={chapter === 'all'}
+            className={chapter === 'all' ? 'is-active' : ''}
+            onClick={() => pick('all')}
+            data-layout-chapter="all"
+          >
+            TOUS LES CHAPITRES
+          </button>
+          {LAYOUT_CHAPTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={chapter === item.id}
+              className={chapter === item.id ? 'is-active' : ''}
+              onClick={() => pick(item.id)}
+              data-layout-chapter={item.number}
+            >
+              CHAP. {item.number} · {item.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="gsl__count" aria-live="polite" data-layouts-count={list.length}>
+        {list.length} DISPOSITION{list.length > 1 ? 'S' : ''} AFFICHÉE{list.length > 1 ? 'S' : ''} SUR {LAYOUT_TOTAL}
+      </p>
+
+      {list.length > 0 ? (
+        <ul className="lxi__list">
+          {list.map((row) => (
+            <LayoutCard key={row.id} row={row} order={LAYOUT_ROWS.indexOf(row) + 1} />
+          ))}
+        </ul>
+      ) : (
+        <p className="grn-note">
+          AUCUNE DISPOSITION NE CORRESPOND À CETTE RECHERCHE. Effacer la recherche ou choisir TOUS LES CHAPITRES pour revoir
+          les {LAYOUT_TOTAL} dispositions.
+        </p>
+      )}
+    </section>
+  );
+}

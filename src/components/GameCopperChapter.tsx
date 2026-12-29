@@ -22,6 +22,8 @@ import { GAME_LAYOUTS } from '../data/gameLayouts';
 import { renderNumber } from '../data/gameRender';
 import { audio } from '../lib/audio';
 
+const layoutIds = new Set(GAME_LAYOUTS.map((layout) => layout.id));
+
 const layoutGlyph = (id: string): string => {
   if (id === 'passages') return '▥▥';
   if (id === 'herses') return '≡≡≡';
@@ -134,9 +136,20 @@ export function GameCopperChapter() {
                   <small>{level.subtitle}</small>
                 </th>
                 <td data-label="DISPOSITION">
-                  <span className="gcu-layout" data-layout={level.layoutId}>
-                    {layoutGlyph(level.layoutId)} {level.layoutName}
-                  </span>
+                  {layoutIds.has(level.layoutId) ? (
+                    <a
+                      className="gcu-layout"
+                      data-layout={level.layoutId}
+                      href={`#disposition-${level.layoutId}`}
+                      onClick={() => audio.click()}
+                    >
+                      {layoutGlyph(level.layoutId)} {level.layoutName}
+                    </a>
+                  ) : (
+                    <span className="gcu-layout" data-layout={level.layoutId}>
+                      {layoutGlyph(level.layoutId)} {level.layoutName}
+                    </span>
+                  )}
                 </td>
                 <td data-label="BOSS">
                   <a className="glv-boss" href={bossHref(level)} onClick={() => audio.click()}>
@@ -410,9 +423,20 @@ export function GameCopperChapter() {
               </div>
               <b className="gcu-node__name">{level.name}</b>
               <span className="gcu-node__sub">{level.subtitle}</span>
-              <span className="gcu-node__layout" data-layout={level.layoutId}>
-                {layoutGlyph(level.layoutId)} {level.layoutName}
-              </span>
+              {layoutIds.has(level.layoutId) ? (
+                <a
+                  className="gcu-node__layout"
+                  data-layout={level.layoutId}
+                  href={`#disposition-${level.layoutId}`}
+                  onClick={() => audio.click()}
+                >
+                  {layoutGlyph(level.layoutId)} {level.layoutName}
+                </a>
+              ) : (
+                <span className="gcu-node__layout" data-layout={level.layoutId}>
+                  {layoutGlyph(level.layoutId)} {level.layoutName}
+                </span>
+              )}
               <a className="gcu-node__boss" href={bossHref(level)} onClick={() => audio.click()}>
                 {level.bossName} · {level.bossHp} PV <span aria-hidden="true">↗</span>
               </a>
@@ -507,7 +531,9 @@ export function GameCopperChapter() {
               {GAME_LAYOUTS.filter((layout) => COPPER_LEVELS.some((level) => level.layoutId === layout.id)).map((layout) => (
                 <li key={layout.id} data-layout={layout.id}>
                   <b>
-                    {layoutGlyph(layout.id)} {layout.name}
+                    <a href={`#disposition-${layout.id}`} onClick={() => audio.click()}>
+                      {layoutGlyph(layout.id)} {layout.name}
+                    </a>
                   </b>
                   <span>{layout.levels.join(', ')}</span>
                 </li>

@@ -27,6 +27,7 @@ import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
 import { DESIGN_V178, RENDER_PERF_V178 } from '../data/gameV178Render';
+import { audio } from '../lib/audio';
 import { DESIGN_V177, RENDER_PERF_V177 } from '../data/gameV177Render';
 import { DESIGN_V176, RENDER_PERF_V176 } from '../data/gameV176Render';
 import { DESIGN_V175, RENDER_PERF_V175 } from '../data/gameV175Render';
@@ -5198,7 +5199,11 @@ export function GameRenderPanel() {
             <tbody>
               {GAME_LAYOUTS.map((layout) => (
                 <tr key={layout.id} data-layout={layout.id}>
-                  <th scope="row">{layout.name}</th>
+                  <th scope="row">
+                    <a href={`#disposition-${layout.id}`} onClick={() => audio.click()}>
+                      {layout.name}
+                    </a>
+                  </th>
                   <td data-label="NIVEAUX">{layout.levels.join(', ')}</td>
                 </tr>
               ))}

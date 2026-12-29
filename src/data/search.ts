@@ -30,6 +30,7 @@ import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, V124_ENEMY_TYPES, V126_ENEMY_TYPES, V127_ENEMY_TYPES, V131_ENEMY_TYPES, V132_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { ROOM_BOSSES, roomBossLevelCode } from './gameRoomBosses';
 import { GUARDIANS, GUARDIAN_COUNT, guardianHaystack } from './gameGuardians';
+import { LAYOUT_CHAPTERS, LAYOUT_ROWS, LAYOUT_TOTAL, LAYOUT_UNUSED, layoutHaystack } from './layoutsIndex';
 import { SPECIES_LEVELS, SPECIES_LEVELS_STATS } from './gameSpeciesLevels';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from './gameHazards';
@@ -305,6 +306,14 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     sub: `Les ${GUARDIAN_COUNT} gardiens de salle du jeu, lus dans bossData.ts (ROOM_BOSSES) et levels.ts (LEVEL_META, CHAPTERS) : nom, surnom, chapitre, niveau et nom du niveau, points de vie, type d’attaque, attaques avec télégraphe et dégâts, récompense. Tri par chapitre, PV ou type d’attaque, recherche locale, une fiche par gardien avec le lien profond #gardien-<id>.`,
     extra:
       'gardiens de salle gardien boss de salle 27 gardiens herse fiche lien profond gardien- tri chapitre pv type attaque recherche locale bossdata.ts levels.ts room_bosses treuil le treuil 1-03 le convoyeur ressort le ressort 2-08 la chambre forte la poutre reliquaire le reliquaire 5-04 la nef blanche la relique la riposte lingot le lingot 3-08 scories la coulée battant le battant moulin le moulin pilon le pilon lien le lien fourcheur le fourcheur brasier le brasier verrou le verrou soupirail le soupirail tambour le tambour fondeur le fondeur veilleur le veilleur sonneur le sonneur briseur le briseur noyeur le noyeur oeil de la faille oeil de salle couronne la couronne carrousel le carrousel equerre l’equerre regulateur le regulateur forge la forge contrepoids le contrepoids 08++',
+  },
+  {
+    id: 'dispositions',
+    num: '08+++',
+    label: `LES ${LAYOUT_TOTAL} DISPOSITIONS DE SALLE`,
+    sub: `Les ${LAYOUT_TOTAL} dispositions de salle du jeu, lues dans gameLayouts.ts (régénéré depuis level.ts : ROOM_LAYOUT_NAMES, roomLayoutFor) et les noms de niveau de LEVEL_META : nom, identifiant technique, chapitre déduit du code de niveau, niveaux où la disposition est imposée ou tirée, nombre de niveaux. Recherche par nom, filtre par chapitre, une fiche par disposition avec le lien profond #disposition-<id>. ${LAYOUT_TOTAL - LAYOUT_UNUSED} dispositions sont tirées par au moins un niveau, ${LAYOUT_UNUSED} ne le sont par aucun dans roomLayoutFor.`,
+    extra:
+      `dispositions de salle disposition 44 dispositions ${LAYOUT_CHAPTERS.map((chapter) => `chapitre ${chapter.number} ${chapter.name}`).join(' ')} ${LAYOUT_ROWS.map((row) => `${row.name} ${row.id} ${layoutHaystack(row)} disposition-${row.id}`).join(' ')} 08+++ tire-bouchon le tire-bouchon 3-10 5-10 diagonale la diagonale 1-10 4-10`,
   },
   {
     id: 'lexique',
@@ -1004,6 +1013,14 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     rank: `${row.name} OU TROUVER NIVEAUX EMPLACEMENT SURVIE`,
     sub: `${row.hp} PV. Placement forcé : ${row.forcedLevels.length > 0 ? row.forcedLevels.join(', ') : 'aucun'}.${row.hardLevels.length > 0 ? ` Posé en dur (${row.hardSources.join(', ')}) : ${row.hardLevels.join(', ')}.` : ''} Apparitions de niveau (pool) : ${row.poolLevels.length > 0 ? row.poolLevels.join(', ') : 'aucun pool'}. Liste réelle (spawnsForLevel) : ${row.spawnLevels.length > 0 ? row.spawnLevels.join(', ') : 'aucune apparition'}. Survie : ${row.survivalWave > 0 ? `dès la vague ${row.survivalWave}` : 'absent de survivalPool'}.`,
     extra: `${row.type} ou trouver ${row.name} niveaux emplacement force pool survie vague ${row.survivalWave} ${row.forcedLevels.join(' ')} ${row.hardLevels.join(' ')} ${row.poolLevels.join(' ')} ${row.spawnLevels.join(' ')}`,
+  })),
+  ...LAYOUT_ROWS.map((row) => ({
+    id: `disposition-${row.id}`,
+    meta: `SECTION 08+++ · DISPOSITION DE SALLE${row.levels.length > 0 ? ` · ${row.levels.map((level) => level.code).join(', ')}` : ' · SANS NIVEAU'}`,
+    title: `${row.name} — DISPOSITION DE SALLE${row.chapters.length > 0 ? `, CHAPITRE ${row.chapters.map((chapter) => `${chapter.number} ${chapter.name}`).join(' · ')}` : ''}`,
+    rank: `${row.name} DISPOSITION DE SALLE ${row.id} ${row.chapters.map((chapter) => `${chapter.number} ${chapter.name}`).join(' ')} ${row.levels.map((level) => `${level.code} ${level.name}`).join(' ')}`,
+    sub: `ID technique ${row.id}. ${row.levels.length > 0 ? `Niveau${row.levels.length > 1 ? 'x' : ''} : ${row.levels.map((level) => `${level.code} ${level.name}`).join(' · ')} (${row.levels.length}).` : 'Aucun niveau ne tire cette disposition dans roomLayoutFor.'}`,
+    extra: `${layoutHaystack(row)} disposition-${row.id} disposition de salle gameLayouts.ts roomLayoutFor`,
   })),
   ...GUARDIANS.map((row) => ({
     id: `gardien-${row.id}`,

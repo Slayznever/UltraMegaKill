@@ -1,0 +1,244 @@
+/* =========================================================
+   VAGUE 92 — page « LES 44 DISPOSITIONS DE SALLE » (#dispositions)
+   et liens vers les fiches de disposition.
+   Chargé après wave90.css. Cohérent avec polish.css :
+   chiffres tabulaires, survols seulement sur pointeur fin,
+   mouvement réduit respecté, fiches empilées sous 700 px.
+   ========================================================= */
+
+@media screen {
+  /* ---------------- débordement à 1024 px : image et halos du héros, nav ---------------- */
+
+  .hero__media {
+    overflow: hidden;
+  }
+
+  .hero__media img {
+    max-width: 100%;
+  }
+
+  .hero__fx {
+    max-width: 100%;
+  }
+
+  .side-nav {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .side-nav__list {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* État du simulateur : un mot long ne dilate pas la grille (même cause mesurée à 1024 px). */
+  .sim-section .sim-state {
+    min-width: 0;
+  }
+
+  .sim-section .sim-state__item,
+  .sim-section .sim-state__item h4,
+  .sim-section .sim-state__item p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------------- ancrage des fiches ---------------- */
+
+  #guide-main [id^='disposition-'] {
+    scroll-margin-top: calc(var(--top) + 24px);
+  }
+
+  /* ---------------- page des dispositions ---------------- */
+
+  .lxi__filters {
+    flex-wrap: wrap;
+  }
+
+  .lxi__filters button {
+    white-space: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lxi__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .lxi-card {
+    min-width: 0;
+    border: 1px solid rgba(200, 16, 24, 0.28);
+    background: rgba(10, 12, 16, 0.72);
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--t, 200ms) ease, background-color var(--t, 200ms) ease;
+  }
+
+  .lxi-card:target,
+  .lxi-card:focus {
+    outline: none;
+    border-color: rgba(217, 166, 33, 0.7);
+  }
+
+  .lxi-card:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lxi-card:hover {
+      border-color: rgba(217, 166, 33, 0.5);
+      background: rgba(14, 16, 21, 0.86);
+    }
+  }
+
+  .lxi-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    min-width: 0;
+  }
+
+  .lxi-card__head h3 {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.32rem;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  .lxi-card__count {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    border: 1px solid rgba(217, 166, 33, 0.4);
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+
+  .lxi-card__id {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .lxi-card__id code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--bone-dim);
+  }
+
+  .lxi-card__dl {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .lxi-card__dl > div {
+    min-width: 0;
+  }
+
+  .lxi-card__dl dt {
+    margin: 0 0 2px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.45;
+    letter-spacing: 0.11em;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .lxi-card__dl dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--bone-dim);
+    overflow-wrap: anywhere;
+  }
+
+  .lxi-card__levels {
+    display: inline;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .lxi-card__links {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .lxi-card__links a {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ---------------- mouvement réduit ---------------- */
+
+  .reduce-motion .lxi-card {
+    transition: none !important;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  #guide-main [id^='disposition-'] {
+    scroll-margin-top: 140px;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .lxi__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .lxi-card {
+    padding: 12px 12px;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  #guide-main [id^='disposition-'] {
+    scroll-margin-top: 168px;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .lxi-card {
+    transition: none !important;
+  }
+}
