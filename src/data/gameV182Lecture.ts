@@ -64,7 +64,7 @@ export const V182_CHECKS: V182Check[] = [
     counter:
       'Pour LE CONTRE-POIDS, sors du cercle de 3,2 m avant la fin des 0,9 s : il est verrouillé sur ta position au début de l’armement. Pour LE BALAYAGE, quitte les sept cercles de 1,7 m : ils sont centrés sur un arc de 4,6 m autour du gardien, dans ±60° autour de ta position verrouillée (un marqueur tous les 20°, le marqueur central à 4,6 m de lui dans cette direction) ; recule, avance vers le gardien ou décale-toi sur le côté pour t’éloigner de plus de 1,7 m du marqueur le plus proche. Pendant la récupération de 1,4 s, il subit ×1,5 : c’est la fenêtre pour tirer.',
     note:
-      'Où le trouver : 6-04 LE CONVOYEUR CÉLESTE (niveau 53), chapitre 6 LA MACHINE-MONDE (indice 5). LA MACHINE-MONDE passe de quatre à cinq gardiens (6-02, 6-03, 6-04 LE BALANCIER, 6-05, 6-08) ; les sept chapitres comptent 4/4/5/5/4/5/4 = 31 gardiens de salle. Fiche du gardien de salle : #sim-room-boss-balancier ; fiche dans la page des gardiens : #gardien-balancier.',
+      'Où le trouver : 6-04 LE CONVOYEUR CÉLESTE (niveau 53), chapitre 6 LA MACHINE-MONDE (indice 5). LA MACHINE-MONDE passe de quatre à cinq gardiens (6-02 L’ÉQUERRE, 6-03 LE RÉGULATEUR, 6-04 LE BALANCIER, 6-07 LA FORGE, 6-09 LE CONTREPOIDS, niveaux 51, 52, 53, 56 et 58) ; les sept chapitres comptent 4/4/5/5/4/5/4 = 31 gardiens de salle. Fiche du gardien de salle : #sim-room-boss-balancier ; fiche dans la page des gardiens : #gardien-balancier.',
     source: 'game-src/src/game/bossData.ts (ROOM_BOSSES, balancier) ; enemies/enemies.ts (aiSalleBalancier, balancierMarks, groundRings, BALANCIER_ARC, BALANCIER_MARK_R, BALANCIER_POIDS_R, BALANCIER_POIDS_WINDUP, BALANCIER_POIDS_DMG, BALANCIER_SWEEP_WINDUP, BALANCIER_SWEEP_DMG, BALANCIER_STRIKE, BALANCIER_RECOVER) ; game.ts (updateRoomBoss, onRoomBossKilled) ; museum.ts (roomSeen, roomDefeated).',
   },
   {
@@ -80,7 +80,7 @@ export const V182_CHECKS: V182Check[] = [
     counter:
       'L’axe de la salle (entrée → fond) traverse l’anneau par ses deux ouvertures de 7,1 m ; entre les blocs, le passage est libre. Chaque bloc fait 0,95 m de haut : on le saute, on passe à côté, ou on s’en sert de couvert bas. Les six blocs sont solides : on ne les traverse pas.',
     note:
-      'Où la trouver : 4-03 LE LAC NOIR (32) et 6-08 LA DYNAMO (57) seulement ; aucun autre niveau ne l’utilise. Les deux niveaux ont un gardien de salle (4-03 et 6-08) dont l’arène reste libre. 4-03 quitte PUITS (partagée avec 4-01) et 6-08 quitte CONDUITES (partagée avec 6-02, 6-05 et 6-07) ; 6-06 LE CARILLON (55, salle de trame) reste intacte.',
+      'Où la trouver : 4-03 LE LAC NOIR (32) et 6-08 LA DYNAMO (57) seulement ; aucun autre niveau ne l’utilise. Les deux niveaux ont un gardien de salle (4-03 et 6-08) dont l’arène reste libre. 4-03 quitte PUITS, qui reste en 1-06 seulement ; 6-08 quitte CONDUITES, qui reste en 6-04, 7-04 et 7-08 (gameLayouts.ts) ; 6-06 LE CARILLON (55, salle de trame) reste intacte.',
     source: 'game-src/src/game/level/level.ts (RoomLayout cirque, ROOM_LAYOUT_NAMES, FORCED_LAYOUT 32 et 57, layoutBlocks, dressV182Layout) ; src/data/gameLayouts.ts (LE CIRQUE, 4-03 et 6-08).',
   },
 ];

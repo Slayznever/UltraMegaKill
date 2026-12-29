@@ -2,8 +2,17 @@
 // modules du site. Gardiens de salle : GUARDIANS (src/data/gameGuardians.ts, lu dans
 // game-src/src/game/bossData.ts et levels.ts). Espèces : ENEMY_ROSTER
 // (game-src/src/game/enemyRoster.ts) joint à SPECIES_LEVELS (src/data/gameSpeciesLevels.ts,
-// régénéré depuis level.ts et game.ts) pour les niveaux forcés connus du site.
+// régénéré depuis level.ts et game.ts) pour les niveaux forcés connus du site. Dispositions de
+// salle : LAYOUT_ROWS / LAYOUT_TOTAL / LAYOUT_CHAPTERS (src/data/layoutsIndex.ts, lus dans
+// gameLayouts.ts, régénéré depuis game-src/src/game/level/level.ts : ROOM_LAYOUT_NAMES, roomLayoutFor).
 import { GUARDIANS, GUARDIAN_COUNT, guardianHaystack, type GuardianRow } from './gameGuardians';
+import {
+  LAYOUT_CHAPTERS,
+  LAYOUT_ROWS,
+  LAYOUT_TOTAL,
+  layoutHaystack,
+  type LayoutRow,
+} from './layoutsIndex';
 import {
   ENEMY_ROSTER,
   ROSTER_CHAPTER_NAMES,
@@ -81,9 +90,14 @@ export const COMPARATOR_SPECIES: ComparatorSpeciesRow[] = ENEMY_ROSTER.map((entr
 
 export const COMPARATOR_GUARDIANS: GuardianRow[] = GUARDIANS;
 
+export const COMPARATOR_LAYOUTS: LayoutRow[] = LAYOUT_ROWS;
+
+export const COMPARATOR_LAYOUT_CHAPTERS: { id: number; number: number; name: string }[] = LAYOUT_CHAPTERS;
+
 export const COMPARATOR_STATS = {
   guardians: GUARDIAN_COUNT,
   species: COMPARATOR_SPECIES.length,
+  layouts: LAYOUT_TOTAL,
 } as const;
 
 /** Chapitres affichés des gardiens de salle (numéro et nom, triés). */
@@ -99,6 +113,7 @@ export const COMPARATOR_SPECIES_CHAPTERS: { number: number; name: string }[] = R
 ).filter((chapter) => COMPARATOR_SPECIES.some((row) => row.chapters.includes(chapter.number)));
 
 export const COMPARATOR_SOURCE =
-  'game-src/src/game/bossData.ts (ROOM_BOSSES), game-src/src/game/levels.ts (LEVEL_META, CHAPTERS), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER) et src/data/gameSpeciesLevels.ts (niveaux forcés)';
+  'game-src/src/game/bossData.ts (ROOM_BOSSES), game-src/src/game/levels.ts (LEVEL_META, CHAPTERS), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER), src/data/gameSpeciesLevels.ts (niveaux forcés) et src/data/gameLayouts.ts (GAME_LAYOUTS, GAME_LAYOUT_COUNT = 48)';
 
 export const comparatorGuardianHaystack = guardianHaystack;
+export const comparatorLayoutHaystack = layoutHaystack;

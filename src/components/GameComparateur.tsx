@@ -2,30 +2,37 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   COMPARATOR_GUARDIAN_CHAPTERS,
   COMPARATOR_GUARDIANS,
+  COMPARATOR_LAYOUTS,
+  COMPARATOR_LAYOUT_CHAPTERS,
   COMPARATOR_SOURCE,
   COMPARATOR_SPECIES,
   COMPARATOR_SPECIES_CHAPTERS,
   COMPARATOR_STATS,
   comparatorGuardianHaystack,
+  comparatorLayoutHaystack,
   type ComparatorSpeciesRow,
 } from '../data/gameComparateur';
 import { ATTACK_TYPE_LABELS, type GuardianRow } from '../data/gameGuardians';
+import type { LayoutRow } from '../data/layoutsIndex';
 import { normalizeSearch } from '../data/search';
 import { audio } from '../lib/audio';
 import { SectionHead } from './ui';
 
-type Tab = 'gardiens' | 'especes';
+type Tab = 'gardiens' | 'especes' | 'dispositions';
 type Mark = 'max' | 'min' | null;
 type ChapterFilter = 'all' | number;
 
 const MAX = 4;
 const DEFAULT_G = ['gouffre', 'massicot'];
 const DEFAULT_S = ['seve', 'etoupe'];
+const DEFAULT_D = ['cirque', 'reduit'];
 
 const GUARDIAN_IDS = new Set(COMPARATOR_GUARDIANS.map((row) => row.id));
 const SPECIES_IDS = new Set(COMPARATOR_SPECIES.map((row) => row.type));
+const LAYOUT_IDS = new Set(COMPARATOR_LAYOUTS.map((row) => row.id));
 const GUARDIANS_BY_ID = new Map(COMPARATOR_GUARDIANS.map((row) => [row.id, row]));
 const SPECIES_BY_TYPE = new Map(COMPARATOR_SPECIES.map((row) => [row.type, row]));
+const LAYOUTS_BY_ID = new Map(COMPARATOR_LAYOUTS.map((row) => [row.id, row]));
 
 const fr = (value: number, digits: number): string => value.toFixed(digits).replace('.', ',');
 const fmtSpeed = (value: number): string => `${fr(value, 1)} m/s`;
@@ -193,6 +200,40 @@ function speciesRows(rows: ComparatorSpeciesRow[]): CompareRow[] {
   return withMarks(raw, rows.length);
 }
 
+function layoutRows(rows: LayoutRow[]): CompareRow[] {
+  const raw: RawRow[] = [
+    { key: 'id', label: 'ID TECHNIQUE', texts: rows.map((row) => row.id), nums: rows.map(() => null), compare: false },
+    {
+      key: 'chapter',
+      label: 'CHAPITRE',
+      texts: rows.map((row) =>
+        row.chapters.length > 0
+          ? row.chapters.map((chapter) => `CHAP. ${chapter.number} · ${chapter.name}`).join(' · ')
+          : 'AUCUN NIVEAU',
+      ),
+      nums: rows.map(() => null),
+      compare: false,
+    },
+    {
+      key: 'level-count',
+      label: 'NOMBRE DE NIVEAUX',
+      texts: rows.map((row) => String(row.levels.length)),
+      nums: rows.map((row) => row.levels.length),
+      compare: true,
+    },
+    {
+      key: 'levels',
+      label: 'NIVEAUX',
+      texts: rows.map((row) =>
+        row.levels.length > 0 ? row.levels.map((level) => `${level.code} ${level.name}`).join(' · ') : 'AUCUN',
+      ),
+      nums: rows.map(() => null),
+      compare: false,
+    },
+  ];
+  return withMarks(raw, rows.length);
+}
+
 function validList(raw: string, ids: Set<string>): string[] {
   const out: string[] = [];
   for (const part of raw.split(',')) {
@@ -203,11 +244,12 @@ function validList(raw: string, ids: Set<string>): string[] {
   return out;
 }
 
-function readInitial(): { tab: Tab; guardians: string[]; species: string[] } {
+function readInitial(): { tab: Tab; guardians: string[]; species: string[]; layouts: string[] } {
   const fallback = {
     tab: 'gardiens' as Tab,
     guardians: DEFAULT_G.filter((id) => GUARDIAN_IDS.has(id)),
     species: DEFAULT_S.filter((id) => SPECIES_IDS.has(id)),
+    layouts: DEFAULT_D.filter((id) => LAYOUT_IDS.has(id)),
   };
   if (typeof window === 'undefined') return fallback;
   const raw = new URLSearchParams(window.location.search).get('cmp');
@@ -215,11 +257,12 @@ function readInitial(): { tab: Tab; guardians: string[]; species: string[] } {
   const cut = raw.indexOf(':');
   const tabRaw = cut >= 0 ? raw.slice(0, cut) : raw;
   const listRaw = cut >= 0 ? raw.slice(cut + 1) : '';
-  const tab: Tab = tabRaw === 'especes' ? 'especes' : 'gardiens';
+  const tab: Tab = tabRaw === 'especes' ? 'especes' : tabRaw === 'dispositions' ? 'dispositions' : 'gardiens';
   return {
     tab,
     guardians: tab === 'gardiens' ? validList(listRaw, GUARDIAN_IDS) : fallback.guardians,
     species: tab === 'especes' ? validList(listRaw, SPECIES_IDS) : fallback.species,
+    layouts: tab === 'dispositions' ? validList(listRaw, LAYOUT_IDS) : fallback.layouts,
   };
 }
 
@@ -337,15 +380,17 @@ function CompareBoard({
 }
 
 /**
- * Comparateur (#comparateur) : 31 gardiens de salle ou 115 espèces, 2 à 4 fiches côte à côte.
- * Chiffres lus dans game-src via src/data/gameGuardians.ts, gameRoster.ts et gameSpeciesLevels.ts ;
- * aucun jugement, seulement un repère ▲ (plus haute) / ▼ (plus basse) parmi la sélection.
+ * Comparateur (#comparateur) : 31 gardiens de salle, 115 espèces ou 48 dispositions de salle,
+ * 2 à 4 fiches côte à côte. Chiffres lus dans game-src via src/data/gameGuardians.ts,
+ * gameRoster.ts, gameSpeciesLevels.ts et gameLayouts.ts ; aucun jugement, seulement un
+ * repère ▲ (plus haute) / ▼ (plus basse) parmi la sélection.
  */
 export function GameComparateur() {
   const initial = useMemo(readInitial, []);
   const [tab, setTab] = useState<Tab>(initial.tab);
   const [selG, setSelG] = useState<string[]>(initial.guardians);
   const [selS, setSelS] = useState<string[]>(initial.species);
+  const [selD, setSelD] = useState<string[]>(initial.layouts);
 
   const [gQuery, setGQuery] = useState('');
   const [gChapter, setGChapter] = useState<ChapterFilter>('all');
@@ -353,8 +398,10 @@ export function GameComparateur() {
   const [sQuery, setSQuery] = useState('');
   const [sChapter, setSChapter] = useState<ChapterFilter>('all');
   const [sType, setSType] = useState('all');
+  const [dQuery, setDQuery] = useState('');
+  const [dChapter, setDChapter] = useState<ChapterFilter>('all');
 
-  const selected = tab === 'gardiens' ? selG : selS;
+  const selected = tab === 'gardiens' ? selG : tab === 'especes' ? selS : selD;
 
   // Lien profond : ?cmp=gardiens:gouffre,massicot#comparateur (mis à jour tant que l’ancre est #comparateur).
   useEffect(() => {
@@ -374,15 +421,18 @@ export function GameComparateur() {
   const toggle = (id: string): void => {
     if (tab === 'gardiens') {
       setSelG((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : prev.length < MAX ? [...prev, id] : prev));
-    } else {
+    } else if (tab === 'especes') {
       setSelS((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : prev.length < MAX ? [...prev, id] : prev));
+    } else {
+      setSelD((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : prev.length < MAX ? [...prev, id] : prev));
     }
     audio.click();
   };
 
   const clearSelection = (): void => {
     if (tab === 'gardiens') setSelG([]);
-    else setSelS([]);
+    else if (tab === 'especes') setSelS([]);
+    else setSelD([]);
     audio.click();
   };
 
@@ -406,8 +456,18 @@ export function GameComparateur() {
     });
   }, [sQuery, sChapter, sType]);
 
+  const layoutList = useMemo(() => {
+    const needle = normalizeSearch(dQuery.trim());
+    return COMPARATOR_LAYOUTS.filter((row) => {
+      if (dChapter !== 'all' && !row.chapters.some((chapter) => chapter.id === dChapter)) return false;
+      if (!needle) return true;
+      return normalizeSearch(comparatorLayoutHaystack(row)).includes(needle);
+    });
+  }, [dQuery, dChapter]);
+
   const selectedGuardians = selG.map((id) => GUARDIANS_BY_ID.get(id)).filter((row): row is GuardianRow => Boolean(row));
   const selectedSpecies = selS.map((type) => SPECIES_BY_TYPE.get(type)).filter((row): row is ComparatorSpeciesRow => Boolean(row));
+  const selectedLayouts = selD.map((id) => LAYOUTS_BY_ID.get(id)).filter((row): row is LayoutRow => Boolean(row));
 
   const boardItems: BoardItem[] =
     tab === 'gardiens'
@@ -416,14 +476,30 @@ export function GameComparateur() {
           name: `N° ${String(row.order).padStart(2, '0')} — ${row.name}`,
           note: row.subtitle,
         }))
-      : selectedSpecies.map((row) => ({ id: row.type, name: row.name, note: row.role }));
+      : tab === 'especes'
+        ? selectedSpecies.map((row) => ({ id: row.type, name: row.name, note: row.role }))
+        : selectedLayouts.map((row) => ({
+            id: row.id,
+            name: row.name,
+            note: `${row.levels.length} NIVEAU${row.levels.length > 1 ? 'X' : ''} · ${row.id}`,
+          }));
 
-  const rows = tab === 'gardiens' ? guardianRows(selectedGuardians) : speciesRows(selectedSpecies);
+  const rows =
+    tab === 'gardiens'
+      ? guardianRows(selectedGuardians)
+      : tab === 'especes'
+        ? speciesRows(selectedSpecies)
+        : layoutRows(selectedLayouts);
 
-  const total = tab === 'gardiens' ? COMPARATOR_STATS.guardians : COMPARATOR_STATS.species;
-  const shown = tab === 'gardiens' ? guardianList.length : speciesList.length;
-  const noun = tab === 'gardiens' ? 'GARDIEN' : 'ESPÈCE';
-  const nounPlural = tab === 'gardiens' ? 'GARDIENS' : 'ESPÈCES';
+  const total =
+    tab === 'gardiens'
+      ? COMPARATOR_STATS.guardians
+      : tab === 'especes'
+        ? COMPARATOR_STATS.species
+        : COMPARATOR_STATS.layouts;
+  const shown = tab === 'gardiens' ? guardianList.length : tab === 'especes' ? speciesList.length : layoutList.length;
+  const noun = tab === 'gardiens' ? 'GARDIEN' : tab === 'especes' ? 'ESPÈCE' : 'DISPOSITION';
+  const nounPlural = tab === 'gardiens' ? 'GARDIENS' : tab === 'especes' ? 'ESPÈCES' : 'DISPOSITIONS';
 
   const shareParams = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
   shareParams.set('cmp', `${tab}:${selected.join(',')}`);
@@ -433,7 +509,7 @@ export function GameComparateur() {
     <section id="comparateur" className="guide-section cmp" aria-labelledby="comparateur-title">
       <SectionHead
         id="comparateur"
-        kicker={`08++++ // COMPARATEUR — ${COMPARATOR_STATS.guardians} GARDIENS DE SALLE, ${COMPARATOR_STATS.species} ESPÈCES`}
+        kicker={`08++++ // COMPARATEUR — ${COMPARATOR_STATS.guardians} GARDIENS DE SALLE, ${COMPARATOR_STATS.species} ESPÈCES, ${COMPARATOR_STATS.layouts} DISPOSITIONS`}
         title={
           <>
             COMPARATEUR,
@@ -441,21 +517,26 @@ export function GameComparateur() {
             <span className="is-blood">DEUX À QUATRE FICHES CÔTE À CÔTE, LES CHIFFRES SEULEMENT.</span>
           </>
         }
-        intro={`Choisis 2 à 4 gardiens de salle ou 2 à 4 espèces et lis leurs chiffres en colonnes. Les gardiens viennent de ROOM_BOSSES et LEVEL_META (bossData.ts, levels.ts) : chapitre affiché, niveau, PV, type d’attaque, récompense, attaques avec télégraphe et dégâts. Les espèces viennent de ENEMY_ROSTER (enemyRoster.ts) et des niveaux forcés de SPECIES_LEVELS : PV, vitesse, rayon, hauteur, points, soin. Un repère ▲ marque la valeur la plus haute et ▼ la plus basse parmi la sélection : aucun avis, aucun « meilleur ».`}
+        intro={`Choisis 2 à 4 gardiens de salle, 2 à 4 espèces ou 2 à 4 dispositions de salle et lis leurs chiffres en colonnes. Les gardiens viennent de ROOM_BOSSES et LEVEL_META (bossData.ts, levels.ts) : chapitre affiché, niveau, PV, type d’attaque, récompense, attaques avec télégraphe et dégâts. Les espèces viennent de ENEMY_ROSTER (enemyRoster.ts) et des niveaux forcés de SPECIES_LEVELS : PV, vitesse, rayon, hauteur, points, soin. Les dispositions viennent de GAME_LAYOUTS (gameLayouts.ts, 48 entrées lues dans roomLayoutFor) et de LEVEL_META : identifiant technique, chapitre, nombre de niveaux, niveaux où la disposition sort. Les attaques d’un gardien sont listées dans l’ordre de ROOM_BOSSES (bossData.ts). Un repère ▲ marque la valeur la plus haute et ▼ la plus basse parmi la sélection : aucun avis, aucun « meilleur ».`}
         tag="FAIT"
       />
 
       <p className="grn-note cmp__lead">
         Source : <code>{COMPARATOR_SOURCE}</code>. Liens profonds :{' '}
-        <code>?cmp=gardiens:gouffre,massicot#comparateur</code> ou <code>?cmp=especes:seve,etoupe#comparateur</code>, et une ancre
-        par fiche (<code>#comparateur-gardien-&lt;id&gt;</code>, <code>#comparateur-espece-&lt;type&gt;</code>). Les fiches complètes
-        sont dans{' '}
+        <code>?cmp=gardiens:gouffre,massicot#comparateur</code>, <code>?cmp=especes:seve,etoupe#comparateur</code> ou{' '}
+        <code>?cmp=dispositions:cirque,reduit#comparateur</code>, et une ancre par fiche (
+        <code>#comparateur-gardien-&lt;id&gt;</code>, <code>#comparateur-espece-&lt;type&gt;</code>,{' '}
+        <code>#comparateur-disposition-&lt;id&gt;</code>). Les fiches complètes sont dans{' '}
         <a href="#gardiens-salle" onClick={() => audio.click()}>
           LES {COMPARATOR_STATS.guardians} GARDIENS DE SALLE
-        </a>{' '}
-        et{' '}
+        </a>
+        ,{' '}
         <a href="#trouver-especes" onClick={() => audio.click()}>
           OÙ TROUVER CHAQUE ESPÈCE
+        </a>{' '}
+        et{' '}
+        <a href="#dispositions" onClick={() => audio.click()}>
+          LES {COMPARATOR_STATS.layouts} DISPOSITIONS DE SALLE
         </a>
         .
       </p>
@@ -478,6 +559,15 @@ export function GameComparateur() {
           data-cmp-tab="especes"
         >
           ESPÈCES <span>{COMPARATOR_STATS.species}</span>
+        </button>
+        <button
+          type="button"
+          className={`cmp-tab${tab === 'dispositions' ? ' is-active' : ''}`}
+          aria-pressed={tab === 'dispositions'}
+          onClick={() => pickTab('dispositions')}
+          data-cmp-tab="dispositions"
+        >
+          DISPOSITIONS <span>{COMPARATOR_STATS.layouts}</span>
         </button>
       </div>
 
@@ -581,7 +671,7 @@ export function GameComparateur() {
             </p>
           )}
         </>
-      ) : (
+      ) : tab === 'especes' ? (
         <>
           <div className="cmp-tools">
             <label className="search">
@@ -678,6 +768,100 @@ export function GameComparateur() {
             <p className="grn-note">
               AUCUNE ESPÈCE NE CORRESPOND À CES FILTRES. Efface la recherche ou choisis TOUS LES CHAPITRES et TOUS LES TYPES pour
               revoir les {COMPARATOR_STATS.species} espèces.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="cmp-tools">
+            <label className="search">
+              <span className="sr-only">Rechercher une disposition de salle</span>
+              <span aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                value={dQuery}
+                onChange={(event) => setDQuery(event.target.value)}
+                placeholder="RECHERCHER UNE DISPOSITION (NOM, ID, NIVEAU)…"
+                autoComplete="off"
+              />
+              {dQuery ? (
+                <button type="button" onClick={() => setDQuery('')} aria-label="Effacer la recherche">
+                  ✕
+                </button>
+              ) : null}
+            </label>
+            <SelectFilter
+              label="CHAPITRE"
+              value={dChapter === 'all' ? 'all' : String(dChapter)}
+              onChange={(next) => setDChapter(next === 'all' ? 'all' : Number(next))}
+              testId="chapter"
+              options={[
+                { value: 'all', label: 'TOUS LES CHAPITRES' },
+                ...COMPARATOR_LAYOUT_CHAPTERS.map((chapter) => ({
+                  value: String(chapter.number),
+                  label: `CHAP. ${chapter.number} · ${chapter.name}`,
+                })),
+              ]}
+            />
+          </div>
+
+          <p className="cmp__count" aria-live="polite" data-cmp-count={layoutList.length}>
+            {shown} DISPOSITION{shown > 1 ? 'S' : ''} AFFICHÉE{shown > 1 ? 'S' : ''} SUR {COMPARATOR_STATS.layouts} ·{' '}
+            {selD.length}/{MAX} SÉLECTIONNÉE{selD.length > 1 ? 'S' : ''}
+          </p>
+
+          {layoutList.length > 0 ? (
+            <ul className="cmp-list">
+              {layoutList.map((row) => {
+                const isSelected = selD.includes(row.id);
+                const full = !isSelected && selD.length >= MAX;
+                return (
+                  <li className="cmp-item" id={`comparateur-disposition-${row.id}`} key={row.id} data-cmp-item={row.id}>
+                    <div className="cmp-item__main">
+                      <h4>{row.name}</h4>
+                      <p className="cmp-item__meta">
+                        {row.id} ·{' '}
+                        {row.chapters.length > 0
+                          ? row.chapters.map((chapter) => `CHAP. ${chapter.number} · ${chapter.name}`).join(' · ')
+                          : 'AUCUN NIVEAU'}
+                      </p>
+                      <p className="cmp-item__stats">
+                        {row.levels.length} NIVEAU{row.levels.length > 1 ? 'X' : ''} ·{' '}
+                        {row.levels.length > 0 ? row.levels.map((level) => level.code).join(' · ') : 'AUCUN'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={`cmp-toggle${isSelected ? ' is-selected' : ''}`}
+                      aria-pressed={isSelected}
+                      aria-label={
+                        isSelected
+                          ? `Retirer ${row.name} de la comparaison`
+                          : `Ajouter ${row.name} à la comparaison`
+                      }
+                      title={full ? 'Maximum 4 fiches sélectionnées' : undefined}
+                      disabled={full}
+                      onClick={() => toggle(row.id)}
+                      data-cmp-toggle={row.id}
+                    >
+                      {isSelected ? '✓' : '+'}
+                    </button>
+                    <a
+                      className="cmp-item__anchor"
+                      href={`#comparateur-disposition-${row.id}`}
+                      aria-label={`Lien vers la fiche ${row.name} dans le comparateur`}
+                      title="Lien vers cette fiche"
+                    >
+                      #
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="grn-note">
+              AUCUNE DISPOSITION NE CORRESPOND À CES FILTRES. Efface la recherche ou choisis TOUS LES CHAPITRES pour revoir les{' '}
+              {COMPARATOR_STATS.layouts} dispositions de salle.
             </p>
           )}
         </>

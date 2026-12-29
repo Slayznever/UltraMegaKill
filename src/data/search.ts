@@ -32,6 +32,7 @@ import { ROOM_BOSSES, roomBossLevelCode } from './gameRoomBosses';
 import { GUARDIANS, GUARDIAN_COUNT, guardianHaystack } from './gameGuardians';
 import { LAYOUT_CHAPTERS, LAYOUT_ROWS, LAYOUT_TOTAL, LAYOUT_UNUSED, layoutHaystack } from './layoutsIndex';
 import { SPECIES_LEVELS, SPECIES_LEVELS_STATS } from './gameSpeciesLevels';
+import { FAMILIES, FAMILY_GROUPS, FAMILY_TOTAL } from './gameFamilles';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from './gameHazards';
 import { BOSS_ATTACK_TYPE_STATS, BOSS_ATTACK_TYPES_NOTE } from './gameBossArchetypes';
@@ -318,10 +319,16 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
   {
     id: 'comparateur',
     num: '08++++',
-    label: `COMPARATEUR — ${GUARDIAN_COUNT} GARDIENS DE SALLE OU ${SPECIES_LEVELS_STATS.total} ESPÈCES`,
-    sub: `Compare 2 à 4 gardiens de salle (parmi les ${GUARDIAN_COUNT}) ou 2 à 4 espèces (parmi les ${SPECIES_LEVELS_STATS.total}) côte à côte : chapitre, niveau, PV, type d’attaque, récompense, attaques avec télégraphe et dégâts pour les gardiens ; PV, vitesse, rayon, hauteur, points, soin et niveaux forcés pour les espèces. Un repère ▲ marque la valeur la plus haute et ▼ la plus basse parmi la sélection, sans jugement. Filtres par chapitre et par type, recherche locale, boutons +, liens profonds #comparateur avec ?cmp=gardiens:gouffre,massicot ou ?cmp=especes:seve,etoupe, et une ancre par fiche #comparateur-gardien-<id> ou #comparateur-espece-<type>.`,
-    extra:
-      'comparateur comparer comparaison cote a cote colonnes chiffres repere plus haute plus basse selection 2 a 4 gardiens de salle especes 30 113 gouffre le gouffre massicot le massicot pene le pêne seve la sève etoupe l’étoupe filet le filet van le van pv vitesse rayon hauteur points niveaux forces telegraph telegraphe degats type attaque chapitre lien profond comparateur-gardien comparateur-espece 08++++',
+    label: `COMPARATEUR — ${GUARDIAN_COUNT} GARDIENS DE SALLE, ${SPECIES_LEVELS_STATS.total} ESPÈCES OU ${LAYOUT_TOTAL} DISPOSITIONS`,
+    sub: `Compare 2 à 4 gardiens de salle (parmi les ${GUARDIAN_COUNT}), 2 à 4 espèces (parmi les ${SPECIES_LEVELS_STATS.total}) ou 2 à 4 dispositions de salle (parmi les ${LAYOUT_TOTAL}) côte à côte : chapitre, niveau, PV, type d’attaque, récompense, attaques avec télégraphe et dégâts pour les gardiens ; PV, vitesse, rayon, hauteur, points, soin et niveaux forcés pour les espèces ; identifiant technique, chapitre, nombre de niveaux et niveaux pour les dispositions. Trois onglets, dont DISPOSITIONS (${LAYOUT_TOTAL}, du CIRQUE au RÉDUIT). Un repère ▲ marque la valeur la plus haute et ▼ la plus basse parmi la sélection, sans jugement. Filtres par chapitre et par type, recherche locale, boutons +, liens profonds #comparateur avec ?cmp=gardiens:gouffre,massicot, ?cmp=especes:seve,etoupe ou ?cmp=dispositions:cirque,reduit, et une ancre par fiche #comparateur-gardien-<id>, #comparateur-espece-<type> ou #comparateur-disposition-<id>.`,
+    extra: `comparateur comparer comparaison cote a cote colonnes chiffres repere plus haute plus basse selection 2 a 4 gardiens de salle especes dispositions ${GUARDIAN_COUNT} ${SPECIES_LEVELS_STATS.total} ${LAYOUT_TOTAL} gouffre le gouffre massicot le massicot pene le pêne balancier le balancier 31e 308 pv seve la sève etoupe l’étoupe filet le filet van le van secousse la secousse muet le muet 114e 115e 48 pv 52 pv cirque le cirque 48e disposition 4-03 le lac noir 6-08 la dynamo reduit le réduit 3-07 le marteau 7-09 le grand passage 26 68 blocs anneau pv vitesse rayon hauteur points niveaux forces telegraph telegraphe degats type attaque chapitre lien profond comparateur-gardien comparateur-espece comparateur-disposition dispositions:cirque,reduit 08++++`,
+  },
+  {
+    id: 'familles',
+    num: '08+++++',
+    label: `LES FAMILLES DE MÉCANIQUE — ${FAMILY_TOTAL} ESPÈCES, ${FAMILIES.length} FAMILLES`,
+    sub: `Les ${FAMILY_TOTAL} espèces du jeu rangées en ${FAMILIES.length} familles par la façon dont leur attaque se résout, d’après enemyRoster.ts et l’AI d’attaque de enemies.ts : contact, projectile, cercle fixe verrouillé, cercle qui suit ou s’agrandit, dégâts conditionnels, éventail ou géométrie multiple, charge, cône, saut, explosion, piège au sol, contrôle, soutien, invocation. Chaque famille a une phrase de règle et la liste de ses espèces avec PV, vitesse, dégâts et temps d’armement lus dans le code, plus le lien vers la fiche #espece-<type>. Filtres par famille et par chapitre de première apparition, recherche locale, ancres #famille-<id> et liens profonds ?fam=<id>#familles (par exemple ?fam=conditionnel#familles). Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main ; aucune note de difficulté.`,
+    extra: `familles de mecanique famille mecanique mecaniques ${FAMILIES.length} familles ${FAMILY_TOTAL} especes ${FAMILY_GROUPS.map((group) => `${group.num} ${group.name} ${group.count} famille-${group.id} ${group.species.map((row) => `${row.name} ${row.type}`).join(' ')}`).join(' ')} ?fam= famille- mecanique d’attaque cercle fixe verrouille cercle qui suit cercle mouvant degats conditionnels eventail couronne geometrie multiple charge cone saut explosion piege flaque controle enrayage soutien soin renfort invocation projectile contact pas toutes jouees a la main enemyroster.ts enemies.ts 08+++++`,
   },
   {
     id: 'lexique',

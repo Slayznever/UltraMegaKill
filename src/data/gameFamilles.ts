@@ -1,0 +1,321 @@
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 115 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
+// PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
+// lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
+// seuil de stateTime où l'attaque se résout). Aucune note de difficulté, aucun chiffre qui ne soit dans le code.
+import { ENEMY_ROSTER, ROSTER_CHAPTER_NAMES, type EnemyRosterEntry } from './gameRoster';
+import { SPECIES_LEVELS } from './gameSpeciesLevels';
+
+export interface FamilyDef {
+  id: string;
+  num: string;
+  name: string;
+  rule: string;
+  source: string;
+}
+
+export const FAMILIES: FamilyDef[] = [
+  {
+    id: 'contact',
+    num: '01',
+    name: 'CONTACT ET CORPS À CORPS',
+    rule: 'L’attaque se résout au contact ou dans un court volume devant l’ennemi : morsure, lame, masse, coup de sac ou pince ; les porteurs de bouclier frappent aussi au contact.',
+    source: 'enemies.ts (aiFilth, aiCroise, aiLameur, aiSosie, aiPavios, aiGemeau, aiEpine, aiNocturne, aiBouclier, aiTenaille, aiMarteleur, aiBourron, aiRodeur, aiCrocheteur, aiBasculeur), niveau de dégâts et seuil de stateTime.',
+  },
+  {
+    id: 'projectile',
+    num: '02',
+    name: 'PROJECTILE TIRÉ',
+    rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive.',
+    source: 'enemies.ts (aiStray, aiSchism, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiFondeur), paramètres damage / windup.',
+  },
+  {
+    id: 'cercle-fixe',
+    num: '03',
+    name: 'CERCLE FIXE VERROUILLÉ',
+    rule: 'Un cercle au sol est verrouillé sur ta position au début de l’armement, puis frappe à la fin si tu y es encore.',
+    source: 'enemies.ts (aiLoupe, aiRonde, aiDevin, aiEtau, aiSiphon) et constantes LOUPE_ / RONDE_ / DEVIN_ / ETAU_ / SIPHON_.',
+  },
+  {
+    id: 'cercle-mouvant',
+    num: '04',
+    name: 'CERCLE QUI SUIT, GLISSE OU S’AGRANDIT',
+    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit ou balaie la salle.',
+    source: 'enemies.ts (aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant) et constantes FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_.',
+  },
+  {
+    id: 'conditionnel',
+    num: '05',
+    name: 'DÉGÂTS CONDITIONNELS',
+    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge.',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur).',
+  },
+  {
+    id: 'geometrie',
+    num: '06',
+    name: 'ÉVENTAIL, COURONNE ET GÉOMÉTRIE MULTIPLE',
+    rule: 'Plusieurs cercles, une couronne, une grille, une croix, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément.',
+    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_.',
+  },
+  {
+    id: 'charge',
+    num: '07',
+    name: 'CHARGE EN LIGNE DROITE',
+    rule: 'L’ennemi verrouille un axe, puis charge droit devant lui ; la trajectoire ne se corrige plus.',
+    source: 'enemies.ts (aiBelier, aiJouteur, aiBoutoir).',
+  },
+  {
+    id: 'cone',
+    num: '08',
+    name: 'SOUFFLE ET CÔNE FRONTAL',
+    rule: 'L’attaque est un cône ou un jet frontal court, parfois avec une poussée.',
+    source: 'enemies.ts (aiStreetcleaner, aiSoufflet, aiSoudeur, aiSoufflerie).',
+  },
+  {
+    id: 'saut',
+    num: '09',
+    name: 'SAUT, CHUTE ET JAILLISSEMENT',
+    rule: 'L’attaque arrive par le dessus ou par le sol, sur un point verrouillé : saut, chute à l’aplomb ou jaillissement.',
+    source: 'enemies.ts (aiCerberus, aiBondisseur, aiPendu, aiFouisseur).',
+  },
+  {
+    id: 'explosion',
+    num: '10',
+    name: 'EXPLOSION ET KAMIKAZE',
+    rule: 'L’ennemi explose au contact, sur mèche ou après s’être planté au sol ; les dégâts forment une zone autour de l’explosion.',
+    source: 'enemies.ts (aiDrone, martyrBoom, aiVentouse, aiClou) et damageAreaPlayer.',
+  },
+  {
+    id: 'piege',
+    num: '11',
+    name: 'PIÈGE ET FLAQUE AU SOL',
+    rule: 'L’ennemi pose au sol une zone qui reste (piège, mine, flaque, traînée ou nappe) et blesse ou ralentit tant qu’on y reste.',
+    source: 'enemies.ts (aiSouriciere, aiMineur + dropMine / mineBoom, aiSuintement, aiGlu, aiCoulee) et constantes SOURICIERE_ / GLU_.',
+  },
+  {
+    id: 'controle',
+    num: '12',
+    name: 'ENRAYAGE, BLOCAGE ET CONTRÔLE',
+    rule: 'L’ennemi enraye, freine, enchaîne, attire, échange ta place ou dresse un obstacle ; les dégâts sont secondaires ou nuls.',
+    source: 'enemies.ts (aiEtoupe, aiEnrayeur, aiEntrave, aiHarpon, aiAimant, aiBobine, aiPivot, aiEcho, aiEcueil, aiCloison, aiVerglas), player.applyJam et ralentissements.',
+  },
+  {
+    id: 'soutien',
+    num: '13',
+    name: 'SOIN, RENFORT, BOUCLIER ET RENVOI',
+    rule: 'L’ennemi ne blesse pas ou protège : il soigne, renforce, pose un sceau, une bulle, un bouclier tournant ou renvoie les tirs.',
+    source: 'enemies.ts (aiSeve, aiPrieure, aiChantre, aiPortesceau, aiVitrail, aiTourniquet, aiMiroir).',
+  },
+  {
+    id: 'invocation',
+    num: '14',
+    name: 'INVOCATION ET DÉDOUBLEMENT',
+    rule: 'L’ennemi ne frappe pas directement dans cette mécanique : il fait sortir un allié, une copie ou une bestiole d’un portail.',
+    source: 'enemies.ts (aiTisseur + tisseurSummon, aiOuvreur, aiDedouble).',
+  },
+];
+
+interface FamilyMechanic {
+  family: string;
+  windup: string;
+  damage: string;
+}
+
+/** Famille, temps d'armement et dégâts par type technique (lus dans enemies.ts). */
+const MECHANICS: Record<string, FamilyMechanic> = {
+  filth: { family: 'contact', windup: '0,34 s', damage: '10' },
+  stray: { family: 'projectile', windup: '0,65 s', damage: '9 (parable)' },
+  schism: { family: 'projectile', windup: '0,45 s', damage: '11 (parable)' },
+  streetcleaner: { family: 'cone', windup: '1,0 s', damage: '16/s pendant le jet (parable)' },
+  malicious: { family: 'projectile', windup: '1,4 s (laser)', damage: '26 (laser) · 8 (orbe, parable)' },
+  cerberus: { family: 'saut', windup: '0,85 s', damage: '22 (6,5 m)' },
+  soldier: { family: 'projectile', windup: '0,38 s', damage: '8 ×3 (parable)' },
+  drone: { family: 'explosion', windup: '0,38 s', damage: '26 (4 m)' },
+  sentry: { family: 'projectile', windup: '1,05 s', damage: '16 (parable)' },
+  croise: { family: 'contact', windup: '0,52 s', damage: '13' },
+  guepe: { family: 'projectile', windup: '0,42 s', damage: '7 ×2 (parable)' },
+  martyr: { family: 'explosion', windup: '1,1 s (mèche)', damage: '24 (5,4 m)' },
+  ballista: { family: 'projectile', windup: '0,92 s', damage: '22' },
+  belier: { family: 'charge', windup: '0,78 s', damage: '20 au contact' },
+  tisseur: { family: 'invocation', windup: '0,95 s (invocation)', damage: '0 (invoque des FILTHs ; tir 8, parable)' },
+  bombardier: { family: 'projectile', windup: '0,55 s', damage: '13 ×3 (orbe en cloche, parable)' },
+  lameur: { family: 'contact', windup: '0,55 s', damage: '16 (parable)' },
+  mineur: { family: 'piege', windup: '0,45 s (pose)', damage: 'mine : 18 (2,6 m) après 0,85 s d’armement' },
+  bobine: { family: 'controle', windup: '0,55 s', damage: '5 / 0,3 s (arc continu)' },
+  fouisseur: { family: 'saut', windup: '0,65 s', damage: '15 (2,6 m)' },
+  sosie: { family: 'contact', windup: '0,38 s', damage: '10 (7 pour les sosies mineurs ; parable)' },
+  aimant: { family: 'controle', windup: '0,8 s', damage: '4 / 0,5 s + attire le joueur' },
+  carillon: { family: 'cercle-mouvant', windup: '0,65 s', damage: '11 (anneau 12 m, au passage)' },
+  fondeur: { family: 'projectile', windup: '0,6 s', damage: '10 ×2 (parable)' },
+  harpon: { family: 'controle', windup: '0,8 s', damage: '6 (accroche) + attire le joueur' },
+  pendu: { family: 'saut', windup: '0,7 s', damage: '14 (2,2 m)' },
+  ricocheur: { family: 'projectile', windup: '0,55 s', damage: '8 (parable, rebondit ×3)' },
+  pavios: { family: 'contact', windup: '0,55 s', damage: '12 (parable)' },
+  gemeau: { family: 'contact', windup: '0,5 s', damage: '9 (2,8 m ; moitiés 6)' },
+  ouvreur: { family: 'invocation', windup: '0,9 s', damage: '0 (portail : FILTH, STRAY ou GUÊPE)' },
+  epine: { family: 'contact', windup: '0,5 s', damage: '9 (2,9 m ; pointes 8 à moins de 3,4 m)' },
+  nocturne: { family: 'contact', windup: '0,45 s', damage: '9 (2,4 m, parable)' },
+  rafale: { family: 'projectile', windup: '0,8 s', damage: '5 ×3 (parable)' },
+  souriciere: { family: 'piege', windup: '0,9 s', damage: 'piège : 10 (2 m, 7 s)' },
+  bouclier: { family: 'contact', windup: '0,5 s', damage: '9 (2,9 m, parable)' },
+  soufflet: { family: 'cone', windup: '0,8 s', damage: '4 (cône 6 m) + poussée 15 m/s' },
+  jouteur: { family: 'charge', windup: '0,7 s', damage: '16 au contact + poussée 13 m/s' },
+  jeteur: { family: 'projectile', windup: '0,8 s', damage: '12 (2,2 m, orbe en cloche, non parable)' },
+  rempart: { family: 'projectile', windup: '1,4 s', damage: '16 (parable)' },
+  ventouse: { family: 'explosion', windup: '0,35 s (saut)', damage: '18 au centre (3,4 m) après 1,1 s de mèche' },
+  soudeur: { family: 'cone', windup: '0,85 s', damage: '7 (cône 8 m)' },
+  marteleur: { family: 'contact', windup: '0,75 s', damage: '13 (3,6 m)' },
+  bondisseur: { family: 'saut', windup: '0,55 s', damage: '10 (3,2 m) + poussée 5 m/s' },
+  lucarne: { family: 'projectile', windup: '0,8 s', damage: '9 (parable)' },
+  tenaille: { family: 'contact', windup: '0,6 s', damage: '11 (arc 3,4 m, parable)' },
+  guetteur: { family: 'projectile', windup: '0,7 s', damage: '10 (parable)' },
+  bourron: { family: 'contact', windup: '0,6 s', damage: '10 + poussée 4 m/s (petits : 7 à 2,4 m)' },
+  crocheteur: { family: 'contact', windup: '0,55 s', damage: '9 + crochet 1,2 s à moins de 3,6 m' },
+  riveteur: { family: 'projectile', windup: '0,6 s', damage: '7 ×3 (parable)' },
+  portesceau: { family: 'soutien', windup: '—', damage: '0 (sceau : absorbe 14 dégâts de tirs légers)' },
+  basculeur: { family: 'contact', windup: '0,55 s', damage: '9 (3,3 m)' },
+  clairon: { family: 'cercle-mouvant', windup: '0,7 s', damage: '9 (anneau 18 m en 2,4 s, au passage)' },
+  repiqueur: { family: 'projectile', windup: '0,45 s', damage: '5 (16 m/s)' },
+  soufflerie: { family: 'cone', windup: '0,9 s', damage: '8 (cône 9 m) + poussée' },
+  clou: { family: 'explosion', windup: '0,8 s', damage: '18 (2,6 m)' },
+  tisserand: { family: 'geometrie', windup: '2,5 s', damage: '7 + ralenti 1,5 s (fil entre deux murs)' },
+  prieure: { family: 'soutien', windup: '0,9 s', damage: '0 (soigne 12 PV à deux alliés dans 9 m)' },
+  volant: { family: 'cercle-mouvant', windup: '0,9 s', damage: '12 + poussée (rayon 14 m, un tour en 1,2 s ; sûr sous 1,3 m)' },
+  sceleur: { family: 'conditionnel', windup: '0,7 s', damage: '12 si tu sors du sceau avant 1,5 s ; 0 si tu restes dedans' },
+  coulee: { family: 'piege', windup: '0,55 s', damage: '9 (2,2 m) ; traînée 4 / 0,6 s (3,2 s)' },
+  repeteur: { family: 'projectile', windup: '0,8 s', damage: '12 (orbe en cloche, non parable, sur ta position d’il y a 1,2 s)' },
+  perforateur: { family: 'projectile', windup: '0,75 s', damage: '10 (non parable, traverse les murs)' },
+  accumulateur: { family: 'projectile', windup: '0,75 s', damage: '6 ×1 à 5 (parable)' },
+  graveur: { family: 'geometrie', windup: '0,9 s', damage: '12 (croix : deux traits de 9 m, 1,8 m de large)' },
+  balayeur: { family: 'geometrie', windup: '0,9 s', damage: '12 (rideau de 28 m, 9,5 m/s pendant 3,2 s)' },
+  cloison: { family: 'controle', windup: '0,9 s', damage: '0 (cloison de 2,6 m sur 1,9 m, 6 s)' },
+  miroir: { family: 'soutien', windup: '0,9 s', damage: '7 ×1 / 0,2 s (renvoi des tirs légers, parable)' },
+  loupe: { family: 'cercle-fixe', windup: '0,9 s', damage: '12 (2,4 m)' },
+  peseor: { family: 'conditionnel', windup: '0,9 s', damage: '12 (cercle sous tes pieds 1,4 → 2,0 m ou grand cercle derrière toi 4,4 → 5,6 m)' },
+  soupape: { family: 'conditionnel', windup: '0,9 s', damage: '12 (3,2 m, au sol seulement)' },
+  enrayeur: { family: 'controle', windup: '0,95 s', damage: '8 + vitesse ×0,45 pendant 3,0 s (3,0 m)' },
+  suintement: { family: 'piege', windup: '0,95 s', damage: '8 / 0,6 s (flaque 2,4 m, 4,5 s)' },
+  boutoir: { family: 'charge', windup: '0,95 s', damage: '15 (couloir 16 m, à 1,9 m ou moins de lui)' },
+  ronde: { family: 'cercle-fixe', windup: '0,95 s', damage: '8 ×3 (trois cercles d’affilée, 1,4 → 2,4 m)' },
+  mortier: { family: 'projectile', windup: '1,05 s', damage: '16 au centre à 10,4 au bord (2,8 m, non parable)' },
+  chantre: { family: 'soutien', windup: '1,0 s', damage: '0 (RENFORT 24 à quatre alliés dans 7,0 m, 6,0 s)' },
+  rodeur: { family: 'contact', windup: '1,0 s', damage: '14 au centre à 4 au bord (1,6 → 2,8 m)' },
+  phare: { family: 'geometrie', windup: '1,0 s', damage: '6 ×3 au plus (rayon 16 m, 2,2 s ; 18 au plus)' },
+  pivot: { family: 'controle', windup: '1,0 s', damage: '6 + échange de place (2,9 m)' },
+  entrave: { family: 'controle', windup: '1,0 s', damage: '5 + enchaîné 2,0 s dans 2,6 m (2,6 m)' },
+  echo: { family: 'controle', windup: '1,0 s', damage: '5 (2,7 m) + change de côté' },
+  ecueil: { family: 'controle', windup: '1,0 s', damage: '4 + poussée au bord ; cercle solide 3,0 s (3,0 m)' },
+  pisteur: { family: 'cercle-mouvant', windup: '1,2 s', damage: '7 (cercle 3,2 → 2,4 m, centre à 4,0 m/s)' },
+  eventail: { family: 'geometrie', windup: '1,1 s', damage: '8 (5 cercles de 2,0 m en éventail, ±0,72 rad)' },
+  aureole: { family: 'geometrie', windup: '1,0 s', damage: '6 (couronne 1,8 → 4,2 m ; centre et extérieur sûrs)' },
+  devin: { family: 'cercle-fixe', windup: '1,0 s', damage: '7 (2,2 m, sur le point prévu dans 1,0 s)' },
+  projecteur: { family: 'geometrie', windup: '1,0 s', damage: '6 (trait de 11 m balayant 100° en 1,3 s)' },
+  vitrail: { family: 'soutien', windup: '0,9 s', damage: '0 (bulle 2,8 m : absorbe 30 dégâts légers, 14,0 s)' },
+  bucher: { family: 'geometrie', windup: '1,0 s', damage: '5 / 0,5 s (mur de 7 cercles, 3,0 s)' },
+  dedouble: { family: 'invocation', windup: '0,95 s', damage: '5 (2,2 m) ; copie de 24 PV après 0,90 s' },
+  trappe: { family: 'conditionnel', windup: '1,0 s', damage: '6 si tu as parcouru moins de 1,6 m en 0,40 s' },
+  tourniquet: { family: 'soutien', windup: '0,95 s', damage: '5 (2,0 m) ; bouclier tournant contre les tirs légers' },
+  glu: { family: 'piege', windup: '0,85 s', damage: '0 (flaque 1,9 m, 3,5 s : vitesse ÷2)' },
+  verglas: { family: 'controle', windup: '0,9 s', damage: '0 (2,4 m : dash gelé 3,0 s)' },
+  voute: { family: 'conditionnel', windup: '0,9 s', damage: '11 (anneau 1,5 → 14,5 m en 0,8 s : en l’air seulement)' },
+  crible: { family: 'geometrie', windup: '1,2 s', damage: '9 (grille 3 × 3 : huit cercles de 1,2 m, une case creuse)' },
+  entonnoir: { family: 'cercle-mouvant', windup: '1,0 s', damage: '12 (front de 9,0 à 2,4 m en 1,8 s, au passage)' },
+  bride: { family: 'conditionnel', windup: '1,1 s', damage: '10 (4,6 m, ou si tu as dashé à moins de 16 m)' },
+  chapelle: { family: 'conditionnel', windup: '1,4 s', damage: '12 (grand cercle 15,0 m, sauf le refuge vert de 1,7 m à 6,0 m)' },
+  etau: { family: 'cercle-fixe', windup: '1,0 s', damage: '11 (deux cercles de 2,8 m à 2,2 m du point verrouillé)' },
+  argus: { family: 'conditionnel', windup: '1,1 s', damage: '10 (4,6 m, si la ligne de vue est intacte)' },
+  ciseaux: { family: 'conditionnel', windup: '1,1 s', damage: '11 (2 × 3,0 m, dans les deux cercles à la fois)' },
+  girandole: { family: 'geometrie', windup: '1,1 s', damage: '12 (3 disques de 1,5 m à 3,0 m du point verrouillé, 60°/s)' },
+  niche: { family: 'conditionnel', windup: '1,1 s', damage: '12 (hors du refuge de 2,6 m à 4,0 m du point verrouillé)' },
+  basilic: { family: 'conditionnel', windup: '1,0 s', damage: '11 (3,0 m, si tu le regardes dans un cône de 50°)' },
+  ressac: { family: 'conditionnel', windup: '1,0 s', damage: '12 (demi-cercle arrière de 4,0 m)' },
+  etreinte: { family: 'conditionnel', windup: '1,2 s', damage: '12 (hors du cercle final de 2,0 m ; rayon 6,0 → 2,0 m)' },
+  siphon: { family: 'cercle-fixe', windup: '0,95 s', damage: '10 (2,8 m) et se soigne 12 PV' },
+  tison: { family: 'cercle-mouvant', windup: '0,95 s', damage: '12 (couronne 2,2 → 3,4 m qui marche vers toi à 4,6 m/s, 2,4 s)' },
+  filet: { family: 'cercle-mouvant', windup: '1,1 s', damage: '11 (2,6 m, centre à 2,6 m/s vers toi)' },
+  van: { family: 'cercle-mouvant', windup: '1,0 s', damage: '12 (anneau 0,9 → 5,6 m en 0,9 s, au passage)' },
+  seve: { family: 'soutien', windup: '0,85 s', damage: '0 (soigne 10 PV à chaque autre ennemi dans 8,0 m)' },
+  etoupe: { family: 'controle', windup: '0,95 s', damage: '0 (enraye les armes à feu et le LANCE-CUIVRE 3,0 s dans 2,8 m)' },
+  secousse: { family: 'conditionnel', windup: '0,9 s', damage: '13 (3,0 m, au sol seulement : plus de 0,6 m du sol = sûr)' },
+  muet: { family: 'conditionnel', windup: '0,95 s', damage: '14 (2,9 m, seulement si tu as tiré depuis l’armement)' },
+};
+
+export interface FamilySpeciesRow {
+  type: string;
+  name: string;
+  role: string;
+  hp: number;
+  speed: number;
+  speedLabel: string;
+  windup: string;
+  damage: string;
+  family: string;
+  familyName: string;
+  /** Chapitre affiché de début (1 à 7), déduit de fromChapter (index 0). */
+  chapter: number;
+  chapterName: string;
+  since: string;
+  forcedLevels: string[];
+  /** Ancre de la fiche de l'espèce dans la page « OÙ TROUVER CHAQUE ESPÈCE ». */
+  anchor: string;
+  haystack: string;
+}
+
+const FORCED_BY_TYPE = new Map(SPECIES_LEVELS.map((row) => [row.type, row.forcedLevels]));
+const FAMILY_NAME_BY_ID = new Map(FAMILIES.map((family) => [family.id, family.name]));
+const fmtSpeed = (value: number): string => `${value.toFixed(1).replace('.', ',')} m/s`;
+
+const speciesRow = (entry: EnemyRosterEntry): FamilySpeciesRow => {
+  const mech = MECHANICS[entry.type];
+  const family = mech?.family ?? 'autres';
+  const chapter = entry.fromChapter + 1;
+  const chapterName = ROSTER_CHAPTER_NAMES[entry.fromChapter] ?? `CHAPITRE ${chapter}`;
+  const forcedLevels = FORCED_BY_TYPE.get(entry.type) ?? [];
+  return {
+    type: entry.type,
+    name: entry.name,
+    role: entry.role,
+    hp: entry.hp,
+    speed: entry.speed,
+    speedLabel: fmtSpeed(entry.speed),
+    windup: mech?.windup ?? '—',
+    damage: mech?.damage ?? '—',
+    family,
+    familyName: FAMILY_NAME_BY_ID.get(family) ?? family,
+    chapter,
+    chapterName,
+    since: entry.since,
+    forcedLevels,
+    anchor: `espece-${entry.type}`,
+    haystack: [entry.name, entry.type, entry.role, FAMILY_NAME_BY_ID.get(family) ?? '', `chapitre ${chapter}`, chapterName, entry.since, ...forcedLevels].join(' '),
+  };
+};
+
+export const FAMILY_SPECIES: FamilySpeciesRow[] = ENEMY_ROSTER.map(speciesRow);
+
+export interface FamilyGroup extends FamilyDef {
+  species: FamilySpeciesRow[];
+  count: number;
+}
+
+export const FAMILY_GROUPS: FamilyGroup[] = FAMILIES.map((family) => {
+  const species = FAMILY_SPECIES.filter((row) => row.family === family.id);
+  return { ...family, species, count: species.length };
+});
+
+export const FAMILY_TOTAL = FAMILY_SPECIES.length;
+
+export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] = ROSTER_CHAPTER_NAMES.map(
+  (name, index) => ({
+    number: index + 1,
+    name,
+    count: FAMILY_SPECIES.filter((row) => row.chapter === index + 1).length,
+  }),
+);
+
+export const FAMILY_SOURCE =
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 115 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+
+export const FAMILY_CAVEAT =
+  `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;
+
