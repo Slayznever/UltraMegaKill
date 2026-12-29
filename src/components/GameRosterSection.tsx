@@ -43,6 +43,7 @@ import {
   V178_ENEMY_TYPES,
   V179_ENEMY_TYPES,
   V180_ENEMY_TYPES,
+  V184_ENEMY_TYPES,
   V183_ENEMY_TYPES,
   V182_ENEMY_TYPES,
   V181_ENEMY_TYPES,
@@ -100,6 +101,7 @@ const LATER_ENEMY_LISTS = [
   V178_ENEMY_TYPES,
   V179_ENEMY_TYPES,
   V180_ENEMY_TYPES,
+  V184_ENEMY_TYPES,
   V183_ENEMY_TYPES,
   V182_ENEMY_TYPES,
   V181_ENEMY_TYPES,
@@ -146,6 +148,7 @@ const V177_NAMES = V177_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => e
 const V178_NAMES = V178_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V179_NAMES = V179_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V180_NAMES = V180_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V184_NAMES = V184_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V183_NAMES = V183_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V182_NAMES = V182_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V181_NAMES = V181_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
@@ -153,7 +156,7 @@ const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47, v1.48, v1.51, v1.53, v1.54, v1.55, v1.58, v1.59, v1.60, v1.61 et v1.63, v1.64, v1.65, v1.66, v1.67, v1.68, v1.69, v1.70, v1.72, v1.73, v1.74, v1.75 et v1.76, v1.77, v1.78, v1.79, v1.80, v1.81, v1.82, v1.83) : les 118 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
+/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47, v1.48, v1.51, v1.53, v1.54, v1.55, v1.58, v1.59, v1.60, v1.61 et v1.63, v1.64, v1.65, v1.66, v1.67, v1.68, v1.69, v1.70, v1.72, v1.73, v1.74, v1.75 et v1.76, v1.77, v1.78, v1.79, v1.80, v1.81, v1.82, v1.83, v1.84) : les 121 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(
@@ -181,17 +184,17 @@ export function GameRosterSection() {
         <p className="glv__lead">
           Rôle, comportement, contre et statistiques de base : chaque fiche est lue dans <code>{ROSTER_SOURCE}</code>,
           le module pur partagé par le jeu (table de stats, IA, fiche d’espèce, musée) et par le guide. Les espèces
-          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} —, en v1.48 — {V148_NAMES} —, en v1.51 — {V151_NAMES} —, en v1.53 — {V153_NAMES} —, en v1.54 — {V154_NAMES} —, en v1.55 — {V155_NAMES} —, en v1.58 — {V158_NAMES} —, en v1.59 — {V159_NAMES} —, en v1.60 — {V160_NAMES} —, en v1.61 — {V161_NAMES} —, en v1.63 — {V163_NAMES} —, en v1.64 — {V164_NAMES} —, en v1.65 — {V165_NAMES} —, en v1.66 — {V166_NAMES} —, en v1.67 — {V167_NAMES} —, en v1.68 — {V168_NAMES} —, en v1.69 — {V169_NAMES} —, en v1.70 — {V170_NAMES} —, en v1.72 — {V172_NAMES} —, en v1.73 — {V173_NAMES} —, en v1.74 — {V174_NAMES} —, en v1.75 — {V175_NAMES} —, en v1.76 — {V176_NAMES} —, en v1.77 — {V177_NAMES} —, en v1.78 — {V178_NAMES} — et en v1.79 — {V179_NAMES} — et en v1.80 — {V180_NAMES} —, en v1.81 — {V181_NAMES} —, en v1.82 — {V182_NAMES} — et en v1.83 — {V183_NAMES} — entrent progressivement dans les
+          ajoutées en v1.16 — {V116_NAMES} —, en v1.18 — {V118_NAMES} —, en v1.21 — {V121_NAMES} —, en v1.22 — {V122_NAMES} —, en v1.24 — {V124_NAMES} —, en v1.26 — {V126_NAMES} —, en v1.27 — {V127_NAMES} —, en v1.29 — {V129_NAMES} — et en v1.31 — {V131_NAMES} —, en v1.32 — {V132_NAMES} —, en v1.42 — {V142_NAMES} —, en v1.43 — {V143_NAMES} —, en v1.44 — {V144_NAMES} — et en v1.46 — {V146_NAMES} —, en v1.47 — {V147_NAMES} —, en v1.48 — {V148_NAMES} —, en v1.51 — {V151_NAMES} —, en v1.53 — {V153_NAMES} —, en v1.54 — {V154_NAMES} —, en v1.55 — {V155_NAMES} —, en v1.58 — {V158_NAMES} —, en v1.59 — {V159_NAMES} —, en v1.60 — {V160_NAMES} —, en v1.61 — {V161_NAMES} —, en v1.63 — {V163_NAMES} —, en v1.64 — {V164_NAMES} —, en v1.65 — {V165_NAMES} —, en v1.66 — {V166_NAMES} —, en v1.67 — {V167_NAMES} —, en v1.68 — {V168_NAMES} —, en v1.69 — {V169_NAMES} —, en v1.70 — {V170_NAMES} —, en v1.72 — {V172_NAMES} —, en v1.73 — {V173_NAMES} —, en v1.74 — {V174_NAMES} —, en v1.75 — {V175_NAMES} —, en v1.76 — {V176_NAMES} —, en v1.77 — {V177_NAMES} —, en v1.78 — {V178_NAMES} — et en v1.79 — {V179_NAMES} — et en v1.80 — {V180_NAMES} —, en v1.81 — {V181_NAMES} —, en v1.82 — {V182_NAMES} —, en v1.83 — {V183_NAMES} — et en v1.84 — {V184_NAMES} — entrent progressivement dans les
           pas des espèces : leurs fiches sont dans la grille des boss du module, pas dans ce bestiaire.
         </p>
         <p className="grn-note">
-          Les BOSS DE SALLE (LE BRASIER 1-09 en v1.30, LE VERROU 2-07 et LE VEILLEUR 3-09 en v1.27, LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, L’ŒIL DE LA FAILLE 4-08 en v1.34, LE PILON 7-03 en v1.42, LA COURONNE 5-05 en v1.43, LE RÉGULATEUR 6-03 en v1.44, LE CONTREPOIDS 6-09 en v1.46 et LE SOUPIRAIL 2-09 en v1.47, LE FONDEUR 3-06 en v1.49, LE NOYEUR 4-07 en v1.60, LE TAMBOUR 3-04 en v1.57, LE FOURCHEUR 1-06 en v1.62, LE CARROUSEL 5-08 en v1.67, L’ÉQUERRE 6-02 en v1.70, LE MOULIN 2-06 en v1.72, LE BATTANT 7-04 en v1.73, LE TREUIL 1-03 en v1.74, LE LINGOT 3-08 en v1.75, LE RESSORT 2-08 en v1.76, LE RELIQUAIRE 5-04 en v1.77, LE PISTON 1-04 en v1.78, LE PÊNE 7-05 en v1.79, LE MASSICOT 3-05 en v1.80, LE GOUFFRE 4-06 en v1.81, LE BALANCIER 6-04 en v1.82, LE VANTAIL 7-08 en v1.83 et LA PRIEURE, LE VOLANT, LE SCELLEUR et LA COULÉE en v1.48) ne sont pas des espèces du roster : ils ont leur propre section,{' '}
+          Les BOSS DE SALLE (LE BRASIER 1-09 en v1.30, LE VERROU 2-07 et LE VEILLEUR 3-09 en v1.27, LE BRISEUR 4-05, L’ŒIL DE SALLE 5-09, LA FORGE 6-07, LE LIEN 7-06, L’ŒIL DE LA FAILLE 4-08 en v1.34, LE PILON 7-03 en v1.42, LA COURONNE 5-05 en v1.43, LE RÉGULATEUR 6-03 en v1.44, LE CONTREPOIDS 6-09 en v1.46 et LE SOUPIRAIL 2-09 en v1.47, LE FONDEUR 3-06 en v1.49, LE NOYEUR 4-07 en v1.60, LE TAMBOUR 3-04 en v1.57, LE FOURCHEUR 1-06 en v1.62, LE CARROUSEL 5-08 en v1.67, L’ÉQUERRE 6-02 en v1.70, LE MOULIN 2-06 en v1.72, LE BATTANT 7-04 en v1.73, LE TREUIL 1-03 en v1.74, LE LINGOT 3-08 en v1.75, LE RESSORT 2-08 en v1.76, LE RELIQUAIRE 5-04 en v1.77, LE PISTON 1-04 en v1.78, LE PÊNE 7-05 en v1.79, LE MASSICOT 3-05 en v1.80, LE GOUFFRE 4-06 en v1.81, LE BALANCIER 6-04 en v1.82, LE VANTAIL 7-08 en v1.83, LE LUSTRE 5-06 en v1.84 et LA PRIEURE, LE VOLANT, LE SCELLEUR et LA COULÉE en v1.48) ne sont pas des espèces du roster : ils ont leur propre section,{' '}
           <a href="#sim-boss-room" onClick={() => audio.click()}>
             BOSS DE SALLE — LA SALLE QUI SE FERME
           </a>
           , avec la herse, les récompenses, la mort et le musée. Chaque gardien a sa fiche (chapitre, niveau et nom du niveau, PV, type d’attaque, télégraphes, dégâts, récompense) dans la page{' '}
           <a href="#gardiens-salle" onClick={() => audio.click()}>
-            LES 32 GARDIENS DE SALLE
+            LES 33 GARDIENS DE SALLE
           </a>
           .
         </p>
@@ -217,7 +220,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.83 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.84 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 

@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 118 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 121 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -529,7 +529,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "3-09",
       "3-10",
       "4-01",
-      "5-03",
       "5-05",
       "5-08",
       "5-10",
@@ -537,7 +536,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-05",
       "7-06"
     ],
-    "spawnCount": 16,
+    "spawnCount": 15,
     "survivalWave": 3
   },
   {
@@ -1974,13 +1973,12 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-04",
       "4-07",
       "4-08",
-      "4-09",
       "5-09",
       "6-07",
       "6-09",
       "6-10"
     ],
-    "spawnCount": 11,
+    "spawnCount": 10,
     "survivalWave": 14
   },
   {
@@ -2416,10 +2414,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-04",
       "7-05",
       "7-07",
-      "7-08",
-      "7-09"
+      "7-08"
     ],
-    "spawnCount": 7,
+    "spawnCount": 6,
     "survivalWave": 16
   },
   {
@@ -3853,16 +3850,76 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 3,
     "survivalWave": 12
+  },
+  {
+    "type": "planton",
+    "name": "LE PLANTON",
+    "hp": 48,
+    "forcedLevels": [
+      "3-02",
+      "4-09",
+      "6-08"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "3-02",
+      "4-09",
+      "6-08"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
+  },
+  {
+    "type": "charognard",
+    "name": "LE CHAROGNARD",
+    "hp": 44,
+    "forcedLevels": [
+      "3-03",
+      "4-02",
+      "6-05"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "3-03",
+      "4-02",
+      "6-05"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
+  },
+  {
+    "type": "feinte",
+    "name": "LA FEINTE",
+    "hp": 45,
+    "forcedLevels": [
+      "2-03",
+      "5-03",
+      "7-09"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "2-03",
+      "5-03",
+      "7-09"
+    ],
+    "spawnCount": 3,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 118,
-  withForced: 70,
+  total: 121,
+  withForced: 73,
   withHard: 32,
   withPool: 73,
-  withSpawn: 115,
-  withSurvival: 118,
+  withSpawn: 118,
+  withSurvival: 121,
   noKnownPlacement: 0,
 };
 

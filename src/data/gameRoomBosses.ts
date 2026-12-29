@@ -1,4 +1,4 @@
-// Boss de salle (v1.26–v1.83) : lus dans game-src/src/game/bossData.ts (ROOM_BOSSES), joués par
+// Boss de salle (v1.26–v1.84) : lus dans game-src/src/game/bossData.ts (ROOM_BOSSES), joués par
 // enemies.ts (type 'salle', aiSalle) et affichés par game.ts (updateRoomBoss / onRoomBossKilled).
 // La herse est construite par level/level.ts (setRoomDoorClosed), le musée par museum.ts
 // (markRoomBoss / museumRoomBosses) et la coop diffuse roomDoorClosed dans netState.
@@ -21,24 +21,24 @@ export function roomBossChapterName(def: RoomBossDef): string {
   return CHAPTERS[def.chapter]?.name ?? `CHAPITRE ${def.chapter + 1}`;
 }
 
-/** Chiffres communs aux trente-deux boss de salle, lus dans bossData.ts et game.ts. */
+/** Chiffres communs aux trente-trois boss de salle, lus dans bossData.ts et game.ts. */
 export const ROOM_BOSS_STATS = {
   count: ROOM_BOSSES.length,
-  /** La plage réelle des trente-deux gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
+  /** La plage réelle des trente-trois gardiens courts, de 190 à 330 PV (lue dans ROOM_BOSSES). */
   hpRangeMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpRangeMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   hpMin: Math.min(...ROOM_BOSSES.map((def) => def.hp)),
   hpMax: Math.max(...ROOM_BOSSES.map((def) => def.hp)),
   chapters: [...new Set(ROOM_BOSSES.map((def) => def.chapter))].length,
-  chapterCodes: 'chapitres 1 à 7 : quatre dans LE PRÉLUDE (1-03 LE TREUIL v1.74, 1-04 LE PISTON v1.78, 1-06 LE FOURCHEUR v1.62, 1-09 LE BRASIER), quatre dans LE COFFRE (2-06 LE MOULIN v1.72, 2-07 LE VERROU, 2-08 LE RESSORT v1.76, 2-09 LE SOUPIRAIL v1.47), cinq dans LA FOURNAISE (3-04 LE TAMBOUR v1.57, 3-06 LE FONDEUR v1.49, 3-08 LE LINGOT v1.75, 3-09 LE VEILLEUR, 3-03 LE BRISEUR), cinq dans L’ABÎME (4-04 LE SONNEUR v1.52, 4-05 LE BRISEUR, 4-06 LE GOUFFRE v1.81, 4-07 LE NOYEUR v1.60, 4-08 L’ŒIL DE LA FAILLE), quatre dans LE PANTHÉON (5-04 LE RELIQUAIRE v1.77, 5-05 LA COURONNE, 5-08 LE CARROUSEL v1.67, 5-09 L’ŒIL DE SALLE), cinq dans LA MACHINE-MONDE (6-02 L’ÉQUERRE v1.70, 6-03 LE RÉGULATEUR v1.44, 6-04 LE BALANCIER v1.82, 6-07 LA FORGE, 6-09 LE CONTREPOIDS v1.46) et cinq dans LA PORTE DE CUIVRE (7-03 LE PILON v1.42, 7-04 LE BATTANT v1.73, 7-05 LE PÊNE v1.79, 7-06 LE LIEN, 7-08 LE VANTAIL v1.83) — 32 gardiens de salle.',
+  chapterCodes: 'chapitres 1 à 7 : quatre dans LE PRÉLUDE (1-03 LE TREUIL v1.74, 1-04 LE PISTON v1.78, 1-06 LE FOURCHEUR v1.62, 1-09 LE BRASIER), quatre dans LE COFFRE (2-06 LE MOULIN v1.72, 2-07 LE VERROU, 2-08 LE RESSORT v1.76, 2-09 LE SOUPIRAIL v1.47), cinq dans LA FOURNAISE (3-04 LE TAMBOUR v1.57, 3-06 LE FONDEUR v1.49, 3-08 LE LINGOT v1.75, 3-09 LE VEILLEUR, 3-03 LE BRISEUR), cinq dans L’ABÎME (4-04 LE SONNEUR v1.52, 4-05 LE BRISEUR, 4-06 LE GOUFFRE v1.81, 4-07 LE NOYEUR v1.60, 4-08 L’ŒIL DE LA FAILLE), cinq dans LE PANTHÉON (5-04 LE RELIQUAIRE v1.77, 5-05 LA COURONNE, 5-06 LE LUSTRE v1.84, 5-08 LE CARROUSEL v1.67, 5-09 L’ŒIL DE SALLE), cinq dans LA MACHINE-MONDE (6-02 L’ÉQUERRE v1.70, 6-03 LE RÉGULATEUR v1.44, 6-04 LE BALANCIER v1.82, 6-07 LA FORGE, 6-09 LE CONTREPOIDS v1.46) et cinq dans LA PORTE DE CUIVRE (7-03 LE PILON v1.42, 7-04 LE BATTANT v1.73, 7-05 LE PÊNE v1.79, 7-06 LE LIEN, 7-08 LE VANTAIL v1.83) — 33 gardiens de salle.',
   /** Points de base du type 'salle' dans enemies.ts CFG.salle (awardPoints garde max(500, points)). */
   basePoints: 1500,
   /** Barre de vie nommée et récompense à la mort (HUD), comme les sentinelles. */
   namedHealthBar: true,
-  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur ROOM_BOSSES.length (32). */
+  /** Section du musée : roomSeen / roomDefeated, compteur VAINCUS sur ROOM_BOSSES.length (33). */
   museumKey: 'bloodisfuel.museum.v1',
   museumTotal: ROOM_BOSSES.length,
-  /** 70 boss de niveau + 32 boss de salle = 102 boss dans la page « boss par type d’attaque ». */
+  /** 70 boss de niveau + 33 boss de salle = 103 boss dans la page « boss par type d’attaque ». */
   levelBosses: 70,
   totalBosses: 70 + ROOM_BOSSES.length,
 } as const;
@@ -56,7 +56,7 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
     id: 'emplacement',
     kicker: 'UNE HERSE PAR NIVEAU CONCERNÉ',
     title: 'LA SALLE INTERMÉDIAIRE VA DE zDoor = −0,34 × LONGUEUR À L’ENTRÉE',
-    text: 'Trente-deux niveaux ont une salle de boss de salle : 1-03 (LE TREUIL, v1.74), 1-04 (LE PISTON, v1.78), 1-06 (LE FOURCHEUR, v1.62), 1-09 (LE BRASIER), 2-06 (LE MOULIN, v1.72), 2-07 (LE VERROU), 2-08 (LE RESSORT, v1.76), 2-09 (LE SOUPIRAIL, v1.47), 3-04 (LE TAMBOUR, v1.57), 3-06 (LE FONDEUR, v1.49), 3-08 (LE LINGOT, v1.75), 3-09 (LE VEILLEUR), 4-04 (LE SONNEUR, v1.52), 4-05 (LE BRISEUR), 4-06 (LE GOUFFRE, v1.81), 4-07 (LE NOYEUR, v1.60), 4-08 (L’ŒIL DE LA FAILLE), 5-04 (LE RELIQUAIRE, v1.77), 5-05 (LA COURONNE), 5-08 (LE CARROUSEL, v1.67), 5-09 (L’ŒIL DE SALLE), 6-02 (L’ÉQUERRE, v1.70), 6-03 (LE RÉGULATEUR, v1.44), 6-04 (LE BALANCIER, v1.82), 6-07 (LA FORGE), 6-09 (LE CONTREPOIDS, v1.46), 7-03 (LE PILON, v1.42), 7-04 (LE BATTANT, v1.73), 7-05 (LE PÊNE, v1.79), 7-06 (LE LIEN) et 7-08 (LE VANTAIL, v1.83) — quatre dans LE PRÉLUDE, quatre dans LE COFFRE, cinq dans LA FOURNAISE, cinq dans L’ABÎME, quatre dans LE PANTHÉON, cinq dans LA MACHINE-MONDE et cinq dans LA PORTE DE CUIVRE.'
+    text: 'Trente-trois niveaux ont une salle de boss de salle : 1-03 (LE TREUIL, v1.74), 1-04 (LE PISTON, v1.78), 1-06 (LE FOURCHEUR, v1.62), 1-09 (LE BRASIER), 2-06 (LE MOULIN, v1.72), 2-07 (LE VERROU), 2-08 (LE RESSORT, v1.76), 2-09 (LE SOUPIRAIL, v1.47), 3-04 (LE TAMBOUR, v1.57), 3-06 (LE FONDEUR, v1.49), 3-08 (LE LINGOT, v1.75), 3-09 (LE VEILLEUR), 4-04 (LE SONNEUR, v1.52), 4-05 (LE BRISEUR), 4-06 (LE GOUFFRE, v1.81), 4-07 (LE NOYEUR, v1.60), 4-08 (L’ŒIL DE LA FAILLE), 5-04 (LE RELIQUAIRE, v1.77), 5-05 (LA COURONNE), 5-06 (LE LUSTRE, v1.84), 5-08 (LE CARROUSEL, v1.67), 5-09 (L’ŒIL DE SALLE), 6-02 (L’ÉQUERRE, v1.70), 6-03 (LE RÉGULATEUR, v1.44), 6-04 (LE BALANCIER, v1.82), 6-07 (LA FORGE), 6-09 (LE CONTREPOIDS, v1.46), 7-03 (LE PILON, v1.42), 7-04 (LE BATTANT, v1.73), 7-05 (LE PÊNE, v1.79), 7-06 (LE LIEN) et 7-08 (LE VANTAIL, v1.83) — quatre dans LE PRÉLUDE, quatre dans LE COFFRE, cinq dans LA FOURNAISE, cinq dans L’ABÎME, cinq dans LE PANTHÉON, cinq dans LA MACHINE-MONDE et cinq dans LA PORTE DE CUIVRE.'
   },
   {
     id: 'fermeture',
@@ -85,14 +85,14 @@ export const ROOM_BOSS_MECHANICS: RoomBossMechanicRow[] = [
   {
     id: 'musee',
     kicker: 'ILS COMPTENT AU MUSÉE',
-    title: 'SECTION « BOSS DE SALLE » : 0/32 À 32/32 VAINCUS',
-    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 118 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/32 à 32/32 gardiens vaincus, et 102 boss au total (70 de niveau + 32 de salle) dans la page « boss par type d’attaque ».',
+    title: 'SECTION « BOSS DE SALLE » : 0/33 À 33/33 VAINCUS',
+    text: 'Les boss de salle ne sont pas des espèces du bestiaire (ils ne comptent pas dans les 121 espèces), mais ils comptent au musée : museum.ts ajoute roomSeen et roomDefeated à l’état sauvegardé bloodisfuel.museum.v1 ; la section « BOSS DE SALLE » du musée affiche 0/33 à 33/33 gardiens vaincus, et 103 boss au total (70 de niveau + 33 de salle) dans la page « boss par type d’attaque ».',
   },
   {
     id: 'coop',
     kicker: 'COOP',
     title: 'LA HERSE ET LE BOSS SONT DIFFUSÉS À L’INVITÉ',
-    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 32 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9, LA COURONNE le code 10, LE RÉGULATEUR le code 11, LE CONTREPOIDS le code 12, LE SOUPIRAIL le code 13, LE FONDEUR le code 14, LE SONNEUR le code 15, LE TAMBOUR le code 16, LE NOYEUR le code 17, LE FOURCHEUR le code 18, LE CARROUSEL le code 19, L’ÉQUERRE le code 20, LE MOULIN le code 21, LE BATTANT le code 22, LE TREUIL le code 23, LE LINGOT le code 24, LE RESSORT le code 25, LE RELIQUAIRE le code 26, LE PISTON le code 27, LE PÊNE le code 28, LE GOUFFRE le code 30, LE BALANCIER le code 31, LE VANTAIL le code 32) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
+    text: 'L’état de la salle (roomDoorClosed) est envoyé par l’hôte dans netState et appliqué chez l’invité par level.applyNetState ; le gardien est créé chez l’invité avec sa variante (1 à 33 : l’ŒIL DE LA FAILLE porte le code 8, LE PILON le code 9, LA COURONNE le code 10, LE RÉGULATEUR le code 11, LE CONTREPOIDS le code 12, LE SOUPIRAIL le code 13, LE FONDEUR le code 14, LE SONNEUR le code 15, LE TAMBOUR le code 16, LE NOYEUR le code 17, LE FOURCHEUR le code 18, LE CARROUSEL le code 19, L’ÉQUERRE le code 20, LE MOULIN le code 21, LE BATTANT le code 22, LE TREUIL le code 23, LE LINGOT le code 24, LE RESSORT le code 25, LE RELIQUAIRE le code 26, LE PISTON le code 27, LE PÊNE le code 28, LE GOUFFRE le code 30, LE BALANCIER le code 31, LE VANTAIL le code 32, LE LUSTRE le code 33) et son nom (enemies.ts, spawn « salle »), et ses morts viennent de l’hôte. Pour L’ŒIL DE LA FAILLE, les télégraphes sont visibles des deux côtés : l’hôte dessine la bande du REGARD en quatre cercles cyan au sol et un marqueur blanc de balayage, l’invité reçoit les quatre cercles par le champ tg du snapshot (champ fb pour l’aveuglement et les paupières) ; la LENTILLE DE FAILLE brisée par l’invité envoie le message coop « lens » à l’hôte, qui seul aveugle son gardien (6 s). La vérification v1.26 a été faite en simulation dans la page (état de salle, herse, création du boss chez l’invité) ; il n’y a toujours pas eu de vraie session WebRTC entre deux machines.',
   },
   {
     id: 'faille',
