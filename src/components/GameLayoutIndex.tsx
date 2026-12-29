@@ -74,7 +74,7 @@ function LayoutCard({ row, order }: { row: LayoutRow; order: number }) {
 }
 
 /**
- * Page « LES 44 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
+ * Page « LES 45 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
  * (nom, identifiant technique, chapitre déduit du code de niveau, niveaux et nombre de niveaux),
  * recherche par nom et filtre par chapitre, lien profond #disposition-<id>.
  */
@@ -148,12 +148,12 @@ export function GameLayoutIndex() {
         <a href="#copper-levels-table" onClick={() => audio.click()}>
           LE TABLEAU DU CHAPITRE 7
         </a>{' '}
-        et la 44e dans{' '}
-        <a href="#v178" onClick={() => audio.click()}>
-          LA VAGUE v1.78
+        et la 45e dans{' '}
+        <a href="#v179" onClick={() => audio.click()}>
+          LA VAGUE v1.79
         </a>
         . Chaque fiche a son lien profond : <code>#disposition-&lt;id&gt;</code> (par exemple{' '}
-        <code>#disposition-tirebouchon</code>).
+        <code>#disposition-ratelier</code>).
       </p>
 
       <p

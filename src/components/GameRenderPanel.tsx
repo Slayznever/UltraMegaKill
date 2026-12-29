@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
 import { DESIGN_V178, RENDER_PERF_V178 } from '../data/gameV178Render';
 import { audio } from '../lib/audio';
 import { DESIGN_V177, RENDER_PERF_V177 } from '../data/gameV177Render';
@@ -813,6 +814,134 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v179" data-design-v179="true" data-design-v179-perf="true" data-design-v179-perf-status="non-mesuree">
+          <h5>LECTURE v1.79 — 108e ESPÈCE LE SIPHON (CERCLE CARMIN 0xe84a6a DE 2,8 m VERROUILLÉ SUR TA POSITION ET ANNEAU DE 1,1 m À SES PIEDS, 0,95 s, 10 DÉGÂTS ET 12 PV SE SOIGNANT SANS DÉPASSER SES PV MAX), 109e ESPÈCE LE TISON (CERCLE ORANGE 0xffb24a CENTRÉ SUR LUI OUVERT DE 2,2 À 3,4 m PENDANT 0,95 s, PUIS COURONNE LÉTALE 2,4 s À 4,6 m/s, 12 DÉGÂTS AU PREMIER CONTACT), 28e GARDIEN LE PÊNE (7-05 LA SALLE DES SERRURES, LA PORTE DE CUIVRE, 315 PV, LE VERROU PUIS LE CONTRE-VERROU), 45e DISPOSITION LE RÂTELIER (3-09 ET 7-06), PASSE VISUELLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V179.resume}
+          </p>
+          <p>
+            <b>LE SIPHON :</b> {DESIGN_V179.siphon}
+          </p>
+          <p>
+            <b>LE CERCLE CARMIN :</b> {DESIGN_V179.siphonCercle}
+          </p>
+          <p>
+            <b>LE TISON :</b> {DESIGN_V179.tison}
+          </p>
+          <p>
+            <b>LA COURONNE ORANGE :</b> {DESIGN_V179.tisonCouronne}
+          </p>
+          <p>
+            <b>LE PÊNE :</b> {DESIGN_V179.pene}
+          </p>
+          <p>
+            <b>LE VERROU PUIS LE CONTRE-VERROU :</b> {DESIGN_V179.peneDeuxTemps}
+          </p>
+          <p>
+            <b>LE RÂTELIER :</b> {DESIGN_V179.ratelier}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V179.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V179.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V179.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V179.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V179.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V179.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v179-table">
+              <caption>
+                Trame 6-06 LE CARILLON en HAUTE, 1440×900 : aucune mesure n’a été publiée pour la v1.79.0 (salle de trame non touchée par le lot) ; le tableau reprend les séries publiées par le site pour la v1.73.0, la v1.77.0 et la v1.78.0 (même salle, même protocole), budget 13,2 ms.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">v1.73 — MÉDIANE / P95</th>
+                  <th scope="col">v1.77 — MÉDIANE / P95</th>
+                  <th scope="col">v1.78 — MÉDIANE / P95</th>
+                  <th scope="col">v1.79 — MÉDIANE / P95</th>
+                  <th scope="col">BUDGET</th>
+                  <th scope="col">STATUT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V179.passes.map((pass, index) => (
+                  <tr key={pass.label} data-perf-pass={index + 1}>
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="v1.73">
+                      {RENDER_PERF_V179.refV173[index]?.median} / {RENDER_PERF_V179.refV173[index]?.p95}
+                    </td>
+                    <td data-label="v1.77">
+                      {RENDER_PERF_V179.refV177[index]?.median} / {RENDER_PERF_V179.refV177[index]?.p95}
+                    </td>
+                    <td data-label="v1.78">
+                      {RENDER_PERF_V179.refV178[index]?.median} / {RENDER_PERF_V179.refV178[index]?.p95}
+                    </td>
+                    <td data-label="v1.79">{pass.median} / {pass.p95}</td>
+                    <td data-label="BUDGET">{RENDER_PERF_V179.budget} ms</td>
+                    <td data-label="STATUT">NON MESURÉE EN v1.79</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V179.status}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V179.protocol}
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.78.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V179.refV178
+              .map((pass) => `${pass.pass} : ${pass.median} / ${pass.p95} (${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières)`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.77.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V179.refV177
+              .map((pass) => `${pass.pass} : ${pass.median} / ${pass.p95} (${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières)`)
+              .join(' ; ')}
+            .
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.73.0 (6-06 LE CARILLON, 2 PASSES) :</b>{' '}
+            {RENDER_PERF_V179.refV173
+              .map((pass) => `${pass.pass} : ${pass.median} / ${pass.p95} (${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières)`)
+              .join(' ; ')}
+            .
+          </p>
+          <p className="grn-note" data-perf-v179-note="true">
+            {RENDER_PERF_V179.note}
+          </p>
+          <p className="grn-note" data-perf-v179-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V179.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V179.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V179.limites}
+          </p>
+          <p>
+            <b>GARDIEN DE SALLE EN 7-05 :</b>{' '}
+            <a href="#gardien-pene" onClick={() => audio.click()}>
+              LE PÊNE — FICHE #gardien-pene
+            </a>{' '}
+            <span aria-hidden="true"> →</span>
           </p>
         </div>
         <div className="grn-v124" id="design-v178" data-design-v178="true" data-design-v178-perf="true" data-design-v178-perf-status="concluante-medianes">
@@ -5178,6 +5307,17 @@ export function GameRenderPanel() {
       <div className="grn-block" id="sim-rendu-dispositions">
         <p className="kicker">DISPOSITIONS DE SALLE — {GAME_LAYOUTS.length} DISPOSITIONS</p>
         <h4 className="subhead">UNE SALLE PAR CHAPITRE : 1-03 À 5-10, MACHINERIE EN 6-06, PASSAGES ET HERSES DE CUIVRE AU 7</h4>
+        <p className="grn-note" data-rendu-gardien="pene">
+          Gardien de salle du chapitre 7 : LE PÊNE en 7-05 LA SALLE DES SERRURES (315 PV, soin +40 PV, 28e gardien) →{' '}
+          <a href="#gardien-pene" onClick={() => audio.click()}>
+            FICHE #gardien-pene
+          </a>
+          . La 45e disposition, LE RÂTELIER (3-09 LA CHEMINÉE et 7-06 LES GOULOTTES) →{' '}
+          <a href="#disposition-ratelier" onClick={() => audio.click()}>
+            FICHE #disposition-ratelier
+          </a>
+          .
+        </p>
         <p className="grn-note">
           Chaque zone procédurale prend la disposition rendue par <code>roomLayoutFor</code> (lus dans{' '}
           <code>game-src/src/game/level/level.ts</code>, hors salle historique du slot 0) : salle ouverte, piliers, couloir

@@ -19,6 +19,7 @@ import {
   type CopperLevel,
 } from '../data/gameChapter7';
 import { GAME_LAYOUTS } from '../data/gameLayouts';
+import { ROOM_BOSSES } from '../data/gameRoomBosses';
 import { renderNumber } from '../data/gameRender';
 import { audio } from '../lib/audio';
 
@@ -35,6 +36,10 @@ const layoutGlyph = (id: string): string => {
 };
 
 const bossHref = (level: CopperLevel): string => `#sim-boss-${slugOf(level.bossName)}`;
+const guardianOf = (level: CopperLevel) => {
+  const index = 60 + Number(level.code.slice(-2)) - 1;
+  return ROOM_BOSSES.find((def) => def.level === index);
+};
 const slugOf = (name: string): string =>
   name
     .toLowerCase()
@@ -47,8 +52,8 @@ const slugOf = (name: string): string =>
 /** Chapitre 7 — La Porte de Cuivre (v1.24) et atlas de la descente. */
 export function GameCopperChapter() {
   const color = `#${COPPER_CHAPTER_INFO.color.toString(16).padStart(6, '0')}`;
-  const passages = COPPER_LEVELS.filter((level) => level.layoutId === 'passages').map((level) => level.code);
   const herses = COPPER_LEVELS.filter((level) => level.layoutId === 'herses').map((level) => level.code);
+  const chapterLayouts = GAME_LAYOUTS.filter((layout) => COPPER_LEVELS.some((level) => level.layoutId === layout.id));
 
   return (
     <div className="gcu" id="sim-porte-cuivre" role="region" aria-labelledby="gcu-title">
@@ -105,7 +110,7 @@ export function GameCopperChapter() {
         <div>
           <dt>DISPOSITIONS PROPRES</dt>
           <dd data-stat="layouts">
-            {passages.length} PASSAGES · {herses.length} HERSES
+            {chapterLayouts.length} DISPOSITIONS · {herses.length} HERSES
           </dd>
         </div>
       </dl>
@@ -121,6 +126,7 @@ export function GameCopperChapter() {
               <th scope="col">BOSS</th>
               <th scope="col">PV</th>
               <th scope="col">MOTIF</th>
+              <th scope="col">GARDIEN</th>
               <th scope="col">CRÂNE</th>
               <th scope="col">SENTINELLE</th>
             </tr>
@@ -162,6 +168,18 @@ export function GameCopperChapter() {
                 </td>
                 <td data-label="MOTIF">
                   <b>{level.patternLabel}</b>
+                </td>
+                <td data-label="GARDIEN">
+                  {(() => {
+                    const guardian = guardianOf(level);
+                    return guardian ? (
+                      <a className="glv-boss" href={`#gardien-${guardian.id}`} onClick={() => audio.click()}>
+                        <b>{guardian.name}</b> <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : (
+                      <span className="glv-none">—</span>
+                    );
+                  })()}
                 </td>
                 <td data-label="CRÂNE">
                   {level.secret.has ? (
@@ -391,7 +409,7 @@ export function GameCopperChapter() {
           <h3 className="glv__title" id="gcu-atlas-title">
             DIX SALLES, UNE DESCENTE.
             <br />
-            <span className="is-blood">PASSAGES, HERSES, SALLE CACHÉE ET SENTINELLES.</span>
+            <span className="is-blood">DISPOSITIONS, GARDIENS DE SALLE, SALLE CACHÉE ET SENTINELLES.</span>
           </h3>
           <p className="glv__lead">
             Schéma de la descente du chapitre 7, construit depuis les données du jeu : 7-01 salle historique des
@@ -440,6 +458,14 @@ export function GameCopperChapter() {
               <a className="gcu-node__boss" href={bossHref(level)} onClick={() => audio.click()}>
                 {level.bossName} · {level.bossHp} PV <span aria-hidden="true">↗</span>
               </a>
+              {(() => {
+                const guardian = guardianOf(level);
+                return guardian ? (
+                  <a className="gcu-node__boss" href={`#gardien-${guardian.id}`} onClick={() => audio.click()}>
+                    GARDIEN · {guardian.name} <span aria-hidden="true">↗</span>
+                  </a>
+                ) : null;
+              })()}
               <div className="gcu-node__marks">
                 {level.code === COPPER_HIDDEN_ROOM.levelCode ? (
                   <span className="gcu-tag gcu-tag--hidden" title={COPPER_HIDDEN_ROOM.found}>
@@ -526,22 +552,25 @@ export function GameCopperChapter() {
 
           <article className="gcu-panel" id="atlas-dispositions">
             <p className="kicker">DISPOSITIONS DE SALLE DU CHAPITRE 7</p>
-            <h4 className="subhead">PASSAGES DE CUIVRE ×2, HERSES DE CUIVRE ×1</h4>
+            <h4 className="subhead">
+              {chapterLayouts.length} DISPOSITIONS DANS LA PORTE DE CUIVRE : {chapterLayouts.map((layout) => layout.name).join(', ')}
+            </h4>
             <ul className="gcu__list">
-              {GAME_LAYOUTS.filter((layout) => COPPER_LEVELS.some((level) => level.layoutId === layout.id)).map((layout) => (
+              {chapterLayouts.map((layout) => (
                 <li key={layout.id} data-layout={layout.id}>
                   <b>
                     <a href={`#disposition-${layout.id}`} onClick={() => audio.click()}>
                       {layoutGlyph(layout.id)} {layout.name}
                     </a>
                   </b>
-                  <span>{layout.levels.join(', ')}</span>
+                  <span>{layout.levels.filter((code) => code.startsWith('7-')).join(', ')}</span>
                 </li>
               ))}
             </ul>
             <p className="grn-note">
-              PASSAGES DE CUIVRE (7-06, 7-08) : deux portiques bas à deux montants sur le chemin. HERSES DE CUIVRE (7-10) :
-              trois barrières basses en quinconce, passages latéraux libres.
+              HERSES DE CUIVRE (7-10) : trois barrières basses en quinconce, passages latéraux libres. LE RÂTELIER (7-06, 3-09
+              LA CHEMINÉE) : sept poteaux solides de 0,5 × 0,5 × 2,4 m en deux rangées décalées derrière la herse, passages de
+              1,7 m. PASSAGES DE CUIVRE n’est plus tirée par aucun niveau.
             </p>
           </article>
         </div>

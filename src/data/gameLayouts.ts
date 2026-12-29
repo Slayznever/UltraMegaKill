@@ -53,10 +53,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "orgues": "LES ORGUES",
   "stalles": "LES STALLES",
   "diagonale": "LA DIAGONALE",
-  "tirebouchon": "LE TIRE-BOUCHON"
+  "tirebouchon": "LE TIRE-BOUCHON",
+  "ratelier": "LE RÂTELIER"
 };
 
-export const GAME_LAYOUT_COUNT = 44;
+export const GAME_LAYOUT_COUNT = 45;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -101,9 +102,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "forges",
     "name": "LIGNE DES FORGES",
-    "levels": [
-      "3-09"
-    ]
+    "levels": []
   },
   {
     "id": "ilots",
@@ -196,7 +195,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
       "6-04",
       "6-08",
       "7-04",
-      "7-06",
       "7-08"
     ]
   },
@@ -376,6 +374,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "3-10",
       "5-10"
+    ]
+  },
+  {
+    "id": "ratelier",
+    "name": "LE RÂTELIER",
+    "levels": [
+      "3-09",
+      "7-06"
     ]
   }
 ];
