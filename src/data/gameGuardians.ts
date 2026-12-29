@@ -1,4 +1,4 @@
-// Les 28 gardiens de salle : uniquement ce que game-src contient déjà.
+// Les 29 gardiens de salle : uniquement ce que game-src contient déjà.
 // bossData.ts (ROOM_BOSSES) : nom, surnom, chapitre, niveau, PV, type d’attaque, attaques, récompense.
 // levels.ts (LEVEL_META, CHAPTERS) : code et nom du niveau, nom du chapitre.
 import { CHAPTERS, LEVEL_META } from '../../game-src/src/game/levels';
@@ -10,7 +10,7 @@ export type { RoomBossAttack, RoomBossDef };
 export interface GuardianRow {
   /** Identifiant bossData.ts, utilisé dans le lien profond #gardien-<id>. */
   id: string;
-  /** Rang dans ROOM_BOSSES (1 à 28). */
+  /** Rang dans ROOM_BOSSES (1 à 29). */
   order: number;
   name: string;
   subtitle: string;

@@ -26,6 +26,7 @@ import { DESIGN_V169, RENDER_PERF_V169 } from '../data/gameV169Render';
 import { DESIGN_V170, RENDER_PERF_V170 } from '../data/gameV170Render';
 import { DESIGN_V171 } from '../data/gameV171Render';
 import { DESIGN_V173, RENDER_PERF_V173 } from '../data/gameV173Render';
+import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
 import { DESIGN_V178, RENDER_PERF_V178 } from '../data/gameV178Render';
 import { audio } from '../lib/audio';
@@ -814,6 +815,120 @@ export function GameRenderPanel() {
           </p>
           <p className="grn-note">
             <b>À VOIR EN JEU MANUEL :</b> {DESIGN_V167.limites}
+          </p>
+        </div>
+        <div className="grn-v124" id="design-v180" data-design-v180="true" data-design-v180-perf="true" data-design-v180-perf-status="concluante-mediane">
+          <h5>LECTURE v1.80 — 110e ESPÈCE LE FILET (CERCLE TRAQUEUR INDIGO 0x8a7aff DE RAYON FIXE 2,6 m POSÉ SUR TA POSITION, DONT LE CENTRE GLISSE VERS TOI À 2,6 m/s PENDANT 1,1 s, 11 DÉGÂTS), 111e ESPÈCE LE VAN (TÉLÉGRAPHE 1,0 s D’UN CERCLE FUCHSIA 0xff6ad8 DE 0,9 m, PUIS ANNEAU DE 0,9 À 5,6 m EN 0,9 s, 12 DÉGÂTS AU PASSAGE), 29e GARDIEN LE MASSICOT (3-05 LA COULÉE, LA FOURNAISE, 310 PV, TYPE ZONE, LE COULOIR PUIS LE POINÇON, SOIN +40 PV, CODE COOP 29), 46e DISPOSITION LE CROISILLON (5-09 ET 7-10), PASSE VISUELLE</h5>
+          <p>
+            <b>CHANTIER :</b> {DESIGN_V180.resume}
+          </p>
+          <p>
+            <b>LE FILET :</b> {DESIGN_V180.filet}
+          </p>
+          <p>
+            <b>LE CERCLE TRAQUEUR :</b> {DESIGN_V180.filetCercle}
+          </p>
+          <p>
+            <b>LE VAN :</b> {DESIGN_V180.van}
+          </p>
+          <p>
+            <b>L’ANNEAU BALAYEUR :</b> {DESIGN_V180.vanAnneau}
+          </p>
+          <p>
+            <b>LE MASSICOT :</b> {DESIGN_V180.massicot}
+          </p>
+          <p>
+            <b>LE COULOIR PUIS LE POINÇON :</b> {DESIGN_V180.massicotDeuxAttaques}
+          </p>
+          <p>
+            <b>LE CROISILLON :</b> {DESIGN_V180.croisillon}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V180.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V180.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V180.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V180.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V180.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V180.verifs}
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v180-table">
+              <caption>
+                Trame de la salle 6-06, profil (16, 4) sur 55, qualité medium, ANGLE Metal sur Apple M4 Pro : médiane 12,1 ms (update 4,7 / scène 7,4 / rendu 7,5), p95 36 ms, 318 appels de dessin, 120 558 triangles, 8 lampes. Relevé fourni par le chat jeu ; machine partagée, pas un GPU physique dédié. Référence publiée v1.78.0 (qualité HAUTE) : 11,0 / 14,9 ms puis 11,0 / 23,5 ms ; budget du site 13,2 ms.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">PASSE</th>
+                  <th scope="col">MÉDIANE</th>
+                  <th scope="col">P95</th>
+                  <th scope="col">UPDATE / SCÈNE / RENDU</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">TRIANGLES</th>
+                  <th scope="col">LAMPES</th>
+                  <th scope="col">QUALITÉ</th>
+                  <th scope="col">MACHINE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RENDER_PERF_V180.passes.map((pass) => (
+                  <tr key={pass.label} data-perf-v180="mesuree">
+                    <th scope="row">{pass.label}</th>
+                    <td data-label="MÉDIANE">{pass.median}</td>
+                    <td data-label="P95">{pass.p95}</td>
+                    <td data-label="UPDATE / SCÈNE / RENDU">
+                      {pass.update} / {pass.scene} / {pass.render}
+                    </td>
+                    <td data-label="APPELS">{pass.calls}</td>
+                    <td data-label="TRIANGLES">{pass.tris}</td>
+                    <td data-label="LAMPES">{pass.lights}</td>
+                    <td data-label="QUALITÉ">{pass.quality}</td>
+                    <td data-label="MACHINE">{RENDER_PERF_V180.machine}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>STATUT DE LA TRAME :</b> {RENDER_PERF_V180.status}
+          </p>
+          <p>
+            <b>PROTOCOLE :</b> {RENDER_PERF_V180.protocol}
+          </p>
+          <p>
+            <b>RÉFÉRENCE v1.78.0 (6-06 LE CARILLON, 2 PASSES, QUALITÉ HAUTE) :</b>{' '}
+            {RENDER_PERF_V180.refV178
+              .map((pass) => `${pass.pass} : ${pass.median} / ${pass.p95} (${pass.calls} appels, ${pass.tris} triangles, ${pass.programs} programmes, ${pass.lights} lumières)`)
+              .join(' ; ')}
+            .
+          </p>
+          <p className="grn-note" data-perf-v180-note="true">
+            {RENDER_PERF_V180.note}
+          </p>
+          <p className="grn-note" data-perf-v180-caveat="true">
+            <b>LECTURE :</b> {RENDER_PERF_V180.caveat}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V180.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V180.limites}
+          </p>
+          <p>
+            <b>GARDIEN DE SALLE EN 3-05 :</b>{' '}
+            <a href="#gardien-massicot" onClick={() => audio.click()}>
+              LE MASSICOT — FICHE #gardien-massicot
+            </a>
+            <span aria-hidden="true"> →</span>
           </p>
         </div>
         <div className="grn-v124" id="design-v179" data-design-v179="true" data-design-v179-perf="true" data-design-v179-perf-status="non-mesuree">
@@ -5315,6 +5430,17 @@ export function GameRenderPanel() {
           . La 45e disposition, LE RÂTELIER (3-09 LA CHEMINÉE et 7-06 LES GOULOTTES) →{' '}
           <a href="#disposition-ratelier" onClick={() => audio.click()}>
             FICHE #disposition-ratelier
+          </a>
+          .
+        </p>
+        <p className="grn-note" data-rendu-gardien="massicot">
+          Gardien de salle du chapitre 3 : LE MASSICOT en 3-05 LA COULÉE (310 PV, type Zone, soin +40 PV, 29e gardien) →{' '}
+          <a href="#gardien-massicot" onClick={() => audio.click()}>
+            FICHE #gardien-massicot
+          </a>
+          . La 46e disposition, LE CROISILLON (5-09 LE SANCTUAIRE et 7-10 LA PORTE DE CUIVRE) →{' '}
+          <a href="#disposition-croisillon" onClick={() => audio.click()}>
+            FICHE #disposition-croisillon
           </a>
           .
         </p>

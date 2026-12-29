@@ -2,6 +2,7 @@
 // converties en WebP. Chaque capture porte son titre, sa légende et son texte alternatif.
 
 import { CHAPTERS, LEVELS_PER_CHAPTER } from '../../game-src/src/game/levels';
+import { V180_SHOTS } from './gameV180';
 import { V179_SHOTS } from './gameV179';
 import { V178_SHOTS } from './gameV178';
 import { V177_SHOTS } from './gameV177';
@@ -18,6 +19,7 @@ export interface GameCapture {
 }
 
 const CAPTURES: GameCapture[] = [
+  ...V180_SHOTS,
   ...V179_SHOTS,
   ...V178_SHOTS,
   ...V177_SHOTS,
@@ -929,8 +931,9 @@ const CAPTURES: GameCapture[] = [
   },
 ];
 
-/** Les captures v1.79 ouvrent la galerie, puis les v1.78, les v1.77, puis les v1.76, puis les v1.75, les v1.74, les v1.73, les v1.72, v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
+/** Les captures v1.80 ouvrent la galerie, puis les v1.79, les v1.78, les v1.77, puis les v1.76, puis les v1.75, les v1.74, les v1.73, les v1.72, v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v180-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v179-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v178-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v177-')),

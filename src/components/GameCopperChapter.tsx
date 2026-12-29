@@ -26,6 +26,7 @@ import { audio } from '../lib/audio';
 const layoutIds = new Set(GAME_LAYOUTS.map((layout) => layout.id));
 
 const layoutGlyph = (id: string): string => {
+  if (id === 'croisillon') return '✚';
   if (id === 'passages') return '▥▥';
   if (id === 'herses') return '≡≡≡';
   if (id === 'piliers') return '┃ ┃';
@@ -568,9 +569,10 @@ export function GameCopperChapter() {
               ))}
             </ul>
             <p className="grn-note">
-              HERSES DE CUIVRE (7-10) : trois barrières basses en quinconce, passages latéraux libres. LE RÂTELIER (7-06, 3-09
+              LE CROISILLON (7-10, 5-09 LE SANCTUAIRE) : croix solide de deux murs de 6,0 × 2,4 × 0,8 m et 0,8 × 2,4 × 6,0 m
+              au centre et quatre couverts bas de 1,6 × 0,95 × 1,6 m à ± 3,2 m, 6 blocs solides. LE RÂTELIER (7-06, 3-09
               LA CHEMINÉE) : sept poteaux solides de 0,5 × 0,5 × 2,4 m en deux rangées décalées derrière la herse, passages de
-              1,7 m. PASSAGES DE CUIVRE n’est plus tirée par aucun niveau.
+              1,7 m. HERSES DE CUIVRE et PASSAGES DE CUIVRE ne sont plus tirées par aucun niveau.
             </p>
           </article>
         </div>

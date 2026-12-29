@@ -54,18 +54,17 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "stalles": "LES STALLES",
   "diagonale": "LA DIAGONALE",
   "tirebouchon": "LE TIRE-BOUCHON",
-  "ratelier": "LE RÂTELIER"
+  "ratelier": "LE RÂTELIER",
+  "croisillon": "LE CROISILLON"
 };
 
-export const GAME_LAYOUT_COUNT = 45;
+export const GAME_LAYOUT_COUNT = 46;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "standard",
     "name": "SALLE OUVERTE",
-    "levels": [
-      "5-09"
-    ]
+    "levels": []
   },
   {
     "id": "piliers",
@@ -122,9 +121,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
   {
     "id": "herses",
     "name": "HERSES DE CUIVRE",
-    "levels": [
-      "7-10"
-    ]
+    "levels": []
   },
   {
     "id": "machoires",
@@ -382,6 +379,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "3-09",
       "7-06"
+    ]
+  },
+  {
+    "id": "croisillon",
+    "name": "LE CROISILLON",
+    "levels": [
+      "5-09",
+      "7-10"
     ]
   }
 ];
