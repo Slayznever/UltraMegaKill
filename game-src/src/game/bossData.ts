@@ -1518,8 +1518,10 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.82 ajoute LE BALANCIER (chapitre 6 LA MACHINE-MONDE, index 5, niveau 53 = 6-04 LE CONVOYEUR CÉLESTE) : trente et unième gardien.
 // La v1.83 ajoute LE VANTAIL (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 67 = 7-08 LA FORGE DES PORTES) : trente-deuxième gardien.
 // La v1.84 ajoute LE LUSTRE (chapitre 5 LE PANTHÉON, index 4, niveau 45 = 5-06 LA COURONNE) : trente-troisième gardien.
+// La v1.85 ajoute LE NOYAU (chapitre 6 LA MACHINE-MONDE, index 5, niveau 59 = 6-10 LE CŒUR DE LA MACHINE) : trente-quatrième gardien.
+// La v1.86 ajoute LE LOQUET (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 68 = 7-09 LE GRAND PASSAGE) : trente-cinquième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2153,6 +2155,26 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LE COURT-CIRCUIT', windup: 1.0, damage: 14, text: 'Quatre disques orange 0xff7a3a à liseré sombre de rayon 1,8 m, centrés à 3,6 m du point verrouillé : deux sur l’axe gardien → point verrouillé et deux sur sa perpendiculaire (une croix de quatre cercles autour de toi). Pendant 1,0 s. À la fin : 14 dégâts non parables si tu es dans l’un des quatre cercles (|Δy| < 2,6 m). Le centre (point verrouillé et alentour immédiat) est sûr : reste au milieu de la croix, ou sors à plus de 5,4 m du point verrouillé. Puis sa coque s’ouvre 1,6 s (anneau doré 1,5 → 2,5 m, tous les coups portent, sans multiplicateur), recharge 1,5 à 2,0 s.' },
       { name: 'LES DEUX PÔLES', windup: 1.1, damage: 15, text: 'Deux disques cyan 0x7ae0ff à liseré sombre de rayon 2,8 m : l’un centré sur ton point verrouillé, l’autre centré sur le gardien lui-même. Pendant 1,1 s. À la fin : 15 dégâts non parables si tu es dans l’un des deux cercles (|Δy| < 2,6 m). Éloigne-toi de plus de 2,8 m du point verrouillé ET de plus de 2,8 m du gardien (il garde 8 à 13 m : recule ou contourne). Puis sa coque s’ouvre 1,6 s (anneau doré, sans multiplicateur), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.86 : LA PORTE DE CUIVRE (chapitre 7, index 6) a un sixième gardien, 7-09 LE GRAND PASSAGE (niveau 68) — LE LOQUET
+  // Coque fermée : invulnérable hors récupération (tous les coups ricochent, comme LE NOYAU) ; il ne s'ouvre que 1,5 s après
+  // chaque attaque (sans multiplicateur de dégâts) ; une attaque, LE TOUR DE CLEF : quatre disques de cuivre tournent autour de
+  // lui ; le centre (3,0 m autour du gardien) et l'extérieur (au-delà de 7,0 m) sont sûrs.
+  {
+    id: 'loquet',
+    name: 'LE LOQUET',
+    subtitle: 'La serrure qui tourne',
+    chapter: 6,
+    level: 68,
+    hp: 322,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE, COQUE FERMÉE (invulnérable hors récupération) : LE TOUR DE CLEF — quatre disques de cuivre 0xffb050 de 2,0 m tournent autour du gardien à 5,0 m du centre (un tour de 90° en 1,2 s) pendant 1,2 s de télégraphe ; à la fin, 15 dégâts si tu es dans l’un des quatre disques ; le centre (3,0 m autour du gardien) et l’extérieur (au-delà de 7,0 m) sont sûrs ; récupération 1,5 s (seule fenêtre où il prend des dégâts, sans multiplicateur), recharge 1,5 à 2,0 s.',
+    attacks: [
+      { name: 'LE TOUR DE CLEF', windup: 1.2, damage: 15, text: 'Quatre disques de cuivre 0xffb050 à liseré sombre de rayon 2,0 m, dont les centres tournent autour du gardien à 5,0 m du centre (rayon de l’orbite), répartis tous les 90° : la croix des quatre disques fait un quart de tour (90°) pendant les 1,2 s du télégraphe, dans le sens des aiguilles d’une montre. À la fin : 15 dégâts non parables si tu es à 2,0 m ou moins de l’un des quatre centres à cet instant (|Δy| < 2,6 m). Le centre est sûr : à 3,0 m ou moins du gardien, aucun disque ne t’atteint ; l’extérieur aussi : au-delà de 7,0 m du gardien. Entre les deux, suis la rotation ou traverse vite l’anneau. Puis sa coque s’ouvre 1,5 s (anneau doré 1,5 → 2,5 m, tous les coups portent, sans multiplicateur), recharge 1,5 à 2,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

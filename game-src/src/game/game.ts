@@ -703,6 +703,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('planton', 'charognard', 'feinte');
   // Nouvelles espèces (v1.85) : LA RANCUNE, LA DÎME et LE CORTÈGE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('rancune', 'dime', 'cortege');
+  // Nouvelles espèces (v1.86) : LA POIGNE, LE PALET et LA NOURRICE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('poigne', 'palet', 'nourrice');
   return pool;
 }
 
@@ -809,6 +811,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'lice' || type === 'boulet' || type === 'meneur') return wave >= 16 ? 2 : 1;
   if (type === 'planton' || type === 'charognard' || type === 'feinte') return wave >= 16 ? 2 : 1;
   if (type === 'rancune' || type === 'dime' || type === 'cortege') return wave >= 16 ? 2 : 1;
+  if (type === 'poigne' || type === 'palet' || type === 'nourrice') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -866,6 +869,8 @@ export class Game {
   private shadowBakeX = Number.NaN;
   private shadowBakeZ = Number.NaN;
   private shadowDirty = true;
+  // v1.86 — passe visuelle : carte d'ombre plus fine (3072² au lieu de 2048²) dans les ambiances 8 à 11, en qualité haute.
+  private shadowSharp = false;
   private lamp!: THREE.PointLight;
   private skyDome!: SkyDome;
   private air!: AmbienceParticles;
@@ -2603,7 +2608,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.84) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.86) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -9681,6 +9686,9 @@ export class Game {
     this.rim.position.set(cpx + rp[0] * 26, cpy + rp[1] * 26, cpz + rp[2] * 26);
     this.rim.target.position.copy(this.camera.position);
     this.rim.target.updateMatrixWorld();
+    // v1.86 — passe visuelle : ombres plus nettes dans les ambiances 8 à 11 (carte 3072² au lieu de 2048² ; qualité haute
+    // seulement, les ombres n'étant actives qu'en qualité haute). Aucun autre réglage changé.
+    this.setShadowSharp(this.level !== null && ambienceIndexForLevel(Math.floor(Math.max(0, this.currentLevel))) >= 8);
     let rebake = this.shadowDirty;
     if (!rebake) {
       const dx = cpx - this.shadowBakeX;
@@ -9841,6 +9849,20 @@ export class Game {
       this.level && this.state === 'playing' && ambienceIndexForLevel(Math.floor(Math.max(0, this.currentLevel))) >= 8 ? 1.22 : 1,
     );
     this.post.render(this.scene, this.camera, performance.now() / 1000);
+  }
+
+  /** v1.86 — passe visuelle : règle la finesse de la carte d'ombre (3072² dans les ambiances 8 à 11, 2048² ailleurs) ;
+   *  la carte est libérée puis recuite une fois au prochain rendu. N'agit que si les ombres sont actives (qualité haute). */
+  private setShadowSharp(sharp: boolean): void {
+    if (this.shadowSharp === sharp) return;
+    this.shadowSharp = sharp;
+    const size = sharp ? 3072 : 2048;
+    const sh = this.dirLight.shadow;
+    if (sh.mapSize.x === size) return;
+    sh.mapSize.set(size, size);
+    sh.map?.dispose();
+    sh.map = null;
+    this.shadowDirty = true;
   }
 
   /**

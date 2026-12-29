@@ -328,7 +328,8 @@ export type RoomLayout =
   | 'cirque'
   | 'chas'
   | 'gradin'
-  | 'carrefour';
+  | 'carrefour'
+  | 'trepied';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -382,6 +383,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   chas: 'LE CHAS',
   gradin: 'LE GRADIN',
   carrefour: 'LE CARREFOUR',
+  trepied: 'LE TRÉPIED',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -469,6 +471,10 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // la herse. Quatre blocs bas (1,1 m) en deux rangées de deux de part et d'autre de l'allée centrale de 3,0 m. 67 (7-08)
   // garde LE CHAS. La 6-06 (55) garde son décor et son tirage (salle de trame).
   54: 'carrefour',
+  // v1.86 — 52e disposition, LE TRÉPIED, pour le chapitre 7 (LA PORTE DE CUIVRE, indice 6) seulement : 7-02 LES PASSAGES
+  // (61, ex-ENCLUME, partagée avec 2-07) et 7-09 LE GRAND PASSAGE (68, ex-RÉDUIT, partagée avec 3-07) ; deux niveaux sans
+  // gardien de salle jusque-là. Trois volumes SOLIDES : deux blocs bas à l'avant (x ± 3,4 m) et un bloc haut au fond.
+  // 7-07 (66) garde LE CARREFOUR et 7-08 (67) garde LE CHAS. La 6-06 (55) garde son décor et son tirage (salle de trame).
   64: 'engrenages',
   3: 'nef',
   27: 'nef',
@@ -493,7 +499,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // La 6-06 (55) garde son décor et son tirage : c'est la salle de trame.
   46: 'jube',
   51: 'tremie',
-  68: 'reduit',
+  // v1.86 : la 7-09 (68) passe du RÉDUIT au TRÉPIED (52e disposition, partagée avec la 7-02) ; LE RÉDUIT reste à la 3-07 (26).
+  68: 'trepied',
   // v1.52 — une disposition neuve pour le chapitre 4 (L'ABÎME), CLOCHES DE BASALTE : 4-04 LES CLOCHES
   // (33), salle du gardien LE SONNEUR, et 4-07 LE SILENCE (36). Les 24 autres dispositions gardent leurs
   // niveaux ; la 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -566,7 +573,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // libre, les cinq blocs étant derrière la herse) et 7-02 LES PASSAGES (61), deux niveaux sans disposition
   // imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   16: 'enclume',
-  61: 'enclume',
+  // v1.86 : la 7-02 (61) passe de L'ENCLUME au TRÉPIED (52e disposition) ; L'ENCLUME reste à la 2-07 (16).
+  61: 'trepied',
   // v1.69 — 36e disposition, LA CAGE, pour le chapitre 4 (L'ABÎME, indices 3) et le chapitre 6 (LA MACHINE-MONDE,
   // indices 5) : 4-05 LE LABYRINTHE (34, niveau à gardien de salle dont l'arène reste libre, les cinq blocs étant
   // derrière la herse) et 6-03 LA CHAUDIÈRE (52, même cas). La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -1114,6 +1122,14 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     for (const side of [-1, 1]) {
       blocks.push({ x: x + side * 2.4, z: cz, sx: 1.6, sy: 3.2, sz: 1.6 });
     }
+  } else if (layout === 'trepied') {
+    // Le Trépied (v1.86, 52e disposition ; 7-02 LES PASSAGES (61) et 7-09 LE GRAND PASSAGE (68)) : trois volumes SOLIDES
+    // seulement — deux blocs bas à l'avant (x ± 3,4 m, 2,6 m de côté, 1,2 m de haut, z = −0,46 l) et un bloc haut au fond
+    // (x, 3,4 × 2,4 × 3,0 m, z = −0,68 l) : allée centrale libre de 4,2 m entre les deux blocs avant (x − 2,1 à x + 2,1),
+    // passages latéraux de chaque côté du bloc du fond. Le sas et l'arène du gardien (z ≥ −0,34 l) restent libres (l ≥ 26).
+    blocks.push({ x: x - 3.4, z: -l * 0.46, sx: 2.6, sy: 1.2, sz: 2.6 });
+    blocks.push({ x: x + 3.4, z: -l * 0.46, sx: 2.6, sy: 1.2, sz: 2.6 });
+    blocks.push({ x, z: -l * 0.68, sx: 3.4, sy: 2.4, sz: 3.0 });
   } else if (layout === 'carrefour') {
     // Le Carrefour (v1.85, 51e disposition ; 6-05 L'HORLOGE MÈRE (54) et 7-07 LE LABYRINTHE D'ÉTAIN (66)) : quatre blocs bas
     // (1,1 m de haut) en deux rangées de deux de part et d'autre de l'allée centrale : x ± 2,9 m, sx 2,8 m → allée libre de
@@ -1896,6 +1912,20 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V185_FORCED_CORTEGE: Record<number, EnemyType> = {
     46: 'cortege', 57: 'cortege', 68: 'cortege',    // 5-07 LE TRÔNE VIDE, 6-08 LA DYNAMO, 7-09 LE GRAND PASSAGE
   };
+  // v1.86 — placement en dur : trois niveaux précis par espèce, un par chapitre récent (5, 6 et 7), hors 6-06 (55, salle de
+  // trame) et hors salles historiques (slot 0) : LA POIGNE à (p.x − 6,5 ; −8,5) en 5-07 LE TRÔNE VIDE (46), 6-03 LA CHAUDIÈRE
+  // (52) et 7-07 LE LABYRINTHE D'ÉTAIN (66) ; LE PALET à (p.x − 6,0 ; −8,5) en 5-02 LES COLONNES (41), 6-05 L'HORLOGE MÈRE
+  // (54) et 7-02 LES PASSAGES (61) ; LA NOURRICE à (p.x + 4,4 ; −8,5) en 5-09 LE SANCTUAIRE (48), 6-08 LA DYNAMO (57) et
+  // 7-03 LA FONTE DES CLOCHES (62). Aucun doublon avec les placements déjà posés (écart minimal 1,1 m).
+  const V186_FORCED_POIGNE: Record<number, EnemyType> = {
+    46: 'poigne', 52: 'poigne', 66: 'poigne',    // 5-07 LE TRÔNE VIDE, 6-03 LA CHAUDIÈRE, 7-07 LE LABYRINTHE D'ÉTAIN
+  };
+  const V186_FORCED_PALET: Record<number, EnemyType> = {
+    41: 'palet', 54: 'palet', 61: 'palet',    // 5-02 LES COLONNES, 6-05 L'HORLOGE MÈRE, 7-02 LES PASSAGES
+  };
+  const V186_FORCED_NOURRICE: Record<number, EnemyType> = {
+    48: 'nourrice', 57: 'nourrice', 62: 'nourrice',    // 5-09 LE SANCTUAIRE, 6-08 LA DYNAMO, 7-03 LA FONTE DES CLOCHES
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2492,6 +2522,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     ['cortege', V185_FORCED_CORTEGE, 8.9],
   ];
   for (const [kind, map, dx] of forcedV185) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.86 — placement en dur, en dernier : un emplacement libre de plus porte LA POIGNE (−6,5), LE PALET (−6,0) ou LA NOURRICE
+  // (+4,4) à z = −8,5, même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV186: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['poigne', V186_FORCED_POIGNE, -6.5],
+    ['palet', V186_FORCED_PALET, -6.0],
+    ['nourrice', V186_FORCED_NOURRICE, 4.4],
+  ];
+  for (const [kind, map, dx] of forcedV186) {
     if (!map[level]) continue;
     const fx = p.x + dx;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
@@ -5659,6 +5708,24 @@ void main() {
   // aucune collision nouvelle (les gradins de layoutBlocks font foi), kits existants.
   // v1.85 — LE CARREFOUR (6-05 et 7-07) : liserés de seuil (cyan sur la rangée avant, cuivre sur la rangée arrière), plots
   // d'angle, halos, brume basse, deux arcs et une lampe ; acier et kits existants, aucun shader neuf. Décor non solide.
+  // v1.86 — LE TRÉPIED (7-02 LES PASSAGES et 7-09 LE GRAND PASSAGE) : liserés vert-de-gris sur les deux blocs bas, liserés
+  // de cuivre sur le bloc haut, halos, brume basse et une lampe ; kits existants, aucun shader neuf. Décor non solide.
+  private dressV186Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const patina = 0x8ce8d0;
+    for (const side of [-1, 1]) {
+      this.lightBar(x + side * 3.4, 1.22, -l * 0.46 + 1.28, 2.4, 0.05, 0.06, patina, 0.6);
+      this.lightBar(x + side * 3.4, 1.22, -l * 0.46 - 1.28, 2.4, 0.05, 0.06, patina, 0.5);
+      this.addGlow(x + side * 3.4, 1.35, -l * 0.46, patina, 2.2, 2.0, 0.1);
+    }
+    this.lightBar(x, 2.42, -l * 0.68 + 1.48, 3.0, 0.05, 0.06, copper, 0.6);
+    this.lightBar(x - 1.68, 2.42, -l * 0.68, 0.06, 0.05, 2.6, copper, 0.5);
+    this.lightBar(x + 1.68, 2.42, -l * 0.68, 0.06, 0.05, 2.6, copper, 0.5);
+    this.addGlow(x, 2.55, -l * 0.68, copper, 2.8, 2.4, 0.12);
+    this.fogVolume(x, 0.5, -l * 0.56, 0, 1, 0, Math.min(4.0, w * 0.28), 1.2, 2.4, patina, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, -l * 0.56, copper, 40, 26, 1.6);
+  }
+
   private dressV185Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const teal = 0x8ce8d0;
@@ -8464,6 +8531,16 @@ void main() {
     if (layout === 'gradin') this.dressV184Layout(x, w, l, h);
     // v1.85 — LE CARREFOUR (6-05 et 7-07) : liserés de seuil, plots, halos, brume basse et une lampe.
     if (layout === 'carrefour') this.dressV185Layout(x, w, l, h);
+    // v1.86 — LE TRÉPIED (7-02 et 7-09) : liserés, halos, brume basse et une lampe.
+    if (layout === 'trepied') this.dressV186Layout(x, w, l, h);
+    // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
+    // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
+    if (layout === 'couloir') {
+      const ambC = ambienceIndexForLevel(info.index);
+      const colC =
+        ambC === 0 ? 0xff9a70 : ambC === 1 ? 0x9ad8ff : ambC === 2 ? 0xffb060 : ambC === 3 ? 0xc8a0ff : ambC === 4 ? 0xffe6a8 : ambC === 5 ? 0x8af0e4 : ambC === 6 ? 0xffc080 : ambC === 8 ? 0xffb070 : ambC === 9 ? 0xffc890 : ambC === 10 ? 0xa8e8e0 : 0xbfe0ff;
+      this.pulseLamp(this.buildLevel, x, Math.min(h - 1.6, 4.0), -l * 0.72, colC, 24, 26, 1.4);
+    }
     // v1.85 — PASSE DE LISIBILITÉ des salles sombres (ambiances 8 à 11 : NUIT DE BRAISES ÉTOUFFÉES, REFLUX DE CUIVRE, SALLE
     // DES VOLANTS, SEUIL DE PATINE) : une lampe locale de salle au-dessus du passage central, teintée selon l'ambiance, pour
     // détacher le sol, les blocs et les silhouettes. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.

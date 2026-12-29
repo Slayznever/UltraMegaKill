@@ -134,6 +134,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'rancune',
   'dime',
   'cortege',
+  'poigne',
+  'palet',
+  'nourrice',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -262,6 +265,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   rancune: 0x3a1826,
   dime: 0x3a3418,
   cortege: 0x12303a,
+  poigne: 0x3a1212,
+  palet: 0x183a10,
+  nourrice: 0x3a1c2c,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

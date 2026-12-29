@@ -36,6 +36,7 @@
 // + 3 de la v1.83 (LA LICE, cercle verrouillé qui ne frappe que si tu t’es rapproché d’elle pendant l’armement — reculez ou restez sur place ; LE BOULET, boulet de cuivre qui roule au ras du sol — sautez par-dessus ; et LE MENEUR, soutien sans attaque qui accélère la recharge des autres ennemis dans son aura — tuez-le d’abord),
 // + 3 de la v1.84 (LE PLANTON, cercle verrouillé qui ne frappe que si tu bouges pendant l’armement — reste planté ; LE CHAROGNARD, cercle verrouillé qui ne frappe que si tu as moins de la moitié de tes PV — soigne-toi ou sors ; et LA FEINTE, cercle verrouillé qui ne frappe qu’au second temps, 0,55 s après une première feinte sans dégât),
 // + 3 de la v1.85 (LA RANCUNE, cercle verrouillé qui ne frappe que si tu l’as blessée pendant l’armement — ne tire pas ; LA DÎME, cercle verrouillé qui ne frappe que si tu as regagné des PV pendant l’armement — ne te soigne pas ; et LE CORTÈGE, cercle verrouillé qui ne frappe que si un autre ennemi ordinaire vit dans 8,0 m — isole-le),
+// + 3 de la v1.86 (LA POIGNE, mêlée rapprochée : cercle sur elle qui ne frappe que si tu es devant elle pendant les 1,0 s — contourne-la ; LE PALET, cercle d’élan qui ne lance un projectile lent et parryable que si tu es encore dans le cercle à la fin des 1,05 s — sors du cercle ; et LA NOURRICE, soutien : soigne l’allié blessé le plus proche (+20 PV) et le soin éclate en un cercle de 3,0 m qui ne frappe que si tu es dedans à la fin des 1,0 s),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -164,6 +165,9 @@ export type EnemyType =
   | 'rancune'
   | 'dime'
   | 'cortege'
+  | 'poigne'
+  | 'palet'
+  | 'nourrice'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -204,7 +208,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2195,6 +2199,60 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x5ac8ff, corpseColor: 0x183848, heal: 21, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.85',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.86)
+  // CE QU'ELLE FAIT : mêlée rapprochée, elle fonce sur toi (3,2 m/s), s'arrête à moins de 6,0 m et télégraphie 1,0 s
+  // un cercle rouge 0xff2e2e de rayon 2,8 m CENTRÉ SUR ELLE, sans tourner ; à la fin, 13 dégâts si tu es dans le cercle
+  // ET dans son arc frontal (65° de part et d'autre de son regard au début de l'armement) : passe derrière elle ou sors.
+  { type: 'poigne',
+    name: 'LA POIGNE',
+    role: 'Mêlée rapprochée : cercle sur elle, ne frappe que si tu es devant elle pendant les 1,0 s — contourne-la',
+    tag: 'LA POIGNE — SON CERCLE NE FRAPPE QUE SI TU ES DEVANT ELLE PENDANT LES 1,0 s : CONTOURNE-LA',
+    behavior:
+      'Bras armé des salles procédurales (forcée en 5-07 LE TRÔNE VIDE, 6-03 LA CHAUDIÈRE et 7-07 LE LABYRINTH D’ÉTAIN) : espèce de mêlée rapprochée, elle avance droit sur toi (3,0 m/s × COLERE de chapitre, 3,2 m/s ici) et ne garde pas ses distances. Dès qu’elle est à 6,0 m ou moins et à vue et que sa recharge est finie, elle s’arrête, verrouille son regard sur toi (yaw) et télégraphie 1,0 s (POIGNE_WINDUP) un cercle rouge 0xff2e2e à liseré sombre de rayon FIXE 2,8 m (POIGNE_R) CENTRÉ SUR ELLE (pas sur toi). Pendant les 1,0 s elle ne bouge plus et ne se retourne plus. À la fin, tu prends 13 dégâts non parables (POIGNE_DMG) si tu es à 2,8 m ou moins d’elle (|Δy| < 2,6 m) ET dans son arc frontal : à 65° près de part et d’autre de la direction de son regard (POIGNE_ARC, cos 65°) au moment de l’armement. Si tu es derrière elle, aucun dégât, même collé à elle. Frappe 0,35 s (POIGNE_STRIKE), récupération 0,9 s (POIGNE_RECOVER), recharge 2,6 à 3,4 s. En coop, l’hôte calcule pour tous ; le coéquipier est frappé sous les mêmes conditions (cercle et arc frontal). Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Pendant les 1,0 s, elle est figée : fais un pas de côté pour sortir du cercle de 2,8 m, ou passe derrière elle (son arc frontal ne fait que 130°) : son coup ne touche que devant. Elle ne se retourne pas pendant l’armement, c’est la fenêtre pour la tuer (50 PV) ou la contourner.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-07',
+    hp: 50, speed: 3.2, radius: 0.66, height: 2.02, headY: 1.76, headR: 0.32,
+    color: 0xff2e2e, corpseColor: 0x481212, heal: 21, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.86',
+  },
+  // CE QU'IL FAIT : il verrouille un cercle vert 0x8aff3a de rayon fixe 2,8 m sur ta position et télégraphie 1,05 s ;
+  // à la fin, SI TU ES ENCORE DANS LE CERCLE, il lance un palet lent (5,0 m/s) et parryable vers le centre verrouillé
+  // (14 dégâts au contact ; dévié à la parade, il repart et blesse les ennemis). Sorti du cercle : aucun palet.
+  { type: 'palet',
+    name: 'LE PALET',
+    role: 'Cercle d’élan : ne lance son palet lent que si tu es encore dans le cercle à la fin des 1,05 s — sors du cercle, ou pare le palet',
+    tag: 'LE PALET — SON CERCLE NE LANCE UN PALET QUE SI TU Y ES ENCORE À LA FIN DES 1,05 s : SORS DU CERCLE',
+    behavior:
+      'Lanceur de palet des salles procédurales (forcé en 5-02 LES COLONNES, 6-05 L’HORLOGE MÈRE et 7-02 LES PASSAGES) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,05 s (PALET_WINDUP) un cercle vert 0x8aff3a à liseré sombre de rayon FIXE 2,8 m (PALET_R) centré sur ta position au début de l’armement (lockX / lockZ). À la fin des 1,05 s : si tu es encore dans le cercle (distance au centre ≤ 2,8 m, |Δy| < 2,6 m), il lance vers le centre verrouillé un PALET lent (5,0 m/s, PALET_SPEED) : orbe vert 0x8aff3a, 14 dégâts (PALET_DMG), PARABLE — une parade le renvoie et il blesse les ennemis. Si tu es sorti du cercle pendant l’armement, il ne lance rien. Frappe 0,35 s (PALET_STRIKE), récupération 0,9 s (PALET_RECOVER), recharge 2,8 à 3,6 s. En coop, la condition est lue sur le joueur de l’hôte ; le palet est répliqué et peut toucher le coéquipier. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Sors du cercle de 2,8 m avant la fin des 1,05 s : aucun palet ne part. S’il est déjà parti, le palet est lent : esquive-le ou pare-le au corps à corps pour le renvoyer sur les ennemis. Il ne bouge pas pendant son armement : tue-le (46 PV).',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-05',
+    hp: 46, speed: 2.9, radius: 0.62, height: 2.04, headY: 1.76, headR: 0.32,
+    color: 0x8aff3a, corpseColor: 0x28480e, heal: 20, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.86',
+  },
+  // CE QU'ELLE FAIT : soutien — elle choisit l'ennemi ordinaire blessé le plus proche dans 10,0 m, télégraphie 1,0 s un
+  // cercle rose 0xff8fd0 de 3,0 m sur lui, puis le soigne de 20 PV ; le soin éclate et fait 14 dégâts si tu es dans le cercle.
+  { type: 'nourrice',
+    name: 'LA NOURRICE',
+    role: 'Soutien : soigne l’allié blessé le plus proche (+20 PV) ; le cercle rose de 3,0 m sur l’allié frappe 14 dégâts à la fin des 1,0 s',
+    tag: 'LA NOURRICE — SON CERCLE SE POSE SUR L’ALLIÉ QU’ELLE SOIGNE : 14 DÉGÂTS SI TU Y ES À LA FIN DES 1,0 s',
+    behavior:
+      'Soutien des salles procédurales (forcée en 5-09 LE SANCTUAIRE, 6-08 LA DYNAMO et 7-03 LA FONTE DES CLOCHES) : elle garde 8 à 13 m à vue (2,9 m/s) et ne te vise pas. Dès que sa recharge est finie, elle cherche l’ennemi ordinaire vivant et blessé (PV < PV max, hors gardien de salle, boss, cible et sentinelle, hors elle-même) le plus proche dans 10,0 m (NOURRICE_MATE) ; s’il n’y en a pas, elle continue de tourner. Elle s’arrête et télégraphie 1,0 s (NOURRICE_WINDUP) un cercle rose 0xff8fd0 à liseré sombre de rayon FIXE 3,0 m (NOURRICE_R) centré sur la position de l’allié choisi (lockX / lockZ). À la fin des 1,0 s, si l’allié est toujours vivant et à 10,0 m ou moins : il regagne 20 PV (NOURRICE_HEAL, plafonné à ses PV max) et le soin éclate — 14 dégâts non parables (NOURRICE_DMG) si tu es dans le cercle (distance ≤ 3,0 m, |Δy| < 2,6 m). Si l’allié est mort ou parti : le soin échoue et personne n’est touché. Frappe 0,35 s (NOURRICE_STRIKE), récupération 0,9 s (NOURRICE_RECOVER), recharge 3,0 à 3,8 s. En coop, l’hôte calcule pour tous ; le coéquipier est frappé sous les mêmes conditions. Survie vague 12 (1 au plus jusqu’à la vague 15, 2 dès la vague 16).',
+    counter:
+      'Le cercle se pose sur l’allié soigné, pas sur toi : éloigne-toi de l’ennemi blessé qu’elle vise (plus de 3,0 m) ou tue-la d’abord (48 PV). Sans allié blessé à 10,0 m, elle n’attaque pas ; et si tu tues l’allié pendant les 1,0 s, le soin et le cercle échouent tous les deux.',
+    survivalWave: 12,
+    fromChapter: 6,
+    since: '7-03',
+    hp: 48, speed: 2.9, radius: 0.64, height: 2.02, headY: 1.75, headR: 0.32,
+    color: 0xff8fd0, corpseColor: 0x4a2438, heal: 21, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.86',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2343,6 +2401,9 @@ export const V184_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.85 — Les trois espèces ajoutées par la vague v1.85 (LA RANCUNE, LA DÎME, LE CORTÈGE). */
 export const V185_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.85').map((e) => e.type);
 
+/** v1.86 — Les trois espèces ajoutées par la vague v1.86 (LA POIGNE, LE PALET, LA NOURRICE). */
+export const V186_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.86').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2405,4 +2466,5 @@ export const ENEMY_ROSTER_STATS = {
   v183: ENEMY_ROSTER.filter((e) => e.wave === 'v1.83').length,
   v184: ENEMY_ROSTER.filter((e) => e.wave === 'v1.84').length,
   v185: ENEMY_ROSTER.filter((e) => e.wave === 'v1.85').length,
+  v186: ENEMY_ROSTER.filter((e) => e.wave === 'v1.86').length,
 };

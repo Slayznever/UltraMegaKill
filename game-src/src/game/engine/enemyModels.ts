@@ -5266,6 +5266,180 @@ const CORTEGE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA POIGNE (v1.86)
+// Boxeur rouge : socle et bottes sombres, torse large rouge à ceinture claire, deux gros poings lumineux projetés
+// devant, casque à deux cornes, yeux pâles et éclat rouge sur l'épaule.
+const POIGNE: Vox[] = (() => {
+  const dk = 0x3a1212;
+  const cloth = 0x7a1e1e;
+  const mid = 0xc82a2a;
+  const hi = 0xff2e2e;
+  const pale = 0xffc8c0;
+  const glow = 0xffe8e0;
+  return [
+    b(0, 0.1, 0, 0.92, 0.2, 0.84, dk),
+    b(-0.22, 0.38, 0.02, 0.28, 0.46, 0.32, dk),
+    b(0.22, 0.38, 0.02, 0.28, 0.46, 0.32, dk),
+    b(-0.22, 0.12, 0.28, 0.24, 0.16, 0.36, cloth),
+    b(0.22, 0.12, 0.28, 0.24, 0.16, 0.36, cloth),
+    b(0, 0.78, 0.02, 0.78, 0.66, 0.5, mid),
+    b(0, 0.5, 0.03, 0.7, 0.14, 0.54, pale),
+    b(0, 1.0, 0.27, 0.5, 0.2, 0.08, hi),
+    b(0, 0.84, 0.29, 0.14, 0.08, 0.05, glow, true),
+    b(-0.56, 1.08, 0.02, 0.28, 0.26, 0.38, hi),
+    b(0.56, 1.08, 0.02, 0.28, 0.26, 0.38, hi),
+    b(-0.6, 0.9, 0.26, 0.26, 0.34, 0.5, cloth),
+    b(0.6, 0.9, 0.26, 0.26, 0.34, 0.5, cloth),
+    b(-0.6, 0.76, 0.56, 0.38, 0.4, 0.44, mid),
+    b(0.6, 0.76, 0.56, 0.38, 0.4, 0.44, mid),
+    b(-0.6, 0.94, 0.6, 0.24, 0.1, 0.1, glow, true),
+    b(0.6, 0.94, 0.6, 0.24, 0.1, 0.1, glow, true),
+    b(-0.6, 0.62, 0.62, 0.32, 0.08, 0.3, dk),
+    b(0.6, 0.62, 0.62, 0.32, 0.08, 0.3, dk),
+    b(0, 1.38, 0.02, 0.56, 0.44, 0.48, mid),
+    b(-0.28, 1.62, 0.02, 0.16, 0.36, 0.2, hi),
+    b(0.28, 1.62, 0.02, 0.16, 0.36, 0.2, hi),
+    b(-0.3, 1.58, 0.2, 0.1, 0.12, 0.1, pale),
+    b(0.3, 1.58, 0.2, 0.1, 0.12, 0.1, pale),
+    b(0, 1.6, 0.04, 0.44, 0.14, 0.4, dk),
+    b(-0.14, 1.38, 0.25, 0.1, 0.08, 0.06, glow, true),
+    b(0.14, 1.38, 0.25, 0.1, 0.08, 0.06, glow, true),
+    b(0, 1.06, -0.32, 0.6, 0.72, 0.1, dk),
+    b(0, 1.26, -0.38, 0.4, 0.1, 0.06, hi),
+    b(0, 0.86, -0.38, 0.24, 0.08, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE PALET (v1.86)
+// Lanceur vert : socle et bottes sombres, tunique verte à tablier clair, disque lumineux tenu haut dans la main droite,
+// carquois de palets dans le dos, capuche à deux pointes, deux yeux pâles.
+const PALET: Vox[] = (() => {
+  const dk = 0x1c3a0c;
+  const cloth = 0x3a7a18;
+  const mid = 0x62c02c;
+  const hi = 0x8aff3a;
+  const pale = 0xd8ffc0;
+  const glow = 0xeaffdc;
+  return [
+    b(0, 0.1, 0, 0.86, 0.2, 0.8, dk),
+    b(-0.2, 0.4, 0.02, 0.26, 0.5, 0.3, cloth),
+    b(0.2, 0.4, 0.02, 0.26, 0.5, 0.3, dk),
+    b(-0.2, 0.12, 0.26, 0.22, 0.14, 0.34, dk),
+    b(0.2, 0.12, 0.26, 0.22, 0.14, 0.34, cloth),
+    b(0, 0.8, 0.02, 0.62, 0.5, 0.46, mid),
+    b(0, 0.66, 0.25, 0.26, 0.62, 0.08, pale),
+    b(0, 0.88, 0.29, 0.14, 0.08, 0.05, glow, true),
+    b(0, 0.42, 0.29, 0.2, 0.08, 0.05, hi),
+    b(-0.42, 1.08, 0.02, 0.26, 0.24, 0.34, hi),
+    b(0.42, 1.08, 0.02, 0.26, 0.24, 0.34, hi),
+    b(-0.48, 0.86, 0.18, 0.22, 0.38, 0.24, cloth),
+    b(0.48, 1.0, 0.2, 0.22, 0.44, 0.24, cloth),
+    b(-0.5, 0.62, 0.34, 0.2, 0.16, 0.2, pale),
+    b(0.56, 1.46, 0.5, 0.5, 0.1, 0.5, hi),
+    b(0.56, 1.46, 0.5, 0.26, 0.14, 0.26, glow, true),
+    b(0.52, 1.24, 0.3, 0.14, 0.3, 0.14, mid),
+    b(0, 1.32, 0.04, 0.36, 0.26, 0.34, pale),
+    b(0, 1.52, 0.02, 0.44, 0.18, 0.42, hi),
+    b(-0.2, 1.68, 0.0, 0.12, 0.26, 0.28, mid),
+    b(0.2, 1.68, 0.0, 0.12, 0.26, 0.28, mid),
+    b(-0.1, 1.36, 0.22, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.36, 0.22, 0.09, 0.07, 0.06, glow, true),
+    b(0, 1.08, -0.34, 0.5, 0.66, 0.12, dk),
+    b(-0.14, 1.34, -0.4, 0.2, 0.12, 0.06, hi),
+    b(0.14, 1.16, -0.4, 0.2, 0.12, 0.06, mid),
+    b(0, 0.86, -0.4, 0.2, 0.08, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA NOURRICE (v1.86)
+// Infirmière rose pâle : socle et bottes sombres, longue robe rose à tablier clair, lanterne de soin lumineuse levée dans la
+// main gauche, capeline à voile, deux yeux pâles, croix claire sur le dos.
+const NOURRICE: Vox[] = (() => {
+  const dk = 0x3a1c2c;
+  const cloth = 0x8a4060;
+  const mid = 0xc86890;
+  const hi = 0xff8fd0;
+  const pale = 0xffe0f0;
+  const glow = 0xfff0f8;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.84, dk),
+    b(-0.18, 0.4, 0.02, 0.28, 0.46, 0.32, cloth),
+    b(0.18, 0.4, 0.02, 0.28, 0.46, 0.32, dk),
+    b(0, 0.68, 0.02, 0.66, 0.72, 0.48, mid),
+    b(0, 0.56, 0.26, 0.34, 0.76, 0.08, pale),
+    b(0, 0.84, 0.31, 0.2, 0.08, 0.05, hi),
+    b(0, 0.46, 0.31, 0.08, 0.24, 0.05, hi),
+    b(-0.44, 1.06, 0.02, 0.26, 0.24, 0.34, hi),
+    b(0.44, 1.06, 0.02, 0.26, 0.24, 0.34, hi),
+    b(-0.5, 0.86, 0.18, 0.22, 0.38, 0.24, cloth),
+    b(0.5, 0.96, 0.2, 0.22, 0.4, 0.24, cloth),
+    b(-0.52, 0.6, 0.32, 0.18, 0.16, 0.2, mid),
+    b(-0.52, 0.78, 0.32, 0.16, 0.08, 0.06, glow, true),
+    b(0.56, 1.34, 0.34, 0.3, 0.28, 0.3, pale),
+    b(0.56, 1.36, 0.49, 0.18, 0.18, 0.06, glow, true),
+    b(0.56, 1.52, 0.34, 0.22, 0.08, 0.22, hi),
+    b(0, 1.32, 0.04, 0.38, 0.3, 0.36, pale),
+    b(0, 1.56, 0.02, 0.52, 0.2, 0.46, hi),
+    b(-0.26, 1.44, 0.16, 0.12, 0.44, 0.28, mid),
+    b(0.26, 1.44, 0.16, 0.12, 0.44, 0.28, mid),
+    b(-0.1, 1.38, 0.23, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.38, 0.23, 0.09, 0.07, 0.06, glow, true),
+    b(0, 1.06, -0.34, 0.6, 0.8, 0.1, dk),
+    b(0, 1.26, -0.4, 0.14, 0.44, 0.06, glow, true),
+    b(0, 1.26, -0.4, 0.36, 0.12, 0.06, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE LOQUET (gardien, v1.86)
+// Serrure de cuivre : socle de fonte et de cuivre, tambour cylindrique à coque blindée, anneau de verrous, quatre dents de clé
+// rayonnantes, canon central lumineux, anse de cuivre au-dessus et éclats clairs sur les dents. Exporté à part : pool loquetVis.
+export const LOQUET_BOSS: Vox[] = (() => {
+  const dk = 0x24160c;
+  const iron = 0x4a3624;
+  const copper = 0xa86a3a;
+  const bright = 0xffb050;
+  const glow = 0xffe0a0;
+  const spark = 0xfff2c8;
+  return [
+    b(0, 0.14, 0, 2.2, 0.28, 2.2, dk),
+    b(0, 0.4, 0, 1.7, 0.26, 1.7, iron),
+    b(0, 0.62, 0, 1.3, 0.2, 1.3, copper),
+    // Coque : tambour central blindé (haut, bas, avant, arrière, joues).
+    b(0, 1.5, 0, 1.7, 1.7, 1.7, iron),
+    b(0, 2.42, 0, 1.5, 0.26, 1.5, copper),
+    b(0, 1.5, 0.86, 1.3, 1.2, 0.24, copper),
+    b(0, 1.5, -0.86, 1.3, 1.2, 0.24, iron),
+    b(-0.86, 1.5, 0, 0.24, 1.2, 1.3, copper),
+    b(0.86, 1.5, 0, 0.24, 1.2, 1.3, copper),
+    // Quatre dents de clé rayonnantes (croix de cuivre) et leurs éclats.
+    b(0, 1.5, 1.2, 0.5, 0.34, 0.5, bright),
+    b(0, 1.5, -1.2, 0.5, 0.34, 0.5, bright),
+    b(1.2, 1.5, 0, 0.5, 0.34, 0.5, bright),
+    b(-1.2, 1.5, 0, 0.5, 0.34, 0.5, bright),
+    b(0, 1.5, 1.44, 0.26, 0.14, 0.06, glow, true),
+    b(0, 1.5, -1.44, 0.26, 0.14, 0.06, glow, true),
+    b(1.44, 1.5, 0, 0.06, 0.14, 0.26, glow, true),
+    b(-1.44, 1.5, 0, 0.06, 0.14, 0.26, glow, true),
+    // Canon de serrure central, œil et verrous.
+    b(0, 1.5, 1.0, 0.66, 0.66, 0.2, dk),
+    b(0, 1.6, 1.1, 0.2, 0.3, 0.08, glow, true),
+    b(0, 1.36, 1.1, 0.14, 0.24, 0.08, bright, true),
+    b(0, 1.5, 1.14, 0.12, 0.12, 0.06, spark, true),
+    // Anse de cuivre au-dessus.
+    b(0, 2.9, 0, 1.4, 0.24, 0.34, copper),
+    b(-0.6, 2.72, 0, 0.24, 0.42, 0.34, copper),
+    b(0.6, 2.72, 0, 0.24, 0.42, 0.34, copper),
+    b(0, 3.06, 0, 0.5, 0.14, 0.24, bright),
+    // Éclats clairs sur la base.
+    b(-1.2, 0.44, 1.0, 0.22, 0.22, 0.22, bright),
+    b(1.2, 0.44, 1.0, 0.22, 0.22, 0.22, bright),
+    b(-1.2, 0.44, -1.0, 0.22, 0.22, 0.22, bright),
+    b(1.2, 0.44, -1.0, 0.22, 0.22, 0.22, bright),
+    b(-1.2, 0.42, 1.0, 0.1, 0.1, 0.1, glow, true),
+    b(1.2, 0.42, 1.0, 0.1, 0.1, 0.1, glow, true),
+  ];
+})();
+
 // --------------------------------------------------------------- LE NOYAU (gardien, v1.85)
 // Cœur de machine sous coque : socle de fonte et de cuivre, quatre pétales de coque blindée (haut, bas, gauche, droite)
 // autour d'un noyau cyan rayonnant, deux électrodes torsadées sur les côtés, anneau de verrouillage à la base et
@@ -5509,6 +5683,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   rancune: RANCUNE,
   dime: DIME,
   cortege: CORTEGE,
+  poigne: POIGNE,
+  palet: PALET,
+  nourrice: NOURRICE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,
