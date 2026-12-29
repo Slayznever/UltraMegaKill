@@ -59,6 +59,7 @@ import { Bestiary } from './components/Bestiary';
 import { GameSpeciesLevels } from './components/GameSpeciesLevels';
 import { GameRoomBossIndex } from './components/GameRoomBossIndex';
 import { GameLayoutIndex } from './components/GameLayoutIndex';
+import { GameComparateur } from './components/GameComparateur';
 import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
 import { Secrets } from './components/Secrets';
@@ -247,6 +248,7 @@ export default function App() {
               <GameSpeciesLevels />
               <GameRoomBossIndex />
               <GameLayoutIndex />
+              <GameComparateur />
               <Glossary />
               <StyleSection />
               <Secrets />

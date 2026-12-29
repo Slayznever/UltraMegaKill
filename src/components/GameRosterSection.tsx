@@ -147,7 +147,7 @@ const V119_ARCHETYPES = V119_BOSS_KINDS.map(
   (kind) => `${BOSS_DEFS[kind].name} (${BOSS_PATTERNS[kind].label})`,
 ).join(' et ');
 
-/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47, v1.48, v1.51, v1.53, v1.54, v1.55, v1.58, v1.59, v1.60, v1.61 et v1.63, v1.64, v1.65, v1.66, v1.67, v1.68, v1.69, v1.70, v1.72, v1.73, v1.74, v1.75 et v1.76, v1.77, v1.78, v1.79, v1.80) : les 111 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
+/** Bestiaire du module de jeu (v1.16, v1.18, v1.21, v1.22, v1.24, v1.26, v1.27, v1.29, v1.31, v1.32, v1.42, v1.43, v1.44, v1.46, v1.47, v1.48, v1.51, v1.53, v1.54, v1.55, v1.58, v1.59, v1.60, v1.61 et v1.63, v1.64, v1.65, v1.66, v1.67, v1.68, v1.69, v1.70, v1.72, v1.73, v1.74, v1.75 et v1.76, v1.77, v1.78, v1.79, v1.80, v1.81) : les 113 espèces lues dans enemyRoster.ts, avec filtre. Les archétypes de boss v1.19 et v1.24 sont signalés à part. */
 export function GameRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const list = useMemo(

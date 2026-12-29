@@ -94,6 +94,7 @@ const sections = [
   { id: 'trouver-especes', label: 'OÙ TROUVER CHAQUE ESPÈCE', num: '08+' },
   { id: 'gardiens-salle', label: 'LES 30 GARDIENS DE SALLE', num: '08++' },
   { id: 'dispositions', label: 'LES 47 DISPOSITIONS', num: '08+++' },
+  { id: 'comparateur', label: 'COMPARATEUR', num: '08++++' },
   { id: 'lexique', label: 'LEXIQUE', num: '09' },
   { id: 'style', label: 'STYLE', num: '10' },
   { id: 'secrets', label: 'SECRETS', num: '11' },

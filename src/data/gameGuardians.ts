@@ -1,4 +1,3 @@
-// Les 29 gardiens de salle : uniquement ce que game-src contient déjà.
 // Les 30 gardiens de salle : uniquement ce que game-src contient déjà.
 // bossData.ts (ROOM_BOSSES) : nom, surnom, chapitre, niveau, PV, type d’attaque, attaques, récompense.
 // levels.ts (LEVEL_META, CHAPTERS) : code et nom du niveau, nom du chapitre.
