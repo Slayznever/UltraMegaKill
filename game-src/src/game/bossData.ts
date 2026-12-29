@@ -1520,8 +1520,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.84 ajoute LE LUSTRE (chapitre 5 LE PANTHÉON, index 4, niveau 45 = 5-06 LA COURONNE) : trente-troisième gardien.
 // La v1.85 ajoute LE NOYAU (chapitre 6 LA MACHINE-MONDE, index 5, niveau 59 = 6-10 LE CŒUR DE LA MACHINE) : trente-quatrième gardien.
 // La v1.86 ajoute LE LOQUET (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 68 = 7-09 LE GRAND PASSAGE) : trente-cinquième gardien.
+// La v1.87 ajoute LE PIGNON (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 66 = 7-07 LE LABYRINTHE D'ÉTAIN) : trente-sixième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2175,6 +2176,25 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE, COQUE FERMÉE (invulnérable hors récupération) : LE TOUR DE CLEF — quatre disques de cuivre 0xffb050 de 2,0 m tournent autour du gardien à 5,0 m du centre (un tour de 90° en 1,2 s) pendant 1,2 s de télégraphe ; à la fin, 15 dégâts si tu es dans l’un des quatre disques ; le centre (3,0 m autour du gardien) et l’extérieur (au-delà de 7,0 m) sont sûrs ; récupération 1,5 s (seule fenêtre où il prend des dégâts, sans multiplicateur), recharge 1,5 à 2,0 s.',
     attacks: [
       { name: 'LE TOUR DE CLEF', windup: 1.2, damage: 15, text: 'Quatre disques de cuivre 0xffb050 à liseré sombre de rayon 2,0 m, dont les centres tournent autour du gardien à 5,0 m du centre (rayon de l’orbite), répartis tous les 90° : la croix des quatre disques fait un quart de tour (90°) pendant les 1,2 s du télégraphe, dans le sens des aiguilles d’une montre. À la fin : 15 dégâts non parables si tu es à 2,0 m ou moins de l’un des quatre centres à cet instant (|Δy| < 2,6 m). Le centre est sûr : à 3,0 m ou moins du gardien, aucun disque ne t’atteint ; l’extérieur aussi : au-delà de 7,0 m du gardien. Entre les deux, suis la rotation ou traverse vite l’anneau. Puis sa coque s’ouvre 1,5 s (anneau doré 1,5 → 2,5 m, tous les coups portent, sans multiplicateur), recharge 1,5 à 2,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // ---- v1.87 : LA PORTE DE CUIVRE (chapitre 7, index 6) a un septième gardien, 7-07 LE LABYRINTH D'ÉTAIN (niveau 66) — LE PIGNON
+  // Roue dentée : une attaque, LA ROUE DENTÉE — six disques de cuivre tournent d'un sixième de tour autour du point verrouillé ;
+  // le centre (2,3 m autour du point verrouillé) et l'extérieur (au-delà de 4,9 m) sont sûrs ; il prend des dégâts à tout moment.
+  {
+    id: 'pignon',
+    name: 'LE PIGNON',
+    subtitle: 'L’engrenage qui mord',
+    chapter: 6,
+    level: 66,
+    hp: 318,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE : LA ROUE DENTÉE — six disques de cuivre 0xffc070 de 1,3 m dont les centres tournent autour du point verrouillé à 3,6 m du centre (rayon de l’anneau), répartis tous les 60° ; la roue fait un sixième de tour (60°) pendant 1,2 s de télégraphe ; à la fin, 14 dégâts si tu es à 1,3 m ou moins de l’un des six centres ; le centre (2,3 m autour du point verrouillé) et l’extérieur (au-delà de 4,9 m) sont sûrs ; récupération 1,3 s, recharge 1,6 à 2,2 s.',
+    attacks: [
+      { name: 'LA ROUE DENTÉE', windup: 1.2, damage: 14, text: 'Six disques de cuivre 0xffc070 à liseré sombre de rayon 1,3 m, dont les centres sont sur un anneau de 3,6 m de rayon (rayon de l’anneau) autour du point verrouillé (ta position au début de l’armement), répartis tous les 60° : la roue dentée fait un sixième de tour (60°) pendant les 1,2 s du télégraphe, dans le sens des aiguilles d’une montre. À la fin : 14 dégâts non parables si tu es à 1,3 m ou moins de l’un des six centres à cet instant (|Δy| < 2,6 m). Le centre est sûr : à 2,3 m ou moins du point verrouillé, aucune dent ne t’atteint ; l’extérieur aussi : au-delà de 4,9 m du point verrouillé. Entre les deux, reste dans le creux entre deux dents ou sors de l’anneau. Puis 1,3 s de récupération (il reste vulnérable pendant tout le combat : aucun coup ne ricoche), recharge 1,6 à 2,2 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

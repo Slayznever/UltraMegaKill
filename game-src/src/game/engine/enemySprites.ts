@@ -137,6 +137,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'poigne',
   'palet',
   'nourrice',
+  'faraud',
+  'bielle',
+  'coulis',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -268,6 +271,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   poigne: 0x3a1212,
   palet: 0x183a10,
   nourrice: 0x3a1c2c,
+  faraud: 0x3a3212,
+  bielle: 0x12243e,
+  coulis: 0x34343a,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

@@ -37,6 +37,7 @@
 // + 3 de la v1.84 (LE PLANTON, cercle verrouillé qui ne frappe que si tu bouges pendant l’armement — reste planté ; LE CHAROGNARD, cercle verrouillé qui ne frappe que si tu as moins de la moitié de tes PV — soigne-toi ou sors ; et LA FEINTE, cercle verrouillé qui ne frappe qu’au second temps, 0,55 s après une première feinte sans dégât),
 // + 3 de la v1.85 (LA RANCUNE, cercle verrouillé qui ne frappe que si tu l’as blessée pendant l’armement — ne tire pas ; LA DÎME, cercle verrouillé qui ne frappe que si tu as regagné des PV pendant l’armement — ne te soigne pas ; et LE CORTÈGE, cercle verrouillé qui ne frappe que si un autre ennemi ordinaire vit dans 8,0 m — isole-le),
 // + 3 de la v1.86 (LA POIGNE, mêlée rapprochée : cercle sur elle qui ne frappe que si tu es devant elle pendant les 1,0 s — contourne-la ; LE PALET, cercle d’élan qui ne lance un projectile lent et parryable que si tu es encore dans le cercle à la fin des 1,05 s — sors du cercle ; et LA NOURRICE, soutien : soigne l’allié blessé le plus proche (+20 PV) et le soin éclate en un cercle de 3,0 m qui ne frappe que si tu es dedans à la fin des 1,0 s),
+// + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -168,6 +169,9 @@ export type EnemyType =
   | 'poigne'
   | 'palet'
   | 'nourrice'
+  | 'faraud'
+  | 'bielle'
+  | 'coulis'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -208,7 +212,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2253,6 +2257,61 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xff8fd0, corpseColor: 0x4a2438, heal: 21, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.86',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.87)
+  // CE QU'IL FAIT : cercle d'orgueil — il garde 8 à 13 m à vue (2,9 m/s), s'arrête de 5 à 14 m et télégraphie 1,0 s un
+  // cercle or 0xffd23a de rayon fixe 3,0 m au point verrouillé ; à la fin, 13 dégâts SEULEMENT SI la cible est dans le
+  // cercle ET n'a aucune blessure (tous ses PV) : une égratignure le désarme, sinon sors du cercle.
+  { type: 'faraud',
+    name: 'LE FARAUD',
+    role: 'Cercle d’orgueil : ne frappe que si tu n’as aucune blessure (tous tes PV) pendant les 1,0 s — fais-toi entamer ou sors',
+    tag: 'LE FARAUD — SON CERCLE NE FRAPPE QUE SI TU ES INTACT (TOUS TES PV) PENDANT LES 1,0 s : FAIS-TOI ENTAMER OU SORS',
+    behavior:
+      'Orgueilleux des salles du Panthéon (forcé en 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE et 5-10 L’ŒIL DE DIEU) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un cercle or 0xffd23a de rayon FIXE 3,0 m centré sur ta position au début de l’armement. À la fin : 13 dégâts non parables SEULEMENT si tu es encore dans le cercle (≤ 3,0 m, |Δy| < 2,6 m) ET que tu n’as aucune blessure : tous tes PV pleins. Une seule égratignure, et son cercle ne fait rien. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Deux solutions : sors du cercle de 3,0 m pendant les 1,0 s, ou fais-toi entamer avant la fin de l’armement (une touche d’un autre ennemi, une flaque, une mine) : dès que tes PV ne sont plus pleins, son cercle est sans effet. À PV pleins, ne reste pas dedans : il frappe à la fin des 1,0 s, mais un dash au bon moment te sort aussi du cercle.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 45, speed: 2.9, radius: 0.62, height: 2.02, headY: 1.75, headR: 0.32,
+    color: 0xffd23a, corpseColor: 0x4a3a12, heal: 20, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.87',
+  },
+  // CE QU'ELLE FAIT : elle verrouille un cercle bleu acier 0x6ab8ff de rayon fixe 3,0 m sur ta position et télégraphie
+  // 1,0 s ; à la fin, le cercle se fend en deux disques de 1,4 m qui filent de part et d'autre le long de l'axe
+  // bielle → point verrouillé (10,0 m/s, 6,0 m chacun en 0,6 s) : 14 dégâts au premier contact pendant la course.
+  { type: 'bielle',
+    name: 'LA BIELLE',
+    role: 'Cercle qui se fend : après 1,0 s, le cercle de 3,0 m se fend en deux disques de 1,4 m qui filent de part et d’autre le long de l’axe et frappent pendant 0,6 s',
+    tag: 'LA BIELLE — SON CERCLE SE FEND EN DEUX DISQUES QUI FILENT DE PART ET D’AUTRE LE LONG DE L’AXE : ÉCARTE-TOI SUR LE CÔTÉ',
+    behavior:
+      'Piston des salles de la Machine-Monde (forcée en 6-02 LES GRANDS ROUAGES, 6-04 LE CONVOYEUR CÉLESTE, 6-05 L’HORLOGE MÈRE et 6-08 LA DYNAMO) : elle garde 8 à 13 m à vue (2,8 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,0 s un cercle bleu acier 0x6ab8ff de rayon FIXE 3,0 m centré sur ta position au début de l’armement. À la fin des 1,0 s, le cercle se fend : deux disques de 1,4 m partent du centre verrouillé, de part et d’autre le long de l’axe bielle → point verrouillé, à 10,0 m/s, et parcourent 6,0 m chacun en 0,6 s. Pendant cette course : 14 dégâts non parables au premier contact (≤ 1,4 m d’un disque, |Δy| < 2,6 m ; une seule fois par attaque). Le centre est balayé au tout début de la course : écarte-toi sur le côté, perpendiculairement à l’axe. Puis 0,9 s de récupération, recharge 2,8 à 3,6 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Ne recule pas dans l’axe : les deux disques filent justement le long de l’axe bielle → toi, de part et d’autre de ton point verrouillé. Fais un pas de côté (perpendiculaire à l’axe) dès le début des 0,6 s de course, ou dash dedans : le dash te rend intouchable. Après la course, elle reste 0,9 s sans rien faire.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 52, speed: 2.8, radius: 0.64, height: 2.06, headY: 1.78, headR: 0.32,
+    color: 0x6ab8ff, corpseColor: 0x18304a, heal: 21, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.87',
+  },
+  // CE QU'IL FAIT : trait latéral — il garde 8 à 13 m à vue (2,9 m/s), s'arrête de 5 à 14 m et télégraphie 1,0 s une
+  // rangée de onze disques de 1,0 m en travers de la salle, perpendiculaire à l'axe coulis → toi, centrée sur ta position
+  // verrouillée ; à la fin, 13 dégâts si tu es à 1,0 m ou moins de l'un des disques : avance ou recule d'un pas.
+  { type: 'coulis',
+    name: 'LE COULIS',
+    role: 'Trait latéral : onze disques de 1,0 m en travers de la salle, à hauteur de ta position verrouillée ; 1,0 s, 13 dégâts dans la bande — avance ou recule',
+    tag: 'LE COULIS — SON TRAIT TRAVERSE LA SALLE À TA HAUTEUR : AVANCE OU RECULE D’UN PAS POUR LE PASSER, LE TRAIT EST LATÉRAL',
+    behavior:
+      'Fondeur des salles de la Porte de Cuivre (forcé en 7-02 LES PASSAGES, 7-05 LA SALLE DES SERRURES, 7-08 LA FORGE DES PORTES et 7-10 LA PORTE DE CUIVRE) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un trait latéral : onze disques 0xf0f0ff de 1,0 m, espacés de 1,8 m, alignés perpendiculairement à l’axe coulis → toi, centrés sur ta position au début de l’armement (le disque central est sous tes pieds). À la fin : 13 dégâts non parables si tu es à 1,0 m ou moins du centre de l’un des onze disques (|Δy| < 2,6 m). Le trait barre la salle dans la largeur, pas dans la profondeur : un pas vers lui ou un pas à l’opposé te sort de la bande. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Le trait est perpendiculaire à l’axe coulis → toi : il passe sous tes pieds et s’étend à gauche et à droite, jusqu’aux murs. Avance vers lui ou recule pendant les 1,0 s (un pas de 1,5 m suffit) : tu passes entre deux disques, hors de la bande. Ne cherche pas à sortir par le côté : le trait va jusqu’aux murs.',
+    survivalWave: 12,
+    fromChapter: 6,
+    since: '7-02',
+    hp: 49, speed: 2.9, radius: 0.62, height: 2.02, headY: 1.75, headR: 0.32,
+    color: 0xf0f0ff, corpseColor: 0x34343a, heal: 20, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.87',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2403,6 +2462,9 @@ export const V185_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 
 /** v1.86 — Les trois espèces ajoutées par la vague v1.86 (LA POIGNE, LE PALET, LA NOURRICE). */
 export const V186_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.86').map((e) => e.type);
+
+/** v1.87 — Les trois espèces ajoutées par la vague v1.87 (LE FARAUD, LA BIELLE, LE COULIS). */
+export const V187_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.87').map((e) => e.type);
 
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;

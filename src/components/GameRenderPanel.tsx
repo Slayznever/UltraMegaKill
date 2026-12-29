@@ -31,6 +31,7 @@ import { DESIGN_V183 } from '../data/gameV183Render';
 import { DESIGN_V184 } from '../data/gameV184Render';
 import { DESIGN_V185 } from '../data/gameV185Render';
 import { DESIGN_V186 } from '../data/gameV186Render';
+import { DESIGN_V187 } from '../data/gameV187Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
@@ -935,6 +936,57 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v187-design" id="design-v187" data-design-v187="true" data-design-v187-perf="false" data-design-v187-perf-status="non-mesuree">
+          <h5>LECTURE v1.87 — 128e ESPÈCE LE FARAUD (CERCLE OR 0xffd23a DE 3,0 m VERROUILLÉ, 1,0 s, 13 DÉGÂTS SEULEMENT SI TU ES INTACT — TOUS TES PV — PENDANT LES 1,0 s), 129e ESPÈCE LA BIELLE (CERCLE BLEU ACIER 0x6ab8ff DE 3,0 m QUI SE FEND EN DEUX DISQUES DE 1,4 m FILANT DE PART ET D’AUTRE LE LONG DE L’AXE, 1,0 s, 14 DÉGÂTS AU PREMIER CONTACT), 130e ESPÈCE LE COULIS (TRAIT LATÉRAL DE ONZE DISQUES 0xf0f0ff DE 1,0 m EN TRAVERS DE LA SALLE, 1,0 s, 13 DÉGÂTS DANS LA BANDE), 36e GARDIEN DE SALLE LE PIGNON (7-07 LE LABYRINTHE D’ÉTAIN, 318 PV, TYPE ZONE, SOIN +40 PV, LA ROUE DENTÉE), 53e DISPOSITION LA CLEF (7-07 ET 7-10) ET PASSE VISUELLE : SEUIL DE GARDIEN À L’APLOMB DE LA HERSE</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.87 :</b> {DESIGN_V187.resume}
+          </p>
+          <p>
+            <b>LE FARAUD :</b> {DESIGN_V187.faraud}
+          </p>
+          <p>
+            <b>LA BIELLE :</b> {DESIGN_V187.bielle}
+          </p>
+          <p>
+            <b>LE COULIS :</b> {DESIGN_V187.coulis}
+          </p>
+          <p>
+            <b>LE PIGNON :</b> {DESIGN_V187.pignon}
+          </p>
+          <p>
+            <b>LA ROUE DENTÉE :</b> {DESIGN_V187.pignonAttaque}
+          </p>
+          <p>
+            <b>LA CLEF :</b> {DESIGN_V187.clef}
+          </p>
+          <p>
+            <b>CE QUI BOUGE DANS LES NIVEAUX :</b> {DESIGN_V187.clefRetraits}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V187.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V187.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V187.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V187.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V187.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V187.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V187.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V187.limites}
           </p>
         </div>
         <div className="grn-v124 v186-design" id="design-v186" data-design-v186="true" data-design-v186-perf="false" data-design-v186-perf-status="non-mesuree">

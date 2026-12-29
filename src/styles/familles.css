@@ -861,6 +861,29 @@
   color: #bfe0ff;
 }
 
+
+/* bloc design #design-v187 : filet or du cercle du FARAUD (0xffd23a) */
+#design-v187 {
+  border-left: 3px solid rgba(255, 210, 58, 0.5);
+  border-radius: 0 4px 4px 0;
+  padding-left: 1rem;
+  background: linear-gradient(90deg, rgba(255, 210, 58, 0.05), transparent 55%);
+}
+
+#design-v187 h5 {
+  color: #ffe9a8;
+}
+
+#design-v187 b {
+  color: #ffd23a;
+}
+
+@media screen and (max-width: 640px) {
+  #design-v187 {
+    padding-left: 0.65rem;
+  }
+}
+
 /* fiches neuves : LE LOQUET (35e gardien) et LE TRÉPIED (52e disposition) */
 #gardiens-salle .gsl-card[data-guardian='loquet'] {
   border-top-color: #ffb050;

@@ -5390,6 +5390,142 @@ const NOURRICE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE FARAUD (v1.87)
+// Paon doré : socle et bottes sombres, long manteau d'or à plastron clair, hautes épaulettes, poings lumineux levés, col
+// montant, crête de plumes et éventail de plumes dans le dos.
+const FARAUD: Vox[] = (() => {
+  const dk = 0x3a2c0e;
+  const cloth = 0x8a6a1a;
+  const mid = 0xc89a2c;
+  const hi = 0xffd23a;
+  const pale = 0xfff0c0;
+  const glow = 0xfff6d8;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.84, dk),
+    b(-0.22, 0.4, 0.02, 0.28, 0.5, 0.32, cloth),
+    b(0.22, 0.4, 0.02, 0.28, 0.5, 0.32, dk),
+    b(-0.22, 0.12, 0.28, 0.24, 0.16, 0.36, dk),
+    b(0.22, 0.12, 0.28, 0.24, 0.16, 0.36, cloth),
+    b(0, 0.86, 0.02, 0.72, 0.62, 0.48, mid),
+    b(0, 0.62, 0.03, 0.68, 0.14, 0.52, pale),
+    b(0, 1.04, 0.27, 0.46, 0.2, 0.08, hi),
+    b(0, 0.9, 0.29, 0.14, 0.08, 0.05, glow, true),
+    // Épaulettes hautes.
+    b(-0.56, 1.24, 0.02, 0.34, 0.3, 0.42, hi),
+    b(0.56, 1.24, 0.02, 0.34, 0.3, 0.42, hi),
+    b(-0.62, 1.42, 0.02, 0.22, 0.14, 0.28, mid),
+    b(0.62, 1.42, 0.02, 0.22, 0.14, 0.28, mid),
+    // Bras et poings lumineux levés.
+    b(-0.6, 1.0, 0.24, 0.24, 0.4, 0.26, cloth),
+    b(0.6, 1.0, 0.24, 0.24, 0.4, 0.26, cloth),
+    b(-0.6, 0.8, 0.44, 0.3, 0.3, 0.3, mid),
+    b(0.6, 0.8, 0.44, 0.3, 0.3, 0.3, mid),
+    b(-0.6, 0.86, 0.6, 0.2, 0.1, 0.08, glow, true),
+    b(0.6, 0.86, 0.6, 0.2, 0.1, 0.08, glow, true),
+    // Col montant, tête, crête de plumes, yeux.
+    b(0, 1.4, 0.04, 0.5, 0.24, 0.44, hi),
+    b(0, 1.66, 0.04, 0.4, 0.34, 0.38, pale),
+    b(0, 1.9, 0.02, 0.34, 0.16, 0.34, hi),
+    b(0, 2.04, 0.0, 0.14, 0.22, 0.3, mid),
+    b(-0.18, 1.96, 0.06, 0.1, 0.18, 0.22, mid),
+    b(0.18, 1.96, 0.06, 0.1, 0.18, 0.22, mid),
+    b(-0.1, 1.66, 0.23, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.66, 0.23, 0.09, 0.07, 0.06, glow, true),
+    // Cape et éventail de plumes dans le dos.
+    b(0, 0.96, -0.34, 0.66, 0.9, 0.1, dk),
+    b(-0.34, 1.62, -0.4, 0.14, 0.7, 0.08, hi),
+    b(0.34, 1.62, -0.4, 0.14, 0.7, 0.08, hi),
+    b(0, 1.72, -0.42, 0.14, 0.86, 0.08, mid),
+    b(0, 1.36, -0.42, 0.12, 0.44, 0.06, glow, true),
+    b(0, 0.86, -0.4, 0.3, 0.08, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LA BIELLE (v1.87)
+// Piston bleu acier : socle et bottes sombres, châssis à tablier clair, deux gros pistons tendus devant à tête lumineuse,
+// tête à visière claire, bielle dorsale et volant.
+const BIELLE: Vox[] = (() => {
+  const dk = 0x14233a;
+  const cloth = 0x25476c;
+  const mid = 0x4a86c0;
+  const hi = 0x6ab8ff;
+  const pale = 0xd8f0ff;
+  const glow = 0xe8f8ff;
+  return [
+    b(0, 0.1, 0, 0.94, 0.2, 0.86, dk),
+    b(-0.24, 0.42, 0.02, 0.3, 0.5, 0.34, cloth),
+    b(0.24, 0.42, 0.02, 0.3, 0.5, 0.34, dk),
+    b(-0.24, 0.12, 0.28, 0.26, 0.16, 0.38, dk),
+    b(0.24, 0.12, 0.28, 0.26, 0.16, 0.38, cloth),
+    b(0, 0.92, 0.02, 0.8, 0.6, 0.54, mid),
+    b(0, 0.74, 0.3, 0.5, 0.16, 0.1, pale),
+    b(0, 0.98, 0.3, 0.16, 0.1, 0.08, glow, true),
+    // Deux pistons tendus devant.
+    b(-0.44, 1.06, 0.3, 0.22, 0.66, 0.22, hi),
+    b(0.44, 1.06, 0.3, 0.22, 0.66, 0.22, hi),
+    b(-0.44, 1.46, 0.62, 0.3, 0.3, 0.42, mid),
+    b(0.44, 1.46, 0.62, 0.3, 0.3, 0.42, mid),
+    b(-0.44, 1.46, 0.86, 0.2, 0.2, 0.06, glow, true),
+    b(0.44, 1.46, 0.86, 0.2, 0.2, 0.06, glow, true),
+    b(-0.44, 0.74, 0.3, 0.16, 0.3, 0.16, cloth),
+    b(0.44, 0.74, 0.3, 0.16, 0.3, 0.16, cloth),
+    // Tête à visière.
+    b(0, 1.42, 0.04, 0.44, 0.36, 0.42, pale),
+    b(0, 1.66, 0.02, 0.52, 0.16, 0.46, hi),
+    b(0, 1.44, 0.26, 0.34, 0.1, 0.06, glow, true),
+    b(0, 1.82, 0.02, 0.16, 0.18, 0.3, mid),
+    // Bielle dorsale et volant.
+    b(0, 1.12, -0.4, 0.24, 0.86, 0.14, hi),
+    b(0, 1.62, -0.42, 0.42, 0.12, 0.12, pale),
+    b(0, 0.78, -0.44, 0.12, 0.2, 0.06, glow, true),
+    b(0, 1.1, -0.48, 0.14, 0.5, 0.05, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE COULIS (v1.87)
+// Fondeur d'étain pâle : socle et bottes sombres, buste penché à tablier clair, louche de fonte tenue à deux mains devant,
+// coulée lumineuse qui tombe au sol, capuche à deux yeux pâles et réservoir dorsal.
+const COULIS: Vox[] = (() => {
+  const dk = 0x2c2c34;
+  const cloth = 0x5c5c6a;
+  const mid = 0xa8a8b8;
+  const hi = 0xf0f0ff;
+  const pale = 0xffffff;
+  const glow = 0xffffff;
+  return [
+    b(0, 0.1, 0, 0.92, 0.2, 0.86, dk),
+    b(-0.24, 0.38, 0.02, 0.3, 0.44, 0.34, cloth),
+    b(0.24, 0.38, 0.02, 0.3, 0.44, 0.34, dk),
+    // Buste penché et tablier clair.
+    b(0, 0.8, 0.04, 0.72, 0.58, 0.5, mid),
+    b(0, 0.7, 0.3, 0.36, 0.5, 0.08, hi),
+    b(0, 0.9, 0.31, 0.2, 0.08, 0.06, glow, true),
+    // Bras tendus tenant la louche.
+    b(-0.5, 0.94, 0.22, 0.24, 0.24, 0.4, hi),
+    b(0.5, 0.94, 0.22, 0.24, 0.24, 0.4, hi),
+    b(-0.5, 0.8, 0.5, 0.2, 0.34, 0.24, cloth),
+    b(0.5, 0.8, 0.5, 0.2, 0.34, 0.24, cloth),
+    // Louche de fonte penchée vers l'avant.
+    b(0, 1.2, 0.62, 0.9, 0.28, 0.62, mid),
+    b(0, 1.36, 0.62, 0.6, 0.08, 0.4, hi),
+    b(0, 1.22, 0.94, 0.42, 0.1, 0.1, glow, true),
+    b(0, 1.42, 0.3, 0.16, 0.44, 0.16, hi),
+    // Coulée lumineuse qui tombe devant.
+    b(0, 0.86, 0.98, 0.14, 0.62, 0.12, glow, true),
+    b(0, 1.02, 0.98, 0.2, 0.2, 0.14, pale, true),
+    b(0, 0.14, 1.04, 0.6, 0.1, 0.8, hi),
+    b(0, 0.2, 1.04, 0.3, 0.06, 0.44, glow, true),
+    // Capuche et yeux.
+    b(0, 1.34, 0.04, 0.44, 0.34, 0.42, hi),
+    b(0, 1.56, 0.0, 0.54, 0.18, 0.46, mid),
+    b(-0.1, 1.36, 0.25, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.36, 0.25, 0.09, 0.07, 0.06, glow, true),
+    // Réservoir dorsal.
+    b(0, 1.0, -0.38, 0.56, 0.7, 0.14, dk),
+    b(0, 1.24, -0.44, 0.26, 0.2, 0.06, glow, true),
+  ];
+})();
+
 // --------------------------------------------------------------- LE LOQUET (gardien, v1.86)
 // Serrure de cuivre : socle de fonte et de cuivre, tambour cylindrique à coque blindée, anneau de verrous, quatre dents de clé
 // rayonnantes, canon central lumineux, anse de cuivre au-dessus et éclats clairs sur les dents. Exporté à part : pool loquetVis.
@@ -5438,6 +5574,55 @@ export const LOQUET_BOSS: Vox[] = (() => {
     b(-1.2, 0.42, 1.0, 0.1, 0.1, 0.1, glow, true),
     b(1.2, 0.42, 1.0, 0.1, 0.1, 0.1, glow, true),
   ];
+})();
+
+// --------------------------------------------------------------- LE PIGNON (gardien, v1.87)
+// Roue dentée de cuivre : socle de fonte et de cuivre, moyeu cylindrique blindé, huit dents de cuivre 0xffc070 réparties
+// tous les 45°, couronne supérieure, arbre vertical lumineux et quatre clous clairs sur le socle. Exporté à part : pool pignonVis.
+export const PIGNON_BOSS: Vox[] = (() => {
+  const dk = 0x24160c;
+  const iron = 0x4a3624;
+  const copper = 0xa86a3a;
+  const bright = 0xffc070;
+  const glow = 0xffe6b8;
+  const spark = 0xfff6d8;
+  const out: Vox[] = [
+    b(0, 0.14, 0, 2.4, 0.28, 2.4, dk),
+    b(0, 0.42, 0, 1.9, 0.28, 1.9, iron),
+    // Moyeu : tambour central blindé.
+    b(0, 1.36, 0, 1.7, 1.6, 1.7, iron),
+    b(0, 2.14, 0, 1.5, 0.24, 1.5, copper),
+    b(0, 1.36, 0.86, 1.2, 1.1, 0.2, copper),
+    b(0, 1.36, -0.86, 1.2, 1.1, 0.2, iron),
+    b(-0.86, 1.36, 0, 0.2, 1.1, 1.2, copper),
+    b(0.86, 1.36, 0, 0.2, 1.1, 1.2, copper),
+    // Couronne supérieure et arbre vertical.
+    b(0, 2.34, 0, 1.0, 0.2, 1.0, bright),
+    b(0, 3.0, 0, 0.42, 1.2, 0.42, copper),
+    b(0, 3.68, 0, 0.9, 0.2, 0.9, bright),
+    b(0, 3.12, 0, 0.16, 0.9, 0.16, glow, true),
+    // Moyeu lumineux central.
+    b(0, 1.36, 1.0, 0.62, 0.62, 0.14, dk),
+    b(0, 1.36, 1.08, 0.32, 0.32, 0.06, glow, true),
+    b(0, 1.36, 1.12, 0.14, 0.14, 0.05, spark, true),
+    // Quatre clous clairs sur le socle.
+    b(-1.0, 0.3, 1.0, 0.22, 0.22, 0.22, bright),
+    b(1.0, 0.3, 1.0, 0.22, 0.22, 0.22, bright),
+    b(-1.0, 0.3, -1.0, 0.22, 0.22, 0.22, bright),
+    b(1.0, 0.3, -1.0, 0.22, 0.22, 0.22, bright),
+    b(-1.0, 0.3, 1.0, 0.1, 0.1, 0.1, glow, true),
+    b(1.0, 0.3, 1.0, 0.1, 0.1, 0.1, glow, true),
+  ];
+  // Huit dents de cuivre réparties tous les 45° autour du moyeu.
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    const tx = Math.sin(a) * 1.18;
+    const tz = Math.cos(a) * 1.18;
+    const w = k % 2 === 0 ? 0.4 : 0.5;
+    out.push(b(tx, 1.36, tz, w, 0.54, w, bright));
+    out.push(b(tx, 1.36, tz, w * 0.5, 0.2, w * 0.5, glow, true));
+  }
+  return out;
 })();
 
 // --------------------------------------------------------------- LE NOYAU (gardien, v1.85)
@@ -5686,6 +5871,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   poigne: POIGNE,
   palet: PALET,
   nourrice: NOURRICE,
+  faraud: FARAUD,
+  bielle: BIELLE,
+  coulis: COULIS,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

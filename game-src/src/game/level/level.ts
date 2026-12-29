@@ -329,7 +329,8 @@ export type RoomLayout =
   | 'chas'
   | 'gradin'
   | 'carrefour'
-  | 'trepied';
+  | 'trepied'
+  | 'clef';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -384,6 +385,7 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   gradin: 'LE GRADIN',
   carrefour: 'LE CARREFOUR',
   trepied: 'LE TRÉPIED',
+  clef: 'LA CLEF',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -470,6 +472,7 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // ex-CHAS, partagée avec 3-10) ; deux niveaux sans gardien de salle dont l'arène reste libre, le carrefour étant derrière
   // la herse. Quatre blocs bas (1,1 m) en deux rangées de deux de part et d'autre de l'allée centrale de 3,0 m. 67 (7-08)
   // garde LE CHAS. La 6-06 (55) garde son décor et son tirage (salle de trame).
+  // v1.87 : la 7-07 (66) passe du CARREFOUR à LA CLEF (53e disposition, partagée avec la 7-10) ; LE CARREFOUR reste à la 6-05 (54).
   54: 'carrefour',
   // v1.86 — 52e disposition, LE TRÉPIED, pour le chapitre 7 (LA PORTE DE CUIVRE, indice 6) seulement : 7-02 LES PASSAGES
   // (61, ex-ENCLUME, partagée avec 2-07) et 7-09 LE GRAND PASSAGE (68, ex-RÉDUIT, partagée avec 3-07) ; deux niveaux sans
@@ -541,7 +544,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // deux niveaux de la Porte de Cuivre : 7-07 est sans gardien de salle, 7-08 est la salle du gardien LE VANTAIL (v1.83) dont
   // l'arène reste libre, le chas étant derrière la herse. Deux piliers de pierre de 1,6 m de côté et 3,2 m de haut à x ± 2,4 m
   // autour de z = −0,58 l : une porte étroite de 3,2 m de passage entre les deux. La 6-06 (55) garde son décor et son tirage (trame).
-  66: 'carrefour',
+  // v1.87 : la 7-07 (66) porte LA CLEF (53e disposition) et devient la salle du gardien LE PIGNON (v1.87) ; son arène reste libre.
+  66: 'clef',
   67: 'chas',
   // v1.63 — 30e disposition, BELVÉDÈRE SUR PILOTIS, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 2
   // (LA FOURNAISE, indices 2) : 1-08 LE VENTRE (7) et 2-03 COFFRE-FORT 02 (12), deux niveaux sans gardien de
@@ -631,8 +635,9 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // disposition imposée jusque-là (tous les autres niveaux hors slot 0 et 6-06 ont déjà la leur). La croix de murs et les
   // quatre couverts sont derrière la herse : l'arène reste libre. La 6-06 (55) garde son décor et son tirage (trame).
   // LE PEIGNE reste en 19 et 59.
+  // v1.87 : la 7-10 (69) passe du CROISILLON à LA CLEF (53e disposition, partagée avec la 7-07) ; LE CROISILLON reste à la 5-09 (48).
   48: 'croisillon',
-  69: 'croisillon',
+  69: 'clef',
 };
 
 export function roomLayoutFor(level: number): RoomLayout {
@@ -1130,6 +1135,24 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x: x - 3.4, z: -l * 0.46, sx: 2.6, sy: 1.2, sz: 2.6 });
     blocks.push({ x: x + 3.4, z: -l * 0.46, sx: 2.6, sy: 1.2, sz: 2.6 });
     blocks.push({ x, z: -l * 0.68, sx: 3.4, sy: 2.4, sz: 3.0 });
+  } else if (layout === 'clef') {
+    // La Clef (v1.87, 53e disposition ; 7-07 LE LABYRINTHE D'ÉTAIN (66) et 7-10 LA PORTE DE CUIVRE (69)) : une clef de cuivre
+    // posée derrière la herse — tige centrale (1,2 m de large, 1,6 m de haut, longueur min(4,6 ; 0,16 l)) centrée à
+    // z = −0,64 l, anneau au fond (quatre blocs de 1,3 m d'épaisseur, 4,2 m de côté, 2,4 m de haut, centré sur l'axe à
+    // z = tige − 4,4 m) et deux dents latérales (x ± 1,6 m, 2,0 × 1,5 × 1,2 m) près de l'avant de la tige. On passe sur les
+    // côtés (|x| > 2,6 m). Le sas et l'arène du gardien (z ≥ −0,34 l) restent libres (l ≥ 26). Les liserés, halos et la
+    // brume sont du décor non solide (dressV187Layout).
+    const cz = -l * 0.64;
+    const sz = Math.min(4.6, l * 0.16);
+    const zf = cz - sz * 0.5 - 0.3;
+    const bz = zf - 1.45;
+    blocks.push({ x, z: cz, sx: 1.2, sy: 1.6, sz });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 2.15, z: bz, sx: 1.3, sy: 2.4, sz: 4.2 });
+      blocks.push({ x: x + side * 1.6, z: cz + sz * 0.5 - 0.9, sx: 2.0, sy: 1.5, sz: 1.2 });
+    }
+    blocks.push({ x, z: bz - 1.45, sx: 3.0, sy: 2.4, sz: 1.3 });
+    blocks.push({ x, z: zf, sx: 3.0, sy: 2.4, sz: 1.3 });
   } else if (layout === 'carrefour') {
     // Le Carrefour (v1.85, 51e disposition ; 6-05 L'HORLOGE MÈRE (54) et 7-07 LE LABYRINTHE D'ÉTAIN (66)) : quatre blocs bas
     // (1,1 m de haut) en deux rangées de deux de part et d'autre de l'allée centrale : x ± 2,9 m, sx 2,8 m → allée libre de
@@ -1926,6 +1949,21 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V186_FORCED_NOURRICE: Record<number, EnemyType> = {
     48: 'nourrice', 57: 'nourrice', 62: 'nourrice',    // 5-09 LE SANCTUAIRE, 6-08 LA DYNAMO, 7-03 LA FONTE DES CLOCHES
   };
+  // v1.87 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (5, 6 ou 7), hors 6-06 (55, salle de trame) et
+  // hors salles historiques (slot 0) : LE FARAUD à (p.x − 0,5 ; −8,5) en 5-02 LES COLONNES (41), 5-03 LE CHŒUR DE MARBRE (42),
+  // 5-07 LE TRÔNE VIDE (46) et 5-10 L'ŒIL DE DIEU (49) ; LA BIELLE à (p.x + 5,6 ; −8,5) en 6-02 LES GRANDS ROUAGES (51), 6-04 LE
+  // CONVOYEUR CÉLESTE (53), 6-05 L'HORLOGE MÈRE (54) et 6-08 LA DYNAMO (57) ; LE COULIS à (p.x + 5,0 ; −8,5) en 7-02 LES PASSAGES
+  // (61), 7-05 LA SALLE DES SERRURES (64), 7-08 LA FORGE DES PORTES (67) et 7-10 LA PORTE DE CUIVRE (69). Aucun doublon avec les
+  // placements déjà posés à z = −8,5 (écart minimal 1,1 m).
+  const V187_FORCED_FARAUD: Record<number, EnemyType> = {
+    41: 'faraud', 42: 'faraud', 46: 'faraud', 49: 'faraud',    // 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE, 5-10 L'ŒIL DE DIEU
+  };
+  const V187_FORCED_BIELLE: Record<number, EnemyType> = {
+    51: 'bielle', 53: 'bielle', 54: 'bielle', 57: 'bielle',    // 6-02 LES GRANDS ROUAGES, 6-04 LE CONVOYEUR CÉLESTE, 6-05 L'HORLOGE MÈRE, 6-08 LA DYNAMO
+  };
+  const V187_FORCED_COULIS: Record<number, EnemyType> = {
+    61: 'coulis', 64: 'coulis', 67: 'coulis', 69: 'coulis',    // 7-02 LES PASSAGES, 7-05 LA SALLE DES SERRURES, 7-08 LA FORGE DES PORTES, 7-10 LA PORTE DE CUIVRE
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2541,6 +2579,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     ['nourrice', V186_FORCED_NOURRICE, 4.4],
   ];
   for (const [kind, map, dx] of forcedV186) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.87 — placement en dur, en dernier : un emplacement libre de plus porte LE FARAUD (−0,5), LA BIELLE (+5,6) ou LE COULIS (+5,0)
+  // à z = −8,5, même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,0).
+  const forcedV187: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['faraud', V187_FORCED_FARAUD, -0.5],
+    ['bielle', V187_FORCED_BIELLE, 5.6],
+    ['coulis', V187_FORCED_COULIS, 5.0],
+  ];
+  for (const [kind, map, dx] of forcedV187) {
     if (!map[level]) continue;
     const fx = p.x + dx;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
@@ -5710,6 +5767,28 @@ void main() {
   // d'angle, halos, brume basse, deux arcs et une lampe ; acier et kits existants, aucun shader neuf. Décor non solide.
   // v1.86 — LE TRÉPIED (7-02 LES PASSAGES et 7-09 LE GRAND PASSAGE) : liserés vert-de-gris sur les deux blocs bas, liserés
   // de cuivre sur le bloc haut, halos, brume basse et une lampe ; kits existants, aucun shader neuf. Décor non solide.
+  private dressV187Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const patina = 0x8ce8d0;
+    const cz = -l * 0.64;
+    const sz = Math.min(4.6, l * 0.16);
+    const zf = cz - sz * 0.5 - 0.3;
+    const bz = zf - 1.45;
+    // Liseré de cuivre sur la tige et les quatre barres de l'anneau.
+    this.lightBar(x, 1.62, cz, 0.1, 0.05, sz, copper, 0.55);
+    for (const side of [-1, 1]) {
+      this.lightBar(x + side * 2.15, 2.42, bz, 0.1, 0.05, 4.2, copper, 0.55);
+      this.lightBar(x + side * 1.6, 1.52, cz + sz * 0.5 - 0.9, 2.0, 0.05, 0.08, patina, 0.5);
+      this.addGlow(x + side * 1.6, 1.62, cz + sz * 0.5 - 0.9, patina, 2.2, 1.8, 0.1);
+    }
+    this.lightBar(x, 2.42, bz - 1.45, 3.0, 0.05, 0.08, copper, 0.55);
+    this.lightBar(x, 2.42, zf, 3.0, 0.05, 0.08, copper, 0.55);
+    this.addGlow(x, 2.6, bz, copper, 3.0, 2.6, 0.12);
+    this.addGlow(x, 1.0, cz, patina, 2.4, 2.2, 0.08);
+    this.fogVolume(x, 0.5, bz, 0, 1, 0, Math.min(3.8, w * 0.26), 1.2, 2.2, patina, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, bz, copper, 38, 26, 1.55);
+  }
+
   private dressV186Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const patina = 0x8ce8d0;
@@ -7589,6 +7668,18 @@ void main() {
         openY: gate.mesh.position.y + (h - 0.9) * 0.5 + 0.8,
         closed: false,
       });
+      // v1.87 — passe visuelle : seuil de gardien — deux bandes lumineuses au sol à l'aplomb de la herse, deux montants lumineux
+      // sur les parois et un halo au-dessus de la herse, teintés selon l'ambiance. Décor non solide, aucune lampe dynamique en
+      // plus, aucun chiffre de gameplay touché.
+      const ambB = ambienceIndexForLevel(info.index);
+      const colB =
+        ambB === 0 ? 0xff9a70 : ambB === 1 ? 0x9ad8ff : ambB === 2 ? 0xffb060 : ambB === 3 ? 0xc8a0ff : ambB === 4 ? 0xffe6a8 : ambB === 5 ? 0x8af0e4 : ambB === 6 ? 0xffc080 : ambB === 8 ? 0xffb070 : ambB === 9 ? 0xffc890 : ambB === 10 ? 0xa8e8e0 : 0xbfe0ff;
+      this.lightBar(x, 0.07, zDoor + 0.45, w * 2 - 1.8, 0.05, 0.12, colB, 0.5);
+      this.lightBar(x, 0.07, zDoor - 0.45, w * 2 - 1.8, 0.05, 0.12, colB, 0.32);
+      for (const side of [-1, 1]) {
+        this.lightBar(x + side * (w - 0.25), 1.1, zDoor, 0.12, 1.6, 0.14, colB, 0.45);
+      }
+      this.addGlow(x, 2.6, zDoor, colB, 5.0, 2.4, 0.14);
     }
 
     // L'Abîme : deux monolithes de basalte à liserés lumineux de chaque côté.
@@ -8328,13 +8419,13 @@ void main() {
     for (const b of blocks) {
       const fang = layout === 'machoires';
       // v1.50 : matière des blocs de la disposition — basalte pour les mâchoires, marbre pour le jubé,
-      // laiton/cuivre pour le pont de cuivre, acier pour le reste (tremie comprise).
+      // laiton/cuivre pour le pont de cuivre et LA CLEF (v1.87), acier pour le reste (tremie comprise).
       const blockKind: SurfaceKind =
         fang
           ? 'concrete'
           : layout === 'jube' || layout === 'terrasses' || layout === 'martyrs'
             ? 'marble'
-            : layout === 'pont'
+            : layout === 'pont' || layout === 'clef'
               ? 'brass'
               : layout === 'cloches' || layout === 'estrade'
                 ? 'abyss'
@@ -8533,6 +8624,8 @@ void main() {
     if (layout === 'carrefour') this.dressV185Layout(x, w, l, h);
     // v1.86 — LE TRÉPIED (7-02 et 7-09) : liserés, halos, brume basse et une lampe.
     if (layout === 'trepied') this.dressV186Layout(x, w, l, h);
+    // v1.87 — LA CLEF (7-07 et 7-10) : liserés de cuivre sur la tige et l'anneau, liserés vert-de-gris sur les dents, halos, brume basse et une lampe.
+    if (layout === 'clef') this.dressV187Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {
