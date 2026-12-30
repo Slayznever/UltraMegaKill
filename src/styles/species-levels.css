@@ -51,6 +51,17 @@
 }
 
 @media screen {
+  /* v1.93 — #lecture-v193 seulement : le badge long de la passe 3D passe à la ligne sur toutes les largeurs
+     (majuscules et taille conservées) au lieu de déborder du document. */
+  #lecture-v193 .v151-species__hp {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen {
   /* ---------------- section « OÙ TROUVER CHAQUE ESPÈCE » ---------------- */
 
   .gsl__lead {
