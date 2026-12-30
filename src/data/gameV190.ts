@@ -1,7 +1,7 @@
 // v1.90.0 : trois nouvelles espèces (LE BÂILLANT 137e, LA VRILLE 138e, LE RENVOI 139e ; 136 → 139),
 // un 39e gardien de salle (LE TAMPON, 2-04 LE GRAND LIVRE, 318 PV, type zone, soin +40 PV, code coop 39 ;
 // musée 38/38 → 39/39), une 56e disposition de salle (LE CHARIOT, 3-03 LE CREUSET et 3-07 LE MARTEAU ;
-// 3-03 quitte LES STALLES, qui reste en 5-06 ; 3-07 quitte LE RÉDUIT, qui reste en 7-09) et une passe visuelle
+// 3-03 quitte LES STALLES, qui reste en 5-06 ; 3-07 quitte LE RÉDUIT, qui ne sort plus d’aucun niveau en v1.90 : 7-09 porte LE TRÉPIED depuis la v1.86 (FORCED_LAYOUT[68] = 'trepied', roomLayoutFor(68) rend LE TRÉPIED ; le commentaire de level.ts qui dit « LE RÉDUIT reste à la 7-09 (68) » ne suit pas le code) et une passe visuelle
 // légère (rouille, balisage et braise un peu plus réfléchissants).
 // Aucun PV, dégât, seuil, cadence, vitesse, rayon, temps ni plafond existant n’est modifié : la passe visuelle
 // ne touche ni au gameplay ni aux collisions, aucun décor n’est retiré, aucune lampe ni appel de dessin ajouté.
@@ -37,10 +37,10 @@ export const V190_SHOTS: V190Shot[] = [
   {
     id: 'v190-c',
     src: 'img/captures/v190-c.webp',
-    title: '3-07 LE MARTEAU — LE CHARIOT, 56e DISPOSITION : LA CAISSE DE FONTE DE 3,0 × 1,8 × 5,0 m VUE DE BIAIS, LES ROUES BASSES ET LES BRANCARDS DERRIÈRE LA HERSE',
+    title: '3-07 LE MARTEAU — LE CHARIOT, 56e DISPOSITION : LA CAISSE DE FONTE DE 3,0 × 1,8 × 5,0 m VUE DE BIAIS AU CENTRE DE LA SALLE',
     legend:
-      '3-07 LE MARTEAU, niveau 26 — LE CHARIOT (56e disposition) : la caisse centrale de fonte vue de biais, avec la roue basse et le brancard à liseré d’acier côté droit, derrière la herse ; le panneau de niveau annonce 3-07 — LE MARTEAU / THE HAMMER · LE CHARIOT.',
-    alt: 'Capture de jeu : 3-07 LE MARTEAU, LE CHARIOT, caisse de fonte du chariot vue de biais avec roue et brancard, panneau 3-07 — LE MARTEAU / THE HAMMER · LE CHARIOT.',
+      '3-07 LE MARTEAU, niveau 26 — LE CHARIOT (56e disposition) : la caisse centrale de fonte du chariot au centre de la salle, vue de biais, avec un bloc bas à sa base côté gauche ; le panneau de niveau annonce 3-07 — LE MARTEAU / THE HAMMER · LE CHARIOT.',
+    alt: 'Capture de jeu : 3-07 LE MARTEAU, LE CHARIOT, caisse de fonte du chariot au centre de la salle, panneau 3-07 — LE MARTEAU / THE HAMMER · LE CHARIOT.',
   },
 ];
 
@@ -73,7 +73,7 @@ export const V190_FEATURES: { num: string; title: string; text: string }[] = [
     num: '05',
     title: 'LE CHARIOT — 56e DISPOSITION : CAISSE DE FONTE 3,0 × 1,8 × 5,0 m AU CENTRE, QUATRE ROUES 1,0 × 1,0 × 1,2 m À x ± 2,0 m, DEUX BRANCARDS 0,4 × 0,4 × 1,5 m, PASSAGES LATÉRAUX DE 2,5 m, EN 3-03 LE CREUSET ET 3-07 LE MARTEAU',
     text:
-      'level/level.ts (RoomLayout chariot, ROOM_LAYOUT_NAMES, FORCED_LAYOUT, layoutBlocks, dressV190Layout), levels.ts (ROOM_LAYOUT_COUNT = 56) : 56e disposition, LE CHARIOT. Un chariot de mine de fonte posé derrière la herse, centre à z = −0,56 l : une caisse centrale de 3,0 m de large, 1,8 m de haut et 5,0 m de long ; quatre roues basses de 1,0 × 1,0 × 1,2 m dont les centres sont à x ± 2,0 m et z = cz ± 1,4 m (leurs faces intérieures touchent la caisse sans l’entamer) ; deux brancards de 0,4 × 0,4 × 1,5 m à x ± 1,0 m, à z = cz + 3,26 m (1 cm devant la face avant, sans l’interpénétrer). Sept blocs SOLIDES au total. Les passages latéraux entre chaque roue et le mur restent libres (2,5 m en 3-03, salle de 10 m ; 3,0 m en 3-07, salle de 11 m) ; le sas et l’arène du gardien (z ≥ −0,34 l) restent libres (l ≥ 26). Décor non solide (dressV190Layout) : liseré de cuivre 0xffb050 sur le dessus de la caisse, liseré d’acier 0xa8e8e0 sur les moyeux des quatre roues et sur les brancards, halos, brume basse, une lampe pulsée de cuivre — kits existants, aucun shader neuf. Utilisée en 3-03 LE CREUSET (22, ex-STALLES) et 3-07 LE MARTEAU (26, ex-RÉDUIT). LES STALLES reste en 5-06 (45) ; LE RÉDUIT reste en 7-09 (68). Traversée vérifiée par script (grille de 0,1 m, rayon joueur 0,45 m) sur les deux niveaux : tous les points clés sont atteignables, aucun bloc ne s’interpénètre. 70 niveaux inchangés.',
+      'level/level.ts (RoomLayout chariot, ROOM_LAYOUT_NAMES, FORCED_LAYOUT, layoutBlocks, dressV190Layout), levels.ts (ROOM_LAYOUT_COUNT = 56) : 56e disposition, LE CHARIOT. Un chariot de mine de fonte posé derrière la herse, centre à z = −0,56 l : une caisse centrale de 3,0 m de large, 1,8 m de haut et 5,0 m de long ; quatre roues basses de 1,0 × 1,0 × 1,2 m dont les centres sont à x ± 2,0 m et z = cz ± 1,4 m (leurs faces intérieures touchent la caisse sans l’entamer) ; deux brancards de 0,4 × 0,4 × 1,5 m à x ± 1,0 m, à z = cz + 3,26 m (1 cm devant la face avant, sans l’interpénétrer). Sept blocs SOLIDES au total. Les passages latéraux entre chaque roue et le mur restent libres (2,5 m en 3-03, salle de 10 m ; 3,0 m en 3-07, salle de 11 m) ; le sas et l’arène du gardien (z ≥ −0,34 l) restent libres (l ≥ 26). Décor non solide (dressV190Layout) : liseré de cuivre 0xffb050 sur le dessus de la caisse, liseré d’acier 0xa8e8e0 sur les moyeux des quatre roues et sur les brancards, halos, brume basse, une lampe pulsée de cuivre — kits existants, aucun shader neuf. Utilisée en 3-03 LE CREUSET (22, ex-STALLES) et 3-07 LE MARTEAU (26, ex-RÉDUIT). LES STALLES reste en 5-06 (45) ; LE RÉDUIT ne sort plus d’aucun niveau en v1.90 (3-07 passe au CHARIOT, et 7-09 porte LE TRÉPIED depuis la v1.86 : FORCED_LAYOUT[68] = « trepied », roomLayoutFor(68) rend LE TRÉPIED ; le commentaire de level.ts qui dit « LE RÉDUIT reste à la 7-09 (68) » ne suit pas le code). Traversée vérifiée par script (grille de 0,1 m, rayon joueur 0,45 m) sur les deux niveaux : tous les points clés sont atteignables, aucun bloc ne s’interpénètre. 70 niveaux inchangés.',
   },
   {
     num: '06',

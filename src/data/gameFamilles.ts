@@ -27,7 +27,7 @@ export const FAMILIES: FamilyDef[] = [
     num: '02',
     name: 'PROJECTILE TIRÉ',
     rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive.',
-    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiFondeur), paramètres damage / windup.',
+    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiFondeur, aiCalque), paramètres damage / windup.',
   },
   {
     id: 'cercle-fixe',
@@ -47,8 +47,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'conditionnel',
     num: '05',
     name: 'DÉGÂTS CONDITIONNELS',
-    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge, ou ne pas avoir touché l’ennemi pendant l’armement ; le cercle se pare aussi au corps à corps (LE DÉCLIC : coup de mêlée face à elle à moins de 3,6 m dès 0,6 s).',
-    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiDeclic, aiAvance, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur) et constantes DECLIC_ / AVANCE_.',
+    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge, ne pas avoir touché l’ennemi pendant l’armement, ou coque fermée hors armement (LE BÂILLANT ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse) ; le cercle se pare aussi au corps à corps (LE DÉCLIC : coup de mêlée face à elle à moins de 3,6 m dès 0,6 s).',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiDeclic, aiAvance, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur, aiEteint, aiRevenant, aiBaillant, aiVrille, aiRenvoi) et constantes DECLIC_ / AVANCE_ / BAILLANT_ / VRILLE_ / RENVOI_.',
   },
   {
     id: 'geometrie',

@@ -1552,3 +1552,545 @@
   outline-offset: 2px;
   border-radius: 3px;
 }
+
+/* v1.89–v1.90 : sections neuves (#v189, #lecture-v189, #design-v189, #v190, #lecture-v190, #design-v190)
+   et fiches LA GÂCHETTE / LA PASSERELLE / LE TAMPON / LE CHARIOT.
+   Couleurs d'accent = couleurs de jeu : 0x7c6cff (L'ÉTEINT), 0xfff0a8 (LE REVENANT), 0xd0a0ff (LE CALQUE),
+   0xffc070 (LA GÂCHETTE), 0xa8e8e0 (LA PASSERELLE, LA VRILLE, LE CHARIOT), 0x9ad8ff (passe v1.89),
+   0xffd27a (LE BÂILLANT), 0xc8e0ff (LE RENVOI), 0xffb050 / 0xb07cff (LE TAMPON), 0xe89a5a (rouille v1.90). */
+
+#design-v190 {
+  border-left: 3px solid rgba(255, 210, 122, 0.55);
+  border-radius: 0 4px 4px 0;
+  padding-left: 1rem;
+  background: linear-gradient(90deg, rgba(255, 210, 122, 0.06), transparent 55%);
+}
+
+#design-v190 h5 {
+  color: #ffe9c0;
+}
+
+#design-v190 b {
+  color: #ffd27a;
+}
+
+#design-v189 {
+  border-left: 3px solid rgba(154, 216, 255, 0.55);
+  border-radius: 0 4px 4px 0;
+  padding-left: 1rem;
+  background: linear-gradient(90deg, rgba(154, 216, 255, 0.06), transparent 55%);
+}
+
+#design-v189 h5 {
+  color: #d8ecff;
+}
+
+#design-v189 b {
+  color: #9ad8ff;
+}
+
+#v189 .v187-keynums,
+#v190 .v187-keynums {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+#v189 .v187-keynum,
+#v190 .v187-keynum {
+  --v187-k: #ffb050;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px 11px;
+  border: 1px solid rgba(247, 242, 232, 0.12);
+  border-top: 2px solid var(--v187-k);
+  border-radius: 4px;
+  background-image: linear-gradient(180deg, rgba(38, 30, 25, 0.94), rgba(15, 12, 10, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.05), 0 14px 28px -24px rgba(0, 0, 0, 0.96);
+  transition: border-color 240ms ease, box-shadow 300ms ease;
+}
+
+#v189 .v187-keynum b,
+#v190 .v187-keynum b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--v187-k);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+#v189 .v187-keynum span,
+#v190 .v187-keynum span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  color: #cdbba3;
+  overflow-wrap: anywhere;
+}
+
+#v189 .v187-keynum--gold,
+#v190 .v187-keynum--gold { --v187-k: #fff0c8; }
+#v189 .v187-keynum--copper,
+#v190 .v187-keynum--copper { --v187-k: #ffb050; }
+#v189 .v187-keynum--patina,
+#v190 .v187-keynum--patina { --v187-k: #8ce8d0; }
+#v189 .v187-keynum--red,
+#v190 .v187-keynum--red { --v187-k: #ff8a4a; }
+#v189 .v187-keynum--ivory,
+#v190 .v187-keynum--ivory { --v187-k: #f7f2e8; }
+
+@media (hover: hover) {
+  #v189 .v187-keynum:hover,
+  #v190 .v187-keynum:hover {
+    border-color: rgba(247, 242, 232, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 18px 30px -22px rgba(0, 0, 0, 0.98);
+  }
+}
+
+/* cartes #v189 : liseré vertical et lueur propres à chaque nouveauté */
+#v189 .v187-card {
+  --v187-top: #9ad8ff;
+  --v187-line: #9ad8ff;
+  --v187-tint: rgba(154, 216, 255, 0.08);
+  --v187-glow: rgba(154, 216, 255, 0.24);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--v187-tint), transparent 62%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v189 .v187-card[data-v189-feature='01'] {
+  --v187-top: #b0a4ff;
+  --v187-line: #7c6cff;
+  --v187-tint: rgba(124, 108, 255, 0.1);
+  --v187-glow: rgba(124, 108, 255, 0.3);
+}
+
+#v189 .v187-card[data-v189-feature='02'] {
+  --v187-top: #fff6c8;
+  --v187-line: #fff0a8;
+  --v187-tint: rgba(255, 240, 168, 0.09);
+  --v187-glow: rgba(255, 240, 168, 0.24);
+}
+
+#v189 .v187-card[data-v189-feature='03'] {
+  --v187-top: #e8c8ff;
+  --v187-line: #d0a0ff;
+  --v187-tint: rgba(208, 160, 255, 0.09);
+  --v187-glow: rgba(208, 160, 255, 0.26);
+}
+
+#v189 .v187-card[data-v189-feature='04'] {
+  --v187-top: #ffe0b0;
+  --v187-line: #ffc070;
+  --v187-tint: rgba(255, 192, 112, 0.1);
+  --v187-glow: rgba(255, 192, 112, 0.28);
+}
+
+#v189 .v187-card[data-v189-feature='05'] {
+  --v187-top: #c8f5ef;
+  --v187-line: #a8e8e0;
+  --v187-tint: rgba(168, 232, 224, 0.08);
+  --v187-glow: rgba(168, 232, 224, 0.24);
+}
+
+#v189 .v187-card[data-v189-feature='06'] {
+  --v187-top: #c0e8ff;
+  --v187-line: #9ad8ff;
+  --v187-tint: rgba(154, 216, 255, 0.08);
+  --v187-glow: rgba(154, 216, 255, 0.24);
+}
+
+#v189 .v187-card::before {
+  background: linear-gradient(180deg, var(--v187-top), var(--v187-line) 55%, transparent);
+}
+
+#v189 .v187-card .v137-card__num {
+  color: var(--v187-top);
+}
+
+#v189 .v187-card h3 {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 26px var(--v187-glow);
+}
+
+@media (hover: hover) {
+  #v189 .v187-card:hover {
+    border-color: rgba(247, 242, 232, 0.22);
+    box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.98), 0 0 56px -22px var(--v187-glow);
+  }
+}
+
+/* cartes #v190 : liseré vertical et lueur propres à chaque nouveauté */
+#v190 .v187-card {
+  --v187-top: #ffd27a;
+  --v187-line: #ffd27a;
+  --v187-tint: rgba(255, 210, 122, 0.09);
+  --v187-glow: rgba(255, 210, 122, 0.26);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--v187-tint), transparent 62%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v190 .v187-card[data-v190-feature='01'] {
+  --v187-top: #ffe6b0;
+  --v187-line: #ffd27a;
+  --v187-tint: rgba(255, 210, 122, 0.1);
+  --v187-glow: rgba(255, 210, 122, 0.28);
+}
+
+#v190 .v187-card[data-v190-feature='02'] {
+  --v187-top: #c8fff0;
+  --v187-line: #9be8c8;
+  --v187-tint: rgba(155, 232, 200, 0.08);
+  --v187-glow: rgba(155, 232, 200, 0.24);
+}
+
+#v190 .v187-card[data-v190-feature='03'] {
+  --v187-top: #e0efff;
+  --v187-line: #c8e0ff;
+  --v187-tint: rgba(200, 224, 255, 0.09);
+  --v187-glow: rgba(200, 224, 255, 0.26);
+}
+
+#v190 .v187-card[data-v190-feature='04'] {
+  --v187-top: #ffd9a0;
+  --v187-line: #ffb050;
+  --v187-tint: rgba(255, 176, 80, 0.1);
+  --v187-glow: rgba(255, 176, 80, 0.28);
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 176, 80, 0.12), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(176, 124, 255, 0.12), transparent 60%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v190 .v187-card[data-v190-feature='05'] {
+  --v187-top: #c8f5ef;
+  --v187-line: #a8e8e0;
+  --v187-tint: rgba(168, 232, 224, 0.08);
+  --v187-glow: rgba(168, 232, 224, 0.24);
+}
+
+#v190 .v187-card[data-v190-feature='06'] {
+  --v187-top: #ffc9a0;
+  --v187-line: #e89a5a;
+  --v187-tint: rgba(232, 154, 90, 0.1);
+  --v187-glow: rgba(232, 154, 90, 0.26);
+}
+
+#v190 .v187-card::before {
+  background: linear-gradient(180deg, var(--v187-top), var(--v187-line) 55%, transparent);
+}
+
+#v190 .v187-card .v137-card__num {
+  color: var(--v187-top);
+}
+
+#v190 .v187-card h3 {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 26px var(--v187-glow);
+}
+
+@media (hover: hover) {
+  #v190 .v187-card:hover {
+    border-color: rgba(247, 242, 232, 0.22);
+    box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.98), 0 0 56px -22px var(--v187-glow);
+  }
+}
+
+/* captures #v189 / #v190 : filet de tête et titre à la couleur de la scène */
+#v189 .v187-shot,
+#v190 .v187-shot {
+  --v187-shot: #9ad8ff;
+  --v187-shot-soft: rgba(154, 216, 255, 0.24);
+  border-top: 2px solid var(--v187-shot);
+  transition: border-color 260ms ease, box-shadow 320ms ease, transform 320ms ease;
+}
+
+#v189 .v187-shot[data-v189-shot='v189-a'] {
+  --v187-shot: #9a8cff;
+  --v187-shot-soft: rgba(124, 108, 255, 0.3);
+}
+
+#v189 .v187-shot[data-v189-shot='v189-b'] {
+  --v187-shot: #ffc070;
+  --v187-shot-soft: rgba(255, 192, 112, 0.26);
+}
+
+#v189 .v187-shot[data-v189-shot='v189-c'] {
+  --v187-shot: #a8e8e0;
+  --v187-shot-soft: rgba(168, 232, 224, 0.24);
+}
+
+#v190 .v187-shot[data-v190-shot='v190-a'] {
+  --v187-shot: #ffd27a;
+  --v187-shot-soft: rgba(255, 210, 122, 0.26);
+}
+
+#v190 .v187-shot[data-v190-shot='v190-b'] {
+  --v187-shot: #b07cff;
+  --v187-shot-soft: rgba(176, 124, 255, 0.28);
+}
+
+#v190 .v187-shot[data-v190-shot='v190-c'] {
+  --v187-shot: #a8e8e0;
+  --v187-shot-soft: rgba(168, 232, 224, 0.24);
+}
+
+#v189 .v187-shot .v137-shot__frame,
+#v190 .v187-shot .v137-shot__frame {
+  box-shadow: 0 0 0 1px var(--v187-shot-soft);
+}
+
+#v189 .v187-shot .v137-shot__title,
+#v190 .v187-shot .v137-shot__title {
+  padding-left: 9px;
+  border-left: 2px solid var(--v187-shot);
+}
+
+@media (hover: hover) {
+  #v189 .v187-shot:hover,
+  #v190 .v187-shot:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 22px 40px -26px rgba(0, 0, 0, 0.98),
+      0 0 46px -26px var(--v187-shot-soft);
+  }
+}
+
+/* lecture #lecture-v189 et #lecture-v190 : en-tête et fiches à l'accent de chaque nouveauté */
+#lecture-v189 .v151-lecture__title {
+  border-bottom-color: rgba(154, 216, 255, 0.42);
+}
+
+#lecture-v189 .v151-lecture__sub {
+  border-left-color: #9ad8ff;
+  background: linear-gradient(90deg, rgba(154, 216, 255, 0.1), transparent 62%);
+  color: #d8ecff;
+}
+
+#lecture-v190 .v151-lecture__title {
+  border-bottom-color: rgba(255, 210, 122, 0.42);
+}
+
+#lecture-v190 .v151-lecture__sub {
+  border-left-color: #ffd27a;
+  background: linear-gradient(90deg, rgba(255, 210, 122, 0.1), transparent 62%);
+  color: #ffe9c0;
+}
+
+#lecture-v189 .v187-check,
+#lecture-v190 .v187-check {
+  --v187-line: #ffd27a;
+  --v187-glow: rgba(255, 210, 122, 0.26);
+  border-top-color: var(--v187-line);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 26%);
+  transition: border-color 260ms ease, box-shadow 320ms ease;
+}
+
+#lecture-v189 .v187-check[data-v189-check='eteint'] {
+  --v187-line: #9a8cff;
+  --v187-glow: rgba(124, 108, 255, 0.3);
+}
+
+#lecture-v189 .v187-check[data-v189-check='revenant'] {
+  --v187-line: #fff0a8;
+  --v187-glow: rgba(255, 240, 168, 0.24);
+}
+
+#lecture-v189 .v187-check[data-v189-check='calque'] {
+  --v187-line: #d0a0ff;
+  --v187-glow: rgba(208, 160, 255, 0.26);
+}
+
+#lecture-v189 .v187-check[data-v189-check='gachette'] {
+  --v187-line: #ffc070;
+  --v187-glow: rgba(255, 192, 112, 0.28);
+}
+
+#lecture-v189 .v187-check[data-v189-check='passerelle'] {
+  --v187-line: #a8e8e0;
+  --v187-glow: rgba(168, 232, 224, 0.24);
+}
+
+#lecture-v189 .v187-check[data-v189-check='coop'] {
+  --v187-line: #9ad8ff;
+  --v187-glow: rgba(154, 216, 255, 0.24);
+}
+
+#lecture-v190 .v187-check[data-v190-check='baillant'] {
+  --v187-line: #ffd27a;
+  --v187-glow: rgba(255, 210, 122, 0.28);
+}
+
+#lecture-v190 .v187-check[data-v190-check='vrille'] {
+  --v187-line: #9be8c8;
+  --v187-glow: rgba(155, 232, 200, 0.24);
+}
+
+#lecture-v190 .v187-check[data-v190-check='renvoi'] {
+  --v187-line: #c8e0ff;
+  --v187-glow: rgba(200, 224, 255, 0.26);
+}
+
+#lecture-v190 .v187-check[data-v190-check='tampon'] {
+  --v187-line: #b07cff;
+  --v187-glow: rgba(176, 124, 255, 0.3);
+}
+
+#lecture-v190 .v187-check[data-v190-check='chariot'] {
+  --v187-line: #a8e8e0;
+  --v187-glow: rgba(168, 232, 224, 0.24);
+}
+
+#lecture-v190 .v187-check[data-v190-check='visuel'] {
+  --v187-line: #e89a5a;
+  --v187-glow: rgba(232, 154, 90, 0.26);
+}
+
+#lecture-v189 .v187-check .v151-species__hp,
+#lecture-v190 .v187-check .v151-species__hp {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: right;
+  border-color: var(--v187-line);
+}
+
+@media (hover: hover) {
+  #lecture-v189 .v187-check:hover,
+  #lecture-v190 .v187-check:hover {
+    border-color: var(--v187-line);
+    box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px var(--v187-glow);
+  }
+}
+
+/* fiches neuves : LA GÂCHETTE (38e gardien), LA PASSERELLE (55e), LE TAMPON (39e), LE CHARIOT (56e) */
+#gardiens-salle .gsl-card[data-guardian='gachette'] {
+  border-top-color: #ffc070;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 192, 112, 0.11), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 192, 112, 0.8), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#gardiens-salle .gsl-card[data-guardian='tampon'] {
+  border-top-color: #ffb050;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 176, 80, 0.12), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(176, 124, 255, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 176, 80, 0.8), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#dispositions .lxi-card[data-layout='passerelle'],
+#dispositions .lxi-card[data-layout='chariot'] {
+  border-top-color: #a8e8e0;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(168, 232, 224, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(168, 232, 224, 0.75), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+/* ancres neuves : marge de défilement quand on arrive par un lien croisé */
+#v189,
+#lecture-v189,
+#design-v189,
+#v190,
+#lecture-v190,
+#design-v190,
+#gardien-gachette,
+#gardien-tampon,
+#disposition-passerelle,
+#disposition-chariot {
+  scroll-margin-top: 84px;
+}
+
+@media screen and (max-width: 900px) {
+  #v189 .v187-keynums,
+  #v190 .v187-keynums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 640px) {
+  #design-v189,
+  #design-v190 {
+    padding-left: 0.65rem;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  #v189 .v187-keynums,
+  #v190 .v187-keynums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #v189 .v187-keynum,
+  #v190 .v187-keynum {
+    padding: 10px 11px 9px;
+  }
+
+  #v189 .v187-keynum b,
+  #v190 .v187-keynum b {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #v189 .v187-card,
+  #v189 .v187-shot,
+  #v189 .v187-keynum,
+  #v190 .v187-card,
+  #v190 .v187-shot,
+  #v190 .v187-keynum,
+  #lecture-v189 .v187-check,
+  #lecture-v190 .v187-check {
+    transition: none !important;
+  }
+}
+
+.reduce-motion #v189 .v187-card,
+.reduce-motion #v189 .v187-shot,
+.reduce-motion #v189 .v187-keynum,
+.reduce-motion #v190 .v187-card,
+.reduce-motion #v190 .v187-shot,
+.reduce-motion #v190 .v187-keynum,
+.reduce-motion #lecture-v189 .v187-check,
+.reduce-motion #lecture-v190 .v187-check {
+  transition: none !important;
+}
+
+/* clavier : contour visible sur les cartes, vignettes et liens de la lecture neuve */
+#v189 .v187-shot:focus-within,
+#v189 .v187-keynum:focus-within,
+#lecture-v189 .v187-check:focus-within,
+#v190 .v187-shot:focus-within,
+#v190 .v187-keynum:focus-within,
+#lecture-v190 .v187-check:focus-within {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+}
+
+#lecture-v189 .v151-lecture__links a:focus-visible,
+#lecture-v190 .v151-lecture__links a:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* liens vers les fiches sous les captures : passage fluide au survol */
+#v189 .v188-shots__links a,
+#v190 .v188-shots__links a {
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #v189 .v188-shots__links a,
+  #v190 .v188-shots__links a {
+    transition: none !important;
+  }
+}
+
+.reduce-motion #v189 .v188-shots__links a,
+.reduce-motion #v190 .v188-shots__links a {
+  transition: none !important;
+}
