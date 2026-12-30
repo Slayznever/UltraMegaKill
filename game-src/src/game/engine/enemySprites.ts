@@ -161,6 +161,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'vigie',
   'cendre',
   'guetapens',
+  'coffre',
+  'glas',
+  'pantheon',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -316,6 +319,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   vigie: 0x243a2a,
   cendre: 0x3a2412,
   guetapens: 0x3a2e1c,
+  coffre: 0x1c3a4a,
+  glas: 0x2a1c44,
+  pantheon: 0x3a2e14,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

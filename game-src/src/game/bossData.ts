@@ -1527,11 +1527,12 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.91 ajoute LA TUYÈRE (chapitre 3 LA FOURNAISE, index 2, niveau 29 = 3-10 CŒUR DU FOUR) : quarantième gardien.
 // La v1.92 ajoute LE HUBLOT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 60 = 7-01 LE SEUIL DE CUIVRE) : quarante et unième gardien.
 // La v1.93 ajoute L'ALTERNATEUR (chapitre 6 LA MACHINE-MONDE, index 5, niveau 57 = 6-08 LA DYNAMO) : quarante-deuxième gardien.
+// La v1.95 ajoute LE REMOUS (chapitre 4 L'ABÎME, index 3, niveau 38 = 4-09 LA DERNIÈRE PORTE) : quarante-quatrième gardien.
 // La v1.94 ajoute LE LAMPADAIRE (chapitre 1 LE PRÉLUDE, index 0, niveau 9 = 1-10 LA VEILLE) : quarante-troisième gardien.
 // Les dix niveaux 7-01 à 7-10 de LA PORTE DE CUIVRE ont déjà chacun leur gardien depuis la v1.92 ; le 42e prend donc le premier
 // niveau libre de la série voisine, la 6-08 LA DYNAMO, sans déplacer aucun gardien existant.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot' | 'alternateur' | 'lampadaire';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot' | 'alternateur' | 'lampadaire' | 'remous';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2353,6 +2354,27 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LA COULURE', windup: 1.1, damage: 14, text: 'Deux cercles 0xffe0a0 tracés au sol autour du point verrouillé (ta position au début de l’armement) : le cercle extérieur de 5,0 m et le cercle intérieur de 2,4 m. Pendant 1,1 s la couronne comprise entre les deux s’arme. À la fin : 14 dégâts non parables à toute cible dans la couronne (plus de 2,4 m et jusqu’à 5,0 m du point verrouillé, |Δy| < 2,6 m). Le centre des 2,4 m est sûr : reste dedans, ou sors des 5,0 m.' },
       { name: 'LA FLAMBE', windup: 0.9, damage: 12, text: 'Un disque 0xffb050 de 3,2 m de rayon centré sur lui, tracé au sol, s’arme 0,9 s. À la fin : 12 dégâts non parables à toute cible dans les 3,2 m autour de lui (|Δy| < 2,6 m). Recule hors des 3,2 m : c’est l’attaque qui punit ceux qui restent collés au gardien. Frappe 0,35 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // v1.95 — 44e gardien de salle, chapitre 4 L'ABÎME (index 3), 4-09 LA DERNIÈRE PORTE (niveau 38) : LE REMOUS, 300 PV.
+  // Fenêtre à briser : après chaque attaque il récupère 1,4 s (state recover), dégâts ×1,5 et anneau doré 1,5 → 2,5 m.
+  // Deux attaques en alternance : LA NOYADE (disque 0x7a4cd8 de 4,2 m au point verrouillé, 1,3 s, 16 dégâts) et LE REMOUS
+  // (disque 0xb46cff de 3,6 m autour de lui, 1,0 s, 13 dégâts) ; frappe 0,35 s, recharge 2,0 à 2,8 s.
+  {
+    id: 'remous',
+    name: 'LE REMOUS',
+    subtitle: 'Le tourbillon de la Dernière Porte',
+    chapter: 3,
+    level: 38,
+    hp: 300,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ET UNE FENÊTRE APRÈS CHACUNE : LA NOYADE — un disque 0x7a4cd8 de 4,2 m autour de ta position au début de l’armement, 1,3 s de télégraphe, 16 dégâts dans les 4,2 m ; LE REMOUS — un disque 0xb46cff de 3,6 m autour de lui, 1,0 s de télégraphe, 13 dégâts dans les 3,6 m ; après chaque attaque il récupère 1,4 s (dégâts ×1,5, anneau doré 1,5 → 2,5 m) ; recharge 2,0 à 2,8 s.',
+    attacks: [
+      { name: 'LA NOYADE', windup: 1.3, damage: 16, text: 'Un disque 0x7a4cd8 de 4,2 m de rayon tracé au sol autour du point verrouillé (ta position au début de l’armement), s’arme 1,3 s. À la fin : 16 dégâts non parables à toute cible dans les 4,2 m (|Δy| < 2,6 m). Sors des 4,2 m avant la fin.' },
+      { name: 'LE REMOUS', windup: 1.0, damage: 13, text: 'Un disque 0xb46cff de 3,6 m de rayon centré sur lui, tracé au sol, s’arme 1,0 s. À la fin : 13 dégâts non parables à toute cible dans les 3,6 m autour de lui (|Δy| < 2,6 m). Recule hors des 3,6 m : c’est l’attaque qui punit ceux qui restent collés au gardien. Frappe 0,35 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
