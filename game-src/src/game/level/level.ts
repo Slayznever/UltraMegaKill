@@ -343,7 +343,8 @@ export type RoomLayout =
   | 'passerelle'
   | 'chariot'
   | 'voie'
-  | 'bascule';
+  | 'bascule'
+  | 'meurtriere';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -411,6 +412,10 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   // partagée avec 6-03 LA CHAUDIÈRE). LES CONDUITES reste à la 6-03 (53). Quatre volumes solides derrière la herse : un fléau central
   // haut, deux contrepoids carrés en diagonale (gauche devant, droit derrière : circulation en S) et un plateau bas devant.
   bascule: 'LA BASCULE',
+  // v1.93 — 59e disposition, LA MEURTRIÈRE, pour le chapitre 7 (LA PORTE DE CUIVRE, indice 6) : 7-06 LES GOULOTTES (65, ex-RÂTELIER,
+  // partagé avec 3-09 LA CHEMINÉE). LE RÂTELIER reste à la 3-09 (28). Un mur-bouclier central bas (5,2 × 1,45 × 0,8 m) coupe la
+  // ligne de vue et sert de couvert ; deux écrans latéraux décalés (1,6 × 2,2 × 0,6 m) ouvrent deux débouchés de flanc le long des murs.
+  meurtriere: 'LA MEURTRIÈRE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -661,7 +666,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // indices 6) : 3-09 LA CHEMINÉE (28) et 7-06 LES GOULOTTES (65), deux niveaux à gardien de salle dont l'arène reste libre,
   // les sept poteaux étant derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
   28: 'ratelier',
-  65: 'ratelier',
+  // v1.93 : la 7-06 LES GOULOTTES (65) passe du RÂTELIER à LA MEURTRIÈRE (59e disposition) ; LE RÂTELIER reste à la 3-09 (28).
+  65: 'meurtriere',
   // v1.80 — 46e disposition, LE CROISILLON, pour le chapitre 5 (LE PANTHÉON, indices 4) et le chapitre 7 (LA PORTE DE CUIVRE,
   // indices 6) : 5-09 LE SANCTUAIRE (48, arène du gardien ŒIL DE SALLE) et 7-10 LA PORTE DE CUIVRE (69), deux niveaux sans
   // disposition imposée jusque-là (tous les autres niveaux hors slot 0 et 6-06 ont déjà la leur). La croix de murs et les
@@ -1222,6 +1228,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x: x - 3.4, z: cz + 2.0, sx: 1.3, sy: 1.5, sz: 1.5 });
     blocks.push({ x: x + 3.4, z: cz - 2.0, sx: 1.3, sy: 1.5, sz: 1.5 });
     blocks.push({ x, z: cz + 4.4, sx: 3.4, sy: 0.55, sz: 1.3 });
+  } else if (layout === 'meurtriere') {
+    // La Meurtrière (v1.93, 59e disposition ; 7-06 LES GOULOTTES (65)) : trois volumes SOLIDES derrière la herse, à z = cz = −0,56 l.
+    // 1) le mur-bouclier central : 5,2 m de large, 1,45 m de haut, 0,8 m d'épaisseur, à (x ; cz) — coupe la ligne de vue et sert de
+    // couvert bas ; 2) l'écran de flanc gauche : 1,6 × 2,2 × 0,6 m à (x − 3,0 ; cz + 2,4) ; 3) l'écran de flanc droit : 1,6 × 2,2 × 0,6 m
+    // à (x + 3,0 ; cz − 2,4). Deux débouchés de flanc de 1,2 m le long des murs (salle de 10 m), et deux jours de 1,7 m entre le mur
+    // central et chaque écran. Sas et arène du gardien (z ≥ −0,34 l) libres. Liserés, halos, brume et une lampe : dressV193Layout.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 5.2, sy: 1.45, sz: 0.8 });
+    blocks.push({ x: x - 3.0, z: cz + 2.4, sx: 1.6, sy: 2.2, sz: 0.6 });
+    blocks.push({ x: x + 3.0, z: cz - 2.4, sx: 1.6, sy: 2.2, sz: 0.6 });
   } else if (layout === 'passerelle') {
     // La Passerelle (v1.89, 55e disposition ; 5-10 L'ŒIL DE DIEU (49) et 6-08 LA DYNAMO (57)) : une passerelle de steel posée
     // derrière la herse — deux garde-corps bas (1,0 m de haut, 0,9 m de large, longueurs min(6,0 ; 0,22 l)) à x ± 2,6 m autour
@@ -1785,6 +1801,21 @@ const V164_FORCED_ECHO: Record<number, EnemyType> = {
 const V164_FORCED_ECUEIL: Record<number, EnemyType> = {
   4: 'ecueil', 21: 'ecueil', 42: 'ecueil', 61: 'ecueil',  // 1-05 LE DÉTROIT, 3-02 LES BRAISES, 5-03 LE CHŒUR DE MARBRE, 7-02 LES PASSAGES
 };
+
+  // v1.93 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (5, 6 ou 7), hors salles historiques (slot 0) et,
+  // pour L'AMORCE, hors 6-06 LA CARILLON (55, salle de trame). LA NASSE en 5-04 LA NEF BLANCHE (43), 5-06 LA COURONNE (45),
+  // 5-08 LES MARCHES D'OR (47) et 5-10 L'ŒIL DE DIEU (49) ; L'AMORCE en 6-04 LE CONVOYEUR CÉLESTE (53), 6-05 L'HORLOGE MÈRE (54),
+  // 6-08 LA DYNAMO (57) et 6-10 LE CŒUR DE LA MACHINE (59) ; LE CONTRETEMPS en 7-03 LA FONTE DES CLOCHES (62), 7-05 LA SALLE DES
+  // SERRURES (64), 7-07 LE LABYRINTHE D'ÉTAIN (66) et 7-08 LA FORGE DES PORTES (67).
+  const V193_FORCED_NASSE: Record<number, EnemyType> = {
+    43: 'nasse', 45: 'nasse', 47: 'nasse', 49: 'nasse',    // 5-04, 5-06, 5-08, 5-10
+  };
+  const V193_FORCED_AMORCE: Record<number, EnemyType> = {
+    53: 'amorce', 54: 'amorce', 57: 'amorce', 59: 'amorce',    // 6-04, 6-05, 6-08, 6-10
+  };
+  const V193_FORCED_CONTRETEMPS: Record<number, EnemyType> = {
+    62: 'contretemps', 64: 'contretemps', 66: 'contretemps', 67: 'contretemps',    // 7-03, 7-05, 7-07, 7-08
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 // v1.65 — placement en dur : quatre niveaux précis par espèce (chapitres différents, hors chapitres 4 et 7),
@@ -2868,6 +2899,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     ['blinde', V192_FORCED_BLINDEUR, 2.4],
   ];
   for (const [kind, map, dx] of forcedV192) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.93 — placement en dur, en dernier : un emplacement libre de plus porte LA NASSE (−3,2), L'AMORCE (+0,4) ou LE CONTRETEMPS (+0,6)
+  // à z = −8,5, même effectif et sans effacer les placements précédents.
+  const forcedV193: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['nasse', V193_FORCED_NASSE, -3.2],
+    ['amorce', V193_FORCED_AMORCE, 0.4],
+    ['contretemps', V193_FORCED_CONTRETEMPS, 0.6],
+  ];
+  for (const [kind, map, dx] of forcedV193) {
     if (!map[level]) continue;
     const fx = p.x + dx;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
@@ -6005,6 +6055,69 @@ void main() {
     this.pulseLamp(info.index, x, Math.min(h - 1.3, 6.4), -l * 0.88, copper, 40, 26, 1.35);
   }
 
+
+  // v1.93 — PASSE 3D POUSSÉE, LA MACHINE-MONDE (chapitre 6, index 5, hors 6-06 LE CARILLON = salle de trame) : structures en
+  // plusieurs plans — portique d'acier en plan arrière (z = −0,82 l), conduites de cuivre en trois hauteurs le long des deux parois
+  // (de z = −0,34 l à −0,86 l), deux cheminées de cuivre à collerettes d'acier dans les angles du fond, trois rouages sur trois plans
+  // de profondeur (−0,66 l, −0,58 l et −0,74 l), éclairage plus tranché (liserés turquoise sur le portique et la paroi, halos
+  // cuivrés et turquoise, une lampe à arc turquoise de plus au milieu de la salle), brume basse turquoise, brume haute cuivrée et
+  // poussière de salle (dustZone). Aucune collision nouvelle : tout le décor ajouté est non solide et fusionné au build. Aucun décor
+  // retiré, aucune lampe existante changée, aucun chiffre de gameplay.
+  private dressV193Machine(info: LevelInfo, x: number, w: number, l: number, h: number, blocks: LayoutBlock[]): void {
+    const copper = 0xffb050;
+    const teal = 0x5af0e0;
+    const patina = 0x4ac8a0;
+    const zGantry = -l * 0.82;
+    // 1) Portique d'acier en plan arrière : deux montants, une traverse et un liseré turquoise côté caméra.
+    for (const side of [-1, 1]) {
+      const gx = x + side * Math.min(w - 3.0, 3.8);
+      if (inLayoutBlocks(blocks, gx, zGantry, 0.7)) continue;
+      this.solid(gx, 0, zGantry, 0.34, Math.min(h - 0.6, 6.2), 0.34, 'steel', false);
+      this.lightBar(gx, Math.min(h - 2.2, 3.8), zGantry + 0.2, 0.1, 2.2, 0.06, teal, 0.55);
+    }
+    this.solid(x, Math.min(h - 1.2, 6.4) - 0.3, zGantry, Math.min(w * 1.5, 8.8), 0.3, 0.34, 'steel', false);
+    this.lightBar(x, Math.min(h - 1.2, 6.4) + 0.07, zGantry + 0.2, Math.min(w * 1.3, 7.6), 0.07, 0.06, teal, 0.6);
+    // 2) Conduites de cuivre en trois hauteurs le long des deux parois, avec colliers de patine.
+    for (const side of [-1, 1]) {
+      const px = x + side * (w - 0.42);
+      const zc = -l * 0.6;
+      const len = l * 0.52;
+      for (const [hy, pr] of [[2.3, 0.12], [2.9, 0.1], [3.55, 0.14]] as [number, number][]) {
+        this.solid(px, hy - pr / 2, zc, pr, pr, len, 'brass', false);
+      }
+      for (let i = 0; i < 3; i++) {
+        const fz = -l * (0.42 + i * 0.16);
+        this.lightBar(px - side * 0.1, 2.9, fz, 0.06, 1.5, 0.14, patina, 0.6);
+      }
+      this.lightBar(px - side * 0.12, 2.34, zc, 0.05, 0.05, len * 0.92, copper, 0.5);
+    }
+    // 3) Deux cheminées de cuivre à collerettes d'acier dans les angles du fond.
+    for (const side of [-1, 1]) {
+      const cx = x + side * Math.min(w - 1.7, 4.4);
+      const cz2 = -l * 0.93;
+      if (inLayoutBlocks(blocks, cx, cz2, 0.6)) continue;
+      const chH = Math.min(h - 0.8, 5.6);
+      this.solid(cx, 0, cz2, 0.7, chH, 0.7, 'brass', false);
+      for (const hy of [chH * 0.46, chH * 0.68, chH * 0.86]) {
+        this.solid(cx, hy - 0.07, cz2, 0.94, 0.14, 0.94, 'steel', false);
+      }
+      this.lightBar(cx, chH * 0.92, cz2 + 0.36, 0.5, 0.12, 0.05, copper, 0.7);
+      this.addGlow(cx, chH * 0.96, cz2 + 0.42, copper, 1.5, 1.5, 0.14);
+    }
+    // 4) Trois rouages plus lisibles, sur trois plans de profondeur différents.
+    this.gearWheel(x - w * 0.26, Math.min(h - 2.6, 3.9), -l * 0.66, Math.min(1.7, h * 0.22), 0x5ad8cc, 'z', 0.7);
+    this.gearWheel(x + w * 0.27, Math.min(h - 2.2, 4.4), -l * 0.58, Math.min(1.3, h * 0.18), 0xe8a050, 'z', -0.9);
+    this.gearWheel(x, Math.min(h - 1.5, 5.4), -l * 0.74, Math.min(0.9, h * 0.12), 0xffd080, 'z', 1.2);
+    // 5) Éclairage plus tranché : halos ciblés et une lampe à arc turquoise de plus au milieu de la salle.
+    this.addGlow(x - w * 0.26, Math.min(h - 2.6, 3.9), -l * 0.64, teal, 2.2, 2.2, 0.14);
+    this.addGlow(x + w * 0.27, Math.min(h - 2.2, 4.4), -l * 0.56, copper, 2.0, 2.0, 0.14);
+    this.pulseLamp(info.index, x, Math.min(h - 1.6, 5.2), -l * 0.52, teal, 36, 24, 1.85);
+    // 6) Brume et poussière par salle : nappe basse turquoise, nappe haute cuivrée, poussière de salle.
+    this.fogVolume(x, 0.6, -l * 0.5, 0, 1, 0, Math.min(10, w * 0.7), 1.8, 3.4, teal, 0.08);
+    this.fogVolume(x, Math.min(h - 2.2, 4.6), -l * 0.62, 0, -0.4, 0, Math.min(8, w * 0.55), 1.4, 2.8, copper, 0.06);
+    this.dustZone(x, -l * 0.5, Math.min(10, Math.max(5, w * 0.75)));
+  }
+
   // v1.83 — PASSE VISUELLE, LA PORTE DE CUIVRE (chapitre 7, index 6) : silhouette de porte — herse de cuivre à dents pendantes
   // au-dessus du passage du fond, deux piliers de patine le long des parois, chaînes à crochets, liseré de cuivre chaud au sol
   // et au plafond, patine vert-de-gris sur les parois, lampe à arc vert-de-gris au fond. Aucune collision nouvelle, aucun décor
@@ -6123,6 +6236,24 @@ void main() {
     this.addGlow(x, 2.9, cz, copper, 2.2, 1.7, 0.09);
     // Brume basse et une lampe de cuivre au-dessus du fléau.
     this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.6, w * 0.26), 1.2, 2.2, steel, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 34, 26, 1.5);
+  }
+
+
+  private dressV193Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const steel = 0xa8e8e0;
+    const brass = 0xffe08a;
+    const cz = -l * 0.56;
+    // Liseré d'acier au sommet du mur-bouclier, liserés de cuivre sur les deux écrans de flanc, halos des trois passages.
+    this.lightBar(x, 1.48, cz, 5.0, 0.06, 0.06, steel, 0.55);
+    this.lightBar(x - 3.0, 2.23, cz + 2.4, 1.5, 0.05, 0.5, copper, 0.5);
+    this.lightBar(x + 3.0, 2.23, cz - 2.4, 1.5, 0.05, 0.5, copper, 0.5);
+    this.addGlow(x, 1.7, cz, steel, 2.2, 1.2, 0.1);
+    this.addGlow(x - 3.0, 2.4, cz + 2.4, copper, 1.1, 1.4, 0.1);
+    this.addGlow(x + 3.0, 2.4, cz - 2.4, copper, 1.1, 1.4, 0.1);
+    // Brume basse le long du mur central et une lampe de laiton au-dessus.
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.4, w * 0.26), 1.2, 2.2, brass, 0.06);
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 34, 26, 1.5);
   }
 
@@ -9037,6 +9168,8 @@ void main() {
     if (layout === 'voie') this.dressV191Layout(x, w, l, h);
     // v1.92 — LA BASCULE (7-04) : liserés de cuivre sur le fléau et le plateau, d'acier sur les contrepoids, halos, brume basse et une lampe.
     if (layout === 'bascule') this.dressV192Layout(x, w, l, h);
+    // v1.93 — LA MEURTRIÈRE (7-06) : liserés d'acier sur le mur-bouclier, de cuivre sur les écrans de flanc, halos, brume basse et une lampe.
+    if (layout === 'meurtriere') this.dressV193Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {
@@ -9133,6 +9266,9 @@ void main() {
     // v1.83 — PASSE VISUELLE des chapitres 6 LA MACHINE-MONDE (index 5, hors 6-06) et 7 LA PORTE DE CUIVRE (index 6) :
     // silhouette et éclairage des machines, usure des parois, lampe à arc au fond. Aucune collision, aucun décor retiré.
     if (ch === MACHINE_CHAPTER && info.index !== 55) this.dressV183Machine(info, x, w, l, h, blocks);
+    // v1.93 — PASSE 3D POUSSÉE de LA MACHINE-MONDE (hors 6-06 LE CARILLON, salle de trame) : portique, conduites en trois hauteurs,
+    // cheminées, trois rouages sur trois plans, éclairage tranché, brume basse et haute, poussière de salle. Aucune collision nouvelle.
+    if (ch === MACHINE_CHAPTER && info.index !== 55) this.dressV193Machine(info, x, w, l, h, blocks);
     if (ch === COPPER_CHAPTER) this.dressV183Cuivre(info, x, w, l, h, blocks);
     // v1.84 — PASSE VISUELLE des chapitres 4 L'ABÎME (index 3) et 5 LE PANTHÉON (index 4) : colonnes de basalte et fissures
     // violette, colonnes de marbre doré et liserés d'or de la nef. Aucune collision nouvelle, aucun décor retiré.

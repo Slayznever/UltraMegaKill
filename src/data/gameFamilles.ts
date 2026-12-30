@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 145 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 148 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -19,15 +19,15 @@ export const FAMILIES: FamilyDef[] = [
     id: 'contact',
     num: '01',
     name: 'CONTACT ET CORPS À CORPS',
-    rule: 'L’attaque se résout au contact ou dans un court volume devant l’ennemi : morsure, lame, masse, coup de sac ou pince ; les porteurs de bouclier frappent aussi au contact.',
-    source: 'enemies.ts (aiFilth, aiCroise, aiLameur, aiSosie, aiPavios, aiGemeau, aiEpine, aiNocturne, aiBouclier, aiTenaille, aiMarteleur, aiBourron, aiRodeur, aiCrocheteur, aiBasculeur), niveau de dégâts et seuil de stateTime.',
+    rule: 'L’attaque se résout au contact ou dans un court volume devant l’ennemi : morsure, lame, masse, coup de sac ou pince ; les porteurs de bouclier frappent aussi au contact ; depuis la v1.93, LE CONTRETEMPS feinte 0,45 s (aucun dégât) avant la vraie frappe de 0,55 s (18 dégâts dans 2,8 m).',
+    source: 'enemies.ts (aiFilth, aiCroise, aiLameur, aiSosie, aiPavios, aiGemeau, aiEpine, aiNocturne, aiBouclier, aiTenaille, aiMarteleur, aiBourron, aiRodeur, aiCrocheteur, aiBasculeur, aiContretemps), niveau de dégâts et seuil de stateTime, constante CONTRETEMPS_ (FEINT, WINDUP, R, DMG, STRIKE, RECOVER).',
   },
   {
     id: 'projectile',
     num: '02',
     name: 'PROJECTILE TIRÉ',
-    rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive ; depuis la v1.92, LA GUEUSE tire une orbe lente et lourde 0xd8c890 (échelle 2,0) que la parade ne renvoie pas : 8,5 m/s, 20 dégâts, prédiction 0, elle ne se corrige plus.',
-    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiMalicious, aiCalque, aiGueuse) et constante GUEUSE_ (WINDUP, DMG, ORB_SPEED, ORB_COLOR, ORB_SCALE, STRIKE, RECOVER).',
+    rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive ; depuis la v1.92, LA GUEUSE tire une orbe lente et lourde 0xd8c890 (échelle 2,0) que la parade ne renvoie pas : 8,5 m/s, 20 dégâts, prédiction 0, elle ne se corrige plus ; depuis la v1.93, L’AMORCE charge 1,6 s (anneau 0xffd870 de 0,8 m à 1,8 m) puis tire un trait 0xffe070 parable à 16 m/s (15 dégâts, prédiction 0,2 s).',
+    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiMalicious, aiCalque, aiGueuse, aiAmorce) et constantes GUEUSE_ (WINDUP, DMG, ORB_SPEED, ORB_COLOR, ORB_SCALE, STRIKE, RECOVER) et AMORCE_ (WINDUP, DMG, SPEED, COLOR, STRIKE, RECOVER).',
   },
   {
     id: 'cercle-fixe',
@@ -40,8 +40,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'cercle-mouvant',
     num: '04',
     name: 'CERCLE QUI SUIT, GLISSE OU S’AGRANDIT',
-    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit, se fend en disques qui filent ou balaie la salle.',
-    source: 'enemies.ts (aiBielle, aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant) et constantes BIELLE_ / FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_.',
+    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit, se fend en disques qui filent ou balaie la salle ; depuis la v1.93, LA NASSE referme son anneau 0xc8a8ff de 6,0 m à 0,8 m en 2,4 s autour du point verrouillé (18 dégâts dans les 6,0 m).',
+    source: 'enemies.ts (aiBielle, aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant, aiNasse) et constantes BIELLE_ / FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_ / NASSE_ (R0, R1, WINDUP, DMG, STRIKE, RECOVER).',
   },
   {
     id: 'conditionnel',
@@ -267,6 +267,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   gueuse: { family: 'projectile', windup: '1,4 s', damage: '20 (orbe 0xd8c890 échelle 2,0, NON parable, 8,5 m/s, prédiction 0)' },
   carreau: { family: 'geometrie', windup: '1,2 s', damage: '16 (cadre CARRÉ 0xfff4d0 de 4,6 m de côté, demi-côté 2,3 m, au point verrouillé)' },
   blinde: { family: 'soutien', windup: '0,8 s', damage: 'aucun (bouclier renfort 18 points / 8,0 s à 3 alliés au plus dans 6,5 m ; ne vise jamais le joueur)' },
+  nasse: { family: 'cercle-mouvant', windup: '2,4 s', damage: '18 (anneau 0xc8a8ff de 6,0 m refermé à 0,8 m autour du point verrouillé ; 0 dehors)' },
+  amorce: { family: 'projectile', windup: '1,6 s', damage: '15 (trait 0xffe070 échelle 1,2, parable, 16 m/s, prédiction 0,2 s ; anneau 0xffd870 de 0,8 m à 1,8 m)' },
+  contretemps: { family: 'contact', windup: '0,45 s (feinte) puis 0,55 s', damage: '18 au second temps (2,8 m ; la feinte 0xffb0e0 ne blesse pas)' },
 };
 
 export interface FamilySpeciesRow {
@@ -343,7 +346,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 145 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 148 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;

@@ -34,6 +34,7 @@ import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
 import { DESIGN_V191 } from '../data/gameV191Render';
+import { DESIGN_V193 } from '../data/gameV193Render';
 import { DESIGN_V192 } from '../data/gameV192Render';
 import { DESIGN_V187 } from '../data/gameV187Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
@@ -941,6 +942,94 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v193" data-design-v193="true" data-design-v193-perf="true" data-design-v193-perf-status="mesuree">
+          <h5>LECTURE v1.93 — TROIS ESPÈCES (LA NASSE, L’AMORCE, LE CONTRETEMPS), 42e GARDIEN L’ALTERNATEUR (6-08 LA DYNAMO ; ÉCART : LES DIX SALLES DU CHAPITRE 7 AVAIENT DÉJÀ UN GARDIEN), 59e DISPOSITION LA MEURTIÈRE (7-06 LES GOULOTTES), PASSE 3D DU CHAPITRE 6 LA MACHINE-MONDE (PORTIQUE, TUYAUTERIE, CHEMINÉES, ROUAGES, LAMPE TURQUOISE, BRUME ET POUSSIÈRE PAR SALLE) — TRAME MESURÉE : 6-06 HORS PASSE 9,1 ms, 6-05 APRÈS LA PASSE 11,5 ms, ARÈNE DE 6-08 APRÈS LA PASSE 14,9 ms (GARDIEN VAINCU) / 14,6 ms (GARDIEN EN COMBAT), MÉDIANES, QUALITÉ MEDIUM</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.93 :</b> <Times text={DESIGN_V193.resume} />
+          </p>
+          <p>
+            <b>PASSE 3D DU CHAPITRE 6 :</b> <Times text={DESIGN_V193.visuel} />
+          </p>
+          <p>
+            <b>CONTENU :</b> <Times text={DESIGN_V193.contenu} />
+          </p>
+          <p>
+            <b>TRAME :</b> <Times text={DESIGN_V193.perf} />
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v193-table">
+              <caption>
+                Trame du chapitre 6 après la passe v1.93 : profile(24, 6), qualité medium, 1440×900, ANGLE Metal sur Apple M4 Pro, 2026-12-30. 6-06 LE CARILLON (salle de référence, hors passe) : médiane 9,1 ms, p95 19,6 ms. 6-05 L’HORLOGE MÈRE après la passe : médiane 11,5 ms, p95 16,5 ms. Arène de 6-08 LA DYNAMO après la passe : médiane 14,9 ms (gardien vaincu) et 14,6 ms (L’ALTERNATEUR en combat). Référence publiée v1.80 (6-06, medium) : médiane 12,1 ms, p95 36 ms, 318 appels, 120 558 triangles, 8 lampes. Aucune baisse de qualité n’a été appliquée.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">SALLE / VUE</th>
+                  <th scope="col">MÉDIANE</th>
+                  <th scope="col">P95</th>
+                  <th scope="col">UPDATE / SCÈNE / RENDU</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">TRIANGLES</th>
+                  <th scope="col">LAMPES</th>
+                  <th scope="col">QUALITÉ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-perf-v193="6-06">
+                  <th scope="row">6-06 LE CARILLON (hors passe, référence)</th>
+                  <td data-label="MÉDIANE">9,1 ms</td>
+                  <td data-label="P95">19,6 ms</td>
+                  <td data-label="UPDATE / SCÈNE / RENDU">2,5 / 6,2 / 6,3 ms</td>
+                  <td data-label="APPELS">311</td>
+                  <td data-label="TRIANGLES">108 304</td>
+                  <td data-label="LAMPES">8</td>
+                  <td data-label="QUALITÉ">medium</td>
+                </tr>
+                <tr data-perf-v193="6-05">
+                  <th scope="row">6-05 L’HORLOGE MÈRE (après la passe)</th>
+                  <td data-label="MÉDIANE">11,5 ms</td>
+                  <td data-label="P95">16,5 ms</td>
+                  <td data-label="UPDATE / SCÈNE / RENDU">2,9 / 7,9 / 8,1 ms</td>
+                  <td data-label="APPELS">279</td>
+                  <td data-label="TRIANGLES">136 840</td>
+                  <td data-label="LAMPES">8</td>
+                  <td data-label="QUALITÉ">medium</td>
+                </tr>
+                <tr data-perf-v193="6-08-sans-gardien">
+                  <th scope="row">6-08 LA DYNAMO, arène (après la passe, gardien vaincu)</th>
+                  <td data-label="MÉDIANE">14,9 ms</td>
+                  <td data-label="P95">34,5 ms</td>
+                  <td data-label="UPDATE / SCÈNE / RENDU">3,7 / 10,5 / 10,6 ms</td>
+                  <td data-label="APPELS">328</td>
+                  <td data-label="TRIANGLES">140 628</td>
+                  <td data-label="LAMPES">8</td>
+                  <td data-label="QUALITÉ">medium</td>
+                </tr>
+                <tr data-perf-v193="6-08-garde">
+                  <th scope="row">6-08 LA DYNAMO, arène (L’ALTERNATEUR en combat)</th>
+                  <td data-label="MÉDIANE">14,6 ms</td>
+                  <td data-label="P95">27,4 ms</td>
+                  <td data-label="UPDATE / SCÈNE / RENDU">4,1 / 10,0 / 10,9 ms</td>
+                  <td data-label="APPELS">406</td>
+                  <td data-label="TRIANGLES">144 378</td>
+                  <td data-label="LAMPES">8</td>
+                  <td data-label="QUALITÉ">medium</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v193" onClick={() => audio.click()}>
+              SECTION v1.93 — #v193
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> <Times text={DESIGN_V193.verifs} />
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> <Times text={DESIGN_V193.limites} />
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v192" data-design-v192="true" data-design-v192-perf="false" data-design-v192-perf-status="non-mesuree">

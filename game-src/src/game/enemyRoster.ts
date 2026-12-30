@@ -40,6 +40,7 @@
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
 // + 3 de la v1.91 (LE RÂLE, rafale de trois disques re-verrouillés sur ta position à chaque frappe — ne t'arrête pas après le premier ; L'UNIQUE, cercle verrouillé qui ne frappe que s'il est SEUL, aucun autre ennemi ordinaire à 6,0 m ou moins de lui — reste près d'un autre ennemi ; LE LAMINOIR, cône directionnel verrouillé de 7,0 m et 60° — sors de l'axe),
+// + 3 de la v1.93 (LA NASSE, aura qui se referme — sors des 6,0 m avant la fin des 2,4 s ; L'AMORCE, tir chargé 1,6 s puis un trait parable — pare ou esquive ; LE CONTRETEMPS, mêlée à deux temps, une feinte de 0,45 s sans dégât puis la vraie frappe de 0,55 s),
 // + 3 de la v1.92 (LA GUEUSE, projectile lourd : grosse orbe 0xd8c890 lente et non parable, télégraphe de 1,4 s — bouge ; LE CARREAU, géométrie : carré au sol 0xfff4d0 de 4,6 m de côté, 1,2 s, 16 dégâts — sors du carré ; LE BLINDEUR, soutien : bouclier temporaire de 18 points pendant 8,0 s à trois alliés ordinaires dans 6,5 m, recharge 5,0 à 6,2 s — tue-le d'abord),
 // + 3 de la v1.90 (LE BÂILLANT, coquille fermée hors armement : tous les coups ricochent tant qu’il n’attaque pas — il n’ouvre sa coquille que pendant les 0,9 s de son cercle ; LA VRILLE, mécanique de position : disque de 5,0 m au point verrouillé, 13 dégâts sauf si tu te colles à elle à 2,0 m ou moins ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse, tous les autres coups ricochent),
 // + 3 de la v1.89 (L’ÉTEINT, qui éteint la lumière de la salle 5,0 s et n’est vulnérable que dans le noir — tous les coups ricochent tant que la lumière est allumée ; LE REVENANT, qui ne meurt pas au premier coup : il s’agenouille 2,5 s et se relève à PV pleins sauf si tu le finis au sol ; LE CALQUE, qui copie ta dernière arme utilisée et te la renvoie en projectiles parables),
@@ -192,6 +193,9 @@ export type EnemyType =
   | 'gueuse'
   | 'carreau'
   | 'blinde'
+  | 'nasse'
+  | 'amorce'
+  | 'contretemps'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -232,7 +236,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -791,7 +795,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     counter: 'Dash dès qu’elle est collée pour la décrocher, puis tire-la pendant sa récupération ; sinon abats-la vite avant la fin de la mèche. Ne la laisse pas t’approcher pendant que tu es immobile.',
     survivalWave: 12,
     fromChapter: 4,
-    since: '5-03',
+    since: '5-04',
     hp: 22, speed: 5.4, radius: 0.5, height: 1.7, headY: 1.3, headR: 0.3,
     color: 0xa8b84a, corpseColor: 0x4a5220, heal: 18, points: 470, ranged: 0,
     newcomer: true, wave: 'v1.32',
@@ -935,7 +939,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     counter: 'Abats le PORTE-SCEAU d’abord : tous ses sceaux tombent avec lui. Sinon, perce le sceau avec des tirs soutenus, ou utilise une explosion, la railcannon, le corps à corps ou un tir à la tête.',
     survivalWave: 12,
     fromChapter: 4,
-    since: '5-03',
+    since: '5-04',
     hp: 34, speed: 3.2, radius: 0.6, height: 2.15, headY: 1.75, headR: 0.32,
     color: 0x2f8a72, corpseColor: 0x16403a, heal: 22, points: 500, ranged: 0,
     newcomer: true, wave: 'v1.46',
@@ -1207,7 +1211,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     counter: 'Ne reste pas planté et ne recule pas : plus de 2,0 m vers la balance ou plus de 2,0 m sur le côté (sans reculer) pendant les 0,9 s te sort des deux cercles. Le grand cercle va jusqu’à 11,2 m derrière toi : un dash ou une glissade peut le franchir par l’arrière. Elle ne bouge pas pendant qu’elle arme.',
     survivalWave: 16,
     fromChapter: 4,
-    since: '5-03',
+    since: '5-04',
     hp: 38, speed: 3.1, radius: 0.62, height: 2.15, headY: 1.62, headR: 0.34,
     color: 0xd8b048, corpseColor: 0x5a4a1e, heal: 22, points: 520, ranged: 0,
     newcomer: true, wave: 'v1.55',
@@ -2178,7 +2182,7 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
       'Ne la frappe pas pendant l’armement : un seul coup reçu, au corps à corps ou à distance, arme le cercle et les 13 dégâts partent si tu restes dedans. Tu peux aussi sortir du cercle de 3,0 m. Elle ne bouge pas pendant son armement : c’est la fenêtre pour tourner autour sans tirer, puis la tuer après la frappe (47 PV).',
     survivalWave: 12,
     fromChapter: 4,
-    since: '5-03',
+    since: '5-04',
     hp: 47, speed: 3.1, radius: 0.64, height: 2.04, headY: 1.76, headR: 0.32,
     color: 0xff4a7a, corpseColor: 0x4a1828, heal: 21, points: 555, ranged: 0,
     newcomer: true, wave: 'v1.85',
@@ -2602,6 +2606,60 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x58d8f0, corpseColor: 0x16303a, heal: 19, points: 550, ranged: 0,
     newcomer: true, wave: 'v1.92',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.93)
+  // CE QU'IL FAIT : zone qui se referme — il garde 9 à 14 m à vue (1,8 m/s, l'espèce la plus lente des trois). Depuis 5 à 14 m,
+  // à vue et recharge finie, il s'arrête et jette une NASSE de 2,4 s : un anneau 0xc8a8ff se referme de 6,0 m à 0,8 m autour de ta
+  // position verrouillée au début de l'armement. À la fin, 18 dégâts non parables à toute cible encore dans les 6,0 m du point verrouillé.
+  { type: 'nasse',
+    name: 'LA NASSE',
+    role: 'Zone qui se referme : un anneau 0xc8a8ff se referme de 6,0 m à 0,8 m en 2,4 s ; 18 dégâts dans les 6,0 m — sors de la nasse',
+    tag: 'LA NASSE — ANNEAU 0xc8a8ff QUI SE REFERME DE 6,0 m À 0,8 m EN 2,4 s, 18 DÉGÂTS DANS LES 6,0 m : SORS DE LA NASSE',
+    behavior:
+      'Fileuse des salles du Panthéon (forcé en 5-04 LA NEF BLANCHE, 5-06 LA COURONNE, 5-08 LES MARCHES D’OR et 5-10 L’ŒIL DE DIEU) : elle garde 9 à 14 m à vue (1,8 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle s’arrête et télégraphie 2,4 s une NASSE : un anneau 0xc8a8ff centré sur ta position au début de l’armement se referme de 6,0 m à 0,8 m (le rayon suit le temps restant). À la fin : 18 dégâts non parables à toute cible encore dans les 6,0 m du point verrouillé (|Δy| < 2,6 m) ; dehors, aucun dégât. Frappe 0,35 s, récupération 1,0 s, recharge 3,6 à 4,4 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'La nasse se referme lentement (2,4 s) autour de l’endroit où tu étais : marche ou dash hors des 6,0 m avant la fin. L’anneau 0xc8a8ff montre le rayon qui diminue ; il ne se déplace plus après le début de l’armement. 52 PV, et elle est lente (1,8 m/s) : une rafale courte suffit.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 52, speed: 1.8, radius: 0.62, height: 1.9, headY: 1.62, headR: 0.3,
+    color: 0xd0a8ff, corpseColor: 0x2a2040, heal: 21, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.93',
+  },
+  // CE QU'IL FAIT : tir chargé — il garde 9 à 14 m à vue (2,5 m/s). Depuis 6 à 15 m, à vue et recharge finie, il s'arrête et charge
+  // 1,6 s (anneau 0xffd870 qui grandit à ses pieds) ; à la fin il tire UN trait 0xffe070 à 16 m/s, PARABLE, 15 dégâts. Fenêtre de
+  // parade : le trait est parable ; fenêtre d'esquive : 1,6 s de charge visible.
+  { type: 'amorce',
+    name: 'L’AMORCE',
+    role: 'Tir chargé : 1,6 s de charge visible (anneau 0xffd870) puis un trait 0xffe070 parable à 16 m/s (15 dégâts) — pare ou esquive',
+    tag: 'L’AMORCE — 1,6 s DE CHARGE VISIBLE PUIS UN TRAIT 0xffe070 PARABLE À 16 m/s (15 DÉGÂTS) : PARE OU ESQUIVE',
+    behavior:
+      'Amorceuse des salles de la Machine-Monde (forcée en 6-04 LE CONVOYEUR CÉLESTE, 6-05 L’HORLOGE MÈRE, 6-08 LA DYNAMO et 6-10 LE CŒUR DE LA MACHINE) : elle garde 9 à 14 m à vue (2,5 m/s). Depuis 6 à 15 m, à vue et recharge finie, elle s’arrête et charge 1,6 s : un anneau 0xffd870 grandit à ses pieds de 0,8 m à 1,8 m. À la fin : un trait 0xffe070 (échelle 1,2) part à 16 m/s vers ta position avec une légère avance (0,2 s), 15 dégâts, PARABLE. Frappe 0,3 s, récupération 0,9 s, recharge 2,8 à 3,6 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'La charge de 1,6 s est la fenêtre : l’anneau 0xffd870 grandit à ses pieds, puis le trait part. Fais face et pare au bon moment pour le renvoyer (il est parable), ou dash de côté : il vise la position de la fin de la charge, pas ton futur trajet. 46 PV.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-04',
+    hp: 46, speed: 2.5, radius: 0.58, height: 2.0, headY: 1.72, headR: 0.3,
+    color: 0xffd870, corpseColor: 0x3a2e14, heal: 19, points: 555, ranged: 1,
+    newcomer: true, wave: 'v1.93',
+  },
+  // CE QU'IL FAIT : mêlée à deux temps — il fonce (3,0 m/s) jusqu'à 3,4 m, arme une FEINTE de 0,45 s (anneau 0xffb0e0, AUCUN dégât),
+  // puis la vraie frappe de 0,55 s (anneau 0xff4ab8) : 18 dégâts dans 2,8 m. Le rythme change : ne bouge pas sur la feinte.
+  { type: 'contretemps',
+    name: 'LE CONTRETEMPS',
+    role: 'Mêlée à deux temps : feinte de 0,45 s sans dégât (anneau 0xffb0e0) puis vraie frappe de 0,55 s (anneau 0xff4ab8, 18 dégâts dans 2,8 m)',
+    tag: 'LE CONTRETEMPS — FEINTE 0,45 s SANS DÉGÂT PUIS VRAIE FRAPPE 0,55 s (18 DÉGÂTS DANS 2,8 m) : LE RYTHME CHANGE',
+    behavior:
+      'Duelliste des salles de la Porte de Cuivre (forcé en 7-03 LA FONTE DES CLOCHES, 7-05 LA SALLE DES SERRURES, 7-07 LE LABYRINTHE D’ÉTAIN et 7-08 LA FORGE DES PORTES) : il fonce sur toi à 3,0 m/s. À 3,4 m ou moins, il s’arrête et joue en deux temps : d’abord une FEINTE de 0,45 s (anneau 0xffb0e0 de 2,8 m, AUCUN dégât), puis la vraie frappe de 0,55 s (anneau 0xff4ab8 de 2,8 m) qui inflige 18 dégâts non parables dans les 2,8 m (|Δy| < 2,6 m). Frappe 0,3 s, récupération 0,9 s, recharge 1,8 à 2,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'La feinte change de couleur : anneau 0xffb0e0 pendant 0,45 s, aucun dégât ; la vraie frappe passe à l’anneau 0xff4ab8 pendant 0,55 s. Ne dash pas sur la feinte : garde ton dash pour la frappe, ou recule hors des 2,8 m. 56 PV, mais 3,0 m/s : tue-le à distance.',
+    survivalWave: 12,
+    fromChapter: 6,
+    since: '7-03',
+    hp: 56, speed: 3.0, radius: 0.66, height: 2.1, headY: 1.8, headR: 0.32,
+    color: 0xff8ad8, corpseColor: 0x3a1c30, heal: 22, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.93',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2771,6 +2829,9 @@ export const V191_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.92 — Les trois espèces ajoutées par la vague v1.92 (LA GUEUSE, LE CARREAU, LE BLINDEUR). */
 export const V192_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.92').map((e) => e.type);
 
+/** v1.93 — Les trois espèces ajoutées par la vague v1.93 (LA NASSE, L’AMORCE, LE CONTRETEMPS). */
+export const V193_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.93').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2840,4 +2901,5 @@ export const ENEMY_ROSTER_STATS = {
   v190: ENEMY_ROSTER.filter((e) => e.wave === 'v1.90').length,
   v191: ENEMY_ROSTER.filter((e) => e.wave === 'v1.91').length,
   v192: ENEMY_ROSTER.filter((e) => e.wave === 'v1.92').length,
+  v193: ENEMY_ROSTER.filter((e) => e.wave === 'v1.93').length,
 };
