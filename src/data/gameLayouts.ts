@@ -65,10 +65,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "clef": "LA CLEF",
   "cadran": "LE CADRAN",
   "passerelle": "LA PASSERELLE",
-  "chariot": "LE CHARIOT"
+  "chariot": "LE CHARIOT",
+  "voie": "LA VOIE"
 };
 
-export const GAME_LAYOUT_COUNT = 56;
+export const GAME_LAYOUT_COUNT = 57;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -266,8 +267,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "amphitheatre",
     "name": "L’AMPHITHÉÂTRE",
     "levels": [
-      "2-05",
-      "3-02"
+      "2-05"
     ]
   },
   {
@@ -454,6 +454,13 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "3-03",
       "3-07"
+    ]
+  },
+  {
+    "id": "voie",
+    "name": "LA VOIE",
+    "levels": [
+      "3-02"
     ]
   }
 ];

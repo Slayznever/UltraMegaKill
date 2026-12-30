@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 139 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 142 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -33,8 +33,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'cercle-fixe',
     num: '03',
     name: 'CERCLE FIXE VERROUILLÉ',
-    rule: 'Un cercle au sol est verrouillé sur ta position au début de l’armement, puis frappe à la fin si tu y es encore ; il frappe parfois deux fois au même point (LE RÉPONS : 0,95 s puis 0,55 s).',
-    source: 'enemies.ts (aiLoupe, aiRonde, aiDevin, aiEtau, aiSiphon, aiRepons) et constantes LOUPE_ / RONDE_ / DEVIN_ / ETAU_ / SIPHON_ / REPONS_.',
+    rule: 'Un cercle au sol est verrouillé sur ta position au début de l’armement, puis frappe à la fin si tu y es encore ; il frappe parfois deux fois au même point (LE RÉPONS : 0,95 s puis 0,55 s) ou trois fois en rafale, chaque disque re-verrouillé sur ta position au début de sa propre frappe (LE RÂLE : 3 × 0,6 s).',
+    source: 'enemies.ts (aiLoupe, aiRonde, aiDevin, aiEtau, aiSiphon, aiRepons, aiRale) et constantes LOUPE_ / RONDE_ / DEVIN_ / ETAU_ / SIPHON_ / REPONS_ / RALE_.',
   },
   {
     id: 'cercle-mouvant',
@@ -47,8 +47,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'conditionnel',
     num: '05',
     name: 'DÉGÂTS CONDITIONNELS',
-    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge, ne pas avoir touché l’ennemi pendant l’armement, ou coque fermée hors armement (LE BÂILLANT ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse) ; le cercle se pare aussi au corps à corps (LE DÉCLIC : coup de mêlée face à elle à moins de 3,6 m dès 0,6 s).',
-    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiDeclic, aiAvance, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur, aiEteint, aiRevenant, aiBaillant, aiVrille, aiRenvoi) et constantes DECLIC_ / AVANCE_ / BAILLANT_ / VRILLE_ / RENVOI_.',
+    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge, ne pas avoir touché l’ennemi pendant l’armement, ou coque fermée hors armement (LE BÂILLANT ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse), ou ennemi seul à 6,0 m ou moins de lui (L’UNIQUE : le cercle s’éteint si un autre ennemi ordinaire est dans 6,0 m) ; le cercle se pare aussi au corps à corps (LE DÉCLIC : coup de mêlée face à elle à moins de 3,6 m dès 0,6 s).',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiDeclic, aiAvance, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur, aiEteint, aiRevenant, aiBaillant, aiVrille, aiRenvoi, aiUnique) et constantes DECLIC_ / AVANCE_ / BAILLANT_ / VRILLE_ / RENVOI_ / UNIQUE_.',
   },
   {
     id: 'geometrie',
@@ -68,8 +68,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'cone',
     num: '08',
     name: 'SOUFFLE ET CÔNE FRONTAL',
-    rule: 'L’attaque est un cône ou un jet frontal court, parfois avec une poussée.',
-    source: 'enemies.ts (aiStreetcleaner, aiSoufflet, aiSoudeur, aiSoufflerie).',
+    rule: 'L’attaque est un cône ou un jet frontal court, parfois avec une poussée, ou un cône directionnel verrouillé sur ta position au début de l’armement (LE LAMINOIR : 7,0 m, 60°, 1,0 s).',
+    source: 'enemies.ts (aiStreetcleaner, aiSoufflet, aiSoudeur, aiSoufflerie, aiLaminoir) et constantes LAMINOIR_ (R, HALF, DMG, WINDUP, STRIKE, RECOVER).',
   },
   {
     id: 'saut',
@@ -261,6 +261,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   calque: { family: 'projectile', windup: '1,0 s', damage: 'orbes parables copiés de ta dernière famille d’arme (anneau de 2,4 m sur lui, aucun dégât) : REVOLVER 10, SHOTGUN 5 × 3, NAILGUN 4 × 2, RAIL 16, ROCKET 12, ARC 6 × 3, COPPER 9, BRAS 12' },  baillant: { family: 'conditionnel', windup: '0,9 s', damage: '11 (cercle de 3,0 m au point verrouillé) ; coque fermée hors armement : tous les coups ricochent, vulnérable seulement pendant les 0,9 s de son cercle' },
   vrille: { family: 'conditionnel', windup: '1,1 s', damage: '13 (disque de 5,0 m au point verrouillé) sauf si tu es à 2,0 m ou moins de l’ennemi : le refuge est collé à elle' },
   renvoi: { family: 'conditionnel', windup: '0,8 s', damage: 'orbe lent parable 10 dégâts à 12 m/s (anneau de 2,4 m sur lui, aucun dégât) ; plaques à réflexion : seul un projectile renvoyé par la parade (source reflect, 12 dégâts) le blesse, tous les autres coups ricochent' },
+  rale: { family: 'cercle-fixe', windup: '3 × 0,6 s (rafale)', damage: '10 par frappe (disque de 3,0 m re-verrouillé sur ta position au début de chacune des trois frappes)' },
+  unique: { family: 'conditionnel', windup: '1,0 s', damage: '13 (disque de 3,0 m au point verrouillé) seulement s’il est seul : aucun autre ennemi ordinaire vivant à 6,0 m ou moins de lui' },
+  laminoir: { family: 'cone', windup: '1,0 s', damage: '13 (cône directionnel verrouillé de 7,0 m et 60°, demi-angle 30°, dans la direction verrouillée vers ta position au début de l’armement)' },
 };
 
 export interface FamilySpeciesRow {
@@ -337,7 +340,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 139 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 142 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;

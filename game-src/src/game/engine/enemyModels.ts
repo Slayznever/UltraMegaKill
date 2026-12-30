@@ -6142,6 +6142,136 @@ export const TAMPON_BOSS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE RÂLE (espèce, v1.91)
+// Spectre voilé de l'Abîme : robe violette, capuche sombre, visage et mains pâles luisants, cape arrière et cimier clair.
+const RALE: Vox[] = (() => {
+  const dk = 0x241c4a;
+  const mid = 0x4a3a86;
+  const bright = 0x9a8cff;
+  const pale = 0xd8d0ff;
+  const glow = 0xf0ecff;
+  return [
+    b(0, 0.12, 0, 0.8, 0.24, 0.7, dk),
+    b(0, 0.5, 0, 0.92, 0.52, 0.74, mid),
+    b(0, 0.96, 0, 0.78, 0.42, 0.62, mid),
+    b(0, 1.28, 0, 0.62, 0.26, 0.5, bright),
+    b(0, 1.56, 0, 0.5, 0.34, 0.44, dk),
+    b(0, 1.54, 0.22, 0.3, 0.2, 0.08, bright),
+    b(-0.1, 1.56, 0.27, 0.07, 0.08, 0.04, glow, true),
+    b(0.1, 1.56, 0.27, 0.07, 0.08, 0.04, glow, true),
+    b(-0.52, 1.0, 0.1, 0.18, 0.6, 0.24, mid),
+    b(0.52, 1.0, 0.1, 0.18, 0.6, 0.24, mid),
+    b(-0.58, 0.66, 0.24, 0.16, 0.16, 0.18, pale),
+    b(0.58, 0.66, 0.24, 0.16, 0.16, 0.18, pale),
+    b(0, 1.82, -0.06, 0.16, 0.2, 0.16, bright),
+    b(0, 1.94, -0.1, 0.08, 0.12, 0.08, glow, true),
+    b(-0.3, 0.2, 0.3, 0.22, 0.14, 0.2, dk),
+    b(0.3, 0.2, 0.3, 0.22, 0.14, 0.2, dk),
+    b(0, 0.76, 0.36, 0.34, 0.1, 0.06, bright),
+    b(0, 0.5, -0.38, 0.5, 0.7, 0.08, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- L'UNIQUE (espèce, v1.91)
+// Statue rose du Panthéon : socle et épaules de pierre, robe et torse roses, couronne pâle à pointe lumineuse, bras tombants.
+const UNIQUE: Vox[] = (() => {
+  const dk = 0x3a1c2e;
+  const stone = 0x7a4a5e;
+  const pink = 0xffb8d8;
+  const pale = 0xffe0f0;
+  const glow = 0xfff8fc;
+  return [
+    b(0, 0.14, 0, 1.0, 0.28, 0.9, dk),
+    b(0, 0.4, 0, 0.84, 0.26, 0.76, stone),
+    b(0, 0.78, 0, 0.7, 0.5, 0.62, pink),
+    b(0, 1.24, 0, 0.62, 0.46, 0.5, pink),
+    b(0, 1.46, 0, 0.84, 0.16, 0.54, stone),
+    b(0, 1.68, 0, 0.38, 0.34, 0.36, pink),
+    b(0, 1.86, 0, 0.44, 0.1, 0.4, pale),
+    b(0, 1.98, 0, 0.14, 0.14, 0.14, glow, true),
+    b(0, 1.68, 0.19, 0.22, 0.16, 0.06, pale),
+    b(-0.07, 1.7, 0.23, 0.06, 0.06, 0.04, glow, true),
+    b(0.07, 1.7, 0.23, 0.06, 0.06, 0.04, glow, true),
+    b(-0.46, 1.22, 0.06, 0.2, 0.46, 0.24, stone),
+    b(0.46, 1.22, 0.06, 0.2, 0.46, 0.24, stone),
+    b(-0.46, 0.94, 0.2, 0.16, 0.16, 0.18, pale),
+    b(0.46, 0.94, 0.2, 0.16, 0.16, 0.18, pale),
+    b(0, 1.22, 0.27, 0.3, 0.3, 0.06, dk),
+    b(0, 1.22, 0.31, 0.12, 0.12, 0.04, glow, true),
+    b(0, 0.4, 0.4, 0.6, 0.08, 0.06, pink),
+  ];
+})();
+
+// --------------------------------------------------------------- LE LAMINOIR (espèce, v1.91)
+// Rouleau vert d'eau de la Machine-Monde : bâti de fonte, deux rouleaux verticaux à bandes claires et moyeux luisants, fente et tête à visière.
+const LAMINOIR: Vox[] = (() => {
+  const dk = 0x183038;
+  const iron = 0x2c5a52;
+  const mid = 0x4a9a86;
+  const bright = 0x8cf0c0;
+  const glow = 0xeafff6;
+  return [
+    b(0, 0.12, 0, 0.9, 0.24, 0.8, dk),
+    b(-0.3, 0.4, 0, 0.26, 0.36, 0.3, iron),
+    b(0.3, 0.4, 0, 0.26, 0.36, 0.3, iron),
+    b(-0.72, 0.98, 0, 0.3, 0.84, 0.72, mid),
+    b(0.72, 0.98, 0, 0.3, 0.84, 0.72, mid),
+    b(-0.72, 1.12, 0.33, 0.18, 0.3, 0.12, bright),
+    b(0.72, 1.12, 0.33, 0.18, 0.3, 0.12, bright),
+    b(-0.72, 0.98, 0.4, 0.1, 0.1, 0.05, glow, true),
+    b(0.72, 0.98, 0.4, 0.1, 0.1, 0.05, glow, true),
+    b(0, 0.98, 0, 0.72, 0.64, 0.6, iron),
+    b(0, 1.04, 0.32, 0.46, 0.18, 0.08, bright),
+    b(0, 1.04, 0.37, 0.22, 0.08, 0.04, glow, true),
+    b(0, 1.44, 0, 0.5, 0.28, 0.44, mid),
+    b(0, 1.44, 0.24, 0.26, 0.14, 0.08, dk),
+    b(-0.08, 1.45, 0.29, 0.07, 0.06, 0.04, glow, true),
+    b(0.08, 1.45, 0.29, 0.07, 0.06, 0.04, glow, true),
+    b(0, 1.64, -0.02, 0.34, 0.12, 0.3, bright),
+    b(0, 1.74, -0.06, 0.14, 0.1, 0.14, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LA TUYÈRE (gardien, v1.91)
+// Gueule de four monumental : socle et chambre de cuivre, bouche à braise claire, cheminée à collerette, deux tuyaux d'acier à buse
+// luisante, contrepoids arrière et trappe pâle. Exporté à part : pool tuyereVis.
+export const TUYERE_BOSS: Vox[] = (() => {
+  const dk = 0x2e1c0e;
+  const iron = 0x4a3a2e;
+  const copper = 0xb0703a;
+  const bright = 0xff9a40;
+  const ember = 0xffd27a;
+  const pale = 0xffe8d0;
+  const steel = 0xa8e8e0;
+  const glow = 0xfff6d8;
+  return [
+    b(0, 0.14, 0, 2.2, 0.28, 2.2, dk),
+    b(0, 0.44, 0, 1.8, 0.34, 1.8, iron),
+    b(0, 0.8, 0, 1.5, 0.4, 1.5, copper),
+    b(0, 0.8, 0.72, 1.1, 0.3, 0.14, bright),
+    b(0, 0.8, 0.8, 0.7, 0.16, 0.06, ember, true),
+    b(0, 1.12, 0, 1.1, 0.28, 1.1, dk),
+    b(0, 1.5, 0, 0.82, 0.52, 0.82, copper),
+    b(0, 1.84, 0, 0.96, 0.2, 0.96, bright),
+    b(0, 2.1, 0, 0.66, 0.36, 0.66, iron),
+    b(0, 2.36, 0, 0.8, 0.18, 0.8, copper),
+    b(0, 2.54, 0, 0.54, 0.2, 0.54, dk),
+    b(0, 2.58, 0, 0.34, 0.12, 0.34, bright, true),
+    b(-0.92, 0.8, 0, 0.26, 0.9, 0.9, copper),
+    b(0.92, 0.8, 0, 0.26, 0.9, 0.9, copper),
+    b(-0.92, 1.2, 0.3, 0.14, 0.2, 0.3, bright),
+    b(0.92, 1.2, 0.3, 0.14, 0.2, 0.3, bright),
+    b(-0.7, 0.5, 0.9, 0.4, 0.3, 0.24, steel),
+    b(0.7, 0.5, 0.9, 0.4, 0.3, 0.24, steel),
+    b(-0.7, 0.5, 1.06, 0.22, 0.18, 0.06, glow, true),
+    b(0.7, 0.5, 1.06, 0.22, 0.18, 0.06, glow, true),
+    b(0, 1.5, 0.4, 0.5, 0.16, 0.08, bright),
+    b(0, 1.5, 0.45, 0.2, 0.1, 0.04, glow, true),
+    b(0, 1.24, -0.62, 0.9, 0.5, 0.14, dk),
+    b(0, 0.8, -0.8, 0.6, 0.3, 0.12, pale),
+  ];
+})();
+
 // --------------------------------------------------------------- LE NOYAU (gardien, v1.85)
 // Cœur de machine sous coque : socle de fonte et de cuivre, quatre pétales de coque blindée (haut, bas, gauche, droite)
 // autour d'un noyau cyan rayonnant, deux électrodes torsadées sur les côtés, anneau de verrouillage à la base et
@@ -6400,6 +6530,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   baillant: BAILLANT,
   vrille: VRILLE,
   renvoi: RENVOI,
+  rale: RALE,
+  unique: UNIQUE,
+  laminoir: LAMINOIR,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

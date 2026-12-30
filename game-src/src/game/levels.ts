@@ -20,7 +20,7 @@ export interface LevelMeta {
 export const LEVELS_PER_CHAPTER = 10;
 
 /** Nombre de dispositions de salle : clés de ROOM_LAYOUT_NAMES (level/level.ts), 55 en v1.89. */
-export const ROOM_LAYOUT_COUNT = 56;
+export const ROOM_LAYOUT_COUNT = 57;
 /** Chapitres de la campagne principale (1 à 4, niveaux 1..40) : ils débloquent NG+, Rush et le chapitre 5. */
 export const BASE_CHAPTER_COUNT = 4;
 export const BASE_LEVEL_COUNT = BASE_CHAPTER_COUNT * LEVELS_PER_CHAPTER;

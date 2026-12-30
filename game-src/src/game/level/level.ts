@@ -89,7 +89,9 @@ const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; normal: n
   // v1.89 — passe visuelle : béton, acier, grille et marbre un peu plus réfléchissants (reflets d'environnement × 1,14 environ,
   // rugosité de l'acier et de la grille − 0,02) : mêmes teintes, mêmes formes, aucune lumière ni appel de dessin en plus.
   concrete: { rough: 0.82, metal: 0.02, normal: 0.18, env: 0.48 },
-  steel: { rough: 0.25, metal: 0.86, normal: 0.14, env: 1.32 },
+  // v1.91 — passe visuelle : acier et carrelage d'acier un peu plus réfléchissants (reflets d'environnement × 1,03 / 1,04) :
+  // mêmes teintes, mêmes formes, aucune lumière ni appel de dessin en plus hors de la nouvelle disposition LA VOIE, aucun chiffre de gameplay.
+  steel: { rough: 0.25, metal: 0.86, normal: 0.14, env: 1.36 },
   grate: { rough: 0.4, metal: 0.82, normal: 0.14, env: 1.02 },
   blood: { rough: 0.17, metal: 0.12, normal: 0.1, env: 1.1 },
   hazard: { rough: 0.52, metal: 0.28, normal: 0.14, env: 0.78 },
@@ -97,7 +99,7 @@ const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; normal: n
   // v1.27 — braise encore plus chaude et plus contrastée : rugosité basse, relief et reflets rehaussés.
   ember: { rough: 0.52, metal: 0.38, normal: 0.2, env: 0.9 },
   // v1.27 — Le Coffre : carrelage d'acier plus poli et plus métallique (reflets bleu froid), relief creusé.
-  tile: { rough: 0.25, metal: 0.66, normal: 0.16, env: 1.25 },
+  tile: { rough: 0.25, metal: 0.66, normal: 0.16, env: 1.3 },
   // v1.26 — L'Abîme : pierre sombre plus polie, reflets violets plus nets (métallicité et relief rehaussés).
   abyss: { rough: 0.16, metal: 0.72, normal: 0.18, env: 1.3 },
   brass: { rough: 0.2, metal: 0.95, normal: 0.16, env: 1.45 },
@@ -337,7 +339,8 @@ export type RoomLayout =
   | 'clef'
   | 'cadran'
   | 'passerelle'
-  | 'chariot';
+  | 'chariot'
+  | 'voie';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -398,6 +401,9 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   // v1.90 — 56e disposition, LE CHARIOT, pour le chapitre 3 (LA FOURNAISE, indice 2) : 3-03 LE CREUSET (22, ex-STALLES partagée
   // avec 5-06) et 3-07 LE MARTEAU (26, ex-RÉDUIT partagé avec 7-09). LES STALLES reste à la 5-06 (45) et LE RÉDUIT reste à la 7-09 (68).
   chariot: 'LE CHARIOT',
+  // v1.91 — 57e disposition, LA VOIE, pour le chapitre 3 (LA FOURNAISE, indice 2) : 3-02 LES BRAISES (21, ex-AMPHITHÉÂTRE partagé
+  // avec 2-05 ARCHIVES FROIDES). L'AMPHITHÉÂTRE reste à la 2-05 (14).
+  voie: 'LA VOIE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -570,7 +576,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // (LA FOURNAISE, indices 2) : 2-05 ARCHIVES FROIDES (14) et 3-02 LES BRAISES (21), deux niveaux sans gardien de
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
   14: 'amphitheatre',
-  21: 'amphitheatre',
+  // v1.91 : la 3-02 LES BRAISES (21) passe de L'AMPHITHÉÂTRE à LA VOIE (57e disposition) ; L'AMPHITHÉÂTRE reste à la 2-05 ARCHIVES FROIDES (14).
+  21: 'voie',
   // v1.65 — 32e disposition, LE BASTION, pour le chapitre 1 (LE COFFRE, indices 1) et le chapitre 3
   // (LA FOURNAISE, indices 2) : 1-05 LE DÉTROIT (4) et 3-03 LE CREUSET (22), deux niveaux sans gardien de
   // salle et sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -1181,6 +1188,19 @@ export function layoutBlocks(level: number): LayoutBlock[] {
       blocks.push({ x: x + side * 2.0, z: cz + 1.4, sx: 1.0, sy: 1.0, sz: 1.2 });
       blocks.push({ x: x + side * 2.0, z: cz - 1.4, sx: 1.0, sy: 1.0, sz: 1.2 });
       blocks.push({ x: x + side * 1.0, z: cz + 3.26, sx: 0.4, sy: 0.4, sz: 1.5 });
+    }
+  } else if (layout === 'voie') {
+    // La Voie (v1.91, 57e disposition ; 3-02 LES BRAISES (21)) : un wagonnet de fonte sur sa voie, posé derrière la herse —
+    // caisse centrale de 2,4 m de large, 1,4 m de haut et 3,4 m de long (centre à z = cz = −0,58 l), quatre roues basses de 0,9 × 0,9 × 0,9 m
+    // (centres à x ± 1,7 m, z = cz ± 1,2 m : faces intérieures à 1,25 m du centre, 5 cm après la caisse, sans l'entamer), deux rails de
+    // 0,3 × 0,12 × 1,56 m (x ± 0,7 m, z = cz + 2,5 m : 2 cm devant la face avant, sans l'interpénétrer). Sept blocs SOLIDES. Passages latéraux
+    // libres de 3,35 m entre chaque roue et le mur (salle de 11 m). Sas et arène du gardien (z ≥ −0,34 l) libres. Liserés, halos, brume et une lampe : dressV191Layout.
+    const cz = -l * 0.58;
+    blocks.push({ x, z: cz, sx: 2.4, sy: 1.4, sz: 3.4 });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 1.7, z: cz + 1.2, sx: 0.9, sy: 0.9, sz: 0.9 });
+      blocks.push({ x: x + side * 1.7, z: cz - 1.2, sx: 0.9, sy: 0.9, sz: 0.9 });
+      blocks.push({ x: x + side * 0.7, z: cz + 2.5, sx: 0.3, sy: 0.12, sz: 1.56 });
     }
   } else if (layout === 'passerelle') {
     // La Passerelle (v1.89, 55e disposition ; 5-10 L'ŒIL DE DIEU (49) et 6-08 LA DYNAMO (57)) : une passerelle de steel posée
@@ -2070,6 +2090,20 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V190_FORCED_RENVOI: Record<number, EnemyType> = {
     52: 'renvoi', 54: 'renvoi', 56: 'renvoi', 58: 'renvoi',    // 6-03 LA CHAUDIÈRE, 6-05 L'HORLOGE MÈRE, 6-07 LE PILON, 6-09 LE VERROU
   };
+  // v1.91 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (4, 5 ou 6), hors 6-06 (55, salle de trame) et hors salles
+  // historiques (slot 0) : LE RÂLE à (p.x + 3,8 ; −8,5) en 4-02 LES FOSSES (31), 4-03 LE LAC NOIR (32), 4-09 LA DERNIÈRE PORTE (38) et
+  // 4-10 LE CŒUR DE L'ABÎME (39) ; L'UNIQUE à (p.x + 0,7 ; −8,5) en 5-02 LES COLONNES (41), 5-03 LE CHŒUR DE MARBRE (42), 5-07 LE TRÔNE
+  // VIDE (46) et 5-10 L'ŒIL DE DIEU (49) ; LE LAMINOIR à (p.x − 2,2 ; −8,5) en 6-02 LES GRANDS ROUAGES (51), 6-03 LA CHAUDIÈRE (52),
+  // 6-07 LE PILON (56) et 6-09 LE VERROU (58). Aucun doublon avec les placements déjà posés à z = −8,5 (écart minimal 1,1 m).
+  const V191_FORCED_RALE: Record<number, EnemyType> = {
+    31: 'rale', 32: 'rale', 38: 'rale', 39: 'rale',    // 4-02 LES FOSSES, 4-03 LE LAC NOIR, 4-09 LA DERNIÈRE PORTE, 4-10 LE CŒUR DE L'ABÎME
+  };
+  const V191_FORCED_UNIQUE: Record<number, EnemyType> = {
+    41: 'unique', 42: 'unique', 46: 'unique', 49: 'unique',    // 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE, 5-10 L'ŒIL DE DIEU
+  };
+  const V191_FORCED_LAMINOIR: Record<number, EnemyType> = {
+    51: 'laminoir', 52: 'laminoir', 56: 'laminoir', 58: 'laminoir',    // 6-02 LES GRANDS ROUAGES, 6-03 LA CHAUDIÈRE, 6-07 LE PILON, 6-09 LE VERROU
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2761,6 +2795,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     ['renvoi', V190_FORCED_RENVOI, -3.8],
   ];
   for (const [kind, map, dx] of forcedV190) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.91 — placement en dur, en dernier : un emplacement libre de plus porte LE RÂLE (+3,8), L'UNIQUE (+0,7) ou LE LAMINOIR (−2,2)
+  // à z = −8,5, même effectif et sans effacer les placements précédents.
+  const forcedV191: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['rale', V191_FORCED_RALE, 3.8],
+    ['unique', V191_FORCED_UNIQUE, 0.7],
+    ['laminoir', V191_FORCED_LAMINOIR, -2.2],
+  ];
+  for (const [kind, map, dx] of forcedV191) {
     if (!map[level]) continue;
     const fx = p.x + dx;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
@@ -5980,6 +6033,25 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, bz, copper, 38, 26, 1.55);
   }
 
+  private dressV191Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const steel = 0xa8e8e0;
+    const cz = -l * 0.58;
+    // Liseré de cuivre sur le dessus de la caisse du wagonnet, d'acier sur les quatre moyeux de roues et sur les deux rails.
+    this.lightBar(x, 1.42, cz, 2.1, 0.05, 3.1, copper, 0.55);
+    for (const side of [-1, 1]) {
+      for (const dz of [-1.2, 1.2]) {
+        this.lightBar(x + side * 1.7, 0.92, cz + dz, 0.7, 0.05, 0.7, steel, 0.5);
+        this.addGlow(x + side * 1.7, 1.1, cz + dz, copper, 1.1, 0.9, 0.1);
+      }
+      this.lightBar(x + side * 0.7, 0.14, cz + 2.5, 0.24, 0.05, 1.4, steel, 0.5);
+    }
+    // Halos de passage, brume basse et une lampe.
+    this.addGlow(x, 1.2, cz, copper, 2.4, 1.8, 0.09);
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.4, w * 0.24), 1.2, 2.2, steel, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 34, 26, 1.5);
+  }
+
   private dressV190Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const steel = 0xa8e8e0;
@@ -8887,6 +8959,8 @@ void main() {
     if (layout === 'passerelle') this.dressV189Layout(x, w, l, h);
     // v1.90 — LE CHARIOT (3-03 et 3-07) : liserés de cuivre sur la caisse du chariot, de steel sur les moyeux et les brancards, halos, brume basse et une lampe.
     if (layout === 'chariot') this.dressV190Layout(x, w, l, h);
+    // v1.91 — LA VOIE (3-02) : liserés de cuivre sur la caisse du wagonnet, d'acier sur les moyeux et les rails, halos, brume basse et une lampe.
+    if (layout === 'voie') this.dressV191Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {

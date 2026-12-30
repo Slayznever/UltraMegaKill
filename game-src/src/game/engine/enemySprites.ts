@@ -149,6 +149,9 @@ export const NORMAL_SPRITE_TYPES: EnemyModelType[] = [
   'baillant',
   'vrille',
   'renvoi',
+  'rale',
+  'unique',
+  'laminoir',
 ];
 
 // Halo coloré derrière chaque ennemi (rappel de sa couleur d'attaque).
@@ -292,6 +295,9 @@ const NORMAL_GLOW: Record<EnemyModelType, number> = {
   baillant: 0x3a3218,
   vrille: 0x163a34,
   renvoi: 0x1e2c44,
+  rale: 0x30285a,
+  unique: 0x3a2430,
+  laminoir: 0x14342c,
   salle: 0x3a1e1a,
   sentinelle: 0x3a2a10,
   target: 0x2a1a08,

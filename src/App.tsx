@@ -9,6 +9,7 @@ import { GameV145Section } from './components/GameV145Section';
 import { GameV166Section } from './components/GameV166Section';
 import { GameV189Section } from './components/GameV189Section';
 import { GameV190Section } from './components/GameV190Section';
+import { GameV191Section } from './components/GameV191Section';
 import { GameV188Section } from './components/GameV188Section';
 import { GameV187Section } from './components/GameV187Section';
 import { GameV186Section } from './components/GameV186Section';
@@ -203,6 +204,7 @@ export default function App() {
             <main id="guide-main" tabIndex={-1}>
               <StartHere onStartTour={startTour} />
               <PlaySection />
+              <GameV191Section />
               <GameV190Section />
               <GameV189Section />
               <GameV188Section />

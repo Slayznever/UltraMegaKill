@@ -33,6 +33,7 @@ import { DESIGN_V185 } from '../data/gameV185Render';
 import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
+import { DESIGN_V191 } from '../data/gameV191Render';
 import { DESIGN_V187 } from '../data/gameV187Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
@@ -938,6 +939,33 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v191" data-design-v191="true" data-design-v191-perf="false" data-design-v191-perf-status="non-mesuree">
+          <h5>LECTURE v1.91 — PASSE VISUELLE LÉGÈRE : ACIER ENVIRONNEMENT 1,32 → 1,36, CARRELAGE D’ACIER 1,25 → 1,30, LAMPE PULSÉE DE CUIVRE DE LA VOIE ; TROIS ESPÈCES (LE RÂLE, L’UNIQUE, LE LAMINOIR), 40e GARDIEN LA TUYÈRE (3-10 CŒUR DU FOUR), 57e DISPOSITION LA VOIE (3-02 LES BRAISES) — AUCUNE MESURE DE TRAME v1.91 (DERNIER RELEVÉ RÉEL : v1.80)</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.91 :</b> {DESIGN_V191.resume}
+          </p>
+          <p>
+            <b>PASSE VISUELLE v1.91 :</b> {DESIGN_V191.visuel}
+          </p>
+          <p>
+            <b>CONTENU :</b> {DESIGN_V191.contenu}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V191.perf}
+          </p>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v191" onClick={() => audio.click()}>
+              SECTION v1.91 — #v191
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V191.verifs}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V191.limites}
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v190" data-design-v190="true" data-design-v190-perf="false" data-design-v190-perf-status="non-mesuree">

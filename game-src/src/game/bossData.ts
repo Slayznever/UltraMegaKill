@@ -1523,8 +1523,10 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.87 ajoute LE PIGNON (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 66 = 7-07 LE LABYRINTHE D'ÉTAIN) : trente-sixième gardien.
 // La v1.88 ajoute LE MANDAT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 69 = 7-10 LA PORTE DE CUIVRE) : trente-septième gardien.
 // La v1.89 ajoute LA GÂCHETTE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 61 = 7-02 LES PASSAGES) : trente-huitième gardien.
+// La v1.90 ajoute LE TAMPON (chapitre 2 LE COFFRE, index 1, niveau 13 = 2-04 LE GRAND LIVRE) : trente-neuvième gardien.
+// La v1.91 ajoute LA TUYÈRE (chapitre 3 LA FOURNAISE, index 2, niveau 29 = 3-10 CŒUR DU FOUR) : quarantième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2260,6 +2262,27 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE À DEUX TEMPS : LE COUP DE TAMPON — un disque central cuivre 0xffb050 de 2,2 m centré sur ta position au début de l’armement (le point verrouillé), 1,2 s de télégraphe ; à la fin, 15 dégâts dans le disque, puis un anneau d’encre violet 0xb07cff de 2,2 à 4,6 m autour du même point s’arme 0,55 s et frappe 15 dégâts dans la bande ; pour ne rien prendre : dehors à la première frappe, puis dash à l’intérieur des 2,2 m avant la seconde ; coque fermée hors récupération ; recharge 2,2 à 3,0 s.',
     attacks: [
       { name: 'LE COUP DE TAMPON', windup: 1.2, damage: 15, text: 'Deux temps qui se répondent au même point verrouillé (ta position au début de l’armement). Premier temps : un disque central cuivre 0xffb050 de rayon 2,2 m, armé 1,2 s ; à la fin, 15 dégâts non parables à toute cible dans le disque (≤ 2,2 m, |Δy| < 2,6 m). Deuxième temps : l’anneau d’encre violet 0xb07cff , de 2,2 à 4,6 m autour du même point, s’arme 0,55 s — un anneau à 4,6 m est tracé au sol dès que le disque central a frappé ; à la fin, 15 dégâts non parables à toute cible dans la bande (plus de 2,2 m et jusqu’à 4,6 m du point verrouillé, |Δy| < 2,6 m). Pour ne rien prendre : être dehors à la première frappe, puis dash à l’intérieur des 2,2 m avant la seconde. Frappe 0,35 s, puis la coque s’ouvre 1,6 s (anneau doré 0xffe08a de 1,5 à 2,5 m, dégâts ×1,5). Hors de la récupération, la coque est fermée : tous les coups ricochent. Recharge 2,2 à 3,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // v1.91 — 40e gardien de salle, chapitre 3 LA FOURNAISE, 3-10 CŒUR DU FOUR (niveau 29) : LA TUYÈRE, 320 PV.
+  // Zone : coque fermée hors récupération — tous les coups ricochent, sauf pendant la récupération (1,4 s, dégâts ×1,5) ;
+  // LE JET DE TUYÈRE, deux temps lisibles : un cône directionnel cuivre 0xff9a40 de 6,5 m et 60° (demi-angle 30°) verrouillé vers ta position
+  // au début de l'armement, 1,2 s de télégraphe, puis 15 dégâts dans le cône ; ensuite 0,55 s d'armement et trois orbes parables 0xffb050
+  // (8 dégâts chacune, 14 m/s), en éventail ; frappe 0,35 s, récupération 1,4 s, recharge 2,0 à 2,8 s.
+  {
+    id: 'tuyere',
+    name: 'LA TUYÈRE',
+    subtitle: 'La gueule du four',
+    chapter: 2,
+    level: 29,
+    hp: 320,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE À DEUX TEMPS : LE JET DE TUYÈRE — un cône directionnel cuivre 0xff9a40 de 6,5 m et 60° (demi-angle 30°) verrouillé vers ta position au début de l’armement, 1,2 s de télégraphe ; à la fin, 15 dégâts dans le cône (≤ 6,5 m d’elle, angle ≤ 30° avec la direction verrouillée) ; puis la tuyère s’arme 0,55 s et tire trois orbes parables 0xffb050 (8 dégâts chacune, 14 m/s) en éventail ; coque fermée hors récupération (dégâts ×1,5 pendant 1,4 s) ; recharge 2,0 à 2,8 s.',
+    attacks: [
+      { name: 'LE JET DE TUYÈRE', windup: 1.2, damage: 15, text: 'Deux temps lisibles. Premier temps : au début de l’armement, LA TUYÈRE verrouille la direction qui va d’elle à ta position (le point verrouillé est ta position à cet instant) ; un cône cuivre 0xff9a40 de 6,5 m de portée et de 60° (demi-angle 30°), tracé au sol par un éventail de neuf cercles, s’arme 1,2 s. À la fin : 15 dégâts non parables à toute cible dans le cône (≤ 6,5 m d’elle, angle ≤ 30° avec la direction verrouillée, |Δy| < 2,6 m). Derrière elle ou sur ses côtés, hors du cône, on ne prend rien. Deuxième temps : la tuyère s’arme 0,55 s puis tire trois orbes parables 0xffb050 en éventail (écart latéral), 8 dégâts chacune, 14 m/s : fais face et pare-les pour les lui renvoyer, ou esquive-les. Frappe 0,35 s, puis la coque s’ouvre 1,4 s (anneau doré 0xffe08a de 1,5 à 2,5 m, dégâts ×1,5). Hors de la récupération, la coque est fermée : tous les coups ricochent. Recharge 2,0 à 2,8 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',
