@@ -40,6 +40,7 @@
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
 // + 3 de la v1.91 (LE RÂLE, rafale de trois disques re-verrouillés sur ta position à chaque frappe — ne t'arrête pas après le premier ; L'UNIQUE, cercle verrouillé qui ne frappe que s'il est SEUL, aucun autre ennemi ordinaire à 6,0 m ou moins de lui — reste près d'un autre ennemi ; LE LAMINOIR, cône directionnel verrouillé de 7,0 m et 60° — sors de l'axe),
+// + 3 de la v1.96 (LA PERSIENNE, bandes à l'échelle de la salle avec couloir sûr au centre ; LA MONTÉE, disque verrouillé qui grandit de 1,2 à 4,8 m ; LE SIFFLET, trois pulsations d'anneau de 3,0 m),
 // + 3 de la v1.95 (LE COFFRE, cercle à briser : le disque éclate si tu le vises et tires pendant l'armement ; LE GLAS, géométrie : un losange au sol dont les coins du carré sont sûrs ; LE PANTHÉON, onde d'orgueil : on passe dessous en glissant au moment de la frappe),
 // + 3 de la v1.94 (LA VIGIE, cercle qui ne frappe que dans ton dos ; LA CENDRE, télégraphe qui s'éteint avant la frappe 0,5 s plus tard ; LE GUET-APENS, cercle qui ne frappe que si la ligne de vue est coupée),
 // + 3 de la v1.93 (LA NASSE, aura qui se referme — sors des 6,0 m avant la fin des 2,4 s ; L'AMORCE, tir chargé 1,6 s puis un trait parable — pare ou esquive ; LE CONTRETEMPS, mêlée à deux temps, une feinte de 0,45 s sans dégât puis la vraie frappe de 0,55 s),
@@ -204,6 +205,9 @@ export type EnemyType =
   | 'coffre'
   | 'glas'
   | 'pantheon'
+  | 'persienne'
+  | 'montee'
+  | 'sifflet'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -244,7 +248,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93' | 'v1.94' | 'v1.95';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93' | 'v1.94' | 'v1.95' | 'v1.96';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2781,6 +2785,62 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xffe08a, corpseColor: 0x3a2e14, heal: 23, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.95',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.96)
+  // CE QU'IL FAIT : bandes à l'échelle de la salle — elle garde 9 à 14 m à vue (2,4 m/s). Depuis 5 à 14 m, à vue et recharge
+  // finie, elle s'arrête et télégraphie 1,5 s deux bandes 0xff7a5a de 2,2 m de large qui traversent toute la salle sur x
+  // (demi-longueur 14 m), centrées sur ta position verrouillée, avec un couloir sûr de 2,4 m au centre. À la fin : 14 dégâts
+  // non parables dans l'une des deux bandes (1,2 m ≤ |Δz| ≤ 3,4 m, |Δy| < 2,6 m).
+  { type: 'persienne',
+    name: 'LA PERSIENNE',
+    role: 'Bandes plein mur : deux bandes 0xff7a5a de 2,2 m de large traversent la salle sur x, 1,5 s, 14 dégâts — le couloir sûr de 2,4 m au centre',
+    tag: 'LA PERSIENNE — DEUX BANDES 0xff7a5a DE 2,2 m DE LARGE SUR TOUTE LA SALLE, 1,5 s, 14 DÉGÂTS : LE COULOIR DE 2,4 m AU CENTRE EST SÛR',
+    behavior:
+      'Persienne du Prélude (forcée en 1-02 LES CENDRES, 1-05 LE DÉTROIT, 1-07 LES FOURCHES et 1-08 LE VENTRE) : elle garde 9 à 14 m à vue (2,4 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle s’arrête et télégraphie 1,5 s deux bandes 0xff7a5a de 2,2 m de large qui traversent toute la salle sur x (demi-longueur 14 m), centrées sur ta position au début de l’armement : elles laissent un couloir sûr de 2,4 m au centre (|Δz| < 1,2 m par rapport au point verrouillé). À la fin : 14 dégâts non parables à toute cible dans l’une des deux bandes (1,2 m ≤ |Δz| ≤ 3,4 m, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,8 à 3,6 s. En Survie, elle rejoint le réservoir à la vague 13. En coop, l’hôte calcule pour tous ; les deux bandes sont diffusées par tg.',
+    counter:
+      'Reste dans le couloir de 2,4 m au centre (|Δz| < 1,2 m) ou sors au-delà de 3,4 m de part et d’autre du point verrouillé : les bandes ne touchent que de 1,2 à 3,4 m. 50 PV, 2,4 m/s.',
+    survivalWave: 13,
+    fromChapter: 0,
+    since: '1-02',
+    hp: 50, speed: 2.4, radius: 0.58, height: 1.95, headY: 1.65, headR: 0.3,
+    color: 0xff7a5a, corpseColor: 0x3a1e18, heal: 21, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.96',
+  },
+  // CE QU'IL FAIT : zone qui grandit — elle garde 9 à 14 m à vue (2,2 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle
+  // s'arrête et télégraphie 1,6 s un disque 0x9fd8ff centré sur ta position verrouillée, dont le rayon grandit de 1,2 m à
+  // 4,8 m. À la fin : 15 dégâts non parables à toute cible encore dans les 4,8 m (|Δy| < 2,6 m).
+  { type: 'montee',
+    name: 'LA MONTÉE',
+    role: 'Zone qui grandit : disque 0x9fd8ff qui passe de 1,2 m à 4,8 m de rayon en 1,6 s, 15 dégâts — sors des 4,8 m avant la fin',
+    tag: 'LA MONTÉE — DISQUE 0x9fd8ff QUI GRANDIT DE 1,2 m À 4,8 m DE RAYON EN 1,6 s, 15 DÉGÂTS : SORS DES 4,8 m AVANT LA FIN',
+    behavior:
+      'Marche du Panthéon (forcée en 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE et 5-10 L’ŒIL DE DIEU) : elle garde 9 à 14 m à vue (2,2 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle s’arrête et télégraphie 1,6 s un disque 0x9fd8ff centré sur ta position au début de l’armement, dont le rayon grandit de 1,2 m à 4,8 m pendant les 1,6 s. À la fin : 15 dégâts non parables à toute cible encore dans les 4,8 m (|Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 3,0 à 3,8 s. En Survie, elle rejoint le réservoir à la vague 13. En coop, l’hôte calcule pour tous ; le disque est diffusé par tg.',
+    counter:
+      'Le disque grandit jusqu’à 4,8 m : recule ou dash hors des 4,8 m avant la fin des 1,6 s. Le centre n’est jamais sûr. 54 PV, 2,2 m/s.',
+    survivalWave: 13,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 54, speed: 2.2, radius: 0.58, height: 1.95, headY: 1.65, headR: 0.3,
+    color: 0x9fd8ff, corpseColor: 0x1c3040, heal: 22, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.96',
+  },
+  // CE QU'IL FAIT : pulsations répétées — il garde 9 à 14 m à vue (2,6 m/s). Depuis 5 à 14 m, à vue et recharge finie, il
+  // s'arrête et enchaîne trois pulsations d'anneau 0x7dffc8 de 3,0 m de rayon centrées sur lui : chacune s'arme 0,55 s puis
+  // inflige 9 dégâts non parables dans les 3,0 m (|Δy| < 2,6 m) ; 0,5 s séparent deux pulsations.
+  { type: 'sifflet',
+    name: 'LE SIFFLET',
+    role: 'Pulsations répétées : trois anneaux 0x7dffc8 de 3,0 m de rayon, 0,55 s d’armement chacun, 9 dégâts, 0,5 s d’écart entre deux pulsations',
+    tag: 'LE SIFFLET — TROIS PULSATIONS D’ANNEAU 0x7dffc8 DE 3,0 m DE RAYON, 0,55 s D’ARMEMENT, 9 DÉGÂTS, 0,5 s D’ÉCART',
+    behavior:
+      'Sifflet de la Machine-Monde (forcé en 6-02 LES GRANDS ROUAGES, 6-03 LA CHAUDIÈRE, 6-05 L’HORLOGE MÈRE et 6-08 LA DYNAMO) : il garde 9 à 14 m à vue (2,6 m/s). Depuis 5 à 14 m, à vue et recharge finie, il s’arrête et enchaîne trois pulsations d’anneau 0x7dffc8 de 3,0 m de rayon centrées sur lui : chacune s’arme 0,55 s, puis inflige 9 dégâts non parables à toute cible dans les 3,0 m (|Δy| < 2,6 m) ; 0,5 s séparent deux pulsations, sans anneau armé. Après la troisième : récupération 0,9 s de frappe pleinement ouverte, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 13. En coop, l’hôte calcule pour tous ; l’anneau est diffusé par tg.',
+    counter:
+      'Trois pulsations de suite : reste hors des 3,0 m autour de lui pendant les trois armements ; les 0,5 s d’écart ne blessent pas. 46 PV, 2,6 m/s.',
+    survivalWave: 13,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 46, speed: 2.6, radius: 0.58, height: 1.85, headY: 1.55, headR: 0.28,
+    color: 0x7dffc8, corpseColor: 0x183a30, heal: 20, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.96',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2959,6 +3019,9 @@ export const V194_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.95 — Les trois espèces ajoutées par la vague v1.95 (LE COFFRE, LE GLAS, LE PANTHÉON). */
 export const V195_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.95').map((e) => e.type);
 
+/** v1.96 — Les trois espèces ajoutées par la vague v1.96 (LA PERSIENNE, LA MONTÉE, LE SIFFLET). */
+export const V196_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.96').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -3031,4 +3094,5 @@ export const ENEMY_ROSTER_STATS = {
   v193: ENEMY_ROSTER.filter((e) => e.wave === 'v1.93').length,
   v194: ENEMY_ROSTER.filter((e) => e.wave === 'v1.94').length,
   v195: ENEMY_ROSTER.filter((e) => e.wave === 'v1.95').length,
+  v196: ENEMY_ROSTER.filter((e) => e.wave === 'v1.96').length,
 };
