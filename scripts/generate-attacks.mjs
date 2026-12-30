@@ -2,7 +2,7 @@
  * Build the « LES ATTAQUES » table of the guide from the real game source.
  *
  * Reads, in game-src:
- *  - src/game/bossData.ts: ROOM_BOSSES (the 44 room guardians), each entry's `attacks`
+ *  - src/game/bossData.ts: ROOM_BOSSES (the 45 room guardians), each entry's `attacks`
  *    (name, windup, damage, text) and its dominant `attackType`; ATTACK_TYPE_LABELS;
  *    also checks that the 70 level bosses (bossForLevel(0..69)) have no `attacks` table.
  *  - src/game/levels.ts: LEVEL_META (level code, name) and CHAPTERS (chapter name).

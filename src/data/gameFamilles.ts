@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 154 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 157 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -40,8 +40,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'cercle-mouvant',
     num: '04',
     name: 'CERCLE QUI SUIT, GLISSE OU S’AGRANDIT',
-    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit, se fend en disques qui filent ou balaie la salle ; depuis la v1.93, LA NASSE referme son anneau 0xc8a8ff de 6,0 m à 0,8 m en 2,4 s autour du point verrouillé (18 dégâts dans les 6,0 m).',
-    source: 'enemies.ts (aiBielle, aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant, aiNasse) et constantes BIELLE_ / FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_ / NASSE_ (R0, R1, WINDUP, DMG, STRIKE, RECOVER).',
+    rule: 'Le cercle ou l’anneau n’est pas figé : il glisse vers toi, se déplace, s’agrandit, se fend en disques qui filent ou balaie la salle ; depuis la v1.93, LA NASSE referme son anneau 0xc8a8ff de 6,0 m à 0,8 m en 2,4 s autour du point verrouillé (18 dégâts dans les 6,0 m) ; depuis la v1.96, LA MONTÉE agrandit son disque 0x9fd8ff de 1,2 m à 4,8 m de rayon en 1,6 s (15 dégâts dans les 4,8 m, le centre n’est jamais sûr).',
+    source: 'enemies.ts (aiBielle, aiFilet, aiPisteur, aiVan, aiCarillon, aiClairon, aiEntonnoir, aiTison, aiVolant, aiNasse, aiMontee) et constantes BIELLE_ / FILET_ / PISTEUR_ / VAN_ / CARILLON_ / CLAIRON_ / ENTONNOIR_ / TISON_ / VOLANT_ / NASSE_ / MONTEE_ (R0, R1, WINDUP, DMG, STRIKE, RECOVER).',
   },
   {
     id: 'conditionnel',
@@ -54,8 +54,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'geometrie',
     num: '06',
     name: 'ÉVENTAIL, COURONNE ET GÉOMÉTRIE MULTIPLE',
-    rule: 'Plusieurs cercles, une couronne, une grille, une croix, une rangée de disques en travers, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément. Depuis la v1.92, LE CARREAU dessine au sol un CADRE CARRÉ 0xfff4d0 de 4,6 m de côté (demi-côté 2,3 m, 1,2 s) — pas un cercle de plus ; depuis la v1.95, LE GLAS dessine un LOSANGE 0xc0a0ff de 5,4 m de diagonale (2,7 m du centre sur chaque axe, 1,25 s, 16 dégâts) : les coins du carré circonscrit sont sûrs.',
-    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur, aiCoulis, aiGlas) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_ / COULIS_ / CARREAU_ / GLAS_.',
+    rule: 'Plusieurs cercles, une couronne, une grille, une croix, une rangée de disques en travers, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément. Depuis la v1.92, LE CARREAU dessine au sol un CADRE CARRÉ 0xfff4d0 de 4,6 m de côté (demi-côté 2,3 m, 1,2 s) — pas un cercle de plus ; depuis la v1.95, LE GLAS dessine un LOSANGE 0xc0a0ff de 5,4 m de diagonale (2,7 m du centre sur chaque axe, 1,25 s, 16 dégâts) : les coins du carré circonscrit sont sûrs ; depuis la v1.96, LA PERSIENNE trace deux bandes 0xff7a5a de 2,2 m de large et 28 m de long qui traversent la salle sur x, centrées sur le point verrouillé (1,5 s, 14 dégâts, couloir sûr de 2,4 m au centre et extérieur > 3,4 m sûr), et LE SIFFLET enchaîne trois pulsations d’anneau 0x7dffc8 de 3,0 m de rayon autour de lui (0,55 s chacune, 9 dégâts, 0,5 s d’écart entre deux).',
+    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur, aiCoulis, aiGlas, aiPersienne, aiSifflet) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_ / COULIS_ / CARREAU_ / GLAS_ / PERSIENNE_ / SIFFLET_.',
   },
   {
     id: 'charge',
@@ -276,6 +276,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   coffre: { family: 'cercle-fixe', windup: '1,4 s', damage: '15 (disque 0x5ac8ff de 3,4 m au point verrouillé) ; brisé sans dégât par un tir dont le regard pointe le centre du disque à 12° près et à 16 m au plus pendant l’armement' },
   glas: { family: 'geometrie', windup: '1,25 s', damage: '16 (losange 0xc0a0ff de 5,4 m de diagonale — 2,7 m sur chaque axe — au point verrouillé ; les coins du carré circonscrit sont sûrs)' },
   pantheon: { family: 'conditionnel', windup: '1,3 s', damage: '16 (disque 0xffe08a de 4,0 m au point verrouillé) sauf au joueur en glissade au moment de la frappe, même au centre du disque' },
+  persienne: { family: 'geometrie', windup: '1,5 s', damage: '14 (deux bandes 0xff7a5a de 2,2 m de large et 28 m de long — demi-longueur 14 m — sur x, centrées sur le point verrouillé ; couloir sûr de 2,4 m au centre, |Δz| < 1,2 m, et extérieur > 3,4 m sûr)' },
+  montee: { family: 'cercle-mouvant', windup: '1,6 s', damage: '15 (disque 0x9fd8ff centré sur le point verrouillé, rayon de 1,2 m à 4,8 m ; le centre n’est jamais sûr)' },
+  sifflet: { family: 'geometrie', windup: '3 × 0,55 s', damage: '9 par pulsation (trois anneaux 0x7dffc8 de 3,0 m de rayon autour de lui ; 0,5 s sans anneau armé entre deux)' },
 };
 
 export interface FamilySpeciesRow {

@@ -11,7 +11,7 @@ import {
 import { ENEMY_ROSTER_STATS } from '../data/gameRoster';
 import { audio } from '../lib/audio';
 
-/** Boss de salle (v1.26–v1.95) : les quarante-quatre gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
+/** Boss de salle (v1.26–v1.96) : les quarante-cinq gardiens de salle, la herse, la mort, le musée et L’ŒIL DE LA FAILLE. */
 export function GameRoomBosses() {
   const pilon = ROOM_BOSSES.find((def) => def.id === 'pilon');
   const couronne = ROOM_BOSSES.find((def) => def.id === 'couronne');
@@ -49,17 +49,18 @@ export function GameRoomBosses() {
   const alternateur = ROOM_BOSSES.find((def) => def.id === 'alternateur');
   const lampadaire = ROOM_BOSSES.find((def) => def.id === 'lampadaire');
   const remous = ROOM_BOSSES.find((def) => def.id === 'remous');
+  const ciboire = ROOM_BOSSES.find((def) => def.id === 'ciboire');
   return (
     <div className="grb" id="sim-boss-room" role="region" aria-labelledby="grb-title">
       <div className="glv__head">
-        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.95) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
+        <p className="kicker">BOSS DE SALLE // LA SALLE QUI SE FERME (v1.26–v1.96) — HORS BESTIAIRE, COMPTÉS AU MUSÉE</p>
         <h3 className="glv__title" id="grb-title">
           {ROOM_BOSS_STATS.count} GARDIENS DE {ROOM_BOSS_STATS.hpRangeMin} À {ROOM_BOSS_STATS.hpRangeMax} PV.
           <br />
           <span className="is-blood">UNE HERSE, UNE RÉCOMPENSE.</span>
         </h3>
         <p className="glv__lead">
-          En plus du boss de fin de niveau, {ROOM_BOSS_STATS.count} niveaux — dans les sept chapitres, cinq dans LE PRÉLUDE, cinq dans LE COFFRE, six dans LA FOURNAISE, six dans L’ABÎME, cinq dans LE PANTHÉON, sept dans LA MACHINE-MONDE et dix dans LA PORTE DE CUIVRE — ferment une salle intermédiaire avec une herse et font surgir un gardien court :
+          En plus du boss de fin de niveau, 44 niveaux — dans les sept chapitres, cinq dans LE PRÉLUDE, cinq dans LE COFFRE, six dans LA FOURNAISE, six dans L’ABÎME, cinq dans LE PANTHÉON, sept dans LA MACHINE-MONDE et dix dans LA PORTE DE CUIVRE (7-01 en porte deux, LE CIBOIRE puis LE HUBLOT) — ferment une salle intermédiaire avec une herse et font surgir un gardien court :
           LE BRASIER en 1-09 (zone, {ROOM_BOSSES[6].hp} PV), LE VERROU en 2-07 (mêlée, {ROOM_BOSSES[4].hp} PV),
           LE VEILLEUR en 3-09 (tir, {ROOM_BOSSES[5].hp} PV), LE BRISEUR en 4-05 (mêlée, {ROOM_BOSSES[0].hp} PV),
           L’ŒIL DE LA FAILLE en 4-08 (zone, {ROOM_BOSSES[7].hp} PV, v1.34), L’ŒIL DE SALLE en 5-09 (tir, {ROOM_BOSSES[1].hp} PV),
@@ -89,7 +90,8 @@ export function GameRoomBosses() {
           {balancier ? <>, LE BALANCIER en 6-04 (zone, {balancier.hp} PV, v1.82)</> : null}
           {vantail ? <>, LE VANTAIL en 7-08 (zone, {vantail.hp} PV, v1.83)</> : null}
           {lustre ? <>, LE LUSTRE en 5-06 (zone, {lustre.hp} PV, v1.84)</> : null}
-          {noyau ? <>, LE NOYAU en 6-10 (zone, {noyau.hp} PV, v1.85)</> : null}{loquet ? <>, LE LOQUET en 7-09 (zone, {loquet.hp} PV, v1.86)</> : null}{pignon ? <>, LE PIGNON en 7-07 (zone, {pignon.hp} PV, v1.87)</> : null}{mandat ? <>, LE MANDAT en 7-10 (invocation, {mandat.hp} PV, v1.88)</> : null}{gachette ? <>, LA GÂCHETTE en 7-02 (zone, {gachette.hp} PV, v1.89)</> : null}{tampon ? <>, LE TAMPON en 2-04 (zone, {tampon.hp} PV, v1.90)</> : null}{tuyere ? <>, LA TUYÈRE en 3-10 (zone, {tuyere.hp} PV, v1.91)</> : null}{hublot ? <>, LE HUBLOT en 7-01 (zone, {hublot.hp} PV, v1.92)</> : null}{alternateur ? <>, L’ALTERNATEUR en 6-08 (zone, {alternateur.hp} PV, v1.93)</> : null}{lampadaire ? <>, LE LAMPADAIRE en 1-10 (zone, {lampadaire.hp} PV, soin +40 PV, v1.94)</> : null}{remous ? <> et LE REMOUS en 4-09 (zone, {remous.hp} PV, soin +40 PV, v1.95)</> : null}.
+          {noyau ? <>, LE NOYAU en 6-10 (zone, {noyau.hp} PV, v1.85)</> : null}{loquet ? <>, LE LOQUET en 7-09 (zone, {loquet.hp} PV, v1.86)</> : null}{pignon ? <>, LE PIGNON en 7-07 (zone, {pignon.hp} PV, v1.87)</> : null}{mandat ? <>, LE MANDAT en 7-10 (invocation, {mandat.hp} PV, v1.88)</> : null}{gachette ? <>, LA GÂCHETTE en 7-02 (zone, {gachette.hp} PV, v1.89)</> : null}{tampon ? <>, LE TAMPON en 2-04 (zone, {tampon.hp} PV, v1.90)</> : null}{tuyere ? <>, LA TUYÈRE en 3-10 (zone, {tuyere.hp} PV, v1.91)</> : null}{hublot ? <>, LE HUBLOT en 7-01 (zone, {hublot.hp} PV, v1.92)</> : null}{alternateur ? <>, L’ALTERNATEUR en 6-08 (zone, {alternateur.hp} PV, v1.93)</> : null}{lampadaire ? <>, LE LAMPADAIRE en 1-10 (zone, {lampadaire.hp} PV, soin +40 PV, v1.94)</> : null}{remous ? <>, LE REMOUS en 4-09 (zone, {remous.hp} PV, soin +40 PV, v1.95)</> : null}{ciboire ? <> et LE CIBOIRE en 7-01 (zone, {ciboire.hp} PV, soin +40 PV, v1.96)</> : null}.
+          En 7-01 LE SEUIL DE CUIVRE, LE CIBOIRE surgit d’abord ; à sa mort, LE HUBLOT prend le relais dans la même salle, herse fermée, et la herse ne se lève qu’à la mort du second gardien (roomBossFollowUp).
           L’ŒIL DE LA FAILLE (v1.34) est l’ŒIL DU DÉCOR de 4-08 qui devient le gardien : paupières qui s’ouvrent et se
           ferment pour annoncer les phases, regard qui balaie le sol en télégraphe avant de frapper, et LENTILLE DE FAILLE
           (objet de la salle, 6 PV) à casser pour l’aveugler 6 s et l’ouvrir aux dégâts. Télégraphes visibles des deux
@@ -159,7 +161,7 @@ export function GameRoomBosses() {
                     {def.subtitle} · chapitre {def.chapter + 1} {roomBossChapterName(def)} · niveau {levelCode}
                   </p>
                 </div>
-                <span className="gro-card__badge">{def.id === 'remous' ? 'v1.95' : def.id === 'lampadaire' ? 'v1.94' : def.id === 'alternateur' ? 'v1.93' : def.id === 'hublot' ? 'v1.92' : def.id === 'tuyere' ? 'v1.91' : def.id === 'tampon' ? 'v1.90' : def.id === 'gachette' ? 'v1.89' : def.id === 'fourcheur' ? 'v1.62' : def.id === 'noyeur' ? 'v1.60' : def.id === 'tambour' ? 'v1.57' : def.id === 'faille' ? 'v1.34' : def.id === 'couronne' ? 'v1.43' : def.id === 'regulateur' ? 'v1.44' : def.id === 'contrepoids' ? 'v1.46' : def.id === 'soupirail' ? 'v1.47' : def.id === 'fondeur' ? 'v1.49' : def.id === 'sonneur' ? 'v1.52' : def.id === 'pilon' ? 'v1.42' : def.id === 'carrousel' ? 'v1.67' : def.id === 'equerre' ? 'v1.70' : def.id === 'moulin' ? 'v1.72' : def.id === 'battant' ? 'v1.73' : def.id === 'treuil' ? 'v1.74' : def.id === 'lingot' ? 'v1.75' : def.id === 'ressort' ? 'v1.76' : def.id === 'reliquaire' ? 'v1.77' : def.id === 'piston' ? 'v1.78' : def.id === 'pene' ? 'v1.79' : def.id === 'gouffre' ? 'v1.81' : def.id === 'vantail' ? 'v1.83' : def.id === 'lustre' ? 'v1.84' : def.id === 'noyau' ? 'v1.85' : def.id === 'loquet' ? 'v1.86' : def.id === 'pignon' ? 'v1.87' : def.id === 'mandat' ? 'v1.88' : def.level < 30 ? 'v1.27' : 'v1.26'}</span>
+                <span className="gro-card__badge">{def.id === 'ciboire' ? 'v1.96' : def.id === 'remous' ? 'v1.95' : def.id === 'lampadaire' ? 'v1.94' : def.id === 'alternateur' ? 'v1.93' : def.id === 'hublot' ? 'v1.92' : def.id === 'tuyere' ? 'v1.91' : def.id === 'tampon' ? 'v1.90' : def.id === 'gachette' ? 'v1.89' : def.id === 'fourcheur' ? 'v1.62' : def.id === 'noyeur' ? 'v1.60' : def.id === 'tambour' ? 'v1.57' : def.id === 'faille' ? 'v1.34' : def.id === 'couronne' ? 'v1.43' : def.id === 'regulateur' ? 'v1.44' : def.id === 'contrepoids' ? 'v1.46' : def.id === 'soupirail' ? 'v1.47' : def.id === 'fondeur' ? 'v1.49' : def.id === 'sonneur' ? 'v1.52' : def.id === 'pilon' ? 'v1.42' : def.id === 'carrousel' ? 'v1.67' : def.id === 'equerre' ? 'v1.70' : def.id === 'moulin' ? 'v1.72' : def.id === 'battant' ? 'v1.73' : def.id === 'treuil' ? 'v1.74' : def.id === 'lingot' ? 'v1.75' : def.id === 'ressort' ? 'v1.76' : def.id === 'reliquaire' ? 'v1.77' : def.id === 'piston' ? 'v1.78' : def.id === 'pene' ? 'v1.79' : def.id === 'gouffre' ? 'v1.81' : def.id === 'vantail' ? 'v1.83' : def.id === 'lustre' ? 'v1.84' : def.id === 'noyau' ? 'v1.85' : def.id === 'loquet' ? 'v1.86' : def.id === 'pignon' ? 'v1.87' : def.id === 'mandat' ? 'v1.88' : def.level < 30 ? 'v1.27' : 'v1.26'}</span>
               </header>
               <dl className="gro-card__stats grb-card__stats">
                 <div>

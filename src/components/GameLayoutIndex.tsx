@@ -74,7 +74,7 @@ function LayoutCard({ row, order }: { row: LayoutRow; order: number }) {
 }
 
 /**
- * Page « LES 61 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
+ * Page « LES 62 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
  * (nom, identifiant technique, chapitre déduit du code de niveau, niveaux et nombre de niveaux),
  * recherche par nom et filtre par chapitre, lien profond #disposition-<id>.
  */
@@ -148,7 +148,10 @@ export function GameLayoutIndex() {
         <a href="#copper-levels-table" onClick={() => audio.click()}>
           LE TABLEAU DU CHAPITRE 7
         </a>{' '}
-        la 61e dans{' '}
+        la 62e dans{' '}
+        <a href="#v196" onClick={() => audio.click()}>
+          LA VAGUE v1.96
+        </a>, la 61e dans{' '}
         <a href="#v195" onClick={() => audio.click()}>
           LA VAGUE v1.95
         </a>, la 60e dans{' '}
@@ -225,6 +228,18 @@ export function GameLayoutIndex() {
         (y = 2,64 m), barres de cuivre <code>0xffb050</code> de 1,8 m au sommet des deux coupes (y = 0,94 m), trois halos,
         brume basse, aucune lampe dynamique en plus (dressV195Layout). LA NEF reste en 1-04 SALLE DES PISTONS, LA ROTONDE
         reste en 5-08 LES MARCHES D’OR et LA COUR reste en 4-09 LA DERNIÈRE PORTE.
+      </p>
+
+      <p className="grn-note" data-citerne-note="true">
+        <b>LA CITERNE (62e disposition, chapitre 2 LE COFFRE en 2-02 SALLE DES COMPTES et chapitre 7 LA PORTE DE CUIVRE en 7-02 LES PASSAGES) :</b>{' '}
+        trois volumes solides derrière la herse, à z = cz = −0,56 l — la cuve centrale 3,0 × 0,8 × 3,0 m à (x ; cz), les deux
+        auges basses 1,4 × 0,6 × 3,4 m à (x − 3,4 ; cz) et (x + 3,4 ; cz). Deux passages de 1,2 m entre la cuve et chaque auge,
+        couloirs de flanc d’au moins 1,6 m (salle de 10 à 12 m de large) et passage central derrière la cuve ; sas et arène du
+        gardien (z ≥ −0,34 l) libres. Dressage : liseré d’eau <code>0x6ad8ff</code> de 2,6 × 2,6 m sur la cuve (y = 0,84 m) et
+        liseré pâle <code>0xe8f8ff</code> de 1,8 × 1,8 m (y = 0,86 m), halo d’eau ; liserés de cuivre <code>0xffb050</code> de
+        1,2 × 3,2 m sur les deux auges (y = 0,64 m), halos de cuivre ; brume basse d’eau, aucune lampe dynamique en plus
+        (dressV196Layout). LE GRADIN reste en 4-02 LES FOSSES et LE CADRAN reste en 7-10 LA PORTE DE CUIVRE ; LA NEF reste en
+        1-04 SALLE DES PISTONS, LE CARREFOUR en 6-05 L’HORLOGE MÈRE et LE CHANDELIER en 3-08 SCORIES et 5-04 LA NEF BLANCHE.
       </p>
 
       <p

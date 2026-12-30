@@ -26,7 +26,7 @@ export interface GameAttackRow {
   /** Identifiant du gardien (ROOM_BOSSES.id), utilisé dans #gardien-<id>. */
   ownerId: string;
   ownerName: string;
-  /** Rang du gardien dans ROOM_BOSSES (1 à 44). */
+  /** Rang du gardien dans ROOM_BOSSES (1 à 45). */
   ownerOrder: number;
   /** Numéro de chapitre affiché (1 à 7). */
   chapter: number;
@@ -38,7 +38,7 @@ export interface GameAttackRow {
 }
 
 export const GAME_ATTACKS_SOURCE =
-  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 44 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
+  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 45 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
 
 export const GAME_ATTACKS: GameAttackRow[] = [
   {
@@ -1484,6 +1484,44 @@ export const GAME_ATTACKS: GameAttackRow[] = [
     "levelIndex": 38,
     "levelCode": "4-09",
     "levelName": "LA DERNIÈRE PORTE"
+  },
+  {
+    "slug": "ciboire-la-patene",
+    "anchor": "attaque-ciboire-la-patene",
+    "name": "LA PATÈNE",
+    "windup": 1.2,
+    "damage": 15,
+    "text": "Un disque 0xe8c070 de 4,0 m de rayon tracé au sol autour du point verrouillé (ta position au début de l’armement), s’arme 1,2 s. À la fin : 15 dégâts non parables à toute cible dans les 4,0 m (|Δy| < 2,6 m). Sors des 4,0 m avant la fin. Frappe 0,35 s.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "ciboire",
+    "ownerName": "LE CIBOIRE",
+    "ownerOrder": 45,
+    "chapter": 7,
+    "chapterName": "LA PORTE DE CUIVRE",
+    "levelIndex": 60,
+    "levelCode": "7-01",
+    "levelName": "LE SEUIL DE CUIVRE"
+  },
+  {
+    "slug": "ciboire-l-ostensoir",
+    "anchor": "attaque-ciboire-l-ostensoir",
+    "name": "L’OSTENSOIR",
+    "windup": 1.1,
+    "damage": 13,
+    "text": "Une couronne 0xffe8a0 autour de lui : deux cercles au sol, bord intérieur 1,8 m et bord extérieur 4,4 m, tracés autour du gardien, s’arment 1,1 s. À la fin : 13 dégâts non parables à toute cible dans la couronne (1,8 m < distance à lui ≤ 4,4 m, |Δy| < 2,6 m). Le centre (≤ 1,8 m) et l’extérieur (> 4,4 m) sont sûrs. Frappe 0,35 s.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "ciboire",
+    "ownerName": "LE CIBOIRE",
+    "ownerOrder": 45,
+    "chapter": 7,
+    "chapterName": "LA PORTE DE CUIVRE",
+    "levelIndex": 60,
+    "levelCode": "7-01",
+    "levelName": "LE SEUIL DE CUIVRE"
   }
 ];
 
@@ -1959,15 +1997,26 @@ export const GAME_ATTACKS_GUARDIANS = [
       "LA NOYADE",
       "LE REMOUS"
     ]
+  },
+  {
+    "id": "ciboire",
+    "order": 45,
+    "name": "LE CIBOIRE",
+    "levelCode": "7-01",
+    "count": 2,
+    "attacks": [
+      "LA PATÈNE",
+      "L’OSTENSOIR"
+    ]
   }
 ];
 
 export const GAME_ATTACKS_STATS = {
-  "total": 76,
-  "guardians": 44,
-  "guardiansWithAttacks": 44,
+  "total": 78,
+  "guardians": 45,
+  "guardiansWithAttacks": 45,
   "guardiansWithOne": 13,
-  "guardiansWithTwo": 30,
+  "guardiansWithTwo": 31,
   "guardiansWithThree": 1,
   "levelBosses": 70,
   "levelBossesWithAttacksTable": 0,
@@ -1980,12 +2029,12 @@ export const GAME_ATTACKS_STATS = {
     "4": 12,
     "5": 9,
     "6": 14,
-    "7": 15
+    "7": 17
   },
   "typeCounts": {
     "melee": 4,
     "tir": 6,
-    "zone": 63,
+    "zone": 65,
     "controle": 2,
     "invocation": 1
   },

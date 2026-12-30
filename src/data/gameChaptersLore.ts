@@ -3,7 +3,7 @@
 // Sources : game-src/src/game/engine/renderData.ts (CHAPTER_AMBIENCE, ambienceIndexForLevel),
 // game-src/src/game/levels.ts (CHAPTERS, LEVEL_META, levelHasSecret), game-src/src/game/bossData.ts (ROOM_BOSSES),
 // game-src/src/game/level/level.ts (dressChapterDeep, dressHall, dressChapterRelief, dressChapterReliefDeep,
-// dressChapterAnim, dressV183/184/193/194/195*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 154 espèces),
+// dressChapterAnim, dressV183/184/193/194/195/196*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 157 espèces),
 // src/data/gameSpeciesLevels.ts (placements générés depuis level.ts, game.ts et enemyRoster.ts) et
 // src/data/gameCaptures.ts (captures existantes de la galerie).
 // Ne rien modifier à la main ici : relancer le script.
@@ -491,16 +491,16 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
     "note": "",
     "captures": [
       {
+        "id": "v195-a",
+        "title": "2-02 SALLE DES COMPTES — LE COFFRE (152e ESPÈCE, COFFRE-FORT VOXEL BLEU) SOUS LE RÉTICULE ; CARTE « NOUVELLE ESPÈCE — LE COFFRE » ; DERRIÈRE LA HERSE, LA CITERNE (62e DISPOSITION)"
+      },
+      {
         "id": "v164-a",
         "title": "ESPÈCE v1.64 — 2-05 ARCHIVES FROIDES (LE COFFRE) : L’ÉCHO DE FACE SUR LE TAPIS ROUGE, L’EMBLÈME DORÉ AU FOND, SON GRAND ANNEAU CYAN DE TÉLÉGRAPHE AU PREMIER PLAN ET LES TROIS GRADINS À GAUCHE"
       },
       {
         "id": "v163-a",
         "title": "ESPÈCE v1.63 — 2-03 COFFRE-FORT 02 (LE COFFRE) : LE PIVOT DE FACE, SON ANNEAU MAGENTA À SES PIEDS ET LE GRAND CERCLE MAGENTA DE SON TÉLÉGRAPHE AU PREMIER PLAN"
-      },
-      {
-        "id": "v154-a",
-        "title": "ESPÈCES v1.54 — 2-03 COFFRE-FORT 02 (LE COFFRE, HEURE BLEUE) : LE MIROIR ET LA FILE DE CERCLES DORÉS"
       }
     ]
   },
@@ -1523,7 +1523,7 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
     ],
     "levelCount": 10,
     "levelBossCount": 10,
-    "guardianCount": 10,
+    "guardianCount": 11,
     "guardians": [
       {
         "id": "lien",
@@ -1564,6 +1564,10 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
       {
         "id": "hublot",
         "name": "LE HUBLOT"
+      },
+      {
+        "id": "ciboire",
+        "name": "LE CIBOIRE"
       }
     ],
     "skullCount": 5,
@@ -1671,21 +1675,41 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
       {
         "label": "lampe à arc vert-de-gris au fond",
         "source": "dressV183Cuivre"
+      },
+      {
+        "label": "trois portiques de cuivre étagés vers le fond (z = −0,78 l, −0,86 l, −0,94 l), liseré de cuivre et halo",
+        "source": "dressV196Cuivre"
+      },
+      {
+        "label": "trois nervures verticales de cuivre sur chaque paroi, liseré de cuivre",
+        "source": "dressV196Cuivre"
+      },
+      {
+        "label": "liseré de cuivre au plafond",
+        "source": "dressV196Cuivre"
+      },
+      {
+        "label": "lits de braises au pied des portiques, liseré braise et halo",
+        "source": "dressV196Cuivre"
+      },
+      {
+        "label": "deux lits bas de braises le long des parois de l’arène, halos braise et nappe braise basse",
+        "source": "dressV196Cuivre"
       }
     ],
     "note": "",
     "captures": [
       {
+        "id": "v196-a",
+        "title": "7-01 LE SEUIL DE CUIVRE — LE CIBOIRE, 45e GARDIEN DE SALLE (320 PV, TYPE ZONE, SOIN +40 PV) : BARRE « LE CIBOIRE · PHASE 1 », CIBOIRE D’OR À CROIX RADIANTE, SCEAU D’ARÈNE DORÉ ET SALLE VERT-DE-GRIS DE LA PORTE DE CUIVRE"
+      },
+      {
+        "id": "v196-b",
+        "title": "CHAPITRE 7 LA PORTE DE CUIVRE — SALLE ROUGE-ORANGÉ, FLAMME JAUNE SUR ANNEAU DORÉ ET MODE MIROIR (« FANTÔME MASQUÉ ») : LA PASSE VISUELLE v1.96 DE LA PORTE DE CUIVRE"
+      },
+      {
         "id": "v188-b",
         "title": "7-10 LA PORTE DE CUIVRE — LE MANDAT, TROIS CERCLES DORÉS AU SOL, BANDEAU LA HERSE TOMBE"
-      },
-      {
-        "id": "v180-c",
-        "title": "LA CROIX SOMBRE ET LES DEUX COUVERTS DE DEVANT DANS 7-10 LA PORTE DE CUIVRE — LE CROISILLON (v1.80.0)"
-      },
-      {
-        "id": "v161-a",
-        "title": "ESPÈCE v1.61 — 7-02 LES PASSAGES (LA PORTE DE CUIVRE) : LE PHARE DE FACE, SA LENTILLE CYAN ET LES CERCLES DE SON TÉLÉGRAPHE AU SOL"
       }
     ]
   }
@@ -1695,7 +1719,7 @@ export const CHAPTERS_3D_TOTALS = {
   "chapters": 7,
   "levels": 70,
   "levelBosses": 70,
-  "guardians": 44,
+  "guardians": 45,
   "skulls": 57
 };
 
@@ -2084,6 +2108,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "1-08"
         ],
         "hard": []
+      },
+      {
+        "type": "persienne",
+        "rank": 155,
+        "rankLabel": "155e",
+        "name": "LA PERSIENNE",
+        "hp": 50,
+        "survivalWave": 13,
+        "fromChapter": 0,
+        "wave": "v1.96",
+        "placement": "Forcé 1-02 · 1-05 · 1-07 · 1-08",
+        "forced": [
+          "1-02",
+          "1-05",
+          "1-07",
+          "1-08"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -2210,7 +2252,6 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "poolCount": 7,
         "spawn": [
           "1-06",
-          "1-07",
           "1-10"
         ]
       },
@@ -2299,13 +2340,12 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
-          "1-08",
           "1-09"
         ]
       }
     ],
-    "count": 39,
-    "fixedCount": 25,
+    "count": 40,
+    "fixedCount": 26,
     "randomCount": 14
   },
   {
@@ -5519,6 +5559,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "5-10"
         ],
         "hard": []
+      },
+      {
+        "type": "montee",
+        "rank": 156,
+        "rankLabel": "156e",
+        "name": "LA MONTÉE",
+        "hp": 54,
+        "survivalWave": 13,
+        "fromChapter": 4,
+        "wave": "v1.96",
+        "placement": "Forcé 5-02 · 5-03 · 5-07 · 5-10",
+        "forced": [
+          "5-02",
+          "5-03",
+          "5-07",
+          "5-10"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -5692,9 +5750,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
-        "spawn": [
-          "5-10"
-        ]
+        "spawn": []
       },
       {
         "type": "tisseur",
@@ -5813,8 +5869,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 73,
-    "fixedCount": 53,
+    "count": 74,
+    "fixedCount": 54,
     "randomCount": 20
   },
   {
@@ -6684,6 +6740,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "6-10"
         ],
         "hard": []
+      },
+      {
+        "type": "sifflet",
+        "rank": 157,
+        "rankLabel": "157e",
+        "name": "LE SIFFLET",
+        "hp": 46,
+        "survivalWave": 13,
+        "fromChapter": 5,
+        "wave": "v1.96",
+        "placement": "Forcé 6-02 · 6-03 · 6-05 · 6-08",
+        "forced": [
+          "6-02",
+          "6-03",
+          "6-05",
+          "6-08"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -7003,8 +7077,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 76,
-    "fixedCount": 55,
+    "count": 77,
+    "fixedCount": 56,
     "randomCount": 21
   },
   {
@@ -8163,21 +8237,21 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
 ];
 
 export const SPECIES_CHAPTERS_TOTALS = {
-  "total": 154,
+  "total": 157,
   "chapters": 7,
   "chapterCounts": {
-    "1": 39,
+    "1": 40,
     "2": 49,
     "3": 55,
     "4": 49,
-    "5": 73,
-    "6": 76,
+    "5": 74,
+    "6": 77,
     "7": 75
   },
-  "chapterSum": 416,
-  "fixedSum": 299,
+  "chapterSum": 419,
+  "fixedSum": 302,
   "randomSum": 117,
-  "speciesInChapters": 154
+  "speciesInChapters": 157
 };
 
 export const SPECIES_SURVIVAL = [
@@ -9656,6 +9730,39 @@ export const SPECIES_SURVIVAL = [
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
+    "type": "persienne",
+    "rank": 155,
+    "rankLabel": "155e",
+    "name": "LA PERSIENNE",
+    "hp": 50,
+    "survivalWave": 13,
+    "fromChapter": 0,
+    "wave": "v1.96",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
+    "type": "montee",
+    "rank": 156,
+    "rankLabel": "156e",
+    "name": "LA MONTÉE",
+    "hp": 54,
+    "survivalWave": 13,
+    "fromChapter": 4,
+    "wave": "v1.96",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
+    "type": "sifflet",
+    "rank": 157,
+    "rankLabel": "157e",
+    "name": "LE SIFFLET",
+    "hp": 46,
+    "survivalWave": 13,
+    "fromChapter": 5,
+    "wave": "v1.96",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
     "type": "gemeau",
     "rank": 29,
     "rankLabel": "29e",
@@ -10358,13 +10465,22 @@ export const SPECIES_WAVES: { wave: string; count: number; species: string[] }[]
       "LE GLAS",
       "LE PANTHÉON"
     ]
+  },
+  {
+    "wave": "v1.96",
+    "count": 3,
+    "species": [
+      "LA PERSIENNE",
+      "LA MONTÉE",
+      "LE SIFFLET"
+    ]
   }
 ];
 
 export const SPECIES_WAVES_TOTALS = {
-  "documented": 144,
+  "documented": 147,
   "undocumented": 10,
-  "waves": 56
+  "waves": 57
 };
 
 /** Espèces historiques sans vague d'ajout documentée dans enemyRoster.ts. */
@@ -10393,7 +10509,7 @@ export const SURVIVAL_POOL_INFO = {
     "stray",
     "schism"
   ],
-  "union": 154,
+  "union": 157,
   "unionAllRoster": true,
   "unknownInPool": []
 };

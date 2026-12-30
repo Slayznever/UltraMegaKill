@@ -3,9 +3,9 @@
  *   - « LES 7 CHAPITRES EN 3D » (#chapitres-3d) : chapter name, subtitle, ambience
  *     (engine/renderData.ts CHAPTER_AMBIENCE, ambienceIndexForLevel), decor elements actually
  *     placed by level/level.ts (dressChapterDeep, dressHall, dressChapterRelief,
- *     dressChapterReliefDeep, dressChapterAnim, dressV183/184/193/194/195*), counts (levels.ts LEVEL_META,
+ *     dressChapterReliefDeep, dressChapterAnim, dressV183/184/193/194/195/196*), counts (levels.ts LEVEL_META,
  *     levelHasSecret, bossData.ts ROOM_BOSSES) and existing gallery captures (gameCaptures.ts).
- *   - « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : the 154 species of enemyRoster.ts
+ *   - « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : the 157 species of enemyRoster.ts
  *     (rank, name, hp, survivalWave) placed by chapter from the placement data read in game-src
  *     (src/data/gameSpeciesLevels.ts, generated from level/level.ts, game.ts, enemyRoster.ts).
  *
@@ -58,7 +58,7 @@ const round = (value, digits = 3) => Number(value.toFixed(digits));
 // Check that the source functions referenced by the decor catalog exist in level.ts.
 const SOURCE_FUNCTIONS = [
   'dressChapterDeep', 'dressHall', 'dressChapterAnim', 'dressChapterRelief', 'dressChapterReliefDeep',
-  'dressV183Machine', 'dressV193Machine', 'dressV183Cuivre', 'dressV184Abime', 'dressV184Pantheon', 'dressV194Layout', 'dressV195Layout',
+  'dressV183Machine', 'dressV193Machine', 'dressV183Cuivre', 'dressV184Abime', 'dressV184Pantheon', 'dressV194Layout', 'dressV195Layout', 'dressV196Layout', 'dressV196Cuivre',
 ];
 for (const fn of SOURCE_FUNCTIONS) {
   if (!levelSrc.includes(`private ${fn}(`)) throw new Error(`Fonction absente de level.ts : ${fn}`);
@@ -199,6 +199,11 @@ const CHAPTER_DECOR = {
       ['chaînes à crochets suspendues de part et d’autre du passage', 'dressV183Cuivre'],
       ['liserés de cuivre chaud au sol et au plafond, patine vert-de-gris sur les parois', 'dressV183Cuivre'],
       ['lampe à arc vert-de-gris au fond', 'dressV183Cuivre'],
+      ['trois portiques de cuivre étagés vers le fond (z = −0,78 l, −0,86 l, −0,94 l), liseré de cuivre et halo', 'dressV196Cuivre'],
+      ['trois nervures verticales de cuivre sur chaque paroi, liseré de cuivre', 'dressV196Cuivre'],
+      ['liseré de cuivre au plafond', 'dressV196Cuivre'],
+      ['lits de braises au pied des portiques, liseré braise et halo', 'dressV196Cuivre'],
+      ['deux lits bas de braises le long des parois de l’arène, halos braise et nappe braise basse', 'dressV196Cuivre'],
     ],
     extra: [
       { label: 'linteaux : poutres de cuivre en saillie à 3,2 m par côté, consoles, chapiteaux et clous de cuivre', source: 'dressChapterReliefDeep' },
@@ -279,7 +284,7 @@ const chapterTotals = {
   guardians: chapters3d.reduce((s, c) => s + c.guardianCount, 0),
   skulls: chapters3d.reduce((s, c) => s + c.skullCount, 0),
 };
-if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTotals.guardians !== 44 || chapterTotals.skulls !== 57) {
+if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTotals.guardians !== 45 || chapterTotals.skulls !== 57) {
   throw new Error(`Totaux inattendus : ${JSON.stringify(chapterTotals)}`);
 }
 
@@ -299,7 +304,7 @@ const roster = out.ENEMY_ROSTER.map((e, i) => ({
   fromChapter: e.fromChapter,
   wave: waveOf(e),
 }));
-if (roster.length !== 154) throw new Error(`Roster inattendu : ${roster.length}`);
+if (roster.length !== 157) throw new Error(`Roster inattendu : ${roster.length}`);
 const placementByType = new Map(out.SPECIES_LEVELS.map((row) => [row.type, row]));
 
 const waveNum = (wave) => Number(wave.slice(1).replace('.', ''));
@@ -403,7 +408,7 @@ const speciesTotals = {
   randomSum: speciesChapters.reduce((s, c) => s + c.randomCount, 0),
   speciesInChapters: allInChapters.size,
 };
-if (speciesTotals.speciesInChapters !== roster.length || roster.length !== 154) {
+if (speciesTotals.speciesInChapters !== roster.length || roster.length !== 157) {
   throw new Error(`Espèces absentes des chapitres : ${roster.filter((sp) => !allInChapters.has(sp.type)).map((sp) => sp.name).join(', ')}`);
 }
 // Refus si la grille espèces × chapitres ne se recompte plus : chaque ligne est une paire unique
@@ -439,7 +444,7 @@ const body = `// Pages « LES 7 CHAPITRES EN 3D » (#chapitres-3d) et « LES ESP
 // Sources : game-src/src/game/engine/renderData.ts (CHAPTER_AMBIENCE, ambienceIndexForLevel),
 // game-src/src/game/levels.ts (CHAPTERS, LEVEL_META, levelHasSecret), game-src/src/game/bossData.ts (ROOM_BOSSES),
 // game-src/src/game/level/level.ts (dressChapterDeep, dressHall, dressChapterRelief, dressChapterReliefDeep,
-// dressChapterAnim, dressV183/184/193/194/195*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 154 espèces),
+// dressChapterAnim, dressV183/184/193/194/195/196*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 157 espèces),
 // src/data/gameSpeciesLevels.ts (placements générés depuis level.ts, game.ts et enemyRoster.ts) et
 // src/data/gameCaptures.ts (captures existantes de la galerie).
 // Ne rien modifier à la main ici : relancer le script.

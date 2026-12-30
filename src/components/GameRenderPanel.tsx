@@ -34,6 +34,7 @@ import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
 import { DESIGN_V191 } from '../data/gameV191Render';
+import { DESIGN_V196 } from '../data/gameV196Render';
 import { DESIGN_V195 } from '../data/gameV195Render';
 import { DESIGN_V194 } from '../data/gameV194Render';
 import { DESIGN_V193 } from '../data/gameV193Render';
@@ -944,6 +945,30 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v196" data-design-v196="true">
+          <h5>LECTURE v1.96 — TROIS ESPÈCES (LA PERSIENNE, LA MONTÉE, LE SIFFLET ; 154 → 157), 45e GARDIEN LE CIBOIRE (7-01 LE SEUIL DE CUIVRE ; RÉPARTITION 5/5/6/6/5/7/11 ; RELAIS AVEC LE HUBLOT, HERSE FERMÉE), 62e DISPOSITION LA CITERNE (2-02 SALLE DES COMPTES ET 7-02 LES PASSAGES), PASSE VISUELLE DU CHAPITRE 7 LA PORTE DE CUIVRE : PORTIQUES DE CUIVRE, NERVIURES, LISERÉ AU PLAFOND, LITS DE BRAISES — AUCUNE COLLISION NOUVELLE, AUCUNE LAMPE AJOUTÉE</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.96 :</b> <Times text={DESIGN_V196.resume} />
+          </p>
+          <p>
+            <b>PASSE VISUELLE DU CHAPITRE 7 :</b> <Times text={DESIGN_V196.visuel} />
+          </p>
+          <p>
+            <b>CONTENU :</b> <Times text={DESIGN_V196.contenu} />
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> <Times text={DESIGN_V196.verifs} />
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> <Times text={DESIGN_V196.limites} />
+          </p>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v196" onClick={() => audio.click()}>
+              SECTION v1.96 — #v196
+            </a>
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v195" data-design-v195="true" data-design-v195-perf="true" data-design-v195-perf-status="mesuree">

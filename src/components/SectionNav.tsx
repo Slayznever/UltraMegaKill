@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const sections = [
   { id: 'debuter', label: 'DÉBUTER', num: '00' },
   { id: 'jeu', label: 'LE JEU', num: '01' },
+  { id: 'v196', label: 'v1.96', num: '01+' },
   { id: 'v195', label: 'v1.95', num: '01+' },
   { id: 'v194', label: 'v1.94', num: '01+' },
   { id: 'v193', label: 'v1.93', num: '01+' },
@@ -118,8 +119,8 @@ const sections = [
   { id: 'dossiers', label: 'DOSSIERS', num: '07' },
   { id: 'bestiaire', label: 'BESTIAIRE', num: '08' },
   { id: 'trouver-especes', label: 'OÙ TROUVER CHAQUE ESPÈCE', num: '08+' },
-  { id: 'gardiens-salle', label: 'LES 44 GARDIENS DE SALLE', num: '08++' },
-  { id: 'dispositions', label: 'LES 61 DISPOSITIONS', num: '08+++' },
+  { id: 'gardiens-salle', label: 'LES 45 GARDIENS DE SALLE', num: '08++' },
+  { id: 'dispositions', label: 'LES 62 DISPOSITIONS', num: '08+++' },
   { id: 'comparateur', label: 'COMPARATEUR', num: '08++++' },
   { id: 'attaques', label: 'LES ATTAQUES', num: '08+++++' },
   { id: 'chapitres-3d', label: 'LES 7 CHAPITRES EN 3D', num: '08++++++' },

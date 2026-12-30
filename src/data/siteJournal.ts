@@ -9,6 +9,16 @@ export interface SiteJournalEntry {
 
 export const SITE_JOURNAL: SiteJournalEntry[] = [
   {
+    wave: 'JEU V1.96',
+    hash: '1fc2a14',
+    text:
+      'Lot jeu v1.96.0 : trois espèces (LA PERSIENNE, LA MONTÉE, LE SIFFLET ; 154 → 157, vague de Survie 13), 45e gardien LE CIBOIRE (7-01 LE SEUIL DE CUIVRE, 320 PV, type zone, soin +40 PV, code coop 45 ; en 7-01, LE CIBOIRE surgit d’abord et LE HUBLOT prend le relais à sa mort, herse fermée), 62e disposition LA CITERNE (2-02 SALLE DES COMPTES et 7-02 LES PASSAGES), passe visuelle du chapitre 7 LA PORTE DE CUIVRE (portiques de cuivre étagés, nervures, liseré au plafond, lits de braises), captures v196-a, v196-b et v196-c, capture v195-a refaite avec LE COFFRE et sa légende.',
+    links: [
+      { href: '#v196', label: 'SECTION v1.96 — LE JEU' },
+      { href: '#design-v196', label: 'JOURNAL DE JEU v1.96' },
+    ],
+  },
+  {
     wave: 'VAGUE 108',
     hash: 'ecb8abb',
     text:

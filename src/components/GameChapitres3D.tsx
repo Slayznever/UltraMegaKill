@@ -320,6 +320,30 @@ export function GameChapitres3D() {
         brume basse, aucune lampe dynamique en plus (dressV195Layout). LA NEF reste en 1-04 SALLE DES PISTONS, LA ROTONDE
         reste en 5-08 LES MARCHES D’OR et LA COUR reste en 4-09 LA DERNIÈRE PORTE.
       </p>
+
+      <p className="loc__lead" data-citerne-note="true">
+        <b>LA CITERNE (62e disposition, chapitre 2 LE COFFRE en 2-02 SALLE DES COMPTES et chapitre 7 LA PORTE DE CUIVRE en 7-02 LES PASSAGES) :</b>{' '}
+        trois volumes solides derrière la herse, à z = cz = −0,56 l — la cuve centrale 3,0 × 0,8 × 3,0 m à (x ; cz), les deux
+        auges basses 1,4 × 0,6 × 3,4 m à (x − 3,4 ; cz) et (x + 3,4 ; cz). Deux passages de 1,2 m entre la cuve et chaque auge,
+        couloirs de flanc d’au moins 1,6 m (salle de 10 à 12 m de large) et passage central derrière la cuve ; sas et arène du
+        gardien (z ≥ −0,34 l) libres. Dressage : liseré d’eau <code>0x6ad8ff</code> de 2,6 × 2,6 m sur la cuve (y = 0,84 m) et
+        liseré pâle <code>0xe8f8ff</code> de 1,8 × 1,8 m (y = 0,86 m), halo d’eau ; liserés de cuivre <code>0xffb050</code> de
+        1,2 × 3,2 m sur les deux auges (y = 0,64 m), halos de cuivre ; brume basse d’eau, aucune lampe dynamique en plus
+        (dressV196Layout). LE GRADIN reste en 4-02 LES FOSSES et LE CADRAN reste en 7-10 LA PORTE DE CUIVRE ; LA NEF reste en
+        1-04 SALLE DES PISTONS, LE CARREFOUR en 6-05 L’HORLOGE MÈRE et LE CHANDELIER en 3-08 SCORIES et 5-04 LA NEF BLANCHE.
+      </p>
+
+      <p className="loc__lead" data-v196-cuivre="true">
+        <b>PASSE VISUELLE DU CHAPITRE 7 LA PORTE DE CUIVRE (v1.96) :</b> <code>dressV196Cuivre</code>, appelée pour le chapitre 7
+        seulement (indice 6, <code>dressV183Cuivre</code> conservée) : trois portiques de cuivre étagés vers le fond, à
+        z = −0,78 l, −0,86 l et −0,94 l (montants 0,3 × barY × 0,3 m, traverse de largeur halfW × 2 + 0,3 m, liseré de cuivre
+        <code>0xffb050</code> et halo de cuivre sombre <code>0xb87038</code>), trois nervures verticales de cuivre sur chaque
+        paroi (z = −l × (0,42 + 0,17 i), section 0,22 × min(h − 1,8 ; 4,4) × 0,4 m), liseré de cuivre sombre au plafond
+        (y = min(h − 0,72 ; 6,0) m), lits de braises <code>0xff8a3a</code> au pied des portiques et le long des parois de
+        l’arène, halos de braise et nappe de brume braise au ras du sol (fogVolume). Aucune collision nouvelle, aucun décor
+        retiré, aucune lampe ajoutée ni changée, aucun chiffre de gameplay ; portiques et nervures sont sautés dans un bloc
+        de disposition (<code>inLayoutBlocks</code>).
+      </p>
     </section>
   );
 }

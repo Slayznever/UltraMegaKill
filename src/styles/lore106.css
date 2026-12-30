@@ -8,6 +8,11 @@
 
 @media screen {
   #chapitres-3d,
+  #especes-chapitres code {
+    margin-inline: 0.14em;
+    padding-inline: 0.1em;
+  }
+
   #especes-chapitres {
     scroll-margin-top: calc(var(--top) + 24px);
   }
