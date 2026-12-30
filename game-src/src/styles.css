@@ -874,6 +874,16 @@ canvas.world {
   transition: width 0.18s linear;
 }
 
+/* v1.89 — passe visuelle : barre de boss plus lisible (reflet haut, liseré interne, ombre douce) — CSS seul, aucun chiffre de jeu. */
+.boss-track {
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 120, 90, 0.12);
+}
+.boss-fill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(90deg, #7d0409, #e0121b);
+  box-shadow: inset 0 0 6px rgba(255, 110, 70, 0.35);
+}
+
 .boss-phase {
   font-size: 8px;
   letter-spacing: 0.3em;

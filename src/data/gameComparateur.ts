@@ -113,7 +113,7 @@ export const COMPARATOR_SPECIES_CHAPTERS: { number: number; name: string }[] = R
 ).filter((chapter) => COMPARATOR_SPECIES.some((row) => row.chapters.includes(chapter.number)));
 
 export const COMPARATOR_SOURCE =
-  'game-src/src/game/bossData.ts (ROOM_BOSSES), game-src/src/game/levels.ts (LEVEL_META, CHAPTERS), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER), src/data/gameSpeciesLevels.ts (niveaux forcés) et src/data/gameLayouts.ts (GAME_LAYOUTS, GAME_LAYOUT_COUNT = 54)';
+  'game-src/src/game/bossData.ts (ROOM_BOSSES), game-src/src/game/levels.ts (LEVEL_META, CHAPTERS), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER), src/data/gameSpeciesLevels.ts (niveaux forcés) et src/data/gameLayouts.ts (GAME_LAYOUTS, GAME_LAYOUT_COUNT = 55)';
 
 export const comparatorGuardianHaystack = guardianHaystack;
 export const comparatorLayoutHaystack = layoutHaystack;

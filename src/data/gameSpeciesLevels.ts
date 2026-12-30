@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 133 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 136 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -141,10 +141,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "3-10",
       "4-08",
       "4-10",
-      "5-10",
       "6-06"
     ],
-    "spawnCount": 11,
+    "spawnCount": 10,
     "survivalWave": 1
   },
   {
@@ -638,7 +637,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-07",
       "6-02",
       "6-03",
-      "6-08",
       "6-09",
       "6-10",
       "7-02",
@@ -647,7 +645,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-07",
       "7-10"
     ],
-    "spawnCount": 21,
+    "spawnCount": 20,
     "survivalWave": 8
   },
   {
@@ -1298,9 +1296,10 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnLevels": [
       "5-02",
+      "5-10",
       "7-03"
     ],
-    "spawnCount": 3,
+    "spawnCount": 4,
     "survivalWave": 12
   },
   {
@@ -1878,10 +1877,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     "spawnLevels": [
       "4-06",
       "5-09",
-      "5-10",
       "6-09"
     ],
-    "spawnCount": 4,
+    "spawnCount": 3,
     "survivalWave": 12
   },
   {
@@ -2012,6 +2010,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-05",
       "5-06",
       "5-09",
+      "5-10",
       "6-03",
       "6-05",
       "6-06",
@@ -2021,7 +2020,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-05",
       "7-10"
     ],
-    "spawnCount": 12,
+    "spawnCount": 13,
     "survivalWave": 12
   },
   {
@@ -2333,9 +2332,10 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-03",
       "5-05",
       "5-06",
-      "5-07"
+      "5-07",
+      "5-10"
     ],
-    "spawnCount": 5,
+    "spawnCount": 6,
     "survivalWave": 14
   },
   {
@@ -2464,7 +2464,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-07",
       "4-09"
     ],
-    "spawnCount": 5,
+    "spawnCount": 4,
     "survivalWave": 12
   },
   {
@@ -2493,10 +2493,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "5-04",
       "5-05",
       "5-06",
-      "5-08",
-      "5-10"
+      "5-08"
     ],
-    "spawnCount": 8,
+    "spawnCount": 6,
     "survivalWave": 14
   },
   {
@@ -2805,10 +2804,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-03",
       "4-04",
       "4-06",
-      "4-09",
-      "4-10"
+      "4-09"
     ],
-    "spawnCount": 6,
+    "spawnCount": 5,
     "survivalWave": 18
   },
   {
@@ -2866,10 +2864,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-02",
       "6-04",
       "6-05",
-      "6-08",
-      "6-10"
+      "6-08"
     ],
-    "spawnCount": 5,
+    "spawnCount": 4,
     "survivalWave": 12
   },
   {
@@ -4142,16 +4139,82 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 4,
     "survivalWave": 12
+  },
+  {
+    "type": "eteint",
+    "name": "L’ÉTEINT",
+    "hp": 52,
+    "forcedLevels": [
+      "4-02",
+      "4-03",
+      "4-09",
+      "4-10"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "4-02",
+      "4-03",
+      "4-09",
+      "4-10"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
+  },
+  {
+    "type": "revenant",
+    "name": "LE REVENANT",
+    "hp": 50,
+    "forcedLevels": [
+      "5-02",
+      "5-03",
+      "5-07",
+      "5-10"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-02",
+      "5-03",
+      "5-07",
+      "5-10"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
+  },
+  {
+    "type": "calque",
+    "name": "LE CALQUE",
+    "hp": 46,
+    "forcedLevels": [
+      "6-04",
+      "6-05",
+      "6-08",
+      "6-10"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "6-04",
+      "6-05",
+      "6-08",
+      "6-10"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 133,
-  withForced: 85,
+  total: 136,
+  withForced: 88,
   withHard: 32,
   withPool: 73,
-  withSpawn: 130,
-  withSurvival: 133,
+  withSpawn: 133,
+  withSurvival: 136,
   noKnownPlacement: 0,
 };
 

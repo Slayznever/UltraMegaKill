@@ -102,6 +102,9 @@ export class Weapons {
   onStyleGain: ((points: number) => void) | null = null;
   /** Compteur de tirs et de coups de bras (actions enregistrées par le mode MIROIR). */
   shotPulse = 0;
+  /** v1.89 — LE CALQUE : dernière famille d'arme réellement utilisée par le joueur (0..6 armes à feu et LANCE-CUIVRE,
+   *  7 = bras ; -1 = aucun tir ni coup depuis le début de la partie ou le dernier reset()). Lue par enemies.ts (hooks.lastWeapon). */
+  lastFiredFamily = -1;
   railCharge = RAIL_CHARGE_TIME;
   family = 0;
   variant = [0, 0, 0, 0, 0, 0, 0];
@@ -485,6 +488,7 @@ export class Weapons {
   }
 
   reset(): void {
+    this.lastFiredFamily = -1;
     this.railCharge = RAIL_CHARGE_TIME;
     this.fireTimer = 0;
     this.altTimer = 0;
@@ -752,6 +756,7 @@ export class Weapons {
       if (this.altTimer > 0) return;
       this.altTimer = w.altCooldown;
       this.shotPulse++;
+      this.lastFiredFamily = this.family;
       this.player.shotSeq++;
       this.recoilAnim = Math.min(1.5, this.recoilAnim + 0.35);
       w.alt(this);
@@ -768,6 +773,7 @@ export class Weapons {
     }
     this.fireTimer = w.cooldown;
     this.shotPulse++;
+    this.lastFiredFamily = this.family;
     this.player.shotSeq++;
     const recoilByFamily = [0.9, 1.2, 0.55, 1.45, 1.35, 1.05, 1.25];
     this.recoilAnim = Math.min(1.6, this.recoilAnim + (recoilByFamily[this.family] ?? 0.8));
@@ -1883,6 +1889,7 @@ freezeRocket(): void {
     this.copperAmmo -= COPPER_COULEE_COST;
     this.fireTimer = COPPER_COULEE_COOLDOWN;
     this.shotPulse++;
+    this.lastFiredFamily = COPPER_FAMILY;
     this.player.shotSeq++;
     this.recoilAnim = Math.min(1.6, this.recoilAnim + 1.3);
     this.copperCouleeShot(ratio);
@@ -1990,6 +1997,7 @@ freezeRocket(): void {
   private useArm(): void {
     if (this.armCooldown > 0) return;
     this.shotPulse++;
+    this.lastFiredFamily = ARM_FAMILY;
     const forward = this.player.forward(this.tmp);
     const arm = ARMS[this.arm] ?? ARMS[0]!;
     const heavy = this.arm === 1;

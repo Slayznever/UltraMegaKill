@@ -5666,6 +5666,128 @@ const AVANCE: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- L'ÉTEINT (v1.89)
+// Veilleur noir indigo : socle et bottes sombres, longue cape d'encre, grande lanterne éteinte tenue à deux mains devant le ventre
+// (verre pâle, flamme éteinte), capuche profonde à deux yeux lavande, bras écartés et ourlet clair.
+const ETEINT: Vox[] = (() => {
+  const dk = 0x14122a;
+  const cloth = 0x2c2860;
+  const mid = 0x4a44a0;
+  const hi = 0x7c6cff;
+  const pale = 0xc8c0ff;
+  const glow = 0xf0ecff;
+  return [
+    b(0, 0.1, 0, 0.94, 0.2, 0.86, dk),
+    b(-0.24, 0.36, 0.02, 0.3, 0.46, 0.34, cloth),
+    b(0.24, 0.36, 0.02, 0.3, 0.46, 0.34, dk),
+    // Cape d'encre et bas clair.
+    b(0, 0.86, -0.04, 0.82, 0.86, 0.56, mid),
+    b(0, 0.52, 0.04, 0.9, 0.16, 0.62, hi),
+    b(0, 1.0, -0.34, 0.72, 0.9, 0.1, dk),
+    b(0, 1.42, -0.4, 0.34, 0.12, 0.06, hi),
+    // Lanterne éteinte tenue devant.
+    b(0, 0.74, 0.42, 0.36, 0.44, 0.32, dk),
+    b(0, 0.76, 0.44, 0.24, 0.3, 0.28, pale),
+    b(0, 1.02, 0.42, 0.28, 0.1, 0.26, hi),
+    b(0, 0.5, 0.42, 0.26, 0.1, 0.24, mid),
+    b(0, 1.14, 0.42, 0.08, 0.16, 0.08, mid),
+    // Bras et mains sur la lanterne.
+    b(-0.5, 1.0, 0.2, 0.22, 0.3, 0.3, hi),
+    b(0.5, 1.0, 0.2, 0.22, 0.3, 0.3, hi),
+    b(-0.34, 0.84, 0.36, 0.18, 0.2, 0.22, mid),
+    b(0.34, 0.84, 0.36, 0.18, 0.2, 0.22, mid),
+    // Capuche profonde et deux yeux lavande.
+    b(0, 1.34, 0.04, 0.46, 0.36, 0.44, mid),
+    b(0, 1.62, 0.0, 0.58, 0.2, 0.5, dk),
+    b(-0.1, 1.36, 0.26, 0.09, 0.07, 0.06, glow, true),
+    b(0.1, 1.36, 0.26, 0.09, 0.07, 0.06, glow, true),
+    b(0, 1.76, -0.06, 0.18, 0.2, 0.18, hi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE REVENANT (v1.89)
+// Ressuscité or pâle : socle et linceul sombres, robe longue dorée, mains jointes devant la poitrine, étole claire, tête à yeux
+// lumineux et auréole creuse derrière la tête, deux pans de linceul qui traînent.
+const REVENANT: Vox[] = (() => {
+  const dk = 0x3a3220;
+  const cloth = 0x8a7c4a;
+  const mid = 0xd0b870;
+  const hi = 0xfff0a8;
+  const pale = 0xfffbe0;
+  const glow = 0xffffe8;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.84, dk),
+    b(-0.3, 0.14, -0.1, 0.36, 0.16, 0.72, dk),
+    b(0.3, 0.14, -0.1, 0.36, 0.16, 0.72, dk),
+    b(-0.2, 0.5, 0.02, 0.28, 0.56, 0.34, cloth),
+    b(0.2, 0.5, 0.02, 0.28, 0.56, 0.34, cloth),
+    // Robe et étole claire.
+    b(0, 0.86, 0.02, 0.72, 0.62, 0.5, mid),
+    b(0, 0.78, 0.28, 0.3, 0.56, 0.06, pale),
+    b(0, 0.6, 0.28, 0.3, 0.1, 0.06, hi),
+    b(0, 0.96, 0.28, 0.3, 0.1, 0.06, hi),
+    // Mains jointes devant la poitrine.
+    b(-0.28, 1.02, 0.34, 0.18, 0.22, 0.24, mid),
+    b(0.28, 1.02, 0.34, 0.18, 0.22, 0.24, mid),
+    b(-0.1, 1.16, 0.4, 0.16, 0.26, 0.16, pale),
+    b(0.1, 1.16, 0.4, 0.16, 0.26, 0.16, pale),
+    b(0, 1.3, 0.42, 0.12, 0.1, 0.12, glow, true),
+    // Épaules, tête et auréole creuse.
+    b(-0.44, 1.26, 0.02, 0.3, 0.24, 0.44, mid),
+    b(0.44, 1.26, 0.02, 0.3, 0.24, 0.44, mid),
+    b(0, 1.6, 0.04, 0.4, 0.34, 0.38, pale),
+    b(-0.1, 1.64, 0.24, 0.09, 0.06, 0.06, glow, true),
+    b(0.1, 1.64, 0.24, 0.09, 0.06, 0.06, glow, true),
+    b(0, 1.9, 0.02, 0.56, 0.36, 0.1, hi),
+    b(0, 1.9, 0.02, 0.34, 0.18, 0.12, dk),
+    b(0, 2.1, 0.02, 0.3, 0.08, 0.14, glow, true),
+    // Linceul dorsal.
+    b(0, 0.94, -0.34, 0.66, 0.86, 0.1, dk),
+    b(0, 1.4, -0.4, 0.3, 0.12, 0.06, hi),
+  ];
+})();
+
+// --------------------------------------------------------------- LE CALQUE (v1.89)
+// Copieur lilas : socle et bottes sombres, châssis mince, grand miroir de poitrine clair cerclé de lilas, deux bras levés qui
+// encadrent le miroir, tête à visière pâle et plaque dorsale avec trois traits lumineux.
+const CALQUE: Vox[] = (() => {
+  const dk = 0x241a34;
+  const cloth = 0x4a3468;
+  const mid = 0x8a64c8;
+  const hi = 0xd0a0ff;
+  const pale = 0xf0dcff;
+  const glow = 0xfff4ff;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.84, dk),
+    b(-0.22, 0.38, 0.02, 0.28, 0.44, 0.32, cloth),
+    b(0.22, 0.38, 0.02, 0.28, 0.44, 0.32, dk),
+    b(-0.22, 0.12, 0.28, 0.26, 0.16, 0.36, dk),
+    b(0.22, 0.12, 0.28, 0.26, 0.16, 0.36, cloth),
+    // Châssis mince et grand miroir de poitrine.
+    b(0, 0.9, 0.02, 0.62, 0.62, 0.44, mid),
+    b(0, 0.94, 0.26, 0.46, 0.5, 0.08, hi),
+    b(0, 0.94, 0.3, 0.34, 0.38, 0.06, pale),
+    b(0, 0.94, 0.34, 0.24, 0.28, 0.04, glow, true),
+    b(0, 1.22, 0.28, 0.5, 0.06, 0.1, glow, true),
+    // Deux bras levés qui encadrent le miroir.
+    b(-0.44, 1.0, 0.16, 0.2, 0.42, 0.28, hi),
+    b(0.44, 1.0, 0.16, 0.2, 0.42, 0.28, hi),
+    b(-0.44, 1.3, 0.28, 0.18, 0.2, 0.22, mid),
+    b(0.44, 1.3, 0.28, 0.18, 0.2, 0.22, mid),
+    b(-0.44, 1.44, 0.32, 0.12, 0.12, 0.12, glow, true),
+    b(0.44, 1.44, 0.32, 0.12, 0.12, 0.12, glow, true),
+    // Tête à visière pâle.
+    b(0, 1.44, 0.04, 0.44, 0.34, 0.4, pale),
+    b(0, 1.64, 0.02, 0.52, 0.14, 0.44, hi),
+    b(0, 1.48, 0.26, 0.32, 0.1, 0.06, glow, true),
+    // Plaque dorsale et trois traits lumineux.
+    b(0, 1.0, -0.34, 0.5, 0.7, 0.16, dk),
+    b(0, 1.2, -0.44, 0.36, 0.07, 0.06, glow, true),
+    b(0, 1.0, -0.44, 0.36, 0.07, 0.06, hi),
+    b(0, 0.8, -0.44, 0.36, 0.07, 0.06, glow, true),
+  ];
+})();
+
 // --------------------------------------------------------------- LE LOQUET (gardien, v1.86)
 // Serrure de cuivre : socle de fonte et de cuivre, tambour cylindrique à coque blindée, anneau de verrous, quatre dents de clé
 // rayonnantes, canon central lumineux, anse de cuivre au-dessus et éclats clairs sur les dents. Exporté à part : pool loquetVis.
@@ -5816,6 +5938,62 @@ export const MANDAT_BOSS: Vox[] = (() => {
   for (const side of [-1, 1]) {
     out.push(b(side * 1.16, 1.3, -0.7, 0.3, 1.0, 0.9, copper));
     out.push(b(side * 1.24, 1.56, -0.74, 0.14, 0.36, 0.5, bright));
+  }
+  return out;
+})();
+
+// --------------------------------------------------------------- LA GÂCHETTE (gardien, v1.89)
+// Détente de cuivre : socle de fonte et de cuivre, bâti blindé à deux joues, long canon de cuivre pointé devant, grand levier
+// de détente courbe sous le canon, verrou de patine sur le flanc, moyeu lumineux central et anneau de retenue au-dessus.
+// Exporté à part : pool gachetteVis.
+export const GACHETTE_BOSS: Vox[] = (() => {
+  const dk = 0x24160c;
+  const iron = 0x4a3624;
+  const copper = 0xa86a3a;
+  const bright = 0xffc070;
+  const patina = 0x8ce8d0;
+  const glow = 0xffe6b8;
+  const spark = 0xfff6d8;
+  const out: Vox[] = [
+    b(0, 0.14, 0, 2.4, 0.28, 2.4, dk),
+    b(0, 0.42, 0, 1.9, 0.28, 1.9, iron),
+    // Bâti central blindé et deux joues latérales.
+    b(0, 1.2, -0.1, 1.4, 1.3, 1.1, iron),
+    b(-0.86, 1.1, -0.1, 0.3, 1.1, 1.0, copper),
+    b(0.86, 1.1, -0.1, 0.3, 1.1, 1.0, copper),
+    b(0, 1.9, -0.1, 1.7, 0.2, 1.3, copper),
+    // Long canon de cuivre pointé devant, bouche claire.
+    b(0, 1.36, 0.72, 0.56, 0.56, 0.9, copper),
+    b(0, 1.36, 1.2, 0.72, 0.72, 0.22, bright),
+    b(0, 1.36, 1.34, 0.44, 0.44, 0.1, dk),
+    b(0, 1.36, 1.38, 0.24, 0.24, 0.06, spark, true),
+    b(0, 1.68, 0.72, 0.3, 0.14, 0.7, iron),
+    // Grand levier de détente courbe sous le canon.
+    b(0, 0.98, 0.78, 0.3, 0.44, 0.26, bright),
+    b(0, 0.72, 0.94, 0.3, 0.26, 0.26, copper),
+    b(0, 0.58, 1.14, 0.3, 0.2, 0.26, copper),
+    b(0, 0.56, 1.32, 0.36, 0.14, 0.16, spark, true),
+    b(0, 0.82, 0.58, 0.46, 0.18, 0.42, dk),
+    // Verrou de patine sur le flanc gauche et moyeu lumineux central.
+    b(-1.04, 1.2, 0.1, 0.16, 0.62, 0.62, patina),
+    b(-1.12, 1.2, 0.1, 0.08, 0.3, 0.3, spark, true),
+    b(1.04, 1.2, 0.1, 0.16, 0.62, 0.62, copper),
+    b(0, 1.3, -0.68, 0.56, 0.56, 0.14, dk),
+    b(0, 1.3, -0.76, 0.3, 0.3, 0.06, glow, true),
+    // Anneau de retenue au-dessus, pointe lumineuse.
+    b(0, 2.16, -0.1, 0.7, 0.3, 0.7, copper),
+    b(0, 2.34, -0.1, 0.3, 0.22, 0.3, bright),
+    b(0, 2.5, -0.1, 0.18, 0.16, 0.18, spark, true),
+    // Quatre clous clairs sur le socle.
+    b(-1.0, 0.3, 1.0, 0.22, 0.22, 0.22, bright),
+    b(1.0, 0.3, 1.0, 0.22, 0.22, 0.22, bright),
+    b(-1.0, 0.3, -1.0, 0.22, 0.22, 0.22, bright),
+    b(1.0, 0.3, -1.0, 0.22, 0.22, 0.22, bright),
+  ];
+  // Deux contrepoids latéraux de cuivre à l'arrière du bâti.
+  for (const side of [-1, 1]) {
+    out.push(b(side * 1.1, 1.46, -0.66, 0.3, 0.72, 0.72, copper));
+    out.push(b(side * 1.18, 1.9, -0.7, 0.14, 0.24, 0.4, bright));
   }
   return out;
 })();
@@ -6072,6 +6250,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   repons: REPONS,
   declic: DECLIC,
   avance: AVANCE,
+  eteint: ETEINT,
+  revenant: REVENANT,
+  calque: CALQUE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

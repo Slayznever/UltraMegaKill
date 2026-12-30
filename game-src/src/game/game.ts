@@ -709,6 +709,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('faraud', 'bielle', 'coulis');
   // Nouvelles espèces (v1.88) : LE RÉPONS, LE DÉCLIC et L'AVANCE rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('repons', 'declic', 'avance');
+  // Nouvelles espèces (v1.89) : L'ÉTEINT, LE REVENANT et LE CALQUE rejoignent la Survie à la vague 12.
+  if (wave >= 12) pool.push('eteint', 'revenant', 'calque');
   return pool;
 }
 
@@ -818,6 +820,7 @@ function survivalCap(type: EnemyType, wave: number): number {
   if (type === 'poigne' || type === 'palet' || type === 'nourrice') return wave >= 16 ? 2 : 1;
   if (type === 'faraud' || type === 'bielle' || type === 'coulis') return wave >= 16 ? 2 : 1;
   if (type === 'repons' || type === 'declic' || type === 'avance') return wave >= 16 ? 2 : 1;
+  if (type === 'eteint' || type === 'revenant' || type === 'calque') return wave >= 16 ? 2 : 1;
   return 99;
 }
 
@@ -1361,6 +1364,7 @@ export class Game {
       onBossSpecial: (name) => this.onBossSpecial(name),
       onPlayerKilled: () => undefined,
       onSeen: (type) => this.onSpeciesSeen(type),
+      lastWeapon: () => this.weapons?.lastFiredFamily ?? -1,
     });
     this.enemies.setNgPlus(this.ngActive());
     this.player.setEnemies(this.enemies);
@@ -2614,7 +2618,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.88) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.89) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -9851,8 +9855,10 @@ export class Game {
     this.post.setHaloNear(this.level && this.state === 'playing' ? this.enemies.nearGlowFactor(this.camera.position) : 0);
     // v1.85 — passe de lisibilité : dans les salles sombres (ambiances 8 à 11), les silhouettes des ennemis ordinaires
     // sont éclaircies (corps et lueur ×1,22) ; partout ailleurs le facteur reste 1 (aucun changement).
+    // v1.89 — passe visuelle : ce facteur passe à ×1,28 dans les ambiances 8 à 11 (silhouettes un peu plus détachées du fond),
+    // toujours 1 ailleurs ; aucun chiffre de gameplay, aucun appel de dessin en plus.
     this.enemies.setReadability(
-      this.level && this.state === 'playing' && ambienceIndexForLevel(Math.floor(Math.max(0, this.currentLevel))) >= 8 ? 1.22 : 1,
+      this.level && this.state === 'playing' && ambienceIndexForLevel(Math.floor(Math.max(0, this.currentLevel))) >= 8 ? 1.28 : 1,
     );
     this.post.render(this.scene, this.camera, performance.now() / 1000);
   }

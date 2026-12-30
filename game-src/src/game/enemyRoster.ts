@@ -39,6 +39,7 @@
 // + 3 de la v1.86 (LA POIGNE, mêlée rapprochée : cercle sur elle qui ne frappe que si tu es devant elle pendant les 1,0 s — contourne-la ; LE PALET, cercle d’élan qui ne lance un projectile lent et parryable que si tu es encore dans le cercle à la fin des 1,05 s — sors du cercle ; et LA NOURRICE, soutien : soigne l’allié blessé le plus proche (+20 PV) et le soin éclate en un cercle de 3,0 m qui ne frappe que si tu es dedans à la fin des 1,0 s),
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
+// + 3 de la v1.89 (L’ÉTEINT, qui éteint la lumière de la salle 5,0 s et n’est vulnérable que dans le noir — tous les coups ricochent tant que la lumière est allumée ; LE REVENANT, qui ne meurt pas au premier coup : il s’agenouille 2,5 s et se relève à PV pleins sauf si tu le finis au sol ; LE CALQUE, qui copie ta dernière arme utilisée et te la renvoie en projectiles parables),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
 
@@ -176,6 +177,9 @@ export type EnemyType =
   | 'repons'
   | 'declic'
   | 'avance'
+  | 'eteint'
+  | 'revenant'
+  | 'calque'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -216,7 +220,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2371,6 +2375,59 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xff8a4a, corpseColor: 0x4a2414, heal: 20, points: 555, ranged: 0,
     newcomer: true, wave: 'v1.88',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.89)
+  // CE QU'IL FAIT : coque de lumière — tant que la lumière de la salle est allumée, tous les coups ricochent (aucun dégât). Il garde 8 à 13 m
+  // à vue (2,9 m/s) ; depuis 5 à 14 m et à vue, il télégraphie 1,0 s un cercle indigo 0x7c6cff de rayon fixe 3,0 m au point verrouillé ;
+  // à la fin, 12 dégâts dans le cercle ET la salle s'éteint 5,0 s : pendant ces 5,0 s sa coque tombe (tous les coups portent), puis elle se referme.
+  { type: 'eteint',
+    name: 'L’ÉTEINT',
+    role: 'Éteint la lumière : cercle indigo puis la salle s’éteint 5,0 s — il n’est vulnérable que dans le noir',
+    tag: 'L’ÉTEINT — TANT QUE LA LUMIÈRE EST ALLUMÉE, TOUS TES COUPS RICOCHENT ; LAISSE-LE ÉTEINDRE LA SALLE POUR LE BLESSER',
+    behavior:
+      'Veilleur noir des salles de l’Abîme (forcé en 4-02 LES FOSSES, 4-03 LE LAC NOIR, 4-09 LA DERNIÈRE PORTE et 4-10 LE CŒUR DE L’ABÎME) : il garde 8 à 13 m à vue (2,9 m/s). Sa coque de lumière le protège : tant que la lumière de la salle est allumée (aucun instant d’extinction en cours), tous les coups ricochent — balles, mêlée, explosifs — sans lui faire perdre un seul PV. Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un cercle indigo 0x7c6cff de rayon FIXE 3,0 m centré sur ta position au début de l’armement. À la fin des 1,0 s : 12 dégâts non parables si tu es dans le cercle (≤ 3,0 m, |Δy| < 2,6 m) et la salle s’éteint : la lumière tombe à 36 % de sa force pendant 5,0 s. Pendant ces 5,0 s, sa coque est baissée : tous les coups portent normalement. Dès que la lumière revient, la coque se referme et il n’arme pas de nouveau cercle avant (il tourne à distance en attendant). Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous et l’obscurité est envoyée à l’invité.',
+    counter:
+      'Ne tire pas sur sa coque quand la salle est allumée : chaque coup ricoche. Laisse-le finir son cercle (sors des 3,0 m pour éviter les 12 dégâts) : la salle s’éteint 5,0 s et il devient vulnérable tout du long. Profites-en pour vider ton chargeur ou ton rail, puis remets-toi à distance quand la lumière revient. Deux L’ÉTEINT ensemble n’allongent pas le noir : la minuterie repart à 5,0 s à chaque nouveau cercle mené à son terme.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 52, speed: 2.9, radius: 0.64, height: 2.04, headY: 1.76, headR: 0.32,
+    color: 0x7c6cff, corpseColor: 0x2a2450, heal: 21, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.89',
+  },
+  // CE QU'IL FAIT : il ne meurt pas au premier coup — la première fois qu'un coup le met à 0 PV, il s'agenouille 2,5 s (état recover, anneau
+  // doré 0xffe08a autour de lui) : un seul coup au but pendant ces 2,5 s l'achève ; sinon il se relève à PV pleins (50) et ne se relève plus.
+  { type: 'revenant',
+    name: 'LE REVENANT',
+    role: 'Ne meurt pas au premier coup : il s’agenouille 2,5 s et se relève à PV pleins — finis-le au sol pendant qu’il est à genoux',
+    tag: 'LE REVENANT — À GENOUX 2,5 S APRÈS LE PREMIER COUP MORTEL : TOUCHE-LE AU SOL POUR L’ACHEVER, SINON IL SE RELÈVE',
+    behavior:
+      'Ressuscité des salles du Panthéon (forcé en 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE et 5-10 L’ŒIL DE DIEU) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un cercle or pâle 0xfff0a8 de rayon FIXE 3,0 m centré sur ta position au début de l’armement ; à la fin, 13 dégâts non parables si tu es dans le cercle (≤ 3,0 m, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. Surtout : la PREMIÈRE fois qu’un coup le met à 0 PV, il ne meurt pas — il tombe à genoux 2,5 s (état à genoux, anneau doré 0xffe08a autour de lui qui grandit de 1,4 à 2,2 m), immobile, sans attaque. Un seul coup au but (balle, mêlée, explosif) pendant ces 2,5 s l’achève pour de bon. S’il n’en reçoit aucun, il se relève au bout des 2,5 s avec tous ses PV (50) et ne se relèvera plus : le coup mortel suivant le tue. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Garde une cartouche ou un coup de poing pour son agenouillement : dès qu’il tombe à genoux, touche-le une fois pendant les 2,5 s et il meurt sans se relever. Si tu es à sec ou trop loin, éloigne-toi : à son relèvement il a tous ses PV, mais il ne se relèvera plus une seconde fois — le prochain coup mortel sera le bon. L’anneau doré à ses pieds indique le temps restant (plus il est large, plus le relèvement approche).',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 50, speed: 2.9, radius: 0.62, height: 2.02, headY: 1.75, headR: 0.32,
+    color: 0xfff0a8, corpseColor: 0x4a4024, heal: 20, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.89',
+  },
+  // CE QU'IL FAIT : il copie la dernière arme utilisée par le joueur — il garde 8 à 13 m à vue (2,9 m/s), s'arrête de 5 à 14 m et télégraphie
+  // 1,0 s un anneau violet 0xd0a0ff de 2,4 m AUTOUR DE LUI (aucun dégât de zone), puis tire vers le joueur la copie de la dernière famille utilisée.
+  { type: 'calque',
+    name: 'LE CALQUE',
+    role: 'Copie ta dernière arme utilisée et te la renvoie en projectiles parables',
+    tag: 'LE CALQUE — IL TIRE LA COPIE DE TA DERNIÈRE ARME UTILISÉE : PARE SES TIRS POUR LES RENVOYER',
+    behavior:
+      'Miroir des salles de la Machine-Monde (forcé en 6-04 LE CONVOYEUR CÉLESTE, 6-05 L’HORLOGE MÈRE, 6-08 LA DYNAMO et 6-10 LE CŒUR DE LA MACHINE) : il garde 8 à 13 m à vue (2,9 m/s). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 1,0 s un anneau violet 0xd0a0ff de rayon 2,4 m autour de lui — aucun dégât de zone, l’anneau dit seulement qu’il charge. À la fin des 1,0 s, il tire vers toi la COPIE de la dernière arme que tu as utilisée (arme à feu, LANCE-CUIVRE ou bras), en projectiles parables (un coup de mêlée F au bon moment les renvoie vers les ennemis) : REVOLVER un orbe, 10 dégâts, 16 m/s ; SHOTGUN trois orbes en éventail, 5 dégâts chacun, 15 m/s ; NAILGUN deux orbes, 4 dégâts chacun, 21 m/s ; RAILCANNON un orbe rapide, 16 dégâts, 30 m/s ; LANCE-ROQUETTES un orbe lent et large, 12 dégâts, 9 m/s ; ARC trois orbes, 6 dégâts chacun, 22 m/s ; LANCE-CUIVRE un orbe, 9 dégâts, 13 m/s ; BRAS (poing, fouet) un orbe lourd, 12 dégâts, 11 m/s. Sans aucun tir depuis son apparition, il copie le REVOLVER. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Tu choisis ce qu’il te lance : si tu viens de tirer au RAILCANNON, attends-toi à un orbe rapide et à 16 dégâts — pare-le ou dash. Le LANCE-ROQUETTES est le plus lent et le plus facile à parer. L’anneau violet est autour de LUI, pas sur toi : aucun besoin de sortir d’un cercle, mais l’orbite tirée arrive juste après. Un tir paré repart vers les ennemis et le blesse lui-même.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-04',
+    hp: 46, speed: 2.9, radius: 0.62, height: 2.04, headY: 1.76, headR: 0.32,
+    color: 0xd0a0ff, corpseColor: 0x3a2a52, heal: 20, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.89',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2528,6 +2585,9 @@ export const V187_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.88 — Les trois espèces ajoutées par la vague v1.88 (LE RÉPONS, LE DÉCLIC, L’AVANCE). */
 export const V188_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.88').map((e) => e.type);
 
+/** v1.89 — Les trois espèces ajoutées par la vague v1.89 (L’ÉTEINT, LE REVENANT, LE CALQUE). */
+export const V189_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.89').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2593,4 +2653,5 @@ export const ENEMY_ROSTER_STATS = {
   v186: ENEMY_ROSTER.filter((e) => e.wave === 'v1.86').length,
   v187: ENEMY_ROSTER.filter((e) => e.wave === 'v1.87').length,
   v188: ENEMY_ROSTER.filter((e) => e.wave === 'v1.88').length,
+  v189: ENEMY_ROSTER.filter((e) => e.wave === 'v1.89').length,
 };

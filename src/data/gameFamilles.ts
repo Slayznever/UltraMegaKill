@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 133 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 136 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -256,6 +256,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   repons: { family: 'cercle-fixe', windup: '0,95 s puis 0,55 s', damage: '13 + 13 (cercle de 3,0 m au point verrouillé, deux temps au même point)' },
   declic: { family: 'conditionnel', windup: '1,0 s', damage: '14 non parables (cercle de 3,0 m) ; PARABLE : coup de mêlée (F) face à elle à moins de 3,6 m dès 0,6 s → étourdie 2,4 s, 8 PV, cercle annulé' },
   avance: { family: 'conditionnel', windup: '0,95 s', damage: '13 (cercle de 3,0 m au point verrouillé, seulement si tu es dedans ET qu’il n’a perdu aucun PV pendant l’armement)' },
+  eteint: { family: 'conditionnel', windup: '1,0 s', damage: '12 (cercle de 3,0 m) et la salle s’éteint 5,0 s ; coque de lumière : tous les coups ricochent tant que la salle est éclairée, vulnérable seulement dans le noir' },
+  revenant: { family: 'conditionnel', windup: '1,0 s', damage: '13 (cercle de 3,0 m) ; premier coup mortel : 1 PV, à genoux 2,5 s, un coup au but l’achève, sinon il se relève à PV pleins une seule fois' },
+  calque: { family: 'projectile', windup: '1,0 s', damage: 'orbes parables copiés de ta dernière famille d’arme (anneau de 2,4 m sur lui, aucun dégât) : REVOLVER 10, SHOTGUN 5 × 3, NAILGUN 4 × 2, RAIL 16, ROCKET 12, ARC 6 × 3, COPPER 9, BRAS 12' },
 };
 
 export interface FamilySpeciesRow {
@@ -332,7 +335,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 133 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 136 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;
