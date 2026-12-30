@@ -1,0 +1,22 @@
+name: tmp push v193
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch bundle
+        run: |
+          curl -fsSL -H 'X-Pinggy-No-Screen: true' 'https://lmtfc-135-148-53-92.run.pinggy-free.link/umk-v193.bundle' -o /tmp/x.bundle
+      - name: Apply bundle
+        run: |
+          git bundle verify /tmp/x.bundle
+          git fetch /tmp/x.bundle main:refs/heads/incoming
+          git config user.email 'actions@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git merge --no-ff --no-edit incoming -m 'v1.93.0 : fusion du bundle de poussee (contenu v1.93)'
+          git push origin main
