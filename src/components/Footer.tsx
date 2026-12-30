@@ -1,3 +1,4 @@
+import { SITE_JOURNAL } from '../data/siteJournal';
 import { printGuide } from '../lib/print';
 
 export function Footer() {
@@ -46,6 +47,22 @@ export function Footer() {
           </button>
           <span>LECTURE : 11 MIN</span>
         </div>
+      </div>
+      <div className="footer__journal" aria-label="Journal du site">
+        <h4>JOURNAL DU SITE</h4>
+        <ul>
+          {SITE_JOURNAL.map((entry) => (
+            <li key={entry.wave} data-journal-wave={entry.wave} data-journal-hash={entry.hash}>
+              <span className="footer__journal-wave">{entry.wave}</span> · hash <code>{entry.hash}</code> — {entry.text}{' '}
+              {entry.links.map((link, index) => (
+                <span key={link.href}>
+                  {index > 0 ? ' · ' : ' '}
+                  <a href={link.href}>{link.label}</a>
+                </span>
+              ))}
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="footer__bottom">
         <span>© 2112 — ARCHIVE DU DERNIER TÉMOIN</span>
