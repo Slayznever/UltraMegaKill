@@ -6784,6 +6784,135 @@ export const LAMPADAIRE_BOSS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LE COFFRE (espèce, v1.95)
+// Coffre-fort du Coffre : caisse d'acier sombre à bandes cyan, couvercle bombé, serrure lumineuse au centre et deux pieds griffus.
+const COFFRE: Vox[] = (() => {
+  const dk = 0x1c3a4a;
+  const iron = 0x3e6a8c;
+  const mid = 0x2e90c0;
+  const bright = 0x5ac8ff;
+  const glow = 0xe8f8ff;
+  return [
+    b(0, 0.12, 0.3, 0.34, 0.24, 0.34, dk),
+    b(0.36, 0.12, 0.3, 0.3, 0.24, 0.3, dk),
+    b(-0.36, 0.12, 0.3, 0.3, 0.24, 0.3, dk),
+    b(0, 0.7, 0, 1.0, 0.86, 0.76, iron),
+    b(0, 0.7, 0.39, 0.72, 0.6, 0.06, mid),
+    b(-0.46, 0.7, 0, 0.1, 0.9, 0.8, dk),
+    b(0.46, 0.7, 0, 0.1, 0.9, 0.8, dk),
+    b(0, 1.2, 0, 1.04, 0.24, 0.8, mid),
+    b(0, 1.36, 0, 0.82, 0.16, 0.64, iron),
+    b(0, 1.46, 0, 0.5, 0.08, 0.42, bright, true),
+    b(0, 0.96, 0.44, 0.22, 0.26, 0.06, bright, true),
+    b(0, 0.94, 0.48, 0.08, 0.14, 0.04, glow, true),
+    b(0, 0.56, 0.43, 0.3, 0.08, 0.05, dk),
+    b(-0.3, 0.56, 0.43, 0.08, 0.3, 0.05, dk),
+    b(0.3, 0.56, 0.43, 0.08, 0.3, 0.05, dk),
+    b(-0.62, 0.7, 0.14, 0.16, 0.4, 0.24, mid),
+    b(0.62, 0.7, 0.14, 0.16, 0.4, 0.24, mid),
+    b(0, 0.7, -0.4, 0.8, 0.7, 0.08, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE GLAS (espèce, v1.95)
+// Cloche de L'Abîme : cloche de bronze violet surmontée d'un battant, jupe évasée, lueur pâle sous le rebord.
+const GLAS: Vox[] = (() => {
+  const dk = 0x2a1c44;
+  const iron = 0x5a4a8c;
+  const mid = 0x8a70c8;
+  const bright = 0xc0a0ff;
+  const glow = 0xf0e8ff;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.9, dk),
+    b(0, 0.4, 0.14, 0.24, 0.34, 0.24, iron),
+    b(0.24, 0.4, 0.14, 0.24, 0.34, 0.24, iron),
+    b(0, 0.92, 0, 0.72, 0.7, 0.7, mid),
+    b(0, 1.34, 0, 0.86, 0.22, 0.86, bright),
+    b(0, 1.5, 0, 0.6, 0.16, 0.6, iron),
+    b(0, 1.68, 0, 0.34, 0.24, 0.34, mid),
+    b(0, 1.86, 0, 0.16, 0.16, 0.16, dk),
+    b(0, 1.98, 0, 0.08, 0.14, 0.08, bright, true),
+    b(0, 1.06, 0.36, 0.3, 0.3, 0.06, bright),
+    b(0, 1.06, 0.4, 0.12, 0.12, 0.04, glow, true),
+    b(-0.42, 0.86, 0.1, 0.16, 0.5, 0.22, mid),
+    b(0.42, 0.86, 0.1, 0.16, 0.5, 0.22, mid),
+    b(-0.42, 0.56, 0.18, 0.2, 0.16, 0.2, bright),
+    b(0.42, 0.56, 0.18, 0.2, 0.16, 0.2, bright),
+    b(0, 0.56, 0.34, 0.18, 0.22, 0.16, dk),
+    b(0, 1.1, -0.36, 0.5, 0.4, 0.08, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE PANTHÉON (espèce, v1.95)
+// Statue du Panthéon : marbre doré, couronne de laurier rayonnante, paume levée, socle à deux degrés.
+const PANTHEON: Vox[] = (() => {
+  const dk = 0x3a2e14;
+  const stone = 0x8a7a5a;
+  const mid = 0xd8b860;
+  const bright = 0xffe08a;
+  const glow = 0xfff8e0;
+  return [
+    b(0, 0.12, 0, 0.96, 0.24, 0.96, stone),
+    b(0, 0.32, 0, 0.72, 0.18, 0.72, dk),
+    b(0, 0.9, 0, 0.62, 0.96, 0.56, mid),
+    b(0, 1.0, 0.3, 0.4, 0.56, 0.06, bright),
+    b(0, 1.46, 0, 0.5, 0.22, 0.46, stone),
+    b(0, 1.64, 0, 0.36, 0.26, 0.34, mid),
+    b(0, 1.66, 0.19, 0.26, 0.1, 0.05, bright),
+    b(-0.08, 1.67, 0.22, 0.06, 0.05, 0.03, glow, true),
+    b(0.08, 1.67, 0.22, 0.06, 0.05, 0.03, glow, true),
+    b(0, 1.84, 0, 0.62, 0.1, 0.62, bright, true),
+    b(-0.26, 1.94, 0, 0.1, 0.2, 0.1, bright, true),
+    b(0.26, 1.94, 0, 0.1, 0.2, 0.1, bright, true),
+    b(0, 1.96, 0.26, 0.1, 0.2, 0.1, bright, true),
+    b(0, 1.96, -0.26, 0.1, 0.2, 0.1, bright, true),
+    b(-0.4, 1.1, 0.12, 0.18, 0.56, 0.22, mid),
+    b(0.46, 1.36, 0.2, 0.18, 0.8, 0.2, mid),
+    b(0.46, 1.8, 0.24, 0.24, 0.2, 0.24, bright),
+    b(0.46, 1.94, 0.24, 0.12, 0.12, 0.12, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE REMOUS (gardien, v1.95)
+// Gardien de la Dernière Porte : tourbillon de basalte violet, trois anneaux tournants, moyeu clair et œil pâle. Exporté à part : pool remousVis.
+export const REMOUS_BOSS: Vox[] = (() => {
+  const dk = 0x1e1430;
+  const stone = 0x4a3a6a;
+  const mid = 0x7a5ab8;
+  const bright = 0xb46cff;
+  const pale = 0xd8c0ff;
+  const glow = 0xf4ecff;
+  return [
+    b(0, 0.12, 0, 2.4, 0.24, 2.4, dk),
+    b(0, 0.4, 0, 2.0, 0.32, 2.0, stone),
+    b(0, 0.66, 0, 1.5, 0.2, 1.5, mid),
+    b(-0.9, 0.82, 0, 0.7, 0.14, 1.8, bright, true),
+    b(0.9, 0.82, 0, 0.7, 0.14, 1.8, bright, true),
+    b(0, 0.82, -0.9, 1.8, 0.14, 0.7, bright, true),
+    b(0, 0.82, 0.9, 1.8, 0.14, 0.7, bright, true),
+    b(0, 1.24, 0, 0.7, 0.7, 0.7, stone),
+    b(-0.66, 1.5, 0, 0.5, 0.2, 1.2, mid),
+    b(0.66, 1.5, 0, 0.5, 0.2, 1.2, mid),
+    b(0, 1.5, -0.66, 1.2, 0.2, 0.5, mid),
+    b(0, 1.5, 0.66, 1.2, 0.2, 0.5, mid),
+    b(0, 1.86, 0, 0.9, 0.26, 0.9, mid),
+    b(0, 2.1, 0, 0.5, 0.24, 0.5, stone),
+    b(-0.86, 2.06, 0, 0.24, 0.24, 0.24, bright, true),
+    b(0.86, 2.06, 0, 0.24, 0.24, 0.24, bright, true),
+    b(0, 2.06, -0.86, 0.24, 0.24, 0.24, bright, true),
+    b(0, 2.06, 0.86, 0.24, 0.24, 0.24, bright, true),
+    b(0, 2.38, 0, 0.64, 0.3, 0.64, pale),
+    b(0, 2.62, 0, 0.42, 0.2, 0.42, bright, true),
+    b(0, 2.78, 0, 0.22, 0.16, 0.22, glow, true),
+    b(0, 2.1, 0.42, 0.3, 0.3, 0.08, bright),
+    b(0, 2.1, 0.46, 0.16, 0.16, 0.04, glow, true),
+    b(-0.42, 1.24, 0.3, 0.2, 0.5, 0.2, stone),
+    b(0.42, 1.24, 0.3, 0.2, 0.5, 0.2, stone),
+    b(0, 1.1, -0.5, 0.7, 0.6, 0.12, dk),
+    b(0, 0.66, 0, 0.9, 0.06, 0.9, pale, true),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -6936,6 +7065,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   vigie: VIGIE,
   cendre: CENDRE,
   guetapens: GUETAPENS,
+  coffre: COFFRE,
+  glas: GLAS,
+  pantheon: PANTHEON,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

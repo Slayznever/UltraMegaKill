@@ -40,6 +40,7 @@
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
 // + 3 de la v1.91 (LE RÂLE, rafale de trois disques re-verrouillés sur ta position à chaque frappe — ne t'arrête pas après le premier ; L'UNIQUE, cercle verrouillé qui ne frappe que s'il est SEUL, aucun autre ennemi ordinaire à 6,0 m ou moins de lui — reste près d'un autre ennemi ; LE LAMINOIR, cône directionnel verrouillé de 7,0 m et 60° — sors de l'axe),
+// + 3 de la v1.95 (LE COFFRE, cercle à briser : le disque éclate si tu le vises et tires pendant l'armement ; LE GLAS, géométrie : un losange au sol dont les coins du carré sont sûrs ; LE PANTHÉON, onde d'orgueil : on passe dessous en glissant au moment de la frappe),
 // + 3 de la v1.94 (LA VIGIE, cercle qui ne frappe que dans ton dos ; LA CENDRE, télégraphe qui s'éteint avant la frappe 0,5 s plus tard ; LE GUET-APENS, cercle qui ne frappe que si la ligne de vue est coupée),
 // + 3 de la v1.93 (LA NASSE, aura qui se referme — sors des 6,0 m avant la fin des 2,4 s ; L'AMORCE, tir chargé 1,6 s puis un trait parable — pare ou esquive ; LE CONTRETEMPS, mêlée à deux temps, une feinte de 0,45 s sans dégât puis la vraie frappe de 0,55 s),
 // + 3 de la v1.92 (LA GUEUSE, projectile lourd : grosse orbe 0xd8c890 lente et non parable, télégraphe de 1,4 s — bouge ; LE CARREAU, géométrie : carré au sol 0xfff4d0 de 4,6 m de côté, 1,2 s, 16 dégâts — sors du carré ; LE BLINDEUR, soutien : bouclier temporaire de 18 points pendant 8,0 s à trois alliés ordinaires dans 6,5 m, recharge 5,0 à 6,2 s — tue-le d'abord),
@@ -200,6 +201,9 @@ export type EnemyType =
   | 'vigie'
   | 'cendre'
   | 'guetapens'
+  | 'coffre'
+  | 'glas'
+  | 'pantheon'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -240,7 +244,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93' | 'v1.94';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93' | 'v1.94' | 'v1.95';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2719,6 +2723,64 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xffe0b0, corpseColor: 0x3a2a18, heal: 22, points: 565, ranged: 0,
     newcomer: true, wave: 'v1.94',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.95)
+  // CE QU'IL FAIT : cercle à briser — il garde 9 à 14 m à vue (2,3 m/s). Depuis 5 à 14 m, à vue et recharge finie, il
+  // s'arrête et télégraphie 1,4 s un disque 0x5ac8ff de 3,4 m centré sur ta position verrouillée. Pendant l'armement, le
+  // joueur peut briser le disque : s'il tire (player.shotSeq) en visant le centre du disque (écart de 12° au plus entre
+  // son regard et la direction du centre, 16 m au plus), le disque éclate sans blesser personne. Sinon, à la fin : 15
+  // dégâts non parables à toute cible encore dans les 3,4 m (|Δy| < 2,6 m).
+  { type: 'coffre',
+    name: 'LE COFFRE',
+    role: 'Cercle à briser : disque 0x5ac8ff de 3,4 m, 1,4 s ; 15 dégâts — vise le centre du disque et tire pendant l’armement pour le briser',
+    tag: 'LE COFFRE — DISQUE 0x5ac8ff DE 3,4 m, 1,4 s, 15 DÉGÂTS : VISE LE DISQUE ET TIRE PENDANT L’ARMEMENT POUR LE BRISER',
+    behavior:
+      'Coffre-fort du Coffre (forcé en 2-02 SALLE DES COMPTES, 2-05 ARCHIVES FROIDES, 2-06 LE PÉAGE et 2-10 LE BUTIN) : il garde 9 à 14 m à vue (2,3 m/s). Depuis 5 à 14 m, à vue et recharge finie, il s’arrête et télégraphie 1,4 s un disque 0x5ac8ff de 3,4 m centré sur ta position au début de l’armement. Pendant ces 1,4 s, le disque peut être brisé : au premier tir du joueur (player.shotSeq) dont le regard, à cet instant, pointe vers le centre du disque à 12° près (et à 16 m au plus), la serrure saute et le disque éclate sans blesser personne. Sans tir valable, à la fin des 1,4 s : 15 dégâts non parables à toute cible encore dans les 3,4 m (|Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,8 à 3,6 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous ; un disque brisé ne blesse ni l’hôte ni l’invité.',
+    counter:
+      'Le disque 0x5ac8ff a une serrure : pendant les 1,4 s, vise son centre et tire une balle pour le briser (aucun dégât pour personne). Sinon, sors des 3,4 m avant la fin. 48 PV, 2,3 m/s : deux ou trois balles bien placées et il tombe.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-02',
+    hp: 48, speed: 2.3, radius: 0.58, height: 1.9, headY: 1.6, headR: 0.29,
+    color: 0x5ac8ff, corpseColor: 0x1c3a4a, heal: 20, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.95',
+  },
+  // CE QU'IL FAIT : géométrie, un LOSANGE — il garde 9 à 14 m à vue (2,2 m/s). Depuis 5 à 14 m, à vue et recharge finie,
+  // il s'arrête et télégraphie 1,25 s un losange 0xc0a0ff de 5,4 m de diagonale (demi-diagonale 2,7 m) centré sur ta
+  // position verrouillée : à la fin 16 dégâts non parables dans le losange (|Δx| + |Δz| ≤ 2,7 m) ; les coins du carré de
+  // 5,4 m de côté sont sûrs.
+  { type: 'glas',
+    name: 'LE GLAS',
+    role: 'Géométrie : un LOSANGE 0xc0a0ff de 5,4 m de diagonale (2,7 m sur chaque axe), 1,25 s, 16 dégâts — les coins du carré de 5,4 m sont sûrs',
+    tag: 'LE GLAS — LOSANGE 0xc0a0ff DE 5,4 m DE DIAGONALE, 1,25 s, 16 DÉGÂTS : LES COINS DU CARRÉ DE 5,4 m SONT SÛRS',
+    behavior:
+      'Cloche de L’Abîme (forcé en 4-02 LES FOSSES, 4-03 LE LAC NOIR, 4-09 LA DERNIÈRE PORTE et 4-10 LE CŒUR DE L’ABÎME) : il garde 9 à 14 m à vue (2,2 m/s). Depuis 5 à 14 m, à vue et recharge finie, il s’arrête et télégraphie 1,25 s un losange 0xc0a0ff de 5,4 m de diagonale (2,7 m du centre sur chaque axe) centré sur ta position au début de l’armement ; le télégraphe est un cadre carré de 3,8 m de côté tourné de 45° (7e champ = 3 dans groundRings). À la fin : 16 dégâts non parables à toute cible dans le losange (|x − lockX| + |z − lockZ| ≤ 2,7 m, |Δy| < 2,6 m). Les coins du carré de 5,4 m de côté qui contient le losange (à plus de 2,7 m sur x ou z) sont sûrs. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous et le losange est diffusé par tg.',
+    counter:
+      'Le losange se lit : le danger forme un losange, pas un carré. Recule sur un axe (x ou z) jusqu’à 2,7 m du centre : c’est dehors. Ou place-toi dans un coin du carré circonscrit (2,7 m sur x ET 2,7 m sur z) : le coin est sûr. 46 PV, 2,2 m/s.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-02',
+    hp: 46, speed: 2.2, radius: 0.58, height: 1.9, headY: 1.6, headR: 0.29,
+    color: 0xc0a0ff, corpseColor: 0x2a1c44, heal: 21, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.95',
+  },
+  // CE QU'IL FAIT : onde d'orgueil — il garde 9 à 14 m à vue (2,6 m/s). Depuis 5 à 14 m, à vue et recharge finie, il
+  // s'arrête et télégraphie 1,3 s un disque 0xffe08a de 4,0 m au point verrouillé. À la fin : 16 dégâts non parables dans
+  // les 4,0 m, sauf au joueur qui glisse (glissade, player.sliding) à cet instant : l'onde passe au-dessus de lui.
+  { type: 'pantheon',
+    name: 'LE PANTHÉON',
+    role: 'Onde d’orgueil : disque 0xffe08a de 4,0 m, 1,3 s, 16 dégâts — glisse (glissade) au moment de la frappe pour passer dessous',
+    tag: 'LE PANTHÉON — ONDE D’ORGUEIL : DISQUE 0xffe08a DE 4,0 m, 1,3 s, 16 DÉGÂTS ; GLISSE (GLISSADE) AU MOMENT DE LA FRAPPE POUR PASSER DESSOUS',
+    behavior:
+      'Statue du Panthéon (forcé en 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE et 5-10 L’ŒIL DE DIEU) : elle garde 9 à 14 m à vue (2,6 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle s’arrête et télégraphie 1,3 s un disque 0xffe08a de 4,0 m centré sur ta position au début de l’armement. À la fin : 16 dégâts non parables à toute cible encore dans les 4,0 m (|Δy| < 2,6 m), sauf au joueur en pleine glissade à cet instant (player.sliding : l’onde passe au-dessus de lui) — l’invité, qui ne glisse pas pour l’hôte, est touché s’il est dans le disque. Frappe 0,35 s, récupération 0,9 s, recharge 3,0 à 3,8 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous ; le disque est diffusé par tg.',
+    counter:
+      'L’onde 0xffe08a de 4,0 m balaie à hauteur d’homme : au moment de la frappe, entre en glissade (maintiens la glissade lancée à plus de 3,2 m/s) et elle passe au-dessus de toi, même au centre du disque. Sinon, sors des 4,0 m. 56 PV, 2,6 m/s : la plus résistante des trois.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-02',
+    hp: 56, speed: 2.6, radius: 0.6, height: 2.0, headY: 1.72, headR: 0.3,
+    color: 0xffe08a, corpseColor: 0x3a2e14, heal: 23, points: 560, ranged: 0,
+    newcomer: true, wave: 'v1.95',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2894,6 +2956,9 @@ export const V193_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.94 — Les trois espèces ajoutées par la vague v1.94 (LA VIGIE, LA CENDRE, LE GUET-APENS). */
 export const V194_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.94').map((e) => e.type);
 
+/** v1.95 — Les trois espèces ajoutées par la vague v1.95 (LE COFFRE, LE GLAS, LE PANTHÉON). */
+export const V195_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.95').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2965,4 +3030,5 @@ export const ENEMY_ROSTER_STATS = {
   v192: ENEMY_ROSTER.filter((e) => e.wave === 'v1.92').length,
   v193: ENEMY_ROSTER.filter((e) => e.wave === 'v1.93').length,
   v194: ENEMY_ROSTER.filter((e) => e.wave === 'v1.94').length,
+  v195: ENEMY_ROSTER.filter((e) => e.wave === 'v1.95').length,
 };

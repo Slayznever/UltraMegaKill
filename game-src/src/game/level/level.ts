@@ -345,7 +345,8 @@ export type RoomLayout =
   | 'voie'
   | 'bascule'
   | 'meurtriere'
-  | 'cenotaphe';
+  | 'cenotaphe'
+  | 'chandelier';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -423,6 +424,12 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   // (1,6 × 0,6 × 1,6 m) derrière la herse : deux jours de 1,1 m bordant le tombeau, des couloirs de flanc de 1,3 m au moins et un
   // passage central derrière le tombeau.
   cenotaphe: 'LE CÉNOTAPHE',
+  // v1.95 — 61e disposition, LE CHANDELIER, pour le chapitre 3 (LA FOURNAISE, indice 2) et le chapitre 5 (LE PANTHÉON, indice 4) :
+  // 3-08 SCORIES (27, ex-NEF DES GALERIES partagée avec 1-04 LE DÉTROIT (3)) et 5-04 LES GRANDES ORGUES (43, ex-ROTONDE DES
+  // STATUES partagée avec 5-07 LE TRÔNE VIDE (47)). LA NEF reste à la 1-04 (3) et LA ROTONDE reste à la 5-07 (47). Un fût de
+  // pierre central (1,2 × 2,6 × 1,2 m) et deux coupes basses (2,0 × 0,9 × 2,0 m) à (x − 3,4 ; cz + 1,8) et (x + 3,4 ; cz − 1,8)
+  // derrière la herse : deux jours de 1,8 m et de larges couloirs de flanc.
+  chandelier: 'LE CHANDELIER',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -517,7 +524,10 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // 7-07 (66) garde LE CARREFOUR et 7-08 (67) garde LE CHAS. La 6-06 (55) garde son décor et son tirage (salle de trame).
   64: 'engrenages',
   3: 'nef',
-  27: 'nef',
+  // v1.95 — 61e disposition, LE CHANDELIER : 3-08 SCORIES (27, ex-NEF DES GALERIES partagée avec 1-04 LE DÉTROIT (3)) et
+  // 5-04 LES GRANDES ORGUES (43, ex-ROTONDE DES STATUES partagée avec 5-07 LE TRÔNE VIDE (47)). LA NEF reste à la 1-04 (3) et
+  // LA ROTONDE reste à la 5-07 (47). Fût central (1,2 × 2,6 × 1,2 m) et deux coupes basses (2,0 × 0,9 × 2,0 m) derrière la herse.
+  27: 'chandelier',
   // v1.84 — 50e disposition, LE GRADIN, pour le chapitre 2 (LE COFFRE, indice 1) et le chapitre 4 (L'ABÎME, indice 3) :
   // 2-02 SALLE DES COMPTES (11, ex-COUR, partagée avec 4-09) et 4-02 LES FOSSES (31, ex-ESTRADE DES NOYÉS, partagée avec
   // 4-06 SANS FOND), deux niveaux sans gardien de salle et hors fin de chapitre. La 6-06 (55) garde son décor et son tirage.
@@ -529,7 +539,7 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // v1.47 (lot 4) — deux dispositions neuves des chapitres 5 à 7, hors niveaux à gardien de salle :
   // ROTONDE DES STATUES (Panthéon) en 5-03 (43) et 5-07 (47) ; GALERIES DE CONDUITES en 6-03 (53),
   // 6-07 (57), 7-03 (63) et 7-07 (67). TURBINES JUMELLES (54) et ENGRENAGES DE CUIVRE (64) restent.
-  43: 'rotonde',
+  43: 'chandelier',
   47: 'rotonde',
   53: 'conduites',
   // v1.92 : la 7-04 LE PONT DE LAMES (63) passe des CONDUITES à LA BASCULE (58e disposition) ; LES CONDUITES reste à la 6-03 (53).
@@ -1260,6 +1270,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x: x + 2.9, z: cz - 2.0, sx: 1.2, sy: 2.6, sz: 0.8 });
     blocks.push({ x: x - 2.9, z: cz - 3.4, sx: 1.6, sy: 0.6, sz: 1.6 });
     blocks.push({ x: x + 2.9, z: cz + 3.4, sx: 1.6, sy: 0.6, sz: 1.6 });
+  } else if (layout === 'chandelier') {
+    // Le Chandelier (v1.95, 61e disposition ; 3-08 SCORIES (27) et 5-04 LES GRANDES ORGUES (43)) : trois volumes SOLIDES derrière
+    // la herse, à z = cz = −0,56 l. 1) le fût central : 1,2 m de large, 2,6 m de haut, 1,2 m de long, à (x ; cz) ; 2) les deux
+    // coupes basses : 2,0 × 0,9 × 2,0 m à (x − 3,4 ; cz + 1,8) et (x + 3,4 ; cz − 1,8). Deux jours de 1,8 m entre le fût et chaque
+    // coupe, deux couloirs de flanc de plus de 2,7 m (salle de 10 à 12 m de large) et un passage central derrière le fût. Sas et
+    // arène du gardien (z ≥ −0,34 l) libres. Liserés, halos et brume : dressV195Layout.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 1.2, sy: 2.6, sz: 1.2 });
+    blocks.push({ x: x - 3.4, z: cz + 1.8, sx: 2.0, sy: 0.9, sz: 2.0 });
+    blocks.push({ x: x + 3.4, z: cz - 1.8, sx: 2.0, sy: 0.9, sz: 2.0 });
   } else if (layout === 'passerelle') {
     // La Passerelle (v1.89, 55e disposition ; 5-10 L'ŒIL DE DIEU (49) et 6-08 LA DYNAMO (57)) : une passerelle de steel posée
     // derrière la herse — deux garde-corps bas (1,0 m de haut, 0,9 m de large, longueurs min(6,0 ; 0,22 l)) à x ± 2,6 m autour
@@ -1851,6 +1871,20 @@ const V164_FORCED_ECUEIL: Record<number, EnemyType> = {
   };
   const V194_FORCED_GUETAPENS: Record<number, EnemyType> = {
     61: 'guetapens', 63: 'guetapens', 68: 'guetapens', 69: 'guetapens',    // 7-02, 7-04, 7-09, 7-10
+  };
+
+  // v1.95 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (2, 4 ou 5), hors salles historiques (slot 0).
+  // LE COFFRE en 2-02 SALLE DES COMPTES (11), 2-05 ARCHIVES FROIDES (14), 2-06 LE PÉAGE (15) et 2-10 LE BUTIN (19) ; LE GLAS en
+  // 4-02 LES FOSSES (31), 4-03 LE LAC NOIR (32), 4-09 LA DERNIÈRE PORTE (38) et 4-10 LE CŒUR DE L'ABÎME (39) ; LE PANTHÉON en
+  // 5-02 LES COLONNES (41), 5-03 LE CHŒUR DE MARBRE (42), 5-07 LE TRÔNE VIDE (46) et 5-10 L'ŒIL DE DIEU (49).
+  const V195_FORCED_COFFRE: Record<number, EnemyType> = {
+    11: 'coffre', 14: 'coffre', 15: 'coffre', 19: 'coffre',    // 2-02, 2-05, 2-06, 2-10
+  };
+  const V195_FORCED_GLAS: Record<number, EnemyType> = {
+    31: 'glas', 32: 'glas', 38: 'glas', 39: 'glas',    // 4-02, 4-03, 4-09, 4-10
+  };
+  const V195_FORCED_PANTHEON: Record<number, EnemyType> = {
+    41: 'pantheon', 42: 'pantheon', 46: 'pantheon', 49: 'pantheon',    // 5-02, 5-03, 5-07, 5-10
   };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -2982,6 +3016,33 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       const tx = p.x + d;
       if (Math.abs(d) > p.w - 1.6) return false;
       // Distance cercle (rayon 0,56 m de l'espèce) au rectangle du bloc : le point doit rester hors de tout bloc.
+      if (blk.some((b) => Math.hypot(Math.max(Math.abs(tx - b.x) - b.sx / 2, 0), Math.max(Math.abs(-8.5 - b.z) - b.sz / 2, 0)) < 0.56)) return false;
+      return !list.some((s) => s.type !== kind && Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - tx) < 1.5);
+    });
+    if (dx === undefined) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.95 — placement en dur, en dernier : un emplacement libre de plus porte LE COFFRE, LE GLAS ou LE PANTHÉON à z = −8,5
+  // (même effectif, aucun placement précédent effacé). Même règle de choix que la v1.94 : premier candidat à 1,5 m au moins de
+  // toute autre apparition du niveau, à 1,6 m au moins du mur et hors de tout bloc de disposition.
+  const forcedV195: [EnemyType, Record<number, EnemyType>, number[]][] = [
+    ['coffre', V195_FORCED_COFFRE, [0.0, -1.2, 2.2, -4.8, 4.6, 6.2, 7.4, -8.2]],
+    ['glas', V195_FORCED_GLAS, [3.3, 0.2, 4.4, -0.4, 6.0, -2.4, 7.2]],
+    ['pantheon', V195_FORCED_PANTHEON, [-1.2, 0.0, 2.2, -4.8, 4.6, 6.8, -8.2]],
+  ];
+  for (const [kind, map, cands] of forcedV195) {
+    if (!map[level]) continue;
+    const dx = cands.find((d) => {
+      const tx = p.x + d;
+      if (Math.abs(d) > p.w - 1.6) return false;
       if (blk.some((b) => Math.hypot(Math.max(Math.abs(tx - b.x) - b.sx / 2, 0), Math.max(Math.abs(-8.5 - b.z) - b.sz / 2, 0)) < 0.56)) return false;
       return !list.some((s) => s.type !== kind && Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - tx) < 1.5);
     });
@@ -6307,6 +6368,20 @@ void main() {
   }
 
 
+  private dressV195Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffe08a;
+    const copper = 0xffb050;
+    const cz = -l * 0.56;
+    // Liseré d'or au sommet du fût, liserés de cuivre sur les deux coupes, halos et brume basse (aucune lampe dynamique en plus).
+    this.lightBar(x, 2.64, cz, 1.0, 0.05, 1.0, gold, 0.6);
+    this.lightBar(x - 3.4, 0.94, cz + 1.8, 1.8, 0.05, 1.8, copper, 0.5);
+    this.lightBar(x + 3.4, 0.94, cz - 1.8, 1.8, 0.05, 1.8, copper, 0.5);
+    this.addGlow(x, 2.9, cz, gold, 1.6, 1.4, 0.12);
+    this.addGlow(x - 3.4, 1.3, cz + 1.8, copper, 2.2, 1.2, 0.1);
+    this.addGlow(x + 3.4, 1.3, cz - 1.8, copper, 2.2, 1.2, 0.1);
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.4, w * 0.26), 1.2, 2.2, gold, 0.06);
+  }
+
   private dressV194Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffe0a0;
     const copper = 0xffb050;
@@ -8311,6 +8386,40 @@ void main() {
           this.lightBar(x + sx * (sealS - 0.6), 0.07, sealZ + sz * (sealS - 0.6), 0.9, 0.05, 0.1, 0xffd27a, 0.42);
         }
       }
+      // v1.95 — PASSE VISUELLE : LES ARÈNES RESPIRENT — deux braseros allumés aux deux angles du carré de 7,0 m, en diagonale :
+      // (x − 3,5 ; sealZ − 3,5) et (x + 3,5 ; sealZ + 3,5). Rien d'autre : piédestal et cuve de fer (décor non solide, decoMat),
+      // braise, deux flammes en cônes additifs qui vacillent (pulsers, même animation que les braises et néons existants) et un
+      // halo additif (addGlow). Aucune lampe dynamique en plus : les 8 lampes restent 8 ; aucun décor existant retiré.
+      for (const [bx, bz] of [[x - sealS, sealZ - sealS], [x + sealS, sealZ + sealS]] as [number, number][]) {
+        const iron = this.decoMat(0x2e2620);
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 0.46), iron);
+        base.position.set(bx, 0.05, bz);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), iron);
+        post.position.set(bx, 0.45, bz);
+        const bowl = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.72), iron);
+        bowl.position.set(bx, 1.04, bz);
+        g.add(base, post, bowl);
+        this.group.add(g);
+        this.trackHeavy(g);
+        // Braise au fond de la cuve.
+        this.lightBar(bx, 1.2, bz, 0.5, 0.06, 0.5, 0xff8a3a, 0.9);
+        // Deux flammes : cône extérieur ambre, cône intérieur pâle, matériaux additifs qui vacillent (pulsers).
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0xffa050, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+        const outer = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.78, 6), flameMat);
+        outer.position.set(bx, 1.6, bz);
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.46, 6), coreMat);
+        inner.position.set(bx, 1.5, bz);
+        outer.userData.noShadow = true;
+        inner.userData.noShadow = true;
+        outer.userData.lvl = this.buildLevel;
+        inner.userData.lvl = this.buildLevel;
+        this.group.add(outer, inner);
+        this.pulsers.push({ mat: flameMat, base: 0.82, amp: 0.2, speed: 5.6, phase: bx * 0.7 + bz * 0.5, flicker: 0.5 });
+        this.pulsers.push({ mat: coreMat, base: 0.9, amp: 0.14, speed: 6.4, phase: bx * 0.9 + bz * 0.4 + 1.3, flicker: 0.35 });
+        this.addGlow(bx, 1.75, bz, 0xffa050, 2.2, 2.0, 0.2);
+      }
     }
 
     // L'Abîme : deux monolithes de basalte à liserés lumineux de chaque côté.
@@ -9271,6 +9380,8 @@ void main() {
     if (layout === 'meurtriere') this.dressV193Layout(x, w, l, h);
     // v1.94 — LE CÉNOTAPHE (1-02 et 1-10) : liserés d'or sur le tombeau et les stèles, de cuivre sur les dés, halos et brume basse.
     if (layout === 'cenotaphe') this.dressV194Layout(x, w, l, h);
+    // v1.95 — LE CHANDELIER (3-08 et 5-04) : liserés d'or sur le fût, de cuivre sur les coupes, halos et brume basse.
+    if (layout === 'chandelier') this.dressV195Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {

@@ -34,6 +34,7 @@ import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
 import { DESIGN_V191 } from '../data/gameV191Render';
+import { DESIGN_V195 } from '../data/gameV195Render';
 import { DESIGN_V194 } from '../data/gameV194Render';
 import { DESIGN_V193 } from '../data/gameV193Render';
 import { DESIGN_V192 } from '../data/gameV192Render';
@@ -943,6 +944,62 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v195" data-design-v195="true" data-design-v195-perf="true" data-design-v195-perf-status="mesuree">
+          <h5>LECTURE v1.95 — TROIS ESPÈCES (LE COFFRE, LE GLAS, LE PANTHÉON ; 151 → 154), 44e GARDIEN LE REMOUS (4-09 LA DERNIÈRE PORTE ; RÉPARTITION 5/5/6/6/5/7/10), 61e DISPOSITION LE CHANDELIER (3-08 SCORIES ET 5-04 LA NEF BLANCHE), PASSE D’ARÈNE 3D : DEUX BRASEROS ALLUMÉS AUX ANGLES OPPOSÉS DU CARRÉ DE 7,0 m DES 44 ARÈNES DE GARDIEN DE SALLE — CONTRÔLE DE TRAME : ARÈNE DE 4-09 LA DERNIÈRE PORTE, LE REMOUS EN COMBAT, 31,8 ms AU TOTAL, 276 APPELS, 95 794 TRIANGLES, 8 LAMPES, MÉDIANE, QUALITÉ MEDIUM</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.95 :</b> <Times text={DESIGN_V195.resume} />
+          </p>
+          <p>
+            <b>PASSE D’ARÈNE 3D :</b> <Times text={DESIGN_V195.visuel} />
+          </p>
+          <p>
+            <b>CONTENU :</b> <Times text={DESIGN_V195.contenu} />
+          </p>
+          <p>
+            <b>TRAME :</b> <Times text={DESIGN_V195.perf} />
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v195-table">
+              <caption>
+                Contrôle de trame v1.95 : profile(24, 6), qualité medium, 1440×900, navigateur cloud (ANGLE Metal sur Apple M4 Pro), 2026-12-30, arène de 4-09 LA DERNIÈRE PORTE pendant le combat de LE REMOUS. 8 lampes, comme en v1.94 ; aucun décor retiré, aucune qualité baissée. La mesure v1.94 (30,3 ms, 323 appels, 173 606 triangles) venait de l’arène de 6-08 LA DYNAMO : salles et gardiens différents, les deux relevés ne sont pas comparables strictement.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">SALLE / VUE</th>
+                  <th scope="col">MÉDIANE TOTALE</th>
+                  <th scope="col">P95</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">TRIANGLES</th>
+                  <th scope="col">LAMPES</th>
+                  <th scope="col">QUALITÉ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-perf-v195="4-09-garde">
+                  <th scope="row">4-09 LA DERNIÈRE PORTE, arène (LE REMOUS en combat)</th>
+                  <td data-label="MÉDIANE TOTALE">31,8 ms</td>
+                  <td data-label="P95">43,8 ms</td>
+                  <td data-label="APPELS">276</td>
+                  <td data-label="TRIANGLES">95 794</td>
+                  <td data-label="LAMPES">8</td>
+                  <td data-label="QUALITÉ">medium</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v195" onClick={() => audio.click()}>
+              SECTION v1.95 — #v195
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> <Times text={DESIGN_V195.verifs} />
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> <Times text={DESIGN_V195.limites} />
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v194" data-design-v194="true" data-design-v194-perf="true" data-design-v194-perf-status="mesuree">
