@@ -5,7 +5,7 @@
  *     placed by level/level.ts (dressChapterDeep, dressHall, dressChapterRelief,
  *     dressChapterReliefDeep, dressChapterAnim, dressV183/184/193*), counts (levels.ts LEVEL_META,
  *     levelHasSecret, bossData.ts ROOM_BOSSES) and existing gallery captures (gameCaptures.ts).
- *   - « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : the 148 species of enemyRoster.ts
+ *   - « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : the 151 species of enemyRoster.ts
  *     (rank, name, hp, survivalWave) placed by chapter from the placement data read in game-src
  *     (src/data/gameSpeciesLevels.ts, generated from level/level.ts, game.ts, enemyRoster.ts).
  *
@@ -58,7 +58,7 @@ const round = (value, digits = 3) => Number(value.toFixed(digits));
 // Check that the source functions referenced by the decor catalog exist in level.ts.
 const SOURCE_FUNCTIONS = [
   'dressChapterDeep', 'dressHall', 'dressChapterAnim', 'dressChapterRelief', 'dressChapterReliefDeep',
-  'dressV183Machine', 'dressV193Machine', 'dressV183Cuivre', 'dressV184Abime', 'dressV184Pantheon',
+  'dressV183Machine', 'dressV193Machine', 'dressV183Cuivre', 'dressV184Abime', 'dressV184Pantheon', 'dressV194Layout',
 ];
 for (const fn of SOURCE_FUNCTIONS) {
   if (!levelSrc.includes(`private ${fn}(`)) throw new Error(`Fonction absente de level.ts : ${fn}`);
@@ -279,7 +279,7 @@ const chapterTotals = {
   guardians: chapters3d.reduce((s, c) => s + c.guardianCount, 0),
   skulls: chapters3d.reduce((s, c) => s + c.skullCount, 0),
 };
-if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTotals.guardians !== 42 || chapterTotals.skulls !== 57) {
+if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTotals.guardians !== 43 || chapterTotals.skulls !== 57) {
   throw new Error(`Totaux inattendus : ${JSON.stringify(chapterTotals)}`);
 }
 
@@ -299,7 +299,7 @@ const roster = out.ENEMY_ROSTER.map((e, i) => ({
   fromChapter: e.fromChapter,
   wave: waveOf(e),
 }));
-if (roster.length !== 148) throw new Error(`Roster inattendu : ${roster.length}`);
+if (roster.length !== 151) throw new Error(`Roster inattendu : ${roster.length}`);
 const placementByType = new Map(out.SPECIES_LEVELS.map((row) => [row.type, row]));
 
 const waveNum = (wave) => Number(wave.slice(1).replace('.', ''));
@@ -403,8 +403,31 @@ const speciesTotals = {
   randomSum: speciesChapters.reduce((s, c) => s + c.randomCount, 0),
   speciesInChapters: allInChapters.size,
 };
-if (speciesTotals.speciesInChapters !== 148) {
+if (speciesTotals.speciesInChapters !== roster.length || roster.length !== 151) {
   throw new Error(`Espèces absentes des chapitres : ${roster.filter((sp) => !allInChapters.has(sp.type)).map((sp) => sp.name).join(', ')}`);
+}
+// Refus si la grille espèces × chapitres ne se recompte plus : chaque ligne est une paire unique
+// (espèce, chapitre), chaque chapitre vaut fixed + random, chaque espèce a au moins une ligne et le
+// total des lignes ne dépasse jamais espèces × chapitres.
+const linePairs = new Set();
+const linesFromTables = speciesChapters.reduce((sum, c) => {
+  if (c.count !== c.fixed.length + c.random.length) throw new Error(`Chapitre ${c.number} : compte incohérent`);
+  for (const row of [...c.fixed, ...c.random]) {
+    const key = `${row.type}|${c.number}`;
+    if (linePairs.has(key)) throw new Error(`Ligne en double : ${key}`);
+    linePairs.add(key);
+  }
+  return sum + c.count;
+}, 0);
+const gridMaximum = roster.length * speciesChapters.length;
+if (
+  linesFromTables !== speciesTotals.chapterSum ||
+  linesFromTables !== speciesTotals.fixedSum + speciesTotals.randomSum ||
+  linePairs.size !== linesFromTables ||
+  linesFromTables < roster.length ||
+  linesFromTables > gridMaximum
+) {
+  throw new Error(`Total des lignes incohérent : ${linesFromTables} lignes pour ${roster.length} espèces × ${speciesChapters.length} chapitres`);
 }
 
 const survival = [...roster]
@@ -416,7 +439,7 @@ const body = `// Pages « LES 7 CHAPITRES EN 3D » (#chapitres-3d) et « LES ESP
 // Sources : game-src/src/game/engine/renderData.ts (CHAPTER_AMBIENCE, ambienceIndexForLevel),
 // game-src/src/game/levels.ts (CHAPTERS, LEVEL_META, levelHasSecret), game-src/src/game/bossData.ts (ROOM_BOSSES),
 // game-src/src/game/level/level.ts (dressChapterDeep, dressHall, dressChapterRelief, dressChapterReliefDeep,
-// dressChapterAnim, dressV183/184/193*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 148 espèces),
+// dressChapterAnim, dressV183/184/193*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 151 espèces),
 // src/data/gameSpeciesLevels.ts (placements générés depuis level.ts, game.ts et enemyRoster.ts) et
 // src/data/gameCaptures.ts (captures existantes de la galerie).
 // Ne rien modifier à la main ici : relancer le script.

@@ -272,7 +272,8 @@ export function GameChapitres3D() {
 
       <p className="loc__foot">
         Chaque chapitre compte 10 niveaux et 10 boss de niveau (un par niveau). Les gardiens de salle sont les entrées de{' '}
-        <code>ROOM_BOSSES</code> (<code>bossData.ts</code>) : 4 / 5 / 6 / 5 / 5 / 7 / 10 = 42. Les crânes comptent les
+        <code>ROOM_BOSSES</code> (<code>bossData.ts</code>) : {CHAPTERS_3D.map((chapter) => chapter.guardianCount).join(' / ')} ={' '}
+        {CHAPTERS_3D_TOTALS.guardians}. Les crânes comptent les
         niveaux où <code>levelHasSecret</code> est vrai : 10 / 9 / 9 / 9 / 10 / 5 / 5 = 57. Le décor listé est celui des
         salles procédurales ; les salles historiques gardent leur décor propre. Voir aussi{' '}
         <a href="#especes-chapitres" onClick={() => audio.click()}>
@@ -283,6 +284,26 @@ export function GameChapitres3D() {
           LA PASSE 3D v1.93 DU CHAPITRE 6
         </a>
         .
+      </p>
+
+      <p className="loc__lead" data-cenotaphe-note="true">
+        <b>LE CÉNOTAPHE (60e disposition, chapitre 1 LE PRÉLUDE, 1-02 LES CENDRES et 1-10 LA VEILLE) :</b> cinq volumes
+        solides derrière la herse, à z = cz = −0,56 l — le tombeau central 2,4 × 1,1 × 5,4 m à (x ; cz), deux stèles
+        1,2 × 2,6 × 0,8 m à (x − 2,9 ; cz + 2,0) et (x + 2,9 ; cz − 2,0), deux dés de coin 1,6 × 0,6 × 1,6 m à
+        (x − 2,9 ; cz − 3,4) et (x + 2,9 ; cz + 3,4). Deux jours de 1,1 m entre le tombeau et chaque stèle, couloirs de
+        flanc d’au moins 1,3 m et passage central de 4,2 m derrière le tombeau ; sas et arène du gardien (z ≥ −0,34 l)
+        libres. Liseré d’or 0xffe0a0 sur le tombeau et les stèles, liseré de cuivre 0xffb050 sur les dés, trois halos,
+        brume basse, aucune lampe dynamique en plus (dressV194Layout). LE DÉDALE reste en 2-06 LE PÉAGE et LA DIAGONALE
+        reste en 4-10 LE CŒUR DE L’ABÎME.
+      </p>
+
+      <p className="loc__lead" data-arena-seal="true">
+        <b>PASSE D’ARÈNE 3D v1.94 — LE SCEAU D’ARÈNE 0xffd27a :</b> un seul ajout de décor, commun aux{' '}
+        {CHAPTERS_3D_TOTALS.guardians} arènes de gardien de salle (<code>if (roomBossForLevel(info.index))</code> dans{' '}
+        <code>level/level.ts</code>) : un carré doré de 7,0 m de côté tracé au sol par quatre barres lumineuses de 0,10 m de
+        large, à 7 cm du sol (0,05 m d’épaisseur, opacité 0,42), et quatre éclats d’angle de 0,9 m, centré sur le point
+        d’apparition du gardien (x ; zDoor + 5,0). Aucun décor n’est retiré, aucune lampe dynamique n’est ajoutée : les
+        barres passent par <code>lightBar</code> (lots fusionnés par teinte).
       </p>
     </section>
   );

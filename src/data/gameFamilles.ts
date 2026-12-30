@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 148 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 151 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -33,8 +33,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'cercle-fixe',
     num: '03',
     name: 'CERCLE FIXE VERROUILLÉ',
-    rule: 'Un cercle au sol est verrouillé sur ta position au début de l’armement, puis frappe à la fin si tu y es encore ; il frappe parfois deux fois au même point (LE RÉPONS : 0,95 s puis 0,55 s) ou trois fois en rafale, chaque disque re-verrouillé sur ta position au début de sa propre frappe (LE RÂLE : 3 × 0,6 s).',
-    source: 'enemies.ts (aiLoupe, aiRonde, aiDevin, aiEtau, aiSiphon, aiRepons, aiRale) et constantes LOUPE_ / RONDE_ / DEVIN_ / ETAU_ / SIPHON_ / REPONS_ / RALE_.',
+    rule: 'Un cercle au sol est verrouillé sur ta position au début de l’armement, puis frappe à la fin si tu y es encore ; il frappe parfois deux fois au même point (LE RÉPONS : 0,95 s puis 0,55 s) ou trois fois en rafale, chaque disque re-verrouillé sur ta position au début de sa propre frappe (LE RÂLE : 3 × 0,6 s) ; depuis la v1.94, LA CENDRE éteint son disque 0xffb070 de 3,8 m après 1,1 s, puis frappe 17 dégâts 0,5 s plus tard au même endroit.',
+    source: 'enemies.ts (aiLoupe, aiRonde, aiDevin, aiEtau, aiSiphon, aiRepons, aiRale, aiCendre) et constantes LOUPE_ / RONDE_ / DEVIN_ / ETAU_ / SIPHON_ / REPONS_ / RALE_ / CENDRE_.',
   },
   {
     id: 'cercle-mouvant',
@@ -47,8 +47,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'conditionnel',
     num: '05',
     name: 'DÉGÂTS CONDITIONNELS',
-    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge, ne pas avoir touché l’ennemi pendant l’armement, ou coque fermée hors armement (LE BÂILLANT ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse), ou ennemi seul à 6,0 m ou moins de lui (L’UNIQUE : le cercle s’éteint si un autre ennemi ordinaire est dans 6,0 m) ; le cercle se pare aussi au corps à corps (LE DÉCLIC : coup de mêlée face à elle à moins de 3,6 m dès 0,6 s).',
-    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiDeclic, aiAvance, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur, aiEteint, aiRevenant, aiBaillant, aiVrille, aiRenvoi, aiUnique) et constantes DECLIC_ / AVANCE_ / BAILLANT_ / VRILLE_ / RENVOI_ / UNIQUE_.',
+    rule: 'Le cercle ou l’onde ne blesse que sous une condition : au sol, en l’air, être intact (tous ses PV), avoir tiré, rester immobile, regarder, dasher, ligne de vue, hors du cercle ou refuge, ne pas avoir touché l’ennemi pendant l’armement, ou coque fermée hors armement (LE BÂILLANT ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse), ou ennemi seul à 6,0 m ou moins de lui (L’UNIQUE : le cercle s’éteint si un autre ennemi ordinaire est dans 6,0 m), ne plus regarder l’ennemi (LA VIGIE, v1.94 : disque 0x9fe8a0 de 3,6 m, 1,25 s, 16 dégâts seulement si tu ne la regardes plus) ou ligne de vue coupée (LE GUET-APENS, v1.94 : disque 0xffe0b0 de 3,8 m, 1,35 s, 18 dégâts seulement si la ligne de vue est coupée) ; le cercle se pare aussi au corps à corps (LE DÉCLIC : coup de mêlée face à elle à moins de 3,6 m dès 0,6 s).',
+    source: 'enemies.ts (aiSecousse, aiMuet, aiLice, aiPlanton, aiCharognard, aiFeinte, aiRancune, aiDime, aiCortege, aiPoigne, aiPalet, aiNourrice, aiFaraud, aiDeclic, aiAvance, aiSoupape, aiVoute, aiTrappe, aiBasilic, aiBride, aiArgus, aiPeseor, aiNiche, aiChapelle, aiRessac, aiEtreinte, aiCiseaux, aiSceleur, aiEteint, aiRevenant, aiBaillant, aiVrille, aiRenvoi, aiUnique, aiVigie, aiGuetapens) et constantes DECLIC_ / AVANCE_ / BAILLANT_ / VRILLE_ / RENVOI_ / UNIQUE_ / VIGIE_ / GUETAPENS_.',
   },
   {
     id: 'geometrie',
@@ -270,6 +270,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   nasse: { family: 'cercle-mouvant', windup: '2,4 s', damage: '18 (anneau 0xc8a8ff de 6,0 m refermé à 0,8 m autour du point verrouillé ; 0 dehors)' },
   amorce: { family: 'projectile', windup: '1,6 s', damage: '15 (trait 0xffe070 échelle 1,2, parable, 16 m/s, prédiction 0,2 s ; anneau 0xffd870 de 0,8 m à 1,8 m)' },
   contretemps: { family: 'contact', windup: '0,45 s (feinte) puis 0,55 s', damage: '18 au second temps (2,8 m ; la feinte 0xffb0e0 ne blesse pas)' },
+  vigie: { family: 'conditionnel', windup: '1,25 s', damage: '16 (disque 0x9fe8a0 de 3,6 m au point verrouillé) seulement si tu es dedans ET ne regardes plus LA VIGIE ; 0 si tu la regardes' },
+  cendre: { family: 'cercle-fixe', windup: '1,1 s', damage: '17 (disque 0xffb070 de 3,8 m au point verrouillé) 0,5 s après l’extinction du disque (1,6 s au total)' },
+  guetapens: { family: 'conditionnel', windup: '1,35 s', damage: '18 (disque 0xffe0b0 de 3,8 m au point verrouillé) seulement si tu es dedans ET la ligne de vue est coupée ; 0 à découvert' },
 };
 
 export interface FamilySpeciesRow {
@@ -346,7 +349,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 148 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 151 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;

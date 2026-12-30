@@ -26,7 +26,7 @@ export interface GameAttackRow {
   /** Identifiant du gardien (ROOM_BOSSES.id), utilisé dans #gardien-<id>. */
   ownerId: string;
   ownerName: string;
-  /** Rang du gardien dans ROOM_BOSSES (1 à 42). */
+  /** Rang du gardien dans ROOM_BOSSES (1 à 43). */
   ownerOrder: number;
   /** Numéro de chapitre affiché (1 à 7). */
   chapter: number;
@@ -38,7 +38,7 @@ export interface GameAttackRow {
 }
 
 export const GAME_ATTACKS_SOURCE =
-  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 42 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
+  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 43 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
 
 export const GAME_ATTACKS: GameAttackRow[] = [
   {
@@ -1408,6 +1408,44 @@ export const GAME_ATTACKS: GameAttackRow[] = [
     "levelIndex": 57,
     "levelCode": "6-08",
     "levelName": "LA DYNAMO"
+  },
+  {
+    "slug": "lampadaire-la-coulure",
+    "anchor": "attaque-lampadaire-la-coulure",
+    "name": "LA COULURE",
+    "windup": 1.1,
+    "damage": 14,
+    "text": "Deux cercles 0xffe0a0 tracés au sol autour du point verrouillé (ta position au début de l’armement) : le cercle extérieur de 5,0 m et le cercle intérieur de 2,4 m. Pendant 1,1 s la couronne comprise entre les deux s’arme. À la fin : 14 dégâts non parables à toute cible dans la couronne (plus de 2,4 m et jusqu’à 5,0 m du point verrouillé, |Δy| < 2,6 m). Le centre des 2,4 m est sûr : reste dedans, ou sors des 5,0 m.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "lampadaire",
+    "ownerName": "LE LAMPADAIRE",
+    "ownerOrder": 43,
+    "chapter": 1,
+    "chapterName": "PRÉLUDE",
+    "levelIndex": 9,
+    "levelCode": "1-10",
+    "levelName": "LA VEILLE"
+  },
+  {
+    "slug": "lampadaire-la-flambe",
+    "anchor": "attaque-lampadaire-la-flambe",
+    "name": "LA FLAMBE",
+    "windup": 0.9,
+    "damage": 12,
+    "text": "Un disque 0xffb050 de 3,2 m de rayon centré sur lui, tracé au sol, s’arme 0,9 s. À la fin : 12 dégâts non parables à toute cible dans les 3,2 m autour de lui (|Δy| < 2,6 m). Recule hors des 3,2 m : c’est l’attaque qui punit ceux qui restent collés au gardien. Frappe 0,35 s.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "lampadaire",
+    "ownerName": "LE LAMPADAIRE",
+    "ownerOrder": 43,
+    "chapter": 1,
+    "chapterName": "PRÉLUDE",
+    "levelIndex": 9,
+    "levelCode": "1-10",
+    "levelName": "LA VEILLE"
   }
 ];
 
@@ -1861,22 +1899,33 @@ export const GAME_ATTACKS_GUARDIANS = [
       "LA DÉCHARGE",
       "L’ARC"
     ]
+  },
+  {
+    "id": "lampadaire",
+    "order": 43,
+    "name": "LE LAMPADAIRE",
+    "levelCode": "1-10",
+    "count": 2,
+    "attacks": [
+      "LA COULURE",
+      "LA FLAMBE"
+    ]
   }
 ];
 
 export const GAME_ATTACKS_STATS = {
-  "total": 72,
-  "guardians": 42,
-  "guardiansWithAttacks": 42,
+  "total": 74,
+  "guardians": 43,
+  "guardiansWithAttacks": 43,
   "guardiansWithOne": 13,
-  "guardiansWithTwo": 28,
+  "guardiansWithTwo": 29,
   "guardiansWithThree": 1,
   "levelBosses": 70,
   "levelBossesWithAttacksTable": 0,
   "levelBossAttacks": 0,
   "chapters": 7,
   "chapterCounts": {
-    "1": 8,
+    "1": 10,
     "2": 6,
     "3": 10,
     "4": 10,
@@ -1887,7 +1936,7 @@ export const GAME_ATTACKS_STATS = {
   "typeCounts": {
     "melee": 4,
     "tir": 6,
-    "zone": 59,
+    "zone": 61,
     "controle": 2,
     "invocation": 1
   },

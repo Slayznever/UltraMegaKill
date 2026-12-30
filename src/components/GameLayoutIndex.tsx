@@ -74,7 +74,7 @@ function LayoutCard({ row, order }: { row: LayoutRow; order: number }) {
 }
 
 /**
- * Page « LES 59 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
+ * Page « LES 60 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
  * (nom, identifiant technique, chapitre déduit du code de niveau, niveaux et nombre de niveaux),
  * recherche par nom et filtre par chapitre, lien profond #disposition-<id>.
  */
@@ -148,7 +148,10 @@ export function GameLayoutIndex() {
         <a href="#copper-levels-table" onClick={() => audio.click()}>
           LE TABLEAU DU CHAPITRE 7
         </a>{' '}
-        et la 59e dans{' '}
+        et la 60e dans{' '}
+        <a href="#v194" onClick={() => audio.click()}>
+          LA VAGUE v1.94
+        </a>, la 59e dans{' '}
         <a href="#v193" onClick={() => audio.click()}>
           LA VAGUE v1.93
         </a>, la 58e dans{' '}
@@ -197,6 +200,17 @@ export function GameLayoutIndex() {
         </a>
         . Chaque fiche a son lien profond : <code>#disposition-&lt;id&gt;</code> (par exemple{' '}
         <code>#disposition-croisillon</code>).
+      </p>
+
+      <p className="grn-note" data-cenotaphe-note="true">
+        <b>LE CÉNOTAPHE (60e disposition, chapitre 1 LE PRÉLUDE, 1-02 LES CENDRES et 1-10 LA VEILLE) :</b> cinq volumes
+        solides derrière la herse, à z = cz = −0,56 l — le tombeau central 2,4 × 1,1 × 5,4 m à (x ; cz), deux stèles
+        1,2 × 2,6 × 0,8 m à (x − 2,9 ; cz + 2,0) et (x + 2,9 ; cz − 2,0), deux dés de coin 1,6 × 0,6 × 1,6 m à
+        (x − 2,9 ; cz − 3,4) et (x + 2,9 ; cz + 3,4). Deux jours de 1,1 m entre le tombeau et chaque stèle, couloirs de
+        flanc d’au moins 1,3 m et passage central de 4,2 m derrière le tombeau ; sas et arène du gardien (z ≥ −0,34 l)
+        libres. Dressage : liseré d’or 0xffe0a0 au sommet du tombeau (2,2 × 5,2 m) et des stèles, liseré de cuivre
+        0xffb050 au sommet des dés, trois halos, brume basse, aucune lampe dynamique en plus (dressV194Layout). LE DÉDALE
+        reste en 2-06 LE PÉAGE et LA DIAGONALE reste en 4-10 LE CŒUR DE L’ABÎME.
       </p>
 
       <p

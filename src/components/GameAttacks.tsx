@@ -74,7 +74,7 @@ function ExtremeLinks({ rows }: { rows: typeof GAME_ATTACKS_EXTREMES.longest }) 
 }
 
 /**
- * Page « LES ATTAQUES » (#attaques) : les 72 attaques nommées des 42 gardiens de salle, lues
+ * Page « LES ATTAQUES » (#attaques) : les 74 attaques nommées des 43 gardiens de salle, lues
  * dans le tableau attacks de ROOM_BOSSES (bossData.ts). Tri par télégraphe, dégâts ou nom,
  * filtres par chapitre et par type, compteur, ancre #attaque-<slug> par attaque.
  * Les 70 boss de niveau n'ont pas de tableau attacks nommé de la même façon : aucune de leurs

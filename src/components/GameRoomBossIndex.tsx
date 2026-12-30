@@ -117,7 +117,7 @@ function GuardianCard({ row }: { row: GuardianRow }) {
 }
 
 /**
- * Page « LES 42 GARDIENS DE SALLE » : les 42 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
+ * Page « LES 43 GARDIENS DE SALLE » : les 43 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
  * leur niveau (levels.ts, LEVEL_META). Tri par chapitre, PV ou type d’attaque, recherche locale,
  * une fiche par gardien avec le lien profond #gardien-<id>.
  */
@@ -165,7 +165,7 @@ export function GameRoomBossIndex() {
     <section id="gardiens-salle" className="guide-section gsl" aria-labelledby="gardiens-salle-title">
       <SectionHead
         id="gardiens-salle"
-        kicker="08++ // LES 42 GARDIENS DE SALLE"
+        kicker={`08++ // LES ${GUARDIAN_COUNT} GARDIENS DE SALLE`}
         title={
           <>
             LES {GUARDIAN_COUNT} GARDIENS DE SALLE,
@@ -197,6 +197,15 @@ export function GameRoomBossIndex() {
           LES ATTAQUES
         </a>
         .
+      </p>
+
+      <p className="grn-note" data-arena-seal="true">
+        <b>PASSE D’ARÈNE 3D v1.94 — LE SCEAU D’ARÈNE :</b> le bloc <code>if (roomBossForLevel(info.index))</code> de{' '}
+        <code>level/level.ts</code> ajoute un seul décor commun aux {GUARDIAN_COUNT} arènes de gardien de salle : un carré
+        doré <code>0xffd27a</code> de 7,0 m de côté tracé au sol par quatre barres lumineuses de 0,10 m de large, à 7 cm du
+        sol (0,05 m d’épaisseur, opacité 0,42), et quatre éclats d’angle de 0,9 m ; il est centré sur le point d’apparition
+        du gardien (x ; zDoor + 5,0). Aucun décor n’est retiré, aucune lampe dynamique n’est ajoutée : les barres passent par{' '}
+        <code>lightBar</code> (lots fusionnés par teinte). Le halo de la herse et le seuil de la v1.87 sont conservés.
       </p>
 
       <p className="gsl__stats" data-gsl-total={GUARDIAN_COUNT} data-guardians-total={GUARDIAN_COUNT}>

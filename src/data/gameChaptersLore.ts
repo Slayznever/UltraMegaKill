@@ -3,7 +3,7 @@
 // Sources : game-src/src/game/engine/renderData.ts (CHAPTER_AMBIENCE, ambienceIndexForLevel),
 // game-src/src/game/levels.ts (CHAPTERS, LEVEL_META, levelHasSecret), game-src/src/game/bossData.ts (ROOM_BOSSES),
 // game-src/src/game/level/level.ts (dressChapterDeep, dressHall, dressChapterRelief, dressChapterReliefDeep,
-// dressChapterAnim, dressV183/184/193*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 148 espèces),
+// dressChapterAnim, dressV183/184/193*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 151 espèces),
 // src/data/gameSpeciesLevels.ts (placements générés depuis level.ts, game.ts et enemyRoster.ts) et
 // src/data/gameCaptures.ts (captures existantes de la galerie).
 // Ne rien modifier à la main ici : relancer le script.
@@ -159,7 +159,7 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
     ],
     "levelCount": 10,
     "levelBossCount": 10,
-    "guardianCount": 4,
+    "guardianCount": 5,
     "guardians": [
       {
         "id": "brasier",
@@ -176,6 +176,10 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
       {
         "id": "piston",
         "name": "LE PISTON"
+      },
+      {
+        "id": "lampadaire",
+        "name": "LE LAMPADAIRE"
       }
     ],
     "skullCount": 10,
@@ -1687,7 +1691,7 @@ export const CHAPTERS_3D_TOTALS = {
   "chapters": 7,
   "levels": 70,
   "levelBosses": 70,
-  "guardians": 42,
+  "guardians": 43,
   "skulls": 57
 };
 
@@ -2058,6 +2062,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "1-07"
         ],
         "hard": []
+      },
+      {
+        "type": "vigie",
+        "rank": 149,
+        "rankLabel": "149e",
+        "name": "LA VIGIE",
+        "hp": 44,
+        "survivalWave": 12,
+        "fromChapter": 0,
+        "wave": "v1.94",
+        "placement": "Forcé 1-02 · 1-05 · 1-07 · 1-08",
+        "forced": [
+          "1-02",
+          "1-05",
+          "1-07",
+          "1-08"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -2074,8 +2096,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "poolCount": 9,
         "spawn": [
           "1-03",
-          "1-06",
-          "1-10"
+          "1-06"
         ]
       },
       {
@@ -2090,7 +2111,6 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 6,
         "spawn": [
-          "1-05",
           "1-08",
           "1-09"
         ]
@@ -2108,7 +2128,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "poolCount": 9,
         "spawn": [
           "1-04",
-          "1-06"
+          "1-06",
+          "1-10"
         ]
       },
       {
@@ -2123,7 +2144,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
-          "1-09"
+          "1-09",
+          "1-10"
         ]
       },
       {
@@ -2168,8 +2190,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "spawn": [
           "1-06",
           "1-08",
-          "1-09",
-          "1-10"
+          "1-09"
         ]
       },
       {
@@ -2233,7 +2254,6 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "poolCount": 5,
         "spawn": [
           "1-07",
-          "1-08",
           "1-10"
         ]
       },
@@ -2248,9 +2268,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 1,
-        "spawn": [
-          "1-10"
-        ]
+        "spawn": []
       },
       {
         "type": "bondisseur",
@@ -2263,9 +2281,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
-        "spawn": [
-          "1-10"
-        ]
+        "spawn": []
       },
       {
         "type": "lucarne",
@@ -2284,8 +2300,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 38,
-    "fixedCount": 24,
+    "count": 39,
+    "fixedCount": 25,
     "randomCount": 14
   },
   {
@@ -3672,6 +3688,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "3-09"
         ],
         "hard": []
+      },
+      {
+        "type": "cendre",
+        "rank": 150,
+        "rankLabel": "150e",
+        "name": "LA CENDRE",
+        "hp": 50,
+        "survivalWave": 12,
+        "fromChapter": 2,
+        "wave": "v1.94",
+        "placement": "Forcé 3-02 · 3-03 · 3-07 · 3-10",
+        "forced": [
+          "3-02",
+          "3-03",
+          "3-07",
+          "3-10"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -3744,8 +3778,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
-          "3-06",
-          "3-10"
+          "3-06"
         ]
       },
       {
@@ -3852,8 +3885,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 54,
-    "fixedCount": 42,
+    "count": 55,
+    "fixedCount": 43,
     "randomCount": 12
   },
   {
@@ -7683,6 +7716,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "7-08"
         ],
         "hard": []
+      },
+      {
+        "type": "guetapens",
+        "rank": 151,
+        "rankLabel": "151e",
+        "name": "LE GUET-APENS",
+        "hp": 54,
+        "survivalWave": 12,
+        "fromChapter": 6,
+        "wave": "v1.94",
+        "placement": "Forcé 7-02 · 7-04 · 7-09 · 7-10",
+        "forced": [
+          "7-02",
+          "7-04",
+          "7-09",
+          "7-10"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -7743,9 +7794,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
-        "spawn": [
-          "7-10"
-        ]
+        "spawn": []
       },
       {
         "type": "soldier",
@@ -8049,28 +8098,28 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 74,
-    "fixedCount": 49,
+    "count": 75,
+    "fixedCount": 50,
     "randomCount": 25
   }
 ];
 
 export const SPECIES_CHAPTERS_TOTALS = {
-  "total": 148,
+  "total": 151,
   "chapters": 7,
   "chapterCounts": {
-    "1": 38,
+    "1": 39,
     "2": 48,
-    "3": 54,
+    "3": 55,
     "4": 48,
     "5": 72,
     "6": 76,
-    "7": 74
+    "7": 75
   },
-  "chapterSum": 410,
-  "fixedSum": 293,
+  "chapterSum": 413,
+  "fixedSum": 296,
   "randomSum": 117,
-  "speciesInChapters": 148
+  "speciesInChapters": 151
 };
 
 export const SPECIES_SURVIVAL = [
@@ -9483,6 +9532,39 @@ export const SPECIES_SURVIVAL = [
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
+    "type": "vigie",
+    "rank": 149,
+    "rankLabel": "149e",
+    "name": "LA VIGIE",
+    "hp": 44,
+    "survivalWave": 12,
+    "fromChapter": 0,
+    "wave": "v1.94",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
+    "type": "cendre",
+    "rank": 150,
+    "rankLabel": "150e",
+    "name": "LA CENDRE",
+    "hp": 50,
+    "survivalWave": 12,
+    "fromChapter": 2,
+    "wave": "v1.94",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
+    "type": "guetapens",
+    "rank": 151,
+    "rankLabel": "151e",
+    "name": "LE GUET-APENS",
+    "hp": 54,
+    "survivalWave": 12,
+    "fromChapter": 6,
+    "wave": "v1.94",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
     "type": "gemeau",
     "rank": 29,
     "rankLabel": "29e",
@@ -10167,13 +10249,22 @@ export const SPECIES_WAVES: { wave: string; count: number; species: string[] }[]
       "L’AMORCE",
       "LE CONTRETEMPS"
     ]
+  },
+  {
+    "wave": "v1.94",
+    "count": 3,
+    "species": [
+      "LA VIGIE",
+      "LA CENDRE",
+      "LE GUET-APENS"
+    ]
   }
 ];
 
 export const SPECIES_WAVES_TOTALS = {
-  "documented": 138,
+  "documented": 141,
   "undocumented": 10,
-  "waves": 54
+  "waves": 55
 };
 
 /** Espèces historiques sans vague d'ajout documentée dans enemyRoster.ts. */
@@ -10202,7 +10293,7 @@ export const SURVIVAL_POOL_INFO = {
     "stray",
     "schism"
   ],
-  "union": 148,
+  "union": 151,
   "unionAllRoster": true,
   "unknownInPool": []
 };

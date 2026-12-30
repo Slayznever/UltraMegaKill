@@ -68,10 +68,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "chariot": "LE CHARIOT",
   "voie": "LA VOIE",
   "bascule": "LA BASCULE",
-  "meurtriere": "LA MEURTRIÈRE"
+  "meurtriere": "LA MEURTRIÈRE",
+  "cenotaphe": "LE CÉNOTAPHE"
 };
 
-export const GAME_LAYOUT_COUNT = 59;
+export const GAME_LAYOUT_COUNT = 60;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -282,7 +283,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "dedale",
     "name": "LE DÉDALE",
     "levels": [
-      "1-02",
       "2-06"
     ]
   },
@@ -359,7 +359,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "diagonale",
     "name": "LA DIAGONALE",
     "levels": [
-      "1-10",
       "4-10"
     ]
   },
@@ -475,6 +474,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "name": "LA MEURTRIÈRE",
     "levels": [
       "7-06"
+    ]
+  },
+  {
+    "id": "cenotaphe",
+    "name": "LE CÉNOTAPHE",
+    "levels": [
+      "1-02",
+      "1-10"
     ]
   }
 ];

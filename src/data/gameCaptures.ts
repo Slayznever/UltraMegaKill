@@ -962,6 +962,7 @@ const CAPTURES: GameCapture[] = [
 /** Les captures v1.89 ouvrent la galerie, puis les v1.88, les v1.87, les v1.86, les v1.85, les v1.84, les v1.83, les v1.82, les v1.81, les v1.80, puis les v1.79, les v1.78, les v1.77, puis les v1.76, puis les v1.75, les v1.74, les v1.73, les v1.72, v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 /** Les captures v1.88 ouvrent la galerie, puis les v1.87, les v1.86, les v1.85, les v1.84, les v1.83, les v1.82, les v1.81, les v1.80, puis les v1.79, les v1.78, les v1.77, puis les v1.76, puis les v1.75, les v1.74, les v1.73, les v1.72, v1.70, v1.69, v1.68, v1.67, v1.66, v1.65, v1.64, v1.63, v1.62, v1.61, v1.60, v1.59, v1.58, v1.57, v1.56, v1.55, v1.54, v1.53, v1.52, v1.51, v1.50, v1.49, v1.48, v1.47 et le reste dans l’ordre existant. */
 export const GAME_CAPTURES: GameCapture[] = [
+  ...CAPTURES.filter((capture) => capture.id.startsWith('v194-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v190-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v189-')),
   ...CAPTURES.filter((capture) => capture.id.startsWith('v188-')),
@@ -1018,6 +1019,7 @@ export const GAME_CAPTURES: GameCapture[] = [
   ...CAPTURES.filter((capture) => capture.id.startsWith('v137-')),
   ...CAPTURES.filter(
     (capture) =>
+      !capture.id.startsWith('v194-') &&
       !capture.id.startsWith('v167-') &&
       !capture.id.startsWith('v166-') &&
       !capture.id.startsWith('v165-') &&

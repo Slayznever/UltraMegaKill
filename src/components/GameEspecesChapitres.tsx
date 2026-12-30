@@ -87,7 +87,7 @@ function RandomRow({ row }: { row: ChapterSpeciesRandomRow }) {
 }
 
 /**
- * Page « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : les 148 espèces de ENEMY_ROSTER
+ * Page « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : les 151 espèces de ENEMY_ROSTER
  * (enemyRoster.ts) réparties par chapitre selon les placements réels lus dans game-src
  * (spawns de niveau, CHAPTER_POOLS, placements forcés et posés en dur de gameSpeciesLevels.ts),
  * puis la section Survie (survivalWave et survivalPool). Ancre #espece-chapitre-<n> par chapitre.
