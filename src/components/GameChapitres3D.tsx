@@ -1,0 +1,289 @@
+import { CHAPTERS_3D, CHAPTERS_3D_TOTALS, LORE_SOURCE } from '../data/gameChaptersLore';
+import { audio } from '../lib/audio';
+import { SectionHead } from './ui';
+
+const fmtDensity = (value: number): string => value.toFixed(3).replace('.', ',');
+const fmtDecimal = (value: number): string => String(value).replace('.', ',');
+
+/**
+ * Page « LES 7 CHAPITRES EN 3D » (#chapitres-3d) : pour chaque chapitre, son nom, son
+ * sous-titre, son ambiance (CHAPTER_AMBIENCE et ambienceIndexForLevel de renderData.ts),
+ * les éléments de décor réellement posés par level.ts, et ses compteurs (LEVEL_META,
+ * levelHasSecret, ROOM_BOSSES). Une fiche par chapitre, ancre #chapitre-3d-<n>.
+ */
+export function GameChapitres3D() {
+  return (
+    <section id="chapitres-3d" className="loc" aria-labelledby="chapitres-3d-title" data-lore-page="chapitres-3d">
+      <SectionHead
+        id="chapitres-3d"
+        kicker="08++++++ // LES 7 CHAPITRES EN 3D — AMBIANCE, DÉCOR ET COMPTEURS"
+        title="LES 7 CHAPITRES EN 3D"
+        intro={
+          <>
+            Ce que le jeu pose vraiment dans chaque chapitre : son ambiance, lue dans{' '}
+            <code>renderData.ts</code> (brume, air, dôme, exposition), et les éléments de décor posés par{' '}
+            <code>level/level.ts</code> — tuyauteries, cheminées, rouages, portiques, conduites, colonnes, herse,
+            brumes, lampes. Les compteurs (niveaux, boss de niveau, gardiens de salle, crânes) sortent de{' '}
+            <code>levels.ts</code>, <code>levelHasSecret</code> et <code>bossData.ts</code>.
+          </>
+        }
+      />
+
+      <p className="loc__lead" data-lore-source={LORE_SOURCE}>
+        Une fiche par chapitre, <b>#chapitre-3d-1</b> à <b>#chapitre-3d-7</b>. Les noms d’éléments reprennent ceux du
+        source ; la fonction de <code>level.ts</code> qui les pose est indiquée entre parenthèses. Le tableau récapitulatif
+        en fin de section donne les totaux des sept chapitres.
+      </p>
+
+      <p className="loc__stats" data-chapitres3d-stats="true">
+        {CHAPTERS_3D_TOTALS.chapters} CHAPITRES · {CHAPTERS_3D_TOTALS.levels} NIVEAUX · {CHAPTERS_3D_TOTALS.levelBosses} BOSS
+        DE NIVEAU · {CHAPTERS_3D_TOTALS.guardians} GARDIENS DE SALLE · {CHAPTERS_3D_TOTALS.skulls} CRÂNES
+      </p>
+
+      <ul className="loc-keynums" aria-label="Les chiffres clés des 7 chapitres en 3D">
+        <li className="loc-keynum loc-keynum--gold" data-lore-key="chapitres">
+          <b>{CHAPTERS_3D_TOTALS.chapters}</b>
+          <span>CHAPITRES</span>
+        </li>
+        <li className="loc-keynum loc-keynum--copper" data-lore-key="niveaux">
+          <b>{CHAPTERS_3D_TOTALS.levels}</b>
+          <span>NIVEAUX (10 PAR CHAPITRE)</span>
+        </li>
+        <li className="loc-keynum loc-keynum--patina" data-lore-key="boss-niveau">
+          <b>{CHAPTERS_3D_TOTALS.levelBosses}</b>
+          <span>BOSS DE NIVEAU (10 PAR CHAPITRE)</span>
+        </li>
+        <li className="loc-keynum loc-keynum--red" data-lore-key="gardiens">
+          <b>{CHAPTERS_3D_TOTALS.guardians}</b>
+          <span>GARDIENS DE SALLE</span>
+        </li>
+        <li className="loc-keynum loc-keynum--ivory" data-lore-key="cranes">
+          <b>{CHAPTERS_3D_TOTALS.skulls}</b>
+          <span>CRÂNES</span>
+        </li>
+      </ul>
+
+      <nav className="loc-toc" aria-label="Chapitres de la page LES 7 CHAPITRES EN 3D">
+        {CHAPTERS_3D.map((chapter) => (
+          <a key={chapter.number} href={`#chapitre-3d-${chapter.number}`} onClick={() => audio.click()}>
+            {chapter.number} · {chapter.name}
+          </a>
+        ))}
+        <a href="#chapitres-3d-tableau" onClick={() => audio.click()}>
+          TABLEAU RÉCAPITULATIF
+        </a>
+      </nav>
+
+      <div className="loc-chapters">
+        {CHAPTERS_3D.map((chapter) => (
+          <article
+            key={chapter.number}
+            id={`chapitre-3d-${chapter.number}`}
+            className="loc-chapter"
+            data-chapitre3d={chapter.number}
+            style={{ ['--loc-accent' as string]: chapter.color }}
+          >
+            <header className="loc-chapter__head">
+              <span className="loc-chapter__num">CHAPITRE {chapter.number}</span>
+              <h3>{chapter.name}</h3>
+              <span className="loc-chapter__sub">{chapter.subtitle}</span>
+            </header>
+
+            <p className="loc-chapter__counts">
+              {chapter.levelCount} NIVEAUX · {chapter.levelBossCount} BOSS DE NIVEAU · {chapter.guardianCount}{' '}
+              {chapter.guardianCount > 1 ? 'GARDIENS DE SALLE' : 'GARDIEN DE SALLE'} · {chapter.skullCount}{' '}
+              {chapter.skullCount > 1 ? 'CRÂNES' : 'CRÂNE'}
+            </p>
+
+            <dl className="loc-facts">
+              <div>
+                <dt>AMBIANCE</dt>
+                <dd>
+                  <b>{chapter.ambience.title}</b> (<code>{chapter.ambience.key}</code>) — brume{' '}
+                  <span className="loc-swatch" style={{ background: chapter.ambience.fog }} aria-hidden="true" />{' '}
+                  <code>{chapter.ambience.fog}</code>, densité {fmtDensity(chapter.ambience.fogDensity)} · air :{' '}
+                  {chapter.ambience.airLabel} (<code>{chapter.ambience.airKind}</code>) · dôme : zénith{' '}
+                  <code>{chapter.ambience.domeTop}</code>, horizon <code>{chapter.ambience.domeHorizon}</code>, soleil{' '}
+                  <code>{chapter.ambience.domeSun}</code>, étoiles {fmtDecimal(chapter.ambience.domeStars)} · lumière
+                  ambiante <code>{chapter.ambience.ambient}</code> (intensité{' '}
+                  {fmtDecimal(chapter.ambience.ambientInt)}) · exposition lunaire{' '}
+                  {fmtDecimal(chapter.ambience.moonExposure)}.
+                  {chapter.ambience.variants.length > 0 ? (
+                    <>
+                      {' '}
+                      Ambiances de salle :{' '}
+                      {chapter.ambience.variants.map((variant, index) => (
+                        <span key={variant.key}>
+                          {index > 0 ? ' ; ' : ''}
+                          <b>{variant.title}</b> (<code>{variant.key}</code>) sur {variant.levels.join(' · ')}
+                        </span>
+                      ))}
+                      .
+                    </>
+                  ) : null}
+                </dd>
+              </div>
+              <div>
+                <dt>NIVEAUX</dt>
+                <dd>
+                  {chapter.levels.map((level, index) => (
+                    <span key={level.code}>
+                      {index > 0 ? ' · ' : ''}
+                      <code>{level.code}</code> {level.name}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+              <div>
+                <dt>GARDIENS DE SALLE</dt>
+                <dd>
+                  {chapter.guardians.length > 0
+                    ? chapter.guardians.map((guardian, index) => (
+                        <span key={guardian.id}>
+                          {index > 0 ? ' · ' : ''}
+                          <a href={`#gardien-${guardian.id}`} onClick={() => audio.click()}>
+                            {guardian.name}
+                          </a>
+                        </span>
+                      ))
+                    : 'Aucun gardien de salle dans ROOM_BOSSES pour ce chapitre.'}
+                </dd>
+              </div>
+            </dl>
+
+            <h4 className="loc-chapter__title">DÉCOR POSÉ DANS LES SALLES ({chapter.decor.length})</h4>
+            <ul className="loc-decor">
+              {chapter.decor.map((item) => (
+                <li key={item.label}>
+                  <span>{item.label}</span>
+                  <code>{item.source}</code>
+                </li>
+              ))}
+            </ul>
+
+            {chapter.note ? <p className="loc-chapter__note">{chapter.note}</p> : null}
+
+            {chapter.captures.length > 0 ? (
+              <p className="loc-chapter__captures">
+                <b>CAPTURES DE LA GALERIE POUR CE CHAPITRE :</b>{' '}
+                {chapter.captures.map((capture, index) => (
+                  <span key={capture.id}>
+                    {index > 0 ? ' · ' : ''}« {capture.title} »
+                  </span>
+                ))}
+                . Aucune image n’est ajoutée ici : ces captures sont dans la galerie du guide.
+              </p>
+            ) : (
+              <p className="loc-chapter__captures">Aucune capture de ce chapitre n’est publiée dans la galerie.</p>
+            )}
+
+            <p className="loc-chapter__links">
+              <a href={`#espece-chapitre-${chapter.number}`} onClick={() => audio.click()}>
+                ESPÈCES DU CHAPITRE {chapter.number} — #espece-chapitre-{chapter.number} <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <h3 id="chapitres-3d-tableau" className="loc-subtitle">
+        TABLEAU RÉCAPITULATIF DES 7 CHAPITRES
+      </h3>
+      <div className="loc-table-wrap">
+        <table className="loc-table loc-table--summary" data-chapitres3d-table="true">
+          <caption className="sr-only">
+            Les 7 chapitres : ambiance, nombre de niveaux, nombre de boss de niveau, nombre de gardiens de salle et
+            nombre de crânes, avec les totaux
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">CHAPITRE</th>
+              <th scope="col">AMBIANCE</th>
+              <th scope="col">NIVEAUX</th>
+              <th scope="col">BOSS DE NIVEAU</th>
+              <th scope="col">GARDIENS DE SALLE</th>
+              <th scope="col">CRÂNES</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CHAPTERS_3D.map((chapter) => (
+              <tr key={chapter.number} data-chapitre-row={chapter.number}>
+                <th scope="row" data-label="CHAPITRE">
+                  <a href={`#chapitre-3d-${chapter.number}`} onClick={() => audio.click()}>
+                    {chapter.number} · {chapter.name}
+                  </a>
+                  <span className="loc-sub">{chapter.subtitle}</span>
+                </th>
+                <td data-label="AMBIANCE">
+                  <span className="loc-cell">
+                    {chapter.ambience.title}
+                    <span className="loc-sub">
+                      {chapter.ambience.variants.length > 0
+                        ? `+ ${chapter.ambience.variants.map((variant) => variant.title).join(' · ')}`
+                        : `brume ${chapter.ambience.fog} · ${chapter.ambience.airLabel}`}
+                    </span>
+                  </span>
+                </td>
+                <td data-label="NIVEAUX">
+                  <span className="loc-cell loc-num">{chapter.levelCount}</span>
+                </td>
+                <td data-label="BOSS DE NIVEAU">
+                  <span className="loc-cell loc-num">{chapter.levelBossCount}</span>
+                </td>
+                <td data-label="GARDIENS DE SALLE">
+                  <span className="loc-cell loc-num">{chapter.guardianCount}</span>
+                </td>
+                <td data-label="CRÂNES">
+                  <span className="loc-cell loc-num">{chapter.skullCount}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr data-chapitres3d-total-row="true">
+              <th scope="row">TOTAL · {CHAPTERS_3D_TOTALS.chapters} CHAPITRES</th>
+              <td data-label="AMBIANCE">
+                <span className="loc-cell">7 ambiances de chapitre</span>
+              </td>
+              <td data-label="NIVEAUX">
+                <span className="loc-cell loc-num" data-chapitres3d-total="niveaux">
+                  {CHAPTERS_3D_TOTALS.levels}
+                </span>
+              </td>
+              <td data-label="BOSS DE NIVEAU">
+                <span className="loc-cell loc-num" data-chapitres3d-total="boss-niveau">
+                  {CHAPTERS_3D_TOTALS.levelBosses}
+                </span>
+              </td>
+              <td data-label="GARDIENS DE SALLE">
+                <span className="loc-cell loc-num" data-chapitres3d-total="gardiens">
+                  {CHAPTERS_3D_TOTALS.guardians}
+                </span>
+              </td>
+              <td data-label="CRÂNES">
+                <span className="loc-cell loc-num" data-chapitres3d-total="cranes">
+                  {CHAPTERS_3D_TOTALS.skulls}
+                </span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <p className="loc__foot">
+        Chaque chapitre compte 10 niveaux et 10 boss de niveau (un par niveau). Les gardiens de salle sont les entrées de{' '}
+        <code>ROOM_BOSSES</code> (<code>bossData.ts</code>) : 4 / 5 / 6 / 5 / 5 / 7 / 10 = 42. Les crânes comptent les
+        niveaux où <code>levelHasSecret</code> est vrai : 10 / 9 / 9 / 9 / 10 / 5 / 5 = 57. Le décor listé est celui des
+        salles procédurales ; les salles historiques gardent leur décor propre. Voir aussi{' '}
+        <a href="#especes-chapitres" onClick={() => audio.click()}>
+          LES ESPÈCES PAR CHAPITRE
+        </a>{' '}
+        et{' '}
+        <a href="#v193" onClick={() => audio.click()}>
+          LA PASSE 3D v1.93 DU CHAPITRE 6
+        </a>
+        .
+      </p>
+    </section>
+  );
+}

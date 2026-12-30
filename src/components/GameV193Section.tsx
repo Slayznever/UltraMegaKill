@@ -116,6 +116,15 @@ export function GameV193Section() {
         </a>
       </p>
 
+      <p className="v151-lecture__links v188-shots__links" aria-label="Pages de lore liées à la passe 3D de la v1.93">
+        <a href="#chapitres-3d" onClick={() => audio.click()}>
+          VOIR AUSSI — LES 7 CHAPITRES EN 3D ({'#chapitres-3d'}) <span aria-hidden="true">→</span>
+        </a>
+        <a href="#especes-chapitres" onClick={() => audio.click()}>
+          VOIR AUSSI — LES ESPÈCES PAR CHAPITRE ({'#especes-chapitres'}) <span aria-hidden="true">→</span>
+        </a>
+      </p>
+
       <GameV193Lecture />
     </section>
   );

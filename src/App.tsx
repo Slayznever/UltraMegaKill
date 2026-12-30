@@ -73,6 +73,8 @@ import { GameRoomBossIndex } from './components/GameRoomBossIndex';
 import { GameLayoutIndex } from './components/GameLayoutIndex';
 import { GameComparateur } from './components/GameComparateur';
 import { GameAttacks } from './components/GameAttacks';
+import { GameChapitres3D } from './components/GameChapitres3D';
+import { GameEspecesChapitres } from './components/GameEspecesChapitres';
 import { GameFamilles } from './components/GameFamilles';
 import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
@@ -289,6 +291,8 @@ export default function App() {
               <GameLayoutIndex />
               <GameComparateur />
               <GameAttacks />
+              <GameChapitres3D />
+              <GameEspecesChapitres />
               <GameFamilles />
               <Glossary />
               <StyleSection />

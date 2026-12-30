@@ -1,0 +1,945 @@
+/* =========================================================
+   VAGUE 106 — pages « LES 7 CHAPITRES EN 3D » (#chapitres-3d) et
+   « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres).
+   Données lues dans game-src par scripts/generate-chapters-lore.mjs.
+   Chargé après attaques.css. Tableaux empilés sous 760 px, survols sur
+   pointeur fin seulement, mouvement réduit respecté. Aucune nouvelle police.
+   ========================================================= */
+
+@media screen {
+  #chapitres-3d,
+  #especes-chapitres {
+    scroll-margin-top: calc(var(--top) + 24px);
+  }
+
+  #chapitres-3d [id^='chapitre-3d-'],
+  #especes-chapitres [id^='espece-chapitre-'],
+  #especes-survie {
+    scroll-margin-top: calc(var(--top) + 24px);
+  }
+
+  .loc {
+    min-width: 0;
+  }
+
+  .loc__lead,
+  .loc__stats,
+  .loc__foot {
+    max-width: 108ch;
+    margin-top: 14px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--bone-dim);
+    overflow-wrap: anywhere;
+  }
+
+  .loc__lead code,
+  .loc__foot code,
+  .loc-facts code,
+  .loc-decor code,
+  .loc-sub code,
+  .loc-chapter__note code {
+    color: #ffd27a;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .loc__lead a,
+  .loc__foot a,
+  .loc-chapter__links a,
+  .loc-species-chapter__links a,
+  .loc-toc a,
+  .loc-chaptercounts a,
+  .loc-chapter__captures a {
+    color: #ffd27a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 160ms var(--ease);
+  }
+
+  .loc__stats {
+    padding: 8px 0 8px 12px;
+    border-left: 2px solid var(--red-line);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------------- chiffres clés ---------------- */
+
+  .loc-keynums {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .loc-keynum {
+    --loc-key-accent: var(--gold);
+    position: relative;
+    min-width: 0;
+    padding: 12px 13px 11px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--loc-key-accent);
+    background: rgba(10, 12, 16, 0.62);
+    overflow-wrap: anywhere;
+    transition:
+      border-color 180ms var(--ease),
+      background-color 180ms var(--ease);
+  }
+
+  .loc-keynum--gold {
+    --loc-key-accent: #ffd27a;
+  }
+  .loc-keynum--copper {
+    --loc-key-accent: #ffae6a;
+  }
+  .loc-keynum--patina {
+    --loc-key-accent: #8ce8d0;
+  }
+  .loc-keynum--red {
+    --loc-key-accent: #ff6a6a;
+  }
+  .loc-keynum--ivory {
+    --loc-key-accent: #f2ead8;
+  }
+
+  .loc-keynum b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--loc-key-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loc-keynum span {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: var(--bone-dim);
+  }
+
+  /* ---------------- compteurs par chapitre ---------------- */
+
+  .loc-chaptercounts {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .loc-chaptercounts li {
+    min-width: 0;
+  }
+
+  .loc-chaptercounts a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    min-width: 0;
+    padding: 10px 11px 9px;
+    border: 1px solid var(--line);
+    background: rgba(8, 8, 9, 0.55);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      border-color 180ms var(--ease),
+      background-color 180ms var(--ease);
+  }
+
+  .loc-chaptercounts__num {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .loc-chaptercounts__name {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    color: var(--bone);
+  }
+
+  .loc-chaptercounts b {
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.7rem;
+    line-height: 1;
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loc-chaptercounts__sub {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--bone-dim);
+  }
+
+  /* ---------------- sommaire local ---------------- */
+
+  .loc-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .loc-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    background: rgba(10, 12, 16, 0.6);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      color 180ms var(--ease),
+      border-color 180ms var(--ease),
+      background-color 180ms var(--ease);
+  }
+
+  /* ---------------- fiches de chapitre ---------------- */
+
+  .loc-chapters {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .loc-chapter {
+    --loc-accent: var(--gold);
+    min-width: 0;
+    padding: 16px 18px 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--loc-accent);
+    background: rgba(8, 8, 9, 0.58);
+  }
+
+  .loc-chapter:target {
+    background: rgba(217, 166, 33, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(217, 166, 33, 0.45);
+  }
+
+  .loc-chapter__head {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .loc-chapter__num {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--loc-accent);
+  }
+
+  .loc-chapter__head h3,
+  .loc-species-chapter__head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: 0.03em;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-chapter__sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  .loc-chapter__counts,
+  .loc-species-chapter__counts {
+    margin: 9px 0 0;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .loc-facts {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+  }
+
+  .loc-facts > div {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .loc-facts dt {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .loc-facts dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-facts dd b {
+    color: #ffd27a;
+    font-weight: 600;
+  }
+
+  .loc-facts dd a {
+    color: #ffd27a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 160ms var(--ease);
+  }
+
+  .loc-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 1px solid rgba(242, 234, 216, 0.4);
+    vertical-align: -1px;
+  }
+
+  .loc-chapter__title {
+    margin: 14px 0 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: #ffd27a;
+  }
+
+  .loc-decor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+    margin: 7px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .loc-decor li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-decor li span::before {
+    content: '— ';
+    color: var(--muted);
+  }
+
+  .loc-decor li code {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .loc-chapter__note {
+    margin: 12px 0 0;
+    padding: 9px 11px;
+    border-left: 2px solid rgba(217, 166, 33, 0.6);
+    background: rgba(217, 166, 33, 0.05);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-chapter__captures {
+    margin: 12px 0 0;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--bone-dim);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-chapter__captures b {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .loc-chapter__links,
+  .loc-species-chapter__links {
+    margin: 12px 0 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .loc-subtitle {
+    margin: 26px 0 10px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  #chapitres-3d-tableau {
+    scroll-margin-top: calc(var(--top) + 24px);
+  }
+
+  /* ---------------- tableaux ---------------- */
+
+  .loc-table-wrap {
+    min-width: 0;
+    border-top: 1px solid var(--red-line);
+    overflow-x: auto;
+  }
+
+  .loc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--bone);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loc-table thead th {
+    padding: 8px 10px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: #cfc7b8;
+    background: rgba(193, 18, 31, 0.14);
+    border-bottom: 1px solid var(--red-line);
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  .loc-table tbody th,
+  .loc-table tbody td,
+  .loc-table tfoot th,
+  .loc-table tfoot td {
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-table tbody th[scope='row'] {
+    font-weight: 400;
+    min-width: 190px;
+  }
+
+  .loc-table tbody tr {
+    border-left: 2px solid transparent;
+    transition:
+      background-color 160ms var(--ease),
+      border-color 160ms var(--ease);
+  }
+
+  .loc-table tbody tr:last-child th,
+  .loc-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .loc-table--summary tbody th[scope='row'] a {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    color: var(--bone);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 160ms var(--ease);
+  }
+
+  .loc-table--summary tbody th[scope='row'] a:hover {
+    color: #ffd27a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .loc-cell {
+    display: block;
+    min-width: 0;
+  }
+
+  .loc-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: #ffd27a;
+    white-space: nowrap;
+  }
+
+  .loc-name {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    color: var(--bone);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .loc-sub {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-rank {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: #ffd27a;
+    white-space: nowrap;
+  }
+
+  .loc-place {
+    display: block;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-place--fixed {
+    color: #ffd9a0;
+  }
+
+  .loc-place--random {
+    color: #9ad8ff;
+  }
+
+  .loc-species-link {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    color: #ffd27a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+    transition: color 160ms var(--ease);
+  }
+
+  .loc-group th[scope='colgroup'] {
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+    color: #ffd27a;
+    background: rgba(217, 166, 33, 0.08);
+    border-bottom: 1px solid rgba(217, 166, 33, 0.35);
+    overflow-wrap: anywhere;
+  }
+
+  .loc-table tbody tr.loc-group {
+    border-left: 0;
+  }
+
+  .loc-table tbody tr.loc-group:hover {
+    background: transparent;
+  }
+
+  .loc-table tfoot th,
+  .loc-table tfoot td {
+    border-top: 2px solid rgba(217, 166, 33, 0.55);
+    border-bottom: 0;
+    background: rgba(217, 166, 33, 0.06);
+    color: var(--bone);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .loc-table tfoot .loc-num {
+    font-size: 14px;
+    color: #ffd27a;
+  }
+
+  /* ---------------- espèces par chapitre ---------------- */
+
+  .loc-species {
+    display: grid;
+    gap: 22px;
+    margin-top: 18px;
+  }
+
+  .loc-species-chapter {
+    --loc-accent: var(--gold);
+    min-width: 0;
+    padding: 16px 18px 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--loc-accent);
+    background: rgba(8, 8, 9, 0.58);
+  }
+
+  .loc-species-chapter:target {
+    background: rgba(217, 166, 33, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(217, 166, 33, 0.45);
+  }
+
+  .loc-species-chapter__head {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    margin-bottom: 10px;
+  }
+
+  .loc-species-chapter .loc-table-wrap {
+    margin-top: 4px;
+  }
+
+  .loc-species-chapter .loc-table tbody[data-espece-chapitre-group] + tbody[data-espece-chapitre-group] tr.loc-group th {
+    padding-top: 9px;
+  }
+
+  /* ---------------- survols : pointeur fin seulement ---------------- */
+
+  @media (hover: hover) and (pointer: fine) {
+    .loc-table tbody tr:hover {
+      background: rgba(217, 166, 33, 0.045);
+      border-left-color: rgba(217, 166, 33, 0.7);
+    }
+
+    .loc-keynum:hover {
+      border-color: rgba(217, 166, 33, 0.5);
+      background: rgba(16, 16, 18, 0.8);
+    }
+
+    .loc-chaptercounts a:hover,
+    .loc-toc a:hover {
+      color: #fff0c4;
+      border-color: rgba(217, 166, 33, 0.6);
+      background-color: rgba(217, 166, 33, 0.08);
+    }
+
+    .loc__lead a:hover,
+    .loc__foot a:hover,
+    .loc-facts dd a:hover,
+    .loc-chapter__links a:hover,
+    .loc-species-chapter__links a:hover,
+    .loc-species-link:hover,
+    .loc-table--summary tbody th[scope='row'] a:hover {
+      color: #fff0c4;
+    }
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .loc-keynum,
+  .loc-chaptercounts a,
+  .loc-toc a,
+  .loc-table tbody tr,
+  .loc__lead a,
+  .loc__foot a,
+  .loc-facts dd a,
+  .loc-chapter__links a,
+  .loc-species-chapter__links a,
+  .loc-species-link,
+  .loc-table--summary tbody th[scope='row'] a {
+    transition: none !important;
+  }
+}
+
+.reduce-motion .loc-keynum,
+.reduce-motion .loc-chaptercounts a,
+.reduce-motion .loc-toc a,
+.reduce-motion .loc-table tbody tr,
+.reduce-motion .loc__lead a,
+.reduce-motion .loc__foot a,
+.reduce-motion .loc-facts dd a,
+.reduce-motion .loc-chapter__links a,
+.reduce-motion .loc-species-chapter__links a,
+.reduce-motion .loc-species-link {
+  transition: none !important;
+}
+
+/* ---------------- adaptations ---------------- */
+
+@media screen and (max-width: 1024px) {
+  .loc-keynums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .loc-chaptercounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 860px) {
+  .loc-decor {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tableaux empilés sous 760 px : chaque ligne devient une fiche lisible à 390 px. */
+@media screen and (max-width: 760px) {
+  .loc-table,
+  .loc-table tbody,
+  .loc-table tfoot,
+  .loc-table tr,
+  .loc-table th,
+  .loc-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .loc-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .loc-table tbody {
+    display: grid;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .loc-table tbody tr {
+    border: 1px solid var(--line);
+    border-left: 2px solid rgba(217, 166, 33, 0.55);
+    background: rgba(8, 8, 9, 0.66);
+    padding: 11px 12px 8px;
+  }
+
+  .loc-table tbody tr.loc-group {
+    display: block;
+    border: 0;
+    border-left: 0;
+    background: none;
+    padding: 0;
+  }
+
+  .loc-table tbody tr.loc-group th[scope='colgroup'] {
+    display: block;
+    padding: 8px 10px;
+    margin-top: 4px;
+    border: 1px solid rgba(217, 166, 33, 0.35);
+  }
+
+  .loc-table tbody th[scope='row'],
+  .loc-table tbody td {
+    padding: 4px 0;
+    border-bottom: 0;
+    min-width: 0;
+  }
+
+  .loc-table tbody th[scope='row'] {
+    display: block;
+    padding: 0 0 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--red-line);
+    text-align: left;
+  }
+
+  .loc-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+  }
+
+  .loc-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 44%;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    color: #a9a193;
+  }
+
+  .loc-table tbody td > .loc-num,
+  .loc-table tbody td > .loc-rank,
+  .loc-table tbody td > .loc-place,
+  .loc-table tbody td > .loc-species-link,
+  .loc-table tbody td > .loc-cell {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+  }
+
+  .loc-table tbody td .loc-sub {
+    margin-top: 2px;
+  }
+
+  .loc-table--summary tbody th[scope='row'] a {
+    font-size: 1.1rem;
+  }
+
+  .loc-table tbody td[data-label='PLACEMENT'] {
+    align-items: flex-start;
+  }
+
+  .loc-table tbody td[data-label='PLACEMENT'] .loc-place--random {
+    display: block;
+  }
+
+  .loc-table tfoot {
+    display: grid;
+    padding-top: 10px;
+  }
+
+  .loc-table tfoot tr {
+    border: 1px solid rgba(217, 166, 33, 0.55);
+    background: rgba(217, 166, 33, 0.06);
+    padding: 11px 12px 8px;
+  }
+
+  .loc-table tfoot th {
+    padding: 0 0 8px;
+    margin-bottom: 6px;
+    border-top: 0;
+    border-bottom: 1px solid rgba(217, 166, 33, 0.35);
+    background: none;
+  }
+
+  .loc-table tfoot td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-top: 0;
+    background: none;
+    text-align: right;
+  }
+
+  .loc-table tfoot td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 44%;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    color: #a9a193;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  .loc-keynums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .loc-keynum {
+    padding: 10px 11px 9px;
+  }
+
+  .loc-keynum b {
+    font-size: 1.45rem;
+  }
+
+  .loc-chaptercounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .loc__stats {
+    font-size: 9.5px;
+  }
+
+  .loc-chapter,
+  .loc-species-chapter {
+    padding: 13px 12px 12px;
+  }
+
+  .loc-facts > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .loc-decor li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .loc-decor li code {
+    padding-left: 14px;
+    white-space: normal;
+  }
+
+  .loc-table tbody tr,
+  .loc-table tfoot tr {
+    padding: 10px 11px 7px;
+  }
+}
