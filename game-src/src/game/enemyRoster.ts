@@ -40,6 +40,7 @@
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
 // + 3 de la v1.91 (LE RÂLE, rafale de trois disques re-verrouillés sur ta position à chaque frappe — ne t'arrête pas après le premier ; L'UNIQUE, cercle verrouillé qui ne frappe que s'il est SEUL, aucun autre ennemi ordinaire à 6,0 m ou moins de lui — reste près d'un autre ennemi ; LE LAMINOIR, cône directionnel verrouillé de 7,0 m et 60° — sors de l'axe),
+// + 3 de la v1.94 (LA VIGIE, cercle qui ne frappe que dans ton dos ; LA CENDRE, télégraphe qui s'éteint avant la frappe 0,5 s plus tard ; LE GUET-APENS, cercle qui ne frappe que si la ligne de vue est coupée),
 // + 3 de la v1.93 (LA NASSE, aura qui se referme — sors des 6,0 m avant la fin des 2,4 s ; L'AMORCE, tir chargé 1,6 s puis un trait parable — pare ou esquive ; LE CONTRETEMPS, mêlée à deux temps, une feinte de 0,45 s sans dégât puis la vraie frappe de 0,55 s),
 // + 3 de la v1.92 (LA GUEUSE, projectile lourd : grosse orbe 0xd8c890 lente et non parable, télégraphe de 1,4 s — bouge ; LE CARREAU, géométrie : carré au sol 0xfff4d0 de 4,6 m de côté, 1,2 s, 16 dégâts — sors du carré ; LE BLINDEUR, soutien : bouclier temporaire de 18 points pendant 8,0 s à trois alliés ordinaires dans 6,5 m, recharge 5,0 à 6,2 s — tue-le d'abord),
 // + 3 de la v1.90 (LE BÂILLANT, coquille fermée hors armement : tous les coups ricochent tant qu’il n’attaque pas — il n’ouvre sa coquille que pendant les 0,9 s de son cercle ; LA VRILLE, mécanique de position : disque de 5,0 m au point verrouillé, 13 dégâts sauf si tu te colles à elle à 2,0 m ou moins ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse, tous les autres coups ricochent),
@@ -196,6 +197,9 @@ export type EnemyType =
   | 'nasse'
   | 'amorce'
   | 'contretemps'
+  | 'vigie'
+  | 'cendre'
+  | 'guetapens'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -236,7 +240,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92' | 'v1.93' | 'v1.94';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2660,6 +2664,61 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xff8ad8, corpseColor: 0x3a1c30, heal: 22, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.93',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.94)
+  // CE QU'IL FAIT : cercle qui ne frappe que dans ton dos — elle garde 9 à 14 m à vue (2,6 m/s). Depuis 5 à 14 m, à vue et recharge finie,
+  // elle s'arrête et télégraphie 1,25 s un disque 0x9fe8a0 de 3,6 m centré sur ta position verrouillée. À la fin : 16 dégâts non parables
+  // à toute cible encore dans les 3,6 m SEULEMENT si elle ne la regarde plus (tu lui tournes le dos) ; de face, aucun dégât.
+  { type: 'vigie',
+    name: 'LA VIGIE',
+    role: 'Cercle dans ton dos : disque 0x9fe8a0 de 3,6 m, 1,25 s ; 16 dégâts seulement si tu lui tournes le dos — garde-la face à toi',
+    tag: 'LA VIGIE — DISQUE 0x9fe8a0 DE 3,6 m, 1,25 s, 16 DÉGÂTS SEULEMENT SI TU LUI TOURNES LE DOS : GARDE-LA FACE À TOI',
+    behavior:
+      'Guetteuse du Prélude (forcée en 1-02 LES CENDRES, 1-05 LE DÉTROIT, 1-07 LES FOURCHES et 1-08 LE VENTRE) : elle garde 9 à 14 m à vue (2,6 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle s’arrête et télégraphie 1,25 s un disque 0x9fe8a0 de 3,6 m centré sur ta position au début de l’armement. À la fin : 16 dégâts non parables à toute cible encore dans les 3,6 m (|Δy| < 2,6 m) qui ne la regarde plus — pour le joueur, son regard (hémisphère de 180° devant lui) ne contient plus LA VIGIE ; de face, aucun dégât. Frappe 0,35 s, récupération 0,9 s, recharge 3,0 à 3,8 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Le disque 0x9fe8a0 se pose à l’endroit où tu étais : tant que tu gardes LA VIGIE dans ton champ de vision à la fin des 1,25 s, il ne te fait rien, même si tu restes dedans. Ne lui tourne pas le dos pendant l’armement : recule en marche arrière ou sors des 3,6 m. 44 PV.',
+    survivalWave: 12,
+    fromChapter: 0,
+    since: '1-02',
+    hp: 44, speed: 2.6, radius: 0.56, height: 1.85, headY: 1.6, headR: 0.28,
+    color: 0x9fe8a0, corpseColor: 0x1e3a24, heal: 19, points: 545, ranged: 0,
+    newcomer: true, wave: 'v1.94',
+  },
+  // CE QU'IL FAIT : télégraphe qui s'éteint avant la frappe — elle garde 9 à 14 m à vue (2,0 m/s). Depuis 5 à 14 m, à vue et recharge finie,
+  // elle s'arrête et télégraphie 1,1 s un disque 0xffb070 de 3,8 m au point verrouillé ; le disque s'éteint sans blesser, puis 0,5 s plus tard
+  // la frappe tombe au même endroit : 17 dégâts dans les 3,8 m — ne reviens pas dans le cercle éteint.
+  { type: 'cendre',
+    name: 'LA CENDRE',
+    role: 'Cercle éteint puis frappe en retard : disque 0xffb070 de 3,8 m, 1,1 s ; le disque s’éteint, 0,5 s plus tard 17 dégâts au même endroit — ne reviens pas dedans',
+    tag: 'LA CENDRE — DISQUE 0xffb070 DE 3,8 m, 1,1 s, PUIS LE DISQUE S’ÉTEINT ET LA FRAPPE TOMBE 0,5 s PLUS TARD (17 DÉGÂTS) : NE REVIENS PAS DANS LE CERCLE',
+    behavior:
+      'Braise de la Fournaise (forcée en 3-02 LES BRAISES, 3-03 LE CREUSET, 3-07 LE MARTEAU et 3-10 CŒUR DU FOUR) : elle garde 9 à 14 m à vue (2,0 m/s). Depuis 5 à 14 m, à vue et recharge finie, elle s’arrête et télégraphie 1,1 s un disque 0xffb070 de 3,8 m centré sur ta position au début de l’armement. À la fin des 1,1 s, le disque s’éteint sans blesser personne ; 0,5 s plus tard, la frappe tombe au même endroit : 17 dégâts non parables à toute cible encore dans les 3,8 m du point verrouillé (|Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Le cercle qui s’éteint ne veut pas dire « fini » : c’est le piège. Après l’extinction du disque 0xffb070, attends encore 0,5 s avant de revenir dans les 3,8 m, ou reste dehors. 50 PV, 2,0 m/s : une rafale courte suffit.',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-02',
+    hp: 50, speed: 2.0, radius: 0.6, height: 1.95, headY: 1.66, headR: 0.3,
+    color: 0xffb070, corpseColor: 0x3a2412, heal: 20, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.94',
+  },
+  // CE QU'IL FAIT : cercle qui ne frappe que si tu te caches — il garde 9 à 14 m à vue (3,1 m/s). Depuis 5 à 14 m, à vue et recharge finie,
+  // il s'arrête et télégraphie 1,35 s un disque 0xffe0b0 de 3,8 m au point verrouillé. À la fin : 18 dégâts non parables dans les 3,8 m
+  // SEULEMENT si la ligne de vue entre lui et toi est coupée (obstacle, mur, pilier) ; à découvert, aucun dégât.
+  { type: 'guetapens',
+    name: 'LE GUET-APENS',
+    role: 'Cercle qui frappe si tu te caches : disque 0xffe0b0 de 3,8 m, 1,35 s ; 18 dégâts seulement si la ligne de vue est coupée entre lui et toi — reste à découvert',
+    tag: 'LE GUET-APENS — DISQUE 0xffe0b0 DE 3,8 m, 1,35 s, 18 DÉGÂTS SEULEMENT SI LA LIGNE DE VUE EST COUPÉE : RESTE À DÉCOUVERT',
+    behavior:
+      'Traître de la Porte de Cuivre (forcé en 7-02 LES PASSAGES, 7-04 LE PONT DE LAMES, 7-09 LE GRAND PASSAGE et 7-10 LA PORTE DE CUIVRE) : il garde 9 à 14 m à vue (3,1 m/s). Depuis 5 à 14 m, à vue et recharge finie, il s’arrête et télégraphie 1,35 s un disque 0xffe0b0 de 3,8 m centré sur ta position au début de l’armement. À la fin : 18 dégâts non parables à toute cible encore dans les 3,8 m (|Δy| < 2,6 m) SEULEMENT si la ligne de vue entre lui et la cible est coupée à cet instant (mur, pilier, bloc ou décor solide) ; à découvert, aucun dégât. Frappe 0,35 s, récupération 0,9 s, recharge 3,0 à 3,8 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Le disque 0xffe0b0 ne frappe que ceux qui se cachent : reste dans sa ligne de vue jusqu’à la fin des 1,35 s, même dans le disque, et il ne te fera rien. Si un mur ou un pilier coupe la vue, sors des 3,8 m avant la frappe. 54 PV, 3,1 m/s : tue-le à distance.',
+    survivalWave: 12,
+    fromChapter: 6,
+    since: '7-02',
+    hp: 54, speed: 3.1, radius: 0.6, height: 2.0, headY: 1.72, headR: 0.3,
+    color: 0xffe0b0, corpseColor: 0x3a2a18, heal: 22, points: 565, ranged: 0,
+    newcomer: true, wave: 'v1.94',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2832,6 +2891,9 @@ export const V192_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.93 — Les trois espèces ajoutées par la vague v1.93 (LA NASSE, L’AMORCE, LE CONTRETEMPS). */
 export const V193_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.93').map((e) => e.type);
 
+/** v1.94 — Les trois espèces ajoutées par la vague v1.94 (LA VIGIE, LA CENDRE, LE GUET-APENS). */
+export const V194_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.94').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2902,4 +2964,5 @@ export const ENEMY_ROSTER_STATS = {
   v191: ENEMY_ROSTER.filter((e) => e.wave === 'v1.91').length,
   v192: ENEMY_ROSTER.filter((e) => e.wave === 'v1.92').length,
   v193: ENEMY_ROSTER.filter((e) => e.wave === 'v1.93').length,
+  v194: ENEMY_ROSTER.filter((e) => e.wave === 'v1.94').length,
 };

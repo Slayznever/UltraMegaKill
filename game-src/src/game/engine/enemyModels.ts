@@ -6654,6 +6654,136 @@ export const LUSTRE_BOSS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA VIGIE (espèce, v1.94)
+// Guetteuse du Prélude : socle de pierre sombre, cape vert-de-gris, tête à visière claire et lanterne levée dont la flamme verte
+// regarde devant elle.
+const VIGIE: Vox[] = (() => {
+  const dk = 0x1e3a24;
+  const iron = 0x3e6a4c;
+  const mid = 0x6aa87c;
+  const bright = 0x9fe8a0;
+  const glow = 0xf0fff0;
+  return [
+    b(0, 0.12, 0, 0.9, 0.24, 0.8, dk),
+    b(-0.22, 0.4, 0.04, 0.22, 0.36, 0.26, iron),
+    b(0.22, 0.4, -0.04, 0.22, 0.36, 0.26, iron),
+    b(0, 0.84, 0, 0.7, 0.6, 0.56, mid),
+    b(0, 0.86, 0.3, 0.42, 0.36, 0.08, bright),
+    b(0, 1.24, 0, 0.56, 0.26, 0.46, iron),
+    b(0, 1.44, 0, 0.4, 0.26, 0.36, mid),
+    b(0, 1.46, 0.2, 0.3, 0.12, 0.05, bright),
+    b(-0.09, 1.47, 0.23, 0.07, 0.06, 0.03, glow, true),
+    b(0.09, 1.47, 0.23, 0.07, 0.06, 0.03, glow, true),
+    b(0, 1.62, -0.02, 0.44, 0.14, 0.42, dk),
+    b(-0.44, 1.0, 0.06, 0.18, 0.48, 0.22, mid),
+    b(0.44, 1.0, 0.06, 0.18, 0.48, 0.22, mid),
+    b(0.5, 1.3, 0.2, 0.2, 0.24, 0.2, iron),
+    b(0.5, 1.3, 0.32, 0.12, 0.16, 0.06, glow, true),
+    b(-0.5, 0.74, 0.24, 0.18, 0.18, 0.18, bright),
+    b(0, 0.86, -0.34, 0.44, 0.4, 0.08, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LA CENDRE (espèce, v1.94)
+// Braise de la Fournaise : socle de basalte, corps fendu de lave, tête à visière orange et éclats de braise aux poings.
+const CENDRE: Vox[] = (() => {
+  const dk = 0x3a2412;
+  const ash = 0x7a5a3a;
+  const mid = 0xc07038;
+  const bright = 0xffb070;
+  const glow = 0xfff0d8;
+  return [
+    b(0, 0.12, 0, 0.94, 0.24, 0.84, dk),
+    b(-0.24, 0.4, 0.04, 0.24, 0.36, 0.28, ash),
+    b(0.24, 0.4, -0.04, 0.24, 0.36, 0.28, ash),
+    b(0, 0.86, 0, 0.76, 0.62, 0.6, mid),
+    b(0, 0.9, 0.32, 0.46, 0.4, 0.08, bright),
+    b(0, 1.28, 0, 0.58, 0.26, 0.48, ash),
+    b(0, 1.48, 0, 0.42, 0.26, 0.36, mid),
+    b(0, 1.5, 0.2, 0.3, 0.12, 0.05, bright),
+    b(-0.09, 1.51, 0.23, 0.07, 0.06, 0.03, glow, true),
+    b(0.09, 1.51, 0.23, 0.07, 0.06, 0.03, glow, true),
+    b(0, 1.68, -0.02, 0.34, 0.16, 0.32, dk),
+    b(-0.46, 1.02, 0.08, 0.2, 0.5, 0.24, mid),
+    b(0.46, 1.02, 0.08, 0.2, 0.5, 0.24, mid),
+    b(-0.48, 0.72, 0.24, 0.2, 0.2, 0.2, bright),
+    b(0.48, 0.72, 0.24, 0.2, 0.2, 0.2, bright),
+    b(-0.48, 0.72, 0.36, 0.1, 0.1, 0.05, glow, true),
+    b(0.48, 0.72, 0.36, 0.1, 0.1, 0.05, glow, true),
+    b(0, 0.86, -0.36, 0.46, 0.42, 0.08, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE GUET-APENS (espèce, v1.94)
+// Traître de la Porte de Cuivre : cape de cuivre sombre, plastron pâle, tête à visière claire et long couteau tenu bas derrière lui.
+const GUETAPENS: Vox[] = (() => {
+  const dk = 0x3a2a18;
+  const iron = 0x7a5a3a;
+  const mid = 0xc09060;
+  const bright = 0xffe0b0;
+  const glow = 0xfff8e8;
+  return [
+    b(0, 0.12, 0, 0.86, 0.24, 0.74, dk),
+    b(-0.22, 0.4, 0.06, 0.22, 0.36, 0.26, iron),
+    b(0.22, 0.4, -0.06, 0.22, 0.36, 0.26, iron),
+    b(0, 0.9, 0, 0.7, 0.64, 0.58, mid),
+    b(0, 0.94, 0.3, 0.42, 0.36, 0.08, bright),
+    b(0, 1.32, 0, 0.54, 0.28, 0.46, iron),
+    b(0, 1.54, 0, 0.4, 0.24, 0.36, mid),
+    b(0, 1.56, 0.2, 0.28, 0.12, 0.05, bright),
+    b(-0.08, 1.57, 0.23, 0.06, 0.05, 0.03, glow, true),
+    b(0.08, 1.57, 0.23, 0.06, 0.05, 0.03, glow, true),
+    b(0, 1.72, -0.02, 0.32, 0.12, 0.3, dk),
+    b(-0.42, 1.08, 0.06, 0.18, 0.52, 0.22, mid),
+    b(0.42, 1.08, 0.06, 0.18, 0.52, 0.22, mid),
+    b(0.46, 0.66, -0.3, 0.08, 0.08, 0.8, bright),
+    b(0.46, 0.66, -0.72, 0.12, 0.12, 0.08, glow, true),
+    b(0, 0.92, -0.36, 0.56, 0.5, 0.1, dk),
+    b(-0.5, 0.8, 0.18, 0.16, 0.16, 0.16, bright),
+  ];
+})();
+
+// --------------------------------------------------------------- LE LAMPADAIRE (gardien, v1.94)
+// Lampadaire de la Veille : socle de pierre, fût de laiton à trois anneaux, trois bras porteurs de flammes pâles et une couronne
+// de veilleuses. Exporté à part : pool lampadaireVis.
+export const LAMPADAIRE_BOSS: Vox[] = (() => {
+  const dk = 0x2a2018;
+  const stone = 0x6a5a48;
+  const brass = 0xc89a4a;
+  const bright = 0xffe0a0;
+  const pale = 0xfff4d0;
+  const glow = 0xfffbe8;
+  return [
+    b(0, 0.14, 0, 2.2, 0.28, 2.2, dk),
+    b(0, 0.42, 0, 1.8, 0.32, 1.8, stone),
+    b(0, 0.72, 0, 1.4, 0.3, 1.4, stone),
+    b(0, 0.94, 0, 0.9, 0.18, 0.9, brass),
+    b(0, 1.4, 0, 0.62, 0.8, 0.62, brass),
+    b(0, 1.86, 0, 0.9, 0.16, 0.9, dk),
+    b(0, 2.3, 0, 0.54, 0.8, 0.54, brass),
+    b(0, 2.74, 0, 0.82, 0.16, 0.82, dk),
+    b(0, 3.1, 0, 0.5, 0.6, 0.5, brass),
+    b(0, 3.42, 0, 0.7, 0.14, 0.7, bright, true),
+    b(0, 3.64, 0, 0.44, 0.34, 0.44, pale),
+    b(0, 3.86, 0, 0.24, 0.16, 0.24, glow, true),
+    b(-1.0, 2.96, 0, 0.18, 0.16, 0.18, brass),
+    b(1.0, 2.96, 0, 0.18, 0.16, 0.18, brass),
+    b(0, 2.96, -1.0, 0.18, 0.16, 0.18, brass),
+    b(0, 2.96, 1.0, 0.18, 0.16, 0.18, brass),
+    b(-1.0, 3.16, 0, 0.3, 0.34, 0.3, pale),
+    b(1.0, 3.16, 0, 0.3, 0.34, 0.3, pale),
+    b(0, 3.16, -1.0, 0.3, 0.34, 0.3, pale),
+    b(0, 3.16, 1.0, 0.3, 0.34, 0.3, pale),
+    b(-1.0, 3.42, 0, 0.16, 0.2, 0.16, glow, true),
+    b(1.0, 3.42, 0, 0.16, 0.2, 0.16, glow, true),
+    b(0, 3.42, -1.0, 0.16, 0.2, 0.16, glow, true),
+    b(0, 3.42, 1.0, 0.16, 0.2, 0.16, glow, true),
+    b(0, 2.0, 0.36, 0.34, 0.34, 0.08, bright),
+    b(0, 2.0, 0.41, 0.16, 0.16, 0.04, glow, true),
+    b(0, 1.1, -0.34, 0.5, 0.34, 0.08, dk),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -6803,6 +6933,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   nasse: NASSE,
   amorce: AMORCE,
   contretemps: CONTRETEMPS,
+  vigie: VIGIE,
+  cendre: CENDRE,
+  guetapens: GUETAPENS,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

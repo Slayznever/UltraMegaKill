@@ -344,7 +344,8 @@ export type RoomLayout =
   | 'chariot'
   | 'voie'
   | 'bascule'
-  | 'meurtriere';
+  | 'meurtriere'
+  | 'cenotaphe';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -416,6 +417,12 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   // partagé avec 3-09 LA CHEMINÉE). LE RÂTELIER reste à la 3-09 (28). Un mur-bouclier central bas (5,2 × 1,45 × 0,8 m) coupe la
   // ligne de vue et sert de couvert ; deux écrans latéraux décalés (1,6 × 2,2 × 0,6 m) ouvrent deux débouchés de flanc le long des murs.
   meurtriere: 'LA MEURTRIÈRE',
+  // v1.94 — 60e disposition, LE CÉNOTAPHE, pour le chapitre 1 (LE PRÉLUDE, indice 0) : 1-02 LES CENDRES (1, ex-DÉDALE partagé avec
+  // 2-06 LE PÉAGE (15)) et 1-10 LA VEILLE (9, ex-DIAGONALE partagée avec 4-10 LE CŒUR DE L'ABÎME (39)). LE DÉDALE reste à la 2-06 et
+  // LA DIAGONALE reste à la 4-10. Un tombeau central bas (2,4 × 1,1 × 5,4 m), deux stèles (1,2 × 2,6 × 0,8 m) et deux dés de coin
+  // (1,6 × 0,6 × 1,6 m) derrière la herse : deux jours de 1,1 m bordant le tombeau, des couloirs de flanc de 1,3 m au moins et un
+  // passage central derrière le tombeau.
+  cenotaphe: 'LE CÉNOTAPHE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -598,7 +605,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // v1.66 — 33e disposition, LE DÉDALE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 2
   // (LE COFFRE, indices 1) : 1-02 LES CENDRES (1) et 2-06 LE PÉAGE (15), deux niveaux sans gardien de salle et
   // sans disposition imposée jusque-là. La 6-06 (55) garde son décor et son tirage (salle de trame).
-  1: 'dedale',
+  // v1.94 — 60e disposition, LE CÉNOTAPHE : la 1-02 LES CENDRES (1) passe du DÉDALE au CÉNOTAPHE ; LE DÉDALE reste à la 2-06 LE PÉAGE (15).
+  1: 'cenotaphe',
   15: 'dedale',
   // v1.67 — 34e disposition, L'ARÊTE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 7
   // (LA PORTE DE CUIVRE, indices 6) : 1-03 LE CONVOYEUR (2) et 7-07 LE LABYRINTHE D'ÉTAIN (66), deux niveaux
@@ -654,7 +662,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // v1.77 — 43e disposition, LA DIAGONALE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 4 (L'ABÎME, indices 3) :
   // 1-10 LA VEILLE (9) et 4-10 LE CŒUR DE L'ABÎME (39), deux niveaux sans gardien de salle et sans disposition imposée
   // jusque-là. L'escalier diagonal est entièrement derrière la herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
-  9: 'diagonale',
+  // v1.94 : la 1-10 LA VEILLE (9) passe de LA DIAGONALE au CÉNOTAPHE ; LA DIAGONALE reste à la 4-10 LE CŒUR DE L'ABÎME (39).
+  9: 'cenotaphe',
   39: 'diagonale',
   // v1.78 — 44e disposition, LE TIRE-BOUCHON, pour le chapitre 3 (LA FOURNAISE, indices 2) et le chapitre 5 (LE PANTHÉON,
   // indices 4) : 3-10 CŒUR DU FOUR (29) et 5-10 L'ŒIL DE DIEU (49), deux niveaux sans gardien de salle et sans disposition
@@ -1238,6 +1247,19 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x, z: cz, sx: 5.2, sy: 1.45, sz: 0.8 });
     blocks.push({ x: x - 3.0, z: cz + 2.4, sx: 1.6, sy: 2.2, sz: 0.6 });
     blocks.push({ x: x + 3.0, z: cz - 2.4, sx: 1.6, sy: 2.2, sz: 0.6 });
+  } else if (layout === 'cenotaphe') {
+    // Le Cénotaphe (v1.94, 60e disposition ; 1-02 LES CENDRES (1) et 1-10 LA VEILLE (9)) : cinq volumes SOLIDES derrière la herse,
+    // à z = cz = −0,56 l. 1) le tombeau central : 2,4 m de large, 1,1 m de haut, 5,4 m de long, à (x ; cz) — couvert bas ; 2) les deux
+    // stèles : 1,2 × 2,6 × 0,8 m à (x − 2,9 ; cz + 2,0) et (x + 2,9 ; cz − 2,0) ; 3) les deux dés de coin : 1,6 × 0,6 × 1,6 m à
+    // (x − 2,9 ; cz − 3,4) et (x + 2,9 ; cz + 3,4). Deux jours de 1,1 m entre le tombeau et chaque stèle, deux couloirs de flanc
+    // de 1,3 m au moins (salle de 10 à 12 m de large, bordée aux murs) et un passage central de 4,2 m derrière le tombeau. Sas et
+    // arène du gardien (z ≥ −0,34 l) libres : le décor le plus avancé s'arrête au-delà de la herse. Liserés, halos et brume : dressV194Layout.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 2.4, sy: 1.1, sz: 5.4 });
+    blocks.push({ x: x - 2.9, z: cz + 2.0, sx: 1.2, sy: 2.6, sz: 0.8 });
+    blocks.push({ x: x + 2.9, z: cz - 2.0, sx: 1.2, sy: 2.6, sz: 0.8 });
+    blocks.push({ x: x - 2.9, z: cz - 3.4, sx: 1.6, sy: 0.6, sz: 1.6 });
+    blocks.push({ x: x + 2.9, z: cz + 3.4, sx: 1.6, sy: 0.6, sz: 1.6 });
   } else if (layout === 'passerelle') {
     // La Passerelle (v1.89, 55e disposition ; 5-10 L'ŒIL DE DIEU (49) et 6-08 LA DYNAMO (57)) : une passerelle de steel posée
     // derrière la herse — deux garde-corps bas (1,0 m de haut, 0,9 m de large, longueurs min(6,0 ; 0,22 l)) à x ± 2,6 m autour
@@ -1815,6 +1837,20 @@ const V164_FORCED_ECUEIL: Record<number, EnemyType> = {
   };
   const V193_FORCED_CONTRETEMPS: Record<number, EnemyType> = {
     62: 'contretemps', 64: 'contretemps', 66: 'contretemps', 67: 'contretemps',    // 7-03, 7-05, 7-07, 7-08
+  };
+
+  // v1.94 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (1, 3 ou 7), hors salles historiques (slot 0).
+  // LA VIGIE en 1-02 LES CENDRES (1), 1-05 LE DÉTROIT (4), 1-07 LES FOURCHES (6) et 1-08 LE VENTRE (7) ; LA CENDRE en 3-02 LES BRAISES (21),
+  // 3-03 LE CREUSET (22), 3-07 LE MARTEAU (26) et 3-10 CŒUR DU FOUR (29) ; LE GUET-APENS en 7-02 LES PASSAGES (61), 7-04 LE PONT DE LAMES (63),
+  // 7-09 LE GRAND PASSAGE (68) et 7-10 LA PORTE DE CUIVRE (69).
+  const V194_FORCED_VIGIE: Record<number, EnemyType> = {
+    1: 'vigie', 4: 'vigie', 6: 'vigie', 7: 'vigie',    // 1-02, 1-05, 1-07, 1-08
+  };
+  const V194_FORCED_CENDRE: Record<number, EnemyType> = {
+    21: 'cendre', 22: 'cendre', 26: 'cendre', 29: 'cendre',    // 3-02, 3-03, 3-07, 3-10
+  };
+  const V194_FORCED_GUETAPENS: Record<number, EnemyType> = {
+    61: 'guetapens', 63: 'guetapens', 68: 'guetapens', 69: 'guetapens',    // 7-02, 7-04, 7-09, 7-10
   };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -2919,6 +2955,37 @@ export function generatedSpawns(level: number): LevelSpawn[] {
   ];
   for (const [kind, map, dx] of forcedV193) {
     if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.94 — placement en dur, en dernier : un emplacement libre de plus porte LA VIGIE, LA CENDRE ou LE GUET-APENS à z = −8,5
+  // (même effectif, aucun placement précédent effacé). L'écart latéral est choisi dans une courte liste de candidats, du préféré
+  // au suivant : le premier qui reste à 1,5 m au moins de toute autre apparition du niveau, à 1,6 m au moins du mur et hors de tout
+  // bloc de disposition (vérifié : LA VIGIE à 0,0 sur 1-02, 1-05, 1-07, 1-08 ; LA CENDRE à +8,2 sur 3-02 et 3-03, +7,0 sur 3-07 et
+  // 3-10 ; LE GUET-APENS à +3,3 sur 7-02, 7-04, 7-09 et 7-10).
+  const forcedV194: [EnemyType, Record<number, EnemyType>, number[]][] = [
+    ['vigie', V194_FORCED_VIGIE, [0.0, -1.2, 2.2, -4.8]],
+    ['cendre', V194_FORCED_CENDRE, [8.2, 7.0, 6.2, 5.4, 4.6, 3.6, 2.6, -2.5, -8.2]],
+    ['guetapens', V194_FORCED_GUETAPENS, [3.3, 0.2, 4.4, -0.4]],
+  ];
+  const blk = layoutBlocks(level);
+  for (const [kind, map, cands] of forcedV194) {
+    if (!map[level]) continue;
+    const dx = cands.find((d) => {
+      const tx = p.x + d;
+      if (Math.abs(d) > p.w - 1.6) return false;
+      // Distance cercle (rayon 0,56 m de l'espèce) au rectangle du bloc : le point doit rester hors de tout bloc.
+      if (blk.some((b) => Math.hypot(Math.max(Math.abs(tx - b.x) - b.sx / 2, 0), Math.max(Math.abs(-8.5 - b.z) - b.sz / 2, 0)) < 0.56)) return false;
+      return !list.some((s) => s.type !== kind && Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - tx) < 1.5);
+    });
+    if (dx === undefined) continue;
     const fx = p.x + dx;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
     if (at >= 0) {
@@ -6240,6 +6307,23 @@ void main() {
   }
 
 
+  private dressV194Layout(x: number, w: number, l: number, h: number): void {
+    const gold = 0xffe0a0;
+    const copper = 0xffb050;
+    const cz = -l * 0.56;
+    // Liseré d'or au sommet du tombeau, des deux stèles et des deux dés de coin, halos des trois passages.
+    this.lightBar(x, 1.14, cz, 2.2, 0.06, 5.2, gold, 0.55);
+    this.lightBar(x - 2.9, 2.64, cz + 2.0, 1.0, 0.05, 0.6, gold, 0.5);
+    this.lightBar(x + 2.9, 2.64, cz - 2.0, 1.0, 0.05, 0.6, gold, 0.5);
+    this.lightBar(x - 2.9, 0.64, cz - 3.4, 1.4, 0.05, 1.4, copper, 0.5);
+    this.lightBar(x + 2.9, 0.64, cz + 3.4, 1.4, 0.05, 1.4, copper, 0.5);
+    this.addGlow(x, 1.6, cz, gold, 2.4, 1.2, 0.1);
+    this.addGlow(x - 2.9, 2.8, cz + 2.0, gold, 1.1, 1.4, 0.1);
+    this.addGlow(x + 2.9, 2.8, cz - 2.0, gold, 1.1, 1.4, 0.1);
+    // Brume basse le long du tombeau (aucune lampe dynamique en plus : budget de trame inchangé).
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.4, w * 0.26), 1.2, 2.2, gold, 0.06);
+  }
+
   private dressV193Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const steel = 0xa8e8e0;
@@ -8212,6 +8296,21 @@ void main() {
         this.lightBar(x + side * (w - 0.25), 1.1, zDoor, 0.12, 1.6, 0.14, colB, 0.45);
       }
       this.addGlow(x, 2.6, zDoor, colB, 5.0, 2.4, 0.14);
+      // v1.94 — PASSE D'ARÈNE : un seul ajout de décor, commun aux 43 arènes de gardien de salle — LE SCEAU D'ARÈNE, un carré doré
+      // 0xffd27a de 7,0 m de côté tracé au sol par quatre barres lumineuses fines (0,10 m de large, à 7 cm du sol) et quatre éclats
+      // d'angle, centré sur le point d'apparition du gardien (x ; zDoor + 5,0). Décor non solide, aucune lampe dynamique en plus,
+      // aucun décor retiré, aucun chiffre de gameplay touché.
+      const sealZ = zDoor + 5.0;
+      const sealS = 3.5;
+      this.lightBar(x, 0.07, sealZ - sealS, sealS * 2 + 0.1, 0.05, 0.1, 0xffd27a, 0.42);
+      this.lightBar(x, 0.07, sealZ + sealS, sealS * 2 + 0.1, 0.05, 0.1, 0xffd27a, 0.42);
+      this.lightBar(x - sealS, 0.07, sealZ, 0.1, 0.05, sealS * 2 + 0.1, 0xffd27a, 0.42);
+      this.lightBar(x + sealS, 0.07, sealZ, 0.1, 0.05, sealS * 2 + 0.1, 0xffd27a, 0.42);
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          this.lightBar(x + sx * (sealS - 0.6), 0.07, sealZ + sz * (sealS - 0.6), 0.9, 0.05, 0.1, 0xffd27a, 0.42);
+        }
+      }
     }
 
     // L'Abîme : deux monolithes de basalte à liserés lumineux de chaque côté.
@@ -9170,6 +9269,8 @@ void main() {
     if (layout === 'bascule') this.dressV192Layout(x, w, l, h);
     // v1.93 — LA MEURTRIÈRE (7-06) : liserés d'acier sur le mur-bouclier, de cuivre sur les écrans de flanc, halos, brume basse et une lampe.
     if (layout === 'meurtriere') this.dressV193Layout(x, w, l, h);
+    // v1.94 — LE CÉNOTAPHE (1-02 et 1-10) : liserés d'or sur le tombeau et les stèles, de cuivre sur les dés, halos et brume basse.
+    if (layout === 'cenotaphe') this.dressV194Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {
