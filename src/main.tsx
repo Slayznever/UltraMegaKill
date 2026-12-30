@@ -24,6 +24,7 @@ import './styles/wave90.css';
 import './styles/wave92.css';
 import './styles/comparateur.css';
 import './styles/familles.css';
+import './styles/attaques.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

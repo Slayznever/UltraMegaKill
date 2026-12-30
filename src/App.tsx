@@ -71,6 +71,7 @@ import { GameSpeciesLevels } from './components/GameSpeciesLevels';
 import { GameRoomBossIndex } from './components/GameRoomBossIndex';
 import { GameLayoutIndex } from './components/GameLayoutIndex';
 import { GameComparateur } from './components/GameComparateur';
+import { GameAttacks } from './components/GameAttacks';
 import { GameFamilles } from './components/GameFamilles';
 import { Glossary } from './components/Glossary';
 import { StyleSection } from './components/StyleSection';
@@ -162,20 +163,33 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
-    if (route !== 'guide' || !window.location.hash || window.location.hash.startsWith('#/')) return;
-    const id = window.location.hash.slice(1);
+    if (route !== 'guide') return;
     let landing: (() => void) | null = null;
-    // One tick for the client-rendered targets to exist, then land at once and re-align on load/fonts.
-    const timer = window.setTimeout(() => {
-      const target = document.getElementById(id);
-      landing = landOn(() => document.getElementById(id));
-      // A route change does not move the sequential focus start: hand focus to the landed section.
-      if (target && document.activeElement === document.body) {
-        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-        target.focus({ preventScroll: true });
-      }
-    }, 60);
+    let timer = 0;
+    // Same-page anchors (#design-*, #attaque-*…) land at once instead of crawling through a smooth scroll
+    // over a hundred thousand pixels; late images and fonts are re-aligned by landOn.
+    const land = () => {
+      const hash = window.location.hash;
+      if (!hash || hash.startsWith('#/')) return;
+      const id = decodeURIComponent(hash.slice(1));
+      landing?.();
+      window.clearTimeout(timer);
+      // One tick for the client-rendered targets to exist, then land at once and re-align on load/fonts.
+      timer = window.setTimeout(() => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        landing = landOn(() => document.getElementById(id));
+        // A route change does not move the sequential focus start: hand focus to the landed section.
+        if (target && document.activeElement === document.body) {
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        }
+      }, 60);
+    };
+    land();
+    window.addEventListener('hashchange', land);
     return () => {
+      window.removeEventListener('hashchange', land);
       window.clearTimeout(timer);
       landing?.();
     };
@@ -272,6 +286,7 @@ export default function App() {
               <GameRoomBossIndex />
               <GameLayoutIndex />
               <GameComparateur />
+              <GameAttacks />
               <GameFamilles />
               <Glossary />
               <StyleSection />

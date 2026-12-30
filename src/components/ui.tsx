@@ -82,7 +82,7 @@ export function SectionHead({
   id: string;
   kicker: string;
   title: ReactNode;
-  intro: string;
+  intro: ReactNode;
   tag?: ClassTag;
 }) {
   return (

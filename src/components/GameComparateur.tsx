@@ -537,6 +537,10 @@ export function GameComparateur() {
         et{' '}
         <a href="#dispositions" onClick={() => audio.click()}>
           LES {COMPARATOR_STATS.layouts} DISPOSITIONS DE SALLE
+        </a>{' '}
+        et les attaques nommées des gardiens dans{' '}
+        <a href="#attaques" onClick={() => audio.click()}>
+          LES ATTAQUES
         </a>
         .
       </p>

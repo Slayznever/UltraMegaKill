@@ -41,6 +41,7 @@ import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
 import { DESIGN_V179, RENDER_PERF_V179 } from '../data/gameV179Render';
 import { DESIGN_V178, RENDER_PERF_V178 } from '../data/gameV178Render';
 import { audio } from '../lib/audio';
+import { Times } from './Times';
 import { DESIGN_V177, RENDER_PERF_V177 } from '../data/gameV177Render';
 import { DESIGN_V176, RENDER_PERF_V176 } from '../data/gameV176Render';
 import { DESIGN_V175, RENDER_PERF_V175 } from '../data/gameV175Render';
@@ -945,16 +946,16 @@ export function GameRenderPanel() {
         <div className="grn-v124 v188-design" id="design-v192" data-design-v192="true" data-design-v192-perf="false" data-design-v192-perf-status="non-mesuree">
           <h5>LECTURE v1.92 — PASSE VISUELLE LÉGÈRE : LAITON ENVIRONNEMENT 1,45 → 1,50, DEUX LISERÉS DE CUIVRE SUR LES FLANCS DE LA CAISSE DE LA VOIE (3-02), HALOS ET LUMIÈRES DES NOUVEAUX VENUS ; TROIS ESPÈCES (LA GUEUSE, LE CARREAU, LE BLINDEUR), 41e GARDIEN LE HUBLOT (7-01 LE SEUIL DE CUIVRE), 58e DISPOSITION LA BASCULE (7-04 LE PONT DE LAMES) — AUCUNE MESURE DE TRAME v1.92 (DERNIER RELEVÉ RÉEL : v1.80)</h5>
           <p>
-            <b>JOURNAL DE JEU v1.92 :</b> {DESIGN_V192.resume}
+            <b>JOURNAL DE JEU v1.92 :</b> <Times text={DESIGN_V192.resume} />
           </p>
           <p>
-            <b>PASSE VISUELLE v1.92 :</b> {DESIGN_V192.visuel}
+            <b>PASSE VISUELLE v1.92 :</b> <Times text={DESIGN_V192.visuel} />
           </p>
           <p>
-            <b>CONTENU :</b> {DESIGN_V192.contenu}
+            <b>CONTENU :</b> <Times text={DESIGN_V192.contenu} />
           </p>
           <p>
-            <b>TRAME :</b> {DESIGN_V192.perf}
+            <b>TRAME :</b> <Times text={DESIGN_V192.perf} />
           </p>
           <p>
             <b>VOIR :</b>{' '}
@@ -963,10 +964,10 @@ export function GameRenderPanel() {
             </a>
           </p>
           <p>
-            <b>VÉRIFICATIONS :</b> {DESIGN_V192.verifs}
+            <b>VÉRIFICATIONS :</b> <Times text={DESIGN_V192.verifs} />
           </p>
           <p>
-            <b>NON TESTÉ :</b> {DESIGN_V192.limites}
+            <b>NON TESTÉ :</b> <Times text={DESIGN_V192.limites} />
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v191" data-design-v191="true" data-design-v191-perf="false" data-design-v191-perf-status="non-mesuree">

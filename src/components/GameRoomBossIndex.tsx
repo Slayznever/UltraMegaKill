@@ -192,6 +192,11 @@ export function GameRoomBossIndex() {
           BESTIAIRE DU MODULE (ROSTER)
         </a>
         . Chaque fiche a son lien profond : <code>#gardien-&lt;id&gt;</code> (par exemple <code>#gardien-battant</code>).
+        Toutes les attaques nommées de ces gardiens, avec télégraphe et dégâts, sont réunies dans{' '}
+        <a href="#attaques" onClick={() => audio.click()}>
+          LES ATTAQUES
+        </a>
+        .
       </p>
 
       <p className="gsl__stats" data-gsl-total={GUARDIAN_COUNT} data-guardians-total={GUARDIAN_COUNT}>

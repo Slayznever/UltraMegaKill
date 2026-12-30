@@ -30,6 +30,7 @@ import { HUNT_GROUPS, huntObjectives, huntTitles } from './hunt';
 import { ENEMY_ROSTER, ENEMY_ROSTER_STATS, NEW_ENEMY_TYPES, ROSTER_CHAPTER_NAMES, V118_ENEMY_TYPES, V121_ENEMY_TYPES, V122_ENEMY_TYPES, V124_ENEMY_TYPES, V126_ENEMY_TYPES, V127_ENEMY_TYPES, V131_ENEMY_TYPES, V132_ENEMY_TYPES, rosterChapters } from './gameRoster';
 import { ROOM_BOSSES, roomBossLevelCode } from './gameRoomBosses';
 import { GUARDIANS, GUARDIAN_COUNT, guardianHaystack } from './gameGuardians';
+import { GAME_ATTACKS, GAME_ATTACKS_STATS } from './gameAttacks';
 import { LAYOUT_CHAPTERS, LAYOUT_ROWS, LAYOUT_TOTAL, LAYOUT_UNUSED, layoutHaystack } from './layoutsIndex';
 import { SPECIES_LEVELS, SPECIES_LEVELS_STATS } from './gameSpeciesLevels';
 import { FAMILIES, FAMILY_GROUPS, FAMILY_TOTAL } from './gameFamilles';
@@ -324,8 +325,15 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     extra: `comparateur comparer comparaison cote a cote colonnes chiffres repere plus haute plus basse selection 2 a 4 gardiens de salle especes dispositions ${GUARDIAN_COUNT} ${SPECIES_LEVELS_STATS.total} ${LAYOUT_TOTAL} gouffre le gouffre massicot le massicot pene le pêne balancier le balancier 31e 308 pv seve la sève etoupe l’étoupe filet le filet van le van secousse la secousse muet le muet 114e 115e 48 pv 52 pv cirque le cirque 48e disposition 4-03 le lac noir 6-08 la dynamo reduit le réduit aucun niveau trépied 7-09 le grand passage 68 chariot le chariot 56e disposition 3-03 le creuset 3-07 le marteau anneau pv vitesse rayon hauteur points niveaux forces telegraph telegraphe degats type attaque chapitre lien profond comparateur-gardien comparateur-espece comparateur-disposition dispositions:cirque,reduit chas le chas 49e disposition 7-07 le labyrinthe d’étain 7-08 la forge des portes vantail le vantail 32e gardien 312 pv lice la lice boulet le boulet meneur le meneur 116e 117e 118e 32 118 49 102 musée 32/32 lustre le lustre 33e gardien 300 pv le cercle d’or 11,0 m 1,7 m planton le planton 119e 48 pv charognard le charognard 120e 44 pv feinte la feinte 121e 45 pv gradin le gradin 50e disposition 2-02 4-02 33 121 50 103 musée 33/33 noyau le noyau 34e gardien 316 pv 6-10 le cœur de la machine rancune la rancune dime la dîme cortege le cortège 122e 123e 124e carrefour le carrefour 51e disposition 6-05 7-07 34 124 51 104 musée 34/34 gachette la gâchette 38e gardien 7-02 les passages 324 pv tampon le tampon 39e gardien 2-04 le grand livre 318 pv type zone le coup de tampon tuyere la tuyère 40e gardien 3-10 cœur du four 320 pv type zone soin +40 pv la gueule du four jet de tuyère cône 6,5 m 60° trois orbes parables 0xffb050 14 m/s voie la voie 57e disposition 3-02 les braises wagonnet de fonte 2,4 1,4 3,4 quatre roues deux rails sept blocs passages latéraux 3,35 m amphithéâtre 2-05 archives froides 40 39 56 57 110 142 musée 40/40 4/5/6/5/5/6/9 08++++`,
   },
   {
-    id: 'familles',
+    id: 'attaques',
     num: '08+++++',
+    label: `LES ATTAQUES — ${GAME_ATTACKS_STATS.total} ATTAQUES NOMMÉES DE ${GAME_ATTACKS_STATS.guardians} GARDIENS DE SALLE`,
+    sub: `Les ${GAME_ATTACKS_STATS.total} attaques nommées des ${GAME_ATTACKS_STATS.guardians} gardiens de salle, lues dans le tableau attacks de ROOM_BOSSES (bossData.ts) : nom, gardien, chapitre et niveau, type d’attaque dominant, télégraphe en secondes, dégâts et texte de l’attaque. Tri par télégraphe, dégâts ou nom, filtres par chapitre et par type, compteur, ancre #attaque-<slug> par attaque et lien vers la fiche du gardien (#gardien-<id>). Les ${GAME_ATTACKS_STATS.levelBosses} boss de niveau n’ont pas de tableau attacks nommé de la même façon : ${GAME_ATTACKS_STATS.levelBossAttacks} de leurs attaques n’est listée ici.`,
+    extra: `attaques ataque attaque nommee nommées tableau tri filtre chapitre type telegraph telegraphe degats dégâts windup nom gardien boss de niveau ${GAME_ATTACKS_STATS.total} ${GAME_ATTACKS_STATS.guardians} ${GAME_ATTACKS_STATS.levelBosses} ${GAME_ATTACKS.map((row) => `${row.name} ${row.ownerName} ${row.levelCode} ${row.typeLabel} ${row.text}`).join(' ')} 08+++++`,
+  },
+  {
+    id: 'familles',
+    num: '08++++++',
     label: `LES FAMILLES DE MÉCANIQUE — ${FAMILY_TOTAL} ESPÈCES, ${FAMILIES.length} FAMILLES`,
     sub: `Les ${FAMILY_TOTAL} espèces du jeu rangées en ${FAMILIES.length} familles par la façon dont leur attaque se résout, d’après enemyRoster.ts et l’AI d’attaque de enemies.ts : contact, projectile, cercle fixe verrouillé, cercle qui suit ou s’agrandit, dégâts conditionnels, éventail ou géométrie multiple, charge, cône, saut, explosion, piège au sol, contrôle, soutien, invocation. Chaque famille a une phrase de règle et la liste de ses espèces avec PV, vitesse, dégâts et temps d’armement lus dans le code, plus le lien vers la fiche #espece-<type>. Filtres par famille et par chapitre de première apparition, recherche locale, ancres #famille-<id> et liens profonds ?fam=<id>#familles (par exemple ?fam=conditionnel#familles). Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main ; aucune note de difficulté.`,
     extra: `familles de mecanique famille mecanique mecaniques ${FAMILIES.length} familles ${FAMILY_TOTAL} especes ${FAMILY_GROUPS.map((group) => `${group.num} ${group.name} ${group.count} famille-${group.id} ${group.species.map((row) => `${row.name} ${row.type}`).join(' ')}`).join(' ')} ?fam= famille- mecanique d’attaque cercle fixe verrouille cercle qui suit cercle mouvant degats conditionnels eventail couronne geometrie multiple charge cone saut explosion piege flaque controle enrayage soutien soin renfort invocation projectile contact pas toutes jouees a la main enemyroster.ts enemies.ts 08+++++`,
@@ -1316,6 +1324,14 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     rank: `${row.name} DISPOSITION DE SALLE ${row.id} ${row.chapters.map((chapter) => `${chapter.number} ${chapter.name}`).join(' ')} ${row.levels.map((level) => `${level.code} ${level.name}`).join(' ')}`,
     sub: `ID technique ${row.id}. ${row.levels.length > 0 ? `Niveau${row.levels.length > 1 ? 'x' : ''} : ${row.levels.map((level) => `${level.code} ${level.name}`).join(' · ')} (${row.levels.length}).` : 'Aucun niveau ne tire cette disposition dans roomLayoutFor.'}`,
     extra: `${layoutHaystack(row)} disposition-${row.id} disposition de salle gameLayouts.ts roomLayoutFor`,
+  })),
+  ...GAME_ATTACKS.map((row) => ({
+    id: row.anchor,
+    meta: `SECTION 08+++++ · ATTAQUE · ${row.levelCode}`,
+    title: `${row.name} — ATTAQUE DE ${row.ownerName} (${row.levelCode} ${row.levelName})`,
+    rank: `${row.name} ATTAQUE ${row.ownerName} ${row.levelCode} ${row.levelName} ${row.typeLabel}`,
+    sub: `${row.ownerName}, gardien de salle n° ${String(row.ownerOrder).padStart(2, '0')} (${row.levelCode} ${row.levelName}, chapitre ${row.chapter} ${row.chapterName}) : ${row.text} Type ${row.typeLabel}, télégraphe ${String(row.windup).replace('.', ',')} s, ${row.damage} dégâts.`,
+    extra: `${row.slug} attaque ${row.ownerId} ${row.name} ${row.ownerName} ${row.levelCode} ${row.levelName} ${row.text} ${row.type} ${row.typeLabel} ${String(row.windup).replace('.', ',')} s ${row.damage} degats dégâts`,
   })),
   ...GUARDIANS.map((row) => ({
     id: `gardien-${row.id}`,
