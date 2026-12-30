@@ -1221,3 +1221,334 @@
   outline: 2px solid #ffd23a;
   outline-offset: 2px;
 }
+
+/* v1.88 : sections neuves (#v188, #lecture-v188, #design-v188) et fiches LE MANDAT / LE CADRAN.
+   Couleurs d'accent = couleurs de jeu : 0xfff0c8 (LE RÉPONS), 0xa8ffd8 (LE DÉCLIC), 0xff8a4a (L'AVANCE),
+   0xffb050 (LE MANDAT), 0xffb050 / 0x8ce8d0 (LE CADRAN), 0x8fd8c0 (patine de la passe visuelle). */
+
+#design-v188 {
+  border-left: 3px solid rgba(143, 216, 192, 0.55);
+  border-radius: 0 4px 4px 0;
+  padding-left: 1rem;
+  background: linear-gradient(90deg, rgba(143, 216, 192, 0.06), transparent 55%);
+}
+
+#design-v188 h5 {
+  color: #d4f5e2;
+}
+
+#design-v188 b {
+  color: #8fd8c0;
+}
+
+#v188 .v187-keynums {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+#v188 .v187-keynum {
+  --v187-k: #ffb050;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px 11px;
+  border: 1px solid rgba(247, 242, 232, 0.12);
+  border-top: 2px solid var(--v187-k);
+  border-radius: 4px;
+  background-image: linear-gradient(180deg, rgba(38, 30, 25, 0.94), rgba(15, 12, 10, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.05), 0 14px 28px -24px rgba(0, 0, 0, 0.96);
+  transition: border-color 240ms ease, box-shadow 300ms ease;
+}
+
+#v188 .v187-keynum b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--v187-k);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+#v188 .v187-keynum span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  color: #cdbba3;
+  overflow-wrap: anywhere;
+}
+
+#v188 .v187-keynum--gold { --v187-k: #fff0c8; }
+#v188 .v187-keynum--copper { --v187-k: #ffb050; }
+#v188 .v187-keynum--patina { --v187-k: #8ce8d0; }
+#v188 .v187-keynum--red { --v187-k: #ff8a4a; }
+#v188 .v187-keynum--ivory { --v187-k: #f7f2e8; }
+
+@media (hover: hover) {
+  #v188 .v187-keynum:hover {
+    border-color: rgba(247, 242, 232, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 18px 30px -22px rgba(0, 0, 0, 0.98);
+  }
+}
+
+/* cartes #v188 : liseré vertical et lueur propres à chaque nouveauté */
+#v188 .v187-card {
+  --v187-top: #fff0c8;
+  --v187-line: #fff0c8;
+  --v187-tint: rgba(255, 240, 200, 0.08);
+  --v187-glow: rgba(255, 240, 200, 0.24);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--v187-tint), transparent 62%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v188 .v187-card[data-v188-feature='01'] {
+  --v187-top: #fff0c8;
+  --v187-line: #fff0c8;
+  --v187-tint: rgba(255, 240, 200, 0.09);
+  --v187-glow: rgba(255, 240, 200, 0.26);
+}
+
+#v188 .v187-card[data-v188-feature='02'] {
+  --v187-top: #c8ffe8;
+  --v187-line: #a8ffd8;
+  --v187-tint: rgba(168, 255, 216, 0.08);
+  --v187-glow: rgba(168, 255, 216, 0.24);
+}
+
+#v188 .v187-card[data-v188-feature='03'] {
+  --v187-top: #ffb894;
+  --v187-line: #ff8a4a;
+  --v187-tint: rgba(255, 138, 74, 0.09);
+  --v187-glow: rgba(255, 138, 74, 0.26);
+}
+
+#v188 .v187-card[data-v188-feature='04'] {
+  --v187-top: #ffd9a0;
+  --v187-line: #ffb050;
+  --v187-tint: rgba(255, 176, 80, 0.1);
+  --v187-glow: rgba(255, 176, 80, 0.28);
+}
+
+#v188 .v187-card[data-v188-feature='05'] {
+  --v187-top: #c8fff2;
+  --v187-line: #8ce8d0;
+  --v187-tint: rgba(140, 232, 208, 0.08);
+  --v187-glow: rgba(140, 232, 208, 0.24);
+}
+
+#v188 .v187-card[data-v188-feature='06'] {
+  --v187-top: #d4f5e2;
+  --v187-line: #8fd8c0;
+  --v187-tint: rgba(143, 216, 192, 0.08);
+  --v187-glow: rgba(143, 216, 192, 0.22);
+}
+
+#v188 .v187-card::before {
+  background: linear-gradient(180deg, var(--v187-top), var(--v187-line) 55%, transparent);
+}
+
+#v188 .v187-card .v137-card__num {
+  color: var(--v187-top);
+}
+
+#v188 .v187-card h3 {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 26px var(--v187-glow);
+}
+
+@media (hover: hover) {
+  #v188 .v187-card:hover {
+    border-color: rgba(247, 242, 232, 0.22);
+    box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.98), 0 0 56px -22px var(--v187-glow);
+  }
+}
+
+/* captures #v188 : filet de tête et titre à la couleur de la scène */
+#v188 .v187-shot {
+  --v187-shot: #ffb050;
+  --v187-shot-soft: rgba(255, 176, 80, 0.22);
+  border-top: 2px solid var(--v187-shot);
+  transition: border-color 260ms ease, box-shadow 320ms ease, transform 320ms ease;
+}
+
+#v188 .v187-shot[data-v188-shot='v188-a'] {
+  --v187-shot: #a8ffd8;
+  --v187-shot-soft: rgba(168, 255, 216, 0.24);
+}
+
+#v188 .v187-shot[data-v188-shot='v188-b'] {
+  --v187-shot: #ffb050;
+  --v187-shot-soft: rgba(255, 176, 80, 0.24);
+}
+
+#v188 .v187-shot[data-v188-shot='v188-c'] {
+  --v187-shot: #8ce8d0;
+  --v187-shot-soft: rgba(140, 232, 208, 0.24);
+}
+
+#v188 .v187-shot .v137-shot__frame {
+  box-shadow: 0 0 0 1px var(--v187-shot-soft);
+}
+
+#v188 .v187-shot .v137-shot__title {
+  padding-left: 9px;
+  border-left: 2px solid var(--v187-shot);
+}
+
+@media (hover: hover) {
+  #v188 .v187-shot:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 22px 40px -26px rgba(0, 0, 0, 0.98),
+      0 0 46px -26px var(--v187-shot-soft);
+  }
+}
+
+/* lecture #lecture-v188 : en-tête et fiches à l'accent de chaque nouveauté */
+#lecture-v188 .v151-lecture__title {
+  border-bottom-color: rgba(143, 216, 192, 0.42);
+}
+
+#lecture-v188 .v151-lecture__sub {
+  border-left-color: #8fd8c0;
+  background: linear-gradient(90deg, rgba(143, 216, 192, 0.1), transparent 62%);
+  color: #d4f5e2;
+}
+
+#lecture-v188 .v187-check {
+  --v187-line: #fff0c8;
+  --v187-glow: rgba(255, 240, 200, 0.24);
+  border-top-color: var(--v187-line);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 26%);
+  transition: border-color 260ms ease, box-shadow 320ms ease;
+}
+
+#lecture-v188 .v187-check[data-v188-check='repons'] {
+  --v187-line: #fff0c8;
+  --v187-glow: rgba(255, 240, 200, 0.26);
+}
+
+#lecture-v188 .v187-check[data-v188-check='declic'] {
+  --v187-line: #a8ffd8;
+  --v187-glow: rgba(168, 255, 216, 0.24);
+}
+
+#lecture-v188 .v187-check[data-v188-check='avance'] {
+  --v187-line: #ff8a4a;
+  --v187-glow: rgba(255, 138, 74, 0.26);
+}
+
+#lecture-v188 .v187-check[data-v188-check='mandat'] {
+  --v187-line: #ffb050;
+  --v187-glow: rgba(255, 176, 80, 0.28);
+}
+
+#lecture-v188 .v187-check[data-v188-check='cadran'] {
+  --v187-line: #8ce8d0;
+  --v187-glow: rgba(140, 232, 208, 0.24);
+}
+
+#lecture-v188 .v187-check[data-v188-check='visuel'] {
+  --v187-line: #8fd8c0;
+  --v187-glow: rgba(143, 216, 192, 0.22);
+}
+
+#lecture-v188 .v187-check .v151-species__hp {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: right;
+  border-color: var(--v187-line);
+}
+
+@media (hover: hover) {
+  #lecture-v188 .v187-check:hover {
+    border-color: var(--v187-line);
+    box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px var(--v187-glow);
+  }
+}
+
+/* fiches neuves : LE MANDAT (37e gardien) et LE CADRAN (54e disposition) */
+#gardiens-salle .gsl-card[data-guardian='mandat'] {
+  border-top-color: #ffb050;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 176, 80, 0.11), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 176, 80, 0.8), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#dispositions .lxi-card[data-layout='cadran'] {
+  border-top-color: #8ce8d0;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(140, 232, 208, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(140, 232, 208, 0.75), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+/* ancres neuves : marge de défilement quand on arrive par un lien croisé */
+#v188,
+#lecture-v188,
+#design-v188,
+#gardien-mandat,
+#disposition-cadran {
+  scroll-margin-top: 84px;
+}
+
+@media screen and (max-width: 900px) {
+  #v188 .v187-keynums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 640px) {
+  #design-v188 {
+    padding-left: 0.65rem;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  #v188 .v187-keynums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #v188 .v187-keynum {
+    padding: 10px 11px 9px;
+  }
+
+  #v188 .v187-keynum b {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #v188 .v187-card,
+  #v188 .v187-shot,
+  #v188 .v187-keynum,
+  #lecture-v188 .v187-check {
+    transition: none !important;
+  }
+}
+
+.reduce-motion #v188 .v187-card,
+.reduce-motion #v188 .v187-shot,
+.reduce-motion #v188 .v187-keynum,
+.reduce-motion #lecture-v188 .v187-check {
+  transition: none !important;
+}
+
+/* clavier : contour visible sur les cartes, vignettes et liens de la lecture neuve */
+#v188 .v187-shot:focus-within,
+#lecture-v188 .v187-check:focus-within,
+#v188 .v187-keynum:focus-within {
+  outline: 2px solid #8fd8c0;
+  outline-offset: 2px;
+}
+
+#lecture-v188 .v151-lecture__links a:focus-visible {
+  outline: 2px solid #8fd8c0;
+  outline-offset: 2px;
+  border-radius: 3px;
+}

@@ -82,7 +82,7 @@ function SpeciesTable({ family, rows }: { family: FamilyGroup; rows: FamilySpeci
 }
 
 /**
- * Page « LES FAMILLES DE MÉCANIQUE » (#familles) : les 130 espèces de ENEMY_ROSTER rangées
+ * Page « LES FAMILLES DE MÉCANIQUE » (#familles) : les 133 espèces de ENEMY_ROSTER rangées
  * par la façon dont leur attaque se résout, d'après leur AI dans enemies.ts. Filtres par
  * famille, par chapitre de première apparition et recherche locale ; ancres #famille-<id>,
  * liens profonds ?fam=<id>#familles ; tableau empilé sous 700 px.

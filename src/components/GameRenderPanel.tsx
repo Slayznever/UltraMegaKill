@@ -31,6 +31,7 @@ import { DESIGN_V183 } from '../data/gameV183Render';
 import { DESIGN_V184 } from '../data/gameV184Render';
 import { DESIGN_V185 } from '../data/gameV185Render';
 import { DESIGN_V186 } from '../data/gameV186Render';
+import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V187 } from '../data/gameV187Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
@@ -936,6 +937,57 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v188" data-design-v188="true" data-design-v188-perf="false" data-design-v188-perf-status="non-mesuree">
+          <h5>LECTURE v1.88 — 131e ESPÈCE LE RÉPONS (CERCLE OR BLANC 0xfff0c8 DE 3,0 m VERROUILLÉ, 0,95 s PUIS 0,55 s AU MÊME POINT, 13 + 13 DÉGÂTS), 132e ESPÈCE LE DÉCLIC (CERCLE VERT D’EAU 0xa8ffd8 DE 3,0 m PARABLE DÈS 0,6 s, 1,0 s, 14 DÉGÂTS ; PARADE AU CORPS À CORPS FACE À ELLE À MOINS DE 3,6 m : ÉTOURDIE 2,4 s, 8 PV), 133e ESPÈCE L’AVANCE (CERCLE CUIVRE ROUGE 0xff8a4a DE 3,0 m, 0,95 s, 13 DÉGÂTS SEULEMENT SI TU ES DEDANS ET QU’IL N’A PERDU AUCUN PV PENDANT L’ARMEMENT), 37e GARDIEN DE SALLE LE MANDAT (7-10 LA PORTE DE CUIVRE, 312 PV, TYPE INVOCATION, SOIN +40 PV, LE MANDAT : TROIS CERCLES 0xffb050 DE 1,8 m, CHAQUE CERCLE VIDE INVOQUE UN L’AVANCE, DEUX SERVITEURS VIVANTS AU PLUS, UN CERCLE TENU EST BRISÉ), 54e DISPOSITION LE CADRAN (7-02 ET 7-10) ET PASSE VISUELLE : LE LAITON PATINÉ EN AMBIANCES 8, 9 ET 10 — AUCUNE MESURE DE TRAME v1.88</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.88 :</b> {DESIGN_V188.resume}
+          </p>
+          <p>
+            <b>LE RÉPONS :</b> {DESIGN_V188.repons}
+          </p>
+          <p>
+            <b>LE DÉCLIC :</b> {DESIGN_V188.declic}
+          </p>
+          <p>
+            <b>L’AVANCE :</b> {DESIGN_V188.avance}
+          </p>
+          <p>
+            <b>LE MANDAT :</b> {DESIGN_V188.mandat}
+          </p>
+          <p>
+            <b>L’ORDRE DE LA PORTE :</b> {DESIGN_V188.mandatAttaque}
+          </p>
+          <p>
+            <b>LE CADRAN :</b> {DESIGN_V188.cadran}
+          </p>
+          <p>
+            <b>CE QUI BOUGE DANS LES NIVEAUX :</b> {DESIGN_V188.cadranRetraits}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V188.visuel}
+          </p>
+          <p>
+            <b>ÉQUILIBRAGE :</b> {DESIGN_V188.equilibrage}
+          </p>
+          <p>
+            <b>COOP :</b> {DESIGN_V188.coop}
+          </p>
+          <p>
+            <b>VERSION ET SITE :</b> {DESIGN_V188.version}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V188.perf}
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V188.verifs}
+          </p>
+          <p>
+            <b>CAPTURES :</b> {DESIGN_V188.captures}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V188.limites}
           </p>
         </div>
         <div className="grn-v124 v187-design" id="design-v187" data-design-v187="true" data-design-v187-perf="false" data-design-v187-perf-status="non-mesuree">

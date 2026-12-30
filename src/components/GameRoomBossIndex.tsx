@@ -7,6 +7,7 @@ import {
   guardianHaystack,
   type GuardianRow,
 } from '../data/gameGuardians';
+import { attackSummaryAddsInfo } from '../data/gameRoomBosses';
 import { normalizeSearch } from '../data/search';
 import { parseHashId } from '../lib/deepLink';
 import { audio } from '../lib/audio';
@@ -30,6 +31,10 @@ const SORTERS: Record<SortKey, (a: GuardianRow, b: GuardianRow) => number> = {
 };
 
 function GuardianCard({ row }: { row: GuardianRow }) {
+  // Le type affiché une seule fois : les autres catégories entre parenthèses, sans répéter le type principal.
+  const otherTypes = row.attackTypeLabels.filter((label) => label !== row.attackTypeLabel);
+  // Le résumé en texte brut n'est montré que s'il apporte un chiffre absent de la liste structurée des attaques.
+  const showSummary = attackSummaryAddsInfo(row.attackSummary, row.attacks);
   return (
     <li
       className="gsl-card"
@@ -65,7 +70,8 @@ function GuardianCard({ row }: { row: GuardianRow }) {
         <div data-guardian-row="type">
           <dt>TYPE D’ATTAQUE</dt>
           <dd>
-            {row.attackTypeLabel} ({row.attackTypeLabels.join(', ')})
+            {row.attackTypeLabel}
+            {otherTypes.length ? ` (${otherTypes.join(', ')})` : ''}
           </dd>
         </div>
         <div data-guardian-row="reward">
@@ -88,7 +94,7 @@ function GuardianCard({ row }: { row: GuardianRow }) {
           </dd>
         </div>
       </dl>
-      <p className="gsl-card__note">{row.attackSummary}</p>
+      {showSummary ? <p className="gsl-card__note">{row.attackSummary}</p> : null}
       <p className="gsl-card__links">
         <a href={`#sim-room-boss-${row.id}`} onClick={() => audio.click()}>
           FICHE BOSS DE SALLE
@@ -111,7 +117,7 @@ function GuardianCard({ row }: { row: GuardianRow }) {
 }
 
 /**
- * Page « LES 36 GARDIENS DE SALLE » : les 36 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
+ * Page « LES 37 GARDIENS DE SALLE » : les 37 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
  * leur niveau (levels.ts, LEVEL_META). Tri par chapitre, PV ou type d’attaque, recherche locale,
  * une fiche par gardien avec le lien profond #gardien-<id>.
  */
@@ -159,7 +165,7 @@ export function GameRoomBossIndex() {
     <section id="gardiens-salle" className="guide-section gsl" aria-labelledby="gardiens-salle-title">
       <SectionHead
         id="gardiens-salle"
-        kicker="08++ // LES 36 GARDIENS DE SALLE"
+        kicker="08++ // LES 37 GARDIENS DE SALLE"
         title={
           <>
             LES {GUARDIAN_COUNT} GARDIENS DE SALLE,
