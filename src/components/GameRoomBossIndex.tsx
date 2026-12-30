@@ -117,7 +117,7 @@ function GuardianCard({ row }: { row: GuardianRow }) {
 }
 
 /**
- * Page « LES 38 GARDIENS DE SALLE » : les 38 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
+ * Page « LES 39 GARDIENS DE SALLE » : les 39 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
  * leur niveau (levels.ts, LEVEL_META). Tri par chapitre, PV ou type d’attaque, recherche locale,
  * une fiche par gardien avec le lien profond #gardien-<id>.
  */
@@ -165,7 +165,7 @@ export function GameRoomBossIndex() {
     <section id="gardiens-salle" className="guide-section gsl" aria-labelledby="gardiens-salle-title">
       <SectionHead
         id="gardiens-salle"
-        kicker="08++ // LES 38 GARDIENS DE SALLE"
+        kicker="08++ // LES 39 GARDIENS DE SALLE"
         title={
           <>
             LES {GUARDIAN_COUNT} GARDIENS DE SALLE,

@@ -83,17 +83,19 @@ type SurfaceKind = 'rust' | 'concrete' | 'steel' | 'grate' | 'blood' | 'hazard' 
 // v1.37 : `normal` = force de la carte de normales (relief réel des joints, rivets, dalles et fissures).
 const SURFACE_PBR: Record<SurfaceKind, { rough: number; metal: number; normal: number; env: number }> = {
   // v1.36 : reflets plus nets (rugosité abaissée, environnement rehaussé) — mêmes teintes, mêmes formes.
-  rust: { rough: 0.64, metal: 0.45, normal: 0.16, env: 0.85 },
+  // v1.90 — passe visuelle : rouille, balisage et braise un peu plus réfléchissants (reflets d'environnement × 1,08 environ) :
+  // mêmes teintes, mêmes formes, aucune lumière ni appel de dessin en plus, aucun chiffre de gameplay.
+  rust: { rough: 0.64, metal: 0.45, normal: 0.16, env: 0.92 },
   // v1.89 — passe visuelle : béton, acier, grille et marbre un peu plus réfléchissants (reflets d'environnement × 1,14 environ,
   // rugosité de l'acier et de la grille − 0,02) : mêmes teintes, mêmes formes, aucune lumière ni appel de dessin en plus.
   concrete: { rough: 0.82, metal: 0.02, normal: 0.18, env: 0.48 },
   steel: { rough: 0.25, metal: 0.86, normal: 0.14, env: 1.32 },
   grate: { rough: 0.4, metal: 0.82, normal: 0.14, env: 1.02 },
   blood: { rough: 0.17, metal: 0.12, normal: 0.1, env: 1.1 },
-  hazard: { rough: 0.52, metal: 0.28, normal: 0.14, env: 0.7 },
+  hazard: { rough: 0.52, metal: 0.28, normal: 0.14, env: 0.78 },
   // v1.26 — La Fournaise : braise plus profonde et plus réfléchissante (relief accentué, teinte inchangée).
   // v1.27 — braise encore plus chaude et plus contrastée : rugosité basse, relief et reflets rehaussés.
-  ember: { rough: 0.52, metal: 0.38, normal: 0.2, env: 0.85 },
+  ember: { rough: 0.52, metal: 0.38, normal: 0.2, env: 0.9 },
   // v1.27 — Le Coffre : carrelage d'acier plus poli et plus métallique (reflets bleu froid), relief creusé.
   tile: { rough: 0.25, metal: 0.66, normal: 0.16, env: 1.25 },
   // v1.26 — L'Abîme : pierre sombre plus polie, reflets violets plus nets (métallicité et relief rehaussés).
@@ -334,7 +336,8 @@ export type RoomLayout =
   | 'trepied'
   | 'clef'
   | 'cadran'
-  | 'passerelle';
+  | 'passerelle'
+  | 'chariot';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -392,6 +395,9 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   clef: 'LA CLEF',
   cadran: 'LE CADRAN',
   passerelle: 'LA PASSERELLE',
+  // v1.90 — 56e disposition, LE CHARIOT, pour le chapitre 3 (LA FOURNAISE, indice 2) : 3-03 LE CREUSET (22, ex-STALLES partagée
+  // avec 5-06) et 3-07 LE MARTEAU (26, ex-RÉDUIT partagé avec 7-09). LES STALLES reste à la 5-06 (45) et LE RÉDUIT reste à la 7-09 (68).
+  chariot: 'LE CHARIOT',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -537,7 +543,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // indices 6) : 3-07 LE MARTEAU (26, ex-REMPARTS partagé avec 1-07) et 7-09 LE GRAND PASSAGE (68, ex-PONT DE CUIVRE), deux
   // niveaux sans gardien de salle dont l'arène reste libre. L'enceinte en U est derrière la herse. La 6-06 (55) garde son
   // décor et son tirage (salle de trame).
-  26: 'reduit',
+  // v1.90 : la 3-07 LE MARTEAU (26) passe du RÉDUIT au CHARIOT (56e disposition, partagée avec la 3-03 LE CREUSET) ; LE RÉDUIT reste à la 7-09 (68).
+  26: 'chariot',
   // v1.82 — 48e disposition, LE CIRQUE, pour le chapitre 4 (L'ABÎME, indice 3) et le chapitre 6 (LA MACHINE-MONDE, indice 5) :
   // 4-03 LE LAC NOIR (32, ex-PUITS DES PASSERELLES, partagé avec 1-06) et 6-08 LA DYNAMO (57, ex-GALERIES DE CONDUITES,
   // partagé avec 6-03, 7-03 et 7-07), deux niveaux sans gardien de salle dont l'arène reste libre, l'anneau étant derrière
@@ -621,7 +628,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   // indices 4) : 3-03 LE CREUSET (22, ex-BASTION, partagé avec 1-05) et 5-06 LA COURONNE (45, seul niveau intérieur sans
   // disposition imposée), deux niveaux sans gardien de salle dont l'arène reste libre, les six blocs étant derrière la
   // herse. La 6-06 (55) garde son décor et son tirage (salle de trame).
-  22: 'stalles',
+  // v1.90 : la 3-03 LE CREUSET (22) passe des STALLES au CHARIOT (56e disposition, partagée avec la 3-07 LE MARTEAU) ; LES STALLES reste à la 5-06 (45).
+  22: 'chariot',
   45: 'stalles',
   // v1.77 — 43e disposition, LA DIAGONALE, pour le chapitre 1 (LE PRÉLUDE, indices 0) et le chapitre 4 (L'ABÎME, indices 3) :
   // 1-10 LA VEILLE (9) et 4-10 LE CŒUR DE L'ABÎME (39), deux niveaux sans gardien de salle et sans disposition imposée
@@ -1161,6 +1169,19 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     }
     blocks.push({ x, z: zc, sx: 1.0, sy: 1.1, sz: 1.0 });
     blocks.push({ x, z: zc - 1.4, sx: 0.4, sy: 0.8, sz: 2.4 });
+  } else if (layout === 'chariot') {
+    // Le Chariot (v1.90, 56e disposition ; 3-03 LE CREUSET (22) et 3-07 LE MARTEAU (26)) : un chariot de mine de fonte posé derrière la herse —
+    // caisse centrale de 3,0 m de large, 1,8 m de haut et 5,0 m de long (centre à z = −0,56 l), quatre roues basses de 1,0 × 1,0 × 1,2 m
+    // (centres à x ± 2,0 m, z = cz ± 1,4 m) dont les faces intérieures touchent la caisse sans l'entamer, et deux brancards de 0,4 × 0,4 × 1,5 m
+    // (x ± 1,0 m) qui prolongent la caisse vers l'avant (z = cz + 3,26 m, 1 cm devant la face avant, sans l'interpénétrer). Passages latéraux libres de 2,5 m entre chaque roue et le mur (salle de 10 m).
+    // Le sas et l'arène du gardien (z ≥ −0,34 l) restent libres (l ≥ 26). Liserés, halos, brume et une lampe : dressV190Layout.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 3.0, sy: 1.8, sz: 5.0 });
+    for (const side of [-1, 1]) {
+      blocks.push({ x: x + side * 2.0, z: cz + 1.4, sx: 1.0, sy: 1.0, sz: 1.2 });
+      blocks.push({ x: x + side * 2.0, z: cz - 1.4, sx: 1.0, sy: 1.0, sz: 1.2 });
+      blocks.push({ x: x + side * 1.0, z: cz + 3.26, sx: 0.4, sy: 0.4, sz: 1.5 });
+    }
   } else if (layout === 'passerelle') {
     // La Passerelle (v1.89, 55e disposition ; 5-10 L'ŒIL DE DIEU (49) et 6-08 LA DYNAMO (57)) : une passerelle de steel posée
     // derrière la herse — deux garde-corps bas (1,0 m de haut, 0,9 m de large, longueurs min(6,0 ; 0,22 l)) à x ± 2,6 m autour
@@ -2035,6 +2056,20 @@ const V174_FORCED_CHAPELLE: Record<number, EnemyType> = {
   const V189_FORCED_CALQUE: Record<number, EnemyType> = {
     53: 'calque', 54: 'calque', 57: 'calque', 59: 'calque',    // 6-04 LE CONVOYEUR CÉLESTE, 6-05 L'HORLOGE MÈRE, 6-08 LA DYNAMO, 6-10 LE CŒUR DE LA MACHINE
   };
+  // v1.90 — placement en dur : quatre niveaux précis par espèce, dans son chapitre (2, 3 ou 6), hors 6-06 (55, salle de trame), hors salles
+  // historiques (slot 0) et hors niveaux à gardien de salle : LE BÂILLANT à (p.x − 0,6 ; −8,5) en 2-02 SALLE DES COMPTES (11), 2-03
+  // COFFRE-FORT 02 (12), 2-05 ARCHIVES FROIDES (14) et 2-10 LE BUTIN (19) ; LA VRILLE à (p.x + 0,4 ; −8,5) en 3-02 LES BRAISES (21), 3-03 LE
+  // CREUSET (22), 3-07 LE MARTEAU (26) et 3-09 LA CHEMINÉE (28) ; LE RENVOI à (p.x − 3,8 ; −8,5) en 6-03 LA CHAUDIÈRE (52), 6-05 L'HORLOGE
+  // MÈRE (54), 6-07 LE PILON (56) et 6-09 LE VERROU (58). Aucun doublon avec les placements déjà posés à z = −8,5 (écart minimal 1,0 m).
+  const V190_FORCED_BAILLANT: Record<number, EnemyType> = {
+    11: 'baillant', 12: 'baillant', 14: 'baillant', 19: 'baillant',    // 2-02 SALLE DES COMPTES, 2-03 COFFRE-FORT 02, 2-05 ARCHIVES FROIDES, 2-10 LE BUTIN
+  };
+  const V190_FORCED_VRILLE: Record<number, EnemyType> = {
+    21: 'vrille', 22: 'vrille', 26: 'vrille', 28: 'vrille',    // 3-02 LES BRAISES, 3-03 LE CREUSET, 3-07 LE MARTEAU, 3-09 LA CHEMINÉE
+  };
+  const V190_FORCED_RENVOI: Record<number, EnemyType> = {
+    52: 'renvoi', 54: 'renvoi', 56: 'renvoi', 58: 'renvoi',    // 6-03 LA CHAUDIÈRE, 6-05 L'HORLOGE MÈRE, 6-07 LE PILON, 6-09 LE VERROU
+  };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
 export function generatedSpawns(level: number): LevelSpawn[] {
@@ -2707,6 +2742,25 @@ export function generatedSpawns(level: number): LevelSpawn[] {
     ['calque', V189_FORCED_CALQUE, -2.8],
   ];
   for (const [kind, map, dx] of forcedV189) {
+    if (!map[level]) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.90 — placement en dur, en dernier : un emplacement libre de plus porte LE BÂILLANT (−0,6), LA VRILLE (+0,4) ou LE RENVOI (−3,8)
+  // à z = −8,5, même effectif et sans effacer les placements précédents (tous à |dx| ≤ 9,8).
+  const forcedV190: [EnemyType, Record<number, EnemyType>, number][] = [
+    ['baillant', V190_FORCED_BAILLANT, -0.6],
+    ['vrille', V190_FORCED_VRILLE, 0.4],
+    ['renvoi', V190_FORCED_RENVOI, -3.8],
+  ];
+  for (const [kind, map, dx] of forcedV190) {
     if (!map[level]) continue;
     const fx = p.x + dx;
     const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
@@ -5926,6 +5980,25 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, bz, copper, 38, 26, 1.55);
   }
 
+  private dressV190Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const steel = 0xa8e8e0;
+    const cz = -l * 0.56;
+    // Liseré de cuivre sur le dessus de la caisse du chariot, de steel sur les quatre moyeux de roues et sur les brancards.
+    this.lightBar(x, 1.82, cz, 2.6, 0.05, 4.4, copper, 0.55);
+    for (const side of [-1, 1]) {
+      for (const dz of [-1.4, 1.4]) {
+        this.lightBar(x + side * 2.0, 1.02, cz + dz, 0.8, 0.05, 0.9, steel, 0.5);
+        this.addGlow(x + side * 2.0, 1.2, cz + dz, copper, 1.2, 1.0, 0.11);
+      }
+      this.lightBar(x + side * 1.0, 0.42, cz + 3.26, 0.28, 0.05, 1.3, steel, 0.5);
+    }
+    // Halos de passage, brume basse et une lampe.
+    this.addGlow(x, 1.4, cz, copper, 2.8, 2.0, 0.1);
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.8, w * 0.26), 1.2, 2.2, steel, 0.06);
+    this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 34, 26, 1.5);
+  }
+
   private dressV189Layout(x: number, w: number, l: number, h: number): void {
     const copper = 0xffb050;
     const steel = 0xa8e8e0;
@@ -8812,6 +8885,8 @@ void main() {
     if (layout === 'cadran') this.dressV188Layout(x, w, l, h);
     // v1.89 — LA PASSERELLE (5-10 et 6-08) : liserés de cuivre sur les garde-corps, de steel sur les piliers et le bloc d'ancrage, halos, brume basse et une lampe.
     if (layout === 'passerelle') this.dressV189Layout(x, w, l, h);
+    // v1.90 — LE CHARIOT (3-03 et 3-07) : liserés de cuivre sur la caisse du chariot, de steel sur les moyeux et les brancards, halos, brume basse et une lampe.
+    if (layout === 'chariot') this.dressV190Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {

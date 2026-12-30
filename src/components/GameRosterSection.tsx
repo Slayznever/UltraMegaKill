@@ -45,6 +45,7 @@ import {
   V180_ENEMY_TYPES,
   V186_ENEMY_TYPES,
   V189_ENEMY_TYPES,
+  V190_ENEMY_TYPES,
   V188_ENEMY_TYPES,
   V187_ENEMY_TYPES,
   V185_ENEMY_TYPES,
@@ -108,6 +109,7 @@ const LATER_ENEMY_LISTS = [
   V180_ENEMY_TYPES,
   V186_ENEMY_TYPES,
   V189_ENEMY_TYPES,
+  V190_ENEMY_TYPES,
   V188_ENEMY_TYPES,
   V187_ENEMY_TYPES,
   V185_ENEMY_TYPES,
@@ -163,6 +165,7 @@ const V186_NAMES = V186_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => e
 const V187_NAMES = V187_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V188_NAMES = V188_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V189_NAMES = V189_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
+const V190_NAMES = V190_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V185_NAMES = V185_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V183_NAMES = V183_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
 const V182_NAMES = V182_ENEMY_TYPES.map((type) => ENEMY_ROSTER.find((entry) => entry.type === type)?.name ?? type).join(' ');
@@ -209,7 +212,7 @@ export function GameRosterSection() {
           </a>
           , avec la herse, les récompenses, la mort et le musée. Chaque gardien a sa fiche (chapitre, niveau et nom du niveau, PV, type d’attaque, télégraphes, dégâts, récompense) dans la page{' '}
           <a href="#gardiens-salle" onClick={() => audio.click()}>
-            LES 38 GARDIENS DE SALLE
+            LES 39 GARDIENS DE SALLE
           </a>
           .
         </p>
@@ -235,7 +238,7 @@ export function GameRosterSection() {
           HISTORIQUES <span>{ENEMY_ROSTER_STATS.classic}</span>
         </button>
         <button type="button" aria-pressed={filter === 'new'} className={filter === 'new' ? 'is-active' : ''} onClick={() => pick('new')}>
-          NOUVEAUTÉS v1.16–v1.89 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
+          NOUVEAUTÉS v1.16–v1.90 <span>{ENEMY_ROSTER_STATS.newcomers}</span>
         </button>
       </div>
 

@@ -39,6 +39,7 @@
 // + 3 de la v1.86 (LA POIGNE, mêlée rapprochée : cercle sur elle qui ne frappe que si tu es devant elle pendant les 1,0 s — contourne-la ; LE PALET, cercle d’élan qui ne lance un projectile lent et parryable que si tu es encore dans le cercle à la fin des 1,05 s — sors du cercle ; et LA NOURRICE, soutien : soigne l’allié blessé le plus proche (+20 PV) et le soin éclate en un cercle de 3,0 m qui ne frappe que si tu es dedans à la fin des 1,0 s),
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
+// + 3 de la v1.90 (LE BÂILLANT, coquille fermée hors armement : tous les coups ricochent tant qu’il n’attaque pas — il n’ouvre sa coquille que pendant les 0,9 s de son cercle ; LA VRILLE, mécanique de position : disque de 5,0 m au point verrouillé, 13 dégâts sauf si tu te colles à elle à 2,0 m ou moins ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse, tous les autres coups ricochent),
 // + 3 de la v1.89 (L’ÉTEINT, qui éteint la lumière de la salle 5,0 s et n’est vulnérable que dans le noir — tous les coups ricochent tant que la lumière est allumée ; LE REVENANT, qui ne meurt pas au premier coup : il s’agenouille 2,5 s et se relève à PV pleins sauf si tu le finis au sol ; LE CALQUE, qui copie ta dernière arme utilisée et te la renvoie en projectiles parables),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
 // de salle) n'est pas une espèce du bestiaire : elle vit dans enemies.ts / enemyModels.ts.
@@ -180,6 +181,9 @@ export type EnemyType =
   | 'eteint'
   | 'revenant'
   | 'calque'
+  | 'baillant'
+  | 'vrille'
+  | 'renvoi'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -220,7 +224,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2428,6 +2432,61 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0xd0a0ff, corpseColor: 0x3a2a52, heal: 20, points: 555, ranged: 0,
     newcomer: true, wave: 'v1.89',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.90)
+  // CE QU'IL FAIT : coquille fermée hors armement — tant qu'il n'attaque pas, tous les coups ricochent (aucun dégât). Il garde 8 à 13 m
+  // à vue (2,6 m/s) ; depuis 5 à 14 m et à vue, il télégraphie 0,9 s un cercle ambre 0xffd27a de rayon fixe 3,0 m au point verrouillé :
+  // sa coquille s'ouvre pendant tout l'armement (seule fenêtre où il prend des dégâts). À la fin : 11 dégâts dans le cercle et la coquille se referme.
+  { type: 'baillant',
+    name: 'LE BÂILLANT',
+    role: 'Coquille fermée hors armement : tous les coups ricochent tant qu’il n’attaque pas — il n’ouvre sa coquille que pendant les 0,9 s de son cercle',
+    tag: 'LE BÂILLANT — COQUILLE FERMÉE HORS ARMEMENT : TOUS TES COUPS RICOCHENT ; TIRE PENDANT LES 0,9 s DE SON CERCLE, PUIS SORS-EN',
+    behavior:
+      'Huître de bronze des salles du Coffre (forcé en 2-02 SALLE DES COMPTES, 2-03 COFFRE-FORT 02, 2-05 ARCHIVES FROIDES et 2-10 LE BUTIN) : il garde 8 à 13 m à vue (2,6 m/s). Sa coquille reste fermée tant qu’il n’attaque pas : tous les coups ricochent (aucun dégât). Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,9 s un cercle ambre 0xffd27a de rayon fixe 3,0 m centré sur ta position au début de l’armement — pendant ces 0,9 s sa coquille s’ouvre : c’est la seule fenêtre où il prend des dégâts. À la fin de l’armement : 11 dégâts non parables si une cible est dans le cercle (≤ 3,0 m, |Δy| < 2,6 m) et la coquille se referme. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Ne tire pas sur sa coquille entre deux attaques : chaque balle ricoche. Attends qu’il s’arrête et que le cercle ambre 0xffd27a de 3,0 m apparaisse : sa coquille est ouverte pendant 0,9 s, vide-le à ce moment-là puis sors du cercle avant la fin des 0,9 s pour éviter les 11 dégâts. Une fois refermé, il recharge 2,6 à 3,4 s : profites-en pour te replacer.',
+    survivalWave: 12,
+    fromChapter: 1,
+    since: '2-02',
+    hp: 44, speed: 2.6, radius: 0.60, height: 1.9, headY: 1.66, headR: 0.30,
+    color: 0xffd27a, corpseColor: 0x4a3a1c, heal: 18, points: 540, ranged: 0,
+    newcomer: true, wave: 'v1.90',
+  },
+  // CE QU'IL FAIT : mécanique de position — il garde 8 à 13 m à vue (2,7 m/s) ; depuis 5 à 14 m et à vue, il télégraphie 1,1 s un disque
+  // vert d'eau 0x9be8c8 de rayon fixe 5,0 m au point verrouillé. À la fin : 13 dégâts dans le disque SAUF si la cible est à 2,0 m ou moins de
+  // l'ennemi lui-même : le seul refuge est collé à lui.
+  { type: 'vrille',
+    name: 'LA VRILLE',
+    role: 'Disque de 5,0 m au point verrouillé, 13 dégâts — sauf si tu te colles à elle (2,0 m ou moins) : le refuge est contre elle',
+    tag: 'LA VRILLE — DISQUE VERT D’EAU 0x9be8c8 DE 5,0 m, 1,1 s, 13 DÉGÂTS SAUF SI TU ES À 2,0 m OU MOINS D’ELLE : COURS TE COLLER À ELLE',
+    behavior:
+      'Foreuse des salles de la Fournaise (forcé en 3-02 LES BRAISES, 3-03 LE CREUSET, 3-07 LE MARTEAU et 3-09 LA CHEMINÉE) : elle garde 8 à 13 m à vue (2,7 m/s). Depuis 5 à 14 m et à vue, elle s’arrête et télégraphie 1,1 s un disque vert d’eau 0x9be8c8 de rayon fixe 5,0 m centré sur ta position au début de l’armement. À la fin : 13 dégâts non parables dans le disque (≤ 5,0 m du point verrouillé, |Δy| < 2,6 m) SAUF si la cible se tient à 2,0 m ou moins de l’ennemi lui-même : collé à elle, le disque ne blesse pas. Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, elle rejoint le réservoir à la vague 12 (une au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Le disque est verrouillé là où tu te trouvais au début de l’armement : ne reste pas sur place, cours vers elle et colle-toi à moins de 2,0 m pendant les 1,1 s. Le disque ne frappe que ce qui est à plus de 2,0 m d’elle : à son contact, tu es dans l’angle mort. Elle ne bouge pas pendant l’armement, tu as le temps de traverser les 5,0 m.',
+    survivalWave: 12,
+    fromChapter: 2,
+    since: '3-02',
+    hp: 50, speed: 2.7, radius: 0.62, height: 2.02, headY: 1.74, headR: 0.31,
+    color: 0x9be8c8, corpseColor: 0x173b34, heal: 20, points: 555, ranged: 0,
+    newcomer: true, wave: 'v1.90',
+  },
+  // CE QU'IL FAIT : plaques à réflexion — seul un projectile renvoyé par la parade (source 'reflect', 12 dégâts) le blesse ; tout autre coup
+  // (balle, mêlée, explosif, LANCE-CUIVRE, bras) ricoche. Il garde 8 à 13 m à vue (2,7 m/s) ; depuis 5 à 14 m et à vue, il télégraphie 0,8 s
+  // un anneau bleu 0xc8e0ff de 2,4 m AUTOUR DE LUI (aucun dégât), puis tire un orbe lent et PARABLE (10 dégâts, 12 m/s) : pare-le pour le lui renvoyer.
+  { type: 'renvoi',
+    name: 'LE RENVOI',
+    role: 'Plaques à réflexion : seul un projectile renvoyé par la parade le blesse — tous tes autres coups ricochent',
+    tag: 'LE RENVOI — SEUL UN PROJECTILE RENVOYÉ PAR LA PARADE LE BLESSE ; PARE L’ORBE BLEU QU’IL TIRE POUR LE LUI RENVOYER',
+    behavior:
+      'Miroir blindé des salles de la Machine-Monde (forcé en 6-03 LA CHAUDIÈRE, 6-05 L’HORLOGE MÈRE, 6-07 LE PILON et 6-09 LE VERROU) : il garde 8 à 13 m à vue (2,7 m/s). Ses plaques à réflexion renvoient tout : balles, mêlée, explosifs, LANCE-CUIVRE et bras ricochent (aucun dégât) ; seul un projectile renvoyé par la parade (coup de mêlée F au bon moment sur un orbe parable) le blesse, 12 dégâts par orbe renvoyé. Depuis 5 à 14 m et à vue, il s’arrête et télégraphie 0,8 s un anneau bleu 0xc8e0ff de rayon 2,4 m autour de lui (aucun dégât, l’anneau dit seulement qu’il charge), puis tire vers toi un orbe lent et PARABLE : 10 dégâts, 12 m/s. Frappe 0,35 s, récupération 0,5 s, recharge 2,4 à 3,2 s. 42 PV : quatre orbes renvoyés suffisent. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'N’y va pas au fusil ni à la mêlée : ses plaques renvoient tout ce qui n’est pas un projectile paré. Attends son orbe bleu 0xc8e0ff, fais face et pare-le (F) au bon moment : l’orbe repart vers l’ennemi le plus proche et le blesse de 12 dégâts, quatre fois. L’anneau bleu autour de lui ne blesse pas : il annonce seulement l’orbe. Un orbe paré soigne 6 PV.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-03',
+    hp: 42, speed: 2.7, radius: 0.62, height: 2.0, headY: 1.74, headR: 0.31,
+    color: 0xc8e0ff, corpseColor: 0x25324a, heal: 17, points: 550, ranged: 1,
+    newcomer: true, wave: 'v1.90',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2588,6 +2647,9 @@ export const V188_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.89 — Les trois espèces ajoutées par la vague v1.89 (L’ÉTEINT, LE REVENANT, LE CALQUE). */
 export const V189_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.89').map((e) => e.type);
 
+/** v1.90 — Les trois espèces ajoutées par la vague v1.90 (LE BÂILLANT, LA VRILLE, LE RENVOI). */
+export const V190_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.90').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2654,4 +2716,5 @@ export const ENEMY_ROSTER_STATS = {
   v187: ENEMY_ROSTER.filter((e) => e.wave === 'v1.87').length,
   v188: ENEMY_ROSTER.filter((e) => e.wave === 'v1.88').length,
   v189: ENEMY_ROSTER.filter((e) => e.wave === 'v1.89').length,
+  v190: ENEMY_ROSTER.filter((e) => e.wave === 'v1.90').length,
 };

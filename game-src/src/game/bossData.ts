@@ -1524,7 +1524,7 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.88 ajoute LE MANDAT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 69 = 7-10 LA PORTE DE CUIVRE) : trente-septième gardien.
 // La v1.89 ajoute LA GÂCHETTE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 61 = 7-02 LES PASSAGES) : trente-huitième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2239,6 +2239,27 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE : LE COUP DE GÂCHETTE — un grand disque cuivre 0xffc070 de 4,6 m au point verrouillé (ta position au début de l’armement) et un petit cercle cliquet 0x8ce8d0 de 1,8 m à 4,0 m du gardien vers ce point ; 1,2 s de télégraphe ; à la fin, si une cible vivante se tient dans le cliquet (à 1,8 m ou moins de son centre), la détente est bloquée : aucun dégât et la coque s’ouvre 2,4 s ; sinon 16 dégâts dans le grand disque (à 4,6 m ou moins du point verrouillé) et la coque s’ouvre 1,5 s ; coque fermée hors récupération ; recharge 2,2 à 3,0 s.',
     attacks: [
       { name: 'LE COUP DE GÂCHETTE', windup: 1.2, damage: 16, text: 'Deux repères au sol pendant 1,2 s : un grand disque cuivre 0xffc070 de rayon 4,6 m centré sur ta position au début de l’armement (le point verrouillé), et un petit cercle cliquet 0x8ce8d0 de rayon 1,8 m posé à 4,0 m du gardien sur la ligne qui va de lui au point verrouillé. À la fin des 1,2 s : si le joueur ou le coéquipier se tient dans le cliquet (≤ 1,8 m de son centre, |Δy| < 2,6 m), la détente est bloquée — aucun dégât nulle part, étincelles de patine, et la coque du gardien s’ouvre 2,4 s (anneau doré 1,5 → 2,5 m, dégâts ×1,5). Sinon, 16 dégâts non parables à toute cible dans le grand disque (≤ 4,6 m du point verrouillé, |Δy| < 2,6 m), et la coque s’ouvre 1,5 s. Hors de la récupération, la coque est fermée : tous les coups ricochent. Recharge 2,2 à 3,0 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // v1.90 — 39e gardien de salle, chapitre 2 LE COFFRE, 2-04 LE GRAND LIVRE (niveau 13) : LE TAMPON, 318 PV.
+  // Zone : coque fermée hors récupération — tous les coups ricochent, sauf pendant la récupération (1,6 s, dégâts ×1,5) ;
+  // une attaque à deux temps qui se répondent, LE COUP DE TAMPON : un disque central cuivre 0xffb050 de 2,2 m au point verrouillé
+  // (ta position au début de l'armement) ; 1,2 s de télégraphe ; à la fin, 15 dégâts dans le disque, puis un anneau d'encre violet
+  // 0xb07cff de 2,2 à 4,6 m autour du même point s'arme 0,55 s et frappe à son tour 15 dégâts ; recharge 2,2 à 3,0 s.
+  {
+    id: 'tampon',
+    name: 'LE TAMPON',
+    subtitle: 'Le sceau du Grand Livre',
+    chapter: 1,
+    level: 13,
+    hp: 318,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'UNE ATTAQUE À DEUX TEMPS : LE COUP DE TAMPON — un disque central cuivre 0xffb050 de 2,2 m centré sur ta position au début de l’armement (le point verrouillé), 1,2 s de télégraphe ; à la fin, 15 dégâts dans le disque, puis un anneau d’encre violet 0xb07cff de 2,2 à 4,6 m autour du même point s’arme 0,55 s et frappe 15 dégâts dans la bande ; pour ne rien prendre : dehors à la première frappe, puis dash à l’intérieur des 2,2 m avant la seconde ; coque fermée hors récupération ; recharge 2,2 à 3,0 s.',
+    attacks: [
+      { name: 'LE COUP DE TAMPON', windup: 1.2, damage: 15, text: 'Deux temps qui se répondent au même point verrouillé (ta position au début de l’armement). Premier temps : un disque central cuivre 0xffb050 de rayon 2,2 m, armé 1,2 s ; à la fin, 15 dégâts non parables à toute cible dans le disque (≤ 2,2 m, |Δy| < 2,6 m). Deuxième temps : l’anneau d’encre violet 0xb07cff , de 2,2 à 4,6 m autour du même point, s’arme 0,55 s — un anneau à 4,6 m est tracé au sol dès que le disque central a frappé ; à la fin, 15 dégâts non parables à toute cible dans la bande (plus de 2,2 m et jusqu’à 4,6 m du point verrouillé, |Δy| < 2,6 m). Pour ne rien prendre : être dehors à la première frappe, puis dash à l’intérieur des 2,2 m avant la seconde. Frappe 0,35 s, puis la coque s’ouvre 1,6 s (anneau doré 0xffe08a de 1,5 à 2,5 m, dégâts ×1,5). Hors de la récupération, la coque est fermée : tous les coups ricochent. Recharge 2,2 à 3,0 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

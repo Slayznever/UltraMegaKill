@@ -5998,6 +5998,150 @@ export const GACHETTE_BOSS: Vox[] = (() => {
   return out;
 })();
 
+// --------------------------------------------------------------- LE BÂILLANT (espèce, v1.90)
+// Huître de bronze : coquille inférieure sombre, valve supérieure ouverte en éventail derrière, corps ambre clair et deux yeux blancs.
+const BAILLANT: Vox[] = (() => {
+  const dk = 0x4a3a1c;
+  const shell = 0x9a7230;
+  const mid = 0xd8a850;
+  const bright = 0xffd27a;
+  const pale = 0xfff0c0;
+  const glow = 0xfffbe8;
+  return [
+    b(0, 0.1, 0, 0.86, 0.2, 0.8, dk),
+    b(0, 0.3, 0.02, 0.96, 0.24, 0.9, shell),
+    b(0, 0.5, 0.04, 0.86, 0.18, 0.8, dk),
+    // Corps ambre et lueur centrale.
+    b(0, 0.74, 0.08, 0.64, 0.34, 0.56, mid),
+    b(0, 0.78, 0.34, 0.4, 0.22, 0.12, bright),
+    b(0, 0.78, 0.42, 0.22, 0.1, 0.06, glow, true),
+    // Valve supérieure ouverte, dressée vers l'arrière.
+    b(0, 1.1, -0.34, 0.96, 0.3, 0.34, shell),
+    b(0, 1.34, -0.56, 0.86, 0.26, 0.3, mid),
+    b(0, 1.54, -0.74, 0.64, 0.22, 0.24, dk),
+    b(-0.3, 1.28, -0.4, 0.08, 0.42, 0.36, bright),
+    b(0.3, 1.28, -0.4, 0.08, 0.42, 0.36, bright),
+    b(0, 1.72, -0.84, 0.34, 0.1, 0.16, bright),
+    // Deux yeux clairs sur le devant, petits pieds sombres.
+    b(-0.16, 0.96, 0.3, 0.1, 0.08, 0.06, glow, true),
+    b(0.16, 0.96, 0.3, 0.1, 0.08, 0.06, glow, true),
+    b(-0.3, 0.12, 0.3, 0.2, 0.14, 0.22, dk),
+    b(0.3, 0.12, 0.3, 0.2, 0.14, 0.22, dk),
+    b(-0.2, 1.66, -0.74, 0.06, 0.2, 0.2, pale),
+    b(0.2, 1.66, -0.74, 0.06, 0.2, 0.2, pale),
+  ];
+})();
+
+// --------------------------------------------------------------- LA VRILLE (espèce, v1.90)
+// Foreuse vert d'eau : trois pieds sombres, corps cylindrique, mèche en escalier pointée devant, ailettes et voyant clair.
+const VRILLE: Vox[] = (() => {
+  const dk = 0x173b34;
+  const mid = 0x2c6a5e;
+  const teal = 0x5fc0a6;
+  const bright = 0x9be8c8;
+  const glow = 0xe8fff6;
+  return [
+    b(-0.34, 0.1, -0.1, 0.26, 0.2, 0.5, dk),
+    b(0.34, 0.1, -0.1, 0.26, 0.2, 0.5, dk),
+    b(0, 0.1, -0.44, 0.26, 0.2, 0.36, dk),
+    // Corps et collerette.
+    b(0, 0.62, 0, 0.72, 0.86, 0.72, mid),
+    b(0, 0.36, 0, 0.9, 0.18, 0.86, dk),
+    b(0, 0.94, 0.02, 0.8, 0.16, 0.78, teal),
+    b(0, 1.2, -0.06, 0.5, 0.36, 0.5, mid),
+    b(0, 1.42, -0.08, 0.3, 0.14, 0.3, bright),
+    b(0, 0.62, -0.42, 0.36, 0.5, 0.12, dk),
+    b(0, 0.66, -0.5, 0.18, 0.22, 0.08, glow, true),
+    // Mèche en escalier vers l'avant.
+    b(0, 0.6, 0.5, 0.44, 0.44, 0.34, teal),
+    b(0, 0.6, 0.8, 0.32, 0.32, 0.32, bright),
+    b(0, 0.6, 1.04, 0.2, 0.2, 0.26, bright),
+    b(0, 0.6, 1.22, 0.1, 0.1, 0.2, glow, true),
+    b(-0.42, 0.7, 0.24, 0.14, 0.5, 0.3, teal),
+    b(0.42, 0.7, 0.24, 0.14, 0.5, 0.3, teal),
+    // Deux yeux sur le haut du corps.
+    b(-0.12, 1.06, 0.4, 0.09, 0.07, 0.06, glow, true),
+    b(0.12, 1.06, 0.4, 0.09, 0.07, 0.06, glow, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE RENVOI (espèce, v1.90)
+// Miroir blindé : socle et jambes de fer, torse à trois plaques réfléchissantes bleu clair, tête ronde à lentille, bouclier-miroir au bras.
+const RENVOI: Vox[] = (() => {
+  const dk = 0x25324a;
+  const iron = 0x3e557a;
+  const plate = 0x7f9cc8;
+  const bright = 0xc8e0ff;
+  const glow = 0xffffff;
+  return [
+    b(0, 0.1, 0, 0.86, 0.2, 0.74, dk),
+    b(-0.24, 0.4, 0, 0.3, 0.44, 0.34, iron),
+    b(0.24, 0.4, 0, 0.3, 0.44, 0.34, dk),
+    // Torse et trois plaques à réflexion sur le devant.
+    b(0, 0.94, -0.04, 0.86, 0.72, 0.56, iron),
+    b(0, 1.08, 0.26, 0.66, 0.22, 0.08, bright),
+    b(0, 0.84, 0.26, 0.66, 0.22, 0.08, plate),
+    b(0, 1.3, 0.26, 0.5, 0.14, 0.08, bright),
+    b(0, 0.94, 0.32, 0.2, 0.5, 0.04, glow, true),
+    // Tête ronde, lentille bleue et capuchon.
+    b(0, 1.54, 0, 0.44, 0.36, 0.42, iron),
+    b(0, 1.76, -0.02, 0.52, 0.14, 0.48, dk),
+    b(0, 1.54, 0.22, 0.18, 0.14, 0.08, bright),
+    b(0, 1.54, 0.28, 0.08, 0.06, 0.04, glow, true),
+    // Bras gauche et bouclier-miroir tenu devant, bras droit le long du corps.
+    b(-0.54, 1.0, 0.16, 0.22, 0.3, 0.3, plate),
+    b(-0.6, 1.0, 0.42, 0.62, 0.78, 0.12, bright),
+    b(-0.6, 1.0, 0.48, 0.3, 0.44, 0.06, glow, true),
+    b(0.54, 1.0, 0.04, 0.22, 0.36, 0.26, iron),
+    b(0.54, 0.78, 0.1, 0.2, 0.2, 0.22, dk),
+    b(0, 1.86, -0.06, 0.14, 0.14, 0.14, plate),
+  ];
+})();
+
+// --------------------------------------------------------------- LE TAMPON (gardien, v1.90)
+// Sceau de bureau monumental : socle et plateau de tampon cuivre, manche de bois à trois étages, bouton clair au sommet, tampon d'encre
+// violette couché à côté et deux attaches de cuivre sur les flancs. Exporté à part : pool tamponVis.
+export const TAMPON_BOSS: Vox[] = (() => {
+  const dk = 0x2e1c0e;
+  const wood = 0x7a4e26;
+  const copper = 0xb07a40;
+  const bright = 0xffb050;
+  const ink = 0xb07cff;
+  const pale = 0xe0c8ff;
+  const glow = 0xffe6b8;
+  const spark = 0xfff6d8;
+  return [
+    b(0, 0.14, 0, 2.3, 0.28, 2.3, dk),
+    b(0, 0.4, 0, 1.9, 0.24, 1.9, copper),
+    // Plateau de tampon (face encreuse) et liseré clair.
+    b(0, 0.68, 0, 1.6, 0.34, 1.6, bright),
+    b(0, 0.68, 0, 1.66, 0.1, 1.66, ink),
+    b(0, 0.68, 0.84, 1.3, 0.1, 0.06, spark, true),
+    b(0, 0.68, -0.84, 1.3, 0.1, 0.06, spark, true),
+    // Manche de bois à trois étages.
+    b(0, 1.06, 0, 1.1, 0.42, 1.1, wood),
+    b(0, 1.48, 0, 0.78, 0.44, 0.78, wood),
+    b(0, 1.9, 0, 0.5, 0.44, 0.5, wood),
+    b(0, 2.16, 0, 0.72, 0.18, 0.72, copper),
+    b(0, 2.4, 0, 0.5, 0.3, 0.5, bright),
+    b(0, 2.62, 0, 0.28, 0.18, 0.28, spark, true),
+    // Deux attaches de cuivre sur les flancs et moyeu lumineux central.
+    b(-1.06, 0.74, 0, 0.24, 0.5, 0.9, copper),
+    b(1.06, 0.74, 0, 0.24, 0.5, 0.9, copper),
+    b(-1.14, 0.98, 0, 0.12, 0.16, 0.4, bright),
+    b(1.14, 0.98, 0, 0.12, 0.16, 0.4, bright),
+    b(-1.06, 1.06, 0.36, 0.2, 0.26, 0.2, bright),
+    b(1.06, 1.06, 0.36, 0.2, 0.26, 0.2, bright),
+    b(0, 1.06, 0.6, 0.4, 0.3, 0.14, dk),
+    b(0, 1.06, 0.68, 0.18, 0.18, 0.06, glow, true),
+    // Tampon d'encre violette couché près de lui (côté droit, au sol).
+    b(1.62, 0.3, 0.9, 0.7, 0.3, 0.7, dk),
+    b(1.62, 0.5, 0.9, 0.56, 0.14, 0.56, ink),
+    b(1.62, 0.58, 0.9, 0.3, 0.06, 0.3, pale, true),
+    b(1.62, 0.7, 0.9, 0.12, 0.2, 0.12, copper),
+  ];
+})();
+
 // --------------------------------------------------------------- LE NOYAU (gardien, v1.85)
 // Cœur de machine sous coque : socle de fonte et de cuivre, quatre pétales de coque blindée (haut, bas, gauche, droite)
 // autour d'un noyau cyan rayonnant, deux électrodes torsadées sur les côtés, anneau de verrouillage à la base et
@@ -6253,6 +6397,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   eteint: ETEINT,
   revenant: REVENANT,
   calque: CALQUE,
+  baillant: BAILLANT,
+  vrille: VRILLE,
+  renvoi: RENVOI,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

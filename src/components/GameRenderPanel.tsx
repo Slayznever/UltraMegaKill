@@ -32,6 +32,7 @@ import { DESIGN_V184 } from '../data/gameV184Render';
 import { DESIGN_V185 } from '../data/gameV185Render';
 import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
+import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
 import { DESIGN_V187 } from '../data/gameV187Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
@@ -937,6 +938,66 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v190" data-design-v190="true" data-design-v190-perf="false" data-design-v190-perf-status="non-mesuree">
+          <h5>LECTURE v1.90 — PASSE VISUELLE LÉGÈRE : ROUILLE ENVIRONNEMENT 0,85 → 0,92, BALISAGE 0,70 → 0,78, BRAISE 0,85 → 0,90 ; TROIS ESPÈCES (LE BÂILLANT, LA VRILLE, LE RENVOI), 39e GARDIEN LE TAMPON (2-04 LE GRAND LIVRE), 56e DISPOSITION LE CHARIOT (3-03 ET 3-07) — AUCUNE MESURE DE TRAME v1.90</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.90 :</b> {DESIGN_V190.resume}
+          </p>
+          <p>
+            <b>PASSE VISUELLE v1.90 :</b> {DESIGN_V190.visuel}
+          </p>
+          <p>
+            <b>CONTENU :</b> {DESIGN_V190.contenu}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V190.perf}
+          </p>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v190" onClick={() => audio.click()}>
+              SECTION v1.90 — #v190
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V190.verifs}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V190.limites}
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v189" data-design-v189="true" data-design-v189-perf="false" data-design-v189-perf-status="non-mesuree">
+          <h5>LECTURE v1.89 — PASSE VISUELLE : ACIER RUGOSITÉ 0,27 → 0,25 ET ENV 1,25 → 1,32, GRILLE 0,42 → 0,40 ET 0,95 → 1,02, BÉTON ENV 0,42 → 0,48, MARBRE 0,95 → 1,02, SILHOUETTES DES ENNEMIS ORDINAIRES ×1,22 → ×1,28 EN AMBIANCES 8 À 11, BARRE DE BOSS AVEC REFLET ET LISERÉ — AUCUNE MESURE DE TRAME v1.89 (DERNIER RELEVÉ RÉEL : v1.80)</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.89 :</b> {DESIGN_V189.resume}
+          </p>
+          <p>
+            <b>PASSE VISUELLE :</b> {DESIGN_V189.visuel}
+          </p>
+          <p>
+            <b>LISIBILITÉ :</b> {DESIGN_V189.readability}
+          </p>
+          <p>
+            <b>BARRE DE BOSS :</b> {DESIGN_V189.bossBar}
+          </p>
+          <p>
+            <b>COMMENTAIRE :</b> {DESIGN_V189.comment}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V189.perf}
+          </p>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v189" onClick={() => audio.click()}>
+              SECTION v1.89 — #v189
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V189.verifs}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V189.limites}
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v188" data-design-v188="true" data-design-v188-perf="false" data-design-v188-perf-status="non-mesuree">
