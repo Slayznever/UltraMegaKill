@@ -34,7 +34,7 @@ import { GAME_ATTACKS, GAME_ATTACKS_STATS } from './gameAttacks';
 import { LAYOUT_CHAPTERS, LAYOUT_ROWS, LAYOUT_TOTAL, LAYOUT_UNUSED, layoutHaystack } from './layoutsIndex';
 import { SPECIES_LEVELS, SPECIES_LEVELS_STATS } from './gameSpeciesLevels';
 import { FAMILIES, FAMILY_GROUPS, FAMILY_TOTAL } from './gameFamilles';
-import { CHAPTERS_3D, CHAPTERS_3D_TOTALS, SPECIES_CHAPTERS, SPECIES_CHAPTERS_TOTALS, SPECIES_SURVIVAL } from './gameChaptersLore';
+import { CHAPTERS_3D, CHAPTERS_3D_TOTALS, SPECIES_CHAPTERS, SPECIES_CHAPTERS_TOTALS, SPECIES_SURVIVAL, SURVIVAL_POOL_INFO } from './gameChaptersLore';
 import { COOP_CODE, COOP_KEY, COOP_LIMITS, COOP_MODES, COOP_RULES, COOP_STATS, COOP_STATUS_LABELS, COOP_TESTS, COOP_TESTS_NOTE, COOP_TRANSPORT } from './gameCoop';
 import { HAZARD_NOTE, HAZARD_ROWS, HAZARD_TIMING, RENDER_PERF, RENDER_PERF_V124, RENDER_PERF_V125, RENDER_PERF_V126 } from './gameHazards';
 import { BOSS_ATTACK_TYPE_STATS, BOSS_ATTACK_TYPES_NOTE } from './gameBossArchetypes';
@@ -343,8 +343,8 @@ const SECTIONS: { id: string; num: string; label: string; sub: string; extra?: s
     id: 'especes-chapitres',
     num: '08+++++++',
     label: `LES ESPÈCES PAR CHAPITRE — ${SPECIES_CHAPTERS_TOTALS.total} ESPÈCES, ${SPECIES_CHAPTERS_TOTALS.chapters} CHAPITRES ET SURVIE`,
-    sub: `Les ${SPECIES_CHAPTERS_TOTALS.total} espèces de ENEMY_ROSTER réparties par chapitre selon leurs placements réels lus dans game-src (spawns de niveau, réservoirs de salle, placements forcés et posés en dur) : rang, nom, PV, placement (niveaux réels pour un placement fixe, tirage de salle / Survie avec mention de placement aléatoire sinon) et lien vers la fiche #espece-<type>. ${SPECIES_CHAPTERS_TOTALS.chapters} chapitres (${SPECIES_CHAPTERS.map((c) => `${c.count}`).join(' / ')} = ${SPECIES_CHAPTERS_TOTALS.chapterSum} lignes pour ${SPECIES_CHAPTERS_TOTALS.total} espèces distinctes, une espèce pouvant compter dans plusieurs chapitres) et section Survie (${SPECIES_SURVIVAL.length} espèces, vague d’entrée lue dans enemyRoster.ts). Ancres #espece-chapitre-1 à #espece-chapitre-7 et #especes-survie.`,
-    extra: `especes par chapitre espece-chapitre-1 espece-chapitre-2 espece-chapitre-3 espece-chapitre-4 espece-chapitre-5 espece-chapitre-6 espece-chapitre-7 especes-survie survie survival survivalpool vague placement aleatoire tirage de salle fixe force en dur ${SPECIES_CHAPTERS_TOTALS.total} especes ${SPECIES_CHAPTERS_TOTALS.chapters} chapitres ${SPECIES_CHAPTERS_TOTALS.chapterSum} ${SPECIES_CHAPTERS.map((c) => `chapitre ${c.number} ${c.name} ${c.count} ${c.fixedCount} ${c.randomCount} ${[...c.fixed, ...c.random].map((s) => `${s.name} ${s.type} ${s.rank}e ${s.hp} pv`).join(' ')}`).join(' ')} ${SPECIES_SURVIVAL.map((s) => `${s.name} ${s.type} vague ${s.survivalWave}`).join(' ')} 08+++++++`,
+    sub: `Les ${SPECIES_CHAPTERS_TOTALS.total} espèces de ENEMY_ROSTER réparties par chapitre selon leurs placements réels lus dans game-src (spawns de niveau, réservoirs de salle, placements forcés et posés en dur) : rang, nom, PV, placement (niveaux réels pour un placement fixe, tirage de salle / Survie avec mention de placement aléatoire sinon) et lien vers la fiche #espece-<type>. ${SPECIES_CHAPTERS_TOTALS.chapters} chapitres (${SPECIES_CHAPTERS.map((c) => `${c.count}`).join(' / ')} = ${SPECIES_CHAPTERS_TOTALS.chapterSum} lignes pour ${SPECIES_CHAPTERS_TOTALS.total} espèces distinctes, une espèce pouvant compter dans plusieurs chapitres) et section Survie (${SPECIES_SURVIVAL.length} espèces ont une vague d’entrée lue dans enemyRoster.ts ; réservoir survivalPool(wave) de game.ts : ${SURVIVAL_POOL_INFO.union} espèces sur l’ensemble des vagues, ${SURVIVAL_POOL_INFO.wave1.length} à la vague 1). La vague d’ajout de chaque espèce est le champ wave de enemyRoster.ts (v1.16 quand il est absent pour une espèce nouvelle ; les 10 espèces historiques n’ont pas de vague documentée). Ancres #espece-chapitre-1 à #espece-chapitre-7 et #especes-survie.`,
+    extra: `especes par chapitre espece-chapitre-1 espece-chapitre-2 espece-chapitre-3 espece-chapitre-4 espece-chapitre-5 espece-chapitre-6 espece-chapitre-7 especes-survie survie survival survivalpool vague placement aleatoire tirage de salle fixe force en dur ${SPECIES_CHAPTERS_TOTALS.total} especes ${SPECIES_CHAPTERS_TOTALS.chapters} chapitres ${SPECIES_CHAPTERS_TOTALS.chapterSum} ${SPECIES_CHAPTERS.map((c) => `chapitre ${c.number} ${c.name} ${c.count} ${c.fixedCount} ${c.randomCount} ${[...c.fixed, ...c.random].map((s) => `${s.name} ${s.type} ${s.rank}e ${s.hp} pv ${s.wave ? `ajoutee en ${s.wave}` : 'vague ajout non documentee'}`).join(' ')}`).join(' ')} ${SPECIES_SURVIVAL.map((s) => `${s.name} ${s.type} vague ${s.survivalWave} ${s.wave ? `ajoutee en ${s.wave}` : 'vague ajout non documentee'}`).join(' ')} 08+++++++`,
   },
   {
     id: 'familles',
@@ -442,15 +442,15 @@ const SECTION_PLACES: { id: string; meta: string; title: string; sub: string; ex
     title: `CHAPITRE ${chapter.number} ${chapter.name} — ${chapter.count} ESPÈCES (${chapter.fixedCount} PLACEMENTS FIXES, ${chapter.randomCount} EN TIRAGE DE SALLE / SURVIE)`,
     rank: `ESPECE CHAPITRE ESPECE-CHAPITRE-${chapter.number} ${chapter.name} ${chapter.count} ESPECES ${chapter.fixedCount} FIXES ${chapter.randomCount} TIRAGE ${[...chapter.fixed, ...chapter.random].map((s) => `${s.name} ${s.type}`).join(' ')}`,
     sub: `Les ${chapter.count} espèces qui peuvent apparaître au chapitre ${chapter.number} ${chapter.name} : ${chapter.fixedCount} en placement fixe (niveau forcé ou posé en dur) et ${chapter.randomCount} en tirage de salle / Survie (placement aléatoire, aucun niveau inventé). Chaque ligne donne le rang, le nom, les PV, le placement et le lien vers la fiche #espece-<type>.`,
-    extra: `espece-chapitre-${chapter.number} ${chapter.name} ${chapter.fixed.map((s) => `${s.name} ${s.type} ${s.placement}`).join(' ')} ${chapter.random.map((s) => `${s.name} ${s.type} vague ${s.survivalWave}`).join(' ')}`,
+    extra: `espece-chapitre-${chapter.number} ${chapter.name} ${chapter.fixed.map((s) => `${s.name} ${s.type} ${s.placement} ${s.wave ? `ajoutee en ${s.wave}` : 'vague ajout non documentee'}`).join(' ')} ${chapter.random.map((s) => `${s.name} ${s.type} vague ${s.survivalWave} ${s.wave ? `ajoutee en ${s.wave}` : 'vague ajout non documentee'}`).join(' ')}`,
   })),
   {
     id: 'especes-survie',
     meta: `SECTION 08+++++++ · LES ESPÈCES PAR CHAPITRE · SURVIE`,
     title: `SURVIE — LES ${SPECIES_SURVIVAL.length} ESPÈCES DU RÉSERVOIR`,
     rank: `SURVIE ESPECES-SURVIE ${SPECIES_SURVIVAL.length} ESPECES ${SPECIES_SURVIVAL.map((s) => `${s.name} ${s.type} vague ${s.survivalWave}`).join(' ')}`,
-    sub: `En Survie, les ${SPECIES_SURVIVAL.length} espèces de ENEMY_ROSTER sont tirées au hasard dans le réservoir survivalPool (game.ts) : aucun niveau n’est associé. La vague d’entrée de chaque espèce est lue dans ENEMY_ROSTER.survivalWave (enemyRoster.ts).`,
-    extra: `especes-survie survie survivalpool survivalWave ${SPECIES_SURVIVAL.map((s) => `${s.name} ${s.type} ${s.survivalWave}`).join(' ')}`,
+    sub: `En Survie, les ${SPECIES_SURVIVAL.length} espèces de ENEMY_ROSTER ont une vague d’entrée lue dans ENEMY_ROSTER.survivalWave (enemyRoster.ts). Le réservoir survivalPool(wave) (game.ts) s’ouvre par paliers : ${SURVIVAL_POOL_INFO.wave1.length} espèces distinctes à la vague 1 (${SURVIVAL_POOL_INFO.wave1.join(', ')}) et ${SURVIVAL_POOL_INFO.union} sur l’ensemble des vagues. Aucun niveau n’est associé à une espèce ici.`,
+    extra: `especes-survie survie survivalpool survivalWave ${SPECIES_SURVIVAL.map((s) => `${s.name} ${s.type} ${s.survivalWave} ${s.wave ? `ajoutee en ${s.wave}` : 'vague ajout non documentee'}`).join(' ')}`,
   },
   {
     id: 'v180',

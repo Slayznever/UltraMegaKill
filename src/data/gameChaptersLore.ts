@@ -55,7 +55,8 @@ export interface ChapterSpeciesRow {
   hp: number;
   survivalWave: number;
   fromChapter: number;
-  newcomer: boolean;
+  /** Vague d'ajout (champ wave de ENEMY_ROSTER) ; chaîne vide pour une espèce historique sans vague documentée. */
+  wave: string;
   placement: string;
 }
 
@@ -1703,7 +1704,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 1-06",
         "forced": [],
         "hard": [
@@ -1718,7 +1719,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 1-08",
         "forced": [],
         "hard": [
@@ -1733,7 +1734,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 1-05",
         "forced": [],
         "hard": [
@@ -1748,7 +1749,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 1-07",
         "forced": [],
         "hard": [
@@ -1763,7 +1764,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.47",
         "placement": "Forcé 1-02 · 1-03 · 1-04 · 1-06",
         "forced": [
           "1-02",
@@ -1781,7 +1782,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 1-08",
         "forced": [
           "1-08"
@@ -1796,7 +1797,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 1-05",
         "forced": [
           "1-05"
@@ -1811,7 +1812,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 1-02",
         "forced": [
           "1-02"
@@ -1826,7 +1827,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 1-03",
         "forced": [
           "1-03"
@@ -1841,7 +1842,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 1-04",
         "forced": [
           "1-04"
@@ -1856,7 +1857,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 1-07",
         "forced": [
           "1-07"
@@ -1871,7 +1872,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 1-03",
         "forced": [
           "1-03"
@@ -1886,7 +1887,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 1-08",
         "forced": [
           "1-08"
@@ -1901,7 +1902,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 1-05",
         "forced": [
           "1-05"
@@ -1916,7 +1917,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 1-02",
         "forced": [
           "1-02"
@@ -1931,7 +1932,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 1-04",
         "forced": [
           "1-04"
@@ -1946,7 +1947,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.73",
         "placement": "Forcé 1-02",
         "forced": [
           "1-02"
@@ -1961,7 +1962,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.75",
         "placement": "Forcé 1-04",
         "forced": [
           "1-04"
@@ -1976,7 +1977,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.76",
         "placement": "Forcé 1-05",
         "forced": [
           "1-05"
@@ -1991,7 +1992,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.77",
         "placement": "Forcé 1-07",
         "forced": [
           "1-07"
@@ -2006,7 +2007,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.78",
         "placement": "Forcé 1-05",
         "forced": [
           "1-05"
@@ -2021,7 +2022,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.79",
         "placement": "Forcé 1-08",
         "forced": [
           "1-08"
@@ -2036,7 +2037,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.81",
         "placement": "Forcé 1-05",
         "forced": [
           "1-05"
@@ -2051,7 +2052,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.82",
         "placement": "Forcé 1-07",
         "forced": [
           "1-07"
@@ -2068,7 +2069,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 5,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -2085,7 +2086,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 5,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 6,
         "spawn": [
@@ -2102,7 +2103,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -2118,7 +2119,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2133,7 +2134,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 1,
         "spawn": [
@@ -2148,7 +2149,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 1,
         "spawn": []
@@ -2161,7 +2162,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2179,7 +2180,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -2196,7 +2197,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -2211,7 +2212,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -2227,7 +2228,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2244,7 +2245,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 1,
         "spawn": [
@@ -2259,7 +2260,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 10,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2274,7 +2275,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -2299,7 +2300,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 2-01",
         "forced": [],
         "hard": [
@@ -2314,7 +2315,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 2-01",
         "forced": [],
         "hard": [
@@ -2329,7 +2330,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 2-01",
         "forced": [],
         "hard": [
@@ -2344,7 +2345,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 2-01",
         "forced": [],
         "hard": [
@@ -2359,7 +2360,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 2-01",
         "forced": [],
         "hard": [
@@ -2374,7 +2375,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 13,
         "survivalWave": 4,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "En dur 2-06",
         "forced": [],
         "hard": [
@@ -2389,7 +2390,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 2-05",
         "forced": [],
         "hard": [
@@ -2404,7 +2405,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 2-03",
         "forced": [],
         "hard": [
@@ -2419,7 +2420,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 2-06",
         "forced": [],
         "hard": [
@@ -2434,7 +2435,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 2-02",
         "forced": [],
         "hard": [
@@ -2449,7 +2450,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 14,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.47",
         "placement": "Forcé 2-02 · 2-03 · 2-04 · 2-06",
         "forced": [
           "2-02",
@@ -2467,7 +2468,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.54",
         "placement": "Forcé 2-03 · 2-04 · 2-05 · 2-08",
         "forced": [
           "2-03",
@@ -2485,7 +2486,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 40,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.61",
         "placement": "Forcé 2-02 · 2-04 · 2-05 · 2-06",
         "forced": [
           "2-02",
@@ -2503,7 +2504,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 2-03",
         "forced": [
           "2-03"
@@ -2518,7 +2519,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 2-06",
         "forced": [
           "2-06"
@@ -2533,7 +2534,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 2-05",
         "forced": [
           "2-05"
@@ -2548,7 +2549,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 2-04",
         "forced": [
           "2-04"
@@ -2563,7 +2564,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 2-06",
         "forced": [
           "2-06"
@@ -2578,7 +2579,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 2-08",
         "forced": [
           "2-08"
@@ -2593,7 +2594,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 2-02",
         "forced": [
           "2-02"
@@ -2608,7 +2609,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 2-05",
         "forced": [
           "2-05"
@@ -2623,7 +2624,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 2-03",
         "forced": [
           "2-03"
@@ -2638,7 +2639,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 2-04",
         "forced": [
           "2-04"
@@ -2653,7 +2654,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 2-03",
         "forced": [
           "2-03"
@@ -2668,7 +2669,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 2-05",
         "forced": [
           "2-05"
@@ -2683,7 +2684,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.70",
         "placement": "Forcé 2-06",
         "forced": [
           "2-06"
@@ -2698,7 +2699,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.75",
         "placement": "Forcé 2-02",
         "forced": [
           "2-02"
@@ -2713,7 +2714,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.76",
         "placement": "Forcé 2-04",
         "forced": [
           "2-04"
@@ -2728,7 +2729,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.77",
         "placement": "Forcé 2-10",
         "forced": [
           "2-10"
@@ -2743,7 +2744,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.78",
         "placement": "Forcé 2-02",
         "forced": [
           "2-02"
@@ -2758,7 +2759,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.79",
         "placement": "Forcé 2-10",
         "forced": [
           "2-10"
@@ -2773,7 +2774,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.80",
         "placement": "Forcé 2-03",
         "forced": [
           "2-03"
@@ -2788,7 +2789,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.81",
         "placement": "Forcé 2-02",
         "forced": [
           "2-02"
@@ -2803,7 +2804,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.81",
         "placement": "Forcé 2-04",
         "forced": [
           "2-04"
@@ -2818,7 +2819,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 2-03",
         "forced": [
           "2-03"
@@ -2833,7 +2834,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.90",
         "placement": "Forcé 2-02 · 2-03 · 2-05 · 2-10",
         "forced": [
           "2-02",
@@ -2853,7 +2854,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 5,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -2866,7 +2867,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 5,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 4,
         "spawn": []
@@ -2879,7 +2880,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -2894,7 +2895,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2909,7 +2910,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -2924,7 +2925,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -2937,7 +2938,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2952,7 +2953,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 55,
         "survivalWave": 6,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2967,7 +2968,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 20,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -2983,7 +2984,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.21",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -2996,7 +2997,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 10,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -3013,7 +3014,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -3038,7 +3039,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3053,7 +3054,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3068,7 +3069,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3083,7 +3084,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3098,7 +3099,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 55,
         "survivalWave": 6,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3113,7 +3114,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3128,7 +3129,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 20,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "En dur 3-01",
         "forced": [],
         "hard": [
@@ -3143,7 +3144,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 15,
         "survivalWave": 6,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "En dur 3-07",
         "forced": [],
         "hard": [
@@ -3158,7 +3159,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 3-04",
         "forced": [],
         "hard": [
@@ -3173,7 +3174,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 3-08",
         "forced": [],
         "hard": [
@@ -3188,7 +3189,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 3-02",
         "forced": [],
         "hard": [
@@ -3203,7 +3204,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 3-07",
         "forced": [],
         "hard": [
@@ -3218,7 +3219,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.47",
         "placement": "Forcé 3-02 · 3-03 · 3-04 · 3-06",
         "forced": [
           "3-02",
@@ -3236,7 +3237,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 40,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.54",
         "placement": "Forcé 3-02 · 3-04 · 3-05 · 3-08",
         "forced": [
           "3-02",
@@ -3254,7 +3255,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.59",
         "placement": "Forcé 3-03 · 3-05 · 3-07 · 3-08",
         "forced": [
           "3-03",
@@ -3272,7 +3273,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3287,7 +3288,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3302,7 +3303,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 3-08",
         "forced": [
           "3-08"
@@ -3317,7 +3318,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 3-02",
         "forced": [
           "3-02"
@@ -3332,7 +3333,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 3-05",
         "forced": [
           "3-05"
@@ -3347,7 +3348,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3362,7 +3363,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 3-02",
         "forced": [
           "3-02"
@@ -3377,7 +3378,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 3-08",
         "forced": [
           "3-08"
@@ -3392,7 +3393,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3407,7 +3408,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3422,7 +3423,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 3-05",
         "forced": [
           "3-05"
@@ -3437,7 +3438,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3452,7 +3453,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3467,7 +3468,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.70",
         "placement": "Forcé 3-05",
         "forced": [
           "3-05"
@@ -3482,7 +3483,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.73",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3497,7 +3498,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.75",
         "placement": "Forcé 3-02",
         "forced": [
           "3-02"
@@ -3512,7 +3513,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.76",
         "placement": "Forcé 3-05",
         "forced": [
           "3-05"
@@ -3527,7 +3528,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.77",
         "placement": "Forcé 3-10",
         "forced": [
           "3-10"
@@ -3542,7 +3543,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.78",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3557,7 +3558,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.79",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3572,7 +3573,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.80",
         "placement": "Forcé 3-02",
         "forced": [
           "3-02"
@@ -3587,7 +3588,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.81",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3602,7 +3603,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.82",
         "placement": "Forcé 3-07",
         "forced": [
           "3-07"
@@ -3617,7 +3618,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.82",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3632,7 +3633,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 3-02",
         "forced": [
           "3-02"
@@ -3647,7 +3648,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 3-03",
         "forced": [
           "3-03"
@@ -3662,7 +3663,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.90",
         "placement": "Forcé 3-02 · 3-03 · 3-07 · 3-09",
         "forced": [
           "3-02",
@@ -3682,7 +3683,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 5,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 4,
         "spawn": []
@@ -3695,7 +3696,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -3710,7 +3711,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -3723,7 +3724,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -3739,7 +3740,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -3755,7 +3756,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 8,
         "fromChapter": 2,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 0,
         "spawn": [
@@ -3771,7 +3772,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -3786,7 +3787,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 4,
         "spawn": []
@@ -3799,7 +3800,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -3815,7 +3816,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 10,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -3830,7 +3831,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -3843,7 +3844,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 38,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.43",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -3867,7 +3868,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3882,7 +3883,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3897,7 +3898,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3912,7 +3913,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3927,7 +3928,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3942,7 +3943,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 55,
         "survivalWave": 6,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3957,7 +3958,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3972,7 +3973,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "En dur 4-01",
         "forced": [],
         "hard": [
@@ -3987,7 +3988,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 15,
         "survivalWave": 6,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "En dur 4-07",
         "forced": [],
         "hard": [
@@ -4002,7 +4003,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 4-03",
         "forced": [],
         "hard": [
@@ -4017,7 +4018,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 4-02",
         "forced": [],
         "hard": [
@@ -4032,7 +4033,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "En dur 4-09",
         "forced": [],
         "hard": [
@@ -4047,7 +4048,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 4-03",
         "forced": [],
         "hard": [
@@ -4062,7 +4063,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 4-02",
         "forced": [],
         "hard": [
@@ -4077,7 +4078,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 14,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.47",
         "placement": "Forcé 4-02 · 4-03 · 4-04 · 4-06",
         "forced": [
           "4-02",
@@ -4095,7 +4096,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.51",
         "placement": "Forcé 4-02 · 4-04 · 4-07 · 4-09",
         "forced": [
           "4-02",
@@ -4113,7 +4114,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 18,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.58",
         "placement": "Forcé 4-02 · 4-03 · 4-06 · 4-09",
         "forced": [
           "4-02",
@@ -4131,7 +4132,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.60",
         "placement": "Forcé 4-02 · 4-03 · 4-06 · 4-09",
         "forced": [
           "4-02",
@@ -4149,7 +4150,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 4-03",
         "forced": [
           "4-03"
@@ -4164,7 +4165,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 4-09",
         "forced": [
           "4-09"
@@ -4179,7 +4180,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 4-02",
         "forced": [
           "4-02"
@@ -4194,7 +4195,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 4-06",
         "forced": [
           "4-06"
@@ -4209,7 +4210,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.73",
         "placement": "Forcé 4-03",
         "forced": [
           "4-03"
@@ -4224,7 +4225,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.75",
         "placement": "Forcé 4-03",
         "forced": [
           "4-03"
@@ -4239,7 +4240,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.76",
         "placement": "Forcé 4-06",
         "forced": [
           "4-06"
@@ -4254,7 +4255,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.77",
         "placement": "Forcé 4-02",
         "forced": [
           "4-02"
@@ -4269,7 +4270,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.78",
         "placement": "Forcé 4-09",
         "forced": [
           "4-09"
@@ -4284,7 +4285,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.79",
         "placement": "Forcé 4-02",
         "forced": [
           "4-02"
@@ -4299,7 +4300,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.80",
         "placement": "Forcé 4-03",
         "forced": [
           "4-03"
@@ -4314,7 +4315,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.82",
         "placement": "Forcé 4-09",
         "forced": [
           "4-09"
@@ -4329,7 +4330,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 4-09",
         "forced": [
           "4-09"
@@ -4344,7 +4345,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 4-02",
         "forced": [
           "4-02"
@@ -4359,7 +4360,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.89",
         "placement": "Forcé 4-02 · 4-03 · 4-09 · 4-10",
         "forced": [
           "4-02",
@@ -4377,7 +4378,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.91",
         "placement": "Forcé 4-02 · 4-03 · 4-09 · 4-10",
         "forced": [
           "4-02",
@@ -4395,7 +4396,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.92",
         "placement": "Forcé 4-04 · 4-05 · 4-07 · 4-08",
         "forced": [
           "4-04",
@@ -4415,7 +4416,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 5,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 2,
         "spawn": [
@@ -4430,7 +4431,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -4446,7 +4447,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -4461,7 +4462,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 8,
         "fromChapter": 2,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 0,
         "spawn": [
@@ -4481,7 +4482,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -4494,7 +4495,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 6,
         "spawn": [
@@ -4509,7 +4510,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -4524,7 +4525,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 20,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -4537,7 +4538,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.29",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 1,
         "spawn": []
@@ -4550,7 +4551,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -4563,7 +4564,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -4578,7 +4579,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -4594,7 +4595,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 14,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -4620,7 +4621,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "En dur 5-06",
         "forced": [],
         "hard": [
@@ -4635,7 +4636,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 5-04",
         "forced": [],
         "hard": [
@@ -4650,7 +4651,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 5-06",
         "forced": [],
         "hard": [
@@ -4665,7 +4666,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 5-02",
         "forced": [],
         "hard": [
@@ -4680,7 +4681,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 5-05",
         "forced": [],
         "hard": [
@@ -4695,7 +4696,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 5-04",
         "forced": [],
         "hard": [
@@ -4710,7 +4711,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.32",
         "placement": "En dur 5-08",
         "forced": [],
         "hard": [
@@ -4725,7 +4726,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.32",
         "placement": "En dur 5-03",
         "forced": [],
         "hard": [
@@ -4740,7 +4741,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 40,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 5-02 · 5-06",
         "forced": [
           "5-02",
@@ -4756,7 +4757,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 5-03 · 5-08",
         "forced": [
           "5-03",
@@ -4772,7 +4773,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 5-04 · 5-09",
         "forced": [
           "5-04",
@@ -4788,7 +4789,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 5-05 · 5-10",
         "forced": [
           "5-05",
@@ -4804,7 +4805,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 14,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.48",
         "placement": "Forcé 5-02 · 5-03 · 5-06 · 5-07",
         "forced": [
           "5-02",
@@ -4822,7 +4823,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 70,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.48",
         "placement": "Forcé 5-04",
         "forced": [
           "5-04"
@@ -4837,7 +4838,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 14,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.51",
         "placement": "Forcé 5-02 · 5-04 · 5-06 · 5-08",
         "forced": [
           "5-02",
@@ -4855,7 +4856,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 38,
         "survivalWave": 16,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.55",
         "placement": "Forcé 5-03 · 5-04 · 5-06 · 5-08",
         "forced": [
           "5-03",
@@ -4873,7 +4874,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 42,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.60",
         "placement": "Forcé 5-02 · 5-04 · 5-07 · 5-08",
         "forced": [
           "5-02",
@@ -4891,7 +4892,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 5-07",
         "forced": [
           "5-07"
@@ -4906,7 +4907,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 5-03",
         "forced": [
           "5-03"
@@ -4921,7 +4922,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 5-04",
         "forced": [
           "5-04"
@@ -4936,7 +4937,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 5-06",
         "forced": [
           "5-06"
@@ -4951,7 +4952,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 5-07",
         "forced": [
           "5-07"
@@ -4966,7 +4967,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 5-02",
         "forced": [
           "5-02"
@@ -4981,7 +4982,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 5-04",
         "forced": [
           "5-04"
@@ -4996,7 +4997,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 38,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.72",
         "placement": "Forcé 5-02",
         "forced": [
           "5-02"
@@ -5011,7 +5012,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.72",
         "placement": "Forcé 5-07",
         "forced": [
           "5-07"
@@ -5026,7 +5027,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.73",
         "placement": "Forcé 5-06",
         "forced": [
           "5-06"
@@ -5041,7 +5042,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.74",
         "placement": "Forcé 5-02 · 5-07",
         "forced": [
           "5-02",
@@ -5057,7 +5058,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.74",
         "placement": "Forcé 5-04",
         "forced": [
           "5-04"
@@ -5072,7 +5073,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.75",
         "placement": "Forcé 5-03",
         "forced": [
           "5-03"
@@ -5087,7 +5088,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.76",
         "placement": "Forcé 5-06",
         "forced": [
           "5-06"
@@ -5102,7 +5103,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.78",
         "placement": "Forcé 5-03",
         "forced": [
           "5-03"
@@ -5117,7 +5118,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.80",
         "placement": "Forcé 5-02",
         "forced": [
           "5-02"
@@ -5132,7 +5133,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.81",
         "placement": "Forcé 5-06",
         "forced": [
           "5-06"
@@ -5147,7 +5148,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.81",
         "placement": "Forcé 5-07",
         "forced": [
           "5-07"
@@ -5162,7 +5163,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.82",
         "placement": "Forcé 5-03",
         "forced": [
           "5-03"
@@ -5177,7 +5178,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 5-06",
         "forced": [
           "5-06"
@@ -5192,7 +5193,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 5-10",
         "forced": [
           "5-10"
@@ -5207,7 +5208,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 42,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 5-02",
         "forced": [
           "5-02"
@@ -5222,7 +5223,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 5-03",
         "forced": [
           "5-03"
@@ -5237,7 +5238,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 47,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 5-03",
         "forced": [
           "5-03"
@@ -5252,7 +5253,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 5-02",
         "forced": [
           "5-02"
@@ -5267,7 +5268,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 49,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 5-07",
         "forced": [
           "5-07"
@@ -5282,7 +5283,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 5-07",
         "forced": [
           "5-07"
@@ -5297,7 +5298,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 5-02",
         "forced": [
           "5-02"
@@ -5312,7 +5313,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 5-09",
         "forced": [
           "5-09"
@@ -5327,7 +5328,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.87",
         "placement": "Forcé 5-02 · 5-03 · 5-07 · 5-10",
         "forced": [
           "5-02",
@@ -5345,7 +5346,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 47,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.88",
         "placement": "Forcé 5-04 · 5-05 · 5-08 · 5-09",
         "forced": [
           "5-04",
@@ -5363,7 +5364,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.89",
         "placement": "Forcé 5-02 · 5-03 · 5-07 · 5-10",
         "forced": [
           "5-02",
@@ -5381,7 +5382,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.91",
         "placement": "Forcé 5-02 · 5-03 · 5-07 · 5-10",
         "forced": [
           "5-02",
@@ -5399,7 +5400,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.92",
         "placement": "Forcé 5-04 · 5-05 · 5-08 · 5-09",
         "forced": [
           "5-04",
@@ -5417,7 +5418,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.93",
         "placement": "Forcé 5-04 · 5-06 · 5-08 · 5-10",
         "forced": [
           "5-04",
@@ -5437,7 +5438,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -5450,7 +5451,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": []
@@ -5463,7 +5464,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -5482,7 +5483,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -5497,7 +5498,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -5510,7 +5511,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -5525,7 +5526,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -5538,7 +5539,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 8,
         "fromChapter": 2,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 0,
         "spawn": [
@@ -5555,7 +5556,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -5568,7 +5569,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 4,
         "spawn": []
@@ -5581,7 +5582,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -5597,7 +5598,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 55,
         "survivalWave": 6,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -5612,7 +5613,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -5627,7 +5628,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 20,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -5642,7 +5643,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -5657,7 +5658,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -5670,7 +5671,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 14,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -5683,7 +5684,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -5698,7 +5699,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -5713,7 +5714,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 14,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -5737,7 +5738,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 10,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "En dur 6-08",
         "forced": [],
         "hard": [
@@ -5752,7 +5753,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 6-06",
         "forced": [],
         "hard": [
@@ -5767,7 +5768,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 6-08",
         "forced": [],
         "hard": [
@@ -5782,7 +5783,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 6-05",
         "forced": [],
         "hard": [
@@ -5797,7 +5798,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 6-02",
         "forced": [],
         "hard": [
@@ -5812,7 +5813,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 6-03 · 6-08",
         "forced": [],
         "hard": [
@@ -5828,7 +5829,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 6-05",
         "forced": [],
         "hard": [
@@ -5843,7 +5844,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 6-07",
         "forced": [],
         "hard": [
@@ -5858,7 +5859,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 6-05",
         "forced": [],
         "hard": [
@@ -5873,7 +5874,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 6-04",
         "forced": [],
         "hard": [
@@ -5888,7 +5889,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.32",
         "placement": "En dur 6-09",
         "forced": [],
         "hard": [
@@ -5903,7 +5904,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.32",
         "placement": "En dur 6-02 · 6-08",
         "forced": [],
         "hard": [
@@ -5919,7 +5920,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 40,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -5934,7 +5935,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 6-04 · 6-07",
         "forced": [
           "6-04",
@@ -5950,7 +5951,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 6-02",
         "forced": [
           "6-02"
@@ -5965,7 +5966,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 6-03",
         "forced": [
           "6-03"
@@ -5980,7 +5981,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 62,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.48",
         "placement": "Forcé 6-02 · 6-04 · 6-05 · 6-08",
         "forced": [
           "6-02",
@@ -5998,7 +5999,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 70,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.48",
         "placement": "Forcé 6-06",
         "forced": [
           "6-06"
@@ -6013,7 +6014,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.51",
         "placement": "Forcé 6-02 · 6-04 · 6-05 · 6-08",
         "forced": [
           "6-02",
@@ -6031,7 +6032,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.53",
         "placement": "Forcé 6-02 · 6-04 · 6-05 · 6-08",
         "forced": [
           "6-02",
@@ -6049,7 +6050,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 16,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.55",
         "placement": "Forcé 6-02 · 6-04 · 6-05 · 6-08",
         "forced": [
           "6-02",
@@ -6067,7 +6068,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.59",
         "placement": "Forcé 6-02 · 6-04 · 6-05 · 6-08",
         "forced": [
           "6-02",
@@ -6085,7 +6086,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6100,7 +6101,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.65",
         "placement": "Forcé 6-04",
         "forced": [
           "6-04"
@@ -6115,7 +6116,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.66",
         "placement": "Forcé 6-02",
         "forced": [
           "6-02"
@@ -6130,7 +6131,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.67",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6145,7 +6146,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.68",
         "placement": "Forcé 6-02",
         "forced": [
           "6-02"
@@ -6160,7 +6161,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 6-04",
         "forced": [
           "6-04"
@@ -6175,7 +6176,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.70",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6190,7 +6191,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 38,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.72",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -6205,7 +6206,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.72",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6220,7 +6221,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.74",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -6235,7 +6236,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.74",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6250,7 +6251,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.77",
         "placement": "Forcé 6-04",
         "forced": [
           "6-04"
@@ -6265,7 +6266,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.78",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -6280,7 +6281,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.79",
         "placement": "Forcé 6-04",
         "forced": [
           "6-04"
@@ -6295,7 +6296,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.80",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6310,7 +6311,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -6325,7 +6326,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6340,7 +6341,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 42,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 6-10",
         "forced": [
           "6-10"
@@ -6355,7 +6356,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6370,7 +6371,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -6385,7 +6386,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 47,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 6-10",
         "forced": [
           "6-10"
@@ -6400,7 +6401,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 6-04",
         "forced": [
           "6-04"
@@ -6415,7 +6416,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 49,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6430,7 +6431,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 6-03",
         "forced": [
           "6-03"
@@ -6445,7 +6446,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 6-05",
         "forced": [
           "6-05"
@@ -6460,7 +6461,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 6-08",
         "forced": [
           "6-08"
@@ -6475,7 +6476,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.87",
         "placement": "Forcé 6-02 · 6-04 · 6-05 · 6-08",
         "forced": [
           "6-02",
@@ -6493,7 +6494,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.88",
         "placement": "Forcé 6-03 · 6-07 · 6-09 · 6-10",
         "forced": [
           "6-03",
@@ -6511,7 +6512,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.89",
         "placement": "Forcé 6-04 · 6-05 · 6-08 · 6-10",
         "forced": [
           "6-04",
@@ -6529,7 +6530,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 42,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.90",
         "placement": "Forcé 6-03 · 6-05 · 6-07 · 6-09",
         "forced": [
           "6-03",
@@ -6547,7 +6548,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.91",
         "placement": "Forcé 6-02 · 6-03 · 6-07 · 6-09",
         "forced": [
           "6-02",
@@ -6565,7 +6566,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.92",
         "placement": "Forcé 6-02 · 6-03 · 6-07 · 6-09",
         "forced": [
           "6-02",
@@ -6583,7 +6584,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.93",
         "placement": "Forcé 6-04 · 6-05 · 6-08 · 6-10",
         "forced": [
           "6-04",
@@ -6603,7 +6604,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -6618,7 +6619,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -6631,7 +6632,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -6647,7 +6648,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -6660,7 +6661,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -6676,7 +6677,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -6691,7 +6692,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -6707,7 +6708,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 8,
         "fromChapter": 2,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 0,
         "spawn": [
@@ -6725,7 +6726,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -6740,7 +6741,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 4,
         "spawn": [
@@ -6755,7 +6756,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -6768,7 +6769,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 55,
         "survivalWave": 6,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -6781,7 +6782,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -6794,7 +6795,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 20,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -6809,7 +6810,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -6825,7 +6826,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 2,
         "spawn": []
@@ -6838,7 +6839,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -6854,7 +6855,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 14,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -6871,7 +6872,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -6886,7 +6887,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -6901,7 +6902,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 14,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.44",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -6927,7 +6928,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 7-09",
         "forced": [],
         "hard": [
@@ -6942,7 +6943,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 7-03",
         "forced": [],
         "hard": [
@@ -6957,7 +6958,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "En dur 7-07",
         "forced": [],
         "hard": [
@@ -6972,7 +6973,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 7-09",
         "forced": [],
         "hard": [
@@ -6987,7 +6988,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 7-06",
         "forced": [],
         "hard": [
@@ -7002,7 +7003,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 7-04 · 7-07",
         "forced": [],
         "hard": [
@@ -7018,7 +7019,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 14,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.27",
         "placement": "En dur 7-03 · 7-09",
         "forced": [],
         "hard": [
@@ -7034,7 +7035,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 7-04",
         "forced": [],
         "hard": [
@@ -7049,7 +7050,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 10,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.31",
         "placement": "En dur 7-03",
         "forced": [],
         "hard": [
@@ -7064,7 +7065,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.32",
         "placement": "En dur 7-05 · 7-08",
         "forced": [],
         "hard": [
@@ -7080,7 +7081,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.32",
         "placement": "En dur 7-02",
         "forced": [],
         "hard": [
@@ -7095,7 +7096,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 40,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 7-05",
         "forced": [
           "7-05"
@@ -7110,7 +7111,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7125,7 +7126,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Forcé 7-03",
         "forced": [
           "7-03"
@@ -7140,7 +7141,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 42,
         "survivalWave": 16,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.48",
         "placement": "Forcé 7-02 · 7-04 · 7-07 · 7-08",
         "forced": [
           "7-02",
@@ -7158,7 +7159,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 70,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.48",
         "placement": "Forcé 7-01 · 7-09",
         "forced": [
           "7-01",
@@ -7174,7 +7175,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 36,
         "survivalWave": 16,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.51",
         "placement": "Forcé 7-04 · 7-05 · 7-07 · 7-09",
         "forced": [
           "7-04",
@@ -7192,7 +7193,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 38,
         "survivalWave": 16,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.53",
         "placement": "Forcé 7-02 · 7-04 · 7-07 · 7-08",
         "forced": [
           "7-02",
@@ -7210,7 +7211,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 40,
         "survivalWave": 18,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.58",
         "placement": "Forcé 7-02 · 7-05 · 7-08 · 7-09",
         "forced": [
           "7-02",
@@ -7228,7 +7229,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.61",
         "placement": "Forcé 7-02 · 7-04 · 7-07 · 7-09",
         "forced": [
           "7-02",
@@ -7246,7 +7247,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.63",
         "placement": "Forcé 7-05",
         "forced": [
           "7-05"
@@ -7261,7 +7262,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.64",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7276,7 +7277,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.69",
         "placement": "Forcé 7-04",
         "forced": [
           "7-04"
@@ -7291,7 +7292,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 44,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.70",
         "placement": "Forcé 7-05",
         "forced": [
           "7-05"
@@ -7306,7 +7307,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 38,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.72",
         "placement": "Forcé 7-07",
         "forced": [
           "7-07"
@@ -7321,7 +7322,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.72",
         "placement": "Forcé 7-08",
         "forced": [
           "7-08"
@@ -7336,7 +7337,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.73",
         "placement": "Forcé 7-07",
         "forced": [
           "7-07"
@@ -7351,7 +7352,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.73",
         "placement": "Forcé 7-08",
         "forced": [
           "7-08"
@@ -7366,7 +7367,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.74",
         "placement": "Forcé 7-05",
         "forced": [
           "7-05"
@@ -7381,7 +7382,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.74",
         "placement": "Forcé 7-02 · 7-09",
         "forced": [
           "7-02",
@@ -7397,7 +7398,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.75",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7412,7 +7413,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.76",
         "placement": "Forcé 7-08",
         "forced": [
           "7-08"
@@ -7427,7 +7428,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.77",
         "placement": "Forcé 7-09",
         "forced": [
           "7-09"
@@ -7442,7 +7443,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.79",
         "placement": "Forcé 7-08",
         "forced": [
           "7-08"
@@ -7457,7 +7458,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 54,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.80",
         "placement": "Forcé 7-07",
         "forced": [
           "7-07"
@@ -7472,7 +7473,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 12,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.82",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7487,7 +7488,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 7-09",
         "forced": [
           "7-09"
@@ -7502,7 +7503,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7517,7 +7518,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 42,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.83",
         "placement": "Forcé 7-07",
         "forced": [
           "7-07"
@@ -7532,7 +7533,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 12,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.84",
         "placement": "Forcé 7-09",
         "forced": [
           "7-09"
@@ -7547,7 +7548,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 47,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7562,7 +7563,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 7-07",
         "forced": [
           "7-07"
@@ -7577,7 +7578,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 49,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.85",
         "placement": "Forcé 7-09",
         "forced": [
           "7-09"
@@ -7592,7 +7593,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 50,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 7-07",
         "forced": [
           "7-07"
@@ -7607,7 +7608,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 46,
         "survivalWave": 12,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 7-02",
         "forced": [
           "7-02"
@@ -7622,7 +7623,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.86",
         "placement": "Forcé 7-03",
         "forced": [
           "7-03"
@@ -7637,7 +7638,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 49,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.87",
         "placement": "Forcé 7-02 · 7-05 · 7-08 · 7-10",
         "forced": [
           "7-02",
@@ -7655,7 +7656,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 48,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.88",
         "placement": "Forcé 7-03 · 7-04 · 7-06 · 7-07",
         "forced": [
           "7-03",
@@ -7673,7 +7674,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 56,
         "survivalWave": 12,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.93",
         "placement": "Forcé 7-03 · 7-05 · 7-07 · 7-08",
         "forced": [
           "7-03",
@@ -7693,7 +7694,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 10,
         "survivalWave": 0,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -7706,7 +7707,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 14,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -7719,7 +7720,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -7739,7 +7740,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 45,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -7754,7 +7755,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -7770,7 +7771,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 4,
         "survivalWave": 2,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -7786,7 +7787,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 18,
         "survivalWave": 5,
         "fromChapter": 0,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -7799,7 +7800,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 8,
         "fromChapter": 2,
-        "newcomer": false,
+        "wave": "",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 0,
         "spawn": [
@@ -7817,7 +7818,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 9,
         "survivalWave": 3,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -7830,7 +7831,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 12,
         "survivalWave": 4,
         "fromChapter": 0,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 2,
         "spawn": []
@@ -7843,7 +7844,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 16,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -7856,7 +7857,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 55,
         "survivalWave": 6,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
@@ -7871,7 +7872,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.16",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -7886,7 +7887,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 20,
         "survivalWave": 5,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": []
@@ -7899,7 +7900,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 22,
         "survivalWave": 7,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.18",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
@@ -7914,7 +7915,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 24,
         "survivalWave": 9,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.21",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 1,
         "spawn": []
@@ -7927,7 +7928,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 13,
         "survivalWave": 4,
         "fromChapter": 1,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 2,
         "spawn": [
@@ -7942,7 +7943,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 15,
         "survivalWave": 6,
         "fromChapter": 2,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 4,
         "spawn": []
@@ -7955,7 +7956,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 26,
         "survivalWave": 7,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
@@ -7970,7 +7971,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 10,
         "fromChapter": 5,
-        "newcomer": true,
+        "wave": "v1.22",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -7983,7 +7984,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 28,
         "survivalWave": 11,
         "fromChapter": 6,
-        "newcomer": true,
+        "wave": "v1.24",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": []
@@ -7996,7 +7997,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.26",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": []
@@ -8009,7 +8010,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 30,
         "survivalWave": 12,
         "fromChapter": 3,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -8024,7 +8025,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 52,
         "survivalWave": 14,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.42",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -8040,7 +8041,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "hp": 34,
         "survivalWave": 12,
         "fromChapter": 4,
-        "newcomer": true,
+        "wave": "v1.46",
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
@@ -8081,7 +8082,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 5,
     "survivalWave": 0,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8092,7 +8093,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 5,
     "survivalWave": 0,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8103,7 +8104,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 10,
     "survivalWave": 0,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8114,7 +8115,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 14,
     "survivalWave": 2,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8125,7 +8126,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 12,
     "survivalWave": 2,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8136,7 +8137,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 4,
     "survivalWave": 2,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8147,7 +8148,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 9,
     "survivalWave": 3,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.16",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8158,7 +8159,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 12,
     "survivalWave": 4,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.16",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8169,7 +8170,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 13,
     "survivalWave": 4,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.22",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8180,7 +8181,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 24,
     "survivalWave": 5,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8191,7 +8192,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 45,
     "survivalWave": 5,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8202,7 +8203,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 18,
     "survivalWave": 5,
     "fromChapter": 0,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8213,7 +8214,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 16,
     "survivalWave": 5,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.16",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8224,7 +8225,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 20,
     "survivalWave": 5,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.18",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8235,7 +8236,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 16,
     "survivalWave": 5,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.21",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8246,7 +8247,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 55,
     "survivalWave": 6,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.16",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8257,7 +8258,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 15,
     "survivalWave": 6,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.22",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8268,7 +8269,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 26,
     "survivalWave": 7,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.16",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8279,7 +8280,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 22,
     "survivalWave": 7,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.18",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8290,7 +8291,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 26,
     "survivalWave": 7,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.22",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8301,7 +8302,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 8,
     "fromChapter": 2,
-    "newcomer": false,
+    "wave": "",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8312,7 +8313,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 24,
     "survivalWave": 9,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.21",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8323,7 +8324,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 28,
     "survivalWave": 10,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.22",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8334,7 +8335,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 10,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.31",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8345,7 +8346,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 26,
     "survivalWave": 10,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.31",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8356,7 +8357,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 10,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.43",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8367,7 +8368,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 28,
     "survivalWave": 11,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.24",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8378,7 +8379,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.26",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8389,7 +8390,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 24,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.26",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8400,7 +8401,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 18,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.26",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8411,7 +8412,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 36,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.26",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8422,7 +8423,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.29",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8433,7 +8434,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 26,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.29",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8444,7 +8445,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 36,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.29",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8455,7 +8456,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 28,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.29",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8466,7 +8467,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.32",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8477,7 +8478,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 22,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.32",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8488,7 +8489,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.42",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8499,7 +8500,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 24,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.43",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8510,7 +8511,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 38,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.43",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8521,7 +8522,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.44",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8532,7 +8533,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.44",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8543,7 +8544,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 40,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.46",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8554,7 +8555,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.46",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8565,7 +8566,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.46",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8576,7 +8577,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 28,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.46",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8587,7 +8588,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 26,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.47",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8598,7 +8599,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 22,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.47",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8609,7 +8610,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 70,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.48",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8620,7 +8621,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.51",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8631,7 +8632,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.54",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8642,7 +8643,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 40,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.54",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8653,7 +8654,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.59",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8664,7 +8665,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.59",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8675,7 +8676,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.60",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8686,7 +8687,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 42,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.60",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8697,7 +8698,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 40,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.61",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8708,7 +8709,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.61",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8719,7 +8720,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.63",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8730,7 +8731,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.63",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8741,7 +8742,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.64",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8752,7 +8753,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 56,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.64",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8763,7 +8764,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.65",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8774,7 +8775,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.65",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8785,7 +8786,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.66",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8796,7 +8797,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.66",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8807,7 +8808,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.67",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8818,7 +8819,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.67",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8829,7 +8830,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 54,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.68",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8840,7 +8841,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.68",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8851,7 +8852,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.69",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8862,7 +8863,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.69",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8873,7 +8874,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.70",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8884,7 +8885,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 38,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.72",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8895,7 +8896,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.72",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8906,7 +8907,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 54,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.73",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8917,7 +8918,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.73",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8928,7 +8929,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.74",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8939,7 +8940,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 56,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.74",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8950,7 +8951,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 54,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.75",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8961,7 +8962,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.75",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8972,7 +8973,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.76",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8983,7 +8984,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.76",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -8994,7 +8995,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.77",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9005,7 +9006,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.77",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9016,7 +9017,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.78",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9027,7 +9028,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 56,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.78",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9038,7 +9039,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.79",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9049,7 +9050,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.79",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9060,7 +9061,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.80",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9071,7 +9072,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 54,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.80",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9082,7 +9083,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.81",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9093,7 +9094,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.81",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9104,7 +9105,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 0,
-    "newcomer": true,
+    "wave": "v1.82",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9115,7 +9116,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.82",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9126,7 +9127,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.83",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9137,7 +9138,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.83",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9148,7 +9149,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 42,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.83",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9159,7 +9160,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.84",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9170,7 +9171,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.84",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9181,7 +9182,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 45,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.84",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9192,7 +9193,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 47,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.85",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9203,7 +9204,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.85",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9214,7 +9215,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 49,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.85",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9225,7 +9226,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.86",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9236,7 +9237,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.86",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9247,7 +9248,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.86",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9258,7 +9259,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 45,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.87",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9269,7 +9270,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.87",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9280,7 +9281,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 49,
     "survivalWave": 12,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.87",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9291,7 +9292,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 47,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.88",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9302,7 +9303,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.88",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9313,7 +9314,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.88",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9324,7 +9325,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.89",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9335,7 +9336,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.89",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9346,7 +9347,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.89",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9357,7 +9358,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.90",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9368,7 +9369,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 2,
-    "newcomer": true,
+    "wave": "v1.90",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9379,7 +9380,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 42,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.90",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9390,7 +9391,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.91",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9401,7 +9402,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.91",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9412,7 +9413,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.91",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9423,7 +9424,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 54,
     "survivalWave": 12,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.92",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9434,7 +9435,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 50,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.92",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9445,7 +9446,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.92",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9456,7 +9457,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 12,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.93",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9467,7 +9468,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 46,
     "survivalWave": 12,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.93",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9478,7 +9479,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 56,
     "survivalWave": 12,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.93",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9489,7 +9490,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.27",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9500,7 +9501,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.27",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9511,7 +9512,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 26,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.27",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9522,7 +9523,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 22,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.27",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9533,7 +9534,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 52,
     "survivalWave": 14,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.42",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9544,7 +9545,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 36,
     "survivalWave": 14,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.44",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9555,7 +9556,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 14,
     "fromChapter": 1,
-    "newcomer": true,
+    "wave": "v1.47",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9566,7 +9567,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 56,
     "survivalWave": 14,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.47",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9577,7 +9578,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 14,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.48",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9588,7 +9589,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 62,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.48",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9599,7 +9600,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 30,
     "survivalWave": 14,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.51",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9610,7 +9611,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 34,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.51",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9621,7 +9622,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 36,
     "survivalWave": 14,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.53",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9632,7 +9633,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 42,
     "survivalWave": 16,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.48",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9643,7 +9644,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 36,
     "survivalWave": 16,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.51",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9654,7 +9655,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 38,
     "survivalWave": 16,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.53",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9665,7 +9666,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 38,
     "survivalWave": 16,
     "fromChapter": 4,
-    "newcomer": true,
+    "wave": "v1.55",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9676,7 +9677,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 44,
     "survivalWave": 16,
     "fromChapter": 5,
-    "newcomer": true,
+    "wave": "v1.55",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9687,7 +9688,7 @@ export const SPECIES_SURVIVAL = [
     "hp": 40,
     "survivalWave": 18,
     "fromChapter": 6,
-    "newcomer": true,
+    "wave": "v1.58",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
@@ -9698,7 +9699,510 @@ export const SPECIES_SURVIVAL = [
     "hp": 48,
     "survivalWave": 18,
     "fromChapter": 3,
-    "newcomer": true,
+    "wave": "v1.58",
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   }
 ];
+
+/** Vagues d'ajout des espèces (champ wave de enemyRoster.ts ; absent = v1.16 pour une espèce nouvelle). */
+export const SPECIES_WAVES: { wave: string; count: number; species: string[] }[] = [
+  {
+    "wave": "v1.16",
+    "count": 5,
+    "species": [
+      "GUÊPE",
+      "MARTYR",
+      "BALISTE",
+      "BÉLIER",
+      "TISSEUR"
+    ]
+  },
+  {
+    "wave": "v1.18",
+    "count": 2,
+    "species": [
+      "BOMBARDIER",
+      "LAMEUR"
+    ]
+  },
+  {
+    "wave": "v1.21",
+    "count": 2,
+    "species": [
+      "MINEUR",
+      "BOBINE"
+    ]
+  },
+  {
+    "wave": "v1.22",
+    "count": 4,
+    "species": [
+      "FOUISSEUR",
+      "SOSIE",
+      "AIMANT",
+      "CARILLON"
+    ]
+  },
+  {
+    "wave": "v1.24",
+    "count": 1,
+    "species": [
+      "FONDEUR"
+    ]
+  },
+  {
+    "wave": "v1.26",
+    "count": 4,
+    "species": [
+      "HARPON",
+      "PENDU",
+      "RICOCHEUR",
+      "PAVIOS"
+    ]
+  },
+  {
+    "wave": "v1.27",
+    "count": 4,
+    "species": [
+      "GÉMEAU",
+      "OUVREUR",
+      "ÉPINE",
+      "NOCTURNE"
+    ]
+  },
+  {
+    "wave": "v1.29",
+    "count": 4,
+    "species": [
+      "RAFALE",
+      "SOURICIÈRE",
+      "BOUCLIER",
+      "SOUFFLET"
+    ]
+  },
+  {
+    "wave": "v1.31",
+    "count": 2,
+    "species": [
+      "JOUTEUR",
+      "JETEUR"
+    ]
+  },
+  {
+    "wave": "v1.32",
+    "count": 2,
+    "species": [
+      "REMPART",
+      "VENTOUSE"
+    ]
+  },
+  {
+    "wave": "v1.42",
+    "count": 2,
+    "species": [
+      "SOUDEUR",
+      "MARTELEUR"
+    ]
+  },
+  {
+    "wave": "v1.43",
+    "count": 3,
+    "species": [
+      "BONDISSEUR",
+      "LUCARNE",
+      "TENAILLE"
+    ]
+  },
+  {
+    "wave": "v1.44",
+    "count": 3,
+    "species": [
+      "GUETTEUR",
+      "BOURRON",
+      "CROCHETEUR"
+    ]
+  },
+  {
+    "wave": "v1.46",
+    "count": 4,
+    "species": [
+      "RIVETEUR",
+      "PORTE-SCEAU",
+      "BASCULEUR",
+      "CLAIRON"
+    ]
+  },
+  {
+    "wave": "v1.47",
+    "count": 4,
+    "species": [
+      "REPIQUEUR",
+      "LA SOUFFLERIE",
+      "LE CLOU",
+      "LE TISSERAND"
+    ]
+  },
+  {
+    "wave": "v1.48",
+    "count": 4,
+    "species": [
+      "LA PRIEURE",
+      "LE VOLANT",
+      "LE SCELLEUR",
+      "LA COULÉE"
+    ]
+  },
+  {
+    "wave": "v1.51",
+    "count": 4,
+    "species": [
+      "LE RÉPÉTEUR",
+      "LE PERFORATEUR",
+      "L’ACCUMULATEUR",
+      "LE GRAVEUR"
+    ]
+  },
+  {
+    "wave": "v1.53",
+    "count": 2,
+    "species": [
+      "LE BALAYEUR",
+      "LA CLOISON"
+    ]
+  },
+  {
+    "wave": "v1.54",
+    "count": 2,
+    "species": [
+      "LE MIROIR",
+      "LA LOUPE"
+    ]
+  },
+  {
+    "wave": "v1.55",
+    "count": 2,
+    "species": [
+      "LE PESE-OR",
+      "LA SOUPAPE"
+    ]
+  },
+  {
+    "wave": "v1.58",
+    "count": 2,
+    "species": [
+      "L’ENRAYEUR",
+      "LE SUINTEMENT"
+    ]
+  },
+  {
+    "wave": "v1.59",
+    "count": 2,
+    "species": [
+      "LE BOUTOIR",
+      "LA RONDE"
+    ]
+  },
+  {
+    "wave": "v1.60",
+    "count": 2,
+    "species": [
+      "LE MORTIER",
+      "LE CHANTRE"
+    ]
+  },
+  {
+    "wave": "v1.61",
+    "count": 2,
+    "species": [
+      "LE RODEUR",
+      "LE PHARE"
+    ]
+  },
+  {
+    "wave": "v1.63",
+    "count": 2,
+    "species": [
+      "LE PIVOT",
+      "L’ENTRAVE"
+    ]
+  },
+  {
+    "wave": "v1.64",
+    "count": 2,
+    "species": [
+      "L’ÉCHO",
+      "L’ÉCUEIL"
+    ]
+  },
+  {
+    "wave": "v1.65",
+    "count": 2,
+    "species": [
+      "LE PISTEUR",
+      "L’ÉVENTAIL"
+    ]
+  },
+  {
+    "wave": "v1.66",
+    "count": 2,
+    "species": [
+      "L’AURÉOLE",
+      "LE DEVIN"
+    ]
+  },
+  {
+    "wave": "v1.67",
+    "count": 2,
+    "species": [
+      "LE PROJECTEUR",
+      "LE VITRAIL"
+    ]
+  },
+  {
+    "wave": "v1.68",
+    "count": 2,
+    "species": [
+      "LE BÛCHER",
+      "LE DÉDOUBLÉ"
+    ]
+  },
+  {
+    "wave": "v1.69",
+    "count": 2,
+    "species": [
+      "LA TRAPPE",
+      "LE TOURNIQUET"
+    ]
+  },
+  {
+    "wave": "v1.70",
+    "count": 1,
+    "species": [
+      "LA GLU"
+    ]
+  },
+  {
+    "wave": "v1.72",
+    "count": 2,
+    "species": [
+      "LE VERGLAS",
+      "LA VOÛTE"
+    ]
+  },
+  {
+    "wave": "v1.73",
+    "count": 2,
+    "species": [
+      "LE CRIBLE",
+      "L’ENTONNOIR"
+    ]
+  },
+  {
+    "wave": "v1.74",
+    "count": 2,
+    "species": [
+      "LA BRIDE",
+      "LA CHAPELLE"
+    ]
+  },
+  {
+    "wave": "v1.75",
+    "count": 2,
+    "species": [
+      "L’ÉTAU",
+      "L’ARGUS"
+    ]
+  },
+  {
+    "wave": "v1.76",
+    "count": 2,
+    "species": [
+      "LES CISEAUX",
+      "LA GIRANDOLE"
+    ]
+  },
+  {
+    "wave": "v1.77",
+    "count": 2,
+    "species": [
+      "LA NICHE",
+      "LE BASILIC"
+    ]
+  },
+  {
+    "wave": "v1.78",
+    "count": 2,
+    "species": [
+      "LE RESSAC",
+      "L’ÉTREINTE"
+    ]
+  },
+  {
+    "wave": "v1.79",
+    "count": 2,
+    "species": [
+      "LE SIPHON",
+      "LE TISON"
+    ]
+  },
+  {
+    "wave": "v1.80",
+    "count": 2,
+    "species": [
+      "LE FILET",
+      "LE VAN"
+    ]
+  },
+  {
+    "wave": "v1.81",
+    "count": 2,
+    "species": [
+      "LA SÈVE",
+      "L’ÉTOUPE"
+    ]
+  },
+  {
+    "wave": "v1.82",
+    "count": 2,
+    "species": [
+      "LA SECOUSSE",
+      "LE MUET"
+    ]
+  },
+  {
+    "wave": "v1.83",
+    "count": 3,
+    "species": [
+      "LA LICE",
+      "LE BOULET",
+      "LE MENEUR"
+    ]
+  },
+  {
+    "wave": "v1.84",
+    "count": 3,
+    "species": [
+      "LE PLANTON",
+      "LE CHAROGNARD",
+      "LA FEINTE"
+    ]
+  },
+  {
+    "wave": "v1.85",
+    "count": 3,
+    "species": [
+      "LA RANCUNE",
+      "LA DÎME",
+      "LE CORTÈGE"
+    ]
+  },
+  {
+    "wave": "v1.86",
+    "count": 3,
+    "species": [
+      "LA POIGNE",
+      "LE PALET",
+      "LA NOURRICE"
+    ]
+  },
+  {
+    "wave": "v1.87",
+    "count": 3,
+    "species": [
+      "LE FARAUD",
+      "LA BIELLE",
+      "LE COULIS"
+    ]
+  },
+  {
+    "wave": "v1.88",
+    "count": 3,
+    "species": [
+      "LE RÉPONS",
+      "LE DÉCLIC",
+      "L’AVANCE"
+    ]
+  },
+  {
+    "wave": "v1.89",
+    "count": 3,
+    "species": [
+      "L’ÉTEINT",
+      "LE REVENANT",
+      "LE CALQUE"
+    ]
+  },
+  {
+    "wave": "v1.90",
+    "count": 3,
+    "species": [
+      "LE BÂILLANT",
+      "LA VRILLE",
+      "LE RENVOI"
+    ]
+  },
+  {
+    "wave": "v1.91",
+    "count": 3,
+    "species": [
+      "LE RÂLE",
+      "L’UNIQUE",
+      "LE LAMINOIR"
+    ]
+  },
+  {
+    "wave": "v1.92",
+    "count": 3,
+    "species": [
+      "LA GUEUSE",
+      "LE CARREAU",
+      "LE BLINDEUR"
+    ]
+  },
+  {
+    "wave": "v1.93",
+    "count": 3,
+    "species": [
+      "LA NASSE",
+      "L’AMORCE",
+      "LE CONTRETEMPS"
+    ]
+  }
+];
+
+export const SPECIES_WAVES_TOTALS = {
+  "documented": 138,
+  "undocumented": 10,
+  "waves": 54
+};
+
+/** Espèces historiques sans vague d'ajout documentée dans enemyRoster.ts. */
+export const SPECIES_WAVE_UNDOCUMENTED: string[] = [
+  "FILTH",
+  "STRAY",
+  "SCHISM",
+  "STREETCLEANER",
+  "MALICIOUS FACE",
+  "CERBERUS",
+  "SOLDIER",
+  "DRONE",
+  "SENTRY",
+  "CROISÉ"
+];
+
+/** Réservoir survivalPool(wave) de game.ts, évalué vague par vague (vague 1 à 40). */
+export const SURVIVAL_POOL_INFO = {
+  "wave1": [
+    "FILTH",
+    "STRAY",
+    "SCHISM"
+  ],
+  "wave1Types": [
+    "filth",
+    "stray",
+    "schism"
+  ],
+  "union": 148,
+  "unionAllRoster": true,
+  "unknownInPool": []
+};

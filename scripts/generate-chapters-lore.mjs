@@ -285,6 +285,10 @@ if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTo
 
 // ---------- species by chapter ----------
 const chOf = (code) => Number(code.split('-')[0]);
+// Vague d'ajout : champ wave de ENEMY_ROSTER. Pour une espèce nouvelle, un champ absent veut dire
+// v1.16 (règle écrite dans le type de enemyRoster.ts). Les 10 espèces historiques n'ont pas de vague
+// d'ajout documentée : elles restent sans vague (le site écrira « non documentée »).
+const waveOf = (e) => e.wave ?? (e.newcomer === true ? 'v1.16' : '');
 const roster = out.ENEMY_ROSTER.map((e, i) => ({
   type: e.type,
   rank: i + 1,
@@ -293,10 +297,68 @@ const roster = out.ENEMY_ROSTER.map((e, i) => ({
   hp: e.hp,
   survivalWave: e.survivalWave,
   fromChapter: e.fromChapter,
-  newcomer: e.newcomer === true,
+  wave: waveOf(e),
 }));
 if (roster.length !== 148) throw new Error(`Roster inattendu : ${roster.length}`);
 const placementByType = new Map(out.SPECIES_LEVELS.map((row) => [row.type, row]));
+
+const waveNum = (wave) => Number(wave.slice(1).replace('.', ''));
+const waveNames = [...new Set(roster.map((sp) => sp.wave).filter(Boolean))].sort((a, b) => waveNum(a) - waveNum(b));
+const speciesWaves = waveNames.map((wave) => ({
+  wave,
+  count: roster.filter((sp) => sp.wave === wave).length,
+  species: roster.filter((sp) => sp.wave === wave).map((sp) => sp.name),
+}));
+const undocumentedWave = roster.filter((sp) => !sp.wave).map((sp) => sp.name);
+const wavesTotals = {
+  documented: speciesWaves.reduce((sum, row) => sum + row.count, 0),
+  undocumented: undocumentedWave.length,
+  waves: speciesWaves.length,
+};
+if (wavesTotals.documented + wavesTotals.undocumented !== roster.length) throw new Error('Total des vagues incohérent');
+const v116 = speciesWaves.find((row) => row.wave === 'v1.16');
+if (!v116 || v116.count !== 5) throw new Error(`v1.16 inattendu : ${v116 ? v116.count : 0}`);
+
+// Réservoir de la Survie : la fonction survivalPool(wave) de game.ts est lue dans le source et
+// évaluée vague par vague pour connaître son union (et ce qu'elle contient à la vague 1).
+const gameSrc = readFileSync(join(ROOT, 'game-src', 'src', 'game', 'game.ts'), 'utf8');
+const poolStart = gameSrc.indexOf('function survivalPool(wave: number)');
+if (poolStart < 0) throw new Error('survivalPool introuvable dans game.ts');
+const poolOpen = gameSrc.indexOf('{', poolStart);
+let depth = 0;
+let poolEnd = -1;
+for (let i = poolOpen; i < gameSrc.length; i++) {
+  if (gameSrc[i] === '{') depth++;
+  else if (gameSrc[i] === '}') {
+    depth--;
+    if (depth === 0) {
+      poolEnd = i;
+      break;
+    }
+  }
+}
+if (poolEnd < 0) throw new Error('Fin de survivalPool introuvable');
+const poolSrc = gameSrc
+  .slice(poolStart, poolEnd + 1)
+  .replace('(wave: number): EnemyType[]', '(wave)')
+  .replace('const pool: EnemyType[]', 'const pool');
+const survivalPoolFn = new Function(`${poolSrc}; return survivalPool;`)();
+const poolUnion = new Set();
+let poolWave1 = [];
+for (let wave = 1; wave <= 40; wave++) {
+  const types = survivalPoolFn(wave);
+  for (const type of types) poolUnion.add(type);
+  if (wave === 1) poolWave1 = [...new Set(types)];
+}
+const rosterTypes = new Set(roster.map((sp) => sp.type));
+const poolInfo = {
+  wave1: poolWave1.map((type) => roster.find((sp) => sp.type === type)?.name ?? type),
+  wave1Types: poolWave1,
+  union: poolUnion.size,
+  unionAllRoster: roster.every((sp) => poolUnion.has(sp.type)),
+  unknownInPool: [...poolUnion].filter((type) => !rosterTypes.has(type)),
+};
+if (poolInfo.unknownInPool.length > 0) throw new Error(`Types de survivalPool hors roster : ${poolInfo.unknownInPool.join(', ')}`);
 
 const speciesChapters = [];
 const allInChapters = new Set();
@@ -406,7 +468,8 @@ export interface ChapterSpeciesRow {
   hp: number;
   survivalWave: number;
   fromChapter: number;
-  newcomer: boolean;
+  /** Vague d'ajout (champ wave de ENEMY_ROSTER) ; chaîne vide pour une espèce historique sans vague documentée. */
+  wave: string;
   placement: string;
 }
 
@@ -442,6 +505,17 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = ${JSON.stringify(speciesC
 export const SPECIES_CHAPTERS_TOTALS = ${JSON.stringify(speciesTotals, null, 2)};
 
 export const SPECIES_SURVIVAL = ${JSON.stringify(survival, null, 2)};
+
+/** Vagues d'ajout des espèces (champ wave de enemyRoster.ts ; absent = v1.16 pour une espèce nouvelle). */
+export const SPECIES_WAVES: { wave: string; count: number; species: string[] }[] = ${JSON.stringify(speciesWaves, null, 2)};
+
+export const SPECIES_WAVES_TOTALS = ${JSON.stringify(wavesTotals, null, 2)};
+
+/** Espèces historiques sans vague d'ajout documentée dans enemyRoster.ts. */
+export const SPECIES_WAVE_UNDOCUMENTED: string[] = ${JSON.stringify(undocumentedWave, null, 2)};
+
+/** Réservoir survivalPool(wave) de game.ts, évalué vague par vague (vague 1 à 40). */
+export const SURVIVAL_POOL_INFO = ${JSON.stringify(poolInfo, null, 2)};
 `;
 writeFileSync(OUT, body, 'utf8');
 console.log(`Wrote ${OUT}`);
@@ -449,3 +523,5 @@ console.log('chapitres 3D:', JSON.stringify(chapterTotals));
 console.log('espèces par chapitre:', JSON.stringify(speciesTotals));
 for (const c of speciesChapters) console.log(`  ch${c.number} ${c.name}: ${c.count} (fixe ${c.fixedCount}, tirage ${c.randomCount})`);
 console.log('survie:', survival.length, 'espèces');
+console.log('vagues:', speciesWaves.map((row) => `${row.wave}:${row.count}`).join(' '), '| non documentées:', undocumentedWave.length);
+console.log('survivalPool:', JSON.stringify(poolInfo));

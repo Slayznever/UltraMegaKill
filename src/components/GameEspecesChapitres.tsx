@@ -4,6 +4,7 @@ import {
   SPECIES_CHAPTERS,
   SPECIES_CHAPTERS_TOTALS,
   SPECIES_SURVIVAL,
+  SURVIVAL_POOL_INFO,
   type ChapterSpeciesFixedRow,
   type ChapterSpeciesRandomRow,
 } from '../data/gameChaptersLore';
@@ -22,6 +23,11 @@ function RankCell({ rank }: { rank: number }) {
   return <span className="loc-rank">{rank === 1 ? '1re' : `${rank}e`}</span>;
 }
 
+/** Vague d'ajout lue dans enemyRoster.ts (champ wave ; v1.16 si absent pour une espèce nouvelle). */
+function WaveNote({ wave }: { wave: string }) {
+  return <>{wave ? ` · AJOUTÉE EN ${wave}` : ' · VAGUE D’AJOUT NON DOCUMENTÉE'}</>;
+}
+
 function FixedRow({ row }: { row: ChapterSpeciesFixedRow }) {
   return (
     <tr data-species={row.type} data-placement="fixe">
@@ -32,7 +38,7 @@ function FixedRow({ row }: { row: ChapterSpeciesFixedRow }) {
         <span className="loc-name">{row.name}</span>
         <span className="loc-sub">
           <code>#espece-{row.type}</code>
-          {row.newcomer ? ' · NOUVELLE ESPÈCE v1.93' : ''}
+          <WaveNote wave={row.wave} />
         </span>
       </th>
       <td data-label="PV">
@@ -58,7 +64,7 @@ function RandomRow({ row }: { row: ChapterSpeciesRandomRow }) {
         <span className="loc-name">{row.name}</span>
         <span className="loc-sub">
           <code>#espece-{row.type}</code>
-          {row.newcomer ? ' · NOUVELLE ESPÈCE v1.93' : ''}
+          <WaveNote wave={row.wave} />
         </span>
       </th>
       <td data-label="PV">
@@ -114,7 +120,9 @@ export function GameEspecesChapitres() {
         chapitres : la somme des colonnes est de {T.chapterSum} pour {T.total} espèces distinctes, et les 7 chapitres
         réunis couvrent les {T.speciesInChapters} espèces. Dans un chapitre, une espèce sans placement fixe (forcé ou
         posé en dur) est classée en <b>tirage de salle / Survie</b> : son placement est aléatoire, aucun niveau n’est
-        inventé.
+        inventé. La vague d’ajout affichée sous chaque espèce est le champ <code>wave</code> de{' '}
+        <code>enemyRoster.ts</code> (v1.16 quand il est absent pour une espèce nouvelle) ; pour les 10 espèces
+        historiques, le source ne documente aucune vague d’ajout, et la page le dit.
       </p>
 
       <p className="loc__stats" data-specieschapitres-stats="true">
@@ -141,9 +149,22 @@ export function GameEspecesChapitres() {
         </li>
         <li className="loc-keynum loc-keynum--ivory" data-lore-key="survie">
           <b>{SPECIES_SURVIVAL.length}</b>
-          <span>ESPÈCES EN SURVIE</span>
+          <span>ESPÈCES ONT UNE VAGUE D’ENTRÉE EN SURVIE (CHAMP survivalWave)</span>
         </li>
       </ul>
+
+      <p
+        className="loc__lead"
+        data-survival-pool-union={SURVIVAL_POOL_INFO.union}
+        data-survival-pool-wave1={SURVIVAL_POOL_INFO.wave1.join(', ')}
+      >
+        <b>RÉSERVOIR DE LA SURVIE :</b> la fonction <code>survivalPool(wave)</code> (<code>game.ts</code>) réunit{' '}
+        {SURVIVAL_POOL_INFO.union} espèces sur l’ensemble des vagues
+        {SURVIVAL_POOL_INFO.unionAllRoster ? ' (tout ENEMY_ROSTER)' : ''}. Elle s’ouvre par paliers de vague : à la
+        vague 1, elle ne contient que {SURVIVAL_POOL_INFO.wave1.length} espèces distinctes ({SURVIVAL_POOL_INFO.wave1.join(', ')}).
+        Une espèce du roster n’est donc pas garantie à chaque vague ; sa première vague possible est son champ{' '}
+        <code>survivalWave</code>.
+      </p>
 
       <ul className="loc-chaptercounts" aria-label="Nombre d’espèces par chapitre">
         {SPECIES_CHAPTERS.map((chapter) => (
@@ -244,17 +265,18 @@ export function GameEspecesChapitres() {
         <section id="especes-survie" className="loc-species-chapter" data-especes-survie="true">
           <header className="loc-species-chapter__head">
             <span className="loc-chapter__num">SURVIE</span>
-            <h3>SURVIE — LES {SPECIES_SURVIVAL.length} ESPÈCES DU RÉSERVOIR</h3>
+            <h3>SURVIE — LES {SPECIES_SURVIVAL.length} ESPÈCES DU RÉSERVOIR (SUR L’ENSEMBLE DES VAGUES)</h3>
             <p className="loc-species-chapter__counts">
               <b data-especes-survie-count={SPECIES_SURVIVAL.length}>{SPECIES_SURVIVAL.length} ESPÈCES</b> · vague
               d’entrée lue dans <code>ENEMY_ROSTER.survivalWave</code>
             </p>
           </header>
           <p className="loc__lead">
-            En Survie, les espèces sont tirées au hasard dans le réservoir <code>survivalPool</code> (
-            <code>game.ts</code>) : aucun niveau n’est associé à une espèce ici. La colonne « vague d’entrée » donne la
-            première vague de Survie où l’espèce peut sortir (<code>survivalWave</code>, lue dans{' '}
-            <code>enemyRoster.ts</code>).
+            En Survie, les espèces sont tirées au hasard dans le réservoir <code>survivalPool(wave)</code> (
+            <code>game.ts</code>), qui s’ouvre par paliers : à la vague 1, {SURVIVAL_POOL_INFO.wave1.length} espèces
+            distinctes seulement ({SURVIVAL_POOL_INFO.wave1.join(', ')}). Aucun niveau n’est associé à une espèce ici. La
+            colonne « vague d’entrée » donne la première vague de Survie où l’espèce peut sortir (
+            <code>survivalWave</code>, lue dans <code>enemyRoster.ts</code>).
           </p>
           <div className="loc-table-wrap">
             <table className="loc-table loc-table--species" data-especes-survie-table="true">
@@ -282,7 +304,7 @@ export function GameEspecesChapitres() {
                       <span className="loc-name">{row.name}</span>
                       <span className="loc-sub">
                         <code>#espece-{row.type}</code>
-                        {row.newcomer ? ' · NOUVELLE ESPÈCE v1.93' : ''}
+                        <WaveNote wave={row.wave} />
                       </span>
                     </th>
                     <td data-label="PV">
@@ -307,7 +329,8 @@ export function GameEspecesChapitres() {
 
       <p className="loc__foot">
         Rangs : ordre des {T.total} entrées de <code>ENEMY_ROSTER</code> (1re à {T.total}e). PV : champ <code>hp</code>{' '}
-        de chaque entrée. Placement fixe : niveau(x) où l’espèce est forcée ou posée en dur par le code, lus dans{' '}
+        de chaque entrée. Vague d’ajout : champ <code>wave</code> de <code>enemyRoster.ts</code> (v1.16 quand il est
+        absent pour une espèce nouvelle) ; les 10 espèces historiques n’ont pas de vague d’ajout documentée. Placement fixe : niveau(x) où l’espèce est forcée ou posée en dur par le code, lus dans{' '}
         <code>gameSpeciesLevels.ts</code> (généré depuis <code>game-src</code>). Tirage de salle : espèce du réservoir
         du chapitre sans placement fixe ; son niveau n’est jamais garanti. Voir aussi{' '}
         <a href="#espece-chapitre-7" onClick={() => audio.click()}>
