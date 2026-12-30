@@ -26,7 +26,7 @@ export interface GameAttackRow {
   /** Identifiant du gardien (ROOM_BOSSES.id), utilisé dans #gardien-<id>. */
   ownerId: string;
   ownerName: string;
-  /** Rang du gardien dans ROOM_BOSSES (1 à 41). */
+  /** Rang du gardien dans ROOM_BOSSES (1 à 42). */
   ownerOrder: number;
   /** Numéro de chapitre affiché (1 à 7). */
   chapter: number;
@@ -38,7 +38,7 @@ export interface GameAttackRow {
 }
 
 export const GAME_ATTACKS_SOURCE =
-  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 41 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
+  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 42 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
 
 export const GAME_ATTACKS: GameAttackRow[] = [
   {
@@ -1370,6 +1370,44 @@ export const GAME_ATTACKS: GameAttackRow[] = [
     "levelIndex": 60,
     "levelCode": "7-01",
     "levelName": "LE SEUIL DE CUIVRE"
+  },
+  {
+    "slug": "alternateur-la-decharge",
+    "anchor": "attaque-alternateur-la-decharge",
+    "name": "LA DÉCHARGE",
+    "windup": 1,
+    "damage": 15,
+    "text": "Un disque 0xfff0a0 de 4,2 m de rayon, tracé au sol, est centré sur ta position au début de l’armement et s’arme 1,0 s. À la fin : 15 dégâts non parables à toute cible dans le disque (distance au centre ≤ 4,2 m, |Δy| < 2,6 m). Sors du disque ou saute au-dessus de l’onde.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "alternateur",
+    "ownerName": "L’ALTERNATEUR",
+    "ownerOrder": 42,
+    "chapter": 6,
+    "chapterName": "LA MACHINE-MONDE",
+    "levelIndex": 57,
+    "levelCode": "6-08",
+    "levelName": "LA DYNAMO"
+  },
+  {
+    "slug": "alternateur-l-arc",
+    "anchor": "attaque-alternateur-l-arc",
+    "name": "L’ARC",
+    "windup": 0.7,
+    "damage": 9,
+    "text": "Le rotor s’arme 0,7 s puis tire trois orbes parables 0xfff0a0 en éventail, 9 dégâts chacune, 13 m/s : fais face et pare-les pour les lui renvoyer, ou esquive-les. Frappe 0,35 s.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "alternateur",
+    "ownerName": "L’ALTERNATEUR",
+    "ownerOrder": 42,
+    "chapter": 6,
+    "chapterName": "LA MACHINE-MONDE",
+    "levelIndex": 57,
+    "levelCode": "6-08",
+    "levelName": "LA DYNAMO"
   }
 ];
 
@@ -1812,15 +1850,26 @@ export const GAME_ATTACKS_GUARDIANS = [
       "LA PLAQUE DE CUIVRE",
       "LE JET DE BRAISES"
     ]
+  },
+  {
+    "id": "alternateur",
+    "order": 42,
+    "name": "L’ALTERNATEUR",
+    "levelCode": "6-08",
+    "count": 2,
+    "attacks": [
+      "LA DÉCHARGE",
+      "L’ARC"
+    ]
   }
 ];
 
 export const GAME_ATTACKS_STATS = {
-  "total": 70,
-  "guardians": 41,
-  "guardiansWithAttacks": 41,
+  "total": 72,
+  "guardians": 42,
+  "guardiansWithAttacks": 42,
   "guardiansWithOne": 13,
-  "guardiansWithTwo": 27,
+  "guardiansWithTwo": 28,
   "guardiansWithThree": 1,
   "levelBosses": 70,
   "levelBossesWithAttacksTable": 0,
@@ -1832,13 +1881,13 @@ export const GAME_ATTACKS_STATS = {
     "3": 10,
     "4": 10,
     "5": 9,
-    "6": 12,
+    "6": 14,
     "7": 15
   },
   "typeCounts": {
     "melee": 4,
     "tir": 6,
-    "zone": 57,
+    "zone": 59,
     "controle": 2,
     "invocation": 1
   },
