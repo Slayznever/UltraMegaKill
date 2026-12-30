@@ -3,9 +3,9 @@
  *   - « LES 7 CHAPITRES EN 3D » (#chapitres-3d) : chapter name, subtitle, ambience
  *     (engine/renderData.ts CHAPTER_AMBIENCE, ambienceIndexForLevel), decor elements actually
  *     placed by level/level.ts (dressChapterDeep, dressHall, dressChapterRelief,
- *     dressChapterReliefDeep, dressChapterAnim, dressV183/184/193*), counts (levels.ts LEVEL_META,
+ *     dressChapterReliefDeep, dressChapterAnim, dressV183/184/193/194/195*), counts (levels.ts LEVEL_META,
  *     levelHasSecret, bossData.ts ROOM_BOSSES) and existing gallery captures (gameCaptures.ts).
- *   - « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : the 151 species of enemyRoster.ts
+ *   - « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : the 154 species of enemyRoster.ts
  *     (rank, name, hp, survivalWave) placed by chapter from the placement data read in game-src
  *     (src/data/gameSpeciesLevels.ts, generated from level/level.ts, game.ts, enemyRoster.ts).
  *
@@ -58,7 +58,7 @@ const round = (value, digits = 3) => Number(value.toFixed(digits));
 // Check that the source functions referenced by the decor catalog exist in level.ts.
 const SOURCE_FUNCTIONS = [
   'dressChapterDeep', 'dressHall', 'dressChapterAnim', 'dressChapterRelief', 'dressChapterReliefDeep',
-  'dressV183Machine', 'dressV193Machine', 'dressV183Cuivre', 'dressV184Abime', 'dressV184Pantheon', 'dressV194Layout',
+  'dressV183Machine', 'dressV193Machine', 'dressV183Cuivre', 'dressV184Abime', 'dressV184Pantheon', 'dressV194Layout', 'dressV195Layout',
 ];
 for (const fn of SOURCE_FUNCTIONS) {
   if (!levelSrc.includes(`private ${fn}(`)) throw new Error(`Fonction absente de level.ts : ${fn}`);
@@ -279,7 +279,7 @@ const chapterTotals = {
   guardians: chapters3d.reduce((s, c) => s + c.guardianCount, 0),
   skulls: chapters3d.reduce((s, c) => s + c.skullCount, 0),
 };
-if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTotals.guardians !== 43 || chapterTotals.skulls !== 57) {
+if (chapterTotals.levels !== 70 || chapterTotals.levelBosses !== 70 || chapterTotals.guardians !== 44 || chapterTotals.skulls !== 57) {
   throw new Error(`Totaux inattendus : ${JSON.stringify(chapterTotals)}`);
 }
 
@@ -299,7 +299,7 @@ const roster = out.ENEMY_ROSTER.map((e, i) => ({
   fromChapter: e.fromChapter,
   wave: waveOf(e),
 }));
-if (roster.length !== 151) throw new Error(`Roster inattendu : ${roster.length}`);
+if (roster.length !== 154) throw new Error(`Roster inattendu : ${roster.length}`);
 const placementByType = new Map(out.SPECIES_LEVELS.map((row) => [row.type, row]));
 
 const waveNum = (wave) => Number(wave.slice(1).replace('.', ''));
@@ -403,7 +403,7 @@ const speciesTotals = {
   randomSum: speciesChapters.reduce((s, c) => s + c.randomCount, 0),
   speciesInChapters: allInChapters.size,
 };
-if (speciesTotals.speciesInChapters !== roster.length || roster.length !== 151) {
+if (speciesTotals.speciesInChapters !== roster.length || roster.length !== 154) {
   throw new Error(`Espèces absentes des chapitres : ${roster.filter((sp) => !allInChapters.has(sp.type)).map((sp) => sp.name).join(', ')}`);
 }
 // Refus si la grille espèces × chapitres ne se recompte plus : chaque ligne est une paire unique
@@ -439,7 +439,7 @@ const body = `// Pages « LES 7 CHAPITRES EN 3D » (#chapitres-3d) et « LES ESP
 // Sources : game-src/src/game/engine/renderData.ts (CHAPTER_AMBIENCE, ambienceIndexForLevel),
 // game-src/src/game/levels.ts (CHAPTERS, LEVEL_META, levelHasSecret), game-src/src/game/bossData.ts (ROOM_BOSSES),
 // game-src/src/game/level/level.ts (dressChapterDeep, dressHall, dressChapterRelief, dressChapterReliefDeep,
-// dressChapterAnim, dressV183/184/193*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 151 espèces),
+// dressChapterAnim, dressV183/184/193/194/195*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 154 espèces),
 // src/data/gameSpeciesLevels.ts (placements générés depuis level.ts, game.ts et enemyRoster.ts) et
 // src/data/gameCaptures.ts (captures existantes de la galerie).
 // Ne rien modifier à la main ici : relancer le script.

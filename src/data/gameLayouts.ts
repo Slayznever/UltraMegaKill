@@ -69,10 +69,11 @@ export const GAME_LAYOUT_NAMES: Record<string, string> = {
   "voie": "LA VOIE",
   "bascule": "LA BASCULE",
   "meurtriere": "LA MEURTRIÈRE",
-  "cenotaphe": "LE CÉNOTAPHE"
+  "cenotaphe": "LE CÉNOTAPHE",
+  "chandelier": "LE CHANDELIER"
 };
 
-export const GAME_LAYOUT_COUNT = 60;
+export const GAME_LAYOUT_COUNT = 61;
 
 export const GAME_LAYOUTS: GameLayout[] = [
   {
@@ -161,8 +162,7 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "nef",
     "name": "NEF DES GALERIES",
     "levels": [
-      "1-04",
-      "3-08"
+      "1-04"
     ]
   },
   {
@@ -191,7 +191,6 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "id": "rotonde",
     "name": "ROTONDE DES STATUES",
     "levels": [
-      "5-04",
       "5-08"
     ]
   },
@@ -482,6 +481,14 @@ export const GAME_LAYOUTS: GameLayout[] = [
     "levels": [
       "1-02",
       "1-10"
+    ]
+  },
+  {
+    "id": "chandelier",
+    "name": "LE CHANDELIER",
+    "levels": [
+      "3-08",
+      "5-04"
     ]
   }
 ];

@@ -74,7 +74,7 @@ function LayoutCard({ row, order }: { row: LayoutRow; order: number }) {
 }
 
 /**
- * Page « LES 60 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
+ * Page « LES 61 DISPOSITIONS DE SALLE » : une fiche par disposition de gameLayouts.ts
  * (nom, identifiant technique, chapitre déduit du code de niveau, niveaux et nombre de niveaux),
  * recherche par nom et filtre par chapitre, lien profond #disposition-<id>.
  */
@@ -148,7 +148,10 @@ export function GameLayoutIndex() {
         <a href="#copper-levels-table" onClick={() => audio.click()}>
           LE TABLEAU DU CHAPITRE 7
         </a>{' '}
-        et la 60e dans{' '}
+        la 61e dans{' '}
+        <a href="#v195" onClick={() => audio.click()}>
+          LA VAGUE v1.95
+        </a>, la 60e dans{' '}
         <a href="#v194" onClick={() => audio.click()}>
           LA VAGUE v1.94
         </a>, la 59e dans{' '}
@@ -211,6 +214,17 @@ export function GameLayoutIndex() {
         libres. Dressage : liseré d’or 0xffe0a0 au sommet du tombeau (2,2 × 5,2 m) et des stèles, liseré de cuivre
         0xffb050 au sommet des dés, trois halos, brume basse, aucune lampe dynamique en plus (dressV194Layout). LE DÉDALE
         reste en 2-06 LE PÉAGE et LA DIAGONALE reste en 4-10 LE CŒUR DE L’ABÎME.
+      </p>
+
+      <p className="grn-note" data-chandelier-note="true">
+        <b>LE CHANDELIER (61e disposition, chapitre 3 LA FOURNAISE en 3-08 SCORIES et chapitre 5 LE PANTHÉON en 5-04 LA NEF BLANCHE) :</b>{' '}
+        trois volumes solides derrière la herse, à z = cz = −0,56 l — le fût central 1,2 × 2,6 × 1,2 m à (x ; cz), les
+        deux coupes basses 2,0 × 0,9 × 2,0 m à (x − 3,4 ; cz + 1,8) et (x + 3,4 ; cz − 1,8). Deux jours de 1,8 m entre le
+        fût et chaque coupe, couloirs de flanc de plus de 2,7 m et passage central derrière le fût ; sas et arène du
+        gardien (z ≥ −0,34 l) libres. Dressage : barre lumineuse carrée d’or <code>0xffe08a</code> de 1,0 m au sommet du fût
+        (y = 2,64 m), barres de cuivre <code>0xffb050</code> de 1,8 m au sommet des deux coupes (y = 0,94 m), trois halos,
+        brume basse, aucune lampe dynamique en plus (dressV195Layout). LA NEF reste en 1-04 SALLE DES PISTONS, LA ROTONDE
+        reste en 5-08 LES MARCHES D’OR et LA COUR reste en 4-09 LA DERNIÈRE PORTE.
       </p>
 
       <p

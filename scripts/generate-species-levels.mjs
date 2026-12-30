@@ -10,7 +10,7 @@
  *    and survivalPool(wave) (Survie wave thresholds). Those top-level constants/functions are
  *    plain TypeScript literals: they are extracted from the source text and evaluated as-is,
  *    without importing game.ts (which pulls the whole renderer).
- *  - src/game/enemyRoster.ts: the 95 species (name, hp) through the guide's own gameRoster data.
+ *  - src/game/enemyRoster.ts: the 154 species (name, hp) through the guide's own gameRoster data.
  *
  * Output: src/data/gameSpeciesLevels.ts (committed).
  *

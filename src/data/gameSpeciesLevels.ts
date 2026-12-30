@@ -1,7 +1,7 @@
 // Table « Où trouver chaque espèce » lue dans game-src par scripts/generate-species-levels.mjs.
 // Sources : game-src/src/game/level/level.ts (generatedSpawns, cartes V14x_FORCED à V172_FORCED_GLU_VOUTE),
 // game-src/src/game/game.ts (HANDCRAFTED_SPAWNS, HARDCODED_EXTRAS, survivalPool),
-// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 151 espèces, PV).
+// game-src/src/game/levels.ts (LEVEL_META) et game-src/src/game/enemyRoster.ts (les 154 espèces, PV).
 // Ne rien modifier à la main ici : relancer le script.
 
 export interface SpeciesLevelRow {
@@ -273,7 +273,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-08",
       "4-09",
       "5-02",
-      "5-04",
       "5-08",
       "5-09",
       "5-10",
@@ -286,7 +285,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-08",
       "7-09"
     ],
-    "spawnCount": 23,
+    "spawnCount": 22,
     "survivalWave": 6
   },
   {
@@ -352,13 +351,12 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnLevels": [
       "3-01",
-      "3-08",
       "4-01",
       "4-08",
       "4-10",
       "5-05"
     ],
-    "spawnCount": 6,
+    "spawnCount": 5,
     "survivalWave": 6
   },
   {
@@ -439,8 +437,8 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "2-01",
       "2-07",
       "2-08",
-      "2-10",
       "3-06",
+      "3-08",
       "4-01",
       "4-06",
       "6-03",
@@ -597,7 +595,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "2-08",
       "2-10",
       "3-01",
-      "3-08",
       "3-09",
       "4-01",
       "4-05",
@@ -605,7 +602,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-06",
       "6-07"
     ],
-    "spawnCount": 14,
+    "spawnCount": 13,
     "survivalWave": 5
   },
   {
@@ -619,6 +616,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     "spawnLevels": [
       "3-06",
       "3-07",
+      "3-08",
       "4-04",
       "4-05",
       "4-06",
@@ -637,7 +635,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-07",
       "7-10"
     ],
-    "spawnCount": 19,
+    "spawnCount": 20,
     "survivalWave": 8
   },
   {
@@ -1020,7 +1018,6 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "7-10"
     ],
     "spawnLevels": [
-      "3-08",
       "3-09",
       "4-01",
       "4-10",
@@ -1029,7 +1026,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "6-07",
       "7-10"
     ],
-    "spawnCount": 10,
+    "spawnCount": 9,
     "survivalWave": 7
   },
   {
@@ -1280,10 +1277,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnLevels": [
       "5-02",
-      "5-10",
       "7-03"
     ],
-    "spawnCount": 4,
+    "spawnCount": 3,
     "survivalWave": 12
   },
   {
@@ -1518,7 +1514,7 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "4-09",
       "4-10"
     ],
-    "spawnCount": 8,
+    "spawnCount": 7,
     "survivalWave": 12
   },
   {
@@ -1756,9 +1752,9 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
       "3-10"
     ],
     "spawnLevels": [
-      "2-06",
       "2-08",
       "2-09",
+      "3-08",
       "3-09"
     ],
     "spawnCount": 4,
@@ -4506,16 +4502,82 @@ export const SPECIES_LEVELS: SpeciesLevelRow[] = [
     ],
     "spawnCount": 4,
     "survivalWave": 12
+  },
+  {
+    "type": "coffre",
+    "name": "LE COFFRE",
+    "hp": 48,
+    "forcedLevels": [
+      "2-02",
+      "2-05",
+      "2-06",
+      "2-10"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "2-02",
+      "2-05",
+      "2-06",
+      "2-10"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
+  },
+  {
+    "type": "glas",
+    "name": "LE GLAS",
+    "hp": 46,
+    "forcedLevels": [
+      "4-02",
+      "4-03",
+      "4-09",
+      "4-10"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "4-02",
+      "4-03",
+      "4-09",
+      "4-10"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
+  },
+  {
+    "type": "pantheon",
+    "name": "LE PANTHÉON",
+    "hp": 56,
+    "forcedLevels": [
+      "5-02",
+      "5-03",
+      "5-07",
+      "5-10"
+    ],
+    "hardLevels": [],
+    "hardSources": [],
+    "poolLevels": [],
+    "spawnLevels": [
+      "5-02",
+      "5-03",
+      "5-07",
+      "5-10"
+    ],
+    "spawnCount": 4,
+    "survivalWave": 12
   }
 ];
 
 export const SPECIES_LEVELS_STATS = {
-  total: 151,
-  withForced: 103,
+  total: 154,
+  withForced: 106,
   withHard: 32,
   withPool: 73,
-  withSpawn: 148,
-  withSurvival: 151,
+  withSpawn: 151,
+  withSurvival: 154,
   noKnownPlacement: 0,
 };
 

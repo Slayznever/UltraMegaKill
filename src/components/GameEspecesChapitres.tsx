@@ -87,7 +87,7 @@ function RandomRow({ row }: { row: ChapterSpeciesRandomRow }) {
 }
 
 /**
- * Page « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : les 151 espèces de ENEMY_ROSTER
+ * Page « LES ESPÈCES PAR CHAPITRE » (#especes-chapitres) : les 154 espèces de ENEMY_ROSTER
  * (enemyRoster.ts) réparties par chapitre selon les placements réels lus dans game-src
  * (spawns de niveau, CHAPTER_POOLS, placements forcés et posés en dur de gameSpeciesLevels.ts),
  * puis la section Survie (survivalWave et survivalPool). Ancre #espece-chapitre-<n> par chapitre.
@@ -104,9 +104,11 @@ export function GameEspecesChapitres() {
         title="LES ESPÈCES PAR CHAPITRE"
         intro={
           <>
-            Les {T.total} espèces de <code>ENEMY_ROSTER</code> (<code>enemyRoster.ts</code>) réparties dans les 7
-            chapitres, avec leur rang, leurs PV, leur placement réel
-            et le lien vers leur fiche <code>#espece-&lt;type&gt;</code>. Les placements sont lus dans{' '}
+            Les {T.total} espèces de{' '}
+            <code>ENEMY_ROSTER</code>{' '}
+            (<code>enemyRoster.ts</code>){' '}
+            réparties dans les 7 chapitres, avec leur rang, leurs PV, leur placement réel et le lien vers leur fiche{' '}
+            <code>#espece-&lt;type&gt;</code>. Les placements sont lus dans{' '}
             <code>level/level.ts</code> et <code>game.ts</code> (listes de spawn, réservoirs de salle, placements forcés
             et posés en dur) via <code>gameSpeciesLevels.ts</code> ; la vague d’entrée en Survie vient de{' '}
             <code>enemyRoster.ts</code>.

@@ -3,7 +3,7 @@
 // Sources : game-src/src/game/engine/renderData.ts (CHAPTER_AMBIENCE, ambienceIndexForLevel),
 // game-src/src/game/levels.ts (CHAPTERS, LEVEL_META, levelHasSecret), game-src/src/game/bossData.ts (ROOM_BOSSES),
 // game-src/src/game/level/level.ts (dressChapterDeep, dressHall, dressChapterRelief, dressChapterReliefDeep,
-// dressChapterAnim, dressV183/184/193*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 151 espèces),
+// dressChapterAnim, dressV183/184/193/194/195*), game-src/src/game/enemyRoster.ts (ENEMY_ROSTER, 154 espèces),
 // src/data/gameSpeciesLevels.ts (placements générés depuis level.ts, game.ts et enemyRoster.ts) et
 // src/data/gameCaptures.ts (captures existantes de la galerie).
 // Ne rien modifier à la main ici : relancer le script.
@@ -796,7 +796,7 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
     ],
     "levelCount": 10,
     "levelBossCount": 10,
-    "guardianCount": 5,
+    "guardianCount": 6,
     "guardians": [
       {
         "id": "briseur",
@@ -817,6 +817,10 @@ export const CHAPTERS_3D: Chapter3dRow[] = [
       {
         "id": "gouffre",
         "name": "LE GOUFFRE"
+      },
+      {
+        "id": "remous",
+        "name": "LE REMOUS"
       }
     ],
     "skullCount": 9,
@@ -1691,7 +1695,7 @@ export const CHAPTERS_3D_TOTALS = {
   "chapters": 7,
   "levels": 70,
   "levelBosses": 70,
-  "guardians": 43,
+  "guardians": 44,
   "skulls": 57
 };
 
@@ -2859,6 +2863,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "2-10"
         ],
         "hard": []
+      },
+      {
+        "type": "coffre",
+        "rank": 152,
+        "rankLabel": "152e",
+        "name": "LE COFFRE",
+        "hp": 48,
+        "survivalWave": 12,
+        "fromChapter": 1,
+        "wave": "v1.95",
+        "placement": "Forcé 2-02 · 2-05 · 2-06 · 2-10",
+        "forced": [
+          "2-02",
+          "2-05",
+          "2-06",
+          "2-10"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -3017,7 +3039,6 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 5,
         "spawn": [
-          "2-06",
           "2-08",
           "2-09"
         ]
@@ -3039,8 +3060,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 48,
-    "fixedCount": 36,
+    "count": 49,
+    "fixedCount": 37,
     "randomCount": 12
   },
   {
@@ -3778,7 +3799,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 9,
         "spawn": [
-          "3-06"
+          "3-06",
+          "3-08"
         ]
       },
       {
@@ -3794,7 +3816,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "poolCount": 0,
         "spawn": [
           "3-06",
-          "3-07"
+          "3-07",
+          "3-08"
         ]
       },
       {
@@ -3837,7 +3860,6 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 7,
         "spawn": [
-          "3-08",
           "3-09"
         ]
       },
@@ -3853,6 +3875,7 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "placement": "Tirage de salle / Survie — placement aléatoire",
         "poolCount": 3,
         "spawn": [
+          "3-08",
           "3-09"
         ]
       },
@@ -4438,6 +4461,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "4-08"
         ],
         "hard": []
+      },
+      {
+        "type": "glas",
+        "rank": 153,
+        "rankLabel": "153e",
+        "name": "LE GLAS",
+        "hp": 46,
+        "survivalWave": 12,
+        "fromChapter": 3,
+        "wave": "v1.95",
+        "placement": "Forcé 4-02 · 4-03 · 4-09 · 4-10",
+        "forced": [
+          "4-02",
+          "4-03",
+          "4-09",
+          "4-10"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -4638,8 +4679,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 48,
-    "fixedCount": 35,
+    "count": 49,
+    "fixedCount": 36,
     "randomCount": 13
   },
   {
@@ -5460,6 +5501,24 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
           "5-10"
         ],
         "hard": []
+      },
+      {
+        "type": "pantheon",
+        "rank": 154,
+        "rankLabel": "154e",
+        "name": "LE PANTHÉON",
+        "hp": 56,
+        "survivalWave": 12,
+        "fromChapter": 4,
+        "wave": "v1.95",
+        "placement": "Forcé 5-02 · 5-03 · 5-07 · 5-10",
+        "forced": [
+          "5-02",
+          "5-03",
+          "5-07",
+          "5-10"
+        ],
+        "hard": []
       }
     ],
     "random": [
@@ -5502,7 +5561,6 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         "poolCount": 9,
         "spawn": [
           "5-02",
-          "5-04",
           "5-08",
           "5-09",
           "5-10"
@@ -5755,8 +5813,8 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
         ]
       }
     ],
-    "count": 72,
-    "fixedCount": 52,
+    "count": 73,
+    "fixedCount": 53,
     "randomCount": 20
   },
   {
@@ -8105,21 +8163,21 @@ export const SPECIES_CHAPTERS: SpeciesChapterTable[] = [
 ];
 
 export const SPECIES_CHAPTERS_TOTALS = {
-  "total": 151,
+  "total": 154,
   "chapters": 7,
   "chapterCounts": {
     "1": 39,
-    "2": 48,
+    "2": 49,
     "3": 55,
-    "4": 48,
-    "5": 72,
+    "4": 49,
+    "5": 73,
     "6": 76,
     "7": 75
   },
-  "chapterSum": 413,
-  "fixedSum": 296,
+  "chapterSum": 416,
+  "fixedSum": 299,
   "randomSum": 117,
-  "speciesInChapters": 151
+  "speciesInChapters": 154
 };
 
 export const SPECIES_SURVIVAL = [
@@ -9565,6 +9623,39 @@ export const SPECIES_SURVIVAL = [
     "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
   },
   {
+    "type": "coffre",
+    "rank": 152,
+    "rankLabel": "152e",
+    "name": "LE COFFRE",
+    "hp": 48,
+    "survivalWave": 12,
+    "fromChapter": 1,
+    "wave": "v1.95",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
+    "type": "glas",
+    "rank": 153,
+    "rankLabel": "153e",
+    "name": "LE GLAS",
+    "hp": 46,
+    "survivalWave": 12,
+    "fromChapter": 3,
+    "wave": "v1.95",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
+    "type": "pantheon",
+    "rank": 154,
+    "rankLabel": "154e",
+    "name": "LE PANTHÉON",
+    "hp": 56,
+    "survivalWave": 12,
+    "fromChapter": 4,
+    "wave": "v1.95",
+    "placement": "Tirage aléatoire du réservoir de Survie (survivalPool)"
+  },
+  {
     "type": "gemeau",
     "rank": 29,
     "rankLabel": "29e",
@@ -10258,13 +10349,22 @@ export const SPECIES_WAVES: { wave: string; count: number; species: string[] }[]
       "LA CENDRE",
       "LE GUET-APENS"
     ]
+  },
+  {
+    "wave": "v1.95",
+    "count": 3,
+    "species": [
+      "LE COFFRE",
+      "LE GLAS",
+      "LE PANTHÉON"
+    ]
   }
 ];
 
 export const SPECIES_WAVES_TOTALS = {
-  "documented": 141,
+  "documented": 144,
   "undocumented": 10,
-  "waves": 55
+  "waves": 56
 };
 
 /** Espèces historiques sans vague d'ajout documentée dans enemyRoster.ts. */
@@ -10293,7 +10393,7 @@ export const SURVIVAL_POOL_INFO = {
     "stray",
     "schism"
   ],
-  "union": 151,
+  "union": 154,
   "unionAllRoster": true,
   "unknownInPool": []
 };

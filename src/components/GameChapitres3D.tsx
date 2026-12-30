@@ -298,12 +298,27 @@ export function GameChapitres3D() {
       </p>
 
       <p className="loc__lead" data-arena-seal="true">
-        <b>PASSE D’ARÈNE 3D v1.94 — LE SCEAU D’ARÈNE 0xffd27a :</b> un seul ajout de décor, commun aux{' '}
+        <b>PASSE D’ARÈNE 3D v1.94–v1.95 — LE SCEAU D’ARÈNE 0xffd27a ET LES DEUX BRASEROS :</b> un seul ajout de décor, commun aux{' '}
         {CHAPTERS_3D_TOTALS.guardians} arènes de gardien de salle (<code>if (roomBossForLevel(info.index))</code> dans{' '}
         <code>level/level.ts</code>) : un carré doré de 7,0 m de côté tracé au sol par quatre barres lumineuses de 0,10 m de
         large, à 7 cm du sol (0,05 m d’épaisseur, opacité 0,42), et quatre éclats d’angle de 0,9 m, centré sur le point
         d’apparition du gardien (x ; zDoor + 5,0). Aucun décor n’est retiré, aucune lampe dynamique n’est ajoutée : les
-        barres passent par <code>lightBar</code> (lots fusionnés par teinte).
+        barres passent par <code>lightBar</code> (lots fusionnés par teinte). Depuis la v1.95, deux braseros allumés sont posés en diagonale aux
+        deux angles opposés du carré, à (x − 3,5 ; sealZ − 3,5) et (x + 3,5 ; sealZ + 3,5), avec sealZ = zDoor + 5,0 :
+        piédestal et cuve de fer (<code>decoMat 0x2e2620</code>, décor non solide), braise <code>0xff8a3a</code>, deux flammes
+        en cônes additifs (<code>0xffa050</code> extérieur, <code>0xfff0c0</code> intérieur) qui vacillent, halo additif
+        <code>0xffa050</code> ; aucune lampe dynamique en plus, les 8 lampes restent 8.
+      </p>
+
+      <p className="loc__lead" data-chandelier-note="true">
+        <b>LE CHANDELIER (61e disposition, chapitre 3 LA FOURNAISE en 3-08 SCORIES et chapitre 5 LE PANTHÉON en 5-04 LA NEF BLANCHE) :</b>{' '}
+        trois volumes solides derrière la herse, à z = cz = −0,56 l — le fût central 1,2 × 2,6 × 1,2 m à (x ; cz), les
+        deux coupes basses 2,0 × 0,9 × 2,0 m à (x − 3,4 ; cz + 1,8) et (x + 3,4 ; cz − 1,8). Deux jours de 1,8 m entre le
+        fût et chaque coupe, couloirs de flanc de plus de 2,7 m et passage central derrière le fût ; sas et arène du
+        gardien (z ≥ −0,34 l) libres. Dressage : barre lumineuse carrée d’or <code>0xffe08a</code> de 1,0 m au sommet du fût
+        (y = 2,64 m), barres de cuivre <code>0xffb050</code> de 1,8 m au sommet des deux coupes (y = 0,94 m), trois halos,
+        brume basse, aucune lampe dynamique en plus (dressV195Layout). LA NEF reste en 1-04 SALLE DES PISTONS, LA ROTONDE
+        reste en 5-08 LES MARCHES D’OR et LA COUR reste en 4-09 LA DERNIÈRE PORTE.
       </p>
     </section>
   );

@@ -117,7 +117,7 @@ function GuardianCard({ row }: { row: GuardianRow }) {
 }
 
 /**
- * Page « LES 43 GARDIENS DE SALLE » : les 43 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
+ * Page « LES 44 GARDIENS DE SALLE » : les 44 gardiens de bossData.ts (ROOM_BOSSES) et le nom de
  * leur niveau (levels.ts, LEVEL_META). Tri par chapitre, PV ou type d’attaque, recherche locale,
  * une fiche par gardien avec le lien profond #gardien-<id>.
  */
@@ -200,12 +200,12 @@ export function GameRoomBossIndex() {
       </p>
 
       <p className="grn-note" data-arena-seal="true">
-        <b>PASSE D’ARÈNE 3D v1.94 — LE SCEAU D’ARÈNE :</b> le bloc <code>if (roomBossForLevel(info.index))</code> de{' '}
+        <b>PASSE D’ARÈNE 3D v1.94–v1.95 — LE SCEAU D’ARÈNE ET LES DEUX BRASEROS :</b> le bloc <code>if (roomBossForLevel(info.index))</code> de{' '}
         <code>level/level.ts</code> ajoute un seul décor commun aux {GUARDIAN_COUNT} arènes de gardien de salle : un carré
         doré <code>0xffd27a</code> de 7,0 m de côté tracé au sol par quatre barres lumineuses de 0,10 m de large, à 7 cm du
         sol (0,05 m d’épaisseur, opacité 0,42), et quatre éclats d’angle de 0,9 m ; il est centré sur le point d’apparition
         du gardien (x ; zDoor + 5,0). Aucun décor n’est retiré, aucune lampe dynamique n’est ajoutée : les barres passent par{' '}
-        <code>lightBar</code> (lots fusionnés par teinte). Le halo de la herse et le seuil de la v1.87 sont conservés.
+        <code>lightBar</code> (lots fusionnés par teinte). Le halo de la herse et le seuil de la v1.87 sont conservés. Depuis la v1.95, deux braseros allumés sont posés en diagonale aux deux angles opposés du carré, à (x − 3,5 ; sealZ − 3,5) et (x + 3,5 ; sealZ + 3,5), avec sealZ = zDoor + 5,0 : piédestal et cuve de fer (<code>decoMat 0x2e2620</code>, décor non solide), braise <code>0xff8a3a</code>, deux flammes en cônes additifs (<code>0xffa050</code> extérieur, <code>0xfff0c0</code> intérieur) qui vacillent, halo additif <code>0xffa050</code> ; aucune lampe dynamique en plus, les 8 lampes restent 8.
       </p>
 
       <p className="gsl__stats" data-gsl-total={GUARDIAN_COUNT} data-guardians-total={GUARDIAN_COUNT}>

@@ -26,7 +26,7 @@ export interface GameAttackRow {
   /** Identifiant du gardien (ROOM_BOSSES.id), utilisé dans #gardien-<id>. */
   ownerId: string;
   ownerName: string;
-  /** Rang du gardien dans ROOM_BOSSES (1 à 43). */
+  /** Rang du gardien dans ROOM_BOSSES (1 à 44). */
   ownerOrder: number;
   /** Numéro de chapitre affiché (1 à 7). */
   chapter: number;
@@ -38,7 +38,7 @@ export interface GameAttackRow {
 }
 
 export const GAME_ATTACKS_SOURCE =
-  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 43 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
+  'game-src/src/game/bossData.ts (ROOM_BOSSES, tableau attacks des 44 gardiens de salle ; ATTACK_TYPE_LABELS) et game-src/src/game/levels.ts (LEVEL_META, CHAPTERS)';
 
 export const GAME_ATTACKS: GameAttackRow[] = [
   {
@@ -1446,6 +1446,44 @@ export const GAME_ATTACKS: GameAttackRow[] = [
     "levelIndex": 9,
     "levelCode": "1-10",
     "levelName": "LA VEILLE"
+  },
+  {
+    "slug": "remous-la-noyade",
+    "anchor": "attaque-remous-la-noyade",
+    "name": "LA NOYADE",
+    "windup": 1.3,
+    "damage": 16,
+    "text": "Un disque 0x7a4cd8 de 4,2 m de rayon tracé au sol autour du point verrouillé (ta position au début de l’armement), s’arme 1,3 s. À la fin : 16 dégâts non parables à toute cible dans les 4,2 m (|Δy| < 2,6 m). Sors des 4,2 m avant la fin.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "remous",
+    "ownerName": "LE REMOUS",
+    "ownerOrder": 44,
+    "chapter": 4,
+    "chapterName": "L’ABÎME",
+    "levelIndex": 38,
+    "levelCode": "4-09",
+    "levelName": "LA DERNIÈRE PORTE"
+  },
+  {
+    "slug": "remous-le-remous",
+    "anchor": "attaque-remous-le-remous",
+    "name": "LE REMOUS",
+    "windup": 1,
+    "damage": 13,
+    "text": "Un disque 0xb46cff de 3,6 m de rayon centré sur lui, tracé au sol, s’arme 1,0 s. À la fin : 13 dégâts non parables à toute cible dans les 3,6 m autour de lui (|Δy| < 2,6 m). Recule hors des 3,6 m : c’est l’attaque qui punit ceux qui restent collés au gardien. Frappe 0,35 s.",
+    "type": "zone",
+    "typeLabel": "Zone",
+    "ownerKind": "gardien",
+    "ownerId": "remous",
+    "ownerName": "LE REMOUS",
+    "ownerOrder": 44,
+    "chapter": 4,
+    "chapterName": "L’ABÎME",
+    "levelIndex": 38,
+    "levelCode": "4-09",
+    "levelName": "LA DERNIÈRE PORTE"
   }
 ];
 
@@ -1910,15 +1948,26 @@ export const GAME_ATTACKS_GUARDIANS = [
       "LA COULURE",
       "LA FLAMBE"
     ]
+  },
+  {
+    "id": "remous",
+    "order": 44,
+    "name": "LE REMOUS",
+    "levelCode": "4-09",
+    "count": 2,
+    "attacks": [
+      "LA NOYADE",
+      "LE REMOUS"
+    ]
   }
 ];
 
 export const GAME_ATTACKS_STATS = {
-  "total": 74,
-  "guardians": 43,
-  "guardiansWithAttacks": 43,
+  "total": 76,
+  "guardians": 44,
+  "guardiansWithAttacks": 44,
   "guardiansWithOne": 13,
-  "guardiansWithTwo": 29,
+  "guardiansWithTwo": 30,
   "guardiansWithThree": 1,
   "levelBosses": 70,
   "levelBossesWithAttacksTable": 0,
@@ -1928,7 +1977,7 @@ export const GAME_ATTACKS_STATS = {
     "1": 10,
     "2": 6,
     "3": 10,
-    "4": 10,
+    "4": 12,
     "5": 9,
     "6": 14,
     "7": 15
@@ -1936,7 +1985,7 @@ export const GAME_ATTACKS_STATS = {
   "typeCounts": {
     "melee": 4,
     "tir": 6,
-    "zone": 61,
+    "zone": 63,
     "controle": 2,
     "invocation": 1
   },
@@ -1998,6 +2047,16 @@ export const GAME_ATTACKS_EXTREMES = {
       "levelCode": "7-01",
       "levelName": "LE SEUIL DE CUIVRE",
       "windup": 1.2,
+      "damage": 16
+    },
+    {
+      "slug": "remous-la-noyade",
+      "name": "LA NOYADE",
+      "ownerName": "LE REMOUS",
+      "ownerId": "remous",
+      "levelCode": "4-09",
+      "levelName": "LA DERNIÈRE PORTE",
+      "windup": 1.3,
       "damage": 16
     }
   ]
