@@ -9,6 +9,17 @@ export interface SiteJournalEntry {
 
 export const SITE_JOURNAL: SiteJournalEntry[] = [
   {
+    wave: 'VAGUE 109',
+    hash: '58b4134',
+    text:
+      'Propagation du lot jeu v1.96.0 dans tout le guide : 157 espèces (LA PERSIENNE, LA MONTÉE, LE SIFFLET), 45 gardiens de salle (LE CIBOIRE, relais avec LE HUBLOT en 7-01), 62 dispositions (LA CITERNE), 115 boss (70 + 45), musée 45/45, passe visuelle du chapitre 7 LA PORTE DE CUIVRE (portiques de cuivre, nervures, lits de braises), captures v196-a, v196-b et v196-c en tête de la galerie et capture v195-a refaite avec LE COFFRE.',
+    links: [
+      { href: '#v196', label: 'SECTION v1.96 — LE JEU' },
+      { href: '#especes-chapitres', label: 'LES ESPÈCES PAR CHAPITRE' },
+      { href: '#captures', label: 'CAPTURES' },
+    ],
+  },
+  {
     wave: 'JEU V1.96',
     hash: '1fc2a14',
     text:
