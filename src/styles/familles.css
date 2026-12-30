@@ -2094,3 +2094,407 @@
 .reduce-motion #v190 .v188-shots__links a {
   transition: none !important;
 }
+
+/* v1.91 : sections neuves (#v191, #lecture-v191, #design-v191) et fiches LA TUYÈRE / LA VOIE /
+   LE RÂLE / L’UNIQUE / LE LAMINOIR. Couleurs d'accent = couleurs de jeu : 0x9a8cff (LE RÂLE),
+   0xffb8d8 (L'UNIQUE), 0x8cf0c0 (LE LAMINOIR), 0xff9a40 / 0xffb050 (LA TUYÈRE),
+   0xa8e8e0 (LA VOIE), 0x9ad8ff (passe v1.91), 0xffd27a (rappel v1.90). */
+
+#design-v191 {
+  border-left: 3px solid rgba(255, 176, 80, 0.55);
+  border-radius: 0 4px 4px 0;
+  padding-left: 1rem;
+  background: linear-gradient(90deg, rgba(255, 176, 80, 0.06), transparent 55%);
+}
+
+#design-v191 h5 {
+  color: #ffe3c4;
+}
+
+#design-v191 b {
+  color: #ffb050;
+}
+
+#v191 .v187-keynums {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+#v191 .v187-keynum {
+  --v187-k: #ffb050;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px 11px;
+  border: 1px solid rgba(247, 242, 232, 0.12);
+  border-top: 2px solid var(--v187-k);
+  border-radius: 4px;
+  background-image: linear-gradient(180deg, rgba(38, 30, 25, 0.94), rgba(15, 12, 10, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.05), 0 14px 28px -24px rgba(0, 0, 0, 0.96);
+  transition: border-color 240ms ease, box-shadow 300ms ease;
+}
+
+#v191 .v187-keynum b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--v187-k);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+#v191 .v187-keynum span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  color: #cdbba3;
+  overflow-wrap: anywhere;
+}
+
+#v191 .v187-keynum--gold { --v187-k: #fff0c8; }
+#v191 .v187-keynum--copper { --v187-k: #ffb050; }
+#v191 .v187-keynum--patina { --v187-k: #8ce8d0; }
+#v191 .v187-keynum--red { --v187-k: #ff8a4a; }
+#v191 .v187-keynum--ivory { --v187-k: #f7f2e8; }
+
+@media (hover: hover) {
+  #v191 .v187-keynum:hover {
+    border-color: rgba(247, 242, 232, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 18px 30px -22px rgba(0, 0, 0, 0.98);
+  }
+}
+
+/* cartes #v191 : liseré vertical et lueur propres à chaque nouveauté */
+#v191 .v187-card {
+  --v187-top: #ffb050;
+  --v187-line: #ffb050;
+  --v187-tint: rgba(255, 176, 80, 0.09);
+  --v187-glow: rgba(255, 176, 80, 0.26);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--v187-tint), transparent 62%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v191 .v187-card[data-v191-feature='01'] {
+  --v187-top: #cfc8ff;
+  --v187-line: #9a8cff;
+  --v187-tint: rgba(154, 140, 255, 0.11);
+  --v187-glow: rgba(154, 140, 255, 0.3);
+}
+
+#v191 .v187-card[data-v191-feature='02'] {
+  --v187-top: #ffe0ee;
+  --v187-line: #ffb8d8;
+  --v187-tint: rgba(255, 184, 216, 0.1);
+  --v187-glow: rgba(255, 184, 216, 0.26);
+}
+
+#v191 .v187-card[data-v191-feature='03'] {
+  --v187-top: #c8fff0;
+  --v187-line: #8cf0c0;
+  --v187-tint: rgba(140, 240, 192, 0.09);
+  --v187-glow: rgba(140, 240, 192, 0.26);
+}
+
+#v191 .v187-card[data-v191-feature='04'] {
+  --v187-top: #ffd9a0;
+  --v187-line: #ff9a40;
+  --v187-tint: rgba(255, 154, 64, 0.11);
+  --v187-glow: rgba(255, 154, 64, 0.3);
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 154, 64, 0.13), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(255, 176, 80, 0.12), transparent 62%),
+    linear-gradient(158deg, #30261f 0%, #1f1916 48%, #15110f 100%);
+}
+
+#v191 .v187-card[data-v191-feature='05'] {
+  --v187-top: #c8f5ef;
+  --v187-line: #a8e8e0;
+  --v187-tint: rgba(168, 232, 224, 0.08);
+  --v187-glow: rgba(168, 232, 224, 0.24);
+}
+
+#v191 .v187-card[data-v191-feature='06'] {
+  --v187-top: #c0e8ff;
+  --v187-line: #9ad8ff;
+  --v187-tint: rgba(154, 216, 255, 0.08);
+  --v187-glow: rgba(154, 216, 255, 0.24);
+}
+
+#v191 .v187-card::before {
+  background: linear-gradient(180deg, var(--v187-top), var(--v187-line) 55%, transparent);
+}
+
+#v191 .v187-card .v137-card__num {
+  color: var(--v187-top);
+}
+
+#v191 .v187-card h3 {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 26px var(--v187-glow);
+}
+
+@media (hover: hover) {
+  #v191 .v187-card:hover {
+    border-color: rgba(247, 242, 232, 0.22);
+    box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.98), 0 0 56px -22px var(--v187-glow);
+  }
+}
+
+/* captures #v191 : filet de tête et titre à la couleur de la scène */
+#v191 .v187-shot {
+  --v187-shot: #ffb050;
+  --v187-shot-soft: rgba(255, 176, 80, 0.26);
+  border-top: 2px solid var(--v187-shot);
+  transition: border-color 260ms ease, box-shadow 320ms ease, transform 320ms ease;
+}
+
+#v191 .v187-shot[data-v191-shot='v191-a'] {
+  --v187-shot: #9a8cff;
+  --v187-shot-soft: rgba(154, 140, 255, 0.3);
+}
+
+#v191 .v187-shot[data-v191-shot='v191-b'] {
+  --v187-shot: #ff9a40;
+  --v187-shot-soft: rgba(255, 154, 64, 0.28);
+}
+
+#v191 .v187-shot[data-v191-shot='v191-c'] {
+  --v187-shot: #a8e8e0;
+  --v187-shot-soft: rgba(168, 232, 224, 0.24);
+}
+
+#v191 .v187-shot .v137-shot__frame {
+  box-shadow: 0 0 0 1px var(--v187-shot-soft);
+}
+
+#v191 .v187-shot .v137-shot__title {
+  padding-left: 9px;
+  border-left: 2px solid var(--v187-shot);
+}
+
+@media (hover: hover) {
+  #v191 .v187-shot:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 238, 214, 0.06), 0 22px 40px -26px rgba(0, 0, 0, 0.98),
+      0 0 46px -26px var(--v187-shot-soft);
+  }
+}
+
+/* lecture #lecture-v191 : en-tête et fiches à l'accent de chaque nouveauté */
+#lecture-v191 .v151-lecture__title {
+  border-bottom-color: rgba(255, 176, 80, 0.42);
+}
+
+#lecture-v191 .v151-lecture__sub {
+  border-left-color: #ffb050;
+  background: linear-gradient(90deg, rgba(255, 176, 80, 0.1), transparent 62%);
+  color: #ffe3c4;
+}
+
+#lecture-v191 .v187-check {
+  --v187-line: #ffb050;
+  --v187-glow: rgba(255, 176, 80, 0.26);
+  border-top-color: var(--v187-line);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 26%);
+  transition: border-color 260ms ease, box-shadow 320ms ease;
+}
+
+#lecture-v191 .v187-check[data-v191-check='rale'] {
+  --v187-line: #9a8cff;
+  --v187-glow: rgba(154, 140, 255, 0.3);
+}
+
+#lecture-v191 .v187-check[data-v191-check='unique'] {
+  --v187-line: #ffb8d8;
+  --v187-glow: rgba(255, 184, 216, 0.26);
+}
+
+#lecture-v191 .v187-check[data-v191-check='laminoir'] {
+  --v187-line: #8cf0c0;
+  --v187-glow: rgba(140, 240, 192, 0.26);
+}
+
+#lecture-v191 .v187-check[data-v191-check='tuyere'] {
+  --v187-line: #ff9a40;
+  --v187-glow: rgba(255, 154, 64, 0.3);
+}
+
+#lecture-v191 .v187-check[data-v191-check='voie'] {
+  --v187-line: #a8e8e0;
+  --v187-glow: rgba(168, 232, 224, 0.24);
+}
+
+#lecture-v191 .v187-check[data-v191-check='visuel'] {
+  --v187-line: #9ad8ff;
+  --v187-glow: rgba(154, 216, 255, 0.24);
+}
+
+#lecture-v191 .v187-check .v151-species__hp {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: right;
+  border-color: var(--v187-line);
+}
+
+@media (hover: hover) {
+  #lecture-v191 .v187-check:hover {
+    border-color: var(--v187-line);
+    box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.98), 0 0 46px -26px var(--v187-glow);
+  }
+}
+
+#lecture-v191 .v191-familles {
+  margin: 12px 0 18px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--v187-line, #ffb050);
+  border-left-color: #ffb050;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, rgba(255, 176, 80, 0.07), transparent 70%);
+}
+
+/* fiches neuves : LA TUYÈRE (40e gardien), LA VOIE (57e disposition), LE RÂLE, L'UNIQUE, LE LAMINOIR */
+#gardiens-salle .gsl-card[data-guardian='tuyere'] {
+  border-top-color: #ff9a40;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 154, 64, 0.12), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(255, 176, 80, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 154, 64, 0.8), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#dispositions .lxi-card[data-layout='voie'] {
+  border-top-color: #a8e8e0;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(168, 232, 224, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(168, 232, 224, 0.75), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#trouver-especes .gsl-card[data-type='rale'] {
+  border-top-color: #9a8cff;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(154, 140, 255, 0.11), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(154, 140, 255, 0.8), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#trouver-especes .gsl-card[data-type='unique'] {
+  border-top-color: #ffb8d8;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(255, 184, 216, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(255, 184, 216, 0.75), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+#trouver-especes .gsl-card[data-type='laminoir'] {
+  border-top-color: #8cf0c0;
+  background-image: radial-gradient(100% 80% at 0% 0%, rgba(140, 240, 192, 0.1), transparent 62%);
+  box-shadow: inset 0 2px 0 rgba(140, 240, 192, 0.75), 0 18px 36px -26px rgba(0, 0, 0, 0.96);
+}
+
+/* galerie : les trois captures v1.91 prennent l'accent de leur scène */
+.gcap .gcap-card[data-capture='v191-a'] {
+  border-color: rgba(154, 140, 255, 0.6);
+  box-shadow: inset 0 2px 0 #9a8cff, var(--deep54), 0 0 54px -24px rgba(154, 140, 255, 0.65);
+}
+
+.gcap .gcap-card[data-capture='v191-b'] {
+  border-color: rgba(255, 154, 64, 0.6);
+  box-shadow: inset 0 2px 0 #ff9a40, var(--deep54), 0 0 54px -24px rgba(255, 154, 64, 0.65);
+}
+
+.gcap .gcap-card[data-capture='v191-c'] {
+  border-color: rgba(168, 232, 224, 0.55);
+  box-shadow: inset 0 2px 0 #a8e8e0, var(--deep54), 0 0 54px -24px rgba(168, 232, 224, 0.6);
+}
+
+.gcap .gcap-card[data-capture='v191-a'] .gcap-card__num { color: #d8d2ff; border-color: rgba(154, 140, 255, 0.6); background: rgba(154, 140, 255, 0.16); }
+.gcap .gcap-card[data-capture='v191-b'] .gcap-card__num { color: #ffe3c4; border-color: rgba(255, 154, 64, 0.6); background: rgba(255, 154, 64, 0.16); }
+.gcap .gcap-card[data-capture='v191-c'] .gcap-card__num { color: #d6f7f1; border-color: rgba(168, 232, 224, 0.55); background: rgba(168, 232, 224, 0.14); }
+
+/* ancres neuves : marge de défilement quand on arrive par un lien croisé */
+#v191,
+#lecture-v191,
+#design-v191,
+#gardien-tuyere,
+#disposition-voie,
+#espece-rale,
+#espece-unique,
+#espece-laminoir {
+  scroll-margin-top: 84px;
+}
+
+@media screen and (max-width: 900px) {
+  #v191 .v187-keynums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 640px) {
+  #design-v191 {
+    padding-left: 0.65rem;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  #v191 .v187-keynums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #v191 .v187-keynum {
+    padding: 10px 11px 9px;
+  }
+
+  #v191 .v187-keynum b {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #v191 .v187-card,
+  #v191 .v187-shot,
+  #v191 .v187-keynum,
+  #lecture-v191 .v187-check,
+  #v191 .v188-shots__links a,
+  .gcap .gcap-card {
+    transition: none !important;
+  }
+}
+
+.reduce-motion #v191 .v187-card,
+.reduce-motion #v191 .v187-shot,
+.reduce-motion #v191 .v187-keynum,
+.reduce-motion #lecture-v191 .v187-check,
+.reduce-motion #v191 .v188-shots__links a {
+  transition: none !important;
+}
+
+/* clavier : contour visible sur les cartes, vignettes et liens de la lecture neuve */
+#v191 .v187-shot:focus-within,
+#v191 .v187-keynum:focus-within,
+#lecture-v191 .v187-check:focus-within {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+}
+
+#lecture-v191 .v151-lecture__links a:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* liens vers les fiches sous les captures : passage fluide au survol */
+#v191 .v188-shots__links a {
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #v191 .v188-shots__links a {
+    transition: none !important;
+  }
+}
+
+.reduce-motion #v191 .v188-shots__links a {
+  transition: none !important;
+}

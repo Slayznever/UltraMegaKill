@@ -1,4 +1,4 @@
-import { V191_CHECKS, V191_COUNTERS_READING, V191_VERDICT } from '../data/gameV191Lecture';
+import { V191_CHECKS, V191_COUNTERS_READING, V191_FAMILY_NOTES, V191_VERDICT } from '../data/gameV191Lecture';
 
 /**
  * Lecture de la v1.91 : pour LE RÂLE, L’UNIQUE, LE LAMINOIR, LA TUYÈRE, LA VOIE et la passe visuelle,
@@ -60,6 +60,10 @@ export function GameV191Lecture() {
         ))}
       </dl>
 
+      <p className="v151-perf__frank v191-familles" data-v191-familles="142">
+        {V191_FAMILY_NOTES}
+      </p>
+
       <h4 className="v151-lecture__sub">SOURCE, ÉCARTS ET VERDICT</h4>
       <article className="v151-perf" data-v191-verdict="source">
         <p className="v151-perf__text">{V191_VERDICT.source}</p>
@@ -81,6 +85,15 @@ export function GameV191Lecture() {
         </a>
         <a href="#disposition-voie">
           FICHE DE LA 57e DISPOSITION : LA VOIE <span aria-hidden="true">→</span>
+        </a>
+        <a href="#espece-rale">
+          FICHE DU RÂLE : #espece-rale <span aria-hidden="true">→</span>
+        </a>
+        <a href="#espece-unique">
+          FICHE DE L’UNIQUE : #espece-unique <span aria-hidden="true">→</span>
+        </a>
+        <a href="#espece-laminoir">
+          FICHE DU LAMINOIR : #espece-laminoir <span aria-hidden="true">→</span>
         </a>
       </p>
     </section>
