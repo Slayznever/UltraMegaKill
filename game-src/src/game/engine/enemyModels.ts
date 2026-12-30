@@ -6232,6 +6232,96 @@ const LAMINOIR: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA GUEUSE (espèce, v1.92)
+// Boulet de l'Abîme : masse trapue de fonte et de laiton, tête à visière pâle, grosse boule de fonte luisante tenue devant.
+const GUEUSE: Vox[] = (() => {
+  const dk = 0x2e2618;
+  const iron = 0x6a5a3a;
+  const mid = 0xa88e58;
+  const bright = 0xd8bc78;
+  const glow = 0xfff2c8;
+  return [
+    b(0, 0.14, 0, 1.0, 0.28, 0.9, dk),
+    b(-0.32, 0.48, 0, 0.3, 0.44, 0.34, iron),
+    b(0.32, 0.48, 0, 0.3, 0.44, 0.34, iron),
+    b(0, 0.92, 0, 0.96, 0.56, 0.78, mid),
+    b(0, 0.98, 0.34, 0.6, 0.3, 0.14, bright),
+    b(0, 1.34, 0, 0.72, 0.34, 0.6, iron),
+    b(0, 1.6, 0, 0.52, 0.3, 0.46, mid),
+    b(-0.13, 1.62, 0.24, 0.1, 0.09, 0.05, glow, true),
+    b(0.13, 1.62, 0.24, 0.1, 0.09, 0.05, glow, true),
+    b(0, 1.82, -0.04, 0.36, 0.12, 0.3, bright),
+    b(0.78, 0.86, 0.42, 0.62, 0.62, 0.62, dk),
+    b(0.78, 0.86, 0.74, 0.34, 0.34, 0.06, bright),
+    b(0.78, 0.86, 0.78, 0.18, 0.18, 0.05, glow, true),
+    b(0.5, 1.06, 0.16, 0.34, 0.2, 0.3, iron),
+    b(-0.52, 1.02, 0.12, 0.22, 0.52, 0.26, mid),
+    b(-0.54, 0.72, 0.2, 0.18, 0.18, 0.2, bright),
+    b(0, 0.92, -0.42, 0.6, 0.7, 0.1, dk),
+    b(-0.26, 0.42, 0.32, 0.26, 0.16, 0.24, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE CARREAU (espèce, v1.92)
+// Dalle du Panthéon : socle carré de pierre, robe d'ivoire, tête carrée à visière claire et dalle carrée lumineuse portée sur le torse.
+const CARREAU: Vox[] = (() => {
+  const dk = 0x3a3428;
+  const stone = 0x9a8e6a;
+  const ivory = 0xe8dcb8;
+  const bright = 0xfff4d0;
+  const glow = 0xffffff;
+  return [
+    b(0, 0.12, 0, 1.1, 0.24, 1.1, dk),
+    b(0, 0.32, 0, 0.9, 0.18, 0.9, stone),
+    b(0, 0.74, 0, 0.64, 0.64, 0.56, ivory),
+    b(0, 1.16, 0, 0.78, 0.22, 0.62, stone),
+    b(0, 1.44, 0, 0.66, 0.34, 0.56, stone),
+    b(0, 1.46, 0.29, 0.46, 0.24, 0.06, bright),
+    b(-0.13, 1.48, 0.33, 0.09, 0.09, 0.04, glow, true),
+    b(0.13, 1.48, 0.33, 0.09, 0.09, 0.04, glow, true),
+    b(0, 1.7, 0, 0.5, 0.14, 0.46, bright),
+    b(0, 1.84, -0.02, 0.26, 0.14, 0.26, stone),
+    b(-0.48, 1.12, 0.1, 0.2, 0.62, 0.26, ivory),
+    b(0.48, 1.12, 0.1, 0.2, 0.62, 0.26, ivory),
+    b(-0.5, 0.8, 0.26, 0.18, 0.18, 0.2, bright),
+    b(0.5, 0.8, 0.26, 0.18, 0.18, 0.2, bright),
+    b(0, 0.94, 0.3, 0.46, 0.46, 0.08, stone),
+    b(0, 0.94, 0.35, 0.34, 0.34, 0.05, bright),
+    b(0, 0.94, 0.38, 0.16, 0.16, 0.04, glow, true),
+    b(0, 0.2, 0.42, 0.7, 0.06, 0.3, bright),
+  ];
+})();
+
+// --------------------------------------------------------------- LE BLINDEUR (espèce, v1.92)
+// Automate d'acier cyan de la Machine-Monde : petit corps à cœur clair, grand panneau-bouclier à liseré lumineux déployé sur le côté gauche.
+const BLINDE: Vox[] = (() => {
+  const dk = 0x16303a;
+  const iron = 0x2c6478;
+  const mid = 0x3a9ab8;
+  const bright = 0x58d8f0;
+  const glow = 0xe8fbff;
+  return [
+    b(0, 0.12, 0, 0.82, 0.24, 0.72, dk),
+    b(-0.26, 0.4, 0, 0.24, 0.36, 0.28, iron),
+    b(0.26, 0.4, 0, 0.24, 0.36, 0.28, iron),
+    b(0, 0.84, 0, 0.8, 0.62, 0.66, mid),
+    b(0, 0.86, 0.34, 0.5, 0.42, 0.1, bright),
+    b(0, 0.86, 0.4, 0.24, 0.24, 0.05, glow, true),
+    b(0, 1.3, 0, 0.56, 0.3, 0.48, iron),
+    b(0, 1.52, 0, 0.42, 0.26, 0.38, mid),
+    b(0, 1.54, 0.2, 0.3, 0.14, 0.06, dk),
+    b(-0.09, 1.55, 0.24, 0.07, 0.06, 0.04, glow, true),
+    b(0.09, 1.55, 0.24, 0.07, 0.06, 0.04, glow, true),
+    b(0, 1.72, -0.02, 0.3, 0.12, 0.26, bright),
+    b(-0.72, 0.96, 0.06, 0.16, 0.9, 0.86, iron),
+    b(-0.72, 0.96, 0.5, 0.1, 0.66, 0.06, bright),
+    b(-0.72, 0.96, 0.54, 0.08, 0.28, 0.04, glow, true),
+    b(0.52, 1.0, 0.1, 0.2, 0.5, 0.26, mid),
+    b(0.54, 0.76, 0.24, 0.18, 0.18, 0.2, bright),
+    b(0, 0.86, -0.38, 0.56, 0.5, 0.1, dk),
+  ];
+})();
+
 // --------------------------------------------------------------- LA TUYÈRE (gardien, v1.91)
 // Gueule de four monumental : socle et chambre de cuivre, bouche à braise claire, cheminée à collerette, deux tuyaux d'acier à buse
 // luisante, contrepoids arrière et trappe pâle. Exporté à part : pool tuyereVis.
@@ -6269,6 +6359,47 @@ export const TUYERE_BOSS: Vox[] = (() => {
     b(0, 1.5, 0.45, 0.2, 0.1, 0.04, glow, true),
     b(0, 1.24, -0.62, 0.9, 0.5, 0.14, dk),
     b(0, 0.8, -0.8, 0.6, 0.3, 0.12, pale),
+  ];
+})();
+
+// --------------------------------------------------------------- LE HUBLOT (gardien, v1.92)
+// Fenêtre du foyer : chaudière de cuivre massive, hublot carré cerclé de fer à vitre de braise luisante et quatre verrous d'acier,
+// cheminée à collerette, deux tubulures latérales à lueur cuivre, contrepoids arrière et trappe pâle.
+// Exporté à part : pool hublotVis.
+export const HUBLOT_BOSS: Vox[] = (() => {
+  const dk = 0x2e1c0e;
+  const iron = 0x4a3a2e;
+  const copper = 0xb0703a;
+  const bright = 0xffc070;
+  const ember = 0xffe0a0;
+  const pale = 0xffe8d0;
+  const steel = 0xa8e8e0;
+  const glow = 0xfff6d8;
+  return [
+    b(0, 0.14, 0, 2.3, 0.28, 2.3, dk),
+    b(0, 0.44, 0, 1.9, 0.34, 1.9, iron),
+    b(0, 0.86, 0, 1.7, 0.52, 1.7, copper),
+    b(0, 0.9, 0, 1.4, 0.36, 1.4, dk),
+    b(0, 0.9, 0.72, 1.06, 1.06, 0.14, iron),
+    b(0, 0.9, 0.8, 0.84, 0.84, 0.06, bright),
+    b(0, 0.9, 0.84, 0.5, 0.5, 0.05, ember, true),
+    b(0, 0.9, 0.87, 0.2, 0.2, 0.04, glow, true),
+    b(-0.5, 1.32, 0.8, 0.16, 0.16, 0.08, steel),
+    b(0.5, 1.32, 0.8, 0.16, 0.16, 0.08, steel),
+    b(-0.5, 0.48, 0.8, 0.16, 0.16, 0.08, steel),
+    b(0.5, 0.48, 0.8, 0.16, 0.16, 0.08, steel),
+    b(0, 1.5, 0, 1.0, 0.5, 1.0, copper),
+    b(0, 1.84, 0, 1.14, 0.2, 1.14, bright),
+    b(0, 2.12, 0, 0.72, 0.38, 0.72, iron),
+    b(0, 2.42, 0, 0.86, 0.2, 0.86, copper),
+    b(0, 2.6, 0, 0.58, 0.2, 0.58, dk),
+    b(0, 2.66, 0, 0.34, 0.12, 0.34, bright, true),
+    b(-1.0, 0.86, 0, 0.3, 0.92, 0.92, copper),
+    b(1.0, 0.86, 0, 0.3, 0.92, 0.92, copper),
+    b(-1.0, 1.26, 0.32, 0.16, 0.22, 0.3, bright),
+    b(1.0, 1.26, 0.32, 0.16, 0.22, 0.3, bright),
+    b(0, 1.5, -0.62, 0.9, 0.5, 0.14, dk),
+    b(0, 0.86, -0.86, 0.7, 0.36, 0.12, pale),
   ];
 })();
 
@@ -6533,6 +6664,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   rale: RALE,
   unique: UNIQUE,
   laminoir: LAMINOIR,
+  gueuse: GUEUSE,
+  carreau: CARREAU,
+  blinde: BLINDE,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

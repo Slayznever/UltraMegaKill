@@ -1525,8 +1525,9 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.89 ajoute LA GÂCHETTE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 61 = 7-02 LES PASSAGES) : trente-huitième gardien.
 // La v1.90 ajoute LE TAMPON (chapitre 2 LE COFFRE, index 1, niveau 13 = 2-04 LE GRAND LIVRE) : trente-neuvième gardien.
 // La v1.91 ajoute LA TUYÈRE (chapitre 3 LA FOURNAISE, index 2, niveau 29 = 3-10 CŒUR DU FOUR) : quarantième gardien.
+// La v1.92 ajoute LE HUBLOT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 60 = 7-01 LE SEUIL DE CUIVRE) : quarante et unième gardien.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2283,6 +2284,28 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attackSummary: 'UNE ATTAQUE À DEUX TEMPS : LE JET DE TUYÈRE — un cône directionnel cuivre 0xff9a40 de 6,5 m et 60° (demi-angle 30°) verrouillé vers ta position au début de l’armement, 1,2 s de télégraphe ; à la fin, 15 dégâts dans le cône (≤ 6,5 m d’elle, angle ≤ 30° avec la direction verrouillée) ; puis la tuyère s’arme 0,55 s et tire trois orbes parables 0xffb050 (8 dégâts chacune, 14 m/s) en éventail ; coque fermée hors récupération (dégâts ×1,5 pendant 1,4 s) ; recharge 2,0 à 2,8 s.',
     attacks: [
       { name: 'LE JET DE TUYÈRE', windup: 1.2, damage: 15, text: 'Deux temps lisibles. Premier temps : au début de l’armement, LA TUYÈRE verrouille la direction qui va d’elle à ta position (le point verrouillé est ta position à cet instant) ; un cône cuivre 0xff9a40 de 6,5 m de portée et de 60° (demi-angle 30°), tracé au sol par un éventail de neuf cercles, s’arme 1,2 s. À la fin : 15 dégâts non parables à toute cible dans le cône (≤ 6,5 m d’elle, angle ≤ 30° avec la direction verrouillée, |Δy| < 2,6 m). Derrière elle ou sur ses côtés, hors du cône, on ne prend rien. Deuxième temps : la tuyère s’arme 0,55 s puis tire trois orbes parables 0xffb050 en éventail (écart latéral), 8 dégâts chacune, 14 m/s : fais face et pare-les pour les lui renvoyer, ou esquive-les. Frappe 0,35 s, puis la coque s’ouvre 1,4 s (anneau doré 0xffe08a de 1,5 à 2,5 m, dégâts ×1,5). Hors de la récupération, la coque est fermée : tous les coups ricochent. Recharge 2,0 à 2,8 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // v1.92 — 41e gardien de salle, chapitre 7 LA PORTE DE CUIVRE, 7-01 LE SEUIL DE CUIVRE (niveau 60) : LE HUBLOT, 320 PV.
+  // Fenêtre à casser : la coque reste fermée (tous les coups touchent la fenêtre, HUBLOT_WINDOW = 70 points) ; quand la fenêtre
+  // tombe à zéro elle se brise, la coque s'ouvre 1,8 s (dégâts ×1,5, anneau doré) et la fenêtre se referme ensuite.
+  // Deux attaques : LA PLAQUE DE CUIVRE (carré au sol 0xffc070 de 4,4 m de côté, 1,2 s, 16 dégâts) et LE JET DE BRAISES
+  // (0,6 s d'armement, trois orbes parables 0xffc070, 8 dégâts chacune, 12 m/s) ; frappe 0,35 s, recharge 2,0 à 2,8 s.
+  {
+    id: 'hublot',
+    name: 'LE HUBLOT',
+    subtitle: 'La fenêtre du foyer',
+    chapter: 6,
+    level: 60,
+    hp: 320,
+    attackType: 'zone',
+    attackTypes: ['zone', 'tir'],
+    attackSummary: 'DEUX ATTAQUES ET UNE FENÊTRE À CASSER : LA PLAQUE DE CUIVRE — un carré 0xffc070 de 4,4 m de côté (demi-côté 2,2 m) centré sur ta position au début de l’armement, 1,2 s de télégraphe, 16 dégâts dans le carré (|Δx| ≤ 2,2 m, |Δz| ≤ 2,2 m, |Δy| < 2,6 m) ; LE JET DE BRAISES — 0,6 s d’armement puis trois orbes parables 0xffc070 (8 dégâts chacune, 12 m/s) en éventail ; la coque reste fermée tant que la fenêtre (hublot) n’est pas cassée : tous les coups absorbés par la fenêtre (70 points), qui se brise et ouvre la coque 1,8 s (dégâts ×1,5) avant de se refermer ; recharge 2,0 à 2,8 s.',
+    attacks: [
+      { name: 'LA PLAQUE DE CUIVRE', windup: 1.2, damage: 16, text: 'Un carré 0xffc070 de 4,4 m de côté (demi-côté 2,2 m), tracé au sol par un cadre carré, est centré sur ta position au début de l’armement et s’arme 1,2 s. À la fin : 16 dégâts non parables à toute cible dans le carré (|Δx| ≤ 2,2 m, |Δz| ≤ 2,2 m par rapport au point verrouillé, |Δy| < 2,6 m). Sors du carré ou contourne le cadre.' },
+      { name: 'LE JET DE BRAISES', windup: 0.6, damage: 8, text: 'La fenêtre s’arme 0,6 s puis tire trois orbes parables 0xffc070 en éventail (écart latéral), 8 dégâts chacune, 12 m/s : fais face et pare-les pour les lui renvoyer, ou esquive-les. Frappe 0,35 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

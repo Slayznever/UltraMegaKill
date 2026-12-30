@@ -2498,3 +2498,33 @@
 .reduce-motion #v191 .v188-shots__links a {
   transition: none !important;
 }
+
+/* v1.92 — badges des fiches #lecture-v191 et #lecture-v192 : un texte long passe à la ligne au lieu de déborder sous 1440 px */
+#lecture-v191 .v151-species__hp,
+#lecture-v192 .v151-species__hp {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: right;
+}
+
+#lecture-v191 .v151-species__head,
+#lecture-v192 .v151-species__head {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+/* ancres neuves v1.92 : marge de défilement quand on arrive par un lien croisé */
+#v192,
+#lecture-v192,
+#design-v192,
+#sim-room-boss-hublot,
+#gardien-hublot,
+#disposition-bascule,
+#espece-gueuse,
+#espece-carreau,
+#espece-blinde {
+  scroll-margin-top: 152px;
+}

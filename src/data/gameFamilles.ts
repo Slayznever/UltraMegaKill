@@ -1,4 +1,4 @@
-// LES FAMILLES DE MÉCANIQUE (#familles) : les 142 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
+// LES FAMILLES DE MÉCANIQUE (#familles) : les 145 espèces de ENEMY_ROSTER (game-src/src/game/enemyRoster.ts)
 // rangées par la façon dont leur attaque se résout, d'après leur AI dans game-src/src/game/enemies/enemies.ts.
 // PV, vitesse, chapitre de début et niveau d'apparition : champs de ENEMY_ROSTER. Dégâts et temps d'armement :
 // lus dans l'AI (damagePlayer / damageAreaPlayer / spawnProjectile / spawnWave / constantes *_DMG et *_WINDUP ;
@@ -26,8 +26,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'projectile',
     num: '02',
     name: 'PROJECTILE TIRÉ',
-    rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive.',
-    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiFondeur, aiCalque), paramètres damage / windup.',
+    rule: 'L’ennemi tire un ou plusieurs projectiles (orbe, dard, trait, obus en cloche) ; le projectile se pare quand le code le dit parable, ou s’esquive ; depuis la v1.92, LA GUEUSE tire une orbe lente et lourde 0xd8c890 (échelle 2,0) que la parade ne renvoie pas : 8,5 m/s, 20 dégâts, prédiction 0, elle ne se corrige plus.',
+    source: 'enemies.ts (aiStray, aiSchism, aiBoulet, aiSoldier, aiSentry, aiGuepe, aiBallista, aiBombardier, aiRicocheur, aiRafale, aiJeteur, aiRempart, aiGuetteur, aiLucarne, aiRiveteur, aiRepiqueur, aiRepeteur, aiPerforateur, aiAccumulateur, aiMortier, aiMalicious, aiMalicious, aiCalque, aiGueuse) et constante GUEUSE_ (WINDUP, DMG, ORB_SPEED, ORB_COLOR, ORB_SCALE, STRIKE, RECOVER).',
   },
   {
     id: 'cercle-fixe',
@@ -54,8 +54,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'geometrie',
     num: '06',
     name: 'ÉVENTAIL, COURONNE ET GÉOMÉTRIE MULTIPLE',
-    rule: 'Plusieurs cercles, une couronne, une grille, une croix, une rangée de disques en travers, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément.',
-    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur, aiCoulis) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_ / COULIS_.',
+    rule: 'Plusieurs cercles, une couronne, une grille, une croix, une rangée de disques en travers, un mur ou un faisceau dessinent une figure au sol ; chaque partie de la figure se lit séparément. Depuis la v1.92, LE CARREAU dessine au sol un CADRE CARRÉ 0xfff4d0 de 4,6 m de côté (demi-côté 2,3 m, 1,2 s) — pas un cercle de plus.',
+    source: 'enemies.ts (aiEventail, aiAureole, aiCrible, aiGirandole, aiBucher, aiBalayeur, aiProjecteur, aiPhare, aiTisserand, aiGraveur, aiCoulis) et constantes EVENTAIL_ / AUREOLE_ / CRIBLE_ / GIRANDOLE_ / BUCHER_ / PROJ_ / PHARE_ / TISSERAND_ / GRAVEUR_ / COULIS_ / CARREAU_.',
   },
   {
     id: 'charge',
@@ -103,8 +103,8 @@ export const FAMILIES: FamilyDef[] = [
     id: 'soutien',
     num: '13',
     name: 'SOIN, RENFORT, BOUCLIER ET RENVOI',
-    rule: 'L’ennemi ne blesse pas ou protège : il soigne, renforce, accélère la recharge des autres, pose un sceau, une bulle, un bouclier tournant ou renvoie les tirs.',
-    source: 'enemies.ts (aiSeve, aiPrieure, aiChantre, aiPortesceau, aiVitrail, aiTourniquet, aiMiroir, aiMeneur).',
+    rule: 'L’ennemi ne blesse pas ou protège : il soigne, renforce, accélère la recharge des autres, pose un sceau, une bulle, un bouclier tournant ou renvoie les tirs ; depuis la v1.92, LE BLINDEUR ne blesse jamais : il pose un bouclier temporaire (renfort 18 points, 8,0 s) à trois alliés au plus dans 6,5 m, recharge 5,0 à 6,2 s.',
+    source: 'enemies.ts (aiSeve, aiPrieure, aiChantre, aiPortesceau, aiVitrail, aiTourniquet, aiMiroir, aiMeneur, aiBlinde) et constante BLINDE_ (WINDUP, RADIUS, SHIELD, SHIELD_T, MAX, STRIKE).',
   },
   {
     id: 'invocation',
@@ -264,6 +264,9 @@ const MECHANICS: Record<string, FamilyMechanic> = {
   rale: { family: 'cercle-fixe', windup: '3 × 0,6 s (rafale)', damage: '10 par frappe (disque de 3,0 m re-verrouillé sur ta position au début de chacune des trois frappes)' },
   unique: { family: 'conditionnel', windup: '1,0 s', damage: '13 (disque de 3,0 m au point verrouillé) seulement s’il est seul : aucun autre ennemi ordinaire vivant à 6,0 m ou moins de lui' },
   laminoir: { family: 'cone', windup: '1,0 s', damage: '13 (cône directionnel verrouillé de 7,0 m et 60°, demi-angle 30°, dans la direction verrouillée vers ta position au début de l’armement)' },
+  gueuse: { family: 'projectile', windup: '1,4 s', damage: '20 (orbe 0xd8c890 échelle 2,0, NON parable, 8,5 m/s, prédiction 0)' },
+  carreau: { family: 'geometrie', windup: '1,2 s', damage: '16 (cadre CARRÉ 0xfff4d0 de 4,6 m de côté, demi-côté 2,3 m, au point verrouillé)' },
+  blinde: { family: 'soutien', windup: '0,8 s', damage: 'aucun (bouclier renfort 18 points / 8,0 s à 3 alliés au plus dans 6,5 m ; ne vise jamais le joueur)' },
 };
 
 export interface FamilySpeciesRow {
@@ -340,7 +343,7 @@ export const FAMILY_CHAPTERS: { number: number; name: string; count: number }[] 
 );
 
 export const FAMILY_SOURCE =
-  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 142 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
+  'game-src/src/game/enemyRoster.ts (ENEMY_ROSTER : 145 espèces, PV, vitesse, rôle, chapitre de début, niveau d’apparition) et game-src/src/game/enemies/enemies.ts (AI d’attaque : dégâts et temps d’armement)';
 
 export const FAMILY_CAVEAT =
   `Les ${FAMILY_TOTAL} espèces ne sont pas toutes jouées à la main : PV, vitesse, dégâts et temps d’armement sont lus dans game-src, et la famille est déduite de l’AI d’attaque, pas d’un ressenti de jeu. Aucune note de difficulté n’est attribuée et aucune espèce n’est dite « meilleure » qu’une autre. Les chiffres de dégâts donnent la valeur de base lue dans le code (souvent ×1,5 en coop côté hôte, ×1,5 aussi pour certains gardiens en récupération) ; « — » signifie que la mécanique ne inflige aucun dégât direct.`;

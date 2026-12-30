@@ -40,6 +40,7 @@
 // + 3 de la v1.87 (LE FARAUD, cercle verrouillé qui ne frappe que si tu n'as aucune blessure — tous tes PV pleins ; LA BIELLE, cercle qui se fend en deux disques qui filent de part et d'autre le long de l'axe ; LE COULIS, trait latéral en travers de la salle qui passe par ta position verrouillée),
 // + 3 de la v1.88 (LE RÉPONS, cercle à deux temps : il frappe à 0,95 s puis reprend 0,55 s au même point — reste dehors pour les deux ; LE DÉCLIC, cercle parryable : reste dedans, fais face et pare dans la fenêtre pour l'étourdir ; L'AVANCE, cercle qui ne frappe que si tu ne lui as porté aucun coup pendant les 0,95 s — touche-la),
 // + 3 de la v1.91 (LE RÂLE, rafale de trois disques re-verrouillés sur ta position à chaque frappe — ne t'arrête pas après le premier ; L'UNIQUE, cercle verrouillé qui ne frappe que s'il est SEUL, aucun autre ennemi ordinaire à 6,0 m ou moins de lui — reste près d'un autre ennemi ; LE LAMINOIR, cône directionnel verrouillé de 7,0 m et 60° — sors de l'axe),
+// + 3 de la v1.92 (LA GUEUSE, projectile lourd : grosse orbe 0xd8c890 lente et non parable, télégraphe de 1,4 s — bouge ; LE CARREAU, géométrie : carré au sol 0xfff4d0 de 4,6 m de côté, 1,2 s, 16 dégâts — sors du carré ; LE BLINDEUR, soutien : bouclier temporaire de 18 points pendant 8,0 s à trois alliés ordinaires dans 6,5 m, recharge 5,0 à 6,2 s — tue-le d'abord),
 // + 3 de la v1.90 (LE BÂILLANT, coquille fermée hors armement : tous les coups ricochent tant qu’il n’attaque pas — il n’ouvre sa coquille que pendant les 0,9 s de son cercle ; LA VRILLE, mécanique de position : disque de 5,0 m au point verrouillé, 13 dégâts sauf si tu te colles à elle à 2,0 m ou moins ; LE RENVOI, plaques à réflexion : seul un projectile renvoyé par la parade le blesse, tous les autres coups ricochent),
 // + 3 de la v1.89 (L’ÉTEINT, qui éteint la lumière de la salle 5,0 s et n’est vulnérable que dans le noir — tous les coups ricochent tant que la lumière est allumée ; LE REVENANT, qui ne meurt pas au premier coup : il s’agenouille 2,5 s et se relève à PV pleins sauf si tu le finis au sol ; LE CALQUE, qui copie ta dernière arme utilisée et te la renvoie en projectiles parables),
 // chacune avec un rôle distinct. La SENTINELLE (mini-boss
@@ -188,6 +189,9 @@ export type EnemyType =
   | 'rale'
   | 'unique'
   | 'laminoir'
+  | 'gueuse'
+  | 'carreau'
+  | 'blinde'
   | 'salle'
   | 'sentinelle'
   | 'target'
@@ -228,7 +232,7 @@ export interface EnemyRosterEntry {
   /** Espèce ajoutée par la vague v1.16. */
   newcomer?: boolean;
   /** Vague d'ajout des espèces nouvelles (absent = v1.16). */
-  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91';
+  wave?: 'v1.16' | 'v1.18' | 'v1.21' | 'v1.22' | 'v1.24' | 'v1.26' | 'v1.27' | 'v1.29' | 'v1.31' | 'v1.32' | 'v1.42' | 'v1.43' | 'v1.44' | 'v1.46' | 'v1.47' | 'v1.48' | 'v1.51' | 'v1.53' | 'v1.54' | 'v1.55' | 'v1.58' | 'v1.59' | 'v1.60' | 'v1.61' | 'v1.63' | 'v1.64' | 'v1.65' | 'v1.66' | 'v1.67' | 'v1.68' | 'v1.69' | 'v1.70' | 'v1.72' | 'v1.73' | 'v1.74' | 'v1.75' | 'v1.76' | 'v1.77' | 'v1.78' | 'v1.79' | 'v1.80' | 'v1.81' | 'v1.82' | 'v1.83' | 'v1.84' | 'v1.85' | 'v1.86' | 'v1.87' | 'v1.88' | 'v1.89' | 'v1.90' | 'v1.91' | 'v1.92';
 }
 
 // Les 10 espèces historiques, puis les 5 nouvelles (v1.16).
@@ -2544,6 +2548,60 @@ export const ENEMY_ROSTER: EnemyRosterEntry[] = [
     color: 0x8cf0c0, corpseColor: 0x183038, heal: 21, points: 560, ranged: 0,
     newcomer: true, wave: 'v1.91',
   },
+  // ----------------------------------------------------------- NOUVELLES ESPÈCES (v1.92)
+  // CE QU'IL FAIT : projectile lent et lourd — il garde 8 à 13 m à vue (2,2 m/s) ; depuis 6 à 16 m et à vue, il s'arrête et télégraphie
+  // 1,4 s un anneau 0xd8bc78 de 2,0 m à ses pieds ; à la fin il lance UNE grosse orbe 0xd8c890 (échelle 2,0, non parable), lente (8,5 m/s),
+  // 20 dégâts : elle vise ta position au départ, pas ton futur trajet — un pas de côté suffit.
+  { type: 'gueuse',
+    name: 'LA GUEUSE',
+    role: 'Projectile lourd : grosse orbe 0xd8c890 lente (8,5 m/s, non parable, 20 dégâts) après un télégraphe de 1,4 s — bouge',
+    tag: 'LA GUEUSE — GROSSE ORBE LENTE 0xd8c890 (8,5 m/s, 20 DÉGÂTS, NON PARABLE). TÉLÉGRAPHE DE 1,4 s : BOUGE',
+    behavior:
+      'Boulet des salles de l’Abîme (forcé en 4-04 LES CLOCHES, 4-05 LE LABYRINTHE, 4-07 LE SILENCE et 4-08 LES NOYÉS) : il garde 8 à 13 m à vue (2,2 m/s). Depuis 6 à 16 m, à vue et recharge finie, il s’arrête et télégraphie 1,4 s (anneau 0xd8bc78 de 2,0 m à ses pieds). À la fin : une grosse orbe 0xd8c890 (échelle 2,0, non parable) part vers ta position à cet instant, à 8,5 m/s ; elle inflige 20 dégâts. Elle ne corrige pas sa trajectoire : un pas de côté l’évite. Frappe 0,35 s, récupération 0,9 s, recharge 3,0 à 3,8 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Bouge dès que l’anneau 0xd8bc78 s’allume à ses pieds : l’orbe part vers l’endroit où tu étais à la fin des 1,4 s, et elle est lente (8,5 m/s). Elle n’est pas parable : ne reste pas sur sa trajectoire, un pas de côté suffit. 54 PV : une rafale courte suffit.',
+    survivalWave: 12,
+    fromChapter: 3,
+    since: '4-04',
+    hp: 54, speed: 2.2, radius: 0.72, height: 2.1, headY: 1.76, headR: 0.34,
+    color: 0xd8bc78, corpseColor: 0x2e2618, heal: 22, points: 555, ranged: 1,
+    newcomer: true, wave: 'v1.92',
+  },
+  // CE QU'IL FAIT : géométrie, carré au sol — il garde 8 à 13 m à vue (2,4 m/s) ; depuis 5 à 14 m et à vue, il télégraphie 1,2 s
+  // un carré 0xfff4d0 de 4,6 m de côté (demi-côté 2,3 m) centré sur ta position au début de l'armement ; à la fin, 16 dégâts dans le carré.
+  { type: 'carreau',
+    name: 'LE CARREAU',
+    role: 'Géométrie : un carré au sol 0xfff4d0 de 4,6 m de côté se dessine 1,2 s avant de frapper (16 dégâts) — sors du carré',
+    tag: 'LE CARREAU — UN CARRÉ AU SOL 0xfff4d0 DE 4,6 m DE CÔTÉ, 1,2 s, 16 DÉGÂTS : SORS DU CARRÉ, PAS DU CERCLE',
+    behavior:
+      'Dalle des salles du Panthéon (forcé en 5-04 LA NEF BLANCHE, 5-05 LES GRANDES ORGUES, 5-08 LES MARCHES D’OR et 5-09 LE SANCTUAIRE) : il garde 8 à 13 m à vue (2,4 m/s). Depuis 5 à 14 m, à vue et recharge finie, il s’arrête et télégraphie 1,2 s un CARRÉ 0xfff4d0 de 4,6 m de côté (demi-côté 2,3 m), tracé au sol par un cadre carré, centré sur ta position au début de l’armement. À la fin : 16 dégâts non parables à toute cible dans le carré (|Δx| ≤ 2,3 m et |Δz| ≤ 2,3 m autour du point verrouillé, |Δy| < 2,6 m). Frappe 0,35 s, récupération 0,9 s, recharge 2,6 à 3,4 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Le carré est large (4,6 m de côté) mais ses coins se voient au sol : le cadre carré 0xfff4d0 est dessiné pendant 1,2 s avant la frappe. Sors du carré, ou passe par un coin : le carré ne tourne pas et ne se déplace plus après le début de l’armement. 50 PV.',
+    survivalWave: 12,
+    fromChapter: 4,
+    since: '5-04',
+    hp: 50, speed: 2.4, radius: 0.64, height: 2.0, headY: 1.7, headR: 0.32,
+    color: 0xfff4d0, corpseColor: 0x3a3428, heal: 20, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.92',
+  },
+  // CE QU'IL FAIT : soutien, bouclier temporaire — il garde 9 à 15 m à vue (2,7 m/s) et ne frappe pas ; dès qu'un allié ordinaire à 6,5 m
+  // ou moins n'a pas de bouclier, il s'arrête et télégraphie 0,8 s, puis donne un RENFORT de 18 points pendant 8,0 s à trois alliés au plus
+  // dans 6,5 m (anneau doré). Recharge 5,0 à 6,2 s.
+  { type: 'blinde',
+    name: 'LE BLINDEUR',
+    role: 'Soutien : bouclier temporaire de 18 points pendant 8,0 s à trois alliés ordinaires dans 6,5 m, recharge 5,0 à 6,2 s — tue-le d’abord',
+    tag: 'LE BLINDEUR — BOUCLIER TEMPORAIRE (18 POINTS, 8,0 s) À TROIS ALLIÉS DANS 6,5 m, RECHARGE 5,0 À 6,2 s : TUE-LE D’ABORD',
+    behavior:
+      'Blindeur des salles de la Machine-Monde (forcé en 6-02 LES GRANDS ROUAGES, 6-03 LA CHAUDIÈRE, 6-07 LE PILON et 6-09 LE VERROU) : il garde 9 à 15 m à vue (2,7 m/s) et ne vise jamais le joueur. Dès que sa recharge est finie et qu’un allié ordinaire vivant (hors gardien de salle, boss, cible et sentinelle, hors lui-même) à 6,5 m ou moins de lui n’a pas déjà de bouclier, il s’arrête et télégraphie 0,8 s (anneau 0x9ae8ff de 3,0 m à ses pieds). À la fin : il donne à trois alliés au plus dans 6,5 m un bouclier temporaire de 18 points pendant 8,0 s (champ renfort, anneau doré 0xffe070 sous chaque allié protégé). Le bouclier absorbe les dégâts avant les PV et retombe au bout de 8,0 s. Frappe 0,35 s, recharge 5,0 à 6,2 s. En Survie, il rejoint le réservoir à la vague 12 (un au plus par vague, deux dès la vague 16). En coop, l’hôte calcule pour tous.',
+    counter:
+      'Tire-le d’abord : 44 PV, et il ne frappe pas. Pendant les 0,8 s de son anneau 0x9ae8ff, abats-le ou éloigne-toi de ses alliés : le bouclier ne sort que dans les 6,5 m autour de lui. Un allié protégé porte un anneau doré 0xffe070 : son bouclier absorbe 18 points avant ses PV, puis retombe au plus tard après 8,0 s.',
+    survivalWave: 12,
+    fromChapter: 5,
+    since: '6-02',
+    hp: 44, speed: 2.7, radius: 0.6, height: 1.95, headY: 1.68, headR: 0.3,
+    color: 0x58d8f0, corpseColor: 0x16303a, heal: 19, points: 550, ranged: 0,
+    newcomer: true, wave: 'v1.92',
+  },
 ];
 
 export const ENEMY_ROSTER_BY_TYPE: Record<RegularEnemyType, EnemyRosterEntry> = ENEMY_ROSTER.reduce(
@@ -2710,6 +2768,9 @@ export const V190_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e
 /** v1.91 — Les trois espèces ajoutées par la vague v1.91 (LE RÂLE, L’UNIQUE, LE LAMINOIR). */
 export const V191_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.91').map((e) => e.type);
 
+/** v1.92 — Les trois espèces ajoutées par la vague v1.92 (LA GUEUSE, LE CARREAU, LE BLINDEUR). */
+export const V192_ENEMY_TYPES: RegularEnemyType[] = ENEMY_ROSTER.filter((e) => e.wave === 'v1.92').map((e) => e.type);
+
 /** Libellés courts des chapitres pour le roster (0..6) : les sept chapitres, Porte de Cuivre comprise. */
 export const ROSTER_CHAPTER_NAMES = ['PRÉLUDE', 'LE COFFRE', 'LA FOURNAISE', 'L’ABÎME', 'LE PANTHÉON', 'LA MACHINE-MONDE', 'LA PORTE DE CUIVRE'] as const;
 
@@ -2778,4 +2839,5 @@ export const ENEMY_ROSTER_STATS = {
   v189: ENEMY_ROSTER.filter((e) => e.wave === 'v1.89').length,
   v190: ENEMY_ROSTER.filter((e) => e.wave === 'v1.90').length,
   v191: ENEMY_ROSTER.filter((e) => e.wave === 'v1.91').length,
+  v192: ENEMY_ROSTER.filter((e) => e.wave === 'v1.92').length,
 };

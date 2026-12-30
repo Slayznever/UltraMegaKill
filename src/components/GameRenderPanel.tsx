@@ -34,6 +34,7 @@ import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
 import { DESIGN_V191 } from '../data/gameV191Render';
+import { DESIGN_V192 } from '../data/gameV192Render';
 import { DESIGN_V187 } from '../data/gameV187Render';
 import { DESIGN_V181, RENDER_PERF_V181 } from '../data/gameV181Render';
 import { DESIGN_V180, RENDER_PERF_V180 } from '../data/gameV180Render';
@@ -939,6 +940,33 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v192" data-design-v192="true" data-design-v192-perf="false" data-design-v192-perf-status="non-mesuree">
+          <h5>LECTURE v1.92 — PASSE VISUELLE LÉGÈRE : LAITON ENVIRONNEMENT 1,45 → 1,50, DEUX LISERÉS DE CUIVRE SUR LES FLANCS DE LA CAISSE DE LA VOIE (3-02), HALOS ET LUMIÈRES DES NOUVEAUX VENUS ; TROIS ESPÈCES (LA GUEUSE, LE CARREAU, LE BLINDEUR), 41e GARDIEN LE HUBLOT (7-01 LE SEUIL DE CUIVRE), 58e DISPOSITION LA BASCULE (7-04 LE PONT DE LAMES) — AUCUNE MESURE DE TRAME v1.92 (DERNIER RELEVÉ RÉEL : v1.80)</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.92 :</b> {DESIGN_V192.resume}
+          </p>
+          <p>
+            <b>PASSE VISUELLE v1.92 :</b> {DESIGN_V192.visuel}
+          </p>
+          <p>
+            <b>CONTENU :</b> {DESIGN_V192.contenu}
+          </p>
+          <p>
+            <b>TRAME :</b> {DESIGN_V192.perf}
+          </p>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v192" onClick={() => audio.click()}>
+              SECTION v1.92 — #v192
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> {DESIGN_V192.verifs}
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> {DESIGN_V192.limites}
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v191" data-design-v191="true" data-design-v191-perf="false" data-design-v191-perf-status="non-mesuree">
