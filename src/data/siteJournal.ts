@@ -9,6 +9,17 @@ export interface SiteJournalEntry {
 
 export const SITE_JOURNAL: SiteJournalEntry[] = [
   {
+    wave: 'VAGUE 108',
+    hash: 'ecb8abb',
+    text:
+      'Propagation du lot jeu v1.95.0 dans tout le guide : 154 espèces (LE COFFRE, LE GLAS, LE PANTHÉON), 44 gardiens de salle (LE REMOUS), 61 dispositions (LE CHANDELIER), 114 boss (70 + 44), musée 44/44, deux braseros allumés dans les 44 arènes, captures v195-a, v195-b et v195-c en tête de la galerie.',
+    links: [
+      { href: '#v195', label: 'SECTION v1.95 — LE JEU' },
+      { href: '#especes-chapitres', label: 'LES ESPÈCES PAR CHAPITRE' },
+      { href: '#captures', label: 'CAPTURES' },
+    ],
+  },
+  {
     wave: 'JEU V1.95',
     hash: '6e71bbb',
     text:
