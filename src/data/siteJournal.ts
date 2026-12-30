@@ -19,6 +19,17 @@ export const SITE_JOURNAL: SiteJournalEntry[] = [
     ],
   },
   {
+    wave: 'VAGUE 107',
+    hash: 'ada29fe',
+    text:
+      'Propagation du lot jeu v1.94.0 dans tout le guide : 151 espèces (LA VIGIE, LA CENDRE, LE GUET-APENS), 43 gardiens de salle (LE LAMPADAIRE), 60 dispositions (LE CÉNOTAPHE), 113 boss (70 + 43), musée 43/43, sceau d’arène 0xffd27a dans les 43 arènes, captures v194-a, v194-b et v194-c dans la galerie.',
+    links: [
+      { href: '#v194', label: 'SECTION v1.94 — LE JEU' },
+      { href: '#especes-chapitres', label: 'LES ESPÈCES PAR CHAPITRE' },
+      { href: '#captures', label: 'CAPTURES' },
+    ],
+  },
+  {
     wave: 'VAGUE 106',
     hash: '16fc3a4',
     text:
