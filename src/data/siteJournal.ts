@@ -9,6 +9,16 @@ export interface SiteJournalEntry {
 
 export const SITE_JOURNAL: SiteJournalEntry[] = [
   {
+    wave: 'JEU V1.95',
+    hash: '6e71bbb',
+    text:
+      'Lot jeu v1.95.0 : trois espèces (LE COFFRE, LE GLAS, LE PANTHÉON ; 151 → 154), 44e gardien LE REMOUS (4-09 LA DERNIÈRE PORTE, 300 PV, type zone, soin +40 PV, code coop 44), 61e disposition LE CHANDELIER (3-08 SCORIES et 5-04 LA NEF BLANCHE), braseros allumés aux angles opposés du carré de 7,0 m dans les 44 arènes de gardien de salle ; guide #v195, journal #design-v195 et captures v195-a, v195-b, v195-c.',
+    links: [
+      { href: '#v195', label: 'SECTION v1.95 — LE JEU' },
+      { href: '#design-v195', label: 'JOURNAL DE JEU v1.95' },
+    ],
+  },
+  {
     wave: 'JEU V1.94',
     hash: '9886516',
     text:
