@@ -6913,6 +6913,139 @@ export const REMOUS_BOSS: Vox[] = (() => {
   ];
 })();
 
+// --------------------------------------------------------------- LA PERSIENNE (espèce, v1.96)
+// Persienne du Prélude : cadre d'acier sombre à lames horizontales, lueur rouge-orangé entre les lames, deux pieds.
+const PERSIENNE: Vox[] = (() => {
+  const dk = 0x3a1e18;
+  const iron = 0x7a3a2a;
+  const mid = 0xc05a3a;
+  const bright = 0xff7a5a;
+  const glow = 0xffd0b0;
+  return [
+    b(0, 0.1, 0, 0.9, 0.2, 0.5, dk),
+    b(-0.34, 0.1, 0.1, 0.2, 0.2, 0.4, dk),
+    b(0.34, 0.1, 0.1, 0.2, 0.2, 0.4, dk),
+    b(-0.46, 1.05, 0, 0.12, 1.9, 0.42, iron),
+    b(0.46, 1.05, 0, 0.12, 1.9, 0.42, iron),
+    b(0, 2.0, 0, 1.04, 0.16, 0.46, mid),
+    b(0, 0.98, 0.2, 0.78, 0.12, 0.06, bright, true),
+    b(0, 1.26, 0.2, 0.78, 0.12, 0.06, bright, true),
+    b(0, 1.54, 0.2, 0.78, 0.12, 0.06, bright, true),
+    b(0, 1.82, 0.2, 0.78, 0.1, 0.06, bright, true),
+    b(0, 0.72, 0.2, 0.5, 0.08, 0.05, mid),
+    b(0, 1.12, 0.24, 0.5, 0.26, 0.05, glow, true),
+    b(0, 1.4, 0.24, 0.5, 0.26, 0.05, glow, true),
+    b(0, 1.68, 0.24, 0.42, 0.18, 0.05, glow, true),
+    b(-0.52, 1.8, 0, 0.14, 0.3, 0.34, mid),
+    b(0.52, 1.8, 0, 0.14, 0.3, 0.34, mid),
+    b(0, 2.14, 0, 0.46, 0.14, 0.4, iron),
+    b(0, 1.1, -0.24, 0.82, 1.5, 0.06, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LA MONTÉE (espèce, v1.96)
+// Marche du Panthéon : escalier de marbre et de pierre claire qui monte en spirale, lueur bleu pâle au sommet.
+const MONTEE: Vox[] = (() => {
+  const dk = 0x1c3040;
+  const stone = 0x5a7a90;
+  const mid = 0x8ab8d0;
+  const bright = 0x9fd8ff;
+  const glow = 0xe8f8ff;
+  return [
+    b(0, 0.1, 0, 0.96, 0.2, 0.96, dk),
+    b(-0.24, 0.3, 0.22, 0.5, 0.22, 0.44, stone),
+    b(0.2, 0.52, 0.14, 0.5, 0.22, 0.44, mid),
+    b(-0.14, 0.74, 0.02, 0.5, 0.22, 0.44, stone),
+    b(0.24, 0.96, -0.1, 0.5, 0.22, 0.44, mid),
+    b(-0.18, 1.18, -0.22, 0.5, 0.22, 0.44, stone),
+    b(0.16, 1.4, -0.26, 0.5, 0.22, 0.4, bright),
+    b(0, 1.66, -0.18, 0.66, 0.3, 0.62, mid),
+    b(0, 1.86, -0.18, 0.4, 0.14, 0.38, bright, true),
+    b(0, 1.98, -0.18, 0.22, 0.12, 0.2, glow, true),
+    b(-0.34, 1.6, -0.12, 0.14, 0.4, 0.16, bright, true),
+    b(0.34, 1.6, -0.12, 0.14, 0.4, 0.16, bright, true),
+    b(0, 1.6, 0.16, 0.44, 0.4, 0.1, bright),
+    b(0, 1.6, 0.22, 0.18, 0.18, 0.06, glow, true),
+    b(-0.3, 1.36, 0.08, 0.14, 0.36, 0.18, mid),
+    b(0.3, 1.36, 0.08, 0.14, 0.36, 0.18, mid),
+    b(0, 0.28, -0.34, 0.8, 0.24, 0.14, mid),
+    b(0, 0.52, -0.36, 0.06, 0.5, 0.06, bright, true),
+  ];
+})();
+
+// --------------------------------------------------------------- LE SIFFLET (espèce, v1.96)
+// Sifflet de la Machine-Monde : coque d'acier vert-de-gris, sifflet à anche sur le flanc, trois évents lumineux en couronne.
+const SIFFLET: Vox[] = (() => {
+  const dk = 0x183a30;
+  const steel = 0x2e6a5a;
+  const mid = 0x3e9a80;
+  const bright = 0x7dffc8;
+  const glow = 0xe0fff4;
+  return [
+    b(0, 0.1, 0, 0.86, 0.2, 0.86, dk),
+    b(0, 0.5, 0, 0.72, 0.6, 0.7, steel),
+    b(0, 0.94, 0, 0.9, 0.34, 0.86, mid),
+    b(0, 1.24, 0, 0.6, 0.32, 0.58, steel),
+    b(0, 1.48, 0, 0.34, 0.2, 0.34, mid),
+    b(0, 1.64, 0, 0.16, 0.16, 0.16, bright, true),
+    b(-0.62, 1.06, 0.22, 0.34, 0.16, 0.16, mid),
+    b(-0.82, 1.06, 0.22, 0.18, 0.22, 0.22, bright, true),
+    b(-0.9, 1.06, 0.22, 0.08, 0.1, 0.1, glow, true),
+    b(0.52, 1.08, 0.3, 0.2, 0.24, 0.12, dk),
+    b(0, 1.06, 0.44, 0.42, 0.2, 0.06, bright, true),
+    b(0, 1.06, 0.48, 0.2, 0.08, 0.04, glow, true),
+    b(-0.34, 1.16, 0.36, 0.12, 0.12, 0.06, bright, true),
+    b(0.34, 1.16, 0.36, 0.12, 0.12, 0.06, bright, true),
+    b(0, 1.38, 0.3, 0.12, 0.12, 0.06, bright, true),
+    b(-0.66, 0.56, 0, 0.14, 0.34, 0.5, mid),
+    b(0.66, 0.56, 0, 0.14, 0.34, 0.5, mid),
+    b(0, 0.86, -0.4, 0.6, 0.5, 0.06, dk),
+  ];
+})();
+
+// --------------------------------------------------------------- LE CIBOIRE (gardien, v1.96)
+// Gardien du Seuil de Cuivre : ciboire d'or — large pied godronné, tige à nœud, coupe profonde, couvercle bombé et croix radiante.
+// Exporté à part : pool ciboireVis.
+export const CIBOIRE_BOSS: Vox[] = (() => {
+  const dk = 0x3a2a10;
+  const bronze = 0x8a6a2a;
+  const gold = 0xd8a848;
+  const bright = 0xffe8a0;
+  const pale = 0xfff4d0;
+  const glow = 0xffffff;
+  return [
+    b(0, 0.12, 0, 2.2, 0.24, 2.2, dk),
+    b(0, 0.36, 0, 1.7, 0.24, 1.7, bronze),
+    b(0, 0.62, 0, 1.3, 0.28, 1.3, gold),
+    b(-0.5, 0.72, 0, 0.36, 0.5, 0.9, bright),
+    b(0.5, 0.72, 0, 0.36, 0.5, 0.9, bright),
+    b(0, 0.72, -0.5, 0.9, 0.5, 0.36, bright),
+    b(0, 0.72, 0.5, 0.9, 0.5, 0.36, bright),
+    b(0, 1.1, 0, 0.52, 0.56, 0.52, bronze),
+    b(0, 1.4, 0, 0.86, 0.2, 0.86, gold),
+    b(0, 1.4, 0, 0.5, 0.24, 0.5, bright),
+    b(0, 1.76, 0, 1.24, 0.54, 1.24, gold),
+    b(0, 2.06, 0, 1.44, 0.14, 1.44, bright),
+    b(-0.62, 1.76, 0.5, 0.16, 0.3, 0.16, pale, true),
+    b(0.62, 1.76, 0.5, 0.16, 0.3, 0.16, pale, true),
+    b(-0.62, 1.76, -0.5, 0.16, 0.3, 0.16, pale, true),
+    b(0.62, 1.76, -0.5, 0.16, 0.3, 0.16, pale, true),
+    b(0, 1.9, 0.68, 0.42, 0.3, 0.08, pale, true),
+    b(0, 1.9, 0.72, 0.2, 0.16, 0.04, glow, true),
+    b(0, 2.24, 0, 1.1, 0.26, 1.1, bronze),
+    b(0, 2.46, 0, 0.74, 0.24, 0.74, gold),
+    b(0, 2.66, 0, 0.4, 0.2, 0.4, bright, true),
+    b(0, 2.86, 0, 0.16, 0.26, 0.16, bright, true),
+    b(0, 3.02, 0, 0.56, 0.14, 0.16, bright, true),
+    b(0, 3.02, 0, 0.16, 0.14, 0.56, bright, true),
+    b(0, 3.12, 0, 0.16, 0.14, 0.16, glow, true),
+    b(0, 3.02, 0.06, 0.1, 0.1, 0.1, glow, true),
+    b(0, 2.3, -0.6, 0.8, 0.5, 0.08, dk),
+    b(-0.9, 1.7, 0.7, 0.2, 0.44, 0.2, gold),
+    b(0.9, 1.7, 0.7, 0.2, 0.44, 0.2, gold),
+  ];
+})();
+
 export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   filth: FILTH,
   stray: STRAY,
@@ -7068,6 +7201,9 @@ export const ENEMY_MODELS: Record<EnemyModelType, Vox[]> = {
   coffre: COFFRE,
   glas: GLAS,
   pantheon: PANTHEON,
+  persienne: PERSIENNE,
+  montee: MONTEE,
+  sifflet: SIFFLET,
   salle: SALLE,
   sentinelle: SENTINELLE,
   target: TARGET,

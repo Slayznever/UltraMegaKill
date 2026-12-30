@@ -15,7 +15,7 @@ import { Player } from './player/player';
 import { Weapons, ARM_FAMILY, weaponFamilyName } from './weapons/weapons';
 import { EnemyManager, ENEMY_CFG, NG_PLUS, rushIndexMul, rushSoft, rushTierMul, type Enemy, type EnemyType } from './enemies/enemies';
 import { BOSS_DEFS, bossForLevel, type BossDef } from './enemies/bosses';
-import { ATTACK_TYPE_LABELS, ROOM_BOSSES, roomBossForLevel, type RoomBossDef } from './bossData';
+import { ATTACK_TYPE_LABELS, ROOM_BOSSES, roomBossFollowUp, roomBossForLevel, type RoomBossDef } from './bossData';
 import { CoopPeer, CoopSignalError, coopTestOptions, generateCoopCode, coopPeerId, normalizeCoopCode, type CoopCloseReason } from './net/coopNet';
 import { CoopAvatar } from './net/avatar';
 import type { EnemyModelType } from './engine/enemyModels';
@@ -723,6 +723,8 @@ function survivalPool(wave: number): EnemyType[] {
   if (wave >= 12) pool.push('vigie', 'cendre', 'guetapens');
   // Nouvelles espèces (v1.95) : LE COFFRE, LE GLAS et LE PANTHÉON rejoignent la Survie à la vague 12.
   if (wave >= 12) pool.push('coffre', 'glas', 'pantheon');
+  // Nouvelles espèces (v1.96) : LA PERSIENNE, LA MONTÉE et LE SIFFLET rejoignent la Survie à la vague 13.
+  if (wave >= 13) pool.push('persienne', 'montee', 'sifflet');
   return pool;
 }
 
@@ -2634,7 +2636,7 @@ export class Game {
         <span class="mus-skulls">CRÂNES : ${secretDots} <b>${chSkulls}/${chSecrets}</b></span>
       </div>
       <div class="mus-bosses">${bossCards}</div>
-      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.95) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
+      <span class="rush-board-title mus-room-title">BOSS DE SALLE (v1.26–v1.96) — ${roomBossCards.filter((c) => c.defeated).length}/${ROOM_BOSSES.length} VAINCUS · ${ROOM_BOSSES.length} GARDIENS, CHAPITRES 1 À 7 — ${ROOM_BOSSES.map((b) => LEVELS[b.level]?.code ?? '').filter(Boolean).sort().join(', ')}</span>
       <p class="menu-note mus-room-note">Chaque boss de salle garde une salle intermédiaire : la herse tombe, le gardien (${ROOM_BOSSES.map((b) => `${b.name} ${LEVELS[b.level]?.code ?? ''} · ${b.hp} PV · ${ATTACK_TYPE_LABELS[b.attackType]}`).join(' — ')}) tombe à son tour, la herse se relève et la récompense est donnée.</p>
       <div class="mus-bosses mus-room-bosses">${roomBossCards.map((c) => `<figure class="mus-boss mus-room ${c.defeated ? 'defeated' : c.seen ? 'seen' : 'unknown'}" title="${c.seen ? `${c.def.name} — ${c.def.subtitle} · Type d’attaque : ${c.attackLabel} (${c.attackTypeLabels.join(', ')}) — ${c.def.attackSummary} · Récompense : ${c.def.rewardText}` : 'Boss de salle pas encore rencontré'}">
         <img src="${getEnemySpriteDataURL('salle')}" alt="${c.seen ? c.def.name : 'Boss de salle inconnu'}" width="64" height="96" loading="lazy">
@@ -4885,14 +4887,49 @@ export class Game {
 
   private onRoomBossKilled(enemy: Enemy): void {
     const rb = this.roomBoss;
-    this.level.setRoomDoorClosed(false);
     const def = rb?.def ?? null;
     if (rb) {
       rb.state = 'done';
       this.roomBossRecord('defeated', rb.index);
     }
     const coop = this.coopAnyRun();
-    if (!rb || !def) return;
+    if (!rb || !def) {
+      this.level.setRoomDoorClosed(false);
+      return;
+    }
+    // v1.96 — relais : en 7-01, LE HUBLOT prend le relais du CIBOIRE dans la même salle, herse toujours fermée.
+    const nextDef = !this.training && !this.rush.active && this.currentLevel === def.level ? roomBossFollowUp(def.level, def.id) : null;
+    if (nextDef) {
+      if (def.reward === 'munitions') {
+        this.weapons.refillAmmo();
+        this.hud.toast(`${def.name} VAINCU — MUNITIONS RECHARGÉES`, 3);
+      } else if (def.reward === 'crane' && !coop && !this.secretThisRun && levelHasSecret(this.currentLevel)) {
+        this.onCollectible(this.currentLevel);
+        this.hud.toast(`${def.name} VAINCU — CRÂNE D’OR`, 3);
+      } else {
+        this.player.heal(40, false);
+        if (coop && this.coop.role === 'host') this.coop.guestHp = Math.min(this.coop.guestMax, this.coop.guestHp + 40);
+        this.hud.toast(`${def.name} VAINCU — SOIN +40 PV`, 3);
+      }
+      this.style.add(STYLE_GAIN.elite);
+      this.awardPoints(Math.max(500, enemy.points));
+      this.audio.play('goldFanfare', { volume: 0.8, pitch: 1.05 });
+      rb.def = nextDef;
+      rb.index = ROOM_BOSSES.findIndex((b) => b.id === nextDef.id);
+      rb.state = 'fighting';
+      const p = proceduralParams(def.level);
+      const bz = -p.len * 0.34 + 5.0;
+      this.enemies.spawn('salle', new THREE.Vector3(p.x, 0, bz), true, { variant: nextDef.id, name: nextDef.name, hp: nextDef.hp });
+      this.roomBossRecord('seen', rb.index);
+      this.hud.toast(`${nextDef.name} — BOSS DE SALLE · LA HERSE RESTE FERMÉE`, 3);
+      this.hud.dialogue(`${nextDef.name} — ${nextDef.subtitle}`, `${nextDef.hp} PV · TYPE ${ATTACK_TYPE_LABELS[nextDef.attackType].toUpperCase()} · ${nextDef.rewardText}`, 2.6);
+      this.audio.play('bossRoar', { volume: 0.8 });
+      this.player.addShake(0.3);
+      this.fx.ring(new THREE.Vector3(p.x, 0.4, bz), 4.5);
+      this.fx.steam(new THREE.Vector3(p.x, 0.5, bz), 10);
+      return;
+    }
+    this.level.setRoomDoorClosed(false);
     if (def.reward === 'munitions') {
       this.weapons.refillAmmo();
       this.hud.toast(`${def.name} VAINCU — MUNITIONS RECHARGÉES · LA HERSE S’OUVRE`, 3);

@@ -346,7 +346,8 @@ export type RoomLayout =
   | 'bascule'
   | 'meurtriere'
   | 'cenotaphe'
-  | 'chandelier';
+  | 'chandelier'
+  | 'citerne';
 
 export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   standard: 'SALLE OUVERTE',
@@ -425,11 +426,17 @@ export const ROOM_LAYOUT_NAMES: Record<RoomLayout, string> = {
   // passage central derrière le tombeau.
   cenotaphe: 'LE CÉNOTAPHE',
   // v1.95 — 61e disposition, LE CHANDELIER, pour le chapitre 3 (LA FOURNAISE, indice 2) et le chapitre 5 (LE PANTHÉON, indice 4) :
-  // 3-08 SCORIES (27, ex-NEF DES GALERIES partagée avec 1-04 LE DÉTROIT (3)) et 5-04 LES GRANDES ORGUES (43, ex-ROTONDE DES
-  // STATUES partagée avec 5-07 LE TRÔNE VIDE (47)). LA NEF reste à la 1-04 (3) et LA ROTONDE reste à la 5-07 (47). Un fût de
+  // 3-08 SCORIES (27, ex-NEF DES GALERIES partagée avec 1-04 LE DÉTROIT (3)) et 5-04 LA NEF BLANCHE (43, ex-ROTONDE DES
+  // STATUES partagée avec 5-07 LE TRÔNE VIDE (47)) ; LES GRANDES ORGUES est la 5-05 (44). LA NEF reste à la 1-04 (3) et LA ROTONDE reste à la 5-07 (47). Un fût de
   // pierre central (1,2 × 2,6 × 1,2 m) et deux coupes basses (2,0 × 0,9 × 2,0 m) à (x − 3,4 ; cz + 1,8) et (x + 3,4 ; cz − 1,8)
   // derrière la herse : deux jours de 1,8 m et de larges couloirs de flanc.
   chandelier: 'LE CHANDELIER',
+  // v1.96 — 62e disposition, LA CITERNE, pour le chapitre 2 (LE COFFRE, indice 1) et le chapitre 7 (LA PORTE DE CUIVRE, indice 6) :
+  // 2-02 SALLE DES COMPTES (11, ex-GRADIN partagé avec 4-02 LES FOSSES (31)) et 7-02 LES PASSAGES (61, ex-CADRAN partagé avec
+  // 7-10 LA PORTE DE CUIVRE (69)). LE GRADIN reste à la 4-02 (31) et LE CADRAN reste à la 7-10 (69) ; LA NEF reste à la 1-04 (3),
+  // LE CARREFOUR à la 6-05 (54) et LE CHANDELIER à la 3-08 SCORIES (27) et la 5-04 LA NEF BLANCHE (43). Une cuve centrale
+  // solide (3,0 × 0,8 × 3,0 m) dans l'axe et deux auges basses (1,4 × 0,6 × 3,4 m) de part et d'autre, le tout derrière la herse.
+  citerne: 'LA CITERNE',
 };
 
 // Sac de dispositions : chaque chapitre le mélange (même graine) → 2 salles ouvertes du sac
@@ -525,13 +532,17 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   64: 'engrenages',
   3: 'nef',
   // v1.95 — 61e disposition, LE CHANDELIER : 3-08 SCORIES (27, ex-NEF DES GALERIES partagée avec 1-04 LE DÉTROIT (3)) et
-  // 5-04 LES GRANDES ORGUES (43, ex-ROTONDE DES STATUES partagée avec 5-07 LE TRÔNE VIDE (47)). LA NEF reste à la 1-04 (3) et
+  // 5-04 LA NEF BLANCHE (43, ex-ROTONDE DES STATUES partagée avec 5-07 LE TRÔNE VIDE (47)) ; LES GRANDES ORGUES est la 5-05 (44). LA NEF reste à la 1-04 (3) et
   // LA ROTONDE reste à la 5-07 (47). Fût central (1,2 × 2,6 × 1,2 m) et deux coupes basses (2,0 × 0,9 × 2,0 m) derrière la herse.
   27: 'chandelier',
   // v1.84 — 50e disposition, LE GRADIN, pour le chapitre 2 (LE COFFRE, indice 1) et le chapitre 4 (L'ABÎME, indice 3) :
   // 2-02 SALLE DES COMPTES (11, ex-COUR, partagée avec 4-09) et 4-02 LES FOSSES (31, ex-ESTRADE DES NOYÉS, partagée avec
   // 4-06 SANS FOND), deux niveaux sans gardien de salle et hors fin de chapitre. La 6-06 (55) garde son décor et son tirage.
-  11: 'gradin',
+  // v1.96 — 62e disposition, LA CITERNE : 2-02 SALLE DES COMPTES (11, ex-GRADIN partagé avec 4-02 LES FOSSES (31)) et
+  // 7-02 LES PASSAGES (61, ex-CADRAN partagé avec 7-10 LA PORTE DE CUIVRE (69)). LE GRADIN reste à la 4-02 (31) et LE CADRAN
+  // reste à la 7-10 (69) ; LA NEF reste à la 1-04 (3), LE CARREFOUR à la 6-05 (54) et LE CHANDELIER à la 3-08 SCORIES (27) et
+  // la 5-04 LA NEF BLANCHE (43). Cuve centrale (3,0 × 0,8 × 3,0 m) et deux auges basses (1,4 × 0,6 × 3,4 m) derrière la herse.
+  11: 'citerne',
   38: 'cour',
   17: 'cuves',
   23: 'cuves',
@@ -631,7 +642,8 @@ const FORCED_LAYOUT: Record<number, RoomLayout> = {
   16: 'enclume',
   // v1.86 : la 7-02 (61) passe de L'ENCLUME au TRÉPIED (52e disposition) ; L'ENCLUME reste à la 2-07 (16).
   // v1.88 : la 7-02 (61) passe du TRÉPIED à LE CADRAN (54e disposition, partagée avec la 7-10) ; LE TRÉPIED reste à la 7-09 (68).
-  61: 'cadran',
+  // v1.96 : la 7-02 LES PASSAGES (61) passe à LA CITERNE (62e disposition, partagée avec la 2-02) ; LE CADRAN reste à la 7-10 (69).
+  61: 'citerne',
   // v1.69 — 36e disposition, LA CAGE, pour le chapitre 4 (L'ABÎME, indices 3) et le chapitre 6 (LA MACHINE-MONDE,
   // indices 5) : 4-05 LE LABYRINTHE (34, niveau à gardien de salle dont l'arène reste libre, les cinq blocs étant
   // derrière la herse) et 6-03 LA CHAUDIÈRE (52, même cas). La 6-06 (55) garde son décor et son tirage (salle de trame).
@@ -1271,7 +1283,7 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x: x - 2.9, z: cz - 3.4, sx: 1.6, sy: 0.6, sz: 1.6 });
     blocks.push({ x: x + 2.9, z: cz + 3.4, sx: 1.6, sy: 0.6, sz: 1.6 });
   } else if (layout === 'chandelier') {
-    // Le Chandelier (v1.95, 61e disposition ; 3-08 SCORIES (27) et 5-04 LES GRANDES ORGUES (43)) : trois volumes SOLIDES derrière
+    // Le Chandelier (v1.95, 61e disposition ; 3-08 SCORIES (27) et 5-04 LA NEF BLANCHE (43) ; LES GRANDES ORGUES est la 5-05 (44)) : trois volumes SOLIDES derrière
     // la herse, à z = cz = −0,56 l. 1) le fût central : 1,2 m de large, 2,6 m de haut, 1,2 m de long, à (x ; cz) ; 2) les deux
     // coupes basses : 2,0 × 0,9 × 2,0 m à (x − 3,4 ; cz + 1,8) et (x + 3,4 ; cz − 1,8). Deux jours de 1,8 m entre le fût et chaque
     // coupe, deux couloirs de flanc de plus de 2,7 m (salle de 10 à 12 m de large) et un passage central derrière le fût. Sas et
@@ -1280,6 +1292,16 @@ export function layoutBlocks(level: number): LayoutBlock[] {
     blocks.push({ x, z: cz, sx: 1.2, sy: 2.6, sz: 1.2 });
     blocks.push({ x: x - 3.4, z: cz + 1.8, sx: 2.0, sy: 0.9, sz: 2.0 });
     blocks.push({ x: x + 3.4, z: cz - 1.8, sx: 2.0, sy: 0.9, sz: 2.0 });
+  } else if (layout === 'citerne') {
+    // La Citerne (v1.96, 62e disposition ; 2-02 SALLE DES COMPTES (11) et 7-02 LES PASSAGES (61)) : trois volumes SOLIDES derrière
+    // la herse, à z = cz = −0,56 l. 1) la cuve centrale : 3,0 m de large, 0,8 m de haut, 3,0 m de long, à (x ; cz) ; 2) les deux
+    // auges basses : 1,4 × 0,6 × 3,4 m à (x − 3,4 ; cz) et (x + 3,4 ; cz). Deux passages de 1,2 m entre la cuve et chaque auge,
+    // deux couloirs de flanc d'au moins 1,6 m (salle de 10 à 12 m de large) et un passage central derrière la cuve. Sas et arène
+    // du gardien (z ≥ −0,34 l) libres. Liserés d'eau et de cuivre, halos et brume : dressV196Layout.
+    const cz = -l * 0.56;
+    blocks.push({ x, z: cz, sx: 3.0, sy: 0.8, sz: 3.0 });
+    blocks.push({ x: x - 3.4, z: cz, sx: 1.4, sy: 0.6, sz: 3.4 });
+    blocks.push({ x: x + 3.4, z: cz, sx: 1.4, sy: 0.6, sz: 3.4 });
   } else if (layout === 'passerelle') {
     // La Passerelle (v1.89, 55e disposition ; 5-10 L'ŒIL DE DIEU (49) et 6-08 LA DYNAMO (57)) : une passerelle de steel posée
     // derrière la herse — deux garde-corps bas (1,0 m de haut, 0,9 m de large, longueurs min(6,0 ; 0,22 l)) à x ± 2,6 m autour
@@ -1885,6 +1907,22 @@ const V164_FORCED_ECUEIL: Record<number, EnemyType> = {
   };
   const V195_FORCED_PANTHEON: Record<number, EnemyType> = {
     41: 'pantheon', 42: 'pantheon', 46: 'pantheon', 49: 'pantheon',    // 5-02, 5-03, 5-07, 5-10
+  };
+
+  // v1.96 — placement en dur : quatre niveaux précis par espèce, dans son chapitre. Salles de trame (6-06) et salles de gardien
+  // évitées partout où c'était possible : LA PERSIENNE en 1-02 LES CENDRES, 1-05 LE DÉTROIT, 1-07 LES FOURCHES et 1-08 LE VENTRE
+  // (quatre salles sans gardien) ; LA MONTÉE en 5-02 LES COLONNES, 5-03 LE CHŒUR DE MARBRE, 5-07 LE TRÔNE VIDE et 5-10 L'ŒIL
+  // DE DIEU (quatre salles sans gardien) ; LE SIFFLET en 6-02 LES GRANDS ROUAGES, 6-03 LA CHAUDIÈRE, 6-05 L'HORLOGE MÈRE et
+  // 6-08 LA DYNAMO — la 6-05 est la seule salle sans gardien du chapitre 6 hors 6-01 (zone historique) et 6-06 (salle de trame),
+  // les trois autres salles étant donc des salles à gardien.
+  const V196_FORCED_PERSIENNE: Record<number, EnemyType> = {
+    1: 'persienne', 4: 'persienne', 6: 'persienne', 7: 'persienne',    // 1-02, 1-05, 1-07, 1-08
+  };
+  const V196_FORCED_MONTEE: Record<number, EnemyType> = {
+    41: 'montee', 42: 'montee', 46: 'montee', 49: 'montee',    // 5-02, 5-03, 5-07, 5-10
+  };
+  const V196_FORCED_SIFFLET: Record<number, EnemyType> = {
+    51: 'sifflet', 52: 'sifflet', 54: 'sifflet', 57: 'sifflet',    // 6-02, 6-03, 6-05, 6-08
   };
 
 // Liste d'ennemis d'une zone générée (les zones historiques ont leurs vagues dédiées).
@@ -3045,6 +3083,34 @@ export function generatedSpawns(level: number): LevelSpawn[] {
       if (Math.abs(d) > p.w - 1.6) return false;
       if (blk.some((b) => Math.hypot(Math.max(Math.abs(tx - b.x) - b.sx / 2, 0), Math.max(Math.abs(-8.5 - b.z) - b.sz / 2, 0)) < 0.56)) return false;
       return !list.some((s) => s.type !== kind && Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - tx) < 1.5);
+    });
+    if (dx === undefined) continue;
+    const fx = p.x + dx;
+    const at = list.findIndex((s) => s.type !== 'malicious' && s.type !== 'croise' && !(s.z === -5.5 || (Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - p.x) <= 9.8)));
+    if (at >= 0) {
+      list[at]!.type = kind;
+      list[at]!.x = Number(fx.toFixed(2));
+      list[at]!.z = -8.5;
+    } else {
+      list.push({ type: kind, x: Number(fx.toFixed(2)), y: 0, z: -8.5 });
+    }
+  }
+  // v1.96 — placement en dur, en dernier : un emplacement libre de plus porte LA PERSIENNE, LA MONTÉE ou LE SIFFLET à z = −8,5
+  // (même effectif, aucun placement précédent effacé). Règle de la v1.95 : premier candidat hors de tout bloc de disposition et
+  // à 1,6 m au moins du mur ; l'écart aux autres apparitions de z = −8,5 est de 1,5 m, ramené à 1,2 m (deux rayons de 0,58 m)
+  // sur la 6-05 L'HORLOGE MÈRE et la 6-08 LA DYNAMO, dont le rang de z = −8,5 est déjà saturé à 1,5 m près par les lots passés.
+  const forcedV196: [EnemyType, Record<number, EnemyType>, number[]][] = [
+    ['persienne', V196_FORCED_PERSIENNE, [0.0, -1.2, 2.2, -4.8, 4.6, 6.2, -8.2]],
+    ['montee', V196_FORCED_MONTEE, [-6.2, 7.2, 3.8, -2.5, 0.0, 2.2, -4.8, 4.6, 6.8, -8.2]],
+    ['sifflet', V196_FORCED_SIFFLET, [3.2, -6.2, 0.2, 4.4, -0.4, 6.0, -2.4, 7.2]],
+  ];
+  for (const [kind, map, cands] of forcedV196) {
+    if (!map[level]) continue;
+    const dx = cands.find((d) => {
+      const tx = p.x + d;
+      if (Math.abs(d) > p.w - 1.6) return false;
+      if (blk.some((b) => Math.hypot(Math.max(Math.abs(tx - b.x) - b.sx / 2, 0), Math.max(Math.abs(-8.5 - b.z) - b.sz / 2, 0)) < 0.56)) return false;
+      return !list.some((s) => s.type !== kind && Math.abs(s.z + 8.5) < 0.01 && Math.abs(s.x - tx) < 1.2);
     });
     if (dx === undefined) continue;
     const fx = p.x + dx;
@@ -6246,6 +6312,58 @@ void main() {
     this.dustZone(x, -l * 0.5, Math.min(10, Math.max(5, w * 0.75)));
   }
 
+  // v1.96 — PETITE PASSE VISUELLE, LA PORTE DE CUIVRE seulement (chapitre 7, index 6) : profondeur, cuivre, braises. Aucune
+  // collision nouvelle (tout le décor ajouté est non solide et fusionné au build), aucun décor retiré, aucune lampe existante
+  // changée, aucun chiffre de gameplay. 1) Profondeur : trois portiques de cuivre étagés vers le fond de la salle
+  // (z = −0,78 l, −0,86 l, −0,94 l) et trois nervures verticales de cuivre sur chaque paroi. 2) Cuivre : liserés de cuivre sur
+  // les portiques, les nervures et au plafond. 3) Braises : lits de braises au pied des portiques et le long des parois de
+  // l'arène, halos braise et nappe braise basse.
+  private dressV196Cuivre(info: LevelInfo, x: number, w: number, l: number, h: number, blocks: LayoutBlock[]): void {
+    void info;
+    const copper = 0xffb050;
+    const copperDk = 0xb87038;
+    const ember = 0xff8a3a;
+    // 1) Portiques étagés vers le fond : profondeur de la porte.
+    for (let i = 0; i < 3; i++) {
+      const pz = -l * (0.78 + i * 0.08);
+      if (inLayoutBlocks(blocks, x, pz, 0.6)) continue;
+      const halfW = Math.max(1.6, Math.min(w * 0.5 - 0.9, 3.6 - i * 0.3));
+      const barY = Math.min(h - 1.6 - i * 0.2, 4.8 - i * 0.25);
+      for (const side of [-1, 1]) {
+        const px = x + side * halfW;
+        this.solid(px, 0, pz, 0.3, barY, 0.3, 'brass', false);
+        this.lightBar(px, barY * 0.62, pz + 0.17, 0.05, barY * 0.5, 0.06, copper, 0.42);
+      }
+      this.solid(x, barY, pz, halfW * 2 + 0.3, 0.28, 0.3, 'brass', false);
+      this.lightBar(x, barY + 0.2, pz + 0.16, halfW * 2 - 0.4, 0.06, 0.06, copper, 0.55);
+      this.addGlow(x, barY, pz + 0.3, copperDk, Math.min(3.0, halfW * 0.9), 1.2, 0.08);
+      // 3) Lit de braises des deux côtés du portique : liseré braise au sol et halo.
+      for (const side of [-1, 1]) {
+        const bx = x + side * Math.max(1.4, halfW - 0.7);
+        this.lightBar(bx, 0.06, pz + 0.5, 0.9, 0.03, 0.22, ember, 0.75);
+        this.addGlow(bx, 0.35, pz + 0.5, ember, 1.4, 0.9, 0.12);
+      }
+    }
+    // 2) Nervures verticales de cuivre le long des parois (profondeur + cuivre) et liseré de cuivre au plafond.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const rz = -l * (0.42 + i * 0.17);
+        const rx = x + side * (w - 0.5);
+        if (inLayoutBlocks(blocks, rx, rz, 0.5)) continue;
+        this.solid(rx, 0, rz, 0.22, Math.min(h - 1.8, 4.4), 0.4, 'brass', false);
+        this.lightBar(rx - side * 0.15, 1.9, rz, 0.05, 2.4, 0.1, copper, 0.45);
+      }
+    }
+    this.lightBar(x, Math.min(h - 0.72, 6.0), -l * 0.5, w * 1.05, 0.05, 0.07, copperDk, 0.35);
+    // 3) Braises : deux lits bas le long des parois de l'arène et nappe braise au ras du sol.
+    for (const side of [-1, 1]) {
+      const ex = x + side * Math.min(w * 0.5 - 0.9, 3.2);
+      this.lightBar(ex, 0.055, -l * 0.46, 0.3, 0.03, l * 0.16, ember, 0.6);
+      this.addGlow(ex, 0.4, -l * 0.46, ember, 2.0, 1.0, 0.1);
+    }
+    this.fogVolume(x, 0.5, -l * 0.55, 0, 1, 0, Math.min(5.0, w * 0.34), 1.2, 2.4, ember, 0.05);
+  }
+
   // v1.83 — PASSE VISUELLE, LA PORTE DE CUIVRE (chapitre 7, index 6) : silhouette de porte — herse de cuivre à dents pendantes
   // au-dessus du passage du fond, deux piliers de patine le long des parois, chaînes à crochets, liseré de cuivre chaud au sol
   // et au plafond, patine vert-de-gris sur les parois, lampe à arc vert-de-gris au fond. Aucune collision nouvelle, aucun décor
@@ -6367,6 +6485,22 @@ void main() {
     this.pulseLamp(this.buildLevel, x, h - 2.4, cz, copper, 34, 26, 1.5);
   }
 
+
+  // v1.96 — LA CITERNE (2-02 SALLE DES COMPTES et 7-02 LES PASSAGES) : liseré d'eau sur le bord de la cuve centrale, liserés de
+  // cuivre sur les deux auges basses, halos et brume basse (aucune lampe dynamique en plus). Décor non solide.
+  private dressV196Layout(x: number, w: number, l: number, h: number): void {
+    const copper = 0xffb050;
+    const water = 0x6ad8ff;
+    const cz = -l * 0.56;
+    this.lightBar(x, 0.84, cz, 2.6, 0.05, 2.6, water, 0.6);
+    this.lightBar(x, 0.86, cz, 1.8, 0.05, 1.8, 0xe8f8ff, 0.5);
+    this.addGlow(x, 1.1, cz, water, 2.4, 1.8, 0.12);
+    this.lightBar(x - 3.4, 0.64, cz, 1.2, 0.05, 3.2, copper, 0.5);
+    this.lightBar(x + 3.4, 0.64, cz, 1.2, 0.05, 3.2, copper, 0.5);
+    this.addGlow(x - 3.4, 0.9, cz, copper, 2.0, 1.4, 0.1);
+    this.addGlow(x + 3.4, 0.9, cz, copper, 2.0, 1.4, 0.1);
+    this.fogVolume(x, 0.5, cz, 0, 1, 0, Math.min(3.8, w * 0.28), 1.2, 2.2, water, 0.07);
+  }
 
   private dressV195Layout(x: number, w: number, l: number, h: number): void {
     const gold = 0xffe08a;
@@ -9382,6 +9516,8 @@ void main() {
     if (layout === 'cenotaphe') this.dressV194Layout(x, w, l, h);
     // v1.95 — LE CHANDELIER (3-08 et 5-04) : liserés d'or sur le fût, de cuivre sur les coupes, halos et brume basse.
     if (layout === 'chandelier') this.dressV195Layout(x, w, l, h);
+    // v1.96 — LA CITERNE (2-02 et 7-02) : liseré d'eau sur la cuve, liserés de cuivre sur les auges, halos et brume basse.
+    if (layout === 'citerne') this.dressV196Layout(x, w, l, h);
     // v1.86 — passe visuelle : éclairage des couloirs — une lampe d'extrémité dans l'axe du COULOIR CENTRAL (layout couloir),
     // teintée selon l'ambiance. Aucun décor retiré, aucune collision, aucun chiffre de gameplay touché.
     if (layout === 'couloir') {
@@ -9482,6 +9618,8 @@ void main() {
     // cheminées, trois rouages sur trois plans, éclairage tranché, brume basse et haute, poussière de salle. Aucune collision nouvelle.
     if (ch === MACHINE_CHAPTER && info.index !== 55) this.dressV193Machine(info, x, w, l, h, blocks);
     if (ch === COPPER_CHAPTER) this.dressV183Cuivre(info, x, w, l, h, blocks);
+    // v1.96 — petite passe visuelle de LA PORTE DE CUIVRE : profondeur (portiques étagés, nervures), cuivre, braises.
+    if (ch === COPPER_CHAPTER) this.dressV196Cuivre(info, x, w, l, h, blocks);
     // v1.84 — PASSE VISUELLE des chapitres 4 L'ABÎME (index 3) et 5 LE PANTHÉON (index 4) : colonnes de basalte et fissures
     // violette, colonnes de marbre doré et liserés d'or de la nef. Aucune collision nouvelle, aucun décor retiré.
     if (ch === 3) this.dressV184Abime(info, x, w, l, h, blocks);

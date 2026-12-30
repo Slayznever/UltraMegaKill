@@ -1527,12 +1527,14 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.91 ajoute LA TUYÈRE (chapitre 3 LA FOURNAISE, index 2, niveau 29 = 3-10 CŒUR DU FOUR) : quarantième gardien.
 // La v1.92 ajoute LE HUBLOT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 60 = 7-01 LE SEUIL DE CUIVRE) : quarante et unième gardien.
 // La v1.93 ajoute L'ALTERNATEUR (chapitre 6 LA MACHINE-MONDE, index 5, niveau 57 = 6-08 LA DYNAMO) : quarante-deuxième gardien.
+// La v1.96 ajoute LE CIBOIRE (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 60 = 7-01 LE SEUIL DE CUIVRE) : quarante-cinquième gardien.
+// Les dix salles du chapitre 7 ont déjà leur gardien : LE CIBOIRE et LE HUBLOT se relaient dans la même salle (LE CIBOIRE d'abord, LE HUBLOT ensuite).
 // La v1.95 ajoute LE REMOUS (chapitre 4 L'ABÎME, index 3, niveau 38 = 4-09 LA DERNIÈRE PORTE) : quarante-quatrième gardien.
 // La v1.94 ajoute LE LAMPADAIRE (chapitre 1 LE PRÉLUDE, index 0, niveau 9 = 1-10 LA VEILLE) : quarante-troisième gardien.
 // Les dix niveaux 7-01 à 7-10 de LA PORTE DE CUIVRE ont déjà chacun leur gardien depuis la v1.92 ; le 42e prend donc le premier
 // niveau libre de la série voisine, la 6-08 LA DYNAMO, sans déplacer aucun gardien existant.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot' | 'alternateur' | 'lampadaire' | 'remous';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot' | 'alternateur' | 'lampadaire' | 'remous' | 'ciboire';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2379,9 +2381,40 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     reward: 'soin',
     rewardText: 'Soin +40 PV',
   },
+  // v1.96 — 45e gardien de salle, chapitre 7 LA PORTE DE CUIVRE (index 6), 7-01 LE SEUIL DE CUIVRE (niveau 60) : LE CIBOIRE, 320 PV.
+  // Fenêtre à briser : après chaque attaque il récupère 1,4 s (state recover), dégâts ×1,5 et anneau doré 1,5 → 2,5 m.
+  // Deux attaques en alternance : LA PATÈNE (disque 0xe8c070 de 4,0 m au point verrouillé, 1,2 s, 15 dégâts) et L'OSTENSOIR
+  // (couronne 0xffe8a0 de 1,8 à 4,4 m autour de lui, 1,1 s, 13 dégâts) ; frappe 0,35 s, recharge 2,0 à 2,8 s.
+  {
+    id: 'ciboire',
+    name: 'LE CIBOIRE',
+    subtitle: 'Le vase d’or du Seuil de Cuivre',
+    chapter: 6,
+    level: 60,
+    hp: 320,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ET UNE FENÊTRE APRÈS CHACUNE : LA PATÈNE — un disque 0xe8c070 de 4,0 m autour de ta position au début de l’armement, 1,2 s de télégraphe, 15 dégâts dans les 4,0 m ; L’OSTENSOIR — une couronne 0xffe8a0 de 1,8 m à 4,4 m autour de lui, 1,1 s de télégraphe, 13 dégâts dans la couronne, le centre (≤ 1,8 m) et l’extérieur (> 4,4 m) sont sûrs ; après chaque attaque il récupère 1,4 s (dégâts ×1,5, anneau doré 1,5 → 2,5 m) ; recharge 2,0 à 2,8 s.',
+    attacks: [
+      { name: 'LA PATÈNE', windup: 1.2, damage: 15, text: 'Un disque 0xe8c070 de 4,0 m de rayon tracé au sol autour du point verrouillé (ta position au début de l’armement), s’arme 1,2 s. À la fin : 15 dégâts non parables à toute cible dans les 4,0 m (|Δy| < 2,6 m). Sors des 4,0 m avant la fin. Frappe 0,35 s.' },
+      { name: 'L’OSTENSOIR', windup: 1.1, damage: 13, text: 'Une couronne 0xffe8a0 autour de lui : deux cercles au sol, bord intérieur 1,8 m et bord extérieur 4,4 m, tracés autour du gardien, s’arment 1,1 s. À la fin : 13 dégâts non parables à toute cible dans la couronne (1,8 m < distance à lui ≤ 4,4 m, |Δy| < 2,6 m). Le centre (≤ 1,8 m) et l’extérieur (> 4,4 m) sont sûrs. Frappe 0,35 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
 ];
 
 /** Boss de salle d'un niveau (index 0..69), ou null si le niveau n'en a pas. */
 export function roomBossForLevel(level: number): RoomBossDef | null {
-  return ROOM_BOSSES.find((b) => b.level === level) ?? null;
+  // v1.96 — 7-01 LE SEUIL DE CUIVRE porte deux gardiens qui se relaient : le dernier listé pour ce niveau est le premier affronté
+  // (LE CIBOIRE), le précédent prend le relais à sa mort (LE HUBLOT). Pour les autres niveaux, un seul gardien est listé.
+  const list = ROOM_BOSSES.filter((b) => b.level === level);
+  return list.length > 0 ? list[list.length - 1]! : null;
+}
+
+/** v1.96 — Gardien qui relaie `currentId` dans le même niveau après sa mort, ou null si le niveau est terminé. */
+export function roomBossFollowUp(level: number, currentId: string): RoomBossDef | null {
+  const list = ROOM_BOSSES.filter((b) => b.level === level);
+  const i = list.findIndex((b) => b.id === currentId);
+  return i > 0 ? list[i - 1]! : null;
 }
