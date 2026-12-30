@@ -21,5 +21,5 @@ jobs:
           git fetch /tmp/x.bundle main:refs/heads/incoming
           git config user.name 'Freebuff'
           git config user.email 'cloud@freebuff.local'
-          git merge --no-ff --no-edit incoming -m 'Fusion du lot jeu v1.94.0 (bundle)' -m 'Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git merge --no-ff --no-edit incoming -m 'Fusion du lot jeu v1.95.0 (bundle)' -m 'Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
           git push origin main
