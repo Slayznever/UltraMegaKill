@@ -9,6 +9,16 @@ export interface SiteJournalEntry {
 
 export const SITE_JOURNAL: SiteJournalEntry[] = [
   {
+    wave: 'JEU V1.94',
+    hash: '9886516',
+    text:
+      'Lot jeu v1.94.0 : trois espèces (LA VIGIE, LA CENDRE, LE GUET-APENS ; 148 → 151), 43e gardien LE LAMPADAIRE (1-10 LA VEILLE, 310 PV, type zone, soin +40 PV, code coop 43), 60e disposition LE CÉNOTAPHE (1-02 LES CENDRES et 1-10 LA VEILLE), sceau d’arène 0xffd27a de 7,0 m au sol des 43 arènes de gardien de salle ; guide #v194, journal #design-v194 et captures v194-a, v194-b, v194-c.',
+    links: [
+      { href: '#v194', label: 'SECTION v1.94 — LE JEU' },
+      { href: '#design-v194', label: 'JOURNAL DE JEU v1.94' },
+    ],
+  },
+  {
     wave: 'VAGUE 106',
     hash: '16fc3a4',
     text:
