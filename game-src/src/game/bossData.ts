@@ -1527,10 +1527,11 @@ export const BOSS_SPECIALS: Record<BossKind, BossSpecial> = {
 // La v1.91 ajoute LA TUYÈRE (chapitre 3 LA FOURNAISE, index 2, niveau 29 = 3-10 CŒUR DU FOUR) : quarantième gardien.
 // La v1.92 ajoute LE HUBLOT (chapitre 7 LA PORTE DE CUIVRE, index 6, niveau 60 = 7-01 LE SEUIL DE CUIVRE) : quarante et unième gardien.
 // La v1.93 ajoute L'ALTERNATEUR (chapitre 6 LA MACHINE-MONDE, index 5, niveau 57 = 6-08 LA DYNAMO) : quarante-deuxième gardien.
+// La v1.94 ajoute LE LAMPADAIRE (chapitre 1 LE PRÉLUDE, index 0, niveau 9 = 1-10 LA VEILLE) : quarante-troisième gardien.
 // Les dix niveaux 7-01 à 7-10 de LA PORTE DE CUIVRE ont déjà chacun leur gardien depuis la v1.92 ; le 42e prend donc le premier
 // niveau libre de la série voisine, la 6-08 LA DYNAMO, sans déplacer aucun gardien existant.
 
-export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot' | 'alternateur';
+export type RoomBossId = 'briseur' | 'oeil' | 'forge' | 'lien' | 'verrou' | 'veilleur' | 'brasier' | 'faille' | 'pilon' | 'couronne' | 'regulateur' | 'contrepoids' | 'soupirail' | 'fondeur' | 'sonneur' | 'tambour' | 'noyeur' | 'fourcheur' | 'carrousel' | 'equerre' | 'moulin' | 'battant' | 'treuil' | 'lingot' | 'ressort' | 'reliquaire' | 'piston' | 'pene' | 'massicot' | 'gouffre' | 'balancier' | 'vantail' | 'lustre' | 'noyau' | 'loquet' | 'pignon' | 'mandat' | 'gachette' | 'tampon' | 'tuyere' | 'hublot' | 'alternateur' | 'lampadaire';
 export type RoomBossReward = 'soin' | 'munitions' | 'crane';
 
 export interface RoomBossAttack {
@@ -2330,6 +2331,28 @@ export const ROOM_BOSSES: RoomBossDef[] = [
     attacks: [
       { name: 'LA DÉCHARGE', windup: 1.0, damage: 15, text: 'Un disque 0xfff0a0 de 4,2 m de rayon, tracé au sol, est centré sur ta position au début de l’armement et s’arme 1,0 s. À la fin : 15 dégâts non parables à toute cible dans le disque (distance au centre ≤ 4,2 m, |Δy| < 2,6 m). Sors du disque ou saute au-dessus de l’onde.' },
       { name: 'L’ARC', windup: 0.7, damage: 9, text: 'Le rotor s’arme 0,7 s puis tire trois orbes parables 0xfff0a0 en éventail, 9 dégâts chacune, 13 m/s : fais face et pare-les pour les lui renvoyer, ou esquive-les. Frappe 0,35 s.' },
+    ],
+    reward: 'soin',
+    rewardText: 'Soin +40 PV',
+  },
+  // v1.94 — 43e gardien de salle, chapitre 1 LE PRÉLUDE, 1-10 LA VEILLE (niveau 9) : LE LAMPADAIRE, 310 PV.
+  // Fenêtre à briser : après chaque attaque il récupère 1,5 s (state recover), dégâts ×1,5 et anneau doré 1,5 → 2,5 m.
+  // Deux attaques en alternance : LA COULURE (couronne 0xffe0a0 de 2,4 à 5,0 m autour du point verrouillé, 1,1 s, 14 dégâts dans
+  // la couronne, le centre des 2,4 m est sûr) et LA FLAMBE (anneau 0xffb050 de 3,2 m autour de lui, 0,9 s, 12 dégâts) ;
+  // frappe 0,35 s, recharge 2,0 à 2,8 s.
+  {
+    id: 'lampadaire',
+    name: 'LE LAMPADAIRE',
+    subtitle: 'La lampe de la Veille',
+    chapter: 0,
+    level: 9,
+    hp: 310,
+    attackType: 'zone',
+    attackTypes: ['zone'],
+    attackSummary: 'DEUX ATTAQUES ET UNE FENÊTRE APRÈS CHACUNE : LA COULURE — une couronne 0xffe0a0 de 2,4 à 5,0 m autour de ta position au début de l’armement, 1,1 s de télégraphe, 14 dégâts dans la couronne (plus de 2,4 m et jusqu’à 5,0 m du centre, |Δy| < 2,6 m ; le centre des 2,4 m est sûr) ; LA FLAMBE — un anneau 0xffb050 de 3,2 m autour de lui, 0,9 s de télégraphe, 12 dégâts dans les 3,2 m ; après chaque attaque il récupère 1,5 s (dégâts ×1,5, anneau doré 1,5 → 2,5 m) ; recharge 2,0 à 2,8 s.',
+    attacks: [
+      { name: 'LA COULURE', windup: 1.1, damage: 14, text: 'Deux cercles 0xffe0a0 tracés au sol autour du point verrouillé (ta position au début de l’armement) : le cercle extérieur de 5,0 m et le cercle intérieur de 2,4 m. Pendant 1,1 s la couronne comprise entre les deux s’arme. À la fin : 14 dégâts non parables à toute cible dans la couronne (plus de 2,4 m et jusqu’à 5,0 m du point verrouillé, |Δy| < 2,6 m). Le centre des 2,4 m est sûr : reste dedans, ou sors des 5,0 m.' },
+      { name: 'LA FLAMBE', windup: 0.9, damage: 12, text: 'Un disque 0xffb050 de 3,2 m de rayon centré sur lui, tracé au sol, s’arme 0,9 s. À la fin : 12 dégâts non parables à toute cible dans les 3,2 m autour de lui (|Δy| < 2,6 m). Recule hors des 3,2 m : c’est l’attaque qui punit ceux qui restent collés au gardien. Frappe 0,35 s.' },
     ],
     reward: 'soin',
     rewardText: 'Soin +40 PV',

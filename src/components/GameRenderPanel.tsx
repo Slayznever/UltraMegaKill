@@ -34,6 +34,7 @@ import { DESIGN_V186 } from '../data/gameV186Render';
 import { DESIGN_V188 } from '../data/gameV188Render';
 import { DESIGN_V189, DESIGN_V190 } from '../data/gameV190Render';
 import { DESIGN_V191 } from '../data/gameV191Render';
+import { DESIGN_V194 } from '../data/gameV194Render';
 import { DESIGN_V193 } from '../data/gameV193Render';
 import { DESIGN_V192 } from '../data/gameV192Render';
 import { DESIGN_V187 } from '../data/gameV187Render';
@@ -942,6 +943,64 @@ export function GameRenderPanel() {
               LE MASSICOT — FICHE #gardien-massicot
             </a>
             <span aria-hidden="true"> →</span>
+          </p>
+        </div>
+        <div className="grn-v124 v188-design" id="design-v194" data-design-v194="true" data-design-v194-perf="true" data-design-v194-perf-status="mesuree">
+          <h5>LECTURE v1.94 — TROIS ESPÈCES (LA VIGIE, LA CENDRE, LE GUET-APENS ; 148 → 151), 43e GARDIEN LE LAMPADAIRE (1-10 LA VEILLE ; RÉPARTITION 5/5/6/5/5/7/10), 60e DISPOSITION LE CÉNOTAPHE (1-02 LES CENDRES ET 1-10 LA VEILLE), PASSE D’ARÈNE 3D : LE SCEAU D’ARÈNE 0xffd27a AU SOL DES 43 ARÈNES DE GARDIEN DE SALLE — CONTRÔLE DE TRAME : ARÈNE DE 6-08 LA DYNAMO, L’ALTERNATEUR EN COMBAT, 30,3 ms AU TOTAL (RENDU 14,3 ms), 323 APPELS, 173 606 TRIANGLES, 8 LAMPES, MÉDIANE, QUALITÉ MEDIUM</h5>
+          <p>
+            <b>JOURNAL DE JEU v1.94 :</b> <Times text={DESIGN_V194.resume} />
+          </p>
+          <p>
+            <b>PASSE D’ARÈNE 3D :</b> <Times text={DESIGN_V194.visuel} />
+          </p>
+          <p>
+            <b>CONTENU :</b> <Times text={DESIGN_V194.contenu} />
+          </p>
+          <p>
+            <b>TRAME :</b> <Times text={DESIGN_V194.perf} />
+          </p>
+          <div className="grn-table-wrap">
+            <table className="gsn-table grn-table" id="render-perf-v194-table">
+              <caption>
+                Contrôle de trame v1.94 : profile(24, 6), qualité medium, 1440×900, navigateur cloud (ANGLE Metal sur Apple M4 Pro), 2026-12-30, arène de 6-08 LA DYNAMO pendant le combat de L’ALTERNATEUR. 8 lampes, comme en v1.93 ; aucun décor retiré, aucune qualité baissée. La mesure v1.93 de la même arène (14,9 ms gardien vaincu / 14,6 ms en combat) venait d’une session locale : les deux relevés ne sont pas comparables strictement.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">SALLE / VUE</th>
+                  <th scope="col">MÉDIANE TOTALE</th>
+                  <th scope="col">P95</th>
+                  <th scope="col">UPDATE / SCÈNE / RENDU</th>
+                  <th scope="col">APPELS</th>
+                  <th scope="col">TRIANGLES</th>
+                  <th scope="col">LAMPES</th>
+                  <th scope="col">QUALITÉ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-perf-v194="6-08-garde">
+                  <th scope="row">6-08 LA DYNAMO, arène (L’ALTERNATEUR en combat)</th>
+                  <td data-label="MÉDIANE TOTALE">30,3 ms</td>
+                  <td data-label="P95">70,9 ms</td>
+                  <td data-label="UPDATE / SCÈNE / RENDU">13,0 / 14,1 / 14,3 ms</td>
+                  <td data-label="APPELS">323</td>
+                  <td data-label="TRIANGLES">173 606</td>
+                  <td data-label="LAMPES">8</td>
+                  <td data-label="QUALITÉ">medium</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <b>VOIR :</b>{' '}
+            <a href="#v194" onClick={() => audio.click()}>
+              SECTION v1.94 — #v194
+            </a>
+          </p>
+          <p>
+            <b>VÉRIFICATIONS :</b> <Times text={DESIGN_V194.verifs} />
+          </p>
+          <p>
+            <b>NON TESTÉ :</b> <Times text={DESIGN_V194.limites} />
           </p>
         </div>
         <div className="grn-v124 v188-design" id="design-v193" data-design-v193="true" data-design-v193-perf="true" data-design-v193-perf-status="mesuree">
